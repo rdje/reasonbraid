@@ -18,13 +18,14 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
 from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
-from mailbox_worktree import current_worktree, local_path, worktree_directory, worktree_root
+from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory, worktree_root
 
 
 SCOPE_FIELDS = {"working_directory", "state_directory"}
 ROLE_FIELDS = SCOPE_FIELDS | {"role"}
 CATALOG_FIELDS = ROLE_FIELDS | {"onboarding_link", "native_session"}
 SENDER_FIELDS = ROLE_FIELDS | {"server", "tenant_id", "sender_id"}
+CLI_STATE_FILES = {"state.json", "state.lock", "state.json.next"}
 UUID_TEXT = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
 HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
 LIVE_WORKER_STATES = {"standalone", "supervisor_unavailable", "supervised"}
@@ -461,37 +462,71 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None, remi
     return {"recovery": recovery, "health": health}
 
 
+def same_report_file(directory, name, opened):
+    try:
+        candidate = os.stat(name, dir_fd=directory.fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return False
+    return os.path.samestat(candidate, opened)
+
+
+def require_separate_report(catalog, path, directory, worktree, descriptor=None):
+    if path == catalog:
+        raise ValueError("The supervisor report and catalog must use different files.")
+    require_ignored_paths(worktree, path)
+    opened = None
+    if descriptor is not None:
+        opened = validate(descriptor, directory.device, directory=False, private=True)
+        try:
+            with worktree_directory(catalog.parent, worktree) as parent:
+                if same_report_file(parent, catalog.name, opened):
+                    raise ValueError("The supervisor report and catalog must use different files.")
+        except FileNotFoundError:
+            pass
+
+    reserved_name = path.name.casefold() in CLI_STATE_FILES
+    if opened is None and not reserved_name:
+        return
+    try:
+        enrollments, _, senders = load_catalog(catalog, worktree)
+    except (OSError, ValueError):
+        if reserved_name:
+            raise ValueError("Use a report name separate from reserved mailbox CLI state.")
+        enrollments, senders = [], {}
+    scopes = {entry["state_directory"] for entry in [*enrollments, *senders.values()]}
+    report_parent = os.fstat(directory.fd)
+    for scope in scopes:
+        try:
+            with worktree_directory(local_path(scope, worktree), worktree) as state:
+                same_directory = os.path.samestat(os.fstat(state.fd), report_parent)
+                same_file = opened is not None and any(same_report_file(state, name, opened) for name in CLI_STATE_FILES)
+        except (OSError, ValueError):
+            continue
+        if same_file or (same_directory and reserved_name):
+            raise ValueError("The supervisor report must be separate from saved mailbox CLI state.")
+    if opened is not None and not same_report_file(directory, path.name, opened):
+        raise ValueError("The supervisor report changed during supervision.")
+
+
 @contextmanager
-def report_destination(path, catalog):
+def report_destination(path, catalog, worktree=None):
     if path is None:
         yield sys.stdout
         return
-    if path == catalog:
-        raise ValueError("The supervisor report and catalog must use different files.")
-    with Directory.root(path.parent) as directory:
+    with worktree_directory(path.parent, worktree) as directory:
+        require_separate_report(catalog, path, directory, worktree)
         descriptor = os.open(path.name, os.O_WRONLY | os.O_APPEND | os.O_CREAT |
                              os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o600, dir_fd=directory.fd)
         try:
-            validate(descriptor, directory.device, directory=False, private=True)
-            require_separate_report(catalog, descriptor)
+            require_separate_report(catalog, path, directory, worktree, descriptor)
             with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as report:
                 yield report
         finally:
             os.close(descriptor)
 
 
-def require_separate_report(catalog, descriptor):
-    try:
-        with Directory.root(catalog.parent) as directory:
-            existing = os.stat(catalog.name, dir_fd=directory.fd, follow_symlinks=False)
-    except FileNotFoundError:
-        return
-    if os.path.samestat(os.fstat(descriptor), existing):
-        raise ValueError("The supervisor report and catalog must use different files.")
-
-
 def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None,
-              send_reminders=False, worktree=None, report_to_file=False):
+              send_reminders=False, worktree=None, report_path=None):
     previous = None
     while True:
         try:
@@ -506,8 +541,9 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
             report = {"error": str(error)}
             exit_code = 2
         if report != previous:
-            if report_to_file:
-                require_separate_report(path, output.fileno())
+            if report_path is not None:
+                with worktree_directory(report_path.parent, worktree) as directory:
+                    require_separate_report(path, report_path, directory, worktree, output.fileno())
             print(json.dumps(report), file=output, flush=True)
             previous = report
         if once or check_health:
@@ -537,8 +573,8 @@ def reminder_schedule(compliance_state_dir, reserve_reminders, send_reminders):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to this repository")
-    parser.add_argument("--report-file", help="append reports to a private file relative to this repository")
+    parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to the selected root")
+    parser.add_argument("--report-file", help="append reports to a private file relative to the selected root")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="make one supervisor pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
@@ -548,21 +584,19 @@ def main():
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
-    if args.worktree and args.report_file is not None:
-        parser.error("--worktree reports to standard output")
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
             catalog = local_path(args.catalog, worktree)
-            report_path = local_path(args.report_file) if args.report_file is not None else None
+            report_path = local_path(args.report_file, worktree) if args.report_file is not None else None
             compliance_state = local_path(args.compliance_state_dir, worktree) if args.compliance_state_dir is not None else None
             if compliance_state is not None:
                 verify_storage_paths(compliance_state, catalog, report_path, worktree=worktree)
-            with report_destination(report_path, catalog) as output:
+            with report_destination(report_path, catalog, worktree) as output:
                 return supervise(catalog, args.once, args.interval, output,
                                  check_health=args.check_health, compliance_state=compliance_state,
                                  reminder_timing=reminder_timing, send_reminders=args.send_reminders,
-                                 worktree=worktree, report_to_file=report_path is not None)
+                                 worktree=worktree, report_path=report_path)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 

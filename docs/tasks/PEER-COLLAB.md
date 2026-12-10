@@ -54884,7 +54884,7 @@ silently promoted.
                           CLI migrated one fixture alias and kept the same
                           ready listener across a supervisor restart.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2`
-                        Status: `active` — keep scoped compliance and reports in private worktree storage.
+                        Status: `done` — kept scoped compliance and reports in private worktree storage.
                         Owner: engineering, active worktree persistence and delivery.
                         Acceptance: keep the catalog, CLI state, compliance
                           ledger and reports separate and locally scoped.
@@ -54904,8 +54904,8 @@ silently promoted.
                             A separate fixture Git root retained its ledger
                             relative to that root.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2`
-                          Status: `pending` — append scoped supervisor reports to an independent private file.
-                          Owner: engineering, scoped reporting and startup preparation.
+                          Status: `done` — appended scoped supervisor reports to an independent private file.
+                          Owner: engineering, REASONBRAID-REPAIR-2188 after clean `52f75fabf`.
                           Acceptance: use an ignored report path in the
                             verified worktree, protect the catalog and
                             durable mailbox data from aliases, and verify
@@ -54918,6 +54918,13 @@ silently promoted.
                           Impact: the catalog stays readable but the role
                             store fails its next JSON read, interrupting
                             worker recovery and mailbox operations.
+                          Evidence: the default supervisor refused the
+                            protected snapshot, lock and pending files for
+                            both enrollment and reminder-sender scopes.
+                            It refused to append after report replacement.
+                            A separate fixture worktree accepted its own
+                            private ignored report and refused an unignored
+                            path before creating a file.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3`
                     Status: `pending` — activate per-worktree supervision through enrollment and startup.
                     Owner: engineering, host registration and permissions.
@@ -54925,6 +54932,16 @@ silently promoted.
                       standing supervision without a peer-side command.
                       Verify the exact OS registration and behavior across
                       restart before enabling the live fleet.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1`
+                      Status: `pending` — render the macOS startup job for an exact peer worktree.
+                      Owner: engineering, scoped startup definition and isolated verification.
+                      Acceptance: derive the unprivileged worktree launch
+                        directory, distinct job label and catalog, report
+                        and compliance arguments from the authorized
+                        current root. Exercise the emitted command with
+                        disposable local enrollments. Keep native system
+                        registration and automatic fleet adoption under
+                        the parent and `PEER-COLLAB.7.3.1.9.7.4.1.10`.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -54982,6 +54999,9 @@ silently promoted.
                     verification running and its full commit hook still due.
                     At 17:41 UTC it confirmed its full hook was running
                     claim verification in `msg_01a2610b55017fb0b50de1f96ebdc651`.
+                    At 18:24 UTC SpecForge was still IN and reported
+                    active SourceIR claim replay in
+                    `msg_01a261331ef37c62a6e6d16bd7cf6407`.
                     The flexible six-minute ReasonBraid slot follows.
                     Wait for explicit release and native memory admission.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
@@ -56180,7 +56200,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2` | `pending` | Protect mailbox state and enable an independent private worktree report. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1` | `pending` | Render and exercise the macOS startup job inside the exact peer worktree. |
+| 1vin108 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2` | `done` | Verified private worktree reports, saved state separation and report replacement handling. |
 | 1vin107 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1` | `done` | Verified scoped compliance persistence, delivery, settlement and the generated-path guard. |
 | 1vin106 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1` | `done` | Verified scoped health and recovery and a real legacy migration and restart. |
 | 1vin105 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1` | `done` | Verified catalog/report file separation at startup and after catalog replacement. |
@@ -103643,3 +103664,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--compliance-contract`, `--worktree-health-contract` and `--report-contract` controls passed. The separate Git-root fixture retained its ledger in that root.
 - [x] **LOCKSTEP** — Document the scoped compliance invocation, private ignored ledger and pending file reports and startup.
 - Commit: REASONBRAID-REPAIR-2187 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2188 | Protect mailbox state from host reports
+- Behavior: an exact worktree supervisor can append reports to an existing private ignored destination. The supervisor protects the catalog and the saved CLI snapshot, lock and pending publication for enrolled roles and configured senders. It checks the report identity before appending.
+- Limits: isolated report and emitted startup command checks passed. Scoped macOS startup rendering and the linked host rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The supervisor protected its catalog but accepted the saved CLI state file as a report, where appending an additional record made the snapshot invalid.
+- [x] **ADDRESSED** — Verify report paths and compare opened file identity to the current catalog and configured CLI state. Require ignored generated destinations in the selected worktree.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --report-contract` passed for the CLI snapshot, lock and pending destination, sender scopes and exact aliases after replacement. `git diff --check` passed.
+- [x] **NO REGRESSION** — The `--worktree-health-contract` fixture wrote an ignored report in a separate Git root and refused an unignored path. The `--startup-compliance-contract` fixture continued to execute the ordinary generated startup command.
+- [x] **LOCKSTEP** — Document file destinations, collision checks, replacement handling and a scoped report invocation.
+- Commit: REASONBRAID-REPAIR-2188 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2).

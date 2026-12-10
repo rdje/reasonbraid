@@ -23,7 +23,7 @@ from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
 from probe_pi_listener_exit import wait_for, write_json
-from supervise_mailboxes import main as supervisor_main, read_catalog_report
+from supervise_mailboxes import main as supervisor_main, read_catalog_report, report_destination, supervise
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
 from mailbox_worktree import current_worktree, require_ignored_paths
 
@@ -662,6 +662,27 @@ def probe_catalog_report_separation(work):
         require(result.returncode == 2 and "report and catalog must use different files" in result.stderr
                 and catalog.read_bytes() == original, "The supervisor opened its catalog for reporting")
 
+    state = work / "mailbox-state"
+    state.mkdir(mode=0o700)
+    saved = state / "state.json"
+    write_json(saved, {"version": 3, "principals": {}, "threads": {}})
+    saved.chmod(0o600)
+    saved_before = saved.read_bytes()
+    scope = {"working_directory": ".", "state_directory": str(state.relative_to(ROOT))}
+    sender = {**scope, "role": "fixture sender", "server": "https://report.invalid",
+              "tenant_id": f"ten_{uuid4()}", "sender_id": f"rol_{uuid4()}"}
+    for entries in ({"enrollments": [scope]}, {"enrollments": [], "reminder_senders": [sender]}):
+        write_json(catalog, entries)
+        for destination in (saved, state / "state.lock", state / "state.json.next"):
+            result = subprocess.run([*command, "--once", "--report-file", str(destination.relative_to(ROOT))],
+                                    cwd=ROOT, capture_output=True, text=True, timeout=5)
+            require(result.returncode == 2 and "separate from saved mailbox CLI state" in result.stderr
+                    and saved.read_bytes() == saved_before,
+                    "The supervisor opened a saved mailbox state product for reporting")
+            if destination != saved:
+                require(not destination.exists(), "The supervisor created a conflicting state product")
+    write_json(catalog, {"enrollments": []})
+
     report_file = work / "report.jsonl"
     report_file.write_text("fixture previous report\n", encoding="utf-8")
     report_file.chmod(0o600)
@@ -679,7 +700,21 @@ def probe_catalog_report_separation(work):
         finally:
             if process.poll() is None:
                 process.kill()
-    print("The supervisor refused catalog and report aliases before and during a standing run.")
+    write_json(catalog, {"enrollments": [scope]})
+    report_file.write_bytes(before)
+    report_file.chmod(0o600)
+    replacement = state / "state.json.next"
+    with report_destination(report_file, catalog) as output, \
+            patch("supervise_mailboxes.read_catalog_report", return_value={"enrollments": []}):
+        os.replace(report_file, replacement)
+        try:
+            supervise(catalog, True, 1, output, report_path=report_file)
+        except ValueError as error:
+            require("separate from saved mailbox CLI state" in str(error) and replacement.read_bytes() == before,
+                    "A still-open report appended to the replacement CLI state")
+        else:
+            raise RuntimeError("The supervisor accepted a running report moved onto saved CLI state")
+    print("The supervisor refused catalog and CLI state aliases, including replacements during a run.")
 
 
 def probe_worktree_health(work):
@@ -726,9 +761,11 @@ def probe_worktree_health(work):
     escaped = inspect(["--catalog", "../other-project/catalog.json"])
     require(escaped.returncode == 2 and "paths must be relative to the repository" in escaped.stderr,
             "Worktree inspection accepted an escaped catalog")
-    discarded = work / "refused-report.jsonl"
-    write_request = inspect([*catalog_args, "--report-file", str(discarded.relative_to(ROOT))])
-    require(write_request.returncode == 2 and not discarded.exists(), "Read-only inspection opened a report file")
+    report_file = work / "worktree-health-report.jsonl"
+    reported = inspect([*catalog_args, "--report-file", str(report_file.relative_to(ROOT))])
+    require(reported.returncode == 0 and not reported.stdout and not list(state.iterdir()),
+            reported.stderr or "A scoped file report changed the CLI state")
+    require(json.loads(report_file.read_text()) == health, "A scoped file report changed the health evidence")
     recovery = inspect(catalog_args, mode="--once")
     require(recovery.returncode == 0, recovery.stderr or recovery.stdout)
     row, = json.loads(recovery.stdout)["enrollments"]
@@ -745,7 +782,15 @@ def probe_worktree_health(work):
     persisted = inspect(["--catalog", ".mailbox/catalog.json", "--compliance-state-dir", ".mailbox"], cwd=peer)
     require(persisted.returncode == 0 and json.loads((private / LEDGER).read_text())["mailboxes"] == {},
             persisted.stderr or "A separate worktree did not persist its ledger at the authorized root")
-    print("Health and stop-preserving recovery used the exact current Git worktree.")
+    scoped_catalog = ["--catalog", ".mailbox/catalog.json"]
+    separate = inspect([*scoped_catalog, "--report-file", ".mailbox/health.jsonl"], cwd=peer)
+    require(separate.returncode == 0 and not separate.stdout
+            and json.loads((private / "health.jsonl").read_text())["enrollments"] == [],
+            separate.stderr or "A separate worktree did not retain the report in its ignored storage")
+    unignored = inspect([*scoped_catalog, "--report-file", "unignored.jsonl"], cwd=peer)
+    require(unignored.returncode == 2 and "must be Git-ignored" in unignored.stderr
+            and not (peer / "unignored.jsonl").exists(), "A scoped report used an unignored destination")
+    print("Health, its private report and stop-preserving recovery used the exact current Git worktree.")
 
 
 def probe_startup_compliance(work):

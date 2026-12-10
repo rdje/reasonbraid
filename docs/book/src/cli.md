@@ -1532,10 +1532,13 @@ pass. Each report shows whether the local recovery command succeeded for
 each entry. By default the reports go to stdout. Use `--report-file` with
 a repository-relative path to append to a private file. The report's
 parent must be an existing directory on the repository volume. Choose a
-separate file from the catalog. Before appending, the supervisor checks
-the opened report's file identity against the current catalog. Verify
-native wake readiness with the harness status. The
-checkout supervisor handles registered state stores and explicit roles.
+separate file from the catalog, compliance ledger and saved CLI state.
+The supervisor protects configured enrollment and reminder-sender state,
+including the snapshot, lock and pending publication. Before appending,
+it checks the current report path and file identity. If the report moves
+or is replaced, restart the supervisor to open the current report path.
+Verify native wake readiness with the harness status. The checkout
+supervisor handles registered state stores and explicit roles.
 
 #### Check a host catalog without changing listeners
 
@@ -1667,8 +1670,19 @@ python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
 
 The scoped fixture exercised recovery, health, reminder delivery and
 receipt settlement through the selected worktree. It refused a tracked
-generated destination. Scoped reports go to standard output. File
-reports and system startup for peer worktrees remain rollout steps.
+generated destination. Scoped reports go to standard output by default.
+To retain them, add an independent Git-ignored file in the selected
+worktree. For example, from that worktree's root:
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --check-health --catalog .project-data/mailboxes.json \
+  --report-file .project-data/mailboxes/supervisor.jsonl
+```
+
+A separate Git-root fixture wrote its report to its ignored storage and
+refused an unignored destination. System startup for peer worktrees
+remains a rollout step.
 
 #### Retain host compliance observations
 

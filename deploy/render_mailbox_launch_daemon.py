@@ -14,7 +14,7 @@ from supervise_mailboxes import ROOT, load_catalog, local_path
 from project_env import local_directory
 
 
-def launch_daemon(catalog):
+def launch_daemon(catalog, report_file):
     account = os.geteuid()
     if account == 0:
         raise ValueError("render the job as the checkout owner so the supervisor runs unprivileged")
@@ -28,31 +28,32 @@ def launch_daemon(catalog):
     if check.returncode != 0:
         raise ValueError("the selected rb does not support registered mailbox discovery")
 
-    logs = local_directory(ROOT, ".project-data/mailboxes/launchd")
+    report_path = local_path(report_file)
+    local_directory(ROOT, str(report_path.parent.relative_to(ROOT)))
     return {
         "Label": "org.reasonbraid.mailbox-host",
         "UserName": pwd.getpwuid(account).pw_name,
         "ProgramArguments": [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
-                             "--catalog", catalog],
+                             "--catalog", catalog, "--report-file", report_file],
         "WorkingDirectory": str(ROOT),
         "EnvironmentVariables": {"PATH": path},
         "RunAtLoad": True,
         "KeepAlive": True,
         "ThrottleInterval": 15,
-        "StandardOutPath": str(logs / "supervisor.log"),
-        "StandardErrorPath": str(logs / "supervisor-errors.log"),
     }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to this repository")
+    parser.add_argument("--report-file", default=".project-data/mailboxes/launchd/supervisor.log",
+                        help="private supervisor report relative to this repository")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("this startup definition is for macOS launchd")
     os.umask(0o077)
     try:
-        plistlib.dump(launch_daemon(args.catalog), sys.stdout.buffer)
+        plistlib.dump(launch_daemon(args.catalog, args.report_file), sys.stdout.buffer)
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 

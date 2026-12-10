@@ -54663,6 +54663,33 @@ silently promoted.
                     the registered fixture roles as the checkout owner.
                     Native launchd registration and reboot qualification
                     remain in the parent.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.5`
+                  Status: `done` — repair same-volume reporting for a native startup job.
+                  Owner: engineering, REASONBRAID-REPAIR-2156 after clean `f348b8be9`.
+                  Reproduction: macOS rejected native registration directly
+                    from the `noowners` SSD. Its private login registration
+                    accepted the temporary definition, then launchd failed to
+                    open the SSD stdout path before exec. A separate native
+                    interpreter control showed the OS removable-volume prompt.
+                  Qualification: the generated command now opens its
+                    private same-volume report after exec. It rejected an
+                    exposed report and restarted with the same listener,
+                    recorded stop and continued enrollment discovery.
+                    The temporary native controls left no registered jobs
+                    or metadata. Full native qualification follows.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.6`
+                  Status: `pending` — verify native restart after macOS volume approval.
+                  Owner: engineering with the macOS session owner for privacy authorization.
+                  Acceptance: approve access for the exact launched runtime.
+                    Run `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-native --launchd-login-registration`
+                    against only fixture mailboxes. Verify native termination
+                    and PID replacement, a fresh report, one ready listener,
+                    the persistent operator stop and cleanup. The optional
+                    login registration writes only temporary macOS metadata
+                    to the native boot-volume directory because the SSD
+                    definition failed the ownership check. Catalog, state
+                    and reports remain on the repository volume. System
+                    registration and boot remain separate parent checks.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55488,7 +55515,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Qualify native launchd restart and the actual host startup and migration. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Qualify native launchd restart with volume permission, actual system startup and migration. |
+| 1vin74 | `PEER-COLLAB.7.3.1.9.7.4.1.5` | `done` | Moved report opening into the supervisor and replayed restart. |
 | 1vin73 | `PEER-COLLAB.7.3.1.9.7.4.1.4` | `done` | The generated macOS LaunchDaemon passed native validation and its command recovered the fixtures. |
 | 1vin72 | `PEER-COLLAB.7.3.1.9.7.4.1.3` | `done` | The host discovered existing and newly saved connections without a per-role catalog edit. |
 | 1vin71 | `PEER-COLLAB.7.3.1.9.7.4.1.2` | `done` | The host catalog recovered a new saved role on recheck and preserved the other role's stop. |
@@ -102506,3 +102534,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd` passed on macOS 27.2.1. Native `plutil -lint` accepted the generated job. Its program arguments and environment recovered the existing and later enrolled roles and preserved aliases and the operator stop in the loopback fixture. The same probe without `--launchd` passed. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document generation, native OS registration, repository-volume logs and the remaining system boot check in the mdBook.
 - Commit: REASONBRAID-REPAIR-2155 (leaf PEER-COLLAB.7.3.1.9.7.4.1.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.5
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2156 | Open mailbox supervisor reports after launch
+- Behavior: The generated startup definition directs the supervisor to append its own report on the repository volume. An optional probe registers a temporary macOS job, checks for a replacement process and fresh catalog result, and removes only its job and metadata.
+- Limits: The native login fixture reached registration from the boot volume. An independent native control showed a removable-volume privacy prompt for the selected interpreter. Full native restart is pending volume approval in `PEER-COLLAB.7.3.1.9.7.4.1.6`. The system job and reboot remain unverified.
+- Documentation: current
+- [x] **ROOT CAUSE** — The native log rejected the SSD-hosted plist's ownership and permissions on the `noowners` volume. The identical temporary login definition staged on the boot volume registered. Before Python started, launchd refused to open the report on the SSD and recorded `EX_CONFIG`. Omitting the launchd report paths let a native Python control start and macOS logged the removable-volume prompt. Each fixture was removed after inspection.
+- [x] **ADDRESSED** — The supervisor opens its own report after launch with descriptor-held repository path checks, private mode and append semantics. The native definition keeps the same project-local report location. The optional native probe gathers bounded startup state and uses a unique login job.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd` passed. `plutil` accepted the new definition. The generated command refused a report exposed to other users, appended a fresh catalog pass after direct process restart, retained the same ready listener and a separate operator stop, and discovered a later enrollment. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the application-opened report, OS registration, removable-volume prerequisite, native diagnostics and actual qualification limits in the mdBook.
+- Commit: REASONBRAID-REPAIR-2156 (leaf PEER-COLLAB.7.3.1.9.7.4.1.5).

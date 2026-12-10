@@ -1425,7 +1425,10 @@ PATH="$PWD/target/debug:$PATH" \
 The host re-reads the catalog on each pass. The default interval is 15
 seconds after a pass. Use `--interval` to set the delay or `--once` for one
 pass. Each report shows whether the local recovery command succeeded for
-each entry. Verify native wake readiness with the harness status. The
+each entry. By default the reports go to stdout. Use `--report-file` with
+a repository-relative path to append to a private file. The report's
+parent must be an existing directory on the repository volume. Verify
+native wake readiness with the harness status. The
 checkout supervisor handles registered state stores and explicit roles.
 
 #### Start the mailbox supervisor at macOS system startup
@@ -1457,11 +1460,28 @@ sudo launchctl print system/org.reasonbraid.mailbox-host
 ```
 
 The job requests a start at boot and restarts the catalog supervisor if
-it exits. Read the supervisor's reports in
-`.project-data/mailboxes/launchd/supervisor.log`. The macOS fixture passed
-`plutil` validation and ran the generated command and environment against
-the private catalog. Testing with an installed system job and rebooting
-the host remains pending.
+it exits. The supervisor opens its own report at
+`.project-data/mailboxes/launchd/supervisor.log` after launch. To select a
+different repository-relative destination, pass `--report-file` when you
+render the definition.
+
+On this host, launchd rejected a test definition loaded directly from the
+external SSD mounted with `noowners`. Staging just the definition in the
+native registration directory resolved that error. macOS also requires
+the launched runtime to have access to the project volume. If macOS
+prompts for Removable Volumes access, review the request for the runtime
+named in the definition under Privacy & Security. Check `launchctl print`
+and the scoped native log when there is no supervisor report.
+[Apple file-access controls](https://support.apple.com/guide/security/controlling-app-access-to-files-secddd1d86a6/web)
+
+```bash
+log show --last 10m --predicate 'process == "launchd" AND eventMessage CONTAINS "org.reasonbraid.mailbox-host"'
+```
+
+The generated command passed plist validation and the isolated restart
+control. It retained the existing listener and explicit stop and
+discovered a later enrollment. Native restart with approved volume
+access, system startup and reboot remain to be verified.
 
 #### Reconcile wake for a saved mailbox role
 

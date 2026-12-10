@@ -2,6 +2,7 @@
 """Recover managed listeners for a host's registered local enrollments."""
 
 import argparse
+from contextlib import contextmanager
 import json
 import math
 import os
@@ -12,7 +13,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from harness_private_store import Directory, ROOT
+from harness_private_store import Directory, ROOT, validate
 
 
 SCOPE_FIELDS = {"working_directory", "state_directory"}
@@ -115,7 +116,23 @@ def recover_catalog(path):
     return outcomes
 
 
-def supervise(path, once, interval):
+@contextmanager
+def report_destination(path):
+    if path is None:
+        yield sys.stdout
+        return
+    with Directory.root(path.parent) as directory:
+        descriptor = os.open(path.name, os.O_WRONLY | os.O_APPEND | os.O_CREAT |
+                             os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o600, dir_fd=directory.fd)
+        try:
+            validate(descriptor, directory.device, directory=False, private=True)
+            with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as report:
+                yield report
+        finally:
+            os.close(descriptor)
+
+
+def supervise(path, once, interval, output):
     previous = None
     while True:
         try:
@@ -126,7 +143,7 @@ def supervise(path, once, interval):
             report = {"error": str(error)}
             exit_code = 2
         if report != previous:
-            print(json.dumps(report), flush=True)
+            print(json.dumps(report), file=output, flush=True)
             previous = report
         if once:
             return exit_code
@@ -136,6 +153,7 @@ def supervise(path, once, interval):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to this repository")
+    parser.add_argument("--report-file", help="append reports to a private file relative to this repository")
     parser.add_argument("--once", action="store_true", help="make one recovery pass and exit")
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
@@ -143,9 +161,11 @@ def main():
         parser.error("--interval must be positive and finite")
     try:
         catalog = local_path(args.catalog)
-    except ValueError as error:
+        report_path = local_path(args.report_file) if args.report_file is not None else None
+        with report_destination(report_path) as output:
+            return supervise(catalog, args.once, args.interval, output)
+    except (OSError, ValueError) as error:
         parser.error(str(error))
-    return supervise(catalog, args.once, args.interval)
 
 
 if __name__ == "__main__":

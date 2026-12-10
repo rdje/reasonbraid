@@ -1505,10 +1505,38 @@ fn request_listener_stop(
     explicit_server: bool,
     request: ListenerStop,
 ) -> Result<String, CliError> {
-    use state_store::MailboxRecord;
-
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
+    let stop_requested = stop_listener(&path, request)?;
+    Ok(format!("{}\n", json!({"stop_requested": stop_requested})))
+}
+
+/// Stop the listener after its paired native owner confirms departure.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn stop_after_native_exit(
+    path: &std::path::Path,
+    native: ListenerNativeSession,
+) -> Result<(), CliError> {
+    let request = if let Some(worker) = listener_worker::observe(&path.join("managed"))? {
+        let registration = uuid::Uuid::parse_str(worker.registration_id())
+            .map_err(|_| CliError::state("Invalid managed listener registration.".into()))?;
+        ListenerStop::Native(ListenerSessionExit {
+            registration,
+            native: Some(native),
+        })
+    } else if let Some(gap) = ListenerSupervisorGap::observe(path)? {
+        ListenerStop::SupervisorGap { gap, native }
+    } else {
+        return Ok(());
+    };
+    stop_listener(path, request)?;
+    Ok(())
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn stop_listener(path: &std::path::Path, request: ListenerStop) -> Result<bool, CliError> {
+    use state_store::MailboxRecord;
+
     let managed = path.join("managed");
     let supervisor = path.join("supervisor");
     let has_owner = || -> Result<bool, CliError> {
@@ -1533,7 +1561,7 @@ fn request_listener_stop(
                 }
                 ListenerStop::Operator(None) => has_owner()?,
                 ListenerStop::SupervisorGap { gap, .. } => {
-                    ListenerSupervisorGap::observe(&path)?.as_ref() == Some(gap)
+                    ListenerSupervisorGap::observe(path)?.as_ref() == Some(gap)
                 }
             };
             if exit.is_none() && (manual_stop || active) {
@@ -1552,7 +1580,7 @@ fn request_listener_stop(
         } else {
             false
         };
-    Ok(format!("{}\n", json!({"stop_requested": stop_requested})))
+    Ok(stop_requested)
 }
 
 /// Shared human-facing activity levels for mailbox listener consumers.

@@ -1,8 +1,8 @@
 //! Exclusive ownership for Claude Code sessions started by this host.
 
 use super::{
-    listener_path, listener_worker, mailbox_role_name, role_mailbox, run_listener_session_exit,
-    run_listener_start_when, terminal_process::ChildIdentity, HostWakeHarness,
+    listener_path, mailbox_role_name, role_mailbox, run_listener_start_when,
+    stop_after_native_exit, terminal_process::ChildIdentity, HostWakeHarness,
     ListenerNativeSession, ListenerSessionExit, ListenerStartCondition,
 };
 use crate::{state_store, state_store::MailboxRecord, CliError, Config, StateFile};
@@ -206,20 +206,7 @@ pub async fn session_hook(
 
     let native = ListenerNativeSession::new(HostWakeHarness::Claude, hook.session_id)?;
     if closing {
-        if let Some(worker) = listener_worker::observe(&managed)? {
-            let registration = Uuid::parse_str(worker.registration_id())
-                .map_err(|_| CliError::state("Invalid managed listener registration.".into()))?;
-            run_listener_session_exit(
-                cfg,
-                state,
-                Some(&name),
-                explicit_server,
-                ListenerSessionExit {
-                    registration,
-                    native: Some(native),
-                },
-            )?;
-        }
+        stop_after_native_exit(&path, native)?;
     } else {
         let exit = ListenerSessionExit::for_native(&managed, &native)?;
         // The mod also needs admission when this same native session opens.

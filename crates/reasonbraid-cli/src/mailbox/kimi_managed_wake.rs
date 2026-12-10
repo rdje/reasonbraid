@@ -3,9 +3,9 @@
 use super::{
     events::can_reconnect,
     kimi_acp::{self, DispatchError, Grant, KimiReceiptAction, Status},
-    kimi_cli, listener_path, listener_worker, role_mailbox, run_listener_session_exit,
+    kimi_cli, listener_path, role_mailbox, stop_after_native_exit,
     terminal_process::ChildIdentity,
-    HostWakeHarness, ListenerNativeSession, ListenerSessionExit,
+    HostWakeHarness, ListenerNativeSession,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -431,24 +431,8 @@ pub async fn run_terminal(
             };
             MailboxRecord::open(&path.join(TERMINAL_DEPARTURE))?
                 .publish(json!(departed).to_string().as_bytes())?;
-            if let Some(worker) = listener_worker::observe(&path.join("managed"))? {
-                let registration = Uuid::parse_str(worker.registration_id()).map_err(|_| {
-                    CliError::state("Invalid managed listener registration.".into())
-                })?;
-                run_listener_session_exit(
-                    cfg,
-                    state,
-                    selected_role,
-                    explicit_server,
-                    ListenerSessionExit {
-                        registration,
-                        native: Some(ListenerNativeSession::new(
-                            HostWakeHarness::Kimi,
-                            session.clone(),
-                        )?),
-                    },
-                )?;
-            }
+            let native = ListenerNativeSession::new(HostWakeHarness::Kimi, session.clone())?;
+            stop_after_native_exit(&path, native)?;
         }
         Ok(String::new())
     } else {

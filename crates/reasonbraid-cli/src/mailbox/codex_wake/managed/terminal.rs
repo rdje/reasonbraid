@@ -3,8 +3,8 @@
 use super::{daemon_temporary, directory, private_directory, private_socket, socket, ManagedGrant};
 use crate::{
     mailbox::{
-        listener_path, listener_worker, mailbox_role_name, role_mailbox, run_listener_session_exit,
-        run_listener_start_when, HostWakeHarness, ListenerNativeSession, ListenerSessionExit,
+        listener_path, mailbox_role_name, role_mailbox, run_listener_start_when,
+        stop_after_native_exit, HostWakeHarness, ListenerNativeSession, ListenerSessionExit,
         ListenerStartCondition,
     },
     state_store::{mailbox_workspace_root, MailboxRecord},
@@ -344,21 +344,7 @@ impl TerminalOwner<'_> {
             deliberate = matches!(event, Observation::Closed(true));
         }
         if deliberate && paired(self.path, self.setup)? {
-            if let Some(worker) = listener_worker::observe(&managed)? {
-                let registration = Uuid::parse_str(worker.registration_id()).map_err(|_| {
-                    CliError::state("Invalid managed listener registration.".into())
-                })?;
-                run_listener_session_exit(
-                    self.cfg,
-                    self.state,
-                    Some(self.role),
-                    self.explicit_server,
-                    ListenerSessionExit {
-                        registration,
-                        native: Some(self.native),
-                    },
-                )?;
-            }
+            stop_after_native_exit(self.path, self.native)?;
         }
         Ok(())
     }

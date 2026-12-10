@@ -17,7 +17,7 @@ from threading import Thread
 from uuid import uuid4
 
 from probe_codex_mailbox_wake import (
-    ROOT, app_server, isolate_codex, local_directory, mailbox_fixture, prepare_probe, provider_fixture, require,
+    ROOT, app_server, isolate_codex, local_directory, mailbox_fixture, prepare_probe, process, provider_fixture, require,
 )
 from probe_codex_terminal_lifecycle import seed, type_line, wait_for_history
 from probe_pi_listener_exit import terminal, wait_for
@@ -244,6 +244,16 @@ def linked_probe(codex, rb, work, port, requests):
                 "registration": registration, "native": {"harness": "codex", "session": session},
             }
 
+        def gap():
+            report = status()
+            if not report["owned"]:
+                return report.get("supervisor_gap")
+            return None
+
+        def drained():
+            report = status()
+            return not report["owned"] and report.get("supervisor_gap") is None
+
         def leave(tui, alias):
             type_line(tui, alias)
             wait_for(lambda: tui.process.poll() is not None, f"the adopted terminal's {alias}", tui)
@@ -254,38 +264,55 @@ def linked_probe(codex, rb, work, port, requests):
         endpoint = Path(grant["pairing"]["socket"])
         with app_server(codex, env, work, endpoint, "linked-daemon") as daemon:
             run("wake", "codex-configure", "--daemon-state", str(native.relative_to(ROOT)), data=json.dumps(grant))
-            run("listener", "start")
-            try:
-                initial = wait_for(ready, "the initial enrolled listener")
-                trace = work / "linked-abrupt.tty"
-                with terminal(command, env, trace, cwd=workspace) as tui:
-                    wait_for_history(tui, trace)
-                    tui.kill_group()
-                    tui.process.wait(timeout=5)
-                require(ready() == initial, "Abrupt client loss stopped the listener")
+            supervisor_args = [*base, "listener", "supervise", "--activity", "quiet", *selected]
+            with process(supervisor_args, env, work / "linked-listener.log", cwd=workspace) as supervisor:
+                try:
+                    initial = wait_for(ready, "the initial enrolled listener")
+                    trace = work / "linked-abrupt.tty"
+                    with terminal(command, env, trace, cwd=workspace) as tui:
+                        wait_for_history(tui, trace)
+                        tui.kill_group()
+                        tui.process.wait(timeout=5)
+                    require(ready() == initial, "Abrupt client loss stopped the listener")
 
-                trace = work / "linked-exit.tty"
-                with terminal(command, env, trace, cwd=workspace) as tui:
-                    wait_for_history(tui, trace)
-                    leave(tui, "/exit")
-                wait_for(lambda: released(initial), "the retained Codex departure")
-                queued = arrive()
-                require(released(initial), "Mail arrival displaced Codex's intentional exit")
+                    trace = work / "linked-exit.tty"
+                    with terminal(command, env, trace, cwd=workspace) as tui:
+                        wait_for_history(tui, trace)
+                        worker = status()["owner"]["worker"]
+                        parent = subprocess.check_output(["ps", "-o", "ppid=", "-p", str(worker["pid"])], text=True)
+                        require(int(parent.strip()) == supervisor.pid and worker["registration"] == initial,
+                                "Only the fixture's original worker can be stopped for this check")
+                        supervisor.send_signal(signal.SIGSTOP)
+                        try:
+                            os.kill(worker["pid"], signal.SIGKILL)
+                            observed = wait_for(gap, "the exact Codex listener supervisor gap", tui)
+                            require(observed["last_worker_registration"] == initial,
+                                    "The Codex listener gap lost its original worker identity")
+                            departed = observed["generation"]
+                            leave(tui, "/exit")
+                            require(released(departed), "Codex /exit did not retain the supervisor gap")
+                            queued = arrive()
+                            require(released(departed), "Mail arrival displaced Codex's intentional exit")
+                        finally:
+                            supervisor.send_signal(signal.SIGCONT)
+                    require(supervisor.wait(timeout=8) == 0 and released(departed),
+                            "The supervisor restarted a worker after the retained Codex departure")
 
-                trace = work / "linked-quit.tty"
-                with terminal(command, env, trace, cwd=workspace) as tui:
-                    wait_for_history(tui, trace)
-                    replacement = wait_for(lambda: ready(initial), "the paired listener on quiet Codex return", tui)
-                    inbox = json.loads(run("inbox", "--json"))
-                    require(queued in [message["message_id"] for message in inbox["messages"]],
-                            "The reopened Codex mailbox lost its queued message")
-                    leave(tui, "/quit")
-                wait_for(lambda: released(replacement), "the replacement listener's retained exit")
-                require(daemon.poll() is None and len(requests) == baseline,
-                        "The terminal lifecycle stopped its App Server or started model work")
-            finally:
-                run("listener", "stop")
-    print("The linked Codex terminal released its exact listener, restored queued mail, and preserved abrupt loss.")
+                    trace = work / "linked-quit.tty"
+                    with terminal(command, env, trace, cwd=workspace) as tui:
+                        wait_for_history(tui, trace)
+                        replacement = wait_for(lambda: ready(initial), "the paired listener on quiet Codex return", tui)
+                        inbox = json.loads(run("inbox", "--json"))
+                        require(queued in [message["message_id"] for message in inbox["messages"]],
+                                "The reopened Codex mailbox lost its queued message")
+                        leave(tui, "/quit")
+                    wait_for(lambda: released(replacement), "the replacement listener's retained exit")
+                    require(daemon.poll() is None and len(requests) == baseline,
+                            "The terminal lifecycle stopped its App Server or started model work")
+                finally:
+                    run("listener", "stop")
+                    wait_for(drained, "the fixture listener and supervisor to stop")
+    print("The linked Codex terminal stopped the exact supervisor gap, restored queued mail, and preserved abrupt loss.")
 
 
 def main():

@@ -54468,7 +54468,7 @@ silently promoted.
                         terminal controls with the same rebuilt CLI. Fix any
                         failure before the shared lifecycle qualification.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7`
-                      Status: `active` — retain a verified departure during a supervisor's worker gap.
+                      Status: `done` — the guarded CLI and supported native owner paths retain verified departures between workers.
                       Owner: engineering, before shared lifecycle rollout.
                       Reproduction: hold a managed supervisor lease after its
                         previous worker is gone and before it publishes a
@@ -54487,7 +54487,7 @@ silently promoted.
                         Owner: engineering, REASONBRAID-REPAIR-2132 after clean `8490a606e`.
                         Acceptance: observe the live supervisor generation and last published worker together. Under the existing control lock require the same generation, the same last worker and no live replacement. Cover the initial gap, a replacement followed by another gap, a different generation, exact native return and an intervening operator stop. Keep the existing worker proof compatible.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2`
-                        Status: `active` — use verified supervisor-gap departure in all five harness adapters.
+                        Status: `done` — all five supported harness integrations use the supervisor-gap stop after verified departure.
                         Owner: engineering, immediately after the guarded CLI operation.
                         Acceptance: preserve the exact native ownership rules for Codex, Claude Code, Kimi Code, Pi and DSH. Use the same guarded exit during a supervisor gap as when a worker is present. Verify that session mismatch, unrelated detach and failed observations leave listeners available.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.1`
@@ -54495,8 +54495,8 @@ silently promoted.
                           Owner: engineering, REASONBRAID-REPAIR-2133 after clean `30a56dbf1`.
                           Acceptance: exercise Pi quit with its exact session and gap observation. Use the stock DSH authenticated mailbox panel to release the listener after its worker exits while the supervisor is held. Verify preserved queued mail, exact return and unchanged native owner rules.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2`
-                          Status: `pending` — use the supervisor-gap guard in the linked terminal and DSH ACP owners.
-                          Owner: engineering, after the JavaScript harness integrations.
+                          Status: `done` — the rebuilt linked owners passed the stock lifecycle checks, including a real Codex worker gap.
+                          Owner: engineering, REASONBRAID-REPAIR-2134 after clean `c07fd4ac5`.
                           Acceptance: use the common guarded stop after verified departure in Codex, Claude Code, Kimi Code and DSH ACP. Keep exact native pairing and the existing departure observations, and exercise the directly affected linked coverage.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
                   Status: `active` — bind supported native exit and resume observations.
@@ -55117,7 +55117,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2` | `pending` | Use the verified supervisor-gap guard in the linked terminal and DSH ACP owners. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `pending` | Qualify guarded resume by canonical role ID with multiple saved roles before shared rollout. |
+| 1vin48 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2` | `done` | Linked Codex, Claude Code, Kimi Code and DSH ACP owner checks passed. |
 | 1vin47 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.1` | `done` | The stock Pi owner and the authenticated Web control supplied exact supervisor-gap evidence. |
 | 1vin46 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.1` | `done` | The linked CLI stopped the exact supervisor gap and rejected a retired worker observation. |
 | 1vin44 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.1` | `done` | The stock authenticated Web client restored the exact listener on visible return. |
@@ -55147,7 +55148,6 @@ silently promoted.
 | 1vin13 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.4` | `done` | A verified return waited for the previous worker and honored a manual stop during shutdown. |
 | 1vin12 | `PEER-COLLAB.7.3.1.9.7.4.5.3.2` | `done` | Stock Claude Code `/exit` and `/quit` released the listener and resume restored it. |
 | 1vin8 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.2` | `done` | Stock Pi `/quit` released the worker and reopening the same session restored delivery. |
-| 1vin9 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `pending` | Qualify guarded resume by canonical role ID with multiple saved roles before shared rollout. |
 | 1vin7 | `PEER-COLLAB.7.3.1.9.7.4.5.3.4.1` | `done` | The trusted Pi follower requests an exact stop on native quit and resumes the same enrollment on reopen. |
 | 1vin6 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.2` | `done` | The linked CLI resumes the matching retained exit once and preserves a manual stop. |
 | 1vin5 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.1` | `done` | The linked CLI retains exact intentional exit state while preserving the ordinary stop control. |
@@ -101847,3 +101847,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same Pi control preserved worker-based stop and open, an unrelated session, and abrupt loss behavior. The same Web control preserved the background and minimized checks, the explicit panel buttons, and the operator stop. With the verified `APP_BUNDLE`, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app "$APP_BUNDLE"` passed signed Desktop menu release, manual return and automatic exact selection. Node syntax checks, Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook's Pi lifecycle coverage, DSH owner walkthroughs, and qualification chapter. Keep the remaining linked adapters on the next leaf.
 - Commit: REASONBRAID-REPAIR-2133 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2134 | Retain verified departures in the linked harness owners
+- Behavior: The paired Codex, Claude Code, Kimi Code and DSH ACP owners use the same guarded stop after verifying the exact native departure. The common Rust operation selects a current worker or an observed supervisor gap, qualifies it under the listener control lock, and persists the matching native exit when accepted. The existing exact return path consumes that retained exit.
+- Limits: The Codex stock test used a real supervisor gap and then checked the live-worker quit path. Claude Code, Kimi Code and DSH ACP passed their linked stock lifecycle regressions with current ownership. Their common gap path also passed the focused Rust control. Shared activation and the pending canonical-role restart case retain their own tasks. Native DSH Web and Desktop departure still require their explicit owner controls.
+- Documentation: current
+- [x] **ROOT CAUSE** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` on the previous checkout executable returned 1 at `Codex /exit did not retain the supervisor gap`. The terminal exited successfully while its exact supervisor waited between workers. The old Rust adapters only tried the stop when they observed a worker.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_supervisor_recovers_its_worker_and_honors_stop -- --exact --test-threads=1` passed with one passing test in 5.36 seconds. The paired `--lib mailbox::listener_tests::native_session_exit_accepts_only_the_live_initial_supervisor_gap` selection passed in 6.86 seconds and exercised the common Rust operation. The same linked Codex probe passed with the rebuilt executable. Exact `/exit` stopped the supervisor gap and exact return preserved queued mail. `/quit` stopped the replacement worker. Abrupt terminal loss preserved its listener.
+- [x] **NO REGRESSION** — Under the same serial host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py`, `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked` and `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` each exited 0. They confirmed exact quit or close and resume, while preserving Claude Code `/clear` and abrupt loss, Kimi `/new` and operator stop, and DSH ACP transport EOF. Formatting, Python parsing and `git diff --check` passed. The host slot was released after all six guarded commands completed.
+- [x] **LOCKSTEP** — Update the mdBook's lifecycle scope and stock Codex reproduction. Preserve the qualified limits for DSH Web and Desktop and keep shared rollout separate.
+- Commit: REASONBRAID-REPAIR-2134 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2).

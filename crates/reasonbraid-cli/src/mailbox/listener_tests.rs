@@ -109,6 +109,7 @@ fn native_session_exit_accepts_only_the_live_initial_supervisor_gap() {
         ListenerSupervisorGap::observe(&fixture.binding).unwrap(),
         Some(gap.clone())
     );
+    stop_after_native_exit(&fixture.binding, native.clone()).unwrap();
     assert!(stop(gap.clone()));
     let record = MailboxRecord::read_current(&fixture.managed.join("session-exit"))
         .unwrap()

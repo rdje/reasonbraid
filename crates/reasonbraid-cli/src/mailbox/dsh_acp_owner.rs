@@ -1,8 +1,8 @@
 //! Observe acknowledged lifecycle requests on one host-owned DSH ACP connection.
 
 use super::{
-    listener_worker, run_listener_session_exit, run_listener_start_when, ListenerNativeSession,
-    ListenerSessionExit, ListenerStartCondition,
+    run_listener_start_when, stop_after_native_exit, ListenerNativeSession, ListenerSessionExit,
+    ListenerStartCondition,
 };
 use crate::{CliError, Config, StateFile};
 use serde_json::Value;
@@ -17,7 +17,6 @@ use tokio::{
     process::{Child, ChildStdin},
     sync::mpsc,
 };
-use uuid::Uuid;
 
 #[derive(Debug, PartialEq, Eq)]
 enum Transition {
@@ -126,21 +125,7 @@ impl Owner<'_> {
                 }
             }
             Transition::Close => {
-                if let Some(worker) = listener_worker::observe(&self.path.join("managed"))? {
-                    let registration = Uuid::parse_str(worker.registration_id()).map_err(|_| {
-                        CliError::state("Invalid managed listener registration.".into())
-                    })?;
-                    run_listener_session_exit(
-                        self.cfg,
-                        self.state,
-                        Some(self.role),
-                        self.explicit_server,
-                        ListenerSessionExit {
-                            registration,
-                            native: Some(self.native.clone()),
-                        },
-                    )?;
-                }
+                stop_after_native_exit(self.path, self.native.clone())?;
             }
         }
         Ok(())

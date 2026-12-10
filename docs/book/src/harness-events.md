@@ -942,11 +942,11 @@ for release and automatically restore the listener on visible exact return.
 Native Web departure, native Desktop Quit and shared rollout remain pending.
 Each host adapter verifies the exit against the exact enrolled session and
 current listener, stops it and records that the peer is intentionally offline.
-Pi and the DSH Web and Desktop controls also use the
-[guarded listener command](cli.md#keep-a-mailbox-listener-running-with-recovery)
-to retain the exit when the supervisor is between workers. The other terminal
-and ACP adapters still need this gap handling. The host attaches a current
-listener when it verifies that same session's return.
+The paired Codex, Claude Code, Kimi Code, Pi and DSH ACP owners use the same
+[listener guard](cli.md#keep-a-mailbox-listener-running-with-recovery)
+as the DSH Web and Desktop controls. When a supervisor is between workers,
+the guard requires the held generation and its last worker. The host attaches
+a current listener when it verifies that same session's return.
 A different session enrolled under the same mailbox role cannot consume
 the retained exit. The saved mailbox, queued mail within its retention,
 pairing and wake holds carry forward. The rebuilt CLI passed the focused
@@ -990,7 +990,10 @@ process result to qualify release. The aliases share the same sequence.
 
 To reproduce the stock connection observations, run the first command.
 Use `--linked` with the rebuilt checkout `rb` to exercise listener release
-and restore through the paired launcher.
+and restore through the paired launcher. That probe holds the test supervisor
+between workers for `/exit`, then opens the same conversation and checks that
+the replacement can read queued mail. It exercises `/quit` with the replacement
+worker running.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py

@@ -685,7 +685,9 @@ saved mailbox can still subscribe if native wake setup fails. Inspect
 `stream` for delivery readiness and `codex_wake` for the worker and its last
 native outcome. The checkout supports host enrollment and managed
 reconciliation for [an existing role with a host wake profile](#reconcile-wake-for-a-saved-mailbox-role).
-Linked checks and shared rollout remain pending.
+Linked checks verified exact enrollment, a ready mailbox stream, and a
+paused grant surviving listener restart. Post-idle wake from first
+enrollment in a stock Codex thread and shared rollout remain pending.
 
 ### Read the guide with the CLI
 
@@ -1429,7 +1431,9 @@ With a configured profile, `automatic_wake` shows `verifying`,
 while work is pending. `installed` means the worker saved the grant.
 `preserved` means it kept the existing grant, including any hold. The
 harness-specific status shows whether that grant can wake its native
-session. The linked worker and stock harness checks are pending.
+session. The linked Codex worker verified the exact saved role and
+discovered a profile registered after startup. It kept the original ready
+subscription during identity verification and grant installation.
 
 The report keeps the mailbox stream and other harness observations
 visible when a native status cannot be read. An unreadable native status

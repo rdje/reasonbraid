@@ -3446,8 +3446,15 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};
     use reasonbraid_core::UtcTimestamp;
-    use std::{os::unix::fs::PermissionsExt, time::Duration};
-    use tokio::{sync::Notify, time::timeout};
+    use std::{
+        os::unix::fs::PermissionsExt,
+        sync::atomic::{AtomicUsize, Ordering},
+        time::Duration,
+    };
+    use tokio::{
+        sync::Notify,
+        time::{timeout, Instant},
+    };
 
     let fixture = Fixture::new();
     let root = fixture.0.ancestors().nth(3).unwrap();
@@ -3461,6 +3468,8 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
     let reply = Arc::clone(&verify);
     let checking = Arc::new(Notify::new());
     let requested = Arc::clone(&checking);
+    let subscriptions = Arc::new(AtomicUsize::new(0));
+    let subscribed = Arc::clone(&subscriptions);
     let router = Router::new()
         .route(
             "/v1/messages/identity",
@@ -3481,11 +3490,22 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
         )
         .route(
             "/v1/messages/events",
-            get(move |headers: HeaderMap| async move {
+            get(move |headers: HeaderMap| {
                 assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
-                let ready =
-                    Ok::<_, std::convert::Infallible>(Event::default().event("ready").data("{}"));
-                Sse::new(stream::once(async { ready }).chain(stream::pending()))
+                subscribed.fetch_add(1, Ordering::Relaxed);
+                async move {
+                    let ready = Ok::<_, std::convert::Infallible>(
+                        Event::default().event("ready").data("{}"),
+                    );
+                    let cadence = Duration::from_secs(10);
+                    let ticks = tokio::time::interval_at(Instant::now() + cadence, cadence);
+                    let heartbeats = stream::unfold(ticks, |mut ticks| async move {
+                        ticks.tick().await;
+                        let event = Event::default().event("heartbeat").data("{}");
+                        Some((Ok(event), ticks))
+                    });
+                    Sse::new(stream::once(async { ready }).chain(heartbeats))
+                }
             }),
         );
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -3625,6 +3645,7 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
     assert_eq!(installed["stream"], "ready");
     assert_eq!(installed["owner"], verifying["owner"]);
     assert_eq!(installed["codex_wake"]["state"], "watching");
+    assert_eq!(subscriptions.load(Ordering::Relaxed), 1);
     assert_eq!(
         std::fs::read(state_dir.join("state.json")).unwrap(),
         snapshot

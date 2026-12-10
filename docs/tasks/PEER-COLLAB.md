@@ -54274,6 +54274,27 @@ silently promoted.
                   `codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns`
                   for quota receipt and partial-turn controls. Qualify an
                   arrival in a stock Codex thread paired at enrollment.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.1.1`
+                  Status: `done` — qualify the linked Codex grant and saved-role reconciliation.
+                  Owner: engineering, REASONBRAID-REPAIR-2138 after clean `0d6b83ea9`.
+                  Acceptance: use the rebuilt CLI for new enrollment,
+                    deliberate pause across restart, canonical-role
+                    reconciliation and post-start discovery while the
+                    existing role remains subscribed. Use isolated loopback
+                    fixtures and preserve explicit stops.
+                  Reproduction: the linked late-profile case reported
+                    `stream: reconnecting` when the expected host poll
+                    began after 30 seconds. Its test origin sent only
+                    `ready`, so it reached the subscription idle limit.
+                    The serving route sends `heartbeat` every ten seconds.
+                  Repair scope: model the serving route's heartbeat in the
+                    fixture and assert one subscription throughout late
+                    discovery and grant installation.
+                  Qualification: all four scoped linked checks passed.
+                    The repaired fixture retained one ready subscription
+                    through the 30-second discovery interval and grant
+                    installation. Stock post-idle delivery and quota
+                    receipt controls remain in the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.2`
                 Status: `pending` — qualify the rebuilt Claude Code enrollment path.
                 Owner: engineering, coordinated compiler window.
@@ -55143,7 +55164,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Qualify the rebuilt managed Codex enrollment while RGX's original owner read-back is pending. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.1` | `pending` | Qualify Codex admission and quota receipts, then an arrival in a stock thread paired at enrollment. |
+| 1vin52 | `PEER-COLLAB.7.3.1.9.7.3.1.1` | `done` | Linked Codex enrollment, reconciliation, and post-start discovery passed with one ready stream. |
 | 1vin51 | `PEER-COLLAB.7.3.1.9.7.2.6.1` | `done` | Confirmed the follow-up remains queued and requested the exact authorized route. |
 | 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify the original Codex route and ordinary-idle wake when RGX returns. |
 | 1vin50 | `PEER-COLLAB.7.3.1.9.7.1.9` | `done` | An unpaired role reports unknown without a harness ID, and the linked Kimi check preserves pairing and wake status. |
@@ -101923,3 +101945,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The check used this project's existing saved role for receipt and directory reads and one scoped question. The parent owns the exact original-session qualification.
 - [x] **LOCKSTEP** — Explain in the mdBook which mailbox observations a sender can verify and how to confirm the paired native thread independently.
 - Commit: REASONBRAID-REPAIR-2137 (leaf PEER-COLLAB.7.3.1.9.7.2.6.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.1.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2138 | Qualify the linked Codex profile on new and existing roles
+- Behavior: The rebuilt CLI installed the first scoped Codex grant and discovered host configuration on an existing role. The linked fixtures kept the ordinary mailbox stream ready during identity verification and grant installation. The existing-role test origin now sends the required heartbeat and counts its subscriptions.
+- Limits: The test origin and role were isolated. Native wake, quota receipt controls and live rollout remain in the parent.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial linked `listener_discovers_a_saved_profile_after_the_worker_starts` run failed after 30.66 seconds with `stream: reconnecting` at the blocked identity lookup. The fixture originated `ready` and stayed silent. The current service sends a heartbeat every ten seconds, while the CLI's idle receive limit and late-profile poll are both 30 seconds. The failure exercised an idle transport timeout in the fixture.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands listener_discovers_a_saved_profile_after_the_worker_starts -- --exact --test-threads=1` passed one test in 31.19 seconds. The same command selecting `listener_automatically_reconciles_an_existing_role_without_blocking_its_stream` passed in 1.13 seconds. Each verified a single subscription, the original listener owner, and a ready stream before and after the canonical grant installed.
+- [x] **NO REGRESSION** — The already-rebuilt linked `mailbox_commands` binary passed the exact `host_connect_installs_a_codex_grant_and_preserves_a_pause` and `listener_reconcile_uses_the_canonical_role_and_preserves_a_stop` selections in 2.55 and 1.97 seconds. They preserved the saved role, scoped enrollment, grant pause across restart, and operator stop. The independent unreadable-record check passed under REASONBRAID-REPAIR-2136. Formatting and `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook's enrollment and reconciliation sections with the linked scope and remaining stock qualification. Rebuild the authored chapter.
+- Commit: REASONBRAID-REPAIR-2138 (leaf PEER-COLLAB.7.3.1.9.7.3.1.1).

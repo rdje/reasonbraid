@@ -5,6 +5,7 @@ import argparse
 from contextlib import ExitStack, contextmanager, redirect_stdout
 import fcntl
 from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import StringIO
 import json
 import os
@@ -16,6 +17,7 @@ import stat
 import subprocess
 import sys
 from tempfile import mkdtemp
+from threading import Thread
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -843,6 +845,118 @@ def catalog_report(log, roles, after=0):
     return None
 
 
+def probe_linked_reminder_delivery(rb, work):
+    for command in ("reminder-target", "send-reminder"):
+        capability = subprocess.run([rb, "mailbox", "listener", command, "--help"], cwd=ROOT,
+                                    capture_output=True, timeout=5)
+        require(capability.returncode == 0, f"Build the checkout rb with mailbox listener {command} first")
+    peer_id, sender_id, tenant_id = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
+    requests = []
+
+    class MailboxEndpoint(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            if self.path != "/v1/messages" or self.headers.get("x-reasonbraid-principal") != sender_id:
+                self.send_error(403)
+                return
+            draft = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if draft.get("recipient_role") != peer_id or draft.get("kind") != "other":
+                self.send_error(400)
+                return
+            requests.append(draft)
+            receipt = {"message_id": f"msg_{uuid4().hex}", "sender_id": sender_id, "recipient_role": peer_id,
+                       "kind": "other", "reply_to": None}
+            payload = json.dumps(receipt).encode()
+            self.send_response(201)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+    with HTTPServer(("127.0.0.1", 0), MailboxEndpoint) as endpoint:
+        thread = Thread(target=endpoint.serve_forever, kwargs={"poll_interval": 0.1})
+        thread.start()
+        try:
+            origin = f"http://127.0.0.1:{endpoint.server_port}"
+            exercise_linked_reminder(rb, work, origin, tenant_id, peer_id, sender_id, requests)
+        finally:
+            endpoint.shutdown()
+            thread.join()
+    print("The standing supervisor delivered and settled an exact notice through the rebuilt CLI and a loopback mailbox.")
+
+
+def exercise_linked_reminder(rb, work, origin, tenant_id, peer_id, sender_id, requests):
+    recipient_state = work / "peer"
+    sender_state = work / "sender"
+    binary_dir = work / "bin"
+    private = work / "compliance"
+    for path in (recipient_state, sender_state, binary_dir, private):
+        path.mkdir(mode=0o700)
+    for state, alias, role_id in ((recipient_state, "peer-alias", peer_id), (sender_state, "host-alias", sender_id)):
+        saved = state / "state.json"
+        write_json(saved, {"version": 3, "principals": {
+            alias: {"kind": "role", "id": role_id, "tenant": tenant_id, "server": origin},
+        }, "threads": {}})
+        saved.chmod(0o600)
+    catalog = work / "linked-catalog.json"
+    write_json(catalog, {
+        "enrollments": [{"working_directory": ".", "state_directory": str(recipient_state.relative_to(ROOT)),
+                         "role": "peer-alias", "native_session": "pi:linked-compliance-fixture"}],
+        "reminder_senders": [{"working_directory": ".", "state_directory": str(sender_state.relative_to(ROOT)),
+                              "role": "host-alias", "sender_id": sender_id, "tenant_id": tenant_id, "server": origin}],
+    })
+    shim = binary_dir / "rb"
+    shim.write_text('#!/bin/sh\n'
+                    'case "$1 $2 $3" in\n'
+                    '  "mailbox listener start") test "$4 $5" = "--as=peer-alias --preserve-stop"; exit $?;;\n'
+                    '  "mailbox listener health") test "$4 $5" = '
+                    '"--as=peer-alias --expect-native-session=pi:linked-compliance-fixture" || exit 90; '
+                    'exec cat "$(dirname "$0")/health.json";;\n'
+                    'esac\n'
+                    'exec "$PROBE_LINKED_RB" "$@"\n', encoding="utf-8")
+    shim.chmod(0o700)
+    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_LINKED_RB=str(rb),
+               NO_PROXY="127.0.0.1,localhost")
+    command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--once",
+               "--catalog", str(catalog.relative_to(ROOT)), "--compliance-state-dir", str(private.relative_to(ROOT)),
+               "--reserve-reminders", "0", "3600", "--send-reminders"]
+    binding = sha256(json.dumps([origin, peer_id], separators=(",", ":")).encode()).hexdigest()
+
+    def observe(supervision, lifecycle, exit_code):
+        write_json(binary_dir / "health.json", {"binding": binding, "supervision": {"state": supervision},
+                                              "native_pairing": {"harness": "pi", "state": "matching"},
+                                              "lifecycle": {"state": lifecycle}})
+        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=15)
+        require(result.returncode == exit_code, result.stderr or result.stdout)
+        report = json.loads(result.stdout)
+        require(report["recovery"]["enrollments"][0]["ok"], "The combined pass lost its recovery outcome")
+        return report["health"]
+
+    require(observe("supervised", "clear", 0)["reminder_delivery"] == [] and not requests,
+            "The host sent a notice for a healthy watcher")
+    health = observe("absent", "clear", 1)
+    outcome, = health["reminder_delivery"]
+    key = health["reminders"][0]["idempotency_key"]
+    notice = ("ReasonBraid could not verify the supervised mailbox watcher for this enrollment. "
+              "The host will recheck the watcher.")
+    require(outcome["state"] == "accepted" and len(requests) == 1
+            and requests[0]["recipient_role"] == peer_id and requests[0]["idempotency_key"] == key
+            and requests[0]["body"] == notice,
+            f"The real CLI did not send the exact reserved notice: {outcome['state']}")
+    retained = json.loads((private / LEDGER).read_text())["mailboxes"][binding]
+    require(retained["pending_reminder"] is None and retained["last_delivery"]["message_id"] == outcome["message_id"],
+            "The real server receipt was not settled in the host's ledger")
+    require(observe("absent", "clear", 1)["reminder_delivery"] == [] and len(requests) == 1,
+            "The host retried a confirmed notice before the cooldown")
+    require(observe("absent", "expected_session_exit", 1)["reminder_delivery"] == [] and len(requests) == 1,
+            "A native exit generated a reminder")
+    closed = json.loads((private / LEDGER).read_text())["mailboxes"][binding]
+    require(closed["episode_started_at_ns"] is None and closed.get("last_delivery") is None,
+            "The exit left the earlier notice episode active")
+
+
 def probe_legacy_catalog(rb, work):
     state = work / "state"
     state.mkdir(mode=0o700)
@@ -1044,6 +1158,7 @@ def main():
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
     mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
+    mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
@@ -1071,7 +1186,9 @@ def main():
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
-    if args.legacy_catalog:
+    if args.linked_reminder_delivery:
+        probe_linked_reminder_delivery(rb, work)
+    elif args.legacy_catalog:
         probe_legacy_catalog(rb, work)
     else:
         probe(rb, work, args.launchd, args.launchd_login_registration)

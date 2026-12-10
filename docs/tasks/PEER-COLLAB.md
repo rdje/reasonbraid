@@ -54858,6 +54858,9 @@ silently promoted.
                     90-minute slot in `msg_01a26079b5067071a99335874b37ad72`.
                     At 16:20 UTC SpecForge extended the gate beyond its
                     original estimate in `msg_01a260c1efef7fd09b69a9038de749aa`.
+                    At 17:00 UTC SpecForge confirmed it was still IN in
+                    `msg_01a260e5af7e7d708bf15c239890f257`, with claim
+                    verification running and its full commit hook still due.
                     The flexible six-minute ReasonBraid slot follows.
                     Wait for explicit release and native memory admission.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
@@ -55163,7 +55166,7 @@ silently promoted.
                         outdated CLI capability and an invalid reminder pace.
                         System-domain registration remains separately owned.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
-                Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
+                Status: `active` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
                 Acceptance: exercise new and existing enrollments, boot,
                   watcher loss, false health evidence, offline reminders and
@@ -55176,13 +55179,30 @@ silently promoted.
                   Use the cross-peer cases in `.7.2.8` to verify the observed
                   gaps against the corresponding harness routes.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.1`
-                  Status: `pending` — connect the standing supervisor and rebuilt CLI in an isolated delivery control.
+                  Status: `active` — connect the standing supervisor and rebuilt CLI in an isolated delivery control.
                   Owner: engineering, integrated watcher compliance qualification.
                   Acceptance: exercise a due notice through the real CLI
                     and an isolated mailbox endpoint. Verify the exact sender,
                     recipient and retained receipt, and ensure confirmed
                     recovery or exit suppresses further notices. Keep all
                     accounts and generated output in the fixture scope.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.4.1.1`
+                    Status: `done` — prepared the linked host delivery control.
+                    Owner: engineering, REASONBRAID-REPAIR-2183 after clean `fd724f417`.
+                    Acceptance: provide a command that exercises a fixture
+                      host pass and the real CLI recipient and delivery paths
+                      against a loopback origin. Include checks for bound
+                      state, confirmed receipt, cooldown and intentional exit
+                      using controlled native health observations. Qualify
+                      actual native events in the per-harness controls.
+                    Limits: entry point and old-CLI refusal passed. Run
+                      the actual loopback control in the sibling leaf.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.4.1.2`
+                    Status: `pending` — execute the integrated control with the rebuilt checkout CLI.
+                    Owner: engineering, linked fixture qualification after the coordinated rebuild.
+                    Acceptance: record the actual sender, recipient and
+                      receipt contract results from the isolated endpoint,
+                      including suppression after confirmed intentional exit.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -56039,7 +56059,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.1` | `pending` | Prepare integrated qualification of host delivery through the real CLI and an isolated mailbox endpoint. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `pending` | Run the linked worker, transport and stock Pi checks after the negotiated host release. |
+| 1vin102 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `pending` | Run the loopback delivery control with the rebuilt checkout CLI. |
+| 1vin101 | `PEER-COLLAB.7.3.1.9.7.4.4.1.1` | `done` | Prepared the host and CLI delivery control and verified the old-binary refusal. |
 | 1vin100 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2` | `done` | Verified the configured macOS definition and an isolated run of its emitted command. |
 | 1vin99 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.1` | `done` | Verified recurring compliance, due delivery, exact exit and recovery alongside a health error. |
 | 1vin98 | `PEER-COLLAB.7.3.1.9.7.4.3.6.3` | `done` | Verified receipt persistence, exact retry after interruption and a later notice after cooldown. |
@@ -103430,3 +103452,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control preserved the ordinary recovery definition. `--reminder-delivery-contract` passed against the shared foreground parser.
 - [x] **LOCKSTEP** — Document both startup examples, capability validation and the remaining system-domain and fleet verification.
 - Commit: REASONBRAID-REPAIR-2182 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.1.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2183 | Prepare the linked host reminder delivery control
+- Behavior: the new delivery control supplies fixture health observations and uses the real CLI address resolution and send operations against an isolated loopback mailbox. It checks the reserved payload and authority, durable receipt, cooldown and verified exit suppression.
+- Limits: authored probe with entry point and old-binary refusal verified. The actual loopback delivery run remains in `PEER-COLLAB.7.3.1.9.7.4.4.1.2`; the checkout binary still needs the coordinated rebuild.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing dispatcher and CLI controls isolated different boundaries. Neither exercised the standing host command through the actual reminder CLI and server receipt together.
+- [x] **ADDRESSED** — Use fixture recovery and health, real CLI transport and a loopback mailbox with exact sender and recipient checks. Require the current CLI before opening the fixture endpoint.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --help` exposed the new mode. Invoking `--linked-reminder-delivery` refused the old checkout binary with the missing `reminder-target` capability. `git diff --check` passed.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` passed again.
+- [x] **LOCKSTEP** — Document the integrated command, what is controlled, and the remaining linked verification.
+- Commit: REASONBRAID-REPAIR-2183 (leaf PEER-COLLAB.7.3.1.9.7.4.4.1.1).

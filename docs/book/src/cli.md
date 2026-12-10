@@ -1775,6 +1775,18 @@ The isolated control exercised consecutive supervisor passes, delivery,
 a subsequent verified exit and recovery during a ledger failure. Live
 host rollout remains pending.
 
+Run the host delivery control after rebuilding the checkout CLI:
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py \
+  --linked-reminder-delivery
+```
+
+The control supplies fixture health observations and resolves and sends
+through the rebuilt CLI to a loopback mailbox endpoint. It checks the
+exact reserved notice, the stored receipt, cooldown and exit suppression.
+The checkout can run the control once the linked CLI is available.
+
 #### Start the mailbox supervisor at macOS system startup
 
 Render the LaunchDaemon definition as the repository owner, with the

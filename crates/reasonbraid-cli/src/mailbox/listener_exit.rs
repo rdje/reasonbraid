@@ -8,6 +8,7 @@ use std::{fmt, path::Path, str::FromStr};
 use uuid::Uuid;
 
 const RECORD: &str = "session-exit";
+const GAP_RECORD: &str = "session-exit-supervisor-gap";
 
 /// The exact native session whose owner verified an exit or return.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -62,7 +63,7 @@ impl FromStr for ListenerNativeSession {
     }
 }
 
-/// The observed worker registration and, for new native observers, its session.
+/// A retained exit registration and the native session that departed, when known.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ListenerSessionExit {
@@ -70,6 +71,85 @@ pub struct ListenerSessionExit {
     pub registration: Uuid,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native: Option<ListenerNativeSession>,
+}
+
+/// A live supervisor generation observed between registered workers.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ListenerSupervisorGap {
+    #[serde(with = "super::canonical_uuid")]
+    pub generation: Uuid,
+    #[serde(with = "super::canonical_uuid::optional")]
+    pub last_worker_registration: Option<Uuid>,
+}
+
+impl ListenerSupervisorGap {
+    pub(super) fn observe(path: &Path) -> Result<Option<Self>, CliError> {
+        let Some(lease) = MailboxRecord::reader(&path.join("supervisor"))? else {
+            return Ok(None);
+        };
+        let managed = path.join("managed");
+        if !lease.is_owned()? || MailboxRecord::is_owned(&managed)? {
+            return Ok(None);
+        }
+        let Some(snapshot) = lease.read_for_poll()? else {
+            return Ok(None);
+        };
+        let last_worker_registration = last_worker_registration(&managed)?;
+        if MailboxRecord::is_owned(&managed)?
+            || !lease.is_owned()?
+            || lease.read_for_poll()?.as_deref() != Some(snapshot.as_slice())
+        {
+            return Ok(None);
+        }
+        let generation = std::str::from_utf8(&snapshot)
+            .ok()
+            .and_then(registration_id);
+        Ok(generation.map(|generation| Self {
+            generation,
+            last_worker_registration,
+        }))
+    }
+
+    pub(super) fn session_exit(&self, native: ListenerNativeSession) -> ListenerSessionExit {
+        ListenerSessionExit {
+            registration: self.generation,
+            native: Some(native),
+        }
+    }
+
+    // The control lock must remain held from validation through publication.
+    pub(super) fn publish(
+        &self,
+        managed: &Path,
+        native: &ListenerNativeSession,
+    ) -> Result<(), CliError> {
+        // Keep the main stop record readable by workers from before gap support.
+        publish_json(&managed.join(GAP_RECORD), self)?;
+        self.session_exit(native.clone()).publish(managed)
+    }
+}
+
+fn last_worker_registration(managed: &Path) -> Result<Option<Uuid>, CliError> {
+    listener_worker::last_registered(managed)?
+        .map(|worker| {
+            registration_id(worker.registration_id())
+                .ok_or_else(|| CliError::state("Invalid managed listener registration.".into()))
+        })
+        .transpose()
+}
+
+fn registration_id(value: &str) -> Option<Uuid> {
+    Uuid::parse_str(value)
+        .ok()
+        .filter(|id| id.to_string() == value)
+}
+
+fn publish_json(path: &Path, record: &impl Serialize) -> Result<(), CliError> {
+    let bytes = serde_json::to_vec(record).map_err(|_| {
+        CliError::state("Could not encode the managed listener session exit.".into())
+    })?;
+    MailboxRecord::open(path)?.publish(&bytes)
 }
 
 impl ListenerSessionExit {
@@ -98,9 +178,24 @@ impl ListenerSessionExit {
                 .ok_or_else(|| CliError::state("Invalid managed listener session exit.".into()))?
         };
         let expected = exit.registration.to_string();
-        Ok(listener_worker::last_registered(managed)?
+        if listener_worker::last_registered(managed)?
             .is_some_and(|worker| worker.registration_id() == expected)
-            .then_some(exit))
+        {
+            return Ok(Some(exit));
+        }
+        if exit.native.is_none() {
+            return Ok(None);
+        }
+        let Some(gap) = MailboxRecord::read_current(&managed.join(GAP_RECORD))?
+            .filter(|bytes| !bytes.is_empty())
+        else {
+            return Ok(None);
+        };
+        let gap: ListenerSupervisorGap = serde_json::from_slice(&gap)
+            .map_err(|_| CliError::state("Invalid managed listener supervisor gap.".into()))?;
+        Ok((gap.generation == exit.registration
+            && gap.last_worker_registration == last_worker_registration(managed)?)
+        .then_some(exit))
     }
 
     pub(super) fn for_native(
@@ -112,20 +207,20 @@ impl ListenerSessionExit {
 
     // Callers hold the managed control lock for each write.
     pub(super) fn publish(&self, managed: &Path) -> Result<(), CliError> {
-        let bytes = if self.native.is_some() {
-            serde_json::to_vec(self).map_err(|_| {
-                CliError::state("Could not encode the managed listener session exit.".into())
-            })?
+        if self.native.is_some() {
+            publish_json(&managed.join(RECORD), self)
         } else {
-            self.registration.to_string().into_bytes()
-        };
-        MailboxRecord::open(&managed.join(RECORD))?.publish(&bytes)
+            MailboxRecord::open(&managed.join(RECORD))?
+                .publish(self.registration.to_string().as_bytes())
+        }
     }
 
     pub(super) fn clear(managed: &Path) -> Result<(), CliError> {
-        let path = managed.join(RECORD);
-        if MailboxRecord::read_current(&path)?.is_some_and(|bytes| !bytes.is_empty()) {
-            MailboxRecord::open(&path)?.publish(b"")?;
+        for record in [RECORD, GAP_RECORD] {
+            let path = managed.join(record);
+            if MailboxRecord::read_current(&path)?.is_some_and(|bytes| !bytes.is_empty()) {
+                MailboxRecord::open(&path)?.publish(b"")?;
+            }
         }
         Ok(())
     }

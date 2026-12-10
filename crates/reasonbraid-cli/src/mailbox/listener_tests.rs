@@ -65,6 +65,76 @@ impl Drop for Fixture {
 }
 
 #[test]
+fn native_session_exit_accepts_only_the_live_initial_supervisor_gap() {
+    let fixture = Fixture::new("http://127.0.0.1:1".into());
+    let generation = Uuid::now_v7();
+    let running = MailboxRecord::open(&fixture.managed.join("control")).unwrap();
+    running.publish(b"running").unwrap();
+    drop(running);
+    let supervisor_path = fixture.binding.join("supervisor");
+    let native: ListenerNativeSession = "pi:fixture-session".parse().unwrap();
+    let gap = ListenerSupervisorGap {
+        generation,
+        last_worker_registration: None,
+    };
+    let stop = |gap| {
+        run_listener_supervisor_exit(
+            &fixture.cfg,
+            &fixture.state,
+            Some("fixture"),
+            false,
+            gap,
+            native.clone(),
+        )
+        .map(|report| {
+            serde_json::from_str::<Value>(&report).unwrap()["stop_requested"]
+                .as_bool()
+                .unwrap()
+        })
+        .unwrap()
+    };
+    assert!(!stop(gap.clone()));
+    {
+        let supervisor = MailboxRecord::open(&supervisor_path).unwrap();
+        supervisor
+            .publish(Uuid::now_v7().to_string().as_bytes())
+            .unwrap();
+        assert!(!stop(gap.clone()));
+    }
+    let supervisor = MailboxRecord::open(&supervisor_path).unwrap();
+    supervisor
+        .publish(gap.generation.to_string().as_bytes())
+        .unwrap();
+    assert_eq!(
+        ListenerSupervisorGap::observe(&fixture.binding).unwrap(),
+        Some(gap.clone())
+    );
+    assert!(stop(gap.clone()));
+    let record = MailboxRecord::read_current(&fixture.managed.join("session-exit"))
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&record).unwrap(),
+        json!({
+            "registration": generation.to_string(),
+            "native": {"harness": "pi", "session": "fixture-session"},
+        })
+    );
+    assert_eq!(
+        ListenerSessionExit::for_native(&fixture.managed, &native).unwrap(),
+        Some(ListenerSessionExit {
+            registration: generation,
+            native: Some(native.clone()),
+        })
+    );
+    run_listener_stop(&fixture.cfg, &fixture.state, Some("fixture"), false).unwrap();
+    assert!(!stop(gap));
+    assert!(ListenerSessionExit::read(&fixture.managed)
+        .unwrap()
+        .is_none());
+}
+
+#[test]
 fn managed_listener_status_reads_a_concurrent_stream_update() {
     let fixture = Fixture::new("http://127.0.0.1:1".into());
     let _binding = MailboxRecord::open(&fixture.binding).unwrap();

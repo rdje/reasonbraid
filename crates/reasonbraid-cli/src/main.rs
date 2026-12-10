@@ -602,8 +602,14 @@ enum MailboxListenerCommand {
         /// Apply the stop only to this live registration from status --owner.
         #[arg(long)]
         if_registration: Option<uuid::Uuid>,
+        /// Apply a native exit only to this supervisor generation from status --owner.
+        #[arg(long, requires_all = ["session_exit", "native_session"], conflicts_with = "if_registration")]
+        if_supervisor_generation: Option<uuid::Uuid>,
+        /// Include the gap's last worker registration when status reports one.
+        #[arg(long, requires = "if_supervisor_generation")]
+        if_last_worker_registration: Option<uuid::Uuid>,
         /// Preserve a verified native exit as the reason for the stop.
-        #[arg(long, requires = "if_registration")]
+        #[arg(long)]
         session_exit: bool,
         /// Exact departing session as HARNESS:SESSION.
         #[arg(long, requires = "session_exit")]
@@ -2489,6 +2495,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     if_registration: Some(registration),
                     session_exit: true,
                     native_session,
+                    ..
                 },
         }) => reasonbraid_cli::mailbox::run_listener_session_exit(
             cfg,
@@ -2500,6 +2507,39 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 native: native_session,
             },
         ),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command:
+                MailboxListenerCommand::Stop {
+                    if_supervisor_generation: Some(generation),
+                    if_last_worker_registration: last_worker_registration,
+                    session_exit: true,
+                    native_session: Some(native),
+                    ..
+                },
+        }) => reasonbraid_cli::mailbox::run_listener_supervisor_exit(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+            reasonbraid_cli::mailbox::ListenerSupervisorGap {
+                generation,
+                last_worker_registration,
+            },
+            native,
+        ),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            command:
+                MailboxListenerCommand::Stop {
+                    session_exit: true, ..
+                },
+            ..
+        }) => Err(reasonbraid_cli::CliError::usage(
+            "Supply --if-registration or --if-supervisor-generation for a verified native exit."
+                .into(),
+        )),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

@@ -55,8 +55,8 @@ restored the exact listener when the enrolled conversation became visible.
 Background history and a minimized browser preserved the retained exit.
 The probe closed the browser after the return and confirmed the restored
 listener survived. The protected return route refused other sessions,
-untrusted requests, independent API owners and an operator stop. Use the
-[mailbox panel](harness-events.md#manage-the-mailbox-listener-in-dsh-web) for
+untrusted requests and independent API owners. An operator stop stayed in
+force. Use the [mailbox panel](harness-events.md#manage-the-mailbox-listener-in-dsh-web) for
 explicit release. The remaining Web lifecycle work in
 `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4` is native departure. Its child
 `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2` reopens when DSH publishes an

@@ -54468,7 +54468,7 @@ silently promoted.
                         terminal controls with the same rebuilt CLI. Fix any
                         failure before the shared lifecycle qualification.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7`
-                      Status: `pending` — retain a verified departure during a supervisor's worker gap.
+                      Status: `active` — retain a verified departure during a supervisor's worker gap.
                       Owner: engineering, before shared lifecycle rollout.
                       Reproduction: hold a managed supervisor lease after its
                         previous worker is gone and before it publishes a
@@ -54482,6 +54482,14 @@ silently promoted.
                         under the existing control lock when no worker is
                         registered. Preserve the native session match and
                         refuse stale evidence after a replacement takes over.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.1`
+                        Status: `done` — the linked listener CLI retained a verified exit through the exact supervisor gap.
+                        Owner: engineering, REASONBRAID-REPAIR-2132 after clean `8490a606e`.
+                        Acceptance: observe the live supervisor generation and last published worker together. Under the existing control lock require the same generation, the same last worker and no live replacement. Cover the initial gap, a replacement followed by another gap, a different generation, exact native return and an intervening operator stop. Keep the existing worker proof compatible.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2`
+                        Status: `pending` — use verified supervisor-gap departure in all five harness adapters.
+                        Owner: engineering, immediately after the guarded CLI operation.
+                        Acceptance: preserve the exact native ownership rules for Codex, Claude Code, Kimi Code, Pi and DSH. Use the same guarded exit during a supervisor gap as when a worker is present. Verify that session mismatch, unrelated detach and failed observations leave listeners available.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3`
                   Status: `active` — bind supported native exit and resume observations.
                   Owner: engineering, per-harness adapter work after `.7.3.1.9.7.4.5.2`.
@@ -55101,7 +55109,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2` | `pending` | Use the verified supervisor-gap guard in all five native harness adapters. |
+| 1vin46 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.1` | `done` | The linked CLI stopped the exact supervisor gap and rejected a retired worker observation. |
 | 1vin44 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.1` | `done` | The stock authenticated Web client restored the exact listener on visible return. |
 | 1vin45 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2` | `deferred` | Verify a native Web departure cause when DSH publishes an authenticated owner signal. |
 | 1vin41 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4.1` | `done` | The signed macOS release and upstream event reference offered no verified public confirmed-quit cause. |
@@ -101805,3 +101814,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The Web probe kept both rendered panel actions, declined missing credentials or origin, foreign origin, a different session and a separate authenticated API owner, and required the explicit panel for departure. With the verified macOS `APP_BUNDLE`, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app "$APP_BUNDLE"` passed Desktop menu release, manual return and automatic exact selection. Node syntax checks, Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the interactive CLI matrix, Web walkthrough, lifecycle coverage and qualification chapter. Keep native Web departure assigned to its open task.
 - Commit: REASONBRAID-REPAIR-2131 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2132 | Keep verified exits during supervisor gaps
+- Behavior: Listener status reports a supervisor gap with its held generation and last published worker. A guarded native stop rechecks both under the same lock used to publish a worker. It requires the exact native session, refuses an active replacement, and preserves a matching exit for the exact return. The main exit record keeps the existing JSON shape. The extra gap record ties it to the last observed worker.
+- Limits: The guarded CLI operation passed on private test mailboxes. Existing native adapters still need to submit the gap proof in `.7.3.1.9.7.4.5.2.2.7.2`. Older CLI builds can inspect the compatible record and stop a live supervisor. Applying or resuming a verified gap requires the updated CLI. Shared rollout remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing supervisor test could stop a gap manually, while the verified native path required a live worker registration. The linked test now observes two gaps in one supervisor generation with different worker histories. That reproduces why a generation alone cannot establish that the earlier observation still applies.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_supervisor_recovers_its_worker_and_honors_stop -- --exact --test-threads=1` passed with one passing test in 5.36 seconds. It refused the first gap while the replacement was live and after that replacement exited, accepted the second exact gap, and restored the listener only for the exact native session. The matching `--lib mailbox::listener_tests::native_session_exit_accepts_only_the_live_initial_supervisor_gap` selection passed in 4.70 seconds, including a different generation and an operator stop overriding the retained exit.
+- [x] **NO REGRESSION** — The same serial, guarded Cargo invocation selected `role_listener_excludes_aliases_and_can_restart_after_owner_exit` and passed in 8.40 seconds. An isolated fixture also exercised status and operator stop against the record with the prior checkout `rb`, while a supervisor lease was held. Initial builds caught an unsupported optional UUID encoding and an unqualified CLI error type. The final build reused the existing canonical UUID encoding and passed all three selections. The host slot was released after the guarded commands finished.
+- [x] **LOCKSTEP** — Document the supervisor-gap fields, conditional stop arguments, and exact restart behavior in the CLI and harness chapters. Keep native adapter adoption as the next task.
+- Commit: REASONBRAID-REPAIR-2132 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.1).

@@ -6261,6 +6261,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
         .route("/v1/messages", get(inbox))
         .with_state(requests.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
     let mut state = StateFile {
         version: 3,
         ..StateFile::default()
@@ -6271,7 +6272,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
             kind: "role".into(),
             id: role,
             tenant: TenantId::new().to_string(),
-            server: Some(format!("http://{}", listener.local_addr().unwrap())),
+            server: Some(origin.clone()),
         },
     );
     state.save(&directory).unwrap();
@@ -6313,6 +6314,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     let ready_notice = "ReasonBraid mailbox connected. 1 waiting.";
     let mut supervisor = launch();
     let supervisor_id = supervisor.id().unwrap();
+    let supervisor_pid = Pid::from_raw(i32::try_from(supervisor_id).unwrap()).unwrap();
     let mut notices = BufReader::new(supervisor.stdout.take().unwrap()).lines();
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let first = worker_pid(supervisor_id);
@@ -6423,7 +6425,66 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
         .join("managed");
     let snapshot = managed_directory.join("activity/state.json");
     let first_snapshot = std::fs::read(&snapshot).unwrap();
+    let status = async || {
+        let (ok, output, error) = rb_with_input(
+            &fixture,
+            None,
+            &[
+                "mailbox", "listener", "status", "--as", "trial", "--stream", "--owner",
+            ],
+            None,
+        )
+        .await;
+        assert!(ok, "{error}");
+        serde_json::from_str::<Value>(&output).unwrap()
+    };
+    let wait_for_gap = async || {
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                let report = status().await;
+                if !report["owned"].as_bool().unwrap() && report["supervisor_gap"].is_object() {
+                    return report["supervisor_gap"].clone();
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the worker released the binding without losing its supervisor")
+    };
+    let native_session = "pi:enrolled-session";
+    let assert_gap_stop = async |gap: &Value, requested| {
+        let (ok, output, error) = rb_with_input(
+            &fixture,
+            None,
+            &[
+                "mailbox",
+                "listener",
+                "stop",
+                "--as",
+                "trial",
+                "--session-exit",
+                "--native-session",
+                native_session,
+                "--if-supervisor-generation",
+                gap["generation"].as_str().unwrap(),
+                "--if-last-worker-registration",
+                gap["last_worker_registration"].as_str().unwrap(),
+            ],
+            None,
+        )
+        .await;
+        assert!(ok, "{error}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&output).unwrap(),
+            json!({"stop_requested": requested})
+        );
+    };
+    let first_registration = status().await["owner"]["worker"]["registration"].clone();
+    kill_process(supervisor_pid, Signal::STOP).unwrap();
     kill_process(first, Signal::KILL).unwrap();
+    let first_gap = wait_for_gap().await;
+    assert_eq!(first_gap["last_worker_registration"], first_registration);
+    kill_process(supervisor_pid, Signal::CONT).unwrap();
     assert_eq!(
         next_notice(&mut notices).await,
         "ReasonBraid mailbox worker exited unexpectedly. Restarting."
@@ -6443,6 +6504,8 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let replacement = worker_pid(supervisor_id);
     assert_ne!(replacement, first);
+    assert_gap_stop(&first_gap, false).await;
+    assert!(status().await["session_exit"].is_null());
     for (follower, lines, format, expected, _, _) in &mut followers {
         if *format == Some("--events") {
             assert_eq!(next_notice(lines).await, r#"{"event":"unavailable"}"#);
@@ -6454,28 +6517,90 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     assert_eq!(inbox_reads.load(Ordering::SeqCst), 3);
 
     // Hold our supervisor so stop lands after worker loss and before recovery.
-    let supervisor_pid = Pid::from_raw(i32::try_from(supervisor_id).unwrap()).unwrap();
+    let replacement_registration = status().await["owner"]["worker"]["registration"].clone();
     kill_process(supervisor_pid, Signal::STOP).unwrap();
     kill_process(replacement, Signal::KILL).unwrap();
-    let (ok, out, err) = rb_with_input(
-        &fixture,
-        None,
-        &["mailbox", "listener", "stop", "--as", "trial"],
-        None,
-    )
-    .await;
-    kill_process(supervisor_pid, Signal::CONT).unwrap();
-    assert!(ok, "{err}");
+    let second_gap = wait_for_gap().await;
+    assert_eq!(second_gap["generation"], first_gap["generation"]);
     assert_eq!(
-        serde_json::from_str::<Value>(&out).unwrap(),
-        json!({"stop_requested": true})
+        second_gap["last_worker_registration"],
+        replacement_registration
     );
+    assert_ne!(second_gap, first_gap);
+    assert_gap_stop(&first_gap, false).await;
+    assert_gap_stop(&second_gap, true).await;
+    assert_gap_stop(&second_gap, true).await;
+    assert_eq!(
+        status().await["session_exit"],
+        json!({
+            "registration": second_gap["generation"], "native": {"harness": "pi", "session": "enrolled-session"},
+        })
+    );
+    kill_process(supervisor_pid, Signal::CONT).unwrap();
     let exit = tokio::time::timeout(Duration::from_secs(5), supervisor.wait())
         .await
         .expect("supervisor did not stop")
         .unwrap();
     assert!(exit.success());
     assert_eq!(requests.load(Ordering::SeqCst), 2);
+
+    let resume = async |native: &str| {
+        let (ok, output, error) = rb_with_input(
+            &fixture,
+            None,
+            &[
+                "mailbox",
+                "listener",
+                "start",
+                "--as",
+                "trial",
+                "--if-exit-registration",
+                second_gap["generation"].as_str().unwrap(),
+                "--native-session",
+                native,
+            ],
+            None,
+        )
+        .await;
+        assert!(ok, "{error}");
+        output
+    };
+    assert_eq!(
+        resume("pi:unrelated-session").await,
+        "No matching exited mailbox listener to resume.\n"
+    );
+    let _stop_resumed = StopListener {
+        state: &directory,
+        server: &origin,
+        role: "trial",
+    };
+    assert_eq!(resume(native_session).await, "Mailbox listener ready.\n");
+    let resumed = status().await;
+    assert!(resumed["session_exit"].is_null());
+    assert_ne!(
+        resumed["owner"]["worker"]["registration"],
+        replacement_registration
+    );
+    assert_gap_stop(&second_gap, false).await;
+    let (ok, _, error) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "listener", "stop", "--as", "trial"],
+        None,
+    )
+    .await;
+    assert!(ok, "{error}");
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let report = status().await;
+            if report["owned"] == false && report["supervisor_gap"].is_null() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("the resumed listener and supervisor did not stop");
 
     let mut supervisor = launch();
     let mut notices = BufReader::new(supervisor.stdout.take().unwrap()).lines();
@@ -6487,7 +6612,7 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
         .expect("worker outlived its supervisor lease")
         .unwrap();
     assert_eq!(remaining, None);
-    assert_eq!(requests.load(Ordering::SeqCst), 3);
+    assert_eq!(requests.load(Ordering::SeqCst), 4);
     server.abort();
     let _ = server.await;
 }

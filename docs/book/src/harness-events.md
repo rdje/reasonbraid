@@ -939,8 +939,10 @@ for release and automatically restore the listener on visible exact return.
 Native Web departure, native Desktop Quit and shared rollout remain pending.
 Each host adapter verifies the exit against the exact enrolled session and
 current worker, stops that listener and records that the peer is intentionally
-offline. The checkout records that
-worker's registration, harness, and exact native session ID. The host
+offline. The checkout records the worker's registration, harness and exact
+native session ID. The [guarded listener command](cli.md#keep-a-mailbox-listener-running-with-recovery)
+also accepts a verified exit during a supervisor gap. The harness adapters
+still need to use that guard when their worker is absent. The host
 attaches a current listener when it verifies that same session's return.
 A different session enrolled under the same mailbox role cannot consume
 the retained exit. The saved mailbox, queued mail within its retention,

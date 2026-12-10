@@ -73,7 +73,7 @@ pub use kimi_managed_wake::{
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use listener_exit::{ListenerNativeSession, ListenerSessionExit};
+pub use listener_exit::{ListenerNativeSession, ListenerSessionExit, ListenerSupervisorGap};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_supervisor::{
     run_listener_start, run_listener_start_when, run_listener_supervisor,
@@ -1035,6 +1035,9 @@ pub fn run_listener_status(
             }
             None => Value::Null,
         };
+        if let Ok(Some(gap)) = ListenerSupervisorGap::observe(&path) {
+            status["supervisor_gap"] = json!(gap);
+        }
     }
     if with_harness {
         append_harness_status(&path, &mut status);
@@ -1340,7 +1343,7 @@ pub async fn run_managed_listener(
     };
     let (_registration, _worker, control, stream, mut activity_log, codex_outcome) = {
         // A stop and a new registration observe the same serialization lock.
-        let record = MailboxRecord::open(&managed.join("control"))?;
+        let record = MailboxRecord::open_with_observers(&managed.join("control"))?;
         if supervisor.is_some() && !listener_should_run(record.load()?)? {
             return Ok(());
         }
@@ -1465,10 +1468,33 @@ pub fn run_listener_session_exit(
     )
 }
 
+/// Stop the exact supervisor observed without a registered worker.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_supervisor_exit(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    gap: ListenerSupervisorGap,
+    native: ListenerNativeSession,
+) -> Result<String, CliError> {
+    request_listener_stop(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        ListenerStop::SupervisorGap { gap, native },
+    )
+}
+
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 enum ListenerStop {
     Operator(Option<uuid::Uuid>),
     Native(ListenerSessionExit),
+    SupervisorGap {
+        gap: ListenerSupervisorGap,
+        native: ListenerNativeSession,
+    },
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1488,34 +1514,41 @@ fn request_listener_stop(
     let has_owner = || -> Result<bool, CliError> {
         Ok(MailboxRecord::is_owned(&supervisor)? || MailboxRecord::is_owned(&managed)?)
     };
-    let (registration, exit) = match &request {
-        ListenerStop::Operator(registration) => (*registration, None),
-        ListenerStop::Native(exit) => (Some(exit.registration), Some(exit)),
+    let exit = match &request {
+        ListenerStop::Operator(_) => None,
+        ListenerStop::Native(exit) => Some(exit.clone()),
+        ListenerStop::SupervisorGap { gap, native } => Some(gap.session_exit(native.clone())),
     };
-    let manual_stop = registration.is_none();
+    let manual_stop = matches!(&request, ListenerStop::Operator(None));
     let stop_requested =
         if has_owner()? || (manual_stop && ListenerSessionExit::read(&managed)?.is_some()) {
-            let control = MailboxRecord::open(&managed.join("control"))?;
-            // A replacement worker needs this lock to publish its registration.
-            let active = match registration {
-                Some(registration) => {
+            let control = MailboxRecord::open_with_observers(&managed.join("control"))?;
+            // Both a replacement supervisor and a replacement worker need this lock to publish.
+            let active = match &request {
+                ListenerStop::Operator(Some(registration))
+                | ListenerStop::Native(ListenerSessionExit { registration, .. }) => {
                     let expected = registration.to_string();
                     listener_worker::observe(&managed)?
                         .is_some_and(|worker| worker.registration_id() == expected)
                 }
-                None => has_owner()?,
+                ListenerStop::Operator(None) => has_owner()?,
+                ListenerStop::SupervisorGap { gap, .. } => {
+                    ListenerSupervisorGap::observe(&path)?.as_ref() == Some(gap)
+                }
             };
             if exit.is_none() && (manual_stop || active) {
                 ListenerSessionExit::clear(&managed)?;
             }
             if active && control.load()?.as_deref() != Some(b"stop") {
-                if let Some(exit) = exit {
-                    exit.publish(&managed)?;
+                match &request {
+                    ListenerStop::Operator(_) => (),
+                    ListenerStop::Native(exit) => exit.publish(&managed)?,
+                    ListenerStop::SupervisorGap { gap, native } => gap.publish(&managed, native)?,
                 }
                 // Until this publication, readers ignore the staged exit record.
                 control.publish(b"stop")?;
             }
-            active && (exit.is_none() || ListenerSessionExit::read(&managed)?.as_ref() == exit)
+            active && (exit.is_none() || ListenerSessionExit::read(&managed)? == exit)
         } else {
             false
         };

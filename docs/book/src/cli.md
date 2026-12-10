@@ -1264,10 +1264,9 @@ rb mailbox listener stop --as myproject-agent --if-registration "$REGISTRATION_I
 
 The check and stop use the same lock as worker registration. A stale ID,
 another role's ID or a worker without a live registration returns
-`stop_requested: false`. This also applies during a supervisor's gap between
-workers. Use `status --stream --owner` to verify ownership release after a
-successful stop. The paired harness adapters use this guard when releasing
-a listener after a verified exit.
+`stop_requested: false`. Use `status --stream --owner` to verify ownership
+release after a successful stop. The paired harness adapters use this guard
+when releasing a listener after a verified exit.
 
 After verifying an intentional native exit, the host can use the checkout
 CLI's guarded stop with `--session-exit` and `--native-session`. Give the
@@ -1280,12 +1279,32 @@ rb mailbox listener stop --as myproject-agent --if-registration "$REGISTRATION_I
   --session-exit --native-session "$native_session"
 ```
 
-`status --stream --owner` reports the departed worker in
-`session_exit.registration` and its identity in `session_exit.native.harness`
-and `session_exit.native.session`. Check `owned: false` to confirm the
-worker released its lock. An ordinary operator stop or an explicit listener
-start clears the exit record. After verifying the same native session's
-return, use the exact exit registration and native session together.
+During a managed supervisor's gap between workers, `status --stream --owner`
+can report `supervisor_gap.generation` and `supervisor_gap.last_worker_registration`.
+Use the two values from that same report only after the enrolled native owner
+confirms departure. If the binding has never registered a worker, the last
+worker is `null`. Omit `--if-last-worker-registration` in that case.
+
+```bash
+rb mailbox listener stop --as myproject-agent --session-exit \
+  --native-session "$native_session" \
+  --if-supervisor-generation "$SUPERVISOR_GENERATION" \
+  --if-last-worker-registration "$LAST_WORKER_REGISTRATION"
+```
+
+The guarded gap stop requires the same supervisor generation, no registered
+worker and the same last worker. A replacement invalidates the old gap even
+if the replacement has already stopped. The CLI reports `stop_requested: false`
+when the observation has changed.
+
+`status --stream --owner` reports the verified exit in `session_exit`. Its
+`registration` identifies the departed worker or the supervisor generation
+from an accepted gap. `native.harness` and `native.session` identify the
+departed conversation. Check `owned: false` and wait for `supervisor_gap`
+to disappear to confirm the old ownership has drained. An ordinary operator
+stop clears the exit record. An explicit listener start replaces it as the
+new worker takes ownership. After verifying the same native session's return,
+use the exact exit registration and native session together.
 
 ```bash
 rb mailbox listener start --as myproject-agent --if-exit-registration "$EXIT_REGISTRATION" \

@@ -26,7 +26,7 @@ from probe_pi_listener_exit import wait_for, write_json
 from supervise_mailboxes import main as supervisor_main, read_catalog_report, report_destination, supervise
 from harness_private_store import Directory
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
-from mailbox_host_ownership import claim_mailbox_owner, mailbox_owner, store_owner
+from mailbox_host_ownership import claim_mailbox_owner, mailbox_owner, open_ownership_store, store_owner
 from mailbox_worktree import current_worktree, require_ignored_paths
 
 
@@ -768,6 +768,15 @@ def probe_host_ownership(work):
     authority = work / "ownership"
     authority.mkdir(mode=0o700)
     relative = authority.relative_to(ROOT).as_posix()
+
+    def observe(binding):
+        with open_ownership_store(relative) as store:
+            return mailbox_owner(store, binding)
+
+    def claim(binding, candidate, directory=relative):
+        with open_ownership_store(directory) as store:
+            return claim_mailbox_owner(store, binding, candidate)
+
     scopes = []
     original_directory = Path.cwd()
     try:
@@ -786,16 +795,15 @@ def probe_host_ownership(work):
     first, contender = scopes
     require(first["scope"] != contender["scope"], "Independent worktrees had identical owner scopes")
     binding = sha256(b"original fixture binding").hexdigest()
-    require(mailbox_owner(relative, binding) is None and not any(authority.iterdir()),
+    require(observe(binding) is None and not any(authority.iterdir()),
             "Read-only inspection created ownership state")
-    require(claim_mailbox_owner(relative, binding, first) == first, "The first owner was not retained")
+    require(claim(binding, first) == first, "The first owner was not retained")
     record = authority / f"owner-{binding}.json"
     snapshot = record.stat()
     require(snapshot.st_mode & 0o077 == 0 and str(work) not in record.read_text(),
             "The ownership record used a host path or public permissions")
-    require(claim_mailbox_owner(relative, binding, contender) == first
-            and claim_mailbox_owner(relative, binding, first) == first
-            and os.path.samestat(snapshot, record.stat()) and mailbox_owner(relative, binding) == first,
+    require(claim(binding, contender) == first and claim(binding, first) == first
+            and os.path.samestat(snapshot, record.stat()) and observe(binding) == first,
             "A conflict or exact retry changed the durable owner")
 
     other_binding = sha256(b"another fixture binding").hexdigest()
@@ -803,15 +811,16 @@ def probe_host_ownership(work):
     with lock.open("wb") as held:
         fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
-            claim_mailbox_owner(relative, other_binding, contender)
+            claim(other_binding, contender)
         except BlockingIOError:
-            require(mailbox_owner(relative, other_binding) is None, "A busy lock published an owner")
+            require(observe(other_binding) is None, "A busy lock published an owner")
         else:
             raise RuntimeError("Another claim passed a held ownership lock")
         child_code = """import json, sys
-from mailbox_host_ownership import claim_mailbox_owner
+from mailbox_host_ownership import claim_mailbox_owner, open_ownership_store
 try:
-    claim_mailbox_owner(sys.argv[1], sys.argv[2], json.loads(sys.argv[3]))
+    with open_ownership_store(sys.argv[1]) as store:
+        claim_mailbox_owner(store, sys.argv[2], json.loads(sys.argv[3]))
 except BlockingIOError:
     raise SystemExit(4)
 """
@@ -820,21 +829,20 @@ except BlockingIOError:
                                 cwd=ROOT, env=dict(os.environ, PYTHONPATH=python_path),
                                 capture_output=True, text=True, timeout=5)
         require(result.returncode == 4, result.stderr or "A separate process passed a held ownership lock")
-    require(claim_mailbox_owner(relative, other_binding, contender) == contender,
+    require(claim(other_binding, contender) == contender,
             "A different binding failed after its lock released")
 
     broken = b'{"scope":"invalid","scope":"duplicated"}\n'
     record.write_bytes(broken)
-    for observe in (lambda: mailbox_owner(relative, binding),
-                    lambda: claim_mailbox_owner(relative, binding, contender)):
+    for operation in (lambda: observe(binding), lambda: claim(binding, contender)):
         try:
-            observe()
+            operation()
         except ValueError:
             require(record.read_bytes() == broken, "Invalid ownership evidence was modified")
         else:
             raise RuntimeError("Invalid ownership evidence was accepted")
     try:
-        claim_mailbox_owner("docs", binding, first)
+        claim(binding, first, "docs")
     except ValueError as error:
         require("Git-ignored" in str(error), "An unignored owner directory failed for the wrong reason")
     else:
@@ -852,9 +860,9 @@ except BlockingIOError:
 
     with patch.object(Directory, "create_file", replace_before_publication):
         try:
-            claim_mailbox_owner(moving.relative_to(ROOT).as_posix(), binding, first)
+            claim(binding, first, moving.relative_to(ROOT).as_posix())
         except ValueError as error:
-            require("changed during publication" in str(error), "A replacement failed for the wrong reason")
+            require("ownership directory changed" in str(error), "A replacement failed for the wrong reason")
         else:
             raise RuntimeError("Ownership was published through a replaced directory")
     require(not any(moving.iterdir()) and [path.suffix for path in moved.iterdir()] == [".lock"],
@@ -870,13 +878,132 @@ except BlockingIOError:
 
     with patch.object(Directory, "create_file", replace_lock):
         try:
-            claim_mailbox_owner(relative, changed_binding, contender)
+            claim(changed_binding, contender)
         except ValueError as error:
-            require("lock changed" in str(error) and mailbox_owner(relative, changed_binding) is None,
+            require("lock changed" in str(error) and observe(changed_binding) is None,
                     "A replaced lock did not prevent publication")
         else:
             raise RuntimeError("Ownership was published without the live registry lock")
     print("The private host registry retains one exact store owner per binding and refuses competing or invalid state.")
+
+
+def probe_scoped_ownership(work):
+    authority = work / "shared-authority"
+    authority.mkdir(mode=0o700)
+    registry = authority.relative_to(ROOT).as_posix()
+    binding = sha256(b"shared recovery fixture binding").hexdigest()
+    peer, contender = (work / name for name in ("enrolled-peer", "duplicate-peer"))
+    evidence = {"binding": binding, "supervision": {"state": "supervised"},
+                "lifecycle": {"state": "clear"}, "native_pairing": {"harness": "pi", "state": "matching"},
+                "enrollment_expectation": {"state": "verified", "session_digest": sha256(b"exact session").hexdigest()}}
+    for workspace in (peer, contender):
+        state = fixture_worktree(workspace) / "cli"
+        state.mkdir(mode=0o700)
+        write_json(state / "fixture-health.json", evidence)
+
+    shim = work / "rb"
+    shim.write_text('''#!/bin/sh
+test "$1 $2" = "mailbox listener" || exit 90
+if [ "$4" = "--help" ]; then
+  case "$3" in
+    saved-roles) exit 0;;
+    health) printf '%s\\n' --expect-enrolled-session;;
+    start) test "$FIXTURE_LEGACY_RB" = 1 || printf '%s\\n' --if-binding;;
+    *) exit 91;;
+  esac
+  exit 0
+fi
+test "$REASONBRAID_CLI_STATE" = "$(pwd -P)/.mailbox/cli" || exit 92
+case "$3 $4 $5" in
+  'saved-roles  ') printf '%s\\n' '{"roles":["fixture-peer"]}';;
+  'health --as=fixture-peer --expect-enrolled-session') cat "$REASONBRAID_CLI_STATE/fixture-health.json";;
+  'start --as=fixture-peer --preserve-stop')
+    test "$6" = "--if-binding=$FIXTURE_BINDING" || exit 93
+    printf '%s\\n' "$6" >> "$REASONBRAID_CLI_STATE/start.log"
+    if [ -f "$REASONBRAID_CLI_STATE/stopped" ]; then
+      printf '%s\\n' 'Mailbox listener is stopped.'
+    fi;;
+  *) exit 94;;
+esac
+''', encoding="utf-8")
+    shim.chmod(0o700)
+    env = dict(os.environ, PATH=f"{work}{os.pathsep}{os.environ['PATH']}", FIXTURE_BINDING=binding)
+    selection = ["--worktree", "--saved-state-dir", ".mailbox/cli", "--ownership-state-dir", registry]
+    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), *selection]
+
+    def run(workspace, mode, *, code=0, executable=command, environment=env):
+        result = subprocess.run([*executable, *mode], cwd=workspace, env=environment,
+                                capture_output=True, text=True, timeout=10)
+        require(result.returncode == code, result.stderr or result.stdout)
+        return result
+
+    legacy = run(peer, ["--once"], code=2, environment=dict(env, FIXTURE_LEGACY_RB="1"))
+    require("start --if-binding" in legacy.stderr and not any(authority.iterdir()),
+            "An older CLI could acquire an owner before exact recovery was supported")
+    report_alias = authority / f"owner-{binding}.json"
+    refused = run(ROOT, ["--once", "--report-file", report_alias.relative_to(ROOT).as_posix()], code=2,
+                  executable=[sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+                              "--worktree", "--ownership-state-dir", registry])
+    require("separate from mailbox ownership" in refused.stderr and not report_alias.exists(),
+            "An append target could create or alter an ownership record")
+    read_only = json.loads(run(contender, ["--check-health"], code=1).stdout)
+    require(read_only["mailboxes"][0]["compliance"]["reason"] == "ownership_unclaimed" and not any(authority.iterdir()),
+            "Health inspection reserved a mailbox or counted an unclaimed worker as healthy")
+    lock = authority / f"owner-{binding}.lock"
+    with lock.open("wb") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        busy = json.loads(run(contender, ["--once"], code=1).stdout)["enrollments"][0]
+        require(busy["host_ownership"] == {"state": "unavailable", "reason": "registry_busy"}
+                and not report_alias.exists(), "A busy registry could authorize recovery")
+
+    if sys.platform == "darwin":
+        report_file = ".mailbox/supervision.jsonl"
+        renderer = [sys.executable, "-B", str(ROOT / "deploy/render_mailbox_launch_daemon.py"), *selection]
+        emitted = subprocess.run([*renderer, "--report-file", report_file], cwd=peer, env=env,
+                                 capture_output=True, timeout=10)
+        require(emitted.returncode == 0, emitted.stderr.decode())
+        job = plistlib.loads(emitted.stdout)
+        require(job["ProgramArguments"][-2:] == ["--ownership-state-dir", registry],
+                "The rendered startup command dropped the shared registry")
+        run(peer, ["--once"], executable=job["ProgramArguments"], environment={**env, **job["EnvironmentVariables"]})
+        recovered = json.loads((peer / report_file).read_text())
+    else:
+        recovered = json.loads(run(peer, ["--once"]).stdout)
+
+    original_start = peer / ".mailbox/cli/start.log"
+    duplicate_start = contender / ".mailbox/cli/start.log"
+    owner = recovered["enrollments"][0]["host_ownership"]
+    require(owner["state"] == "owned" and original_start.read_text().splitlines() == [f"--if-binding={binding}"],
+            "The admitted scope did not recover through the exact-binding operation")
+    conflict = json.loads(run(contender, ["--once"], code=1).stdout)["enrollments"][0]["host_ownership"]
+    require(conflict["state"] == "conflict" and conflict["owner"] == owner["owner"]
+            and conflict["candidate"]["worktree"] == contender.name and not duplicate_start.exists(),
+            "The competing scope was not reported or started despite the existing owner")
+    duplicate_health = json.loads(run(contender, ["--check-health"], code=1).stdout)["mailboxes"][0]
+    require(duplicate_health["host_ownership"] == conflict and duplicate_health["compliance"]["reason"] == "ownership_conflict",
+            "Ownership conflict did not take precedence over a locally supervised worker")
+    require(json.loads(run(peer, ["--check-health"]).stdout)["mailboxes"][0]["compliance"]["state"] == "healthy",
+            "The verified owner failed the shared-registry health check")
+
+    (original_start.parent / "stopped").touch(mode=0o600)
+    evidence.update(lifecycle={"state": "expected_session_exit"}, supervision={"state": "absent"})
+    write_json(original_start.parent / "fixture-health.json", evidence)
+    stopped = json.loads(run(peer, ["--once"]).stdout)["enrollments"][0]
+    require(stopped["host_ownership"] == owner and stopped["detail"] == "Mailbox listener is stopped.",
+            "Recovery lost the retained exact stop or its owner")
+    departed = json.loads(run(peer, ["--check-health"], code=1).stdout)["mailboxes"][0]
+    require(departed["compliance"]["state"] == "intentional_exit", "The retained exact exit became a reminder candidate")
+    require(json.loads(run(contender, ["--once"], code=1).stdout)["enrollments"][0]["host_ownership"] == conflict
+            and not duplicate_start.exists(), "Another worktree took over after the owner stopped")
+
+    saved = report_alias.read_bytes()
+    report_alias.write_text("{}\n", encoding="utf-8")
+    invalid = json.loads(run(peer, ["--once"], code=1).stdout)["enrollments"][0]
+    require(invalid["host_ownership"] == {"state": "unavailable", "reason": "registry_unverified"}
+            and report_alias.read_text() == "{}\n" and len(original_start.read_text().splitlines()) == 2,
+            "Invalid ownership evidence permitted a start or was overwritten")
+    report_alias.write_bytes(saved)
+    print("Scoped recovery admits one verified owner and health reports the competing worktree without claiming it.")
 
 
 def probe_worktree_health(work):
@@ -1879,6 +2006,7 @@ def main():
         return
     if args.ownership_contract:
         probe_host_ownership(work)
+        probe_scoped_ownership(work)
         return
     if args.compliance_contract:
         probe_compliance_state(work)

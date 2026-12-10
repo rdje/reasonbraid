@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
 from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
+from mailbox_host_ownership import claim_mailbox_owner, mailbox_owner, open_ownership_store, require_named_ownership, store_owner
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory, worktree_root
 
 
@@ -141,7 +142,7 @@ def load_catalog(path, worktree=None):
     return enrollments, settings, reminder_senders(catalog.get("reminder_senders", []))
 
 
-def run_mailbox(enrollment, *arguments, worktree=None):
+def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None):
     if worktree is not None and arguments[0] not in {
         "saved-roles", "health", "migrate-origin", "start", "reminder-target", "send-reminder",
     }:
@@ -155,28 +156,69 @@ def run_mailbox(enrollment, *arguments, worktree=None):
     executable = shutil.which("rb")
     if executable is None:
         raise ValueError("the host supervisor could not find rb on its PATH")
-    with worktree_directory(work, worktree), worktree_directory(state, worktree):
-        return subprocess.run(
+    with (worktree_directory(work, worktree),
+          worktree_directory(state, worktree, private=state_identity is not None) as selected):
+        if state_identity is not None:
+            observed = selected.check()
+            if (observed.st_dev, observed.st_ino) != state_identity or not selected.still_named_by(worktree[1]):
+                raise ValueError("The admitted mailbox state directory changed before recovery.")
+        result = subprocess.run(
             [Path(executable).absolute(), "mailbox", "listener", *arguments], cwd=work, env=env,
             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
         )
+        if state_identity is not None and not selected.still_named_by(worktree[1]):
+            raise ValueError("The admitted mailbox state directory changed during recovery.")
+        return result
 
 
-def reconcile(enrollment, onboarding_link, worktree=None):
+def assess_ownership(store, enrollment, evidence, worktree, *, claim=False):
+    if "binding" not in evidence:
+        return {"state": "unavailable", "reason": "binding_unverified"}
+    binding = evidence["binding"]
+    try:
+        candidate = store_owner(worktree, enrollment["state_directory"], evidence["_state_identity"])
+    except (OSError, ValueError):
+        return {"state": "unavailable", "reason": "store_unverified"}
+    try:
+        owner = claim_mailbox_owner(store, binding, candidate) if claim else mailbox_owner(store, binding)
+    except BlockingIOError:
+        return {"state": "unavailable", "reason": "registry_busy"}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return {"state": "unavailable", "reason": "registry_unverified"}
+    if owner is None:
+        return {"state": "unclaimed", "candidate": candidate}
+    if owner["scope"] != candidate["scope"]:
+        return {"state": "conflict", "owner": owner, "candidate": candidate}
+    return {"state": "owned", "owner": owner}
+
+
+def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None):
     selector = f"--as={enrollment['role']}"
+    report = dict(enrollment)
     try:
         if onboarding_link is not None:
             migration = run_mailbox(enrollment, "migrate-origin", selector, "--", onboarding_link, worktree=worktree)
             if migration.returncode != 0:
                 reason = migration.stderr.strip().replace(onboarding_link, "[onboarding link]") or "No CLI detail."
                 return {**enrollment, "ok": False, "detail": f"Origin verification failed. {reason}"}
-        result = run_mailbox(enrollment, "start", selector, "--preserve-stop", worktree=worktree)
+        arguments = ["start", selector, "--preserve-stop"]
+        scope = {"worktree": worktree}
+        if ownership_store is not None:
+            evidence = enrollment_health(enrollment, None, worktree)
+            ownership = assess_ownership(ownership_store, enrollment, evidence, worktree, claim=True)
+            report["host_ownership"] = ownership
+            if ownership["state"] != "owned":
+                return {**report, "ok": False, "detail": "The mailbox does not have a verified owner in this scope."}
+            require_named_ownership(ownership_store)
+            arguments.append(f"--if-binding={evidence['binding']}")
+            scope["state_identity"] = evidence["_state_identity"]
+        result = run_mailbox(enrollment, *arguments, **scope)
     except subprocess.TimeoutExpired:
-        return {**enrollment, "ok": False, "detail": "The mailbox recovery command timed out."}
+        return {**report, "ok": False, "detail": "The mailbox recovery command timed out."}
     except (OSError, ValueError) as error:
-        return {**enrollment, "ok": False, "detail": str(error)}
+        return {**report, "ok": False, "detail": str(error)}
     detail = result.stdout.strip() if result.returncode == 0 else result.stderr.strip()
-    return {**enrollment, "ok": result.returncode == 0, "detail": detail}
+    return {**report, "ok": result.returncode == 0, "detail": detail}
 
 
 def observation_state(observation, supported):
@@ -196,13 +238,15 @@ def reported_pairing(report, expected_harness=None):
     return {"harness": harness, "state": state}
 
 
-def enrollment_health(enrollment, native_session, worktree=None):
+def enrollment_health(enrollment, native_session, worktree=None, ownership_store=None):
     arguments = ["health", f"--as={enrollment['role']}"]
     if native_session is not None:
         arguments.append(f"--expect-native-session={native_session}")
     else:
         arguments.append("--expect-enrolled-session")
     failure = {**enrollment, "ok": False}
+    if ownership_store is not None:
+        failure["host_ownership"] = {"state": "unavailable", "reason": "binding_unverified"}
     try:
         root_path = local_path(".", worktree)
         state_path = local_path(enrollment["state_directory"], worktree)
@@ -243,7 +287,7 @@ def enrollment_health(enrollment, native_session, worktree=None):
         return {**failure, "detail": "The mailbox health command timed out."}
     except (OSError, ValueError):
         return {**failure, "detail": "Mailbox health evidence could not be read."}
-    return {
+    evidence = {
         **enrollment,
         "binding": binding,
         "ok": supervision == "supervised" and pairing["state"] == "matching" and lifecycle == "clear",
@@ -254,6 +298,11 @@ def enrollment_health(enrollment, native_session, worktree=None):
         "_session_key": session_key,
         "_state_identity": (state_identity.st_dev, state_identity.st_ino),
     }
+    if ownership_store is not None:
+        ownership = assess_ownership(ownership_store, enrollment, evidence, worktree)
+        evidence["host_ownership"] = ownership
+        evidence["ok"] = evidence["ok"] and ownership["state"] == "owned"
+    return evidence
 
 
 def saved_roles(enrollment, worktree=None):
@@ -312,6 +361,9 @@ def mark_competing_workers(outcomes):
 
 
 def classify_compliance(row):
+    ownership = row.get("host_ownership", {}).get("state", "owned")
+    if ownership != "owned":
+        return {"state": "host_attention", "reason": f"ownership_{ownership}"}
     if row["ok"]:
         return {"state": "healthy", "reason": "verified_worker"}
     if row.get("competing_workers"):
@@ -339,7 +391,7 @@ def summarize_mailboxes(outcomes):
             by_binding.setdefault(row["binding"], []).append(row)
 
     priority = {"healthy": 0, "intentional_exit": 1, "host_attention": 2, "reminder_candidate": 3}
-    conflict_reasons = {"competing_workers", "pairing_expectation_conflict"}
+    conflict_reasons = {"competing_workers", "pairing_expectation_conflict", "ownership_conflict"}
     mailboxes = []
     for binding, rows in by_binding.items():
         configured = []
@@ -363,6 +415,7 @@ def summarize_mailboxes(outcomes):
             "state_directory": selected["state_directory"],
             "compliance": assessment,
             "_session_key": selected.get("_session_key"),
+            **({"host_ownership": selected["host_ownership"]} if "host_ownership" in selected else {}),
         })
     return mailboxes
 
@@ -397,7 +450,7 @@ def send_reserved_reminder(sender, target, key, worktree=None):
     return message_id
 
 
-def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders, worktree=None):
+def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders, worktree=None, ownership_store=None):
     binding = reservation["binding"]
     outcome = {"binding": binding}
     try:
@@ -407,7 +460,8 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
     sender = senders.get((target["server"], target["tenant_id"]))
     if sender is None or sender["sender_id"] == target["role_id"]:
         return {**outcome, "state": "sender_unavailable"}
-    current = enrollment_health({field: reservation[field] for field in ROLE_FIELDS}, native_session, worktree)
+    enrollment = {field: reservation[field] for field in ROLE_FIELDS}
+    current = enrollment_health(enrollment, native_session, worktree, ownership_store)
     if current.get("binding") != binding or classify_compliance(current)["state"] != "reminder_candidate":
         return {**outcome, "state": "stale_reservation"}
     sender_scope = [target["server"], target["tenant_id"], sender["sender_id"]]
@@ -422,6 +476,9 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
                 return {**outcome, "state": state}
             if not sender_directory.still_named_by(root):
                 return {**outcome, "state": "state_unavailable"}
+            if (ownership_store is not None
+                    and assess_ownership(ownership_store, enrollment, current, worktree)["state"] != "owned"):
+                return {**outcome, "state": "stale_reservation"}
             try:
                 message_id = send_reserved_reminder(sender, target, reservation["idempotency_key"], worktree)
             except (OSError, ValueError, subprocess.TimeoutExpired):
@@ -435,7 +492,7 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
         return {**outcome, "state": "state_unavailable"}
 
 
-def inspect_enrollments(enrollments, settings, *, check_health, worktree=None):
+def inspect_enrollments(enrollments, settings, *, check_health, worktree=None, ownership_store=None):
     outcomes = []
     seen = set()
     for entry in enrollments:
@@ -454,15 +511,17 @@ def inspect_enrollments(enrollments, settings, *, check_health, worktree=None):
             selected = {**enrollment, "role": role}
             configured = settings.get(binding, {})
             if check_health:
-                outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree))
+                outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree, ownership_store))
             else:
-                outcomes.append(reconcile(selected, configured.get("onboarding_link"), worktree))
+                outcomes.append(reconcile(selected, configured.get("onboarding_link"), worktree, ownership_store))
     return outcomes
 
 
-def catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree=None):
+def catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
+                   worktree=None, ownership_store=None):
     observed_at_ns = time.time_ns() if compliance_state is not None else None
-    outcomes = inspect_enrollments(enrollments, settings, check_health=True, worktree=worktree)
+    outcomes = inspect_enrollments(enrollments, settings, check_health=True, worktree=worktree,
+                                   ownership_store=ownership_store)
     outcomes = merge_health_aliases(outcomes)
     mark_competing_workers(outcomes)
     for row in outcomes:
@@ -484,14 +543,14 @@ def catalog_health(enrollments, settings, senders, compliance_state, reminder_ti
             report["reminder_delivery"] = [
                 dispatch_reminder(compliance_state, reservation, observed_at_ns,
                                   settings.get(binding_key(reservation, reservation["role"]), {}).get("native_session"),
-                                  senders, worktree)
+                                  senders, worktree, ownership_store)
                 for reservation in reservations
             ]
     return report
 
 
 def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False,
-                        worktree=None):
+                        worktree=None, ownership_store=None):
     enrollments, settings, senders = load_catalog(path, worktree)
     report = {}
     if isinstance(path, SavedRoleStore):
@@ -501,14 +560,15 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None, remi
         if send_reminders and not senders:
             raise ValueError("--send-reminders requires a configured reminder sender")
         health = catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
-                                worktree)
+                                worktree, ownership_store)
         return {**report, **health}
-    recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False, worktree=worktree)}
+    recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False, worktree=worktree,
+                                                   ownership_store=ownership_store)}
     if compliance_state is None:
         return {**report, **recovery}
     try:
         health = catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
-                                worktree)
+                                worktree, ownership_store)
     except (OSError, ValueError) as error:
         health = {"error": str(error)}
     return {**report, "recovery": recovery, "health": health}
@@ -522,10 +582,14 @@ def same_report_file(directory, name, opened):
     return os.path.samestat(candidate, opened)
 
 
-def require_separate_report(catalog, path, directory, worktree, descriptor=None):
+def require_separate_report(catalog, path, directory, worktree, descriptor=None, *, ownership_store=None):
     if path == catalog:
         raise ValueError("The supervisor report and catalog must use different files.")
     require_ignored_paths(worktree, path)
+    if ownership_store is not None:
+        require_named_ownership(ownership_store)
+        if os.path.samestat(directory.check(), ownership_store[1].check()):
+            raise ValueError("The supervisor report must be separate from mailbox ownership records.")
     opened = None
     if descriptor is not None:
         opened = validate(descriptor, directory.device, directory=False, private=True)
@@ -562,16 +626,16 @@ def require_separate_report(catalog, path, directory, worktree, descriptor=None)
 
 
 @contextmanager
-def report_destination(path, catalog, worktree=None):
+def report_destination(path, catalog, worktree=None, *, ownership_store=None):
     if path is None:
         yield sys.stdout
         return
     with worktree_directory(path.parent, worktree) as directory:
-        require_separate_report(catalog, path, directory, worktree)
+        require_separate_report(catalog, path, directory, worktree, ownership_store=ownership_store)
         descriptor = os.open(path.name, os.O_WRONLY | os.O_APPEND | os.O_CREAT |
                              os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o600, dir_fd=directory.fd)
         try:
-            require_separate_report(catalog, path, directory, worktree, descriptor)
+            require_separate_report(catalog, path, directory, worktree, descriptor, ownership_store=ownership_store)
             with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as report:
                 yield report
         finally:
@@ -579,12 +643,13 @@ def report_destination(path, catalog, worktree=None):
 
 
 def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None,
-              send_reminders=False, worktree=None, report_path=None):
+              send_reminders=False, worktree=None, report_path=None, ownership_store=None):
     previous = None
     while True:
         try:
             report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
-                                         reminder_timing=reminder_timing, send_reminders=send_reminders, worktree=worktree)
+                                         reminder_timing=reminder_timing, send_reminders=send_reminders,
+                                         worktree=worktree, ownership_store=ownership_store)
             checks = (report["recovery"], report["health"]) if "recovery" in report else (report,)
             if any("error" in check for check in checks):
                 exit_code = 2
@@ -598,7 +663,8 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
         if report != previous:
             if report_path is not None:
                 with worktree_directory(report_path.parent, worktree) as directory:
-                    require_separate_report(path, report_path, directory, worktree, output.fileno())
+                    require_separate_report(path, report_path, directory, worktree, output.fileno(),
+                                            ownership_store=ownership_store)
             print(json.dumps(report), file=output, flush=True)
             previous = report
         if once or check_health:
@@ -612,6 +678,8 @@ def add_enrollment_options(parser):
     source.add_argument("--saved-state-dir", help="discover verified roles in one saved CLI store in the selected worktree")
     parser.add_argument("--worktree", action="store_true",
                         help="scope supervision to the current Git worktree, using its default CLI store if no source is set")
+    parser.add_argument("--ownership-state-dir",
+                        help="share an existing private host ownership registry relative to the ReasonBraid checkout")
 
 
 def select_catalog(catalog, saved_state_dir, worktree):
@@ -622,6 +690,21 @@ def select_catalog(catalog, saved_state_dir, worktree):
     store = SavedRoleStore(DEFAULT_SAVED_STATE_DIR if saved_state_dir is None else saved_state_dir)
     load_catalog(store, worktree)
     return store
+
+
+def ownership_configuration(path, worktree, executable):
+    if path is None:
+        return nullcontext()
+    if worktree is None:
+        raise ValueError("--ownership-state-dir requires --worktree")
+    if executable is None:
+        raise ValueError("the host supervisor could not find rb on its PATH")
+    for command, option in (("start", b"--if-binding"), ("health", b"--expect-enrolled-session")):
+        result = subprocess.run([executable, "mailbox", "listener", command, "--help"], cwd=worktree[0],
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+        if result.returncode != 0 or option not in result.stdout.split():
+            raise ValueError(f"the selected rb does not support mailbox listener {command} {option.decode()}")
+    return open_ownership_store(path)
 
 
 def add_compliance_options(parser):
@@ -667,11 +750,12 @@ def main():
             if compliance_state is not None:
                 verify_storage_paths(compliance_state, catalog if isinstance(catalog, Path) else None, report_path,
                                      worktree=worktree)
-            with report_destination(report_path, catalog, worktree) as output:
+            with (ownership_configuration(args.ownership_state_dir, worktree, shutil.which("rb")) as ownership_store,
+                  report_destination(report_path, catalog, worktree, ownership_store=ownership_store) as output):
                 return supervise(catalog, args.once, args.interval, output,
                                  check_health=args.check_health, compliance_state=compliance_state,
                                  reminder_timing=reminder_timing, send_reminders=args.send_reminders,
-                                 worktree=worktree, report_path=report_path)
+                                 worktree=worktree, report_path=report_path, ownership_store=ownership_store)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 

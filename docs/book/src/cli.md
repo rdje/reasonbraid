@@ -1631,13 +1631,9 @@ standalone worker. Different spellings of the same physical state
 directory count as one worker. If the directory is removed or replaced
 during inspection, that row reports an evidence failure.
 
-This comparison covers the rows in one pass. Separate worktree jobs can
-each report healthy for the same mailbox. An isolated two-worktree check
-reproduced that result against the same verified role and origin. The
-checkout has a private registry that retains one owner per verified
-binding. Its focused checks covered competing claims, a separate
-process's lock, and changed or invalid records. Integration with
-recovery and health remains open before fleet rollout.
+This comparison covers the rows in one pass. Separate worktree jobs
+share ownership decisions when they use the same host registry through
+[`--ownership-state-dir`](#share-one-mailbox-owner-across-worktree-jobs).
 
 Each row includes a read-only `compliance` assessment with a state and
 its reason.
@@ -1802,6 +1798,53 @@ checks across all five harnesses. An isolated saved Pi enrollment also
 passed recovery, exact identity and health checks, session privacy, and
 stop retention through the actual scoped supervisor. Live fleet rollout
 remains to be verified.
+
+#### Share one mailbox owner across worktree jobs
+
+Prepare one existing private, Git-ignored ownership directory in the
+ReasonBraid checkout. Use that same checkout and directory for every job
+sharing the host mailbox registry.
+
+```bash
+install -d -m 700 "$REASONBRAID_CHECKOUT/.project-data/mailboxes/host-owners"
+```
+
+From each authorized peer worktree root, run the supervisor with the
+registry path relative to the ReasonBraid checkout. The enrollment and
+report paths still resolve relative to the peer worktree. The rebuilt
+CLI on `PATH` must advertise `start --if-binding` and
+`health --expect-enrolled-session`.
+
+```bash
+PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
+  python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --ownership-state-dir .project-data/mailboxes/host-owners --once
+```
+
+Automatic recovery verifies the saved mailbox binding before recording
+the first physical worktree and store that claims it. Subsequent passes
+require that owner and use `--if-binding` when starting the listener.
+The recorded owner survives retries, supervisor restarts and explicit stops.
+Using the registry leaves an existing manually started worker under its
+current operator control.
+
+Run the same command with `--check-health` in place of `--once` to
+inspect ownership without claiming it. Read `host_ownership.state` on
+the enrollment or mailbox summary.
+
+| State | Meaning |
+| --- | --- |
+| `owned` | This worktree and store match the retained owner. Supervision, pairing and lifecycle still determine health. |
+| `unclaimed` | Health found a verified binding without an owner record. |
+| `conflict` | The report includes the retained `owner` and this worktree's `candidate`. Recovery refuses a competing start and health routes it to host attention. |
+| `unavailable` | The binding, physical store or registry could not be verified, or the claim lock was busy. The row gives a reason. |
+
+Only the verified scope can qualify for a compliance reminder. Reports
+use a worktree label, a worktree-relative state directory and an opaque
+scope fingerprint. Keep any report file in a different directory from
+the ownership records. The focused fixture passed conflict, stop
+retention, read-only health and the emitted macOS command. The linked
+two-worktree check and fleet rollout remain pending.
 
 #### Retain host compliance observations
 
@@ -2044,7 +2087,10 @@ a macOS login domain and access to the project volume.
 
 To start direct saved-store discovery from an authorized peer worktree,
 render with `--worktree` for the default CLI store. Add the same
-`--saved-state-dir` used in the foreground for a custom store.
+`--saved-state-dir` used in the foreground for a custom store. Pass
+`--ownership-state-dir` to the renderer when using the host registry.
+The renderer verifies the CLI capabilities and forwards the registry
+path to the supervisor.
 
 ```bash
 PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \

@@ -17,16 +17,17 @@ KEY = re.compile(r"[0-9a-f]{64}")
 OWNER_FIELDS = {"scope", "worktree", "state_directory"}
 
 
-def store_owner(worktree, state_directory):
+def store_owner(worktree, state_directory, expected_identity=None):
     """Describe the selected physical store without retaining a host path."""
     workspace, root = worktree
     path = local_path(state_directory, worktree)
     with worktree_directory(path, worktree, private=True) as state:
         root_stat = root.check()
         state_stat = state.check()
-        if not state.still_named_by(root):
+        state_identity = (state_stat.st_dev, state_stat.st_ino)
+        if (expected_identity is not None and state_identity != expected_identity) or not state.still_named_by(root):
             raise ValueError("The mailbox state directory changed during ownership inspection.")
-        identity = [root_stat.st_dev, root_stat.st_ino, state_stat.st_dev, state_stat.st_ino]
+        identity = [root_stat.st_dev, root_stat.st_ino, *state_identity]
         return {"scope": sha256(json.dumps(identity).encode()).hexdigest(), "worktree": workspace.name,
                 "state_directory": path.relative_to(workspace).as_posix()}
 
@@ -44,18 +45,34 @@ def owner_bytes(owner):
 
 
 @contextmanager
-def ownership_directory(state_dir, binding):
+def open_ownership_store(state_dir):
+    path = local_path(state_dir)
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), path)
+        with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+            store = root, directory
+            require_named_ownership(store)
+            yield store
+
+
+def require_named_ownership(store):
+    root, directory = store
+    require_named_worktree(ROOT, root)
+    if not directory.still_named_by(root):
+        raise ValueError("The mailbox ownership directory changed during inspection.")
+
+
+@contextmanager
+def ownership_directory(store, binding):
     if not isinstance(binding, str) or not KEY.fullmatch(binding):
         raise ValueError("Invalid verified mailbox binding.")
-    path = local_path(state_dir)
+    root, directory = store
+    path = ROOT / directory.relative
     record, lock = f"owner-{binding}.json", f"owner-{binding}.lock"
-    with Directory.root() as root:
-        require_ignored_paths((ROOT, root), path / record, path / lock)
-        with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
-            yield root, directory, record, lock
-            require_named_worktree(ROOT, root)
-            if not directory.still_named_by(root):
-                raise ValueError("The mailbox ownership directory changed during inspection.")
+    require_named_ownership(store)
+    require_ignored_paths((ROOT, root), path / record, path / lock)
+    yield directory, record, lock
+    require_named_ownership(store)
 
 
 def read_owner(directory, record):
@@ -69,16 +86,17 @@ def read_owner(directory, record):
     return owner
 
 
-def mailbox_owner(state_dir, binding):
+def mailbox_owner(store, binding):
     """Read the current decision without creating a reservation or lock."""
-    with ownership_directory(state_dir, binding) as (_, directory, record, _):
+    with ownership_directory(store, binding) as (directory, record, _):
         return read_owner(directory, record)
 
 
-def claim_mailbox_owner(state_dir, binding, requested):
+def claim_mailbox_owner(store, binding, requested):
     """Return the durable owner, keeping an existing decision on conflict."""
     encoded = owner_bytes(requested)
-    with ownership_directory(state_dir, binding) as (root, directory, record, lock):
+    root, _ = store
+    with ownership_directory(store, binding) as (directory, record, lock):
         descriptor = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                              0o600, dir_fd=directory.fd)
         try:
@@ -99,9 +117,7 @@ def claim_mailbox_owner(state_dir, binding, requested):
             require_ignored_paths((ROOT, root), ROOT / directory.relative / temporary)
             directory.create_file(temporary, encoded)
             try:
-                require_named_worktree(ROOT, root)
-                if not directory.still_named_by(root):
-                    raise ValueError("The mailbox ownership directory changed during publication.")
+                require_named_ownership(store)
                 require_current_lock()
                 os.replace(temporary, record, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
                 os.fsync(directory.fd)

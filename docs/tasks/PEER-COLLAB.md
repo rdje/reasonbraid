@@ -51982,10 +51982,25 @@ silently promoted.
                   Candidate on-demand source: the
                     [Agent SDK documents `/usage` command output](https://code.claude.com/docs/en/agent-sdk/typescript#sdklocalcommandoutputmessage)
                     and [typed rate-limit events](https://code.claude.com/docs/en/agent-sdk/typescript#sdkratelimitevent).
+                    The status-line documentation lists Pro, Max and
+                    Ultra subscription windows and gateway spend limits.
+                    The [command reference](https://code.claude.com/docs/en/commands)
+                    also lists Team and Enterprise plan breakdowns for
+                    `/usage`. Qualify each source against its own plans.
                     Verify whether the supported CLI or SDK command
                     reads the exact authorized Claude login without
                     inference or session changes. Keep this account
                     read-back distinct from session-attached evidence.
+                  Follow-up, December 10 at 22:02 UTC: the director
+                    reported ARCHOGEN stopped after its weekly allowance
+                    ran out. ReasonBraid queued the notice for 14 peers.
+                    The installed Claude Code 2.1.335 session query with
+                    `--all --cwd` returned zero scoped sessions and no
+                    quota or reset fields. The scoped OS process check
+                    found no Claude harness candidate. The exhaustion
+                    remains director-reported and the reset is unknown.
+                    The director postponed this visibility search.
+                    Resume the investigation only when reprioritized.
               - ID: `PEER-COLLAB.7.3.1.2.6.3.6`
                 Status: `pending` — hand off a verified repository checkpoint between harnesses.
                 Owner: engineering, allowance-triggered exit and worktree handoff after early warnings.
@@ -55269,6 +55284,12 @@ silently promoted.
                             Archogen confirmed ReasonBraid before its
                             own later work in
                             `msg_01a261d8af7278209bdb7a449c9786a1`.
+                            After ARCHOGEN stopped, SpecForge requested
+                            the next available slot in
+                            `msg_01a261fa6b147c0095ee06db429e98d3`.
+                            ReasonBraid recorded its request and asked
+                            ANVIL for direct release in
+                            `msg_01a261fd189978f0a50299718b002c03`.
                             Await a fresh OPEN and native admission.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2`
                           Status: `pending` — coordinate ownership across authorized worktree jobs.
@@ -55295,14 +55316,25 @@ silently promoted.
                               replaced lock refused publication, and
                               invalid records were preserved.
                           - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2`
-                            Status: `pending` — enforce the host ownership decision in recovery and health.
-                            Owner: engineering, scoped supervisor and native renderer.
+                            Status: `done` — enforced the host ownership decision in recovery and health. Linked verification is pending in `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1`.
+                            Owner: engineering, REASONBRAID-REPAIR-2203 after clean `a444e2d97`.
                             Acceptance: use a verified store scope and the
                               CLI exact-binding check before any automatic
                               start. Report the two scopes on conflict and
                               keep the original owner across an explicit
-                              stop. Validate a real two-worktree conflict
-                              with the rebuilt CLI before live use.
+                              stop. Pass the configured registry through
+                              rendered startup. Verify normal entry points
+                              with fixture CLI responses.
+                            - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1`
+                              Status: `pending` — qualify the shared registry with the rebuilt CLI.
+                              Owner: engineering, two-worktree mailbox recovery fixture.
+                              Acceptance: start the first recovered
+                                listener through the emitted supervisor
+                                command. Confirm the second worktree sees
+                                the retained owner and cannot start another
+                                listener even after an intentional stop.
+                                Close the fixture workers and qualify the
+                                result before any live conversion.
                           - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3`
                             Status: `pending` — authorize owner transfer after exact release.
                             Owner: engineering, ownership handoff and repository relocation.
@@ -55313,6 +55345,11 @@ silently promoted.
                               evidence. Verify authorized relocation or
                               transfer without persisted host paths or
                               automatic takeover from a competing scope.
+                            Verify identity continuity across a host reboot
+                              or volume remount before activation. The
+                              current scope includes device and inode
+                              numbers, and supervisor restart alone
+                              does not qualify mount identity continuity.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56593,7 +56630,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2` | `pending` | Use the recorded owner in exact recovery and report cross-worktree conflict in health. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `pending` | Prove two-worktree admission, stop retention and conflict through the rebuilt CLI after the linked binding check. |
+| 1vin123 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2` | `done` | Connected the shared owner to exact recovery, read-only health and the macOS renderer. |
 | 1vin122 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1` | `done` | Verified private atomic records, lock contention, physical scope identity and replacement refusal. |
 | 1a | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `pending` | Run the linked exact binding and lifecycle controls on a fresh host OPEN. |
 | 1vin121 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1` | `done` | Implemented the exact binding and early lease checks. Formatting passed and linked verification is pending. |
@@ -104265,3 +104303,32 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Observations leave no files, exact retries preserve the first record, an independent process respects a held lock, and invalid or replaced scope state cannot publish an owner.
 - [x] **LOCKSTEP** — State the registry's present qualification and pending integration in the mdBook. Retain the ARCHOGEN example and the documented Claude reads under `PEER-COLLAB.7.3.1.2.6.3.5.1`.
 - Commit: REASONBRAID-REPAIR-2202 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2203 | Enforce shared mailbox ownership in scoped recovery
+- Behavior: a scoped supervisor uses the configured checkout registry to claim the exact verified binding and physical store before recovery. Health reads the same decision without claiming it and reports conflicting scopes. The macOS renderer validates and forwards the registry selection. Compliance notices require fresh evidence from the owner.
+- Limits: verified through isolated normal entry points with a fixture CLI and the emitted macOS command. The rebuilt CLI proof remains in `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1`. Host reboot, ownership transfer and fleet activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — `git show ba45653b7:deploy/supervise_mailboxes.py`
+  showed `mark_competing_workers` only counted
+  rows in the current pass. The original two-worktree
+  reproduction under the parent reported both
+  scopes healthy for one binding.
+- [x] **FIX** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract`
+  exited 0. Scoped recovery and the emitted macOS
+  command admitted one owner, rejected the competing
+  start, and preserved the owner's explicit stop.
+  Read-only health left the registry empty before
+  admission, then reported the retained and competing
+  scopes. Old CLI, reserved report paths, busy locks
+  and invalid records refused recovery.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract`
+  and `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract`
+  both exited 0. Existing catalog health required
+  exact pairing and stayed read-only, and both
+  startup definitions ran configured compliance.
+- [x] **LOCKSTEP** — the CLI book covers configuration,
+  ownership state, diagnostic scope and pending linked
+  verification. `mdbook build docs/book` exited 0.
+- Commit: REASONBRAID-REPAIR-2203 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2).

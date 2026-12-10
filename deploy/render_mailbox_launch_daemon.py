@@ -13,8 +13,8 @@ import subprocess
 import sys
 
 from supervise_mailboxes import (
-    SavedRoleStore, add_compliance_options, add_enrollment_options, binding_key, load_catalog, reminder_schedule,
-    require_separate_report, select_catalog,
+    SavedRoleStore, add_compliance_options, add_enrollment_options, binding_key, load_catalog, ownership_configuration,
+    reminder_schedule, require_separate_report, select_catalog,
 )
 from harness_private_store import ROOT
 from mailbox_compliance_state import LEDGER, LOCK, verify_storage_paths
@@ -23,7 +23,7 @@ from project_env import local_directory
 
 
 def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_reminders=None, send_reminders=False,
-                  worktree=None, saved_state_dir=None):
+                  worktree=None, saved_state_dir=None, ownership_state_dir=None):
     account = os.geteuid()
     if account == 0:
         raise ValueError("render the job as the checkout owner so the supervisor runs unprivileged")
@@ -38,7 +38,7 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     if executable is None:
         raise ValueError("put the prepared rb on PATH before rendering the job")
     commands = ["saved-roles"]
-    if compliance_state_dir is not None:
+    if compliance_state_dir is not None and ownership_state_dir is None:
         commands.append("health")
     needs_enrolled_health = isinstance(source, SavedRoleStore) or any(
         "role" not in entry or "native_session" not in settings.get(binding_key(entry, entry["role"]), {})
@@ -58,8 +58,9 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     report_path = local_path(report_file, worktree)
     if worktree is None:
         local_directory(root, report_path.parent.relative_to(root).as_posix())
-    with worktree_directory(report_path.parent, worktree) as reports:
-        require_separate_report(source, report_path, reports, worktree)
+    with (ownership_configuration(ownership_state_dir, worktree, executable) as ownership_store,
+          worktree_directory(report_path.parent, worktree) as reports):
+        require_separate_report(source, report_path, reports, worktree, ownership_store=ownership_store)
         try:
             existing = os.open(report_path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                                dir_fd=reports.fd)
@@ -67,7 +68,7 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
             pass
         else:
             try:
-                require_separate_report(source, report_path, reports, worktree, existing)
+                require_separate_report(source, report_path, reports, worktree, existing, ownership_store=ownership_store)
             finally:
                 os.close(existing)
     label = "org.reasonbraid.mailbox-host"
@@ -81,6 +82,8 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     if worktree is not None:
         label += "." + sha256(os.fsencode(root)).hexdigest()[:20]
         arguments.append("--worktree")
+    if ownership_state_dir is not None:
+        arguments.extend(("--ownership-state-dir", ownership_state_dir))
     if compliance_state_dir is not None:
         state_path = local_path(compliance_state_dir, worktree)
         with worktree_directory(state_path, worktree, private=True):
@@ -118,7 +121,8 @@ def main():
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
             job = launch_daemon(args.catalog, args.report_file, compliance_state_dir=args.compliance_state_dir,
                                 reserve_reminders=args.reserve_reminders, send_reminders=args.send_reminders,
-                                worktree=worktree, saved_state_dir=args.saved_state_dir)
+                                worktree=worktree, saved_state_dir=args.saved_state_dir,
+                                ownership_state_dir=args.ownership_state_dir)
         plistlib.dump(job, sys.stdout.buffer)
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))

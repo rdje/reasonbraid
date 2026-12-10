@@ -2137,8 +2137,10 @@ profile is an alternative to passing `--kimi-session` and then configuring
 the first grant separately. Retrying preserves an existing grant, pause
 and lifecycle observation. A conflicting lifecycle pairing holds new native
 setup while the mailbox connection stays available. The rebuilt CLI passed
-the focused enrollment, lifecycle and pause check. Stock saved-session wake
-qualification for this path and shared rollout remain pending.
+the focused enrollment, lifecycle and pause check. Stock Kimi Code 2.9.0
+completed one saved-session wake from that enrollment after its terminal
+departed abruptly. Shared rollout remains pending.
+[Stock enrollment wake check](harness-events.md#check-the-first-enrolled-kimi-code-wake)
 
 After pairing, the host can save the same grant for the managed listener
 from the Kimi session's working directory. Use the same launch UUID as in
@@ -2153,11 +2155,11 @@ rb mailbox listener status --stream --harness --as myproject-kimi-main
 ```
 
 The managed listener handles mailbox arrivals and reconnect catch-up.
-It can request the fixed inbox-check turn after the designated paired
-launch closes. ReasonBraid records a close from Kimi's `SessionEnd`
-callback or from its own terminal launcher observing that exact child
-exit. Mail that arrives before the terminal closes stays queued. Kimi
-still verifies exclusive session ownership at resume.
+Saved-session wake waits while the paired terminal lives. A verified
+intentional terminal exit stops its listener until the exact session returns. If the
+listener is still active after an abrupt departure, it can request the
+fixed saved-session inbox check after verifying that exact child left.
+Kimi verifies exclusive session ownership at resume.
 
 For Kimi, `harness.observer: kimi_code_cli` identifies the terminal observer
 or wake status. A readable saved pairing also reports

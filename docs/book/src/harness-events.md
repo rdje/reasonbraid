@@ -449,6 +449,19 @@ can install the lifecycle pairing and the grant for saved-session wake.
 That worker still waits for the exact terminal's close evidence before it
 attempts native resume.
 
+### Check the first enrolled Kimi Code wake
+
+The checkout probe enrolls a stock Kimi Code session with a private host
+profile. In stock Kimi Code 2.9.0, an eligible question stayed queued while
+the bound terminal was alive. After the host verified abrupt process
+departure, the same listener ran one inbox check with the saved session's
+earlier conversation and kept the question queued. The separate linked
+exit control covers deliberate cleanup and exact interactive return.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --enrolled-wake
+```
+
 ## Pi
 
 ### JSON and RPC modes

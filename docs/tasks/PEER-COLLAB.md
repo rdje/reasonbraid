@@ -54352,13 +54352,32 @@ silently promoted.
                     file. The stock probe completed the first eligible
                     wake with the enrolled owner and listener.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.3`
-                Status: `pending` — qualify the rebuilt Kimi Code enrollment path.
+                Status: `done` — qualify the rebuilt Kimi Code enrollment path.
                 Owner: engineering, coordinated compiler window.
                 Acceptance: run `host_connect_installs_a_kimi_grant_and_preserves_a_pause`
                   from the rebuilt CLI and run
                   `kimi_grant_preserves_a_submillisecond_turn_budget`. Prove exact launch scoping,
                   separate mailbox readiness, pause preservation, and an
                   eligible stock saved-session wake after managed exit.
+                Qualification: the linked grant and budget checks passed.
+                  Stock Kimi Code 2.9.0 completed one first-enrollment wake
+                  after verified abrupt departure. Exact intentional exit
+                  and resume passed in the separate linked lifecycle run.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.3.1`
+                  Status: `done` — verify the rebuilt Kimi Code grant and stock saved-session wake.
+                  Owner: engineering, REASONBRAID-REPAIR-2142 after clean `73f50b7b0`.
+                  Acceptance: exercise the linked first grant and exact
+                    remaining-time controls. Enroll a stock saved session,
+                    hold an eligible question while its bound terminal is
+                    alive, and verify one saved-session turn after verified
+                    abrupt departure. Retain the same listener and queued
+                    message. Deliberate exit cleanup remains a separate case
+                    in the linked lifecycle control.
+                  Qualification: the linked checks retained the exact
+                    launch and paused grant and preserved a 600-microsecond
+                    budget. The stock listener observed
+                    `host_process_departure`, completed one saved-session
+                    wake and retained its registration and queued mail.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.4`
                 Status: `pending` — qualify the rebuilt Pi enrollment path.
                 Owner: engineering, coordinated compiler window and stock Pi verification.
@@ -55212,7 +55231,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.3` | `pending` | Qualify the first Kimi Code enrollment, turn budget and stock saved-session wake. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify the first Pi enrollment and native delivery through the rebuilt managed listener. |
+| 1vin56 | `PEER-COLLAB.7.3.1.9.7.3.3.1` | `done` | Linked Kimi grant and expiry passed, and stock Kimi woke the exact saved session after departure. |
 | 1vin55 | `PEER-COLLAB.7.3.1.9.7.3.2.1` | `done` | Linked owner and revocation controls passed and stock Claude Code handled its first enrolled wake. |
 | 1vin54 | `PEER-COLLAB.7.3.1.9.7.3.1.3` | `done` | Stock Codex 0.175.0 woke the exact idle thread after first enrollment. |
 | 1vin53 | `PEER-COLLAB.7.3.1.9.7.3.1.2` | `done` | Linked Codex admission, terminal receipt and quota recovery checks passed. |
@@ -102044,3 +102064,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The exact `host_connect_binds_the_first_claude_owner_and_preserves_revocation` selection on the rebuilt linked `mailbox_commands` binary passed in 2.89 seconds. It refused a different private profile, retained the exact owner and ready stream, and preserved revocation and unavailable-grant diagnostics. The default `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py` run preserved the linked exit, quiet return, clear and abrupt-loss outcomes. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Record the stock first-enrollment wake and linked owner and revocation outcomes in the mdBook, with a reproduction command and isolated-test scope.
 - Commit: REASONBRAID-REPAIR-2141 (leaf PEER-COLLAB.7.3.1.9.7.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.3.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2142 | Verify stock Kimi Code saved-session wake after departure
+- Behavior: First host enrollment installed a scoped Kimi grant. The attached terminal held queued mail while alive. After verified abrupt departure, its existing listener completed one inbox check in the exact saved session and kept the message queued.
+- Limits: The test used stock Kimi Code 2.9.0 with isolated native state and a loopback mailbox and provider. An intentional terminal exit stops the listener until a qualified native return. Shared activation remains under wake parity.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous linked lifecycle probe used a paused grant to measure exact departure and resume. Stock delivery from a first active grant needed an independent control with verified process departure and the original listener still active.
+- [x] **ADDRESSED** — Under the host memory guard, `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --enrolled-wake` exited 0 with stock Kimi Code 2.9.0 and the rebuilt checkout. It verified ordinary idle, queued mail with no model request through a worker poll, `host_process_departure`, a completed exact wake with the original history, the original listener registration and retained mail.
+- [x] **NO REGRESSION** — The rebuilt binaries passed the exact `host_connect_installs_a_kimi_grant_and_preserves_a_pause` and `mailbox::kimi_acp::grant_tests::kimi_grant_preserves_a_submillisecond_turn_budget` selections. The budget check kept all 600 microseconds and held the grant at the exact expiry. The guarded stock `--linked` run preserved the `/new` switch, deliberate `/exit` and `/quit` cleanup, exact return and manual stop. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Record the stock version, exact departure, wake, and deliberate exit boundary in the mdBook and add the stock reproduction command.
+- Commit: REASONBRAID-REPAIR-2142 (leaf PEER-COLLAB.7.3.1.9.7.3.3.1).

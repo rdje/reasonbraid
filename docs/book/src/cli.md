@@ -1410,19 +1410,25 @@ ordinary enrollment on a later pass. To select a single role, add `"role":
 state store, `rb mailbox listener saved-roles` prints the discovered names
 as JSON. Aliases for the same role and origin share one listener. For a
 legacy state entry without an origin, the host first verifies and saves
-the existing mailbox connection. Use the role's existing private ID, its
-original tenant link and the exact local alias in the enrolled worktree.
+the existing mailbox connection. Run the migration from the enrolled
+worktree with its saved CLI state, the original tenant link and the
+exact local alias.
 
 ```bash
-printf '%s\n' "$REASONBRAID_ROLE" |
-  rb mailbox connect "$ONBOARDING_URL" --as myproject-agent --save-only
+rb mailbox listener migrate-origin "$ONBOARDING_URL" --as myproject-agent
 ```
+
+The command takes the role ID from the saved state. It verifies the
+existing role and tenant on the linked server, then saves that origin.
+Repeating the command for the same server leaves the saved connection
+intact. Changing a verified origin is refused. Migration preserves the
+mailbox and the local alias and leaves listener startup to the host.
 
 An unverified legacy role is omitted from automatic discovery. If the
 catalog names it explicitly, recovery reports that the origin must be
-saved before it can start a listener. The host can complete the migration
-using the existing enrollment. This guard is implemented in the checkout.
-The rebuilt listener check and shared rollout remain pending.
+saved before it can start a listener. The guard and migration command
+are implemented in the checkout. Their linked checks, automatic catalog
+migration and shared rollout remain pending.
 
 The host uses the saved origin and wake profile for each entry. Reconciliation
 preserves an existing listener or a recorded stop and recovers a missing

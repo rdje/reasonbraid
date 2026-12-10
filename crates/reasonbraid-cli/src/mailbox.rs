@@ -660,6 +660,55 @@ pub async fn run_connect(
     ))
 }
 
+/// Verify and save the origin of an existing local role without starting a listener.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub async fn run_listener_migrate_origin(
+    cfg: &Config,
+    link: &str,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (server, tenant) = onboarding_endpoint(link)?;
+    check_configured_server(cfg, &server, explicit_server)?;
+    let mut writer = state_store::Writer::open_mailbox(&cfg.state_dir)?;
+    let state = writer.state_mut();
+    let name = mailbox_role_name(state, selected_role)?.to_owned();
+    validate_connect_name(&name)?;
+    let saved = state
+        .principals
+        .get_mut(&name)
+        .filter(|binding| binding.kind == "role")
+        .ok_or_else(|| {
+            CliError::usage("Choose a saved mailbox role to migrate its origin.".into())
+        })?;
+    if saved.tenant != tenant.to_string() {
+        return Err(CliError::usage(
+            "The onboarding link must name the saved mailbox role's tenant.".into(),
+        ));
+    }
+
+    if let Some(recorded) = &saved.server {
+        if recorded != &server {
+            return Err(occupied_connect_name());
+        }
+    } else {
+        let api = ApiClient::for_base(&server)?;
+        let role = PrincipalRef {
+            id: saved.id.clone(),
+            kind: "role",
+            tenant: Some(saved.tenant.clone()),
+        };
+        verified_mailbox_enrollment(&api, &role, saved).await?;
+        saved.server = Some(server);
+        state.version = MAILBOX_CONNECTION_STATE_VERSION;
+        writer.persist()?;
+    }
+    Ok(format!(
+        "Saved the verified server for {}.\n",
+        name.escape_debug()
+    ))
+}
+
 /// Apply a host wake profile to an existing saved mailbox connection.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub async fn run_listener_reconcile(

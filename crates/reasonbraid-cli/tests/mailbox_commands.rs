@@ -3285,6 +3285,144 @@ async fn host_connect_installs_a_codex_grant_and_preserves_a_pause() {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
+async fn listener_migrates_an_originless_role_using_verified_saved_identity() {
+    let fixture = Fixture::new();
+    let state_dir = fixture.0.join("state");
+    let role = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let alias = "legacy mailbox";
+    let mut before = StateFile {
+        version: 1,
+        ..StateFile::default()
+    };
+    before.principals.insert(
+        alias.into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: tenant.clone(),
+            server: None,
+        },
+    );
+    before.principals.insert(
+        "unrelated".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: AgentRoleId::new().to_string(),
+            tenant: tenant.clone(),
+            server: None,
+        },
+    );
+    before.save(&state_dir).unwrap();
+    let state_file = state_dir.join("state.json");
+    let original = std::fs::read(&state_file).unwrap();
+
+    let requests = Arc::new(Mutex::new(Vec::new()));
+    let identity_requests = requests.clone();
+    let expected_role = role.clone();
+    let expected_tenant = tenant.clone();
+    let router = Router::new().route(
+        "/v1/messages/identity",
+        get(move |headers: HeaderMap| {
+            let requests = identity_requests.clone();
+            let role = expected_role.clone();
+            let tenant = expected_tenant.clone();
+            async move {
+                let mut requests = requests.lock().await;
+                requests.push(
+                    headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                        .to_str()
+                        .unwrap()
+                        .to_owned(),
+                );
+                let principal_id = if requests.len() == 1 {
+                    AgentRoleId::new().to_string()
+                } else {
+                    role
+                };
+                Json(json!({"principal_id":principal_id, "tenant_id":tenant, "name":"enrolled-peer"}))
+            }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+
+    let migrate = async |link: &str| {
+        rb_with_input(
+            &fixture,
+            None,
+            &["mailbox", "listener", "migrate-origin", link, "--as", alias],
+            None,
+        )
+        .await
+    };
+    let wrong_tenant = format!("{base}/onboarding?tenant_id={}", TenantId::new());
+    let (ok, out, err) = migrate(&wrong_tenant).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("saved mailbox role's tenant"),
+        "{err}"
+    );
+    assert!(requests.lock().await.is_empty());
+
+    let link = format!("{base}/onboarding?tenant_id={tenant}");
+    let (ok, out, err) = migrate(&link).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("did not verify the saved mailbox role"),
+        "{err}"
+    );
+    assert_eq!(std::fs::read(&state_file).unwrap(), original);
+
+    let (ok, out, err) = migrate(&link).await;
+    assert!(
+        ok && out.contains(alias) && !out.contains(&role),
+        "{out}: {err}"
+    );
+    let migrated = StateFile::load(&state_dir).unwrap();
+    assert_eq!(
+        migrated.principals[alias].server.as_deref(),
+        Some(base.as_str())
+    );
+    assert_eq!(migrated.principals[alias].id, role);
+    assert_eq!(migrated.principals[alias].tenant, tenant);
+    assert_eq!(
+        migrated.principals["unrelated"].id,
+        before.principals["unrelated"].id
+    );
+    assert!(migrated.principals["unrelated"].server.is_none());
+    assert!(!migrated.principals.contains_key("enrolled-peer"));
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "listener", "saved-roles"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&out).unwrap(),
+        json!({"roles":[alias]})
+    );
+
+    let recorded = std::fs::read(&state_file).unwrap();
+    let (ok, _, err) = migrate(&link).await;
+    assert!(ok, "{err}");
+    let wrong_origin = format!("http://127.0.0.1:9/onboarding?tenant_id={tenant}");
+    let (ok, out, err) = migrate(&wrong_origin).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("another connection"),
+        "{err}"
+    );
+    assert_eq!(*requests.lock().await, [role.clone(), role]);
+    assert_eq!(std::fs::read(&state_file).unwrap(), recorded);
+    assert!(!state_dir.join("listeners").exists());
+    server.abort();
+    let _ = server.await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
 async fn listener_reconcile_uses_the_canonical_role_and_preserves_a_stop() {
     use axum::response::sse::{Event, Sse};
     use futures_util::{stream, StreamExt};

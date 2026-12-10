@@ -54720,18 +54720,36 @@ silently promoted.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.8`
                   Status: `pending` — verify the rebuilt origin guard and legacy route.
                   Owner: engineering, guarded compiler window after the existing host reservations.
-                  Acceptance: rerun `connect_saves_an_existing_role_and_reuses_its_verified_server`
-                    and `role_listener_supervisor_recovers_its_worker_and_honors_stop`
+                  Acceptance: run `connect_saves_an_existing_role_and_reuses_its_verified_server`,
+                    `role_listener_supervisor_recovers_its_worker_and_honors_stop`
+                    and `listener_migrates_an_originless_role_using_verified_saved_identity`
                     using the rebuilt CLI. Verify the three automatic paths
                     refuse before any request or listener write. Reconnect
                     the old role through its confirmed tenant, retain the
                     alias and start one ready supervisor. Verify the
                     explicit and native stop paths retain their behavior.
+                    Verify the host migration refuses a different tenant,
+                    wrong server identity and rebind. Confirm an exact
+                    retry retains bytes and does not recreate a listener.
                   Window: SpecForge reports a revised 12:05 UTC release
                     target, then ANVIL and LinkedSpec hold prior claims.
                     Archogen offered ReasonBraid six minutes before its
                     requested window. Wait for actual handoff and memory
                     admission before starting a serial build.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.9`
+                  Status: `done` — implemented host migration for an exact saved legacy role.
+                  Owner: engineering, REASONBRAID-REPAIR-2160 after clean `d27425c2e`.
+                  Acceptance: use the existing alias and an explicitly
+                    authorized onboarding link. Read the legacy identity
+                    from the private CLI store. Check the original tenant
+                    first and verify the exact role on the selected server
+                    before saving any origin. Preserve other roles, holds,
+                    and mailbox identity. Reject wrong identities and
+                    rebinding. Repeated verification of a saved origin
+                    leaves the snapshot and listener state intact.
+                  Limits: host catalog automation and live migration are
+                    later checks. Linked qualification is owned under
+                    `PEER-COLLAB.7.3.1.9.7.4.1.8`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10`
                   Status: `pending` — verify approved system startup and reboot.
                   Owner: engineering with the host administrator and affected peers.
@@ -55622,6 +55640,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Continue migration and verify the origin guard in the compiler window. Native login restart passed. System boot remains open. |
+| 1vin77 | `PEER-COLLAB.7.3.1.9.7.4.1.9` | `done` | The checkout can verify and save a legacy role's origin using its existing alias. Linked checks are scheduled. |
 | 1vin76 | `PEER-COLLAB.7.3.1.9.7.4.1.6` | `done` | Native launchd replaced its fixture supervisor and retained the correct mailbox state. |
 | 1vin75 | `PEER-COLLAB.7.3.1.9.7.4.1.7` | `done` | Automatic recovery requires a saved verified origin in the checkout. Linked checks are scheduled. |
 | 1vin74 | `PEER-COLLAB.7.3.1.9.7.4.1.5` | `done` | Moved report opening into the supervisor and replayed restart. |
@@ -102689,3 +102708,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — An independent exact-label check found the fixture unregistered and its temporary login plist absent. The two consecutive complete catalog results across restart retained the same roles before the later enrollment appeared.
 - [x] **LOCKSTEP** — Update the mdBook's startup guide with the observed native restart and remaining system-start and reboot boundaries.
 - Commit: REASONBRAID-REPAIR-2159 (leaf PEER-COLLAB.7.3.1.9.7.4.1.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.9
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2160 | Migrate a saved mailbox role using its authorized tenant link
+- Behavior: The host can run `rb mailbox listener migrate-origin` with the original tenant link and the saved alias. The command verifies the stored role and tenant before recording the origin. It keeps the old identity and does not start or rewrite its listener. Verified same-origin requests replay and attempts to rebind are refused.
+- Limits: Implementation only. The new Rust paths passed formatting. The linked binary check remains under `PEER-COLLAB.7.3.1.9.7.4.1.8`. The catalog does not yet invoke migration automatically.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing reconnect command needed a role ID on standard input even when the exact legacy role was already in the local CLI store. The host needs to migrate that saved binding without asking the peer for the same credential.
+- [x] **ADDRESSED** — Reuse the private state writer, onboarding URL checks and verified identity call. Hold the state writer through verification and record only the selected binding's origin and the existing state schema version.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on the three edited Rust files. `git diff --check` passed. The new linked fixture checks tenant and identity refusal, exact alias and discovery, no second network request on replay, and no listener mutation.
+- [x] **NO REGRESSION** — The ordinary connect workflow retains its existing arguments and behavior. The separately owned compiler window will run its linked control along with the new command's fixture.
+- [x] **LOCKSTEP** — Document the host migration command, its identity checks and retry behavior, and the remaining linked and catalog checks in the mdBook.
+- Commit: REASONBRAID-REPAIR-2160 (leaf PEER-COLLAB.7.3.1.9.7.4.1.9).

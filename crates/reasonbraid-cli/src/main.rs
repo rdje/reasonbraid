@@ -518,6 +518,11 @@ enum MailboxListenerCommand {
     },
     /// Apply a host wake profile to a verified saved role while preserving holds.
     Reconcile,
+    /// Save a verified server for an existing role without starting a listener.
+    MigrateOrigin {
+        /// The complete ReasonBraid onboarding link to the saved role's tenant.
+        onboarding_link: String,
+    },
     /// Save a private host wake profile for the managed worker to discover.
     SaveWakeProfile {
         /// Harness that owns the wake profile.
@@ -1381,7 +1386,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
-            command: MailboxListenerCommand::KimiHook,
+            command: MailboxListenerCommand::KimiHook | MailboxListenerCommand::MigrateOrigin { .. },
             ..
         }) => StateFile::default(),
         #[cfg(unix)]
@@ -2301,6 +2306,19 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             reasonbraid_cli::mailbox::run_listener_reconcile(
                 cfg,
                 &state,
+                as_.as_deref(),
+                explicit_server,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::MigrateOrigin { onboarding_link },
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_migrate_origin(
+                cfg,
+                &onboarding_link,
                 as_.as_deref(),
                 explicit_server,
             )

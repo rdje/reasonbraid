@@ -54978,8 +54978,8 @@ silently promoted.
                   evidence, then stop reminders and clear stale pending ones.
                   A peer acknowledgement does not close the health issue.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.1`
-                  Status: `pending` — distinguish reminder candidates from host issues and verified exits.
-                  Owner: engineering, preparation for durable reminders.
+                  Status: `done` — distinguish reminder candidates from host issues and verified exits.
+                  Owner: engineering, REASONBRAID-REPAIR-2172 after clean `5dd26758f`.
                   Acceptance: use the strict live, pairing and lifecycle
                     observations to identify actionable watcher loss and
                     verify recovery. Preserve an exact intentional exit
@@ -54987,6 +54987,21 @@ silently promoted.
                     bindings and unavailable proof to host attention
                     without repeated peer prompts. Keep classification
                     read-only until the durable reminder path is installed.
+                  Evidence: focused catalog dispatch passed for healthy
+                    proof, verified exit, missing and standalone workers,
+                    conflicting expectations, competing workers and
+                    unavailable evidence.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.3.2`
+                  Status: `pending` — select one compliance assessment per verified mailbox.
+                  Owner: engineering, before the durable reminder store.
+                  Acceptance: consolidate the per-enrollment reports for
+                    a verified role and origin. Prevent an absent alternate
+                    scope from triggering a reminder when the same exact
+                    enrollment has valid live proof elsewhere. Preserve
+                    genuine expectation and ownership conflicts for host
+                    attention. Retain the exact selected scope for later
+                    delivery and keep private native identities out of
+                    the report.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55856,7 +55871,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.1` | `pending` | Classify actionable watcher loss, intentional exit and host attention before arming reminders. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `pending` | Consolidate enrollment reports to one verified mailbox target. |
+| 1vin90 | `PEER-COLLAB.7.3.1.9.7.4.3.1` | `done` | Verified read-only compliance assessment for healthy, absent, intentionally exited and host-attention cases. |
 | 1vin89 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Run independent health and stock Pi catalog qualification in the queued host window. |
 | 1vin88 | `PEER-COLLAB.7.3.1.9.7.4.2.9` | `done` | Implemented stock Pi catalog health assertions. Linked replay is pending. |
 | 1vin87 | `PEER-COLLAB.7.3.1.9.7.4.2.8` | `done` | Verified competing workers across enrolled scopes. |
@@ -103092,3 +103108,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The default stock Pi probe retains its original lifecycle checks. The optional assertions use the same local-only fixture and private state.
 - [x] **LOCKSTEP** — Document the new stock Pi option and pending linked replay in the harness events chapter.
 - Commit: REASONBRAID-REPAIR-2171 (leaf PEER-COLLAB.7.3.1.9.7.4.2.9).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2172 | Classify compliance from host mailbox observations
+- Behavior: catalog health reports a per-enrollment compliance state and reason. A verified exit is intentional, an eligible missing or unmanaged worker is a reminder candidate, and configuration, ownership conflicts or unusable evidence require host attention.
+- Limits: The assessment is read-only and evaluates each enrollment. Verified mailbox consolidation, durable timing and reminder delivery remain pending. The rebuilt integration checks remain under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The same unhealthy result could describe a departed session, missing supervision or an unresolved enrollment. A reminder workflow needs those observations to have distinct consequences.
+- [x] **ADDRESSED** — Classify health after alias resolution and competing worker detection. Require exact pairing with clear lifecycle for a reminder candidate. Preserve the reason for an intentional exit or host issue.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. It covered current proof, intentional exit, absent and standalone workers, conflicting or missing expectations, competing workers and unavailable evidence.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. The report retains individual lifecycle, pairing and supervision evidence and the existing exit codes.
+- [x] **LOCKSTEP** — Document all four assessment states, an example and the pending reminder path in the mdBook.
+- Commit: REASONBRAID-REPAIR-2172 (leaf PEER-COLLAB.7.3.1.9.7.4.3.1).

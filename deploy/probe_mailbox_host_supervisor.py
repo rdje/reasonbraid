@@ -168,6 +168,19 @@ def probe_catalog_health(work):
                 "The report lost retained exit evidence or counted a stopping worker as healthy")
         require(all("detail" in by_role[role] for role in (None, "bad response", "failed", "timeout")),
                 "The report lost inspection failures")
+        compliance = {
+            "ready": ("healthy", "verified_worker"),
+            "standalone": ("reminder_candidate", "standalone"),
+            "exited": ("intentional_exit", "expected_session_exit"),
+            "unknown": ("host_attention", "pairing_expectation_missing"),
+            "wrong": ("host_attention", "pairing_mismatched"),
+            "stopping": ("host_attention", "retained_stop"),
+            "old report": ("host_attention", "unverified"),
+            None: ("host_attention", "evidence_unavailable"),
+        }
+        for role, (state, reason) in compliance.items():
+            require(by_role[role]["compliance"] == {"state": state, "reason": reason},
+                    f"The compliance check misclassified {role}")
 
         calls.clear()
         write_json(catalog, {"enrollments": [entries[2], entries[3]]})
@@ -200,6 +213,8 @@ def probe_catalog_health(work):
                     and "aliases" not in rows[1], "Alias health did not preserve the directory scopes")
             require(all(not row["ok"] and row["competing_workers"] == 2 for row in rows),
                     "Two current workers for the same mailbox appeared healthy")
+            require(all(row["compliance"] == {"state": "host_attention", "reason": "competing_workers"}
+                        for row in rows), "Competing workers were counted as reminder candidates")
 
         scope_supervision[independent["state_directory"]] = "absent"
         code, result = inspect()
@@ -207,6 +222,8 @@ def probe_catalog_health(work):
         require(code == 1 and [row["ok"] for row in rows] == [True, False]
                 and all("competing_workers" not in row for row in rows),
                 "An absent worker in another directory hid the one active worker")
+        require(rows[1]["compliance"] == {"state": "reminder_candidate", "reason": "absent"},
+                "A missing worker with exact eligibility did not qualify")
 
         same_state = {**explicit, "working_directory": "target", "state_directory": f"{scope['state_directory']}/."}
         write_json(catalog, {"enrollments": [explicit, same_state]})
@@ -224,6 +241,8 @@ def probe_catalog_health(work):
                 and rows[0]["native_pairing"] == {"state": "expectation_conflict"}
                 and rows[0]["aliases"] == ["ready", second_alias],
                 "Conflicting expectations made the same saved mailbox look healthy")
+        require(rows[0]["compliance"] == {"state": "host_attention", "reason": "pairing_expectation_conflict"},
+                "A conflicting expectation prompted the peer instead of the host")
 
     print("The host requires verified supervision and an exact pairing, keeps private settings out of reports, and leaves listeners untouched.")
 

@@ -1592,6 +1592,24 @@ the number of directories and is unhealthy. This includes a verified
 standalone worker. Multiple working directories that point to one
 state directory count as one worker.
 
+Each row includes a read-only `compliance` assessment with a state and
+its reason.
+
+- `healthy` identifies a verified supervised worker with a matching
+  session and clear lifecycle.
+- `intentional_exit` identifies a retained exit for the exact expected
+  session.
+- `reminder_candidate` identifies an eligible role with a matching
+  session and clear lifecycle whose worker is absent, running standalone
+  or no longer paired with a live supervisor.
+- `host_attention` covers conflicting registrations, incomplete
+  enrollment information, unavailable evidence and other retained stops.
+
+For example, the compliance field for an eligible role whose worker is
+absent is `{"state":"reminder_candidate","reason":"absent"}`. The catalog
+pass reports the observation. Durable reminder scheduling and sending
+remain pending.
+
 The focused dispatch fixture passed with all five harnesses accepted as
 expectations and with separate supervision and pairing outcomes. The
 linked catalog health check and fleet rollout are still pending.

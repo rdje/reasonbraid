@@ -228,6 +228,27 @@ def mark_competing_workers(outcomes):
             row["competing_workers"] = worker_count
 
 
+def classify_compliance(row):
+    if row["ok"]:
+        return {"state": "healthy", "reason": "verified_worker"}
+    if row.get("competing_workers"):
+        return {"state": "host_attention", "reason": "competing_workers"}
+    if "binding" not in row:
+        return {"state": "host_attention", "reason": "evidence_unavailable"}
+    pairing = row["native_pairing"]["state"]
+    if pairing != "matching":
+        return {"state": "host_attention", "reason": f"pairing_{pairing}"}
+    lifecycle = row["lifecycle"]["state"]
+    if lifecycle == "expected_session_exit":
+        return {"state": "intentional_exit", "reason": lifecycle}
+    if lifecycle != "clear":
+        return {"state": "host_attention", "reason": lifecycle}
+    supervision = row["supervision"]["state"]
+    if supervision in {"absent", "standalone", "supervisor_unavailable"}:
+        return {"state": "reminder_candidate", "reason": supervision}
+    return {"state": "host_attention", "reason": supervision}
+
+
 def catalog_outcomes(path, *, check_health=False):
     enrollments, settings = load_catalog(path)
     outcomes = []
@@ -254,6 +275,8 @@ def catalog_outcomes(path, *, check_health=False):
     if check_health:
         outcomes = merge_health_aliases(outcomes, settings)
         mark_competing_workers(outcomes)
+        for row in outcomes:
+            row["compliance"] = classify_compliance(row)
     return outcomes
 
 

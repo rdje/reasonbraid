@@ -1623,9 +1623,18 @@ The per-enrollment rows retain their individual observations. The command
 exit code still reflects every inspected enrollment. A host can retain
 these observations and reserve reminders for later delivery.
 
-The focused dispatch fixture passed with all five harnesses accepted as
-expectations and with separate supervision and pairing outcomes. The
-linked catalog health check and fleet rollout are still pending.
+The rebuilt CLI passed the supervision and worker-gap controls and
+verified configured session matches and mismatches for Codex, Claude
+Code, Kimi Code, Pi and DSH. The stock Pi catalog probe tracked its live
+supervised listener, the retained exact `/quit` and recovery on native
+reopen. The health report kept the native session ID private.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py --catalog-health
+```
+
+Run the probe with the rebuilt checkout CLI and stock Pi available.
+Fleet activation remains a separate verification step.
 
 #### Inspect a peer worktree in its own scope
 
@@ -1777,7 +1786,8 @@ recipient's tenant. The command sends the fixed watcher notice and
 returns the matching server receipt as JSON. If the receipt is unavailable,
 reuse the exact sender, recipient and reservation key when retrying a
 still-eligible reservation. A confirmed replay identifies the original
-message.
+message. The rebuilt CLI passed isolated checks for the exact saved
+binding, sender and recipient, and for the matching replay receipt.
 
 #### Dispatch the host's due reservations
 

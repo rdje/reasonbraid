@@ -55005,7 +55005,7 @@ silently promoted.
                           evidence. Scope automatic reminder consumption
                           and fleet activation under the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
-                Status: `pending` — verify enrollment health independently of the watcher.
+                Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
                 Acceptance: bind fresh evidence to the exact role, harness,
                   session and current supervised worker. Detect missing,
@@ -55024,11 +55024,11 @@ silently promoted.
                     record and normal listener operation when new evidence
                     is unavailable. Native pairing and compliance remain
                     separate checks within the parent.
-                  Evidence: the modified Rust sources passed formatting.
-                    Linked checks are scheduled separately.
+                  Evidence: formatting and linked ownership and worker
+                    recovery passed under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.2`
-                  Status: `pending` — verify independent health against the rebuilt worker.
-                  Owner: engineering, guarded compiler window after prior reservations.
+                  Status: `done` — verified independent health against the rebuilt worker.
+                  Owner: engineering, REASONBRAID-REPAIR-2192 at clean `396d172d4`.
                   Acceptance: run the standalone and unverified ownership
                     fixture and the real linked supervisor restart control.
                     Verify read-only health distinguishes an absent worker,
@@ -55064,8 +55064,22 @@ silently promoted.
                     At 18:24 UTC SpecForge was still IN and reported
                     active SourceIR claim replay in
                     `msg_01a261331ef37c62a6e6d16bd7cf6407`.
-                    The flexible six-minute ReasonBraid slot follows.
-                    Wait for explicit release and native memory admission.
+                    At 19:04 UTC the full hook had progressed beyond
+                    SourceIR replay to its proof seal in
+                    `msg_01a26157e6237980834658a703e128d3`. SpecForge sent
+                    actual OUT at 19:09 UTC in
+                    `msg_01a2615c31e078038559595ad105538f`. ANVIL and
+                    Archogen confirmed ANVIL would follow ReasonBraid in
+                    `msg_01a2615c66bb7320b53ade1e4750cb2f` and
+                    `msg_01a2615c66c07a428212261f31cfcd36`.
+                    Evidence: the guarded single-worker run passed five
+                    library checks, seven linked CLI controls and the stock
+                    Pi catalog probe. Native pressure stayed at normal and
+                    observed use peaked at 77.1%. ReasonBraid sent actual
+                    OUT at 19:12:49 UTC to ANVIL in
+                    `msg_01a2615f5d947e83ad5ea6e0b11a87cb` and broadcast it.
+                    ANVIL reported its actual IN in
+                    `msg_01a2615f93da7203ab675ca03be586e2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
                   Status: `done` — implemented expected-session checks for all five harnesses.
                   Owner: engineering, REASONBRAID-REPAIR-2165 after clean `53e1ecf36`.
@@ -55078,8 +55092,8 @@ silently promoted.
                     permission independently visible. Preserve observations
                     without the optional expected-session argument.
                   Limits: host catalog enrollment expectations, durable
-                    compliance and fleet activation are separate. Linked
-                    assertions are owned under
+                    compliance and fleet activation are separate. The
+                    linked checks passed under
                     `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.4`
                   Status: `done` — report independent health for catalog enrollments.
@@ -55179,8 +55193,8 @@ silently promoted.
                     IDs out of reports. Run the new route in
                     `PEER-COLLAB.7.3.1.9.7.4.2.2` alongside the five
                     harness pairing controls.
-                  Limits: the fixture flag and host dispatch passed
-                    focused checks. Linked execution is pending.
+                  Evidence: the stock Pi catalog check passed against the
+                    rebuilt CLI under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.10`
                   Status: `done` — identify the physical state directory for competing workers.
                   Owner: engineering, REASONBRAID-REPAIR-2173 after clean `66baf0fc6`.
@@ -55280,8 +55294,8 @@ silently promoted.
                     aliases whose text differs from the peer's public
                     enrollment name. Keep the session identity private.
                     Sending and recording the server receipt follow.
-                  Limits: formatting passed. The linked command control
-                    remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                  Evidence: the rebuilt CLI passed exact saved binding,
+                    origin and alias checks under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6`
                   Status: `done` — implemented and isolated-verified delivery through an authorized host mailbox.
                   Owner: engineering, verified reminder delivery.
@@ -55309,8 +55323,8 @@ silently promoted.
                       the fixed notice only to the exact recipient role
                       with the supplied reservation key and validate the
                       server receipt. Host dispatch and settlement follow.
-                    Limits: formatting passed. The linked binary control
-                      remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                    Evidence: the linked exact sender, recipient and
+                      idempotent replay passed under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.2`
                     Status: `done` — connected fresh reservations to the exact authorized host sender.
                     Owner: engineering, REASONBRAID-REPAIR-2179 after clean `0d8b8e177`.
@@ -55324,7 +55338,8 @@ silently promoted.
                       sender for the exact tenant and origin, retained the key
                       and sender across competing and failed passes, refused a
                       replacement, and accepted only the matching receipt.
-                      Linked verification remains under `.7.4.2.2`.
+                      The linked CLI transport passed under `.7.4.2.2`.
+                      The combined host fixture remains under `.7.4.4.1.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.3`
                     Status: `done` — confirmed delivery settles the reservation and paces later notices.
                     Owner: engineering, REASONBRAID-REPAIR-2180 after clean `9197f0f6d`.
@@ -56262,7 +56277,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `pending` | Verify a native-session expectation from the exact authorized enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `pending` | Exercise isolated host reminder delivery and durable settlement with the rebuilt CLI. |
+| 1vin112 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `pending` | Verify a native-session expectation from the exact authorized enrollment. |
 | 1vin111 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `done` | Verified direct saved-store discovery through emitted and native startup, with restart, late enrollment and stop controls. |
 | 1vin110 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `done` | Verified command and native macOS scoped restart, retained stop, new enrollment and cleanup. |
 | 1vin109 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1` | `done` | Verified distinct worktree startup definitions and an emitted command's scoped recovery and compliance. |
@@ -56270,30 +56286,29 @@ silently promoted.
 | 1vin107 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1` | `done` | Verified scoped compliance persistence, delivery, settlement and the generated-path guard. |
 | 1vin106 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1` | `done` | Verified scoped health and recovery and a real legacy migration and restart. |
 | 1vin105 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1` | `done` | Verified catalog/report file separation at startup and after catalog replacement. |
-| 1vin104 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `pending` | Run the linked worker, transport and stock Pi checks after the negotiated host release. |
+| 1vin104 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `done` | Linked worker, harness binding, reminder transport and stock Pi checks passed. |
 | 1vin103 | `PEER-COLLAB.7.3.1.9.7.4.1.13.1` | `done` | Verified read-only health rooted in the current Git worktree and observed the sibling root read-only. |
-| 1vin102 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `pending` | Run the loopback delivery control with the rebuilt checkout CLI. |
 | 1vin101 | `PEER-COLLAB.7.3.1.9.7.4.4.1.1` | `done` | Prepared the host and CLI delivery control and verified the old-binary refusal. |
 | 1vin100 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2` | `done` | Verified the configured macOS definition and an isolated run of its emitted command. |
 | 1vin99 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.1` | `done` | Verified recurring compliance, due delivery, exact exit and recovery alongside a health error. |
 | 1vin98 | `PEER-COLLAB.7.3.1.9.7.4.3.6.3` | `done` | Verified receipt persistence, exact retry after interruption and a later notice after cooldown. |
-| 1vin97 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `done` | Verified isolated dispatch from the exact durable tenant sender, with the linked gate queued. |
-| 1vin96 | `PEER-COLLAB.7.3.1.9.7.4.3.6.1` | `done` | Implemented the exact host sender and receipt checks with linked controls scheduled. |
-| 1vin95 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `done` | Implemented exact reminder addressing with linked controls scheduled. |
+| 1vin97 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `done` | Verified isolated dispatch and linked CLI transport from the exact durable tenant sender. |
+| 1vin96 | `PEER-COLLAB.7.3.1.9.7.4.3.6.1` | `done` | Verified exact linked host sender, recipient and receipt checks. |
+| 1vin95 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `done` | Verified exact reminder addressing on the rebuilt CLI. |
 | 1vin94 | `PEER-COLLAB.7.3.1.9.7.4.3.4` | `done` | Verified durable reminder pacing and stable retry identity. |
 | 1vin93 | `PEER-COLLAB.7.3.1.9.7.4.3.3` | `done` | Verified private state publication and episode continuity across host processes. |
 | 1vin92 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `done` | Verified one compliance assessment per mailbox across enrolled scopes. |
 | 1vin91 | `PEER-COLLAB.7.3.1.9.7.4.2.10` | `done` | Verified physical state directory identity and disappearing scopes. |
 | 1vin90 | `PEER-COLLAB.7.3.1.9.7.4.3.1` | `done` | Verified read-only compliance assessment for healthy, absent, intentionally exited and host-attention cases. |
-| 1vin89 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Run independent health and stock Pi catalog qualification in the queued host window. |
-| 1vin88 | `PEER-COLLAB.7.3.1.9.7.4.2.9` | `done` | Implemented stock Pi catalog health assertions. Linked replay is pending. |
+| 1vin89 | `PEER-COLLAB.7.3.1.9.7.4.2` | `done` | Verified independent health and stock Pi catalog lifecycle on the rebuilt CLI. |
+| 1vin88 | `PEER-COLLAB.7.3.1.9.7.4.2.9` | `done` | Verified stock Pi catalog health on the rebuilt CLI. |
 | 1vin87 | `PEER-COLLAB.7.3.1.9.7.4.2.8` | `done` | Verified competing workers across enrolled scopes. |
-| 1vin86 | `PEER-COLLAB.7.3.1.9.7.4.2.7` | `done` | Verified host lifecycle dispatch with linked health scheduled. |
-| 1vin85 | `PEER-COLLAB.7.3.1.9.7.4.2.6` | `done` | Implemented retained exit evidence with linked checks scheduled. |
+| 1vin86 | `PEER-COLLAB.7.3.1.9.7.4.2.7` | `done` | Verified host lifecycle dispatch and stock Pi catalog health. |
+| 1vin85 | `PEER-COLLAB.7.3.1.9.7.4.2.6` | `done` | Verified retained exit evidence in the linked CLI and stock Pi. |
 | 1vin84 | `PEER-COLLAB.7.3.1.9.7.4.2.5` | `done` | Verified shared mailbox alias health and expectation conflicts. |
-| 1vin82 | `PEER-COLLAB.7.3.1.9.7.4.2.3` | `done` | Implemented exact native-pairing checks across five harnesses. Linked checks are scheduled. |
-| 1vin83 | `PEER-COLLAB.7.3.1.9.7.4.2.4` | `done` | Added read-only host catalog health. Focused dispatch passed, linked health remains scheduled. |
-| 1vin81 | `PEER-COLLAB.7.3.1.9.7.4.2.1` | `done` | Implemented independent worker and supervisor evidence. Linked checks are scheduled. |
+| 1vin82 | `PEER-COLLAB.7.3.1.9.7.4.2.3` | `done` | Verified the exact native-pairing checks across five harnesses on the rebuilt CLI. |
+| 1vin83 | `PEER-COLLAB.7.3.1.9.7.4.2.4` | `done` | Verified read-only catalog health with focused dispatch and linked Pi controls. |
+| 1vin81 | `PEER-COLLAB.7.3.1.9.7.4.2.1` | `done` | Verified independent worker and supervisor evidence on the rebuilt CLI. |
 | 1vin80 | `PEER-COLLAB.7.3.1.9.7.4.1.8` | `done` | Rebuilt CLI controls and one-time host catalog migration passed. |
 | 1vin79 | `PEER-COLLAB.7.3.1.9.7.4.1.12` | `done` | Added the legacy catalog runtime fixture and verified it on the rebuilt CLI. |
 | 1vin78 | `PEER-COLLAB.7.3.1.9.7.4.1.11` | `done` | Catalog migration dispatch, existing recovery and the linked catalog fixture passed. |
@@ -103781,3 +103796,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The direct emitted command, scoped catalog restart, `--report-contract` and `--startup-compliance-contract` checks passed.
 - [x] **LOCKSTEP** — Document the direct supervisor and startup commands, existing and later role discovery, and the catalog configuration boundary.
 - Commit: REASONBRAID-REPAIR-2191 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2192 | Qualify rebuilt listener health and transport
+- Behavior: verified the rebuilt CLI's worker supervision and exact harness pairing, lifecycle, reminder targeting and reminder transport. Stock Pi catalog health followed exact quit, reopen and preserved ownership through reload and abrupt loss.
+- Limits: linked focused and stock Pi fixture qualification. The integrated host delivery run, system startup and live fleet rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The new linked health and transport contracts and stock Pi catalog assertions awaited a guarded compiler window.
+- [x] **ADDRESSED** — Rebuilt the CLI from clean `396d172d4`, with one Cargo worker and a single test thread in the coordinated host slot. Returned the host to ANVIL immediately after the run.
+- [x] **FOCUSED CHECK** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --lib -- listener_health_ listener_reminder_target_requires_the_verified_saved_binding native_session_exit_accepts_only_the_live_initial_supervisor_gap --test-threads=1` passed five tests. The selected `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands` run passed seven tests for the five harness enrollments, exact reminder send and supervisor recovery. `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py --catalog-health` passed. `git diff --check` passed.
+- [x] **NO REGRESSION** — The linked checks preserved grants, pause, revoke and stop decisions and suppressed raw session identifiers. Pi preserved the queued message and exact owner behavior across the verified lifecycle.
+- [x] **LOCKSTEP** — Update the mdBook with the verified harness controls, the stock Pi catalog probe and the isolated transport evidence.
+- Commit: REASONBRAID-REPAIR-2192 (leaf PEER-COLLAB.7.3.1.9.7.4.2.2).

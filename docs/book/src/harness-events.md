@@ -1300,7 +1300,8 @@ against a synthetic mailbox and loopback provider. The focused controls
 also passed revocation before submission, recovery after the unused
 receipt was released, and the original inline grant. The rebuilt
 ReasonBraid CLI passed the linked grant scope, live grant changes and
-lease checks. A stock launch by the rebuilt worker remains pending.
+lease checks. The rebuilt worker also launched stock Pi 1.8.0 from the
+first enrolled grant and verified the native lease and receipt.
 
 For a trusted managed follower with an ignored Pi session file on the
 worktree volume, the extension records an ordinary quit after the native
@@ -1477,7 +1478,22 @@ competing binding cannot be checked, Pi reports `unavailable` with
 `hold_reason: binding_unavailable` and still reports its retained phase
 and any launcher observation. The rebuilt listener reported
 `executable_unavailable` with a ready mailbox stream in the linked
-control. Stock startup and shared activation remain pending.
+control. The stock enrollment check verified a confirmed native owner
+and an ordinary exit after one wake. Shared activation remains pending.
+
+#### Check the first enrolled Pi wake
+
+The checkout probe enrolls a stock Pi session with a completed
+conversation and a retained ordinary-close fixture entry. An eligible
+question starts Pi through the rebuilt managed listener. The test
+observes the exact native lease and pending receipt before the model
+finishes. It then verifies one completed inbox check, ordinary closure,
+an unchanged listener registration and the original question still
+queued. The probe uses stock Pi 1.8.0 and loopback fixtures.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py
+```
 
 #### Configure the trusted Pi extension with an inline grant
 

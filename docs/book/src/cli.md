@@ -1893,8 +1893,11 @@ enrollment](harness-events.md#save-a-pi-wake-profile-during-host-enrollment).
 The maintained extension checks that grant when following the managed
 worker. Inline settings still take precedence. Stock Pi passed the
 isolated extension control. The rebuilt CLI verified the grant, exact
-native lease and missing-executable report with isolated state. The stock
-worker launch and shared activation remain pending.
+native lease and missing-executable report with isolated state.
+The rebuilt worker launched stock Pi 1.8.0 for an eligible arrival,
+confirmed the exact native lease, and settled the receipt. Shared
+activation remains pending.
+[Stock enrollment wake check](harness-events.md#check-the-first-enrolled-pi-wake)
 
 Run Pi with a DeepSeek model in the ReasonBraid checkout and use a dedicated
 role such as `reasonbraid-pi` in the same tenant. Follow the [role enrollment

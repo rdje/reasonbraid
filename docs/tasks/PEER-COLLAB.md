@@ -54419,6 +54419,20 @@ silently promoted.
                     and synthetic relocation adoption control. Stock
                     launch and relocation preparation remain in the
                     parent.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.4.3`
+                  Status: `done` — verify a stock Pi wake launched by the enrolled worker.
+                  Owner: engineering, REASONBRAID-REPAIR-2144 after clean `a6d01fa38`.
+                  Acceptance: enroll an isolated saved Pi session with a
+                    retained ordinary close. Deliver one eligible
+                    message and observe an actual stock Pi worker-owned
+                    launch, exact native lease, scoped pending receipt,
+                    and completed turn. Verify preserved mail and an
+                    ordinary close after the temporary native owner exits.
+                  Qualification: stock Pi 1.8.0 completed one
+                    worker-launched wake in the exact enrolled session,
+                    settled the original receipt, and recorded a new
+                    ordinary close. Negative launch and native relocation
+                    controls remain in the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -55243,7 +55257,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify stock Pi delivery through the rebuilt managed listener and its actual native lease. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify Pi's native launch failures and listener stop, then the stock relocation preparation. |
+| 1vin58 | `PEER-COLLAB.7.3.1.9.7.3.4.3` | `done` | The rebuilt worker launched stock Pi, confirmed its native lease, and settled the exact arrival. |
 | 1vin57 | `PEER-COLLAB.7.3.1.9.7.3.4.2` | `done` | Linked Pi grant, lease, executable diagnostic and relocation adoption checks passed. |
 | 1vin56 | `PEER-COLLAB.7.3.1.9.7.3.3.1` | `done` | Linked Kimi grant and expiry passed, and stock Kimi woke the exact saved session after departure. |
 | 1vin55 | `PEER-COLLAB.7.3.1.9.7.3.2.1` | `done` | Linked owner and revocation controls passed and stock Claude Code handled its first enrolled wake. |
@@ -102101,3 +102116,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same test kept live-grant changes and retained phase separate, refused an invalid recovery file and owner identity, preserved the native source, adopted the verified fixture with its settled receipt, and retained the adopted file on enrollment replay.
 - [x] **LOCKSTEP** — Update the mdBook's Pi grant, launcher diagnostic and relocation sections with the linked scope and remaining stock verification.
 - Commit: REASONBRAID-REPAIR-2143 (leaf PEER-COLLAB.7.3.1.9.7.3.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.4.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2144 | Verify stock Pi wake through its first enrolled worker
+- Behavior: The rebuilt managed listener launched stock Pi 1.8.0 for the first eligible arrival. It confirmed the child's exact native lease and the arrival's pending and settled receipt. Pi recorded ordinary closure after one fixed inbox check and the original message remained available.
+- Limits: The test used a stock completed conversation with a synthetic retained-close fixture entry, local mailbox, and loopback provider. Rejection, interrupted launch, listener-stop and stock relocation controls remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial empty-history fixture started Pi without reaching the provider. Stock Pi appended model and thinking settings after the fixture's retained close, even when those settings appeared earlier in the file. The worker reported a successful child exit and the session no longer had the exact closure at its leaf. Seeding a real completed stock turn before adding the retained-close fixture entry preserved the native history used by recovery.
+- [x] **ADDRESSED** — Under the host memory guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py` exited 0 with stock Pi 1.8.0 and the rebuilt CLI. It verified a ready first enrollment, one provider request after arrival, `native_owner_confirmed`, the pending receipt for that message, successful ordinary close, and a settled receipt for the same ID. The worker launched Pi through its normal path while the original conversation and mailbox were intact.
+- [x] **NO REGRESSION** — The same test kept the original listener registration and ready stream throughout wake, retained the exact session file, and kept the original message queued. The linked Pi grant and lease checks remain recorded in REASONBRAID-REPAIR-2143. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Record the stock version, actual worker launch, native lease and receipt verification, and the reproduction in the mdBook.
+- Commit: REASONBRAID-REPAIR-2144 (leaf PEER-COLLAB.7.3.1.9.7.3.4.3).

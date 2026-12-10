@@ -519,23 +519,36 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None, remi
 
 
 @contextmanager
-def report_destination(path):
+def report_destination(path, catalog):
     if path is None:
         yield sys.stdout
         return
+    if path == catalog:
+        raise ValueError("The supervisor report and catalog must use different files.")
     with Directory.root(path.parent) as directory:
         descriptor = os.open(path.name, os.O_WRONLY | os.O_APPEND | os.O_CREAT |
                              os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o600, dir_fd=directory.fd)
         try:
             validate(descriptor, directory.device, directory=False, private=True)
+            require_separate_report(catalog, descriptor)
             with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as report:
                 yield report
         finally:
             os.close(descriptor)
 
 
+def require_separate_report(catalog, descriptor):
+    try:
+        with Directory.root(catalog.parent) as directory:
+            existing = os.stat(catalog.name, dir_fd=directory.fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    if os.path.samestat(os.fstat(descriptor), existing):
+        raise ValueError("The supervisor report and catalog must use different files.")
+
+
 def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None,
-              send_reminders=False, worktree=None):
+              send_reminders=False, worktree=None, report_to_file=False):
     previous = None
     while True:
         try:
@@ -550,6 +563,8 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
             report = {"error": str(error)}
             exit_code = 2
         if report != previous:
+            if report_to_file:
+                require_separate_report(path, output.fileno())
             print(json.dumps(report), file=output, flush=True)
             previous = report
         if once or check_health:
@@ -600,10 +615,11 @@ def main():
             compliance_state = local_path(args.compliance_state_dir) if args.compliance_state_dir is not None else None
             if compliance_state is not None:
                 verify_storage_paths(compliance_state, catalog, report_path)
-            with report_destination(report_path) as output:
+            with report_destination(report_path, catalog) as output:
                 return supervise(catalog, args.once, args.interval, output,
                                  check_health=args.check_health, compliance_state=compliance_state,
-                                 reminder_timing=reminder_timing, send_reminders=args.send_reminders, worktree=worktree)
+                                 reminder_timing=reminder_timing, send_reminders=args.send_reminders,
+                                 worktree=worktree, report_to_file=report_path is not None)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 

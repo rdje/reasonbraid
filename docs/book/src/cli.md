@@ -1531,7 +1531,9 @@ seconds after a pass. Use `--interval` to set the delay or `--once` for one
 pass. Each report shows whether the local recovery command succeeded for
 each entry. By default the reports go to stdout. Use `--report-file` with
 a repository-relative path to append to a private file. The report's
-parent must be an existing directory on the repository volume. Verify
+parent must be an existing directory on the repository volume. Choose a
+separate file from the catalog. Before appending, the supervisor checks
+the opened report's file identity against the current catalog. Verify
 native wake readiness with the harness status. The
 checkout supervisor handles registered state stores and explicit roles.
 

@@ -54839,15 +54839,15 @@ silently promoted.
                       report write. StitchCAD's same-volume Git root passed
                       the descriptor check without a file write there.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2`
-                    Status: `pending` — run recovery and compliance in each authorized worktree.
+                    Status: `active` — run recovery and compliance in each authorized worktree.
                     Owner: engineering, exact peer-owned state and supervisor scope.
                     Acceptance: preserve the relative private state and
                       report through recovery, dispatch and restart for
                       an authorized workspace. Refuse mismatched or
                       overlapping scopes and preserve holds.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1`
-                      Status: `pending` — prevent a supervisor report from writing into its catalog.
-                      Owner: engineering, repair before enabling scoped writes.
+                      Status: `done` — prevented a supervisor report from writing into its catalog.
+                      Owner: engineering, REASONBRAID-REPAIR-2185 after clean `c96928e15`.
                       Reproduction: create a private fixture catalog with
                         an empty `enrollments` list. Run the normal supervisor
                         once, passing that same path for both `--catalog` and
@@ -54859,7 +54859,12 @@ silently promoted.
                       Acceptance: refuse the catalog's actual file as a
                         report destination before appending, including
                         aliases that resolve to the same file. Preserve the
-                        catalog bytes and independent reporting.
+                        catalog bytes and independent reporting. Recheck
+                        the opened report before writing after catalog replacement.
+                      Evidence: the normal command refused the direct
+                        path and the same-file case alias. A running
+                        supervisor stopped before writing through a report
+                        descriptor renamed onto the catalog.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2`
                       Status: `pending` — run recovery and stateful compliance per authorized worktree.
                       Owner: engineering, scoped supervisor runtime.
@@ -54929,6 +54934,8 @@ silently promoted.
                     At 17:00 UTC SpecForge confirmed it was still IN in
                     `msg_01a260e5af7e7d708bf15c239890f257`, with claim
                     verification running and its full commit hook still due.
+                    At 17:41 UTC it confirmed its full hook was running
+                    claim verification in `msg_01a2610b55017fb0b50de1f96ebdc651`.
                     The flexible six-minute ReasonBraid slot follows.
                     Wait for explicit release and native memory admission.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
@@ -56127,7 +56134,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1` | `pending` | Refuse a report destination that resolves to its catalog before enabling scoped writes. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2` | `pending` | Run recovery and stateful compliance per authorized worktree. |
+| 1vin105 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1` | `done` | Verified catalog/report file separation at startup and after catalog replacement. |
 | 1vin104 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `pending` | Run the linked worker, transport and stock Pi checks after the negotiated host release. |
 | 1vin103 | `PEER-COLLAB.7.3.1.9.7.4.1.13.1` | `done` | Verified read-only health rooted in the current Git worktree and observed the sibling root read-only. |
 | 1vin102 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `pending` | Run the loopback delivery control with the rebuilt checkout CLI. |
@@ -103548,3 +103556,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--health-contract` and `--migration-contract` probes passed. `python3 -B scripts/project_env.py python3 -B scripts/tests/test_harness_private_store.py` passed all eight controls.
 - [x] **LOCKSTEP** — Document the caller-worktree invocation, selected authority and remaining recovery and startup steps.
 - Commit: REASONBRAID-REPAIR-2184 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.2.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2185 | Prevent the supervisor report from corrupting its catalog
+- Behavior: the supervisor refuses direct paths and file aliases that would append a report to the catalog. A standing supervisor checks the opened report against the current catalog before each append.
+- Limits: isolated appends, direct aliases and catalog replacement passed. Per-worktree write support remains separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE** — The supervisor opened the report for append before reading the catalog. A private file offered for both purposes accepted a second JSON record and failed the next parse.
+- [x] **ADDRESSED** — Refuse the exact requested catalog path, check the opened report's physical identity, and repeat the identity comparison before later appends.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --report-contract` passed for the same path, its same-file case alias, an independent report and a report renamed onto the catalog. `git diff --check` passed.
+- [x] **NO REGRESSION** — The `--startup-compliance-contract` and `--worktree-health-contract` probes passed.
+- [x] **LOCKSTEP** — Document the required distinct report destination and append-time file identity check.
+- Commit: REASONBRAID-REPAIR-2185 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.1).

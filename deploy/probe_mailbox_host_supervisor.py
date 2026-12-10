@@ -633,6 +633,42 @@ def probe_reminder_delivery(work):
     print("The standing service recovers and observes every pass and isolates ledger errors from recovery.")
 
 
+def probe_catalog_report_separation(work):
+    catalog = work / "Catalog.json"
+    write_json(catalog, {"enrollments": []})
+    catalog.chmod(0o600)
+    original = catalog.read_bytes()
+    command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT))]
+    alias = work / "catalog.json"
+    destinations = [catalog]
+    if alias.exists() and alias.samefile(catalog):
+        destinations.append(alias)
+    for destination in destinations:
+        result = subprocess.run([*command, "--once", "--report-file", str(destination.relative_to(ROOT))],
+                                cwd=ROOT, capture_output=True, text=True, timeout=5)
+        require(result.returncode == 2 and "report and catalog must use different files" in result.stderr
+                and catalog.read_bytes() == original, "The supervisor opened its catalog for reporting")
+
+    report_file = work / "report.jsonl"
+    report_file.write_text("fixture previous report\n", encoding="utf-8")
+    report_file.chmod(0o600)
+    reporting = [*command, "--interval", "0.1", "--report-file", str(report_file.relative_to(ROOT))]
+    with subprocess.Popen(reporting, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True) as process:
+        try:
+            wait_for(lambda: b'"enrollments": []' in report_file.read_bytes(), "the first independent catalog report", timeout=5)
+            before = report_file.read_bytes()
+            require(catalog.read_bytes() == original, "Independent reporting touched the catalog")
+            os.replace(report_file, catalog)
+            out, err = process.communicate(timeout=5)
+            require(process.returncode == 2 and not out and "report and catalog must use different files" in err
+                    and catalog.read_bytes() == before, "A still-open report appended to the replacement catalog")
+        finally:
+            if process.poll() is None:
+                process.kill()
+    print("The supervisor refused catalog and report aliases before and during a standing run.")
+
+
 def probe_worktree_health(work):
     state = work / "scope"
     state.mkdir(mode=0o700)
@@ -1201,6 +1237,7 @@ def main():
                       help="restart a temporary macOS launchd job in the current login domain")
     mode.add_argument("--migration-contract", action="store_true", help="check the host's legacy migration dispatch")
     mode.add_argument("--health-contract", action="store_true", help="check read-only catalog health dispatch")
+    mode.add_argument("--report-contract", action="store_true", help="check catalog and report file separation")
     mode.add_argument("--worktree-health-contract", action="store_true", help="check the exact current Git worktree health scope")
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
@@ -1220,6 +1257,9 @@ def main():
         return
     if args.health_contract:
         probe_catalog_health(work)
+        return
+    if args.report_contract:
+        probe_catalog_report_separation(work)
         return
     if args.worktree_health_contract:
         probe_worktree_health(work)

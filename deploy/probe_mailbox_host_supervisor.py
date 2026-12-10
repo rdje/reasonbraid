@@ -1191,23 +1191,54 @@ def catalog_report(log, roles, after=0):
     return None
 
 
-def probe_linked_default_store(rb, work):
-    workspace = work / "default-store-peer"
+def probe_linked_late_store(rb, work, *, custom=False):
+    workspace = work / "late-store-peer"
     private = fixture_worktree(workspace)
-    state = workspace / ".reasonbraid-cli"
+    state_directory = ".state/custom" if custom else ".reasonbraid-cli"
+    state = workspace / state_directory
+    selection = ["--saved-state-dir", state_directory] if custom else []
     cli, env = fixture_cli(rb, workspace, state)
     enrollment_env = dict(env)
-    enrollment_env.pop("REASONBRAID_CLI_STATE", None)
-    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree"]
-    result = subprocess.run([*command, "--once"], cwd=workspace, env=enrollment_env,
-                            capture_output=True, text=True, timeout=10)
+    if custom:
+        enrollment_env["REASONBRAID_CLI_STATE"] = state_directory
+    else:
+        enrollment_env.pop("REASONBRAID_CLI_STATE", None)
+    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree", *selection]
+
+    def run_once(*options):
+        return subprocess.run([*command, *options], cwd=workspace, env=enrollment_env,
+                              capture_output=True, text=True, timeout=10)
+
+    result = run_once("--once")
     require(result.returncode == 2 and "must be Git-ignored" in result.stderr and not state.exists(),
-            "The supervisor accepted or created an unignored default store")
+            "The supervisor accepted or created an unignored store")
     with (workspace / ".gitignore").open("a", encoding="utf-8") as ignore:
-        ignore.write("/.reasonbraid-cli/\n")
+        ignore.write(f"/{state_directory}/\n")
+    result = run_once("--send-reminders")
+    require(result.returncode == 2 and "requires a catalog with a configured sender" in result.stderr,
+            "A direct saved store accepted delivery without a catalog sender")
+    waiting = {"state": "waiting_for_directory", "state_directory": state_directory}
+    present = {"state": "present", "state_directory": state_directory}
+    result = run_once("--check-health")
+    require(result.returncode == 1 and json.loads(result.stdout)["saved_store"] == waiting and not state.exists(),
+            "Missing store health did not report that its directory is awaited")
+    (private / "compliance").mkdir(mode=0o700)
+    result = run_once("--once", "--compliance-state-dir", ".mailbox/compliance", "--reserve-reminders", "0", "900")
+    require(result.returncode == 0 and json.loads(result.stdout) == {
+        "saved_store": waiting, "recovery": {"enrollments": []},
+        "health": {"enrollments": [], "mailboxes": [], "reminders": []},
+    }, "Waiting for a saved store disrupted combined recovery or reserved a notice")
+    state.mkdir(mode=0o700, parents=True)
+    try:
+        result = run_once("--check-health")
+        require(result.returncode == 0 and json.loads(result.stdout) == {
+            "saved_store": present, "enrollments": [], "mailboxes": [],
+        }, "Health did not distinguish an empty store from an awaited directory")
+    finally:
+        state.rmdir()
     report = private / "host.jsonl"
     if sys.platform == "darwin":
-        job = launchd_definition([], work, enrollment_env, report, scope=workspace)
+        job = launchd_definition(selection, work, enrollment_env, report, scope=workspace)
         command = job["ProgramArguments"]
         env = {**enrollment_env, **job["EnvironmentVariables"]}
     else:
@@ -1239,12 +1270,12 @@ def probe_linked_default_store(rb, work):
 
         try:
             with local_supervisor(command, workspace, env, report) as restart:
-                wait_for(lambda: report.stat().st_size > 0, "the first default store pass")
+                wait_for(lambda: report.stat().st_size > 0, "the first saved store pass")
                 empty = json.loads(report.read_text().splitlines()[0])
-                require(empty == {"enrollments": []} and not state.exists(),
-                        "The supervisor did not wait for the CLI to establish the default store")
-                enroll("first-default-role")
-                rows = wait_for(lambda: catalog_report(report, enrolled), "the first default-store role")
+                require(empty == {"saved_store": waiting, "enrollments": []} and not state.exists(),
+                        "The supervisor did not wait for the CLI to establish the saved store")
+                enroll("first-store-role")
+                rows = wait_for(lambda: catalog_report(report, enrolled), "the first saved-store role")
                 owner = status(enrolled[0])["owner"]
                 require(rows[0]["ok"] and owner and (state / "state.json").is_file(),
                         "The host did not supervise the role saved by ordinary enrollment")
@@ -1253,14 +1284,14 @@ def probe_linked_default_store(rb, work):
                 wait_for(lambda: catalog_report(report, enrolled, after), "the restarted host's existing-role pass")
                 require(status(enrolled[0])["owner"] == owner, "Host restart replaced the existing listener")
                 stop(enrolled[0])
-                enroll("later-default-role")
-                rows = wait_for(lambda: catalog_report(report, enrolled), "the later default-store role")
+                enroll("later-store-role")
+                rows = wait_for(lambda: catalog_report(report, enrolled), "the later saved-store role")
                 require(all(row["ok"] for row in rows) and not status(enrolled[0])["owned"]
                         and status(enrolled[1])["stream"] == "ready", "Later enrollment lost the retained stop or readiness")
         finally:
             for role in enrolled:
                 stop(role)
-    print("The standing host job discovered first and later default CLI enrollments and kept an explicit stop.")
+    print(f"The standing host job discovered enrollments in {state_directory} and kept an explicit stop.")
 
 
 def probe_linked_enrolled_store(rb, work):
@@ -1694,6 +1725,7 @@ def main():
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
     mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
     mode.add_argument("--linked-default-store", action="store_true", help="discover ordinary CLI enrollments after host startup")
+    mode.add_argument("--linked-custom-store", action="store_true", help="discover later enrollments in an explicit CLI store")
     mode.add_argument("--linked-enrolled-store", action="store_true", help="reconcile a retained profile through the rebuilt CLI")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
@@ -1739,8 +1771,8 @@ def main():
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
-    if args.linked_default_store:
-        probe_linked_default_store(rb, work)
+    if args.linked_default_store or args.linked_custom_store:
+        probe_linked_late_store(rb, work, custom=args.linked_custom_store)
     elif args.linked_enrolled_store:
         probe_linked_enrolled_store(rb, work)
     elif args.linked_reminder_delivery:

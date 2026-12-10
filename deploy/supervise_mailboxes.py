@@ -41,7 +41,6 @@ LIFECYCLE_STATES = {
 @dataclass(frozen=True)
 class SavedRoleStore:
     directory: str
-    wait_for_creation: bool = False
 
 
 def unique_fields(pairs):
@@ -102,8 +101,6 @@ def load_catalog(path, worktree=None):
             with worktree_directory(state, worktree, private=True):
                 return [{"working_directory": ".", "state_directory": path.directory}], {}, {}
         except FileNotFoundError:
-            if not path.wait_for_creation:
-                raise
             return [], {}, {}
     with worktree_directory(path.parent, worktree) as directory:
         catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
@@ -496,20 +493,25 @@ def catalog_health(enrollments, settings, senders, compliance_state, reminder_ti
 def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False,
                         worktree=None):
     enrollments, settings, senders = load_catalog(path, worktree)
+    report = {}
+    if isinstance(path, SavedRoleStore):
+        report["saved_store"] = {"state": "present" if enrollments else "waiting_for_directory",
+                                 "state_directory": path.directory}
     if check_health:
         if send_reminders and not senders:
             raise ValueError("--send-reminders requires a configured reminder sender")
-        return catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
-                              worktree)
+        health = catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
+                                worktree)
+        return {**report, **health}
     recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False, worktree=worktree)}
     if compliance_state is None:
-        return recovery
+        return {**report, **recovery}
     try:
         health = catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
                                 worktree)
     except (OSError, ValueError) as error:
         health = {"error": str(error)}
-    return {"recovery": recovery, "health": health}
+    return {**report, "recovery": recovery, "health": health}
 
 
 def same_report_file(directory, name, opened):
@@ -583,9 +585,11 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
         try:
             report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
                                          reminder_timing=reminder_timing, send_reminders=send_reminders, worktree=worktree)
-            checks = report.values() if "recovery" in report else [report]
+            checks = (report["recovery"], report["health"]) if "recovery" in report else (report,)
             if any("error" in check for check in checks):
                 exit_code = 2
+            elif check_health and report.get("saved_store", {}).get("state") == "waiting_for_directory":
+                exit_code = 1
             else:
                 exit_code = int(any(not row["ok"] for check in checks for row in check["enrollments"]))
         except (OSError, ValueError) as error:
@@ -615,8 +619,7 @@ def select_catalog(catalog, saved_state_dir, worktree):
         return local_path(catalog, worktree)
     if saved_state_dir is None and worktree is None:
         raise ValueError("use --catalog or select an authorized --worktree")
-    store = (SavedRoleStore(DEFAULT_SAVED_STATE_DIR, wait_for_creation=True) if saved_state_dir is None
-             else SavedRoleStore(saved_state_dir))
+    store = SavedRoleStore(DEFAULT_SAVED_STATE_DIR if saved_state_dir is None else saved_state_dir)
     load_catalog(store, worktree)
     return store
 
@@ -653,7 +656,7 @@ def main():
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
-    if args.saved_state_dir is not None and args.send_reminders:
+    if args.catalog is None and args.send_reminders:
         parser.error("--send-reminders requires a catalog with a configured sender")
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)

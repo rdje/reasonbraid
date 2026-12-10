@@ -55106,8 +55106,8 @@ silently promoted.
                           through ordinary enrollment, retained the
                           ready owner after restart and kept a stop.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7`
-                        Status: `pending` — prepare standing supervision before a custom store is created.
-                        Owner: engineering, automatic worktree enrollment with ordinary custom CLI state.
+                        Status: `done` — start before a custom store and report its availability.
+                        Owner: engineering, REASONBRAID-REPAIR-2200 after clean `ba45653b7`.
                         Acceptance: let an explicitly selected custom
                           store appear after startup if its scope can
                           already be verified. Report an awaited store
@@ -55116,6 +55116,74 @@ silently promoted.
                           Git-ignore and report separation, stop retention
                           and current role discovery. Run an isolated
                           fixture through normal enrollment and startup.
+                        Defect: default worktree mode permits the
+                          standing send option to bypass the catalog
+                          requirement because the parser checks only
+                          the explicit saved-store flag. The default and
+                          explicit modes now reject send options without
+                          a catalog. Both checks passed.
+                        Evidence: the linked default and custom probes
+                          distinguished an absent directory from a
+                          present empty store, recovered later enrollment,
+                          and retained explicit stops. The combined pass
+                          continued without reserving any notices while
+                          the store was absent.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8`
+                        Status: `pending` — prevent competing listeners across host worktree jobs.
+                        Owner: engineering, P1 before host-wide enrollment rollout.
+                        Reproduction: save one verified mailbox and Pi
+                          profile in two fixture Git worktrees. Run the
+                          actual scoped supervisor and its health command
+                          separately in each. Both report the same binding
+                          as healthy and omit a competing-worker warning.
+                          Reproduced at `ba45653b7` on 2026-12-10, with
+                          both fixture workers and supervisors released.
+                        Cause: listener ownership is stored per saved
+                          CLI store. The supervisor compares workers only
+                          among rows it can see in a single pass.
+                        Impact: separate jobs can hold the same mailbox
+                          simultaneously. A single-scope healthy result
+                          can hide a duplicate and cannot authorize fleet
+                          rollout by itself.
+                        Acceptance: coordinate exact mailbox ownership
+                          across enrolled worktree jobs on the same host.
+                          Refuse a conflicting automatic start, report
+                          both implicated scopes, and verify an exact
+                          released or intentionally stopped owner cannot
+                          be silently bypassed. Use a disposable two-root
+                          fixture and retain the existing alias behavior.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1`
+                          Status: `pending` — require the exact verified mailbox during host recovery.
+                          Owner: engineering, CLI recovery guard for host ownership.
+                          Acceptance: accept the exact saved binding
+                            for stop-preserving recovery and refuse any
+                            different binding before changing controls,
+                            registering a supervisor, or opening the
+                            mailbox stream. Preserve normal starts,
+                            exact native resume and retained stops.
+                          Window: requested four minutes after the
+                            existing host queue from Archogen in
+                            `msg_01a261bf95b27ef1ae991f95264f6995`.
+                            Archogen queued the check before RGX and ANVIL,
+                            subject to RGX confirmation, in
+                            `msg_01a261bfbf3e791089a22ebbc112701c`.
+                            Archogen sent OPEN at 21:00 UTC in
+                            `msg_01a261c1d7e57513a34ed85ef064ae98`.
+                            The session restart interrupted the preceding
+                            commit. ReasonBraid released the offered slot
+                            to RGX at 21:01 UTC before starting a build or
+                            test and requested a later place in the queue.
+                            Wait for explicit OPEN, actual handoff and
+                            native admission before linking.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2`
+                          Status: `pending` — coordinate ownership across authorized worktree jobs.
+                          Owner: engineering, host registry and competing worker diagnostics.
+                          Acceptance: share one durable, private host
+                            ownership decision across authorized scopes.
+                            Refuse a conflicting automatic recovery and
+                            report the implicated scopes. Preserve the
+                            exact owner's stop and require authorized
+                            transfer before another scope can take over.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56396,7 +56464,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7` | `pending` | Allow a chosen private custom worktree CLI store to appear after startup and report the wait separately. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1` | `pending` | Bind stop-preserving CLI recovery to the exact observed mailbox before adding shared ownership. |
+| 1a | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2` | `pending` | Enforce ownership across separate worktrees and report conflicts before fleet rollout. |
+| 1vin120 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7` | `done` | Verified default and custom store startup, missing-store health and catalog sender enforcement. |
 | 1vin119 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6` | `done` | Verified startup before default enrollment, later discovery, owner continuity and a retained stop with the rebuilt CLI. |
 | 1vin118 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5` | `done` | Verified catalog saved enrollment health, changes during dispatch and linked exact notice settlement. |
 | 1vin117 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4` | `done` | Verified recovery for an older saved alias and retained profile through the actual scoped supervisor. |
@@ -104025,3 +104095,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe passed `--startup-compliance-contract` and `--worktree-health-contract`. The emitted command retained the non-root owner and exact worktree.
 - [x] **LOCKSTEP** — Document default selection, pre-enrollment behavior, custom-store selection and the linked startup recipe in the mdBook.
 - Commit: REASONBRAID-REPAIR-2199 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2200 | Wait for explicitly selected worktree stores
+- Behavior: both direct-store modes can start before the verified scope's CLI directory is created. Reports distinguish a missing directory from a present store with no verified roles. Health exits with `1` for the awaited directory. Standalone store options require a catalog for reminder delivery.
+- Limits: fixture Git worktrees and loopback mailboxes using the rebuilt CLI and emitted startup command. Cross-worktree duplicate ownership was reproduced and stays open under `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8`. Actual system startup and live fleet rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Explicit source selection still required the state directory to exist at startup. Default worktree mode also bypassed the early configured-sender check in standing mode.
+- [x] **ADDRESSED** — Wait for either private store after verifying its scope and show the difference between absent and empty. Refuse reminder sending for both direct-store modes.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-custom-store` and `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-default-store` passed. `git diff --check` passed.
+- [x] **NO REGRESSION** — `--worktree-health-contract` and `--startup-compliance-contract` passed. The linked jobs retained precise ownership and stops and reserved no notices for an awaited store.
+- [x] **LOCKSTEP** — Document both startup behaviors, saved store diagnostics, and the reproduced cross-worktree ownership limit.
+- Commit: REASONBRAID-REPAIR-2200 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7).

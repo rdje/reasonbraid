@@ -1618,6 +1618,11 @@ standalone worker. Different spellings of the same physical state
 directory count as one worker. If the directory is removed or replaced
 during inspection, that row reports an evidence failure.
 
+This comparison covers the rows in one pass. Separate worktree jobs can
+each report healthy for the same mailbox. An isolated two-worktree check
+reproduced that result against the same verified role and origin. Host-wide
+ownership enforcement remains open before fleet rollout.
+
 Each row includes a read-only `compliance` assessment with a state and
 its reason.
 
@@ -1724,14 +1729,14 @@ PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
   python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" --worktree
 ```
 
-The host can start before the default store exists. Its first report
-has an empty `enrollments` list. A later pass discovers verified roles as
-soon as an ordinary connection saves them there. The first pass leaves
-the directory for the CLI to create. An operator can register one host
-job for the worktree without adding a source entry for each role.
+The host can start before the store exists. The first pass leaves the
+directory for the CLI to create. A later pass discovers verified roles
+as soon as an ordinary connection saves them there. An operator can
+register one host job for the worktree without adding a source entry
+for each role.
 
 From the authorized peer worktree root, use `--worktree --saved-state-dir`
-with the relative path of an existing private, Git-ignored CLI store
+with the relative path of a private, Git-ignored CLI store
 when enrollment uses a different path. The host checks verified saved
 roles on each pass. Roles that share the same verified mailbox are
 discovered once, and individual stops are retained.
@@ -1741,6 +1746,14 @@ python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
   --worktree --saved-state-dir .project-data/cli --once \
   --report-file .project-data/mailboxes/supervisor.jsonl
 ```
+
+Both selection modes report `saved_store.state` as `waiting_for_directory`
+while the directory is absent and `present` when it is available. The
+report includes the relative `state_directory`. An empty `enrollments`
+list with `present` means that the store has no verified saved roles.
+Recovery can wait for the CLI to create either store. While the directory
+is awaited, `--check-health` exits with `1`. A store that fails the private
+scope checks produces an error.
 
 Omit `--once` for repeated discovery. The job includes new verified roles
 saved in the same store. If an existing role already has a retained private
@@ -2015,7 +2028,7 @@ a macOS login domain and access to the project volume.
 
 To start direct saved-store discovery from an authorized peer worktree,
 render with `--worktree` for the default CLI store. Add the same
-`--saved-state-dir` used in the foreground for an existing custom store.
+`--saved-state-dir` used in the foreground for a custom store.
 
 ```bash
 PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
@@ -2040,6 +2053,7 @@ macOS, enrolls through the normal CLI, and checks restart and stop retention.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-default-store
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-custom-store
 ```
 
 The host administrator registers the definition in launchd's system

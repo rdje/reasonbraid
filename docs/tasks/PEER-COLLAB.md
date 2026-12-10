@@ -54629,6 +54629,26 @@ silently promoted.
                     remained stopped. A role error did not prevent
                     independent recovery and recheck retained the same
                     worker. Each role used its saved mailbox setup.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.3`
+                  Status: `done` — discover new and existing roles in a registered host state store.
+                  Owner: engineering, REASONBRAID-REPAIR-2154 after clean `bd239a5ba`.
+                  Acceptance: the host registers one exact work and state
+                    scope. Rechecks discover all verified mailbox bindings
+                    in that store. Ordinary enrollment adds roles without a
+                    separate peer command. Preserve aliases, explicit stops
+                    and existing workers. Require a saved origin to establish
+                    the role's binding and retain legacy verification in the
+                    parent. Preserve the existing explicit catalog format.
+                  Repair: the catalog previously rejected some valid local
+                    role names, including a nonempty alias with surrounding
+                    spaces. Use the same nonempty-name rule as CLI enrollment
+                    and preserve the original name through the subprocess.
+                  Qualification: Archogen cleared the guarded build in
+                    `msg_01a25f8e83c979c087e8d0c5220cc3cc`. The rebuilt
+                    CLI and running supervisor discovered the existing
+                    bindings and a later normal enrollment with no catalog
+                    edit. The original alias and explicit stop remained
+                    effective, and aliases shared the exact ready worker.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55304,6 +55324,11 @@ silently promoted.
                 `msg_01a25f44bdf67980bdecdb521d01d0b5`. SpecForge rescinded
                 the overlapping offer. ReasonBraid held until Archogen
                 explicitly ceded a short window, then returned it.
+              Follow-up: ANVIL confirmed it saw the earlier notice after
+                its window in `msg_01a25f90f7f37f30a19c478a83596599`.
+                It requested direct notification of SpecForge's actual
+                release. ReasonBraid relayed that request in
+                `msg_01a25f91862277f39353af3918591dc9`.
               Impact: direct offers and fallback notices can disagree
                 about the current slot, which delays work or risks overlap.
               Acceptance: qualify one authoritative handoff revision across
@@ -55449,7 +55474,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Populate the private host catalog for new and existing enrollments and register OS startup. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Register automatic OS startup for the supervisor and qualify live boot and migration. |
+| 1vin72 | `PEER-COLLAB.7.3.1.9.7.4.1.3` | `done` | The host discovered existing and newly saved connections without a per-role catalog edit. |
 | 1vin71 | `PEER-COLLAB.7.3.1.9.7.4.1.2` | `done` | The host catalog recovered a new saved role on recheck and preserved the other role's stop. |
 | 1vin70 | `PEER-COLLAB.7.3.1.9.7.4.1.1` | `done` | The linked CLI restored a lost supervisor without clearing either kind of stop or duplicating a listener. |
 | 1vin69 | `PEER-COLLAB.7.3.1.9.7.3.5.1` | `done` | Linked profile diagnostics and enrolled stock DSH ACP wake and stop replay passed. |
@@ -102441,3 +102467,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py` completed with exit 0. The host refused a world-readable catalog before recovery. A failed role lookup in the rebuilt CLI did not block the valid roles. A running host process recovered a new exact saved role on recheck, kept the same ready worker afterward, preserved the other role's stop and used the saved origin and profile despite conflicting ambient defaults. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the private catalog layout and host entry point, including its recovery interval, output scope and remaining installation work.
 - Commit: REASONBRAID-REPAIR-2153 (leaf PEER-COLLAB.7.3.1.9.7.4.1.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2154 | Discover connected roles in a registered host state store
+- Behavior: A catalog entry can register a state store. The host re-reads its saved mailbox bindings and recovers existing and newly enrolled roles. It preserves exact local aliases and reuses the same listener for aliases of one role and origin. Explicit catalog entries remain supported.
+- Limits: The host must register the work and state scope. Entries without an established saved server still need authorized connection verification. OS startup and shared rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The first host catalog required a manual entry per role and could omit a normal new enrollment. It also rejected some valid local mailbox aliases, including names with surrounding spaces. A saved mailbox connection already carries the canonical role and server in the CLI state.
+- [x] **ADDRESSED** — Expose a local read-only list of saved mailbox names, deduplicated by role and stored origin. On each host pass, discover bindings in registered state stores using the CLI's validator and preserve local alias spelling. Keep explicit per-role recovery and isolate a failed scope from other entries.
+- [x] **NO REGRESSION** — Under Archogen's granted host window, `python3 -B scripts/project_env.py cargo build --offline --locked -j 1 -p reasonbraid-cli --bin rb` rebuilt in 2 minutes 7 seconds. `python3 -B deploy/probe_mailbox_host_supervisor.py` then passed inside that same isolated project environment. It recovered a later ordinary enrollment with the running catalog unchanged, kept the existing exact worker through a padded alias, preserved the other role's stop and checked private catalog permissions and failure isolation. Static checks passed. ReasonBraid released the host immediately after the probe.
+- [x] **LOCKSTEP** — Document registered state stores, exact local role selection, discovery output and the remaining host startup work in the mdBook.
+- Commit: REASONBRAID-REPAIR-2154 (leaf PEER-COLLAB.7.3.1.9.7.4.1.3).

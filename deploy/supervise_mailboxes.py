@@ -14,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT
 
 
+SCOPE_FIELDS = {"working_directory", "state_directory"}
+
+
 def local_path(value):
     if not isinstance(value, str) or not value:
         raise ValueError("a catalog path must be a nonempty string")
@@ -32,6 +35,10 @@ def unique_fields(pairs):
     return fields
 
 
+def saved_name(role):
+    return isinstance(role, str) and bool(role.strip()) and "\0" not in role
+
+
 def load_catalog(path):
     with Directory.root(path.parent) as directory:
         catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
@@ -41,38 +48,74 @@ def load_catalog(path):
     if not isinstance(enrollments, list):
         raise ValueError("enrollments must be a list")
     for enrollment in enrollments:
-        if not isinstance(enrollment, dict) or set(enrollment) != {"role", "working_directory", "state_directory"}:
-            raise ValueError("each enrollment requires a role, working directory and state directory")
-        role = enrollment["role"]
-        if not isinstance(role, str) or not role or not role.isprintable() or role != role.strip():
+        if not isinstance(enrollment, dict) or set(enrollment) not in (SCOPE_FIELDS, SCOPE_FIELDS | {"role"}):
+            raise ValueError("each catalog entry requires working and state directories and allows one role")
+        if any(not isinstance(enrollment[field], str) for field in SCOPE_FIELDS):
+            raise ValueError("catalog directories must be strings")
+        if "role" in enrollment and not saved_name(enrollment["role"]):
             raise ValueError("each mailbox role must be a saved name")
     return enrollments
 
 
+def run_mailbox(enrollment, *arguments):
+    work = local_path(enrollment["working_directory"])
+    state = local_path(enrollment["state_directory"])
+    env = {name: value for name, value in os.environ.items()
+           if name != "REASONBRAID_SERVER"
+           and not (name.startswith("REASONBRAID_") and name.endswith("_ONBOARDING_PROFILE"))}
+    env["REASONBRAID_CLI_STATE"] = str(state)
+    with Directory.root(work), Directory.root(state):
+        return subprocess.run(
+            ["rb", "mailbox", "listener", *arguments], cwd=work, env=env,
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
+        )
+
+
 def reconcile(enrollment):
     try:
-        work = local_path(enrollment["working_directory"])
-        state = local_path(enrollment["state_directory"])
-        env = {name: value for name, value in os.environ.items()
-               if name != "REASONBRAID_SERVER"
-               and not (name.startswith("REASONBRAID_") and name.endswith("_ONBOARDING_PROFILE"))}
-        env["REASONBRAID_CLI_STATE"] = str(state)
-        with Directory.root(work), Directory.root(state):
-            result = subprocess.run(
-                ["rb", "mailbox", "listener", "start", f"--as={enrollment['role']}", "--preserve-stop"],
-                cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
-            )
+        result = run_mailbox(enrollment, "start", f"--as={enrollment['role']}", "--preserve-stop")
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         return {**enrollment, "ok": False, "detail": str(error)}
     detail = result.stdout.strip() if result.returncode == 0 else result.stderr.strip()
     return {**enrollment, "ok": result.returncode == 0, "detail": detail}
 
 
+def saved_roles(enrollment):
+    if "role" in enrollment:
+        return [enrollment["role"]]
+    result = run_mailbox(enrollment, "saved-roles")
+    if result.returncode != 0:
+        raise ValueError(result.stderr.strip() or "the CLI could not list saved mailbox roles")
+    payload = json.loads(result.stdout)
+    roles = payload.get("roles") if isinstance(payload, dict) else None
+    if not isinstance(roles, list) or not all(saved_name(role) for role in roles):
+        raise ValueError("the CLI returned an invalid saved role list")
+    return roles
+
+
+def recover_catalog(path):
+    outcomes = []
+    seen = set()
+    for enrollment in load_catalog(path):
+        try:
+            roles = saved_roles(enrollment)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            outcomes.append({**enrollment, "role": None, "ok": False, "detail": str(error)})
+            continue
+        for role in roles:
+            binding = (enrollment["state_directory"], enrollment["working_directory"], role)
+            if binding in seen:
+                continue
+            seen.add(binding)
+            outcomes.append(reconcile({**enrollment, "role": role}))
+    return outcomes
+
+
 def supervise(path, once, interval):
     previous = None
     while True:
         try:
-            outcomes = [reconcile(enrollment) for enrollment in load_catalog(path)]
+            outcomes = recover_catalog(path)
             report = {"enrollments": outcomes}
             exit_code = int(any(not row["ok"] for row in outcomes))
         except (OSError, ValueError) as error:

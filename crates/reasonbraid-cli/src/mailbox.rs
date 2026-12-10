@@ -106,7 +106,7 @@ use reqwest::{header, Method};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{self, Write};
 use std::io::{self, BufRead, IsTerminal, Read};
 use std::num::NonZeroU32;
@@ -985,6 +985,27 @@ fn listener_path(cfg: &Config, api: &ApiClient, role: &PrincipalRef) -> std::pat
         Sha256::digest(json!([api.base, role.id]).to_string())
     );
     cfg.state_dir.join("listeners").join(binding)
+}
+
+/// List saved mailbox names once per verified role and origin in this store.
+pub fn run_listener_saved_roles(state: &StateFile, selected_role: Option<&str>) -> String {
+    let mut seen = BTreeSet::new();
+    let roles: Vec<_> = state
+        .principals
+        .iter()
+        .filter_map(|(name, binding)| {
+            let server = binding.server.as_deref()?;
+            if binding.kind != "role"
+                || selected_role.is_some_and(|selected| selected != name.as_str())
+                || validate_connect_name(name).is_err()
+                || !seen.insert((server, binding.id.as_str()))
+            {
+                return None;
+            }
+            Some(name)
+        })
+        .collect();
+    format!("{}\n", json!({"roles": roles}))
 }
 
 /// Report whether the local listener ownership lock is held for this binding.

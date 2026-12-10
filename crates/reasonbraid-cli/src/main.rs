@@ -527,6 +527,8 @@ enum MailboxListenerCommand {
         #[arg(long)]
         profile: std::path::PathBuf,
     },
+    /// List connected mailbox roles in the selected CLI state store as JSON.
+    SavedRoles,
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2316,6 +2318,13 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             harness,
             profile,
         ),
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::SavedRoles,
+        }) => Ok(reasonbraid_cli::mailbox::run_listener_saved_roles(
+            &state,
+            as_.as_deref(),
+        )),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

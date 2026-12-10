@@ -22,9 +22,9 @@ def probe(rb, work):
                NO_PROXY="127.0.0.1,localhost", REASONBRAID_CLI_STATE=str(state))
     env.pop("REASONBRAID_SERVER", None)
 
-    def cli(*args):
+    def cli(*args, input_text=None):
         result = subprocess.run([rb, "mailbox", *args], cwd=workspace, env=env,
-                                text=True, capture_output=True, timeout=10)
+                                input=input_text, text=True, capture_output=True, timeout=10)
         require(result.returncode == 0, result.stderr.strip() or result.stdout)
         return result.stdout
 
@@ -32,10 +32,20 @@ def probe(rb, work):
         return json.loads(cli("listener", "status", "--stream", "--owner", "--harness", "--as", role))
 
     with ExitStack() as fixtures:
-        for role in ("host-ready", "host-stopped"):
+        profiles = {}
+        for role in ("host-ready", "host-stopped", "host-later"):
             recipient, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
             base, _, _ = fixtures.enter_context(mailbox_fixture(recipient, sender, enrollment=(role, tenant)))
-            cli("connect", f"{base}/onboarding?tenant_id={tenant}", "--enroll", role, "--save-only")
+            profiles[role] = f"{base}/onboarding?tenant_id={tenant}", recipient
+
+        def enroll(role):
+            cli("connect", profiles[role][0], "--enroll", role, "--save-only")
+
+        enroll("host-ready")
+        enroll("host-stopped")
+        ready_alias = " host-ready alias "
+        ready_guide, ready_id = profiles["host-ready"]
+        cli("connect", ready_guide, "--as", ready_alias, "--save-only", input_text=f"{ready_id}\n")
 
         def stop(role):
             cli("listener", "stop", "--as", role)
@@ -47,8 +57,11 @@ def probe(rb, work):
             wait_for(released, f"{role}'s listener and supervisor to stop")
 
         def entry(role):
-            return {"role": role, "working_directory": str(workspace.relative_to(ROOT)),
-                    "state_directory": str(state.relative_to(ROOT))}
+            scope = {"working_directory": str(workspace.relative_to(ROOT)),
+                     "state_directory": str(state.relative_to(ROOT))}
+            if role is not None:
+                scope["role"] = role
+            return scope
 
         catalog = work / "catalog.json"
 
@@ -65,6 +78,7 @@ def probe(rb, work):
                     return rows
             return None
 
+        later_enrolled = False
         try:
             cli("listener", "start", "--as", "host-stopped")
             stop("host-stopped")
@@ -87,8 +101,8 @@ def probe(rb, work):
                     initial = wait_for(lambda: report("not-enrolled", "host-stopped"), "first host pass")
                     require(not initial[0]["ok"] and initial[1]["ok"], "One invalid role prevented recovery of another")
                     require(not status("host-stopped")["owned"], "The first pass overrode the operator stop")
-                    publish("not-enrolled", "host-ready", "host-stopped")
-                    changed = wait_for(lambda: report("not-enrolled", "host-ready", "host-stopped"),
+                    publish("not-enrolled", ready_alias, "host-stopped")
+                    changed = wait_for(lambda: report("not-enrolled", ready_alias, "host-stopped"),
                                        "next host pass with a new role")
                     before = status("host-ready")
                     require(changed[1]["ok"] and before["stream"] == "ready", "The newly registered role did not recover")
@@ -97,15 +111,25 @@ def probe(rb, work):
                     publish("host-ready", "host-stopped")
                     wait_for(lambda: report("host-ready", "host-stopped"), "host pass after catalog cleanup")
                     require(status("host-ready")["owner"] == before["owner"], "Recheck replaced the healthy worker")
+                    publish(None)
+                    discovered = wait_for(lambda: report(ready_alias, "host-stopped"), "existing roles from one store")
+                    require(all(row["ok"] for row in discovered), "Discovery refused a saved role or its exact alias")
+                    enroll("host-later")
+                    later_enrolled = True
+                    wait_for(lambda: report(ready_alias, "host-later", "host-stopped"), "role enrolled after startup")
+                    require(status("host-later")["stream"] == "ready", "Ordinary enrollment did not join host recovery")
+                    require(status("host-ready")["owner"] == before["owner"], "Discovery duplicated an aliased worker")
                     require(not status("host-stopped")["owned"], "A catalog change overrode the operator stop")
                 finally:
                     supervisor.terminate()
                     supervisor.wait(timeout=5)
         finally:
+            if later_enrolled:
+                stop("host-later")
             stop("host-ready")
             stop("host-stopped")
 
-    print("The host catalog recovered a new role, preserved its worker and kept the other role stopped.")
+    print("The host recovered existing and newly saved roles, deduplicated an alias and kept the other role stopped.")
 
 
 def main():

@@ -54464,6 +54464,18 @@ silently promoted.
                     and kept the mailbox ready. The original message
                     remained queued, with no pending receipt or model
                     request.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.4.5`
+                  Status: `done` — verified competing stock Pi refusal and abrupt loss of the exact native owner.
+                  Owner: engineering, REASONBRAID-REPAIR-2147 after clean `7d11c1aac`.
+                  Acceptance: hold an enrolled stock wake with an exact
+                    pending receipt. Verify a second stock session cannot
+                    take its lease. Abruptly end only the fixture's original
+                    worker-owned Pi process. Verify the retained phase,
+                    pending receipt, queued message and ready listener.
+                  Qualification: stock Pi 1.8.0 refused the contender. The
+                    worker reaped its original child after abrupt loss
+                    and retained the held phase and pending receipt. The
+                    original mailbox and queued question stayed ready.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -55292,7 +55304,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify active Pi contender, interruption and listener stop, then prepare a stock relocation. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Qualify listener stop during a pending stock Pi wake, then prepare a stock relocation. |
+| 1vin61 | `PEER-COLLAB.7.3.1.9.7.3.4.5` | `done` | Stock Pi refused a contender. Abrupt loss retained the pending receipt, queued message and ready worker. |
 | 1vin60 | `PEER-COLLAB.7.3.1.9.7.2.6.2` | `done` | RGX confirmed the gap between waits. The original route and host rollout require consecutive automatic wakes. |
 | 1vin59 | `PEER-COLLAB.7.3.1.9.7.3.4.4` | `done` | The worker diagnosed and reaped a stock Pi process without a native owner claim. |
 | 1vin58 | `PEER-COLLAB.7.3.1.9.7.3.4.3` | `done` | The rebuilt worker launched stock Pi, confirmed its native lease, and settled the exact arrival. |
@@ -102189,3 +102202,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt `mailbox_commands` test binary ran `role_wait_reconnects_and_reads_only_on_ready_and_new_mail --exact --test-threads=1`. The selected test passed in 2.36 seconds. It returned one page after reconnect to the isolated mailbox and preserved the original role state.
 - [x] **LOCKSTEP** — Describe one-page completion and same-turn re-arming in the CLI and harness event chapters. Render the authored chapters and verify the link and updated example.
 - Commit: REASONBRAID-REPAIR-2146 (leaf PEER-COLLAB.7.3.1.9.7.2.6.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.4.5
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2147 | Qualify stock Pi contender refusal and abrupt owner loss
+- Behavior: The rebuilt worker retains the mailbox while its temporary native Pi process has a pending wake. Another stock process cannot acquire the lease. After abrupt loss, the worker reports an unsuccessful exit, keeps the session held and preserves the exact pending receipt and queued question.
+- Limits: This isolated control uses stock Pi 1.8.0 and a local fixture provider. Explicit listener stop during a pending wake, real relocation preparation and shared activation remain in their parent tasks.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial probe confirmed the stock contender refusal. Its process guard then found the right parent but could not read the enrolled session path from the running Pi command line, even at full width. It stopped before sending a signal. Capture the fixture's arguments before exec and verify the tracked child and worker parent. Match the child's observed start time again immediately before interrupting it.
+- [x] **ADDRESSED** — With the host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --interrupted-owner` completed with child exit 0. The output confirms stock Pi refused the second exact-session process. The original process was reaped after abrupt exit. Its original receipt stayed pending with one provider request, and the same listener stayed ready with the question queued.
+- [x] **NO REGRESSION** — Under the same guard, the `--unclaimed-owner` control completed with child exit 0 using the shared launch identity check. It still reported the startup timeout, reaped the child and preserved the ready mailbox. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Add the new probe and the held-state, pending-receipt and ready-listener observations to the mdBook's stock Pi section.
+- Commit: REASONBRAID-REPAIR-2147 (leaf PEER-COLLAB.7.3.1.9.7.3.4.5).

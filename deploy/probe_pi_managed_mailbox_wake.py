@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import subprocess
 from tempfile import mkdtemp
 from threading import Event, Thread
@@ -114,16 +115,58 @@ def seed_session(pi, workspace, source, env, provider, session):
     provider.release.clear()
 
 
-def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, unclaimed_owner):
+def native_process(pid):
+    result = subprocess.run(["ps", "-p", str(pid), "-o", "ppid=", "-o", "lstart="],
+                            text=True, capture_output=True, timeout=2)
+    return result.stdout.strip()
+
+
+def fixture_child(launches, owner, source):
+    pid_text, *arguments = wait_for(
+        lambda: launches.is_file() and launches.read_text(encoding="utf-8").splitlines(),
+        "the native fixture launch record",
+    )
+    require(pid_text.isdecimal() and int(pid_text) > 1, "The fixture supplied an invalid native PID")
+    require(any(option == "--session" and value == str(source) for option, value in zip(arguments, arguments[1:])),
+            "The fixture launch did not select the enrolled session file")
+    pid = int(pid_text)
+    process = native_process(pid)
+    parent, _, started = process.partition(" ")
+    require(started.strip() and parent == str(owner["worker"]["pid"]),
+            f"The tracked fixture child {pid} is not a child of the enrolled mailbox worker")
+    return pid, process
+
+
+def refuse_contender(rb, pi, work, workspace, source, env):
+    contender_env = dict(env, PATH=f"{rb.parent}{os.pathsep}{env['PATH']}")
+    command = [pi, "--mode", "rpc", "--offline", "--approve", "--no-context-files", "--no-mcp",
+               "--no-tools", "--session", str(source)]
+    with (work / "contender.log").open("w+", encoding="utf-8") as output:
+        with subprocess.Popen(command, cwd=workspace, env=contender_env, stdin=subprocess.PIPE,
+                              stdout=output, stderr=subprocess.STDOUT) as contender:
+            try:
+                contender.wait(timeout=10)
+            finally:
+                if contender.poll() is None:
+                    contender.kill()
+        output.seek(0)
+        notice = output.read()
+    require("Another managed Pi process owns this session." in notice,
+            f"The stock contender did not report the occupied session: {notice[-1200:]}")
+
+
+def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, unclaimed_owner, interrupted_owner):
     workspace, source, env = prepare(work, provider, mailbox, sender, tenant, session,
                                      follower_enabled=not unclaimed_owner)
     seed_session(pi, workspace, source, env, provider, session)
-    if unclaimed_owner:
-        launches = work / "native-launch.pid"
+    launches = work / "native-launch.txt"
+    if unclaimed_owner or interrupted_owner:
         commands = work / "bin"
         commands.mkdir()
         launcher = commands / "pi"
-        launcher.write_text(f'#!/bin/sh\nprintf "%s\\n" "$$" > {shlex.quote(str(launches))}\n'
+        capture = shlex.quote(str(launches.with_suffix(".pending")))
+        launcher.write_text(f'#!/bin/sh\nprintf "%s\\n" "$$" "$@" > {capture}\n'
+                            f'mv {capture} {shlex.quote(str(launches))}\n'
                             f'exec {shlex.quote(pi)} "$@"\n', encoding="utf-8")
         launcher.chmod(0o700)
         env["PATH"] = f'{commands}{os.pathsep}{env["PATH"]}'
@@ -157,24 +200,12 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
         message = arrive()
         if unclaimed_owner:
             wait_for(lambda: launcher_is("process_started"), "a stock Pi child without a follower")
-            wait_for(launches.is_file, "the native fixture child PID")
-            pid = launches.read_text(encoding="utf-8").strip()
-            require(pid.isdecimal(), "The fixture supplied an invalid native PID")
-
-            def child_process():
-                result = subprocess.run(["ps", "-p", pid, "-o", "ppid=", "-o", "command="],
-                                        text=True, capture_output=True, timeout=2)
-                return result.stdout.strip()
-
-            process = child_process().split(maxsplit=1)
-            require(len(process) == 2 and process[0] == str(original["owner"]["worker"]["pid"])
-                    and str(source) in process[1],
-                    "The tracked child was not launched by the enrolled worker")
+            pid, _ = fixture_child(launches, original["owner"], source)
             wait_for(lambda: launcher_is("failed"), "the native ownership startup deadline", timeout=40)
             failed = status()
             require(failed["pi_wake"]["launcher"]["reason"] == "native_owner_unconfirmed",
                     "The worker reported a different launch failure")
-            wait_for(lambda: not child_process(), "the worker reaping its unclaimed native child")
+            wait_for(lambda: not native_process(pid), "the worker reaping its unclaimed native child")
             require(failed["stream"] == "ready" and failed["owner"] == original["owner"]
                     and failed["pi_wake"]["retained_phase"] == "closed_idle",
                     "The unclaimed start changed the listener or retained native closure")
@@ -188,6 +219,28 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
         pending = receipt("status")
         require(pending["status"] == "pending" and pending["receipt"]["message_id"] == message,
                 "The stock Pi native owner did not reserve the exact arrival")
+        if interrupted_owner:
+            child = fixture_child(launches, original["owner"], source)
+            refuse_contender(rb, pi, work, workspace, source, env)
+            require(launcher_is("native_owner_confirmed") and receipt("status") == pending,
+                    "The contender changed native ownership or the pending receipt")
+            require(fixture_child(launches, original["owner"], source) == child,
+                    "The original fixture process changed before its planned interruption")
+            pid, _ = child
+            os.kill(pid, signal.SIGKILL)
+            wait_for(lambda: launcher_is("exited"), "observation of abrupt native departure")
+            wait_for(lambda: not native_process(pid), "the worker reaping its interrupted native child")
+            interrupted = status()
+            require(interrupted["pi_wake"]["launcher"]["successful"] is False
+                    and interrupted["pi_wake"]["retained_phase"] == "held",
+                    "The interrupted Pi turn did not retain an uncertain session phase")
+            require(interrupted["stream"] == "ready" and interrupted["owner"] == original["owner"],
+                    "The Pi child interruption changed the mailbox worker")
+            require(receipt("status") == pending and queued(message) and len(provider.calls) == 1,
+                    "The interrupted turn changed its pending receipt, message, or request count")
+            print("Stock Pi refused a contender and preserved the pending arrival after abrupt native departure.")
+            return
+
         provider.release.set()
         wait_for(lambda: launcher_is("exited"), "ordinary exit of the launched Pi process")
         finished = status()
@@ -215,7 +268,9 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, u
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--unclaimed-owner", action="store_true", help="verify a stock child without the trusted follower")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--unclaimed-owner", action="store_true", help="verify a stock child without the trusted follower")
+    mode.add_argument("--interrupted-owner", action="store_true", help="verify competing and abruptly lost stock ownership")
     args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     pi = shutil.which("pi")
@@ -233,7 +288,7 @@ def main():
         thread.start()
         try:
             probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, str(uuid4()),
-                  unclaimed_owner=args.unclaimed_owner)
+                  unclaimed_owner=args.unclaimed_owner, interrupted_owner=args.interrupted_owner)
         finally:
             provider.release.set()
             provider.shutdown()

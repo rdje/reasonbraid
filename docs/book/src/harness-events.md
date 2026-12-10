@@ -1505,6 +1505,18 @@ queued question and native closure through the timeout.
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --unclaimed-owner
 ```
 
+The interruption variant holds the original wake with a pending receipt
+while a second Pi process tries to open the same saved session. The
+second process receives an ownership refusal. Abrupt exit of the original
+worker-launched Pi process records an unsuccessful launch exit and leaves
+the retained phase `held`. The original receipt stays pending, the question
+stays queued, and the same mailbox listener stays ready. This probe
+uses the local fixture's worker and provider.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --interrupted-owner
+```
+
 #### Configure the trusted Pi extension with an inline grant
 
 From the peer worktree, check `rb mailbox wake --help` and

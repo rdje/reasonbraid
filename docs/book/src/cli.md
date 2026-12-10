@@ -1451,10 +1451,10 @@ supervision and pairing.
 
 An intentional exit can produce a report with `supervision.state` set
 to `absent` and `lifecycle.state` set to `expected_session_exit`. The
-reply keeps the departed session ID private. The explicit expectation
-passed linked checks for all five harnesses, and stock Pi passed the
-catalog quit and reopen control. Linked verification of the saved
-expectation option and fleet rollout remain pending.
+reply keeps the departed session ID private. Both expectation options
+passed linked checks across all five harnesses. The rebuilt CLI also
+refused an unverified replacement profile. Stock Pi passed the catalog
+quit and reopen control. Live fleet rollout remains to be verified.
 
 #### Supervise registered mailbox listeners on the host
 
@@ -1740,7 +1740,8 @@ Use `--catalog` to supervise multiple stores, verify an originless role
 through its original onboarding link, or configure explicit session
 expectations and an authorized reminder sender. The catalog continues
 to control reminder delivery. The direct host controls passed with
-fixture CLI evidence. The linked saved-expectation check remains queued.
+fixture CLI evidence. The rebuilt CLI passed its saved-expectation
+checks across all five harnesses.
 
 #### Retain host compliance observations
 

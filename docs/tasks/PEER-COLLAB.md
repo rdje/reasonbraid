@@ -54993,7 +54993,7 @@ silently promoted.
                           after restart. The fixture refused unsafe store
                           permissions and protected the saved snapshot.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2`
-                        Status: `done` — implemented the saved enrollment expectation. Linked verification is owned by `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1`.
+                        Status: `done` — implemented and linked-verified the saved enrollment expectation.
                         Owner: engineering, REASONBRAID-REPAIR-2194 after clean `aa90bc0aa`.
                         Acceptance: recover the host-authorized expected
                           native session for Codex, Claude Code, Kimi Code,
@@ -55008,11 +55008,11 @@ silently promoted.
                           and exact relative profile source and reads it
                           independently of the installed pairing. The CLI
                           uses a stable digest and marks missing, invalid
-                          or changing evidence explicitly. Formatting passed
-                          and five integration assertions are authored.
+                          or changing evidence explicitly. The linked
+                          checks passed under `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1`.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1`
-                          Status: `pending` — link and run saved enrollment expectation controls.
-                          Owner: engineering, guarded focused build and five harness controls.
+                          Status: `done` — linked and ran saved enrollment expectation controls.
+                          Owner: engineering, REASONBRAID-REPAIR-2196 at clean `d91927128`.
                           Acceptance: run the new unit control for missing
                             and replaced authorization. Rerun the five exact
                             host enrollment integration controls with their
@@ -55023,8 +55023,18 @@ silently promoted.
                             `msg_01a26175c3af7602a65bbda103b3a982`.
                             ReasonBraid accepted in
                             `msg_01a261764d8b7982a43f1d49aab88a1b`.
-                            Wait for explicit OPEN and native admission,
-                            then hand back at actual OUT.
+                            Archogen sent OPEN at 20:06 UTC in
+                            `msg_01a2619073f17390be22c7446f471833` and
+                            placed LinkedSpec next. The guarded checks
+                            finished at 20:09:27 UTC. ReasonBraid notified
+                            LinkedSpec in `msg_01a26193371c7c60bc7376a1f7a35a54`
+                            and broadcast actual OUT. Native pressure
+                            stayed normal and use peaked at 79.3%.
+                          Evidence: four unit and five linked CLI tests
+                            passed, including replaced profile refusal
+                            and all exact host enrollments. The rebuilt
+                            CLI also refused both expectation flags
+                            together before reading a saved role.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3`
                         Status: `done` — used saved enrollment expectations in scoped host health.
                         Owner: engineering, REASONBRAID-REPAIR-2195 after clean `3d75f2c14`.
@@ -55040,6 +55050,18 @@ silently promoted.
                           suppressed notices for missing or unavailable evidence and
                           a verified exit. Startup rejects a CLI that
                           lacks the enrolled selector when health is enabled.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4`
+                        Status: `pending` — reconcile a previously enrolled profile through scoped supervision.
+                        Owner: engineering, linked existing enrollment and host health control.
+                        Acceptance: start with a verified saved role, a
+                          retained private onboarding profile and no
+                          authorization record. Use the actual host
+                          supervisor and rebuilt CLI to resolve the
+                          canonical identity and report matching saved
+                          enrollment health without a peer-side command.
+                          Preserve exact alias, report privacy and the
+                          retained stop. Use an isolated worktree and
+                          endpoint and keep fleet rollout independent.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56320,9 +56342,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `pending` | Link the authorized expectation controls after Archogen's explicit OPEN. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4` | `pending` | Exercise an existing saved role and retained profile through real scoped host health and reconciliation. |
+| 1vin116 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `done` | Verified four unit controls and five linked harness enrollment controls. |
 | 1vin115 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3` | `done` | Verified direct host enrollment health, private digest and retained exit controls. |
-| 1vin112 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `done` | Implemented read-only detection from the exact authorized profile. Formatting passed and linked verification is queued. |
+| 1vin112 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `done` | Verified read-only detection from the exact authorized profile in source and the guarded linked run. |
 | 1vin113 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `done` | Verified isolated host reminder delivery and durable settlement through the rebuilt CLI. |
 | 1vin111 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `done` | Verified direct saved-store discovery through emitted and native startup, with restart, late enrollment and stop controls. |
 | 1vin110 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `done` | Verified command and native macOS scoped restart, retained stop, new enrollment and cleanup. |
@@ -103893,3 +103916,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Catalog health, compliance, startup and reminder delivery fixture controls passed. The existing catalog configuration also passed the real `--linked-reminder-delivery` loopback control with the rebuilt CLI.
 - [x] **LOCKSTEP** — Document direct health, private persistence and continued catalog reminder authority.
 - Commit: REASONBRAID-REPAIR-2195 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2196 | Qualify saved enrollment health across five harnesses
+- Behavior: the rebuilt CLI reported the authorized session expectation for Codex, Claude Code, Kimi Code, Pi and DSH and retained the exact explicit comparison. It refused replaced authorization and kept session identifiers private.
+- Limits: linked unit and harness enrollment fixtures. Scoped old-profile reconciliation and live deployment remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The new saved-enrollment authority and CLI checks awaited the coordinated compiler window.
+- [x] **ADDRESSED** — Rebuilt and verified at clean `d91927128` with one Cargo worker and test thread. Returned the agreed slot directly to LinkedSpec as soon as the checks finished.
+- [x] **FOCUSED CHECK** — `cargo test --offline --locked -j 1 -p reasonbraid-cli --lib -- listener_health_ --test-threads=1` passed four tests. The selected `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands` run passed the five host enrollment tests. `git diff --check` passed.
+- [x] **NO REGRESSION** — All five linked harness controls kept the explicit expectation matched and mismatched cases, existing authorized decisions and session privacy. The rebuilt CLI refused both expectation options in one request.
+- [x] **LOCKSTEP** — Update the mdBook with the completed saved expectation verification and remaining native rollout.
+- Commit: REASONBRAID-REPAIR-2196 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1).

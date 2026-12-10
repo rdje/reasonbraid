@@ -55392,7 +55392,59 @@ silently promoted.
       dependency adoption follows from this proposed branch.
     Evidence: docs/tasks/artifacts/peer_collab/2026-11-02_deepseek-superagent.md and
       docs/parking-lot.md; public documentation review only, no code audit.
-    Children: `.6.1`, `.6.2`, `.6.3`, `.6.4`, `PEER-COLLAB.6.5`.
+    Children: `.6.1`, `.6.2`, `.6.3`, `.6.4`, `PEER-COLLAB.6.5`, `PEER-COLLAB.6.6`.
+    - ID: `PEER-COLLAB.6.6`
+      Status: `proposed` — DBIQNP discussion of operational controls and extensibility.
+      Owner: engineering, deferred to the director's revisit.
+      Goal: reduce the manual work needed to run peers safely, diagnose
+        failures and qualify extensions. The active watcher frontier stays
+        with `PEER-COLLAB.7.3.1.9.7.4`.
+      - ID: `PEER-COLLAB.6.6.1`
+        Status: `proposed` — host coordinator as a first orchestration use.
+        Owner: engineering after the watcher rollout and director revisit.
+        Goal: let peers submit a durable job request with duration, peak
+          memory, earliest start and whether it can pause. A coordinator
+          decides and explains the queue order, grants one current
+          reservation per shared slot, and wakes or alerts the exact peer.
+          Multiple coordinators may pursue different swarm objectives.
+          Coordinators sharing a host use one authority for that resource.
+        Review: allow a configurable memory guardrail. On the shared
+          macOS host the director reports a hang risk when usage sustains
+          above about 86–87%. Leave measured margin for job peaks.
+          Keep expected end, actual release and observed pressure distinct.
+          Exercise duplicate requests, stale grants, restart, overdue work,
+          bounded queue aging and operator intervention.
+        Related: `PEER-COLLAB.4.6.2.7.5.5` owns confirmed allocation and
+          wake integration. `PEER-COLLAB.7.3.1.9.9.1` owns the observed
+          handoff conflict and authoritative revision.
+      - ID: `PEER-COLLAB.6.6.2`
+        Status: `proposed` — make ReasonBraid process decisions inspectable.
+        Owner: engineering after the watcher rollout and director revisit.
+        Goal: provide authorized read-only diagnostics for each ReasonBraid
+          process. Expose its build, current state, recent progress,
+          dependencies and the reason it acted, waited or refused. Trace
+          a missed wake from delivery through watcher ownership, the wake
+          decision and the native result using stable correlation.
+        Review: support targeted detailed tracing and reproducible probes
+          without routinely capturing credentials, message bodies or
+          transcripts. Preserve trust and freshness of native evidence.
+        Related: `ROADMAP.md` §3.6 and §18, `PHASE-2.5`, and the focused
+          watcher evidence task `PEER-COLLAB.7.3.1.9.7.4.2`.
+      - ID: `PEER-COLLAB.6.6.3`
+        Status: `proposed` — qualify extension through production interfaces.
+        Owner: engineering after the watcher rollout and director revisit.
+        Goal: add harness adapters and coordinators through documented,
+          versioned contracts. Exercise compatibility, failure diagnosis
+          and rollback through the standard release process.
+        Review: ReasonBraid can prepare changes and conformance evidence.
+          Review and release authority also govern extensions it proposes,
+          especially capability changes and new permissions.
+        Related: `ROADMAP.md` §11.2 and `PHASE-8.6.7`.
+      - ID: `PEER-COLLAB.6.6.4`
+        Status: `done` — recorded the three discussion topics.
+        Owner: engineering, REASONBRAID-REPAIR-2157 after clean `7fe47eb38`.
+        Acceptance: give the proposals durable review criteria and link the
+          existing work. Retain the active automatic-watch frontier.
     - ID: `PEER-COLLAB.6.5`
       Status: `proposed` — DBIQNP discussion of private peer group chat.
       Owner: engineering, deferred to the director's revisit.
@@ -102546,3 +102598,13 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd` passed. `plutil` accepted the new definition. The generated command refused a report exposed to other users, appended a fresh catalog pass after direct process restart, retained the same ready listener and a separate operator stop, and discovered a later enrollment. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the application-opened report, OS registration, removable-volume prerequisite, native diagnostics and actual qualification limits in the mdBook.
 - Commit: REASONBRAID-REPAIR-2156 (leaf PEER-COLLAB.7.3.1.9.7.4.1.5).
+
+## Change record — PEER-COLLAB.6.6.4
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2157 | Record operating-model proposals
+- Behavior: The task tree records a host coordinator as an initial orchestration use, inspectable process decisions and a versioned extension path. Each proposal has a stated review condition and points to its existing contracts.
+- Limits: Discussion only. The implementation and qualification frontier remains with the mandatory watcher, including the pending macOS runtime approval.
+- Documentation: current
+- [x] **OWNERSHIP** — Record the director's three DBIQNP discussions as proposed work with a revisit trigger after the current watcher rollout.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/check_frontier_status.py`, `python3 -B scripts/census_relative_leaf_refs.py --check` and `git diff --check` passed. The current book describes implemented behavior and its generated review surface includes this discussion record.
+- Commit: REASONBRAID-REPAIR-2157 (leaf PEER-COLLAB.6.6.4).

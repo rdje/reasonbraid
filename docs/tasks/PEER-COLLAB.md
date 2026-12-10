@@ -54678,8 +54678,8 @@ silently promoted.
                     The temporary native controls left no registered jobs
                     or metadata. Full native qualification follows.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.6`
-                  Status: `pending` — verify native restart after macOS volume approval.
-                  Owner: engineering with the macOS session owner for privacy authorization.
+                  Status: `done` — verified native launchd restart in the login domain.
+                  Owner: engineering, REASONBRAID-REPAIR-2159 after clean `a6469a5d9`.
                   Acceptance: approve access for the exact launched runtime.
                     Run `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-native --launchd-login-registration`
                     against only fixture mailboxes. Verify native termination
@@ -54689,7 +54689,14 @@ silently promoted.
                     to the native boot-volume directory because the SSD
                     definition failed the ownership check. Catalog, state
                     and reports remain on the repository volume. System
-                    registration and boot remain separate parent checks.
+                    registration and boot remain in
+                    `PEER-COLLAB.7.3.1.9.7.4.1.10`.
+                  Qualification: after the director was ready for the
+                    macOS authorization prompt, launchd started the fixture
+                    and replaced its terminated supervisor PID. A fresh
+                    catalog pass retained the same ready listener and a
+                    separate operator stop. A later enrollment was found.
+                    The exact native registration and plist were removed.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.7`
                   Status: `done` — implemented the verified-origin condition for recovery.
                   Owner: engineering, REASONBRAID-REPAIR-2158 after clean `bb17c34fc`.
@@ -54725,6 +54732,18 @@ silently promoted.
                     Archogen offered ReasonBraid six minutes before its
                     requested window. Wait for actual handoff and memory
                     admission before starting a serial build.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10`
+                  Status: `pending` — verify approved system startup and reboot.
+                  Owner: engineering with the host administrator and affected peers.
+                  Acceptance: use an authorized system-domain daemon on
+                    a test host or during an agreed host maintenance window.
+                    Observe the selected account and timing relative to
+                    volume availability and user login. Verify the catalog
+                    and original roles recover through boot with one worker
+                    each and preserve intentional stops. Exercise an
+                    unavailable volume followed by access, and record
+                    the effect of host runtime permissions. The login-domain
+                    control has already passed.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55602,7 +55621,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Continue migration and verify the origin guard in the compiler window. Native macOS restart and system boot remain open. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Continue migration and verify the origin guard in the compiler window. Native login restart passed. System boot remains open. |
+| 1vin76 | `PEER-COLLAB.7.3.1.9.7.4.1.6` | `done` | Native launchd replaced its fixture supervisor and retained the correct mailbox state. |
 | 1vin75 | `PEER-COLLAB.7.3.1.9.7.4.1.7` | `done` | Automatic recovery requires a saved verified origin in the checkout. Linked checks are scheduled. |
 | 1vin74 | `PEER-COLLAB.7.3.1.9.7.4.1.5` | `done` | Moved report opening into the supervisor and replayed restart. |
 | 1vin73 | `PEER-COLLAB.7.3.1.9.7.4.1.4` | `done` | The generated macOS LaunchDaemon passed native validation and its command recovered the fixtures. |
@@ -102657,3 +102677,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The checked source keeps manual startup, exact native return and verified stop-preserving recovery on their existing paths. The scheduled rebuilt control covers their runtime behavior.
 - [x] **LOCKSTEP** — Document the verified-origin condition, the host migration command, and the current qualification boundary in the mdBook.
 - Commit: REASONBRAID-REPAIR-2158 (leaf PEER-COLLAB.7.3.1.9.7.4.1.7).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.6
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2159 | Verify native macOS mailbox supervisor restart
+- Behavior: A temporary login-domain launchd job ran the generated supervisor program and recovered a private fixture catalog. launchd replaced its terminated process. The replacement retained the ready listener and explicit stop and discovered a later enrollment.
+- Limits: This qualified native login-domain scheduling on macOS 27.2.1 with the existing linked CLI and fixture roles. System startup and reboot remain under `PEER-COLLAB.7.3.1.9.7.4.1.10`. The rebuilt origin guard remains separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous native attempt reached the interpreter but required macOS removable-volume authorization before it could work from the checkout.
+- [x] **ADDRESSED** — With the director ready to approve the prompt, `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-native --launchd-login-registration` passed. Native `plutil` accepted both definitions. The probe verified a replacement PID, fresh catalog pass and retained listener ownership and stop, then discovered a later ordinary enrollment.
+- [x] **NO REGRESSION** — An independent exact-label check found the fixture unregistered and its temporary login plist absent. The two consecutive complete catalog results across restart retained the same roles before the later enrollment appeared.
+- [x] **LOCKSTEP** — Update the mdBook's startup guide with the observed native restart and remaining system-start and reboot boundaries.
+- Commit: REASONBRAID-REPAIR-2159 (leaf PEER-COLLAB.7.3.1.9.7.4.1.6).

@@ -1490,10 +1490,12 @@ and the scoped native log when there is no supervisor report.
 log show --last 10m --predicate 'process == "launchd" AND eventMessage CONTAINS "org.reasonbraid.mailbox-host"'
 ```
 
-The generated command passed plist validation and the isolated restart
-control. It retained the existing listener and explicit stop and
-discovered a later enrollment. Native restart with approved volume
-access, system startup and reboot remain to be verified.
+On macOS 27.2.1 an isolated login-domain job passed native validation and
+restart with project-volume access. launchd replaced the terminated
+supervisor. The new process retained the existing ready listener and
+explicit stop, then discovered a later enrollment. The probe removed its
+temporary registration. System-domain startup and reboot remain to be
+verified.
 
 #### Reconcile wake for a saved mailbox role
 

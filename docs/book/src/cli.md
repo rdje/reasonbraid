@@ -1418,8 +1418,28 @@ The optional `native_pairing` observation reports `matching`,
 and keeps the session identifier private. A worker change detected
 during the check makes supervision unverified. Pairing describes the
 installed binding. Wake readiness and permission have their own status.
-The checkout implements these observations. Linked qualification and
-fleet rollout remain pending.
+
+The `lifecycle` observation describes retained stops independently of
+supervision and pairing.
+
+- `clear` means the control allows a worker to run or has yet to record
+  a state.
+- `expected_session_exit` means the retained exit belongs to the exact
+  harness and session supplied with `--expect-native-session`.
+- `different_session_exit` means the retained exit names a different
+  native session or harness.
+- `unscoped_session_exit` means an exit is recorded and comparison
+  needs an expected session or a newer record with a native identity.
+- `retained_stop` means the host is preserving a stop without current
+  evidence of a native exit. An operator stop can produce this state.
+- `unverified` means the stop evidence is unavailable, invalid or
+  changing during inspection.
+
+An intentional exit can produce a report with `supervision.state` set
+to `absent` and `lifecycle.state` set to `expected_session_exit`. The
+reply keeps the departed session ID private. Use the CLI to inspect this
+checkout observation. Linked qualification, host catalog integration
+and fleet rollout remain pending.
 
 #### Supervise registered mailbox listeners on the host
 

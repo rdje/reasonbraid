@@ -1090,14 +1090,25 @@ pub fn run_listener_health(
     }
     let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
     let path = listener_path(cfg, &api, &role);
+    let managed = path.join("managed");
+    let observe_stop =
+        || listener_exit::ListenerStopObservation::observe(&managed, expect_native_session);
+    let mut lifecycle = observe_stop();
     let mut supervision = listener_worker::observe_supervision(&path)?;
     let native_pairing = expect_native_session
         .map(|session| native_pairing_observation(&path, &api, &role, session));
     if native_pairing.is_some() && supervision != listener_worker::observe_supervision(&path)? {
         supervision = listener_worker::SupervisionStatus::Unverified;
     }
+    if lifecycle != observe_stop() {
+        lifecycle = listener_exit::ListenerStopObservation::Unverified;
+    }
     let binding = path.file_name().and_then(std::ffi::OsStr::to_str);
-    let mut health = json!({"binding": binding, "supervision": supervision});
+    let mut health = json!({
+        "binding": binding,
+        "supervision": supervision,
+        "lifecycle": {"state": lifecycle},
+    });
     if let Some(native_pairing) = native_pairing {
         health["native_pairing"] = native_pairing;
     }

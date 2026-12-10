@@ -81,6 +81,52 @@ pub struct ListenerSessionExit {
     pub native: Option<ListenerNativeSession>,
 }
 
+#[derive(Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum ListenerStopObservation {
+    Clear,
+    RetainedStop,
+    ExpectedSessionExit,
+    DifferentSessionExit,
+    UnscopedSessionExit,
+    Unverified,
+}
+
+impl ListenerStopObservation {
+    pub(super) fn observe(managed: &Path, expected: Option<&ListenerNativeSession>) -> Self {
+        Self::read(managed, expected).unwrap_or(Self::Unverified)
+    }
+
+    fn read(managed: &Path, expected: Option<&ListenerNativeSession>) -> Result<Self, CliError> {
+        let Some(control) = MailboxRecord::reader(&managed.join("control"))? else {
+            return Ok(Self::Clear);
+        };
+        // Stop publication and worker registration share this control lock.
+        if control.is_owned()? {
+            return Ok(Self::Unverified);
+        }
+        let before = control.read_current()?;
+        let observed = match before.as_deref() {
+            None | Some(b"running") => Self::Clear,
+            Some(b"stop") => match ListenerSessionExit::read(managed)? {
+                None => Self::RetainedStop,
+                Some(exit) => match (exit.native.as_ref(), expected) {
+                    (Some(actual), Some(expected)) if actual == expected => {
+                        Self::ExpectedSessionExit
+                    }
+                    (Some(_), Some(_)) => Self::DifferentSessionExit,
+                    _ => Self::UnscopedSessionExit,
+                },
+            },
+            Some(_) => Self::Unverified,
+        };
+        if control.is_owned()? || before != control.read_current()? {
+            return Ok(Self::Unverified);
+        }
+        Ok(observed)
+    }
+}
+
 /// A live supervisor generation observed between registered workers.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]

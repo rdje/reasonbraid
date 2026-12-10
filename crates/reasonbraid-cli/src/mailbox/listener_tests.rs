@@ -56,6 +56,12 @@ impl Fixture {
         )
         .map(|report| serde_json::from_str(&report).unwrap())
     }
+
+    fn health(&self, expected: Option<&ListenerNativeSession>) -> Value {
+        let report =
+            run_listener_health(&self.cfg, &self.state, Some("fixture"), false, expected).unwrap();
+        serde_json::from_str(&report).unwrap()
+    }
 }
 
 impl Drop for Fixture {
@@ -109,6 +115,66 @@ fn listener_health_reports_missing_pairing_for_each_expected_harness() {
             json!({"harness": harness, "state": "missing"})
         );
     }
+}
+
+#[test]
+fn listener_health_distinguishes_retained_native_exits() {
+    let fixture = Fixture::new("http://127.0.0.1:1".into());
+    let native: ListenerNativeSession = "pi:departed-session".parse().unwrap();
+    let other: ListenerNativeSession = "pi:another-session".parse().unwrap();
+    let state = |expected| fixture.health(expected)["lifecycle"]["state"].clone();
+    assert_eq!(state(Some(&native)), "clear");
+
+    let control_path = fixture.managed.join("control");
+    let control = MailboxRecord::open(&control_path).unwrap();
+    control.publish(b"stop").unwrap();
+    assert_eq!(state(Some(&native)), "unverified");
+    drop(control);
+    assert_eq!(state(Some(&native)), "retained_stop");
+
+    let worker = listener_worker::publish(&fixture.managed, None)
+        .unwrap()
+        .unwrap();
+    let registration = listener_worker::last_registered(&fixture.managed)
+        .unwrap()
+        .unwrap()
+        .registration_id()
+        .parse()
+        .unwrap();
+    drop(worker);
+    let control = MailboxRecord::open(&control_path).unwrap();
+    let mut exit = ListenerSessionExit {
+        registration,
+        native: Some(native.clone()),
+    };
+    exit.publish(&fixture.managed).unwrap();
+    drop(control);
+    let observed = fixture.health(Some(&native));
+    assert_eq!(observed["lifecycle"]["state"], "expected_session_exit");
+    assert_eq!(observed["supervision"]["state"], "absent");
+    assert!(!observed.to_string().contains("departed-session"));
+    assert_eq!(state(Some(&other)), "different_session_exit");
+    assert_eq!(state(None), "unscoped_session_exit");
+
+    let control = MailboxRecord::open(&control_path).unwrap();
+    exit.native = None;
+    exit.publish(&fixture.managed).unwrap();
+    drop(control);
+    assert_eq!(state(Some(&native)), "unscoped_session_exit");
+
+    let control = MailboxRecord::open(&control_path).unwrap();
+    control.publish(b"running").unwrap();
+    drop(control);
+    assert_eq!(state(Some(&native)), "clear");
+
+    let control = MailboxRecord::open(&control_path).unwrap();
+    control.publish(b"stop").unwrap();
+    MailboxRecord::open(&fixture.managed.join("session-exit"))
+        .unwrap()
+        .publish(b"unreadable exit")
+        .unwrap();
+    drop(control);
+    assert_eq!(state(Some(&native)), "unverified");
 }
 
 #[test]
@@ -174,6 +240,10 @@ fn native_session_exit_accepts_only_the_live_initial_supervisor_gap() {
             registration: generation,
             native: Some(native.clone()),
         })
+    );
+    assert_eq!(
+        fixture.health(Some(&native))["lifecycle"]["state"],
+        "expected_session_exit"
     );
     run_listener_stop(&fixture.cfg, &fixture.state, Some("fixture"), false).unwrap();
     assert!(!stop(gap));

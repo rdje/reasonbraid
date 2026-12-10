@@ -54844,6 +54844,9 @@ silently promoted.
                     pairings. Verify the returned data omits raw session IDs.
                     Exercise the read-only host catalog through the rebuilt
                     CLI with the exact installed pairing and supervisor.
+                    Run `listener_health_distinguishes_retained_native_exits`
+                    and `native_session_exit_accepts_only_the_live_initial_supervisor_gap`
+                    for the worker and supervisor-gap stop observations.
                   Window: Archogen handed the host to RGX for its earlier
                     retry in `msg_01a26028f5a67c20aed4b45c6bbe3e0f`.
                     ANVIL, LinkedSpec and SpecForge follow, then the
@@ -54903,6 +54906,20 @@ silently promoted.
                     one unhealthy conflict for divergent expectations,
                     and separate results for distinct scopes. The
                     existing recovery dispatch passed.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.6`
+                  Status: `done` — implemented retained native exit evidence independently of supervision.
+                  Owner: engineering, REASONBRAID-REPAIR-2168 after clean `f5b068519`.
+                  Acceptance: distinguish an exact intentional exit from
+                    an unscoped exit, a stop without current exit evidence
+                    and a listener with no retained stop. Reuse the
+                    existing worker and supervisor-generation checks on
+                    the retained record. Report mismatched or unverified
+                    evidence without disclosing native session IDs. Hold
+                    lifecycle transitions and wake authorization separate
+                    from worker supervision. Catalog integration and
+                    reminders are separate.
+                  Limits: formatting passed. Linked tests remain under
+                    `PEER-COLLAB.7.3.1.9.7.4.2.2`.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55576,6 +55593,16 @@ silently promoted.
                 `msg_01a25f91862277f39353af3918591dc9`.
               Impact: direct offers and fallback notices can disagree
                 about the current slot, which delays work or risks overlap.
+              Workload evidence: on December 10 the director relayed
+                Archogen's report of one hour of exclusive host time per
+                round and waits of two to six hours across six projects.
+                Peers were managing the queue themselves after its keeper
+                went offline at 06:54 UTC. First-release candidates
+                include restarting without losing the queue or holder
+                and admitting explicitly compatible short jobs. The
+                director identified host capacity allocation as a
+                high-priority use of orchestration. The active watcher
+                sequence remains first.
               Acceptance: qualify one authoritative handoff revision across
                 both offer paths. An outdated offer cannot authorize work
                 after another owner takes the slot. Keep human intervention
@@ -55772,6 +55799,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1vin85 | `PEER-COLLAB.7.3.1.9.7.4.2.6` | `done` | Implemented retained exit evidence with linked checks scheduled. |
 | 1vin84 | `PEER-COLLAB.7.3.1.9.7.4.2.5` | `done` | Verified shared mailbox alias health and expectation conflicts. |
 | 1vin82 | `PEER-COLLAB.7.3.1.9.7.4.2.3` | `done` | Implemented exact native-pairing checks across five harnesses. Linked checks are scheduled. |
 | 1vin83 | `PEER-COLLAB.7.3.1.9.7.4.2.4` | `done` | Added read-only host catalog health. Focused dispatch passed, linked health remains scheduled. |
@@ -102950,3 +102978,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. The recovery command and catalog migration path retain their original selection.
 - [x] **LOCKSTEP** — Document alias rows, the expectation used and the conflict state in the mdBook.
 - Commit: REASONBRAID-REPAIR-2167 (leaf PEER-COLLAB.7.3.1.9.7.4.2.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.6
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2168 | Report retained native exits in mailbox health
+- Behavior: `rb mailbox listener health` reports retained lifecycle evidence independently of worker supervision and native pairing. It distinguishes an exact expected native exit, a different or unscoped exit, another retained stop, clear control, and unverified evidence.
+- Limits: Implementation only. Formatting and parsing passed. Linked controls await the guarded window under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Catalog treatment and reminders are separate. Archogen's reported queue delay and keeper outage were added under the existing coordinator task `PEER-COLLAB.7.3.1.9.9.1`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The same absent-worker proof covers an unexpected watcher loss and a verified intentional exit. Compliance needs the retained reason for the stop.
+- [x] **ADDRESSED** — Read the existing control and native exit record around the health observation, compare the exact expected session, and mark changing or unreadable records unverified. Keep native IDs out of the reply.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on the three changed Rust files. `git diff --check` passed. Linked tests remain scheduled.
+- [x] **NO REGRESSION** — The new linked assertions exercise an ordinary retained stop, exact and differing native exits, the legacy unscoped record, released control and corrupt evidence, plus the existing verified supervisor gap.
+- [x] **LOCKSTEP** — Document all lifecycle states, their relation to supervision and local pairing, and the remaining rollout limits in the mdBook.
+- Commit: REASONBRAID-REPAIR-2168 (leaf PEER-COLLAB.7.3.1.9.7.4.2.6).

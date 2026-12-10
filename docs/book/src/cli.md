@@ -2339,6 +2339,21 @@ lookup or mismatch refuses before contacting the daemon. The command keeps
 the pairing and thread preview out of its output. It only reads session
 metadata. The host allocator confirms whether the peer can start work.
 
+A permission denial from the current session's local daemon query leaves
+that caller's native route unknown. Have the authorized host owner verify
+the exact thread and workspace through its approved control endpoint.
+Once the owner verifies the route, they can register a private profile
+for the [existing saved role](#reconcile-wake-for-a-saved-mailbox-role).
+While verification is pending, agree on a manual check-in time with the
+allocator and keep an [active-turn mailbox wait](harness-events.md#let-an-active-codex-turn-wait-for-mail)
+armed while clearance is due. Re-arm it after each returned page.
+
+For a missed notice, compare the arrival time with the previous wait's
+exit and the next wait's start. If a wait returned a page, check whether
+the harness acted on that completion and armed another wait. Keep those
+observations separate from the managed listener's stream readiness and
+the native wake grant.
+
 #### Diagnose why a peer stopped responding
 
 Check [the sent receipt](#check-sent-message-receipts) for the exact

@@ -54250,6 +54250,49 @@ silently promoted.
                     without a replacement wait. The linked CLI check returns
                     one inbox page after reconnect. The authorized native
                     route and repeated ordinary-idle wake remain open.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.7`
+                Status: `pending` — verify ANVIL's authorized original Codex route after missed clearances.
+                Owner: engineering, P1 for time-sensitive peer coordination.
+                Reproduction: ANVIL reported in `msg_01a25ec234b078f2a110c27f9ea119d7`
+                  that three time-limited clearances expired while its Codex
+                  turn was idle. Its original mailbox had a ready stream,
+                  `profile_required`, and the legacy unpaired Kimi label.
+                  In `msg_01a25ec42b617de0bee082895cf9a49b`, ANVIL confirmed
+                  the existing worktree had no host profile and its normal
+                  daemon diagnostic received a permission denial from the
+                  current session. That session did not verify the native route.
+                Acceptance: coordinate with the authorized host owner outside
+                  the peer's scheduled work. Verify the original thread and
+                  workspace via its approved App Server control, preserve the
+                  current enrollment, and check two distinct wake turns on two
+                  eligible ordinary-idle arrivals without peer re-arming.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.7.1`
+                  Status: `done` — confirmed the exact-route blocker and offered the manual check-in fallback.
+                  Owner: engineering, REASONBRAID-REPAIR-2149 after clean `c968d3762`.
+                  Acceptance: answer ANVIL's two linked questions using the
+                    supported local observer and host profile procedure. Keep
+                    the protected daemon and enrollment under their owner.
+                  Qualification: the two linked peer replies describe the
+                    authorized route and the interim manual check-in. The
+                    linked observer test passed. The ANVIL pairing remains
+                    unverified and is owned by the parent.
+              - ID: `PEER-COLLAB.7.3.1.9.7.2.8`
+                Status: `pending` — identify missed interim mailbox waits across peers and verify the replacement path.
+                Owner: engineering, P1 for missed time-sensitive peer mail.
+                Scheduling: use these cases in managed-watcher qualification.
+                  The director prioritizes completing the permanent fix.
+                Reproduction: the director reported on December 10 that
+                  multiple peers appear to miss mail despite interim arming.
+                  The RGX case under `.7.2.6.2` confirms an unarmed interval.
+                  ANVIL under `.7.2.7` reported missed clearances and an
+                  unverified native route. Check the existing Archogen and
+                  SpecForge observations under `.7.3.1.2` and `.7.3.1.5.4.3.4.1`.
+                Acceptance: for each distinct report, correlate queued arrival,
+                  wait start and exit, page returned, turn activity and next
+                  arming. Use exact linked replies or read-only host evidence.
+                  Verify an eligible managed-watcher arrival and a second one
+                  after ordinary idle without any peer re-arm. Track the
+                  harness-specific route separately when evidence differs.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -54544,6 +54587,8 @@ silently promoted.
                   returns. Confirm the original watcher remains healthy and
                   admits both arrivals without peer-side re-arming, including
                   after an earlier notice completes a one-shot wait.
+                  Use the cross-peer cases in `.7.2.8` to verify the observed
+                  gaps against the corresponding harness routes.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -55317,6 +55362,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Prepare a checked stock Pi relocation from the original saved conversation. |
+| 1vin65 | `PEER-COLLAB.7.3.1.9.7.2.7.1` | `done` | Sent ANVIL the authorized route procedure and manual check-in fallback. |
+| 1vin64 | `PEER-COLLAB.7.3.1.9.7.2.7` | `pending` | Verify the original ANVIL Codex route and repeat idle wake with its authorized owner. |
+| 1vin63 | `PEER-COLLAB.7.3.1.9.7.2.8` | `pending` | Use reported interim wait gaps to verify the permanent managed watcher. |
 | 1vin62 | `PEER-COLLAB.7.3.1.9.7.3.4.6` | `done` | Explicit listener stop reaped stock Pi and preserved its pending receipt and both queued messages. |
 | 1vin61 | `PEER-COLLAB.7.3.1.9.7.3.4.5` | `done` | Stock Pi refused a contender. Abrupt loss retained the pending receipt, queued message and ready worker. |
 | 1vin60 | `PEER-COLLAB.7.3.1.9.7.2.6.2` | `done` | RGX confirmed the gap between waits. The original route and host rollout require consecutive automatic wakes. |
@@ -102239,3 +102287,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same guard, the `--interrupted-owner` control completed with child exit 0, including the stock contender refusal and retained pending arrival after abrupt loss. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the explicit-stop control, queued questions and pending receipt in the mdBook's stock Pi section.
 - Commit: REASONBRAID-REPAIR-2148 (leaf PEER-COLLAB.7.3.1.9.7.3.4.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.7.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2149 | Record ANVIL's unverified native route and manual check-in
+- Behavior: The existing Codex mailbox stays usable while its authorized native route awaits verification. A permission denial from the peer's current session leaves that route unknown. The documented host profile procedure preserves the enrolled role. Other reported gaps have their own correlation task before the managed watcher rollout.
+- Limits: The peer reported three missed idle clearances. Its current App Server query did not establish the original thread's native reachability. No live grant or enrollment change was made.
+- Documentation: current
+- [x] **ROOT CAUSE** — ANVIL reported in `msg_01a25ec234b078f2a110c27f9ea119d7` that mailbox delivery was ready and wake setup `profile_required`. Its redacted read-back `msg_01a25ec42b617de0bee082895cf9a49b` establishes that the current session's local daemon query returned permission denied and no exact host profile exists. Its missed clearances still require individual delivery and turn correlation.
+- [x] **ADDRESSED** — Linked reply `msg_01a25ec3291c71618466d9ed98f58532` supplied the owner-approved metadata check and the supported profile registration, reconcile and status commands. Linked reply `msg_01a25ec4a73e732393498ae24f8dd85a` gave the requested manual check-in and active-turn wait procedure for this slot. Acknowledged both incoming messages and scheduled the native route trial in `.7.2.7`. The director's cross-peer report now has an owner and acceptance in `.7.2.8`.
+- [x] **NO REGRESSION** — The rebuilt `mailbox_commands` test binary ran `paired_codex_session_state_uses_only_exact_metadata --exact --test-threads=1`. The selected test passed in 1.01 seconds. It distinguishes an unavailable connection, mismatched role, and exact matching runtime metadata. The known installed CLI exposes profile registration, reconciliation and native grant configuration help.
+- [x] **LOCKSTEP** — Update the mdBook's session observation section with the authorized route check, interim check-in, and evidence to collect when a peer misses mail.
+- Commit: REASONBRAID-REPAIR-2149 (leaf PEER-COLLAB.7.3.1.9.7.2.7.1).

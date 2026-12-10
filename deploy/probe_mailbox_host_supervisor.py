@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import ExitStack, contextmanager, redirect_stdout
+from hashlib import sha256
 from io import StringIO
 import json
 import os
@@ -83,6 +84,9 @@ def probe_catalog_health(work):
     catalog = work / "catalog.json"
     session = f"codex:{uuid4()}"
     link = "https://approved.invalid/onboarding?tenant_id=fixture-tenant"
+    second_alias = "alias with expectation"
+    discovered = ["ready", "unknown"]
+    ready_binding = sha256(b"ready").hexdigest()
     expected_sessions = {
         "ready": session, "standalone": f"claude:{uuid4()}", "wrong": "kimi:kimi-fixture-session",
         "missing": "pi:pi-fixture-session", "bad response": "dsh:dsh-fixture-session",
@@ -102,7 +106,7 @@ def probe_catalog_health(work):
         if arguments == ("saved-roles",):
             if enrollment == other_scope:
                 return subprocess.CompletedProcess(arguments, 1, "", f"Discovery failed for {link}")
-            return subprocess.CompletedProcess(arguments, 0, json.dumps({"roles": ["ready", "unknown"]}), "")
+            return subprocess.CompletedProcess(arguments, 0, json.dumps({"roles": discovered}), "")
         role = enrollment["role"]
         expected = ("health", f"--as={role}")
         native = expected_sessions.get(role)
@@ -114,7 +118,7 @@ def probe_catalog_health(work):
         if role == "timeout":
             raise subprocess.TimeoutExpired(arguments, 15)
         reply = {
-            "binding": "a" * 64,
+            "binding": ready_binding if role == second_alias else sha256(role.encode()).hexdigest(),
             "supervision": {"state": "standalone" if role == "standalone" else "supervised"},
         }
         if native is not None:
@@ -145,7 +149,7 @@ def probe_catalog_health(work):
         require([row["native_pairing"]["state"] for row in (rows[0], rows[1], rows[3], rows[4], rows[5])]
                 == ["matching", "expectation_missing", "matching", "mismatched", "missing"]
                 and rows[3]["supervision"]["state"] == "standalone"
-                and rows[0]["binding"] == "a" * 64, "The report lost independent health evidence")
+                and rows[0]["binding"] == ready_binding, "The report lost independent health evidence")
         require(all("detail" in row for row in (rows[2], *rows[6:])), "The report lost inspection failures")
 
         calls.clear()
@@ -163,6 +167,28 @@ def probe_catalog_health(work):
             code, result = inspect()
             require(code == 2 and detail in result["error"] and not calls,
                     "Invalid session settings reached the mailbox CLI")
+
+        discovered = ["ready"]
+        expected_sessions[second_alias] = expected_sessions.pop("ready")
+        explicit = {**scope, "role": second_alias, "native_session": session}
+        independent = {**explicit, "state_directory": f"{scope['state_directory']}/separate"}
+        write_json(catalog, {"enrollments": [scope, explicit, independent]})
+        code, result = inspect()
+        rows = result["enrollments"]
+        require(code == 0 and len(rows) == 2 and rows[0]["role"] == second_alias
+                and rows[0]["aliases"] == ["ready", second_alias] and rows[0]["ok"]
+                and rows[1]["state_directory"] == independent["state_directory"]
+                and "aliases" not in rows[1], "Alias health did not preserve the exact scope or its expectation")
+
+        conflicting = f"codex:{uuid4()}"
+        expected_sessions["ready"] = conflicting
+        write_json(catalog, {"enrollments": [scope, explicit, {**scope, "role": "ready", "native_session": conflicting}]})
+        code, result = inspect()
+        rows = result["enrollments"]
+        require(code == 1 and len(rows) == 1 and not rows[0]["ok"]
+                and rows[0]["native_pairing"] == {"state": "expectation_conflict"}
+                and rows[0]["aliases"] == ["ready", second_alias],
+                "Conflicting expectations made the same saved mailbox look healthy")
 
     print("The host requires verified supervision and an exact pairing, keeps private settings out of reports, and leaves listeners untouched.")
 

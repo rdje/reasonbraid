@@ -1553,6 +1553,12 @@ and onboarding links. The command exits with `0` for a successful pass
 with every reported role healthy, `1` for a failed or unhealthy row and
 `2` when the catalog cannot be loaded or is invalid.
 
+Aliases that resolve to the same verified mailbox in the same working
+and state directories share one health row. The row lists the names in
+`aliases` and uses the configured expectation when one is present. If
+the names declare different sessions, the row is unhealthy and reports
+`expectation_conflict`. Different directory scopes keep their own rows.
+
 The focused dispatch fixture passed with all five harnesses accepted as
 expectations and with separate supervision and pairing outcomes. The
 linked catalog health check and fleet rollout are still pending.

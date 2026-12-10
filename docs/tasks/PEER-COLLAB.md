@@ -54882,6 +54882,27 @@ silently promoted.
                     focused dispatch fixture. Legacy migration and
                     stop-preserving recovery controls passed. Linked health
                     remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.5`
+                  Status: `done` — report one health result for aliases of the same enrollment.
+                  Owner: engineering, REASONBRAID-REPAIR-2167 after clean `a3e020122`.
+                  Reproduction: discover a saved name from a whole-store
+                    entry and configure its exact native session under a
+                    second alias in the same scope. The CLI returns the
+                    same verified binding for both names. The host reports
+                    one missing expectation and one healthy row for that
+                    mailbox. A host compliance pass would see contradictory
+                    evidence for one listener.
+                  Acceptance: consolidate names only after the CLI has
+                    verified the same origin and role in the same work
+                    and state scope. Prefer evidence with the explicit
+                    expectation and report conflicting expectations without
+                    disclosing private sessions. Preserve failures and
+                    independently scoped bindings.
+                  Evidence: the focused catalog fixture passed with one
+                    healthy result for a discovered and explicit alias,
+                    one unhealthy conflict for divergent expectations,
+                    and separate results for distinct scopes. The
+                    existing recovery dispatch passed.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55751,6 +55772,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1vin84 | `PEER-COLLAB.7.3.1.9.7.4.2.5` | `done` | Verified shared mailbox alias health and expectation conflicts. |
 | 1vin82 | `PEER-COLLAB.7.3.1.9.7.4.2.3` | `done` | Implemented exact native-pairing checks across five harnesses. Linked checks are scheduled. |
 | 1vin83 | `PEER-COLLAB.7.3.1.9.7.4.2.4` | `done` | Added read-only host catalog health. Focused dispatch passed, linked health remains scheduled. |
 | 1vin81 | `PEER-COLLAB.7.3.1.9.7.4.2.1` | `done` | Implemented independent worker and supervisor evidence. Linked checks are scheduled. |
@@ -102915,3 +102937,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` and the existing linked `--legacy-catalog` fixture passed. The original alias and ready worker survived host restart.
 - [x] **LOCKSTEP** — Document the private expectation, read-only host command, exit codes and pending linked verification in the mdBook.
 - Commit: REASONBRAID-REPAIR-2166 (leaf PEER-COLLAB.7.3.1.9.7.4.2.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.5
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2167 | Combine health checks for saved aliases of one mailbox
+- Behavior: aliases with the same verified mailbox binding and exact work and state scope share one catalog health row. The row prioritizes the declared native session. Divergent declarations report `expectation_conflict` as unhealthy without printing session IDs.
+- Limits: The alias, conflict and independent-scope dispatch controls passed. The linked catalog and native harness checks remain under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The host keyed report rows by saved name. Whole-store discovery and an explicit expectation on a second alias could yield contradictory rows for one listener.
+- [x] **ADDRESSED** — Consolidate after the CLI has confirmed the same binding, keeping separately scoped enrollments independent and leaving individual check errors visible.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. It covered a discovered alias alongside the exact expected session, conflicting expectations and the same binding in separate state directories.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. The recovery command and catalog migration path retain their original selection.
+- [x] **LOCKSTEP** — Document alias rows, the expectation used and the conflict state in the mdBook.
+- Commit: REASONBRAID-REPAIR-2167 (leaf PEER-COLLAB.7.3.1.9.7.4.2.5).

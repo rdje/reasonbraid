@@ -180,6 +180,36 @@ def saved_roles(enrollment):
     return roles
 
 
+def merge_health_aliases(outcomes, settings):
+    groups = {}
+    for index, row in enumerate(outcomes):
+        binding = row.get("binding")
+        key = binding_key(row, binding) if binding is not None else index
+        groups.setdefault(key, []).append(row)
+
+    reports = []
+    for group in groups.values():
+        if len(group) == 1:
+            reports.append(group[0])
+            continue
+        expected = {}
+        for row in group:
+            scope = binding_key(row, row["role"])
+            native = settings.get(scope, {}).get("native_session")
+            if native is not None:
+                expected[native] = row
+        primary = next(iter(expected.values()), group[0])
+        report = {**primary, "aliases": [row["role"] for row in group]}
+        if len(expected) > 1:
+            report.update(
+                ok=False,
+                native_pairing={"state": "expectation_conflict"},
+                detail="Saved aliases declare different native sessions for this mailbox.",
+            )
+        reports.append(report)
+    return reports
+
+
 def catalog_outcomes(path, *, check_health=False):
     enrollments, settings = load_catalog(path)
     outcomes = []
@@ -203,7 +233,7 @@ def catalog_outcomes(path, *, check_health=False):
                 outcomes.append(enrollment_health(selected, configured.get("native_session")))
             else:
                 outcomes.append(reconcile(selected, configured.get("onboarding_link")))
-    return outcomes
+    return merge_health_aliases(outcomes, settings) if check_health else outcomes
 
 
 @contextmanager

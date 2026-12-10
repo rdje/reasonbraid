@@ -1586,6 +1586,12 @@ and state directories share one health row. The row lists the names in
 the names declare different sessions, the row is unhealthy and reports
 `expectation_conflict`. Different directory scopes keep their own rows.
 
+When a pass observes live workers for one mailbox in multiple state
+directories, each participating row reports `competing_workers` with
+the number of directories and is unhealthy. This includes a verified
+standalone worker. Multiple working directories that point to one
+state directory count as one worker.
+
 The focused dispatch fixture passed with all five harnesses accepted as
 expectations and with separate supervision and pairing outcomes. The
 linked catalog health check and fleet rollout are still pending.

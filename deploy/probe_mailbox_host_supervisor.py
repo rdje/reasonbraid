@@ -87,6 +87,7 @@ def probe_catalog_health(work):
     second_alias = "alias with expectation"
     discovered = ["ready", "unknown"]
     ready_binding = sha256(b"ready").hexdigest()
+    scope_supervision = {}
     expected_sessions = {
         "ready": session, "standalone": f"claude:{uuid4()}", "wrong": "kimi:kimi-fixture-session",
         "missing": "pi:pi-fixture-session", "bad response": "dsh:dsh-fixture-session",
@@ -119,9 +120,10 @@ def probe_catalog_health(work):
             return subprocess.CompletedProcess(arguments, 1, "", f"Could not inspect {native}")
         if role == "timeout":
             raise subprocess.TimeoutExpired(arguments, 15)
+        supervision = {"standalone": "standalone", "exited": "absent"}.get(role, "supervised")
         reply = {
             "binding": ready_binding if role == second_alias else sha256(role.encode()).hexdigest(),
-            "supervision": {"state": {"standalone": "standalone", "exited": "absent"}.get(role, "supervised")},
+            "supervision": {"state": scope_supervision.get(enrollment["state_directory"], supervision)},
         }
         if role != "old report":
             lifecycle = {
@@ -188,12 +190,30 @@ def probe_catalog_health(work):
         explicit = {**scope, "role": second_alias, "native_session": session}
         independent = {**explicit, "state_directory": f"{scope['state_directory']}/separate"}
         write_json(catalog, {"enrollments": [scope, explicit, independent]})
+        for competing_state in ("supervised", "standalone"):
+            scope_supervision[independent["state_directory"]] = competing_state
+            code, result = inspect()
+            rows = result["enrollments"]
+            require(code == 1 and len(rows) == 2 and rows[0]["role"] == second_alias
+                    and rows[0]["aliases"] == ["ready", second_alias]
+                    and rows[1]["state_directory"] == independent["state_directory"]
+                    and "aliases" not in rows[1], "Alias health did not preserve the directory scopes")
+            require(all(not row["ok"] and row["competing_workers"] == 2 for row in rows),
+                    "Two current workers for the same mailbox appeared healthy")
+
+        scope_supervision[independent["state_directory"]] = "absent"
         code, result = inspect()
         rows = result["enrollments"]
-        require(code == 0 and len(rows) == 2 and rows[0]["role"] == second_alias
-                and rows[0]["aliases"] == ["ready", second_alias] and rows[0]["ok"]
-                and rows[1]["state_directory"] == independent["state_directory"]
-                and "aliases" not in rows[1], "Alias health did not preserve the exact scope or its expectation")
+        require(code == 1 and [row["ok"] for row in rows] == [True, False]
+                and all("competing_workers" not in row for row in rows),
+                "An absent worker in another directory hid the one active worker")
+
+        same_state = {**explicit, "working_directory": "target", "state_directory": f"{scope['state_directory']}/."}
+        write_json(catalog, {"enrollments": [explicit, same_state]})
+        code, result = inspect()
+        rows = result["enrollments"]
+        require(code == 0 and len(rows) == 2 and all(row["ok"] and "competing_workers" not in row for row in rows),
+                "One state directory was counted twice")
 
         conflicting = f"codex:{uuid4()}"
         expected_sessions["ready"] = conflicting

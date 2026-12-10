@@ -21,7 +21,8 @@ SCOPE_FIELDS = {"working_directory", "state_directory"}
 ROLE_FIELDS = SCOPE_FIELDS | {"role"}
 CATALOG_FIELDS = ROLE_FIELDS | {"onboarding_link", "native_session"}
 HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
-SUPERVISION_STATES = {"absent", "standalone", "supervisor_unavailable", "supervised", "unverified"}
+LIVE_WORKER_STATES = {"standalone", "supervisor_unavailable", "supervised"}
+SUPERVISION_STATES = LIVE_WORKER_STATES | {"absent", "unverified"}
 PAIRING_STATES = {"matching", "mismatched", "missing", "unavailable"}
 LIFECYCLE_STATES = {
     "clear", "retained_stop", "expected_session_exit", "different_session_exit", "unscoped_session_exit", "unverified",
@@ -215,6 +216,18 @@ def merge_health_aliases(outcomes, settings):
     return reports
 
 
+def mark_competing_workers(outcomes):
+    live = [row for row in outcomes if row.get("supervision", {}).get("state") in LIVE_WORKER_STATES]
+    state_directories = {}
+    for row in live:
+        state_directories.setdefault(row["binding"], set()).add(Path(row["state_directory"]))
+    for row in live:
+        worker_count = len(state_directories[row["binding"]])
+        if worker_count > 1:
+            row["ok"] = False
+            row["competing_workers"] = worker_count
+
+
 def catalog_outcomes(path, *, check_health=False):
     enrollments, settings = load_catalog(path)
     outcomes = []
@@ -238,7 +251,10 @@ def catalog_outcomes(path, *, check_health=False):
                 outcomes.append(enrollment_health(selected, configured.get("native_session")))
             else:
                 outcomes.append(reconcile(selected, configured.get("onboarding_link")))
-    return merge_health_aliases(outcomes, settings) if check_health else outcomes
+    if check_health:
+        outcomes = merge_health_aliases(outcomes, settings)
+        mark_competing_workers(outcomes)
+    return outcomes
 
 
 @contextmanager

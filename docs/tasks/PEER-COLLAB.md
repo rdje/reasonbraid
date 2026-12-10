@@ -54937,8 +54937,8 @@ silently promoted.
                     host catalog fixture remains under
                     `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.8`
-                  Status: `pending` — flag competing workers across directory scopes.
-                  Owner: engineering, before host compliance reminders.
+                  Status: `done` — flag competing workers across directory scopes.
+                  Owner: engineering, REASONBRAID-REPAIR-2170 after clean `6d55bebcb`.
                   Reproduction: the focused alias fixture returns equal
                     verified role-and-origin bindings for two different
                     state scopes. A supervised matching worker in each
@@ -54949,6 +54949,22 @@ silently promoted.
                     verified worker and an absent second scope
                     distinguishable. Use only current ownership evidence
                     and keep raw session IDs out of the report.
+                  Evidence: the focused catalog fixture passed for
+                    supervised and standalone competitors, an absent
+                    alternate scope, and two work directories pointing
+                    to the same state directory.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.9`
+                  Status: `pending` — exercise host catalog health through stock Pi exit and reopen.
+                  Owner: engineering, linked fixture before compliance reminders.
+                  Acceptance: extend the existing isolated native
+                    terminal exit control with an opt-in host catalog
+                    check. Verify live supervision, correct pairing,
+                    exact retained exit, mismatched expectation, and
+                    recovery of one listener on native reopen. Exercise
+                    the actual catalog entry point and keep raw session
+                    IDs out of reports. Run the new route in
+                    `PEER-COLLAB.7.3.1.9.7.4.2.2` alongside the five
+                    harness pairing controls.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55828,6 +55844,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1vin87 | `PEER-COLLAB.7.3.1.9.7.4.2.8` | `done` | Verified competing workers across enrolled scopes. |
 | 1vin86 | `PEER-COLLAB.7.3.1.9.7.4.2.7` | `done` | Verified host lifecycle dispatch with linked health scheduled. |
 | 1vin85 | `PEER-COLLAB.7.3.1.9.7.4.2.6` | `done` | Implemented retained exit evidence with linked checks scheduled. |
 | 1vin84 | `PEER-COLLAB.7.3.1.9.7.4.2.5` | `done` | Verified shared mailbox alias health and expectation conflicts. |
@@ -103034,3 +103051,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. The health path remains read-only and the original discovery and recovery paths continue to operate.
 - [x] **LOCKSTEP** — Document the catalog format, clear lifecycle requirement, intentional exit and older reader behavior in the mdBook.
 - Commit: REASONBRAID-REPAIR-2169 (leaf PEER-COLLAB.7.3.1.9.7.4.2.7).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.8
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2170 | Flag competing active workers in catalog health
+- Behavior: a catalog pass that observes current workers for one verified mailbox in more than one state directory marks the participating rows unhealthy and reports `competing_workers`. A standalone worker can participate. Alternate work directories that refer to the same state directory count once.
+- Limits: The check observes only cataloged, verified scopes during the pass. It changes no listener and leaves linked qualification to `PEER-COLLAB.7.3.1.9.7.4.2.2`. The real native catalog fixture remains under `PEER-COLLAB.7.3.1.9.7.4.2.9`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The same saved connection could be present in more than one state directory. Each individually matching worker previously counted as healthy even when another worker for that mailbox was active.
+- [x] **ADDRESSED** — Count current worker evidence by verified role and origin plus distinct CLI state directories. Preserve each scope and its individual supervision, pairing and lifecycle observations.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. It covered a second supervised worker, a standalone competitor, an absent second scope and two work directories sharing one state directory.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. Alias and intentional lifecycle controls remain green in the health fixture.
+- [x] **LOCKSTEP** — Document the competing worker count, participation and effect on catalog health in the mdBook.
+- Commit: REASONBRAID-REPAIR-2170 (leaf PEER-COLLAB.7.3.1.9.7.4.2.8).

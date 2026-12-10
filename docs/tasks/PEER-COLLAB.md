@@ -56457,14 +56457,14 @@ silently promoted.
       docs/parking-lot.md; public documentation review only, no code audit.
     Children: `.6.1`, `.6.2`, `.6.3`, `.6.4`, `PEER-COLLAB.6.5`, `PEER-COLLAB.6.6`.
     - ID: `PEER-COLLAB.6.6`
-      Status: `proposed` — DBIQNP discussion of operational controls and extensibility.
-      Owner: engineering, deferred to the director's revisit.
+      Status: `active` — implement host coordination while keeping the other discussion proposals scoped.
+      Owner: engineering, operational controls and extensibility.
       Goal: reduce the manual work needed to run peers safely, diagnose
-        failures and qualify extensions. The active watcher frontier stays
-        with `PEER-COLLAB.7.3.1.9.7.4`.
+        failures and qualify extensions. Automatic wake remains high
+        priority in `PEER-COLLAB.7.3.1.9.7.4`.
       - ID: `PEER-COLLAB.6.6.1`
-        Status: `proposed` — host coordinator as a first orchestration use.
-        Owner: engineering after the watcher rollout and director revisit.
+        Status: `active` — host coordinator as a first orchestration use.
+        Owner: engineering, P1 alongside automatic wake after the director's December 10 reprioritization.
         Goal: let peers submit a durable job request with duration, peak
           memory, earliest start and whether it can pause. A coordinator
           decides and explains the queue order, grants one current
@@ -56480,6 +56480,43 @@ silently promoted.
         Related: `PEER-COLLAB.4.6.2.7.5.5` owns confirmed allocation and
           wake integration. `PEER-COLLAB.7.3.1.9.9.1` owns the observed
           handoff conflict and authoritative revision.
+        - ID: `PEER-COLLAB.6.6.1.1`
+          Status: `done` — implemented one durable host request and grant authority.
+          Owner: engineering, REASONBRAID-REPAIR-2204 after clean `0c58b9597`.
+          Acceptance: provide the trusted host operator with repository-local
+            request submission, exact replay, read-only status and an exclusive
+            grant from fresh native memory evidence. Record actual start and
+            release for the exact revision. Preserve a holder through restart
+            and overdue estimates. Verify independent processes cannot issue
+            overlapping grants and the configured headroom refuses unsafe starts.
+          Priority: begin while linked wake verification awaits a host window.
+            FSMGen entered the short gap under ANVIL's grant and reports hard
+            OUT by 22:24 UTC in `msg_01a26206cf777e328a1de016c524e36a`.
+            ANVIL's timing slot precedes the queued ReasonBraid run as confirmed
+            in `msg_01a262065b6275c2b7d7d46c971f0ab8`.
+          Window: FSMGen reported actual OUT in
+            `msg_01a2620b49557553ae417aa96236cfe4`. ANVIL reported
+            the timing IN and hard OUT by 23:06 UTC in
+            `msg_01a2620c17407451b355eebe134ad2ad`. SpecForge granted
+            up to eight minutes for the coordinator checkpoint after
+            ANVIL, then the original four-minute focused Cargo window,
+            in `msg_01a2620ee83a70239a983e1dccc90f3d`. ReasonBraid
+            confirmed actual release in `msg_01a26213e29178619f22eca94d4b1de2`.
+            Native preflight measured 69.56% used, 7.31 GiB available
+            and pressure level 1 before the shared checkpoint.
+        - ID: `PEER-COLLAB.6.6.1.2`
+          Status: `pending` — accept authenticated peer requests and publish exact decisions.
+          Owner: engineering, coordinator mailbox transport and timer integration.
+          Acceptance: bind requests and releases to authorized enrolled roles,
+            deliver the durable decision for the current grant and arm exact
+            check-in through `PEER-COLLAB.4.6.2.7.5.5` when qualified.
+        - ID: `PEER-COLLAB.6.6.1.3`
+          Status: `pending` — supervise the coordinator across host restart and qualify shared use.
+          Owner: engineering, native host service and fleet qualification.
+          Acceptance: restart the coordinator without losing the queue or
+            current holder. Qualify pressure diagnostics, fairness, notified
+            holds, supported platforms and coordinators sharing one physical
+            host authority before live conversion.
       - ID: `PEER-COLLAB.6.6.2`
         Status: `proposed` — make ReasonBraid process decisions inspectable.
         Owner: engineering after the watcher rollout and director revisit.
@@ -56630,10 +56667,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `pending` | Prove two-worktree admission, stop retention and conflict through the rebuilt CLI after the linked binding check. |
+| 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
+| 1w | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `pending` | Prove two-worktree admission, stop retention and conflict through the rebuilt CLI after the linked binding check. |
 | 1vin123 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2` | `done` | Connected the shared owner to exact recovery, read-only health and the macOS renderer. |
 | 1vin122 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1` | `done` | Verified private atomic records, lock contention, physical scope identity and replacement refusal. |
-| 1a | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `pending` | Run the linked exact binding and lifecycle controls on a fresh host OPEN. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `pending` | Run the linked exact binding and lifecycle controls in the reserved guard window. |
 | 1vin121 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1` | `done` | Implemented the exact binding and early lease checks. Formatting passed and linked verification is pending. |
 | 1vin120 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7` | `done` | Verified default and custom store startup, missing-store health and catalog sender enforcement. |
 | 1vin119 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6` | `done` | Verified startup before default enrollment, later discovery, owner continuity and a retained stop with the rebuilt CLI. |
@@ -104332,3 +104370,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
   ownership state, diagnostic scope and pending linked
   verification. `mdbook build docs/book` exited 0.
 - Commit: REASONBRAID-REPAIR-2203 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2204 | Keep durable exclusive work grants on the shared host
+- Behavior: the trusted host operator records idempotent requests in the checkout's private queue. The coordinator samples physical memory before it grants the oldest eligible request. It keeps one exact grant through process restart and estimated expiry, and stores the admission evidence with actual start and release.
+- Limits: local operator CLI and one configured macOS checkout authority. Authenticated peer submission, automatic handoff, the native service and live activation remain in `PEER-COLLAB.6.6.1.2` and `PEER-COLLAB.6.6.1.3`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The observed handoff conflict under `PEER-COLLAB.7.3.1.9.9.1` had overlapping offers without one current authority. The new requests in `msg_01a2620cfc287162ae70a89bd7d9a07e` and `msg_01a2620dfc277052b2bae136ba428ca5` still required mailbox negotiation and a separate explicit release.
+- [x] **STATIC INVARIANT** — A 0.2-second Python check parsed the authored source and executed the schema in SQLite memory. The unique active-grant index raised `sqlite3.IntegrityError` on a second overlapping grant. `git diff --check` passed.
+- [x] **FIX / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 after ANVIL released. Two processes competed concurrently and returned one grant and the same retained holder. The CLI refused missing memory, elevated pressure and a projected total above the cap.
+- [x] **NO REGRESSION** — The same focused control confirmed that status leaves an empty store unchanged, interrupted initialization can be read and retried, replay preserves the request and actual start, and an overdue holder blocks new work until its exact release. A stale release kept the new holder, and final exact release cleared it. The SQLite database stayed private.
+- [x] **LOCKSTEP** — The mdBook describes setup, the queue and decision contract, independent-process ownership, overdue and release behavior, and the remaining authenticated and native integrations.
+- Commit: REASONBRAID-REPAIR-2204 (leaf PEER-COLLAB.6.6.1.1).

@@ -3401,8 +3401,58 @@ for the intended session, even if the peer is idle during allocation. The
 peer opts into the harness connection once. Moving or releasing a window
 updates its wake. At check-in the integration uses the harness to start a
 short turn if the current session is idle. The peer confirms that the
-window is still available and that it is ready. Once the check-in deadline
-expires, the allocator can offer the time to the next peer.
+window is still available and that it is ready. An expired check-in
+returns the reservation to the allocator for review against the current
+holder and actual release evidence.
+
+#### Record exclusive work windows with the local host coordinator
+
+On macOS, the trusted host operator can use the checkout coordinator for
+one shared host queue. Prepare its owner-only directory in the same
+ReasonBraid checkout used for every request and decision on that host.
+The queue and decision evidence stay in the local SQLite database. Use
+the authorized peer's canonical mailbox role ID for each request.
+
+```bash
+install -d -m 700 .project-data/host-coordinator
+request_id=$(uuidgen)
+python3 -B deploy/coordinate_host.py submit "$request_id" \
+  --role "$PEER_ROLE_ID" --duration-seconds 240 --peak-bytes 1073741824 --pausable
+python3 -B deploy/coordinate_host.py status
+python3 -B deploy/coordinate_host.py grant
+```
+
+Keep the request UUID when retrying a submission. Reusing the UUID with
+the same terms retrieves the existing request. Use `--earliest` with an
+explicit UTC offset to defer eligibility, such as `2026-12-11T00:15:00Z`.
+The `--pausable` flag records whether the peer can pause the requested
+job. `cancel REQUEST_ID` withdraws a request that has yet to receive a
+grant.
+
+The coordinator selects the oldest eligible request. It checks physical
+memory use and macOS memory pressure immediately before admission. The
+default cap is 86% of physical RAM, including the requested additional
+peak. `grant --max-used-percent PERCENT` changes that decision's cap.
+Missing memory evidence, elevated pressure or insufficient headroom
+leaves the request waiting. A single database transaction admits one
+holder across coordinator processes using this checkout.
+
+Copy `grant_id` from the grant. Record actual start and actual release
+using that revision. `status --request` shows the stored request,
+admission evidence and recorded times. Times are Unix epoch seconds.
+
+```bash
+python3 -B deploy/coordinate_host.py start "$GRANT_ID"
+python3 -B deploy/coordinate_host.py status --request "$request_id"
+python3 -B deploy/coordinate_host.py release "$GRANT_ID"
+```
+
+An overdue grant remains the current holder until that exact grant is
+released. A repeat release returns the saved result and preserves any
+newer holder. The process records the operator's observations. The
+operator and peer still coordinate actual execution and the handoff.
+Authenticated peer submission, automatic delivery, durable wake and
+system-service startup are tracked as later integration work.
 
 ## What happens per command
 

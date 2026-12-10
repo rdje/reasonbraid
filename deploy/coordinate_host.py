@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Maintain the trusted host operator's durable, exclusive work queue."""
+
+import argparse
+from contextlib import closing, contextmanager
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import sqlite3
+import sys
+import time
+from uuid import UUID, uuid4
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from guard_startup_diagnostic import native_memory
+from harness_private_store import Directory, ROOT, validate
+from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
+
+
+STATE_DIRECTORY = ".project-data/host-coordinator"
+DATABASE = "windows.sqlite3"
+SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
+SCHEMA_VERSION = 1
+MAX_SQL_INTEGER = (1 << 63) - 1
+TABLE = """
+CREATE TABLE requests (
+    position INTEGER PRIMARY KEY,
+    request_id TEXT NOT NULL UNIQUE,
+    role TEXT NOT NULL,
+    duration_seconds INTEGER NOT NULL CHECK(duration_seconds > 0),
+    peak_bytes INTEGER NOT NULL CHECK(peak_bytes > 0),
+    earliest_at INTEGER NOT NULL CHECK(earliest_at >= 0),
+    pausable INTEGER NOT NULL CHECK(pausable IN (0, 1)),
+    submitted_at INTEGER NOT NULL,
+    cancelled_at INTEGER,
+    grant_id TEXT UNIQUE,
+    granted_at INTEGER,
+    expected_end INTEGER,
+    admission TEXT,
+    started_at INTEGER,
+    released_at INTEGER,
+    CHECK((grant_id IS NULL AND granted_at IS NULL AND expected_end IS NULL AND admission IS NULL
+             AND started_at IS NULL AND released_at IS NULL)
+       OR (grant_id IS NOT NULL AND granted_at IS NOT NULL AND expected_end IS NOT NULL
+             AND expected_end > granted_at AND admission IS NOT NULL AND cancelled_at IS NULL)),
+    CHECK(cancelled_at IS NULL OR cancelled_at >= submitted_at),
+    CHECK(started_at IS NULL OR started_at >= granted_at),
+    CHECK(released_at IS NULL OR released_at >= coalesce(started_at, granted_at))
+)
+"""
+HELD = "grant_id IS NOT NULL AND released_at IS NULL"
+QUEUED = "grant_id IS NULL AND cancelled_at IS NULL"
+
+
+def identifier(value):
+    try:
+        return str(UUID(value))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected a UUID") from error
+
+
+def enrolled_role(value):
+    if not value.startswith("rol_"):
+        raise argparse.ArgumentTypeError("expected a canonical mailbox role ID")
+    return "rol_" + identifier(value[4:])
+
+
+def positive_integer(value):
+    try:
+        number = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected a positive integer") from error
+    if not 0 < number <= MAX_SQL_INTEGER:
+        raise argparse.ArgumentTypeError("expected a positive integer within the storage range")
+    return number
+
+
+def offset_timestamp(value):
+    try:
+        moment = datetime.fromisoformat(value)
+        if moment.utcoffset() is not None and moment.timestamp() >= 0:
+            return int(moment.timestamp())
+    except (OSError, OverflowError, ValueError):
+        pass
+    raise argparse.ArgumentTypeError("expected an ISO 8601 timestamp with an explicit UTC offset")
+
+
+def check_sidecars(directory):
+    for name in SIDECARS:
+        try:
+            descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                                 dir_fd=directory.fd)
+        except FileNotFoundError:
+            continue
+        try:
+            validate(descriptor, directory.device, directory=False, private=True)
+        finally:
+            os.close(descriptor)
+
+
+@contextmanager
+def queue_database(state_dir, *, change, create=False):
+    path = local_path(state_dir)
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), path, path / DATABASE, *(path / name for name in SIDECARS))
+        with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+            flags = os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+            flags |= os.O_RDWR | os.O_CREAT if create else os.O_RDONLY
+            try:
+                descriptor = os.open(DATABASE, flags, 0o600, dir_fd=directory.fd)
+            except FileNotFoundError:
+                yield None
+                return
+            try:
+                original = validate(descriptor, directory.device, directory=False, private=True)
+
+                def require_current_database():
+                    require_named_worktree(ROOT, root)
+                    current = os.stat(DATABASE, dir_fd=directory.fd, follow_symlinks=False)
+                    if not directory.still_named_by(root) or not os.path.samestat(original, current):
+                        raise ValueError("The host coordinator store changed during the operation.")
+
+                require_current_database()
+                check_sidecars(directory)
+                uri = (path / DATABASE).as_uri() + ("?mode=rw" if change else "?mode=ro")
+                with closing(sqlite3.connect(uri, uri=True, isolation_level=None, timeout=2)) as db:
+                    db.row_factory = sqlite3.Row
+                    db.execute("PRAGMA temp_store = MEMORY")
+                    if change:
+                        db.execute("PRAGMA synchronous = FULL")
+                    db.execute("BEGIN IMMEDIATE" if change else "BEGIN")
+                    with db:
+                        version = db.execute("PRAGMA user_version").fetchone()[0]
+                        if version == 0 and not db.execute("SELECT 1 FROM sqlite_schema").fetchone():
+                            if create:
+                                db.execute(TABLE)
+                                db.execute(f"CREATE UNIQUE INDEX one_held_grant ON requests((1)) WHERE {HELD}")
+                                db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                            else:
+                                yield None
+                                require_current_database()
+                                return
+                        elif version != SCHEMA_VERSION:
+                            raise ValueError("Unrecognized host coordinator database schema.")
+                        yield db
+                        require_current_database()
+                    if create:
+                        os.fsync(directory.fd)
+            finally:
+                os.close(descriptor)
+
+
+def describe(row, now):
+    if row is None:
+        return None
+    result = dict(row)
+    result["pausable"] = bool(row["pausable"])
+    result["admission"] = None if row["admission"] is None else json.loads(row["admission"])
+    if row["released_at"] is not None:
+        state = "released"
+    elif row["cancelled_at"] is not None:
+        state = "cancelled"
+    elif row["grant_id"] is None:
+        state = "ready" if now >= row["earliest_at"] else "scheduled"
+    elif now >= row["expected_end"]:
+        state = "overdue"
+    else:
+        state = "started" if row["started_at"] is not None else "granted"
+    return {**result, "state": state}
+
+
+def holder(db):
+    return db.execute(f"SELECT * FROM requests WHERE {HELD}").fetchone()
+
+
+def request_row(db, request_id):
+    return db.execute("SELECT * FROM requests WHERE request_id = ?", (request_id,)).fetchone()
+
+
+def submit(db, args, now):
+    fields = (args.role, args.duration_seconds, args.peak_bytes, args.earliest, args.pausable)
+    prior = request_row(db, args.request_id)
+    if prior is not None:
+        saved = tuple(prior[key] for key in ("role", "duration_seconds", "peak_bytes", "earliest_at", "pausable"))
+        if saved != fields:
+            raise ValueError("The request ID is already bound to different terms.")
+        return {"request": describe(prior, now), "replayed": True}
+    if max(now, args.earliest) + args.duration_seconds > MAX_SQL_INTEGER:
+        raise ValueError("The requested duration exceeds the timestamp storage range.")
+    db.execute("""
+        INSERT INTO requests (request_id, role, duration_seconds, peak_bytes, earliest_at, pausable, submitted_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (args.request_id, *fields, now))
+    return {"request": describe(request_row(db, args.request_id), now), "replayed": False}
+
+
+def grant(db, max_used_percent, now, read_memory, clock):
+    if db is None:
+        return {"decision": "no_waiting_request"}
+    active = holder(db)
+    if active is not None:
+        return {"decision": "held", "request": describe(active, now)}
+    candidate = db.execute(f"""
+        SELECT * FROM requests WHERE {QUEUED} AND earliest_at <= ? ORDER BY position LIMIT 1
+    """, (now,)).fetchone()
+    if candidate is None:
+        next_time = db.execute(f"SELECT min(earliest_at) FROM requests WHERE {QUEUED}").fetchone()[0]
+        return {"decision": "no_waiting_request"} if next_time is None else {
+            "decision": "waiting_for_earliest", "earliest_at": next_time,
+        }
+    try:
+        memory = read_memory()
+    except (OSError, RuntimeError, ValueError):
+        return {"decision": "memory_unavailable", "request": describe(candidate, now)}
+    sampled_at = max(now, int(clock()))
+    estimate = memory.used_bytes + candidate["peak_bytes"]
+    evidence = {"metric": memory.metric, "used_bytes": memory.used_bytes, "total_bytes": memory.total_bytes,
+                "pressure_level": memory.pressure_level, "projected_used_bytes": estimate,
+                "max_used_percent": max_used_percent, "sampled_at": sampled_at}
+    if memory.pressure_level != 1:
+        return {"decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
+    if 100 * estimate > max_used_percent * memory.total_bytes:
+        return {"decision": "insufficient_headroom", "request": describe(candidate, now), "memory": evidence}
+    expected_end = sampled_at + candidate["duration_seconds"]
+    if expected_end > MAX_SQL_INTEGER:
+        raise ValueError("The requested duration exceeds the timestamp storage range.")
+    db.execute("UPDATE requests SET grant_id = ?, granted_at = ?, expected_end = ?, admission = ? WHERE request_id = ?",
+               (str(uuid4()), sampled_at, expected_end, json.dumps(evidence), candidate["request_id"]))
+    return {"decision": "granted", "request": describe(request_row(db, candidate["request_id"]), sampled_at),
+            "memory": evidence}
+
+
+def change_grant(db, action, grant_id, now):
+    row = None if db is None else db.execute("SELECT * FROM requests WHERE grant_id = ?", (grant_id,)).fetchone()
+    if row is None:
+        raise ValueError("The exact host grant was not found.")
+    if action == "start":
+        if row["released_at"] is not None:
+            raise ValueError("The host grant has already been released.")
+        if row["started_at"] is not None:
+            return {"request": describe(row, now), "replayed": True}
+        if now >= row["expected_end"]:
+            raise ValueError("This unstarted grant is overdue. The coordinator must release it explicitly.")
+        db.execute("UPDATE requests SET started_at = ? WHERE grant_id = ?", (max(now, row["granted_at"]), grant_id))
+    else:
+        if row["released_at"] is not None:
+            return {"request": describe(row, now), "replayed": True}
+        db.execute("UPDATE requests SET released_at = ? WHERE grant_id = ?",
+                   (max(now, row["started_at"] or row["granted_at"]), grant_id))
+    return {"request": describe(request_row(db, row["request_id"]), now), "replayed": False}
+
+
+def cancel(db, request_id, now):
+    row = None if db is None else request_row(db, request_id)
+    if row is None or row["grant_id"] is not None:
+        raise ValueError("Only an ungranted request can be cancelled by request ID.")
+    if row["cancelled_at"] is not None:
+        return {"request": describe(row, now), "replayed": True}
+    db.execute("UPDATE requests SET cancelled_at = ? WHERE request_id = ?", (max(now, row["submitted_at"]), request_id))
+    return {"request": describe(request_row(db, request_id), now), "replayed": False}
+
+
+def status(db, request_id, now):
+    if request_id is not None:
+        return {"request": describe(None if db is None else request_row(db, request_id), now)}
+    if db is None:
+        return {"holder": None, "queue": []}
+    rows = db.execute(f"SELECT * FROM requests WHERE {QUEUED} ORDER BY position")
+    return {"holder": describe(holder(db), now), "queue": [describe(row, now) for row in rows]}
+
+
+def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory, clock=time.time):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    request = commands.add_parser("submit", help="record an authorized peer's request")
+    request.add_argument("request_id", type=identifier, help="stable request UUID for retries")
+    request.add_argument("--role", required=True, type=enrolled_role)
+    request.add_argument("--duration-seconds", required=True, type=positive_integer)
+    request.add_argument("--peak-bytes", required=True, type=positive_integer, help="estimated additional physical RAM")
+    request.add_argument("--earliest", default=0, type=offset_timestamp, help="earliest start with an explicit UTC offset")
+    request.add_argument("--pausable", action="store_true", help="record that the peer can pause the requested job")
+    inspect = commands.add_parser("status", help="read the current holder and queue without acquiring a grant")
+    inspect.add_argument("--request", type=identifier, help="look up one request, including its released grant")
+    admit = commands.add_parser("grant", help="admit the oldest eligible request using fresh host memory evidence")
+    admit.add_argument("--max-used-percent", type=positive_integer, default=86, metavar="1–99")
+    for action, help_text in (("start", "record the observed start of the exact host grant"),
+                              ("release", "release the exact host grant when the work has stopped")):
+        command = commands.add_parser(action, help=help_text)
+        command.add_argument("grant_id", type=identifier)
+    withdraw = commands.add_parser("cancel", help="withdraw a request before it receives a grant")
+    withdraw.add_argument("request_id", type=identifier)
+    args = parser.parse_args(argv)
+    if args.action == "grant" and args.max_used_percent >= 100:
+        parser.error("--max-used-percent must be between 1 and 99")
+    os.umask(0o077)
+    try:
+        with queue_database(state_directory, change=args.action != "status", create=args.action == "submit") as db:
+            now = int(clock())
+            if args.action == "status":
+                report = status(db, args.request, now)
+            elif args.action == "submit":
+                report = submit(db, args, now)
+            elif args.action == "grant":
+                report = grant(db, args.max_used_percent, now, read_memory, clock)
+            elif args.action == "cancel":
+                report = cancel(db, args.request_id, now)
+            else:
+                report = change_grant(db, args.action, args.grant_id, now)
+        print(json.dumps({"evaluated_at": max(now, int(clock())), **report}, sort_keys=True))
+        return 0
+    except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

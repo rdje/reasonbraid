@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Check durable host queue admission without running peer jobs."""
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import mkdtemp
+from uuid import uuid4
+
+from coordinate_host import DATABASE, ROOT
+from project_env import local_directory
+
+
+WORKER = """
+import sys
+from coordinate_host import main
+from guard_startup_diagnostic import Memory
+
+directory, now, available, pressure = sys.argv[1:5]
+def memory():
+    if available == 'missing':
+        raise RuntimeError('fixture memory is unavailable')
+    return Memory(1000, int(available), 'fixture', pressure_level=int(pressure))
+
+raise SystemExit(main(sys.argv[5:], state_directory=directory, read_memory=memory, clock=lambda: int(now)))
+"""
+
+
+def require(condition, detail):
+    if not condition:
+        raise RuntimeError(detail)
+
+
+def probe(work):
+    base = 1_798_000_000
+    state = work.relative_to(ROOT).as_posix()
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "deploy"))
+
+    def command(arguments, now, available, pressure):
+        return [sys.executable, "-B", "-c", WORKER, state, str(now), str(available), str(pressure), *arguments]
+
+    def run(*arguments, now=base, available=300, pressure=1, exit_code=0):
+        result = subprocess.run(command(arguments, now, available, pressure), cwd=ROOT, env=env,
+                                capture_output=True, text=True, timeout=8)
+        require(result.returncode == exit_code, result.stderr or result.stdout)
+        return json.loads(result.stdout) if exit_code == 0 else result.stderr
+
+    def submission(request_id, peak, duration=60):
+        return ["submit", request_id, "--role", f"rol_{uuid4()}", "--duration-seconds", str(duration),
+                "--peak-bytes", str(peak)]
+
+    require(run("status")["queue"] == [] and not any(work.iterdir()), "Uninitialized status created state")
+    (work / DATABASE).touch(mode=0o600)
+    require(run("status")["holder"] is None and (work / DATABASE).stat().st_size == 0,
+            "An interrupted initial creation could not be inspected read-only")
+    future, first, last = (str(uuid4()) for _ in range(3))
+    future_args = submission(future, 20)
+    earliest = datetime.fromtimestamp(base + 61, tz=timezone.utc).isoformat()
+    run(*future_args, "--earliest", earliest, "--pausable")
+    require(run("grant")["decision"] == "waiting_for_earliest", "An early grant bypassed the requested start")
+    first_args = submission(first, 160)
+    submitted = run(*first_args)
+    retry = run(*first_args, now=base + 1)
+    require(retry["replayed"] and retry["request"] == submitted["request"], "A submit retry changed the durable request")
+    refused = run(*first_args[:-1], "161", exit_code=2)
+    require("different terms" in refused, "A changed retry replaced the original request")
+    run(*submission(last, 10))
+    pressure = run("grant", pressure=2)
+    require(pressure["decision"] == "memory_pressure" and pressure["request"]["request_id"] == first,
+            "Non-normal memory pressure admitted work")
+    require(run("grant", available="missing")["decision"] == "memory_unavailable", "Missing memory evidence granted work")
+    refused = run("grant", available=299)
+    require(refused["decision"] == "insufficient_headroom" and refused["request"]["request_id"] == first
+            and refused["memory"]["projected_used_bytes"] == 861 and run("status")["holder"] is None,
+            "An over-limit estimate started or silently bypassed the oldest eligible request")
+
+    arguments = command(["grant"], base, 300, 1)
+    with (subprocess.Popen(arguments, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as one,
+          subprocess.Popen(arguments, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as two):
+        decisions = []
+        for child in (one, two):
+            try:
+                output, error = child.communicate(timeout=8)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.communicate()
+                raise
+            require(child.returncode == 0, error)
+            decisions.append(json.loads(output))
+    granted, held = sorted(decisions, key=lambda report: report["decision"])
+    grant = granted["request"]["grant_id"]
+    require(granted["decision"] == "granted" and held["decision"] == "held"
+            and held["request"]["grant_id"] == grant and held["request"]["request_id"] == first,
+            "Independent coordinators offered overlapping grants")
+    durable = run("status")["holder"]
+    require(durable["admission"] == granted["memory"] and durable["expected_end"] == base + 60,
+            "The grant or its decision evidence was lost when the process exited")
+    require((work / DATABASE).stat().st_mode & 0o077 == 0, "The host database is visible to other users")
+    require("already bound" in run(*first_args[:-1], "162", exit_code=2), "A granted request changed terms")
+    require("Only an ungranted request" in run("cancel", first, exit_code=2), "Cancellation released a held grant")
+    actual_start = run("start", grant, now=base + 2)
+    require(actual_start["request"]["started_at"] == base + 2 and run("start", grant, now=base + 3)["replayed"],
+            "An exact start replay changed the recorded start")
+    overdue = run("grant", now=base + 61)
+    require(overdue["decision"] == "held" and overdue["request"]["state"] == "overdue",
+            "An expected end made the machine available while the holder was still running")
+    require("not found" in run("release", str(uuid4()), now=base + 62, exit_code=2), "An unrelated revision released the host")
+    require(run("release", grant, now=base + 62)["request"]["released_at"] == base + 62,
+            "The exact departure did not release its grant")
+    next_request = run("grant", now=base + 63)["request"]
+    require(next_request["request_id"] == future and next_request["pausable"], "The now-eligible older job lost its place")
+    require(run("release", grant, now=base + 64)["replayed"]
+            and run("status", now=base + 64)["holder"]["grant_id"] == next_request["grant_id"],
+            "Releasing the old grant displaced the new holder")
+    require("overdue" in run("start", next_request["grant_id"], now=base + 124, exit_code=2),
+            "The coordinator accepted a late start on an overdue unstarted grant")
+    cancelled = run("cancel", last, now=base + 125)
+    require(cancelled["request"]["state"] == "cancelled" and run("cancel", last, now=base + 126)["replayed"],
+            "Withdrawal did not survive a retry")
+    require(run("status", "--request", first, now=base + 127)["request"]["state"] == "released"
+            and not run("status", now=base + 127)["queue"], "Status lost release history or retained a withdrawn request")
+    run("release", next_request["grant_id"], now=base + 128)
+    require(run("status", now=base + 129)["holder"] is None, "The final exact release did not clear the holder")
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    work = Path(mkdtemp(prefix="host-coordinator.", dir=local_directory(ROOT, "target")))
+    probe(work)
+    print("The durable host queue preserved request, grant and release authority across independent invocations.")

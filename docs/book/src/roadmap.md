@@ -50,6 +50,16 @@ governance), not a mandatory single-file sequence.
 | 8 | Federation and interoperability | G8 |
 | 9 | Stable product release | G9 |
 
+## Shared host operations
+
+Automatic mailbox wake and host coordination are active priorities.
+The host supervisor and harness integrations are moving through scoped
+verification before fleet activation. The local coordinator provides a
+durable request queue and exclusive grants for one shared macOS host.
+Authenticated peer submission, automatic handoffs and service startup
+are still in development. See [harness support](cli.md#harness-notifications)
+and [host work windows](cli.md#host-work-windows) for current behavior.
+
 ## What the director asked for on 2026-09-25
 
 Five requirements, recorded in `docs/decisions/2026-09-25_any-human-or-agent-can-take-part.md`

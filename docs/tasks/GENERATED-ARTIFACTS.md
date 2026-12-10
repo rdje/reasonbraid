@@ -1529,6 +1529,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and no live or evidence dependency. Update the daily record and derived
     book entry with the measured scope and disposition.
 
+- ID: `GENERATED-ARTIFACTS.5.8.10`
+  Status: `done` — perform the December 10 daily artifact review.
+  Owner: REASONBRAID-CLEANUP-0037 after clean `c03ae7441`.
+  Acceptance: check both Cargo layouts, top-level target logs and binaries,
+    and Python script bytecode. Preserve live state, cited proof and
+    compiler outputs needed for the queued mailbox verification. Remove
+    only files with independently verified disposal safety. Update the
+    daily record and mdBook change entry, then return to
+    `PEER-COLLAB.7.3.1.9.7.4.2.9`.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4681,6 +4691,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
 | 1a0 | `GENERATED-ARTIFACTS.5.8.7` | `done` | The targeted compiler cleanup and protected-file verification pass. |
 | 1a1 | `GENERATED-ARTIFACTS.5.8.8` | `done` | The daily bytecode cleanup verifies zero eligible residue and successful regeneration. |
+| 1a3 | `GENERATED-ARTIFACTS.5.8.10` | `done` | The daily review preserved compiler and retained mailbox outputs. |
 | 1a2 | `GENERATED-ARTIFACTS.5.8.9` | `done` | The daily review found no verified deletion candidates and preserved both compiler layouts. |
 | 1aa | `GENERATED-ARTIFACTS.6.17.1` | `done` | PDF text, refusals and stdio tests pass after dropping two optional dependency edges. |
 | 1ab | `GENERATED-ARTIFACTS.6.17.2.1` | `done` | Five native stdio controls establish the Atom compatibility baseline. |
@@ -9571,3 +9582,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **FOCUSED CHECK** — A read-only recursive Python census through `scripts/project_env.py` completed for `release`, `debug/deps` and `debug/incremental` in both layouts. It found 30 legacy and 123 current incremental `.bin` files and no other `.bin` or `.log` files in those six roots. `scripts/__pycache__` contained zero `.pyc` files.
 - [x] **DISPOSITION** — A separate top-level `target` census found 2,476 logs and one historical `.bin`. A second inspection counted 377 empty logs. An empty log alone does not establish that it is safe to remove a named output. The current CLI, prepared service, and caches remain available for mailbox verification.
 - Commit: REASONBRAID-CLEANUP-0036 (leaf GENERATED-ARTIFACTS.5.8.9).
+
+## Change record — GENERATED-ARTIFACTS.5.8.10
+
+- Change record: 2026-12-10 | REASONBRAID-CLEANUP-0037 | Record the December 10 artifact review
+- Behavior: Inspect both compiler layouts, top-level target output and project script bytecode. The review found no files with verified disposal safety and removed nothing. Resume the queued mailbox catalog fixture.
+- Limits: The review observed regular files on the repository volume. It did not interpret historical log content or qualify critical compiler caches for retirement.
+- Documentation: current
+- [x] **FOCUSED CHECK** — The read-only Python census through `scripts/project_env.py` found 30 legacy and 183 current incremental `.bin` files. The other four checked compiler directories contained neither `.bin` nor `.log` files. No Python bytecode appeared under `scripts/` or `deploy/`.
+- [x] **DISPOSITION** — The top-level `target` contained 2,476 logs, including 377 empty ones, and one historical `.bin`. Their names and sizes alone do not establish disposal safety. Preserve all compiler caches, cited results, and the CLI needed by the queued native controls.
+- [x] **LOCKSTEP** — Update the daily record and keep the mdBook's inspected scope current. Return to `PEER-COLLAB.7.3.1.9.7.4.2.9`.
+- Commit: REASONBRAID-CLEANUP-0037 (leaf GENERATED-ARTIFACTS.5.8.10).

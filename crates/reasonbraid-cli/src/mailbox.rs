@@ -1141,7 +1141,12 @@ pub fn run_listener_reminder_target(
             "The saved mailbox no longer matches the reserved binding.".into(),
         ));
     }
-    let target = json!({"binding": expected_binding, "role_id": role.id, "server": api.base});
+    let target = json!({
+        "binding": expected_binding,
+        "role_id": role.id,
+        "tenant_id": role.tenant,
+        "server": api.base,
+    });
     Ok(format!("{target}\n"))
 }
 

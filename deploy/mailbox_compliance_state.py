@@ -1,5 +1,6 @@
 """Persist verified host mailbox assessments on the repository volume."""
 
+from contextlib import contextmanager
 import fcntl
 from hashlib import sha256
 import json
@@ -17,6 +18,7 @@ SCOPE_FIELDS = ("role", "working_directory", "state_directory")
 STATES = {"healthy", "intentional_exit", "host_attention", "reminder_candidate"}
 RECORD_FIELDS = {*SCOPE_FIELDS, "compliance", "observed_at_ns", "session_key", "episode_started_at_ns"}
 REMINDER_FIELDS = {"idempotency_key", "reserved_at_ns", "retry_at_ns"}
+BOUND_REMINDER_FIELDS = REMINDER_FIELDS | {"sender_key"}
 KEY = re.compile(r"[0-9a-f]{64}")
 
 
@@ -72,10 +74,13 @@ def validate_record(binding, record, latest):
         raise ValueError("A mailbox compliance episode requires a verified session key.")
     reminder = record.get("pending_reminder")
     if reminder is not None and (
-        episode is None or not isinstance(reminder, dict) or set(reminder) != REMINDER_FIELDS
+        episode is None or not isinstance(reminder, dict)
+        or not REMINDER_FIELDS <= reminder.keys() <= BOUND_REMINDER_FIELDS
         or reminder["idempotency_key"] != reminder_key(binding, record)
         or not valid_time(reminder["reserved_at_ns"], observed) or reminder["reserved_at_ns"] < episode
         or type(reminder["retry_at_ns"]) is not int or reminder["retry_at_ns"] <= reminder["reserved_at_ns"]
+        or ("sender_key" in reminder and (not isinstance(reminder["sender_key"], str)
+                                         or not KEY.fullmatch(reminder["sender_key"])))
     ):
         raise ValueError("Invalid pending mailbox reminder.")
 
@@ -136,44 +141,80 @@ def reserve_reminder(binding, record, observed_at_ns, timing):
         return None
     pending = {**pending, "retry_at_ns": observed_at_ns + retry_interval_ns}
     record["pending_reminder"] = pending
-    return {"binding": binding, **{field: record[field] for field in SCOPE_FIELDS}, **pending}
+    return {"binding": binding, **{field: record[field] for field in SCOPE_FIELDS},
+            **{field: pending[field] for field in REMINDER_FIELDS}}
 
 
-def record_observations(path, observations, observed_at_ns, *, reminder_timing=None):
-    reservations = []
+@contextmanager
+def locked_state(path):
     with Directory.root() as root, root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
         lock = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                        0o600, dir_fd=directory.fd)
         try:
             validate(lock, directory.device, directory=False, private=True)
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            state = read_state(directory)
-            if observed_at_ns <= state["observed_at_ns"]:
-                return reservations
-            for mailbox, expected_session in observations:
-                binding = mailbox["binding"]
-                previous = state["mailboxes"].get(binding, {})
-                record = update_record(previous, mailbox, expected_session, observed_at_ns)
-                if reminder_timing is not None:
-                    reservation = reserve_reminder(binding, record, observed_at_ns, reminder_timing)
-                    if reservation is not None:
-                        reservations.append(reservation)
-                validate_record(binding, record, observed_at_ns)
-                state["mailboxes"][binding] = record
-            state["observed_at_ns"] = observed_at_ns
-            encoded = (json.dumps(state, sort_keys=True) + "\n").encode()
-            temporary = f"mailbox-compliance-{uuid4().hex}.pending"
-            directory.create_file(temporary, encoded, maximum=MAX_BYTES)
-            try:
-                if not directory.still_named_by(root):
-                    raise ValueError("The mailbox compliance directory changed during publication.")
-                os.replace(temporary, LEDGER, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
-                os.fsync(directory.fd)
-            finally:
-                try:
-                    os.unlink(temporary, dir_fd=directory.fd)
-                except FileNotFoundError:
-                    pass
+            yield root, directory, read_state(directory)
         finally:
             os.close(lock)
+
+
+def publish_state(root, directory, state):
+    encoded = (json.dumps(state, sort_keys=True) + "\n").encode()
+    temporary = f"mailbox-compliance-{uuid4().hex}.pending"
+    directory.create_file(temporary, encoded, maximum=MAX_BYTES)
+    try:
+        if not directory.still_named_by(root):
+            raise ValueError("The mailbox compliance directory changed during publication.")
+        os.replace(temporary, LEDGER, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
+        os.fsync(directory.fd)
+    finally:
+        try:
+            os.unlink(temporary, dir_fd=directory.fd)
+        except FileNotFoundError:
+            pass
+
+
+def record_observations(path, observations, observed_at_ns, *, reminder_timing=None):
+    reservations = []
+    with locked_state(path) as (root, directory, state):
+        if observed_at_ns <= state["observed_at_ns"]:
+            return reservations
+        for mailbox, expected_session in observations:
+            binding = mailbox["binding"]
+            previous = state["mailboxes"].get(binding, {})
+            record = update_record(previous, mailbox, expected_session, observed_at_ns)
+            if reminder_timing is not None:
+                reservation = reserve_reminder(binding, record, observed_at_ns, reminder_timing)
+                if reservation is not None:
+                    reservations.append(reservation)
+            validate_record(binding, record, observed_at_ns)
+            state["mailboxes"][binding] = record
+        state["observed_at_ns"] = observed_at_ns
+        publish_state(root, directory, state)
     return reservations
+
+
+@contextmanager
+def reminder_dispatch(path, reservation, observed_at_ns, sender_key):
+    """Keep the exact current reservation locked through one outbound attempt."""
+    with locked_state(path) as (root, directory, state):
+        binding = reservation["binding"]
+        record = state["mailboxes"].get(binding, {})
+        pending = record.get("pending_reminder")
+        if (state["observed_at_ns"] != observed_at_ns or record.get("observed_at_ns") != observed_at_ns
+                or record["compliance"]["state"] != "reminder_candidate" or pending is None
+                or any(record[field] != reservation[field] for field in SCOPE_FIELDS)
+                or any(pending[field] != reservation[field] for field in REMINDER_FIELDS)):
+            yield "stale_reservation"
+            return
+        prior_sender = pending.get("sender_key")
+        if prior_sender is not None and prior_sender != sender_key:
+            yield "sender_changed"
+            return
+        if prior_sender is None:
+            pending["sender_key"] = sender_key
+            validate_record(binding, record, observed_at_ns)
+            publish_state(root, directory, state)
+        if not directory.still_named_by(root):
+            raise ValueError("The mailbox compliance directory changed before delivery.")
+        yield "ready"

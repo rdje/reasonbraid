@@ -450,6 +450,106 @@ def probe_reminder_reservation(work):
     print("Reminder reservations respect the initial delay, survive restart and reuse the exact key through paced retries.")
 
 
+def probe_reminder_delivery(work):
+    private = work / "delivery"
+    private.mkdir(mode=0o700)
+    sender_state = work / "host-sender"
+    sender_state.mkdir(mode=0o700)
+    shared_state = work / "shared-sender"
+    shared_state.mkdir()
+    shared_state.chmod(0o755)
+    catalog = work / "delivery-catalog.json"
+    ledger = private / LEDGER
+    binding = sha256(b"reminder delivery fixture").hexdigest()
+    peered = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT)), "role": "peer alias"}
+    expected = "pi:delivery-fixture-session"
+    target = {"binding": binding, "role_id": f"rol_{uuid4()}", "tenant_id": f"ten_{uuid4()}",
+              "server": "https://delivery.invalid"}
+    sender = {"working_directory": ".", "state_directory": str(sender_state.relative_to(ROOT)),
+              "role": "host sender", "sender_id": f"rol_{uuid4()}",
+              "server": target["server"], "tenant_id": target["tenant_id"]}
+    unrelated = {**sender, "tenant_id": f"ten_{uuid4()}", "sender_id": f"rol_{uuid4()}"}
+    replacement = {**sender, "sender_id": f"rol_{uuid4()}"}
+    command = ["supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT)), "--check-health",
+               "--compliance-state-dir", str(private.relative_to(ROOT)), "--reserve-reminders", "0", "1"]
+    at = 0
+    phase = None
+    health_calls = 0
+    post_keys = []
+
+    def cli(scope, *arguments):
+        nonlocal health_calls
+        if arguments[0] == "health":
+            health_calls += 1
+            require(arguments[1:] == ("--as=peer alias", f"--expect-native-session={expected}"),
+                    "Health did not inspect the exact reserved session")
+            value = {"binding": binding, "supervision": {"state": "absent"},
+                     "native_pairing": {"harness": "pi", "state": "matching"},
+                     "lifecycle": {"state": "clear"}}
+            if health_calls == 2 and phase == "exited":
+                value["lifecycle"]["state"] = "expected_session_exit"
+        elif arguments[0] == "reminder-target":
+            require(scope["role"] == peered["role"] and arguments[1:] ==
+                    ("--as=peer alias", f"--if-binding={binding}"), "Target resolution lost the reserved binding")
+            value = {**target, "binding": "other"} if phase == "bad_target" else target
+            if phase == "superseded":
+                record_observations(private, [], at + 1)
+        else:
+            pending = json.loads(ledger.read_text())["mailboxes"][binding]["pending_reminder"]
+            require("sender_key" in pending, "The first network attempt preceded durable sender binding")
+            key = pending["idempotency_key"]
+            require(scope == sender and arguments ==
+                    ("send-reminder", target["role_id"], f"--as={sender['role']}", f"--server={target['server']}",
+                     f"--sender-id={sender['sender_id']}", f"--idempotency-key={key}"),
+                    "Dispatch changed the sender scope, address or durable key")
+            post_keys.append(key)
+            if phase == "timeout":
+                raise subprocess.TimeoutExpired("fixture send", 15)
+            value = {"sender_id": sender["sender_id"], "recipient_role": target["role_id"], "kind": "other",
+                     "reply_to": None, "message_id": "msg_fixture"}
+            if phase == "bad_receipt":
+                value["recipient_role"] = f"rol_{uuid4()}"
+        return subprocess.CompletedProcess(arguments, 0, json.dumps(value), "")
+
+    def run_pass(outcome, *, scenario=None, send=True, sources=None):
+        nonlocal phase, at, health_calls
+        phase = scenario
+        at += 1_000_000_000
+        health_calls = 0
+        write_json(catalog, {"enrollments": [{**peered, "native_session": expected}],
+                             "reminder_senders": [sender, unrelated] if sources is None else sources})
+        args = [*command, "--send-reminders"] if send else command
+        with patch.object(sys, "argv", args), patch("supervise_mailboxes.run_mailbox", side_effect=cli), \
+                patch("supervise_mailboxes.time.time_ns", return_value=at), redirect_stdout(StringIO()) as output:
+            require(supervisor_main() == 1, "A missing watcher should retain its failed health result")
+        report = json.loads(output.getvalue())
+        if send:
+            wanted = {"binding": binding, "state": outcome}
+            if outcome == "accepted":
+                wanted["message_id"] = "msg_fixture"
+            require(report["reminder_delivery"] == [wanted], f"Unexpected delivery report: {report['reminder_delivery']}")
+        else:
+            require("reminder_delivery" not in report, "Reserving alone attempted delivery")
+        return report["reminders"][0]["idempotency_key"]
+
+    key = run_pass(None, send=False)
+    run_pass("target_unverified", scenario="bad_target")
+    run_pass("sender_unavailable", sources=[unrelated])
+    run_pass("state_unavailable", sources=[{**sender, "state_directory": str(shared_state.relative_to(ROOT))}])
+    run_pass("stale_reservation", scenario="exited")
+    run_pass("stale_reservation", scenario="superseded")
+    require(not post_keys, "An unverified or stale reservation contacted the sender")
+    run_pass("send_unconfirmed", scenario="timeout")
+    retained = json.loads(ledger.read_text())["mailboxes"][binding]["pending_reminder"]["sender_key"]
+    run_pass("sender_changed", sources=[replacement])
+    require(post_keys == [key] and json.loads(ledger.read_text())["mailboxes"][binding]["pending_reminder"]["sender_key"] == retained,
+            "Replacing a sender redirected a pending retry")
+    run_pass("send_unconfirmed", scenario="bad_receipt")
+    run_pass("accepted")
+    require(post_keys == [key, key, key], "A new invocation changed the key while delivery was unknown")
+    print("Fresh host passes preserve the exact sender and key and refuse stale authority before sending.")
+
+
 def launchd_definition(catalog, work, env, log):
     log_path = str(log.relative_to(ROOT))
     result = subprocess.run(
@@ -783,6 +883,7 @@ def main():
     mode.add_argument("--migration-contract", action="store_true", help="check the host's legacy migration dispatch")
     mode.add_argument("--health-contract", action="store_true", help="check read-only catalog health dispatch")
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
+    mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
@@ -801,6 +902,9 @@ def main():
     if args.compliance_contract:
         probe_compliance_state(work)
         probe_reminder_reservation(work)
+        return
+    if args.reminder_delivery_contract:
+        probe_reminder_delivery(work)
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")

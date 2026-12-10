@@ -54856,6 +54856,8 @@ silently promoted.
                     `msg_01a260761f1a7ae28179458d87e17074`. SpecForge
                     confirmed actual IN at 15:01 UTC for its reserved
                     90-minute slot in `msg_01a26079b5067071a99335874b37ad72`.
+                    At 16:20 UTC SpecForge extended the gate beyond its
+                    original estimate in `msg_01a260c1efef7fd09b69a9038de749aa`.
                     The flexible six-minute ReasonBraid slot follows.
                     Wait for explicit release and native memory admission.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
@@ -55104,14 +55106,27 @@ silently promoted.
                     Limits: formatting passed. The linked binary control
                       remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.2`
-                    Status: `pending` — connect and qualify host dispatch of a fresh reservation.
-                    Owner: engineering, host mailbox supervisor.
+                    Status: `done` — connected fresh reservations to the exact authorized host sender.
+                    Owner: engineering, REASONBRAID-REPAIR-2179 after clean `0d8b8e177`.
                     Acceptance: recheck the newest eligible observation and
                       exact pending reservation before using the configured
                       tenant sender through the constrained CLI. Persist
                       that authority before sending so a configuration
                       change cannot redirect a pending retry. Validate
                       the result with isolated inputs before live activation.
+                    Evidence: the isolated dispatch fixture selected the
+                      sender for the exact tenant and origin, retained the key
+                      and sender across competing and failed passes, refused a
+                      replacement, and accepted only the matching receipt.
+                      Linked verification remains under `.7.4.2.2`.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.3`
+                    Status: `pending` — settle confirmed delivery and pace subsequent notices.
+                    Owner: engineering, host reminder lifecycle.
+                    Acceptance: settle only the exact pending reservation
+                      after a matching server receipt. Reuse its original
+                      key while delivery is unknown. A continuing verified
+                      absence can reserve a new notice after the cooldown.
+                      Verified recovery or exit ends the episode.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55981,7 +55996,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `pending` | Dispatch a fresh reservation through the separately configured host mailbox. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.3` | `pending` | Settle confirmed reservations and pace subsequent notices while the verified absence continues. |
+| 1vin97 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `done` | Verified isolated dispatch from the exact durable tenant sender, with the linked gate queued. |
 | 1vin96 | `PEER-COLLAB.7.3.1.9.7.4.3.6.1` | `done` | Implemented the exact host sender and receipt checks with linked controls scheduled. |
 | 1vin95 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `done` | Implemented exact reminder addressing with linked controls scheduled. |
 | 1vin94 | `PEER-COLLAB.7.3.1.9.7.4.3.4` | `done` | Verified durable reminder pacing and stable retry identity. |
@@ -103315,3 +103331,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The isolated binary control covers missing and changed authority, fixed payload, exact key reuse, replay and malformed receipts. The existing peer send entry point keeps its current behavior. Linked execution is pending.
 - [x] **LOCKSTEP** — Document the command, configured sender and same-origin requirement, stable key, receipt and rollout limits in the mdBook.
 - Commit: REASONBRAID-REPAIR-2178 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.6.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2179 | Dispatch current reservations through a durable host sender
+- Behavior: an explicitly configured host health pass resolves the exact recipient tenant and origin, verifies fresh eligibility, and submits a due notice through its separately enrolled sender. The durable reservation fixes the sender identity before the attempt. A newer checkpoint or changed authority cannot redirect an older notice.
+- Limits: isolated host dispatch and existing state controls passed. Linked CLI verification remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`. The live host has yet to schedule this mode or settle accepted receipts.
+- Documentation: current
+- [x] **ROOT CAUSE** — The host could reserve a notice without knowing its verified tenant or retaining the exact sender that held the server's idempotency key.
+- [x] **ADDRESSED** — Match the exact tenant and origin, require a private sender scope, recheck native health and lock the current reservation through one bounded attempt. Persist the sender fingerprint first and validate the returned receipt.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --reminder-delivery-contract` passed. It covered passive reservation, missing and changed authority, bad target, a newly observed exit, a newer checkpoint, lost and malformed receipts, and exact retry.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true crates/reasonbraid-cli/src/mailbox.rs crates/reasonbraid-cli/src/mailbox/listener_tests.rs` and `git diff --check` passed. Linked verification remains in the negotiated host window.
+- [x] **NO REGRESSION** — The `--compliance-contract`, `--health-contract` and `--migration-contract` probes passed. Existing unbound reservations remain readable.
+- [x] **LOCKSTEP** — Document the verified tenant output, per-tenant host sender, one-pass invocation, delivery result and qualification limits.
+- Commit: REASONBRAID-REPAIR-2179 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.2).

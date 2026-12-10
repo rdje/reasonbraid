@@ -1563,8 +1563,9 @@ PATH="$PWD/target/debug:$PATH" \
   python3 -B deploy/supervise_mailboxes.py --catalog .project-data/mailboxes.json --check-health
 ```
 
-Health inspection lists and checks roles. It never starts, stops or
-migrates listeners and does not send compliance reminders. A row is
+Health inspection lists and checks roles. Listener recovery and
+migration run through separate commands. Sending compliance notices
+requires `--send-reminders` and a configured host sender. A row is
 healthy (`"ok": true`) when supervision is `supervised`, native pairing
 is `matching` and lifecycle is `clear`. A role without an explicit
 expectation reports `expectation_missing` alongside its supervision
@@ -1672,8 +1673,8 @@ alias and state directory. Use the binding returned in the reservation.
 rb mailbox listener reminder-target --as myproject-agent --if-binding "$MAILBOX_BINDING"
 ```
 
-The read-only command returns the binding, canonical `role_id` and
-saved `server` as JSON. It refuses to resolve a saved name whose role
+The read-only command returns the binding, canonical `role_id`,
+`tenant_id` and saved `server` as JSON. It refuses to resolve a saved name whose role
 or server changed after the observation.
 
 Use the separate authorized host sender's saved state to submit a
@@ -1693,8 +1694,52 @@ recipient's tenant. The command sends the fixed watcher notice and
 returns the matching server receipt as JSON. If the receipt is unavailable,
 reuse the exact sender, recipient and reservation key when retrying a
 still-eligible reservation. A confirmed replay identifies the original
-message. The checkout implements the command. Linked verification and
-automatic host dispatch and settlement are pending.
+message.
+
+#### Dispatch the host's due reservations
+
+For host-controlled delivery, add `reminder_senders` beside
+`enrollments` in the private catalog. Set one independently enrolled
+sender per tenant and verified server, for example:
+
+```json
+{
+  "reminder_senders": [
+    {
+      "working_directory": ".",
+      "state_directory": ".project-data/mailboxes/host-sender",
+      "role": "host-mailbox",
+      "sender_id": "rol_01938b5e-2b9a-7b35-9b25-9a9b32750d39",
+      "tenant_id": "ten_01938b5e-2baa-7e38-9cad-1796bb51d49b",
+      "server": "https://reasonbraid.example.org"
+    }
+  ]
+}
+```
+
+Use the sender's saved alias, canonical role ID, canonical tenant ID
+and exact saved server. Set its CLI state directory to owner-only access
+on the repository volume. Run one host health and delivery pass:
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/supervise_mailboxes.py --catalog .project-data/mailboxes.json \
+  --check-health --compliance-state-dir .project-data/mailboxes/compliance \
+  --reserve-reminders 60 900 --send-reminders
+```
+
+The host rechecks the verified native session and latest eligible
+reservation before attempting delivery. It saves a fingerprint of the
+chosen sender before contacting the server. An unconfirmed attempt keeps
+the reservation key and sender across passes. Replacing the sender in
+the catalog yields `sender_changed` for that pending reservation.
+`reminder_delivery` reports the disposition for each due reservation. An
+`accepted` result includes the matching receipt's `message_id`. The
+enrollment health rows still determine the pass exit code.
+
+The isolated host dispatch control passed. Linked send verification,
+settling a confirmed reservation, and scheduling delivery in the live
+host supervisor remain pending.
 
 #### Start the mailbox supervisor at macOS system startup
 

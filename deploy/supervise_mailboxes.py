@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 import math
 import os
@@ -12,15 +13,18 @@ import shutil
 import subprocess
 import sys
 import time
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
-from mailbox_compliance_state import record_observations, verify_storage_paths
+from mailbox_compliance_state import record_observations, reminder_dispatch, verify_storage_paths
 
 
 SCOPE_FIELDS = {"working_directory", "state_directory"}
 ROLE_FIELDS = SCOPE_FIELDS | {"role"}
 CATALOG_FIELDS = ROLE_FIELDS | {"onboarding_link", "native_session"}
+SENDER_FIELDS = ROLE_FIELDS | {"server", "tenant_id", "sender_id"}
+UUID_TEXT = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
 HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
 LIVE_WORKER_STATES = {"standalone", "supervisor_unavailable", "supervised"}
 SUPERVISION_STATES = LIVE_WORKER_STATES | {"absent", "unverified"}
@@ -56,10 +60,41 @@ def binding_key(enrollment, role):
     return enrollment["state_directory"], enrollment["working_directory"], role
 
 
+def canonical_id(value, prefix):
+    return isinstance(value, str) and re.fullmatch(f"{prefix}_{UUID_TEXT}", value) is not None
+
+
+def server_reference(value):
+    if not isinstance(value, str) or not value or len(value.encode("utf-8")) > 4096:
+        return False
+    if any(character.isspace() or ord(character) < 32 or character in "?#" for character in value):
+        return False
+    url = urlsplit(value)
+    return url.scheme in {"http", "https"} and bool(url.hostname) and url.username is None
+
+
+def reminder_senders(entries):
+    if not isinstance(entries, list):
+        raise ValueError("reminder_senders must be a list")
+    senders = {}
+    for entry in entries:
+        if (not isinstance(entry, dict) or set(entry) != SENDER_FIELDS
+                or not saved_name(entry["role"]) or not server_reference(entry["server"])
+                or not canonical_id(entry["tenant_id"], "ten") or not canonical_id(entry["sender_id"], "rol")):
+            raise ValueError("each reminder sender requires an exact saved role, canonical IDs, server and scope")
+        for field in SCOPE_FIELDS:
+            local_path(entry[field])
+        key = entry["server"], entry["tenant_id"]
+        if key in senders:
+            raise ValueError("each server and tenant may specify only one reminder sender")
+        senders[key] = entry
+    return senders
+
+
 def load_catalog(path):
     with Directory.root(path.parent) as directory:
         catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
-    if not isinstance(catalog, dict) or set(catalog) != {"enrollments"}:
+    if not isinstance(catalog, dict) or not {"enrollments"} <= catalog.keys() <= {"enrollments", "reminder_senders"}:
         raise ValueError("a mailbox catalog requires an enrollments list")
     enrollments = catalog["enrollments"]
     if not isinstance(enrollments, list):
@@ -93,7 +128,7 @@ def load_catalog(path):
                 raise ValueError("a native session requires codex, claude, kimi, pi or dsh")
             if configured.setdefault("native_session", native) != native:
                 raise ValueError("each catalog role allows only one native session in its work and state scope")
-    return enrollments, settings
+    return enrollments, settings, reminder_senders(catalog.get("reminder_senders", []))
 
 
 def run_mailbox(enrollment, *arguments):
@@ -293,9 +328,73 @@ def summarize_mailboxes(outcomes, settings):
     return mailboxes
 
 
-def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None):
+def resolve_reminder_target(reservation):
+    result = run_mailbox(reservation, "reminder-target", f"--as={reservation['role']}",
+                         f"--if-binding={reservation['binding']}")
+    if result.returncode != 0:
+        raise ValueError("The reserved mailbox no longer resolves.")
+    target = json.loads(result.stdout, object_pairs_hook=unique_fields)
+    if (not isinstance(target, dict) or target.get("binding") != reservation["binding"]
+            or not canonical_id(target.get("role_id"), "rol") or not canonical_id(target.get("tenant_id"), "ten")
+            or not server_reference(target.get("server"))):
+        raise ValueError("The reserved mailbox did not return its exact authority.")
+    return target
+
+
+def send_reserved_reminder(sender, target, key):
+    result = run_mailbox(sender, "send-reminder", target["role_id"], f"--as={sender['role']}",
+                         f"--server={target['server']}", f"--sender-id={sender['sender_id']}",
+                         f"--idempotency-key={key}")
+    if result.returncode != 0:
+        raise ValueError("Delivery receipt unavailable.")
+    receipt = json.loads(result.stdout, object_pairs_hook=unique_fields)
+    if (not isinstance(receipt, dict) or receipt.get("sender_id") != sender["sender_id"]
+            or receipt.get("recipient_role") != target["role_id"] or receipt.get("kind") != "other"
+            or "reply_to" not in receipt or receipt["reply_to"] is not None):
+        raise ValueError("The receipt did not match the reserved notice.")
+    message_id = receipt.get("message_id")
+    if not isinstance(message_id, str) or not 0 < len(message_id.encode("utf-8")) <= 1024 or "\0" in message_id:
+        raise ValueError("The receipt did not contain a valid message ID.")
+    return message_id
+
+
+def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders):
+    binding = reservation["binding"]
+    outcome = {"binding": binding}
+    try:
+        target = resolve_reminder_target(reservation)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return {**outcome, "state": "target_unverified"}
+    sender = senders.get((target["server"], target["tenant_id"]))
+    if sender is None or sender["sender_id"] == target["role_id"]:
+        return {**outcome, "state": "sender_unavailable"}
+    current = enrollment_health({field: reservation[field] for field in ROLE_FIELDS}, native_session)
+    if current.get("binding") != binding or classify_compliance(current)["state"] != "reminder_candidate":
+        return {**outcome, "state": "stale_reservation"}
+    sender_scope = [target["server"], target["tenant_id"], sender["sender_id"]]
+    sender_key = sha256(json.dumps(sender_scope).encode()).hexdigest()
+    sender_path = local_path(sender["state_directory"]).relative_to(ROOT)
+    try:
+        with (Directory.root() as root, root.walk(sender_path.as_posix(), private=True) as sender_directory,
+              reminder_dispatch(path, reservation, observed_at_ns, sender_key) as state):
+            if state != "ready":
+                return {**outcome, "state": state}
+            if not sender_directory.still_named_by(root):
+                return {**outcome, "state": "state_unavailable"}
+            try:
+                message_id = send_reserved_reminder(sender, target, reservation["idempotency_key"])
+            except (OSError, ValueError, subprocess.TimeoutExpired):
+                return {**outcome, "state": "send_unconfirmed"}
+            return {**outcome, "state": "accepted", "message_id": message_id}
+    except (OSError, ValueError):
+        return {**outcome, "state": "state_unavailable"}
+
+
+def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False):
     observed_at_ns = time.time_ns() if compliance_state is not None else None
-    enrollments, settings = load_catalog(path)
+    enrollments, settings, senders = load_catalog(path)
+    if send_reminders and not senders:
+        raise ValueError("--send-reminders requires a configured reminder sender")
     outcomes = []
     seen = set()
     for entry in enrollments:
@@ -334,6 +433,12 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None, remi
                                           reminder_timing=reminder_timing)
         if reminder_timing is not None:
             report["reminders"] = reservations
+        if send_reminders:
+            report["reminder_delivery"] = [
+                dispatch_reminder(compliance_state, reservation, observed_at_ns,
+                                  settings[binding_key(reservation, reservation["role"])]["native_session"], senders)
+                for reservation in reservations
+            ]
     return report
 
 
@@ -353,12 +458,13 @@ def report_destination(path):
             os.close(descriptor)
 
 
-def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None):
+def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None,
+              send_reminders=False):
     previous = None
     while True:
         try:
             report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
-                                         reminder_timing=reminder_timing)
+                                         reminder_timing=reminder_timing, send_reminders=send_reminders)
             exit_code = int(any(not row["ok"] for row in report["enrollments"]))
         except (OSError, ValueError) as error:
             report = {"error": str(error)}
@@ -381,6 +487,7 @@ def main():
     parser.add_argument("--compliance-state-dir", help="retain observations in an existing private local directory")
     parser.add_argument("--reserve-reminders", type=int, nargs=2, metavar=("FIRST_DELAY_SECONDS", "RETRY_SECONDS"),
                         help="reserve eligible reminders with the specified initial delay and retry interval")
+    parser.add_argument("--send-reminders", action="store_true", help="send fresh notices through configured host roles")
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
@@ -388,6 +495,8 @@ def main():
     if args.compliance_state_dir is not None and not args.check_health:
         parser.error("--compliance-state-dir requires --check-health")
     reminder_timing = None
+    if args.send_reminders and args.reserve_reminders is None:
+        parser.error("--send-reminders requires --reserve-reminders")
     if args.reserve_reminders is not None:
         if args.compliance_state_dir is None:
             parser.error("--reserve-reminders requires --compliance-state-dir")
@@ -404,7 +513,7 @@ def main():
         with report_destination(report_path) as output:
             return supervise(catalog, args.once, args.interval, output,
                              check_health=args.check_health, compliance_state=compliance_state,
-                             reminder_timing=reminder_timing)
+                             reminder_timing=reminder_timing, send_reminders=args.send_reminders)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

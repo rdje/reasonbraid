@@ -81,7 +81,12 @@ fn listener_reminder_target_requires_the_verified_saved_binding() {
     let saved_id = fixture.state.principals["fixture"].id.clone();
     assert_eq!(
         target,
-        json!({"binding": binding, "role_id": saved_id, "server": "http://127.0.0.1:1"})
+        json!({
+            "binding": binding,
+            "role_id": saved_id,
+            "tenant_id": fixture.state.principals["fixture"].tenant,
+            "server": "http://127.0.0.1:1",
+        })
     );
     fixture.state.principals.get_mut("fixture").unwrap().id = AgentRoleId::new().to_string();
     assert!(resolve(&fixture.state)

@@ -686,17 +686,21 @@ def probe_worktree_health(work):
                           "lifecycle": {"state": "clear"}})
     shim = binary_dir / "rb"
     shim.write_text('#!/bin/sh\n'
-                    'test "$1 $2 $3 $4 $5" = "mailbox listener health --as=fixture --expect-native-session=pi:worktree-scope-fixture" || exit 90\n'
                     'test "$(pwd -P)" = "$FIXTURE_WORK" && test "$REASONBRAID_CLI_STATE" = "$FIXTURE_STATE" || exit 91\n'
-                    'exec cat "$FIXTURE_HEALTH"\n', encoding="utf-8")
+                    'case "$1 $2 $3 $4 $5" in\n'
+                    '  "mailbox listener health --as=fixture --expect-native-session=pi:worktree-scope-fixture") '
+                    'exec cat "$FIXTURE_HEALTH";;\n'
+                    '  "mailbox listener start --as=fixture --preserve-stop") printf "%s\\n" "Retained fixture stop.";;\n'
+                    '  *) exit 90;;\n'
+                    'esac\n', encoding="utf-8")
     shim.chmod(0o700)
     env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}",
                FIXTURE_WORK=str(work), FIXTURE_STATE=str(state), FIXTURE_HEALTH=str(response), GIT_WORK_TREE=str(work))
-    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree", "--check-health"]
+    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree"]
     catalog_args = ["--catalog", str(catalog.relative_to(ROOT))]
 
-    def inspect(arguments, cwd=ROOT):
-        return subprocess.run([*command, *arguments], cwd=cwd, env=env, capture_output=True, text=True, timeout=10)
+    def inspect(arguments, cwd=ROOT, mode="--check-health"):
+        return subprocess.run([*command, mode, *arguments], cwd=cwd, env=env, capture_output=True, text=True, timeout=10)
 
     result = inspect(catalog_args)
     require(result.returncode == 0, result.stderr or result.stdout)
@@ -712,7 +716,12 @@ def probe_worktree_health(work):
     discarded = work / "refused-report.jsonl"
     write_request = inspect([*catalog_args, "--report-file", str(discarded.relative_to(ROOT))])
     require(write_request.returncode == 2 and not discarded.exists(), "Read-only inspection opened a report file")
-    print("Health inspection used the exact current Git worktree and kept its catalog, state and reports read-only.")
+    recovery = inspect(catalog_args, mode="--once")
+    require(recovery.returncode == 0, recovery.stderr or recovery.stdout)
+    row, = json.loads(recovery.stdout)["enrollments"]
+    require(row["ok"] and row["detail"] == "Retained fixture stop.",
+            "Scoped recovery changed its worktree, mailbox authority or stop semantics")
+    print("Health and stop-preserving recovery used the exact current Git worktree.")
 
 
 def probe_startup_compliance(work):
@@ -1039,7 +1048,7 @@ def exercise_linked_reminder(rb, work, origin, tenant_id, peer_id, sender_id, re
             "The exit left the earlier notice episode active")
 
 
-def probe_legacy_catalog(rb, work):
+def probe_legacy_catalog(rb, work, *, worktree=False):
     state = work / "state"
     state.mkdir(mode=0o700)
     cli, env = fixture_cli(rb, work, state)
@@ -1067,6 +1076,8 @@ def probe_legacy_catalog(rb, work):
             "role": alias, "onboarding_link": link,
         }]})
         command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT))]
+        if worktree:
+            command.append("--worktree")
         try:
             with local_supervisor(command, ROOT, env, log) as restart:
                 initial = wait_for(lambda: catalog_report(log, (alias,)), "legacy role's first catalog pass")
@@ -1244,6 +1255,7 @@ def main():
     mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
+    mode.add_argument("--worktree-legacy-catalog", action="store_true", help="recover a legacy role in an explicit worktree")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
     args = parser.parse_args()
@@ -1278,8 +1290,8 @@ def main():
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
     if args.linked_reminder_delivery:
         probe_linked_reminder_delivery(rb, work)
-    elif args.legacy_catalog:
-        probe_legacy_catalog(rb, work)
+    elif args.legacy_catalog or args.worktree_legacy_catalog:
+        probe_legacy_catalog(rb, work, worktree=args.worktree_legacy_catalog)
     else:
         probe(rb, work, args.launchd, args.launchd_login_registration)
 

@@ -1638,10 +1638,22 @@ python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
 
 The command verifies the exact current Git root on the same volume as
 the supervisor, then resolves the catalog and saved state within the
-peer's root. The inspection reports to standard output. Recovery,
-compliance storage and startup for these scopes remain separate rollout
-steps. The focused health fixture passed, and a read-only check verified
-the sibling StitchCAD worktree root.
+peer's root. The focused health fixture passed, and a read-only check
+verified the sibling StitchCAD worktree root.
+
+Run one stop-preserving recovery pass in that scope with `--once`:
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --once --catalog .project-data/mailboxes.json
+```
+
+Omit `--once` for repeated recovery. The supervisor uses the saved
+mailbox and authorized origin within the selected worktree. The linked
+local fixture migrated an existing alias once and retained its ready
+listener after restart. Scoped health and recovery report to standard
+output. Scoped compliance storage, file reports and system startup
+remain separate rollout steps.
 
 #### Retain host compliance observations
 

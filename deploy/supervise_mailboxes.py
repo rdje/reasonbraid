@@ -182,8 +182,8 @@ def load_catalog(path, worktree=None):
 
 
 def run_mailbox(enrollment, *arguments, worktree=None):
-    if worktree is not None and arguments[0] not in {"saved-roles", "health"}:
-        raise ValueError("An explicitly scoped health inspection can only read mailbox state.")
+    if worktree is not None and arguments[0] not in {"saved-roles", "health", "migrate-origin", "start"}:
+        raise ValueError("The scoped supervisor only supports mailbox discovery, health and recovery.")
     work = local_path(enrollment["working_directory"], worktree)
     state = local_path(enrollment["state_directory"], worktree)
     env = {name: value for name, value in os.environ.items()
@@ -200,15 +200,15 @@ def run_mailbox(enrollment, *arguments, worktree=None):
         )
 
 
-def reconcile(enrollment, onboarding_link):
+def reconcile(enrollment, onboarding_link, worktree=None):
     selector = f"--as={enrollment['role']}"
     try:
         if onboarding_link is not None:
-            migration = run_mailbox(enrollment, "migrate-origin", selector, "--", onboarding_link)
+            migration = run_mailbox(enrollment, "migrate-origin", selector, "--", onboarding_link, worktree=worktree)
             if migration.returncode != 0:
                 reason = migration.stderr.strip().replace(onboarding_link, "[onboarding link]") or "No CLI detail."
                 return {**enrollment, "ok": False, "detail": f"Origin verification failed. {reason}"}
-        result = run_mailbox(enrollment, "start", selector, "--preserve-stop")
+        result = run_mailbox(enrollment, "start", selector, "--preserve-stop", worktree=worktree)
     except subprocess.TimeoutExpired:
         return {**enrollment, "ok": False, "detail": "The mailbox recovery command timed out."}
     except (OSError, ValueError) as error:
@@ -468,7 +468,7 @@ def inspect_enrollments(enrollments, settings, *, check_health, worktree=None):
             if check_health:
                 outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree))
             else:
-                outcomes.append(reconcile(selected, configured.get("onboarding_link")))
+                outcomes.append(reconcile(selected, configured.get("onboarding_link"), worktree))
     return outcomes
 
 
@@ -501,14 +501,14 @@ def catalog_health(enrollments, settings, senders, compliance_state, reminder_ti
 
 def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False,
                         worktree=None):
-    if worktree is not None and (not check_health or compliance_state is not None or reminder_timing is not None or send_reminders):
-        raise ValueError("An explicitly scoped health inspection can only read mailbox state.")
+    if worktree is not None and (compliance_state is not None or reminder_timing is not None or send_reminders):
+        raise ValueError("The scoped supervisor supports health and recovery through standard output.")
     enrollments, settings, senders = load_catalog(path, worktree)
     if check_health:
         if send_reminders and not senders:
             raise ValueError("--send-reminders requires a configured reminder sender")
         return catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree)
-    recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False)}
+    recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False, worktree=worktree)}
     if compliance_state is None:
         return recovery
     try:
@@ -599,14 +599,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="make one supervisor pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
-    parser.add_argument("--worktree", action="store_true", help="scope health inspection to the current Git worktree")
+    parser.add_argument("--worktree", action="store_true", help="scope mailbox supervision to the current Git worktree")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
-    if args.worktree and (not args.check_health or args.report_file is not None or args.compliance_state_dir is not None):
-        parser.error("--worktree requires --check-health with reports on standard output and no compliance state")
+    if args.worktree and (args.report_file is not None or args.compliance_state_dir is not None):
+        parser.error("--worktree supports health and recovery through standard output")
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:

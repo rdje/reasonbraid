@@ -54866,12 +54866,30 @@ silently promoted.
                         supervisor stopped before writing through a report
                         descriptor renamed onto the catalog.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2`
-                      Status: `pending` — run recovery and stateful compliance per authorized worktree.
+                      Status: `active` — run recovery and stateful compliance per authorized worktree.
                       Owner: engineering, scoped supervisor runtime.
                       Acceptance: apply the same-identity guards to the
                         worktree's relative catalog, CLI state, ledger and
                         report. Exercise only isolated local state during
                         development and preserve exact enrollment authority.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1`
+                        Status: `done` — recover listeners in the exact current worktree.
+                        Owner: engineering, REASONBRAID-REPAIR-2186 after clean `de7358c39`.
+                        Acceptance: scope discovery, verified-origin migration
+                          and stop-preserving recovery to the authorized Git
+                          worktree. Exercise the normal supervisor and real
+                          CLI with only fixture state. Retain scoped health.
+                        Evidence: the scoped fixture sent the exact recovery
+                          command with its stop-preserving flag. The real
+                          CLI migrated one fixture alias and kept the same
+                          ready listener across a supervisor restart.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2`
+                        Status: `pending` — keep scoped compliance and reports in private worktree storage.
+                        Owner: engineering, active worktree persistence and delivery.
+                        Acceptance: keep the catalog, CLI state, compliance
+                          ledger and reports separate and locally scoped.
+                          Verify ignored generated destinations and preserve
+                          the exact sender, episode and retry identity.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3`
                     Status: `pending` — activate per-worktree supervision through enrollment and startup.
                     Owner: engineering, host registration and permissions.
@@ -56134,7 +56152,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2` | `pending` | Run recovery and stateful compliance per authorized worktree. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2` | `pending` | Keep compliance and reports in the exact authorized worktree's private storage. |
+| 1vin106 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1` | `done` | Verified scoped health and recovery and a real legacy migration and restart. |
 | 1vin105 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1` | `done` | Verified catalog/report file separation at startup and after catalog replacement. |
 | 1vin104 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `pending` | Run the linked worker, transport and stock Pi checks after the negotiated host release. |
 | 1vin103 | `PEER-COLLAB.7.3.1.9.7.4.1.13.1` | `done` | Verified read-only health rooted in the current Git worktree and observed the sibling root read-only. |
@@ -103569,3 +103588,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--startup-compliance-contract` and `--worktree-health-contract` probes passed.
 - [x] **LOCKSTEP** — Document the required distinct report destination and append-time file identity check.
 - Commit: REASONBRAID-REPAIR-2185 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2186 | Recover listeners in the current peer worktree
+- Behavior: `--worktree` can use the normal stop-preserving recovery loop or one pass from the caller's verified Git root. Discovery, saved-origin migration and recovery use the catalog's exact work and state directories within that scope.
+- Limits: scoped CLI recovery passed with fixture state. Scoped compliance storage, file reports and actual host registration remain separate tasks.
+- Documentation: current
+- [x] **ROOT CAUSE** — The worktree selector admitted health and discovery. The recovery loop still resolved its role and origin in the ReasonBraid checkout.
+- [x] **ADDRESSED** — Carry the exact worktree descriptor through discovery, migration and `start --preserve-stop`. Scope both the CLI's working directory and its saved mailbox state to that worktree.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --worktree-health-contract` passed for scoped health and the exact recovery command. `--worktree-legacy-catalog` passed on the existing linked CLI and isolated loopback mailbox, with one origin verification and the same ready listener after restart. `git diff --check` passed.
+- [x] **NO REGRESSION** — The same scope fixture preserved the exact root, stdout health and refusal of escaped paths and premature report writes.
+- [x] **LOCKSTEP** — Document the scoped one-pass and repeated recovery modes, actual fixture result and remaining persistence and startup work.
+- Commit: REASONBRAID-REPAIR-2186 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1).

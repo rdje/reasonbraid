@@ -111,7 +111,7 @@ def seed_session(pi, workspace, source, env, provider, session):
         "data": {"version": 1, "session": session, "phase": "closed_idle", "ownerLease": True},
     }
     with source.open("a", encoding="utf-8") as history:
-        print(json.dumps(closed), file=history)
+        print(json.dumps(closed, separators=(",", ":")), file=history)
     require(len(provider.calls) == 1 and BASELINE in json.dumps(provider.calls[0]),
             "The fixture provider did not receive the original ordinary turn")
     provider.calls.clear()
@@ -159,12 +159,49 @@ def refuse_contender(rb, pi, work, workspace, source, env):
             f"The stock contender did not report the occupied session: {notice[-1200:]}")
 
 
+def verify_relocation(cli, status, work, workspace, source, session):
+    header_line, history = source.read_bytes().split(b"\n", 1)
+    header = json.loads(header_line)
+    former = work / "former-workspace"
+    require(not former.exists(), "The relocation fixture's former workspace must be absent")
+    # Recreate the saved header after a worktree move. All stock session history stays intact.
+    header["cwd"] = str(former)
+    archived = json.dumps(header).encode("utf-8") + b"\n" + history
+    source.write_bytes(archived)
+    before = status()
+    require(before["stream"] == "ready" and before["pi_wake"]["retained_phase"] == "unavailable",
+            "The old native workspace did not hold wake separately from the mailbox")
+
+    prepared = json.loads(cli("wake", "pi-relocate-prepare", "--as", ROLE, timeout=40))
+    relative = Path(prepared["session_file"])
+    candidate = (ROOT / relative).resolve()
+    require(prepared["state"] == "prepared" and not relative.is_absolute()
+            and candidate.is_relative_to(work) and candidate != source,
+            "Stock Pi did not prepare a distinct worktree-local session file")
+    prepared_header, prepared_history = candidate.read_bytes().split(b"\n", 1)
+    selected = json.loads(prepared_header)
+    require(selected["id"] == session and selected["cwd"] == str(workspace) and prepared_history == history,
+            "The stock Pi fork changed the original native identity or conversation history")
+    require(source.read_bytes() == archived and status()["pi_wake"]["retained_phase"] == "unavailable",
+            "Preparation changed the original session or adopted the candidate early")
+
+    adopted = json.loads(cli("wake", "pi-relocate-adopt", "--as", ROLE))
+    require(adopted == dict(prepared, state="adopted"), "Adoption selected a different native file")
+    again = json.loads(cli("wake", "pi-relocate-adopt", "--as", ROLE))
+    require(again == dict(prepared, state="already_current"), "The adoption retry changed the binding")
+    after = status()
+    require(after["pi_wake"]["retained_phase"] == "closed_idle" and after["stream"] == "ready"
+            and after["owner"] == before["owner"] and source.read_bytes() == archived,
+            "Adoption changed the source or mailbox, or lost the owned ordinary close")
+    print("Stock Pi prepared and adopted the same conversation with its complete history and original listener.")
+
+
 def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, mode):
     workspace, source, env = prepare(work, provider, mailbox, sender, tenant, session,
                                      follower_enabled=mode != "unclaimed_owner")
     seed_session(pi, workspace, source, env, provider, session)
     launches = work / "native-launch.txt"
-    if mode is not None:
+    if mode is not None and mode != "relocation":
         commands = work / "bin"
         commands.mkdir()
         launcher = commands / "pi"
@@ -175,9 +212,9 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, m
         launcher.chmod(0o700)
         env["PATH"] = f'{commands}{os.pathsep}{env["PATH"]}'
 
-    def cli(*args):
+    def cli(*args, timeout=10):
         result = subprocess.run([rb, "mailbox", *args], cwd=workspace, env=env, text=True,
-                                capture_output=True, timeout=10)
+                                capture_output=True, timeout=timeout)
         require(result.returncode == 0, result.stderr.strip() or result.stdout)
         return result.stdout
 
@@ -205,6 +242,11 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, m
         require(original["stream"] == "ready" and original["pi_wake"]["retained_phase"] == "closed_idle",
                 "The first enrollment did not expose a ready listener and the enrolled ordinary close")
         require(not provider.requested.is_set(), "The worker started Pi before an eligible arrival")
+
+        if mode == "relocation":
+            verify_relocation(cli, status, work, workspace, source, session)
+            require(not provider.calls, "Relocation made a model request")
+            return
 
         message = arrive()
         if mode == "unclaimed_owner":
@@ -299,6 +341,8 @@ def main():
                       help="verify competing and abruptly lost stock ownership")
     mode.add_argument("--stopped-worker", action="store_const", const="stopped_worker", dest="mode",
                       help="verify explicit listener stop during a pending stock wake")
+    mode.add_argument("--relocation", action="store_const", const="relocation", dest="mode",
+                      help="verify stock preparation and adoption after a work directory move")
     args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     pi = shutil.which("pi")

@@ -1374,8 +1374,17 @@ forward. The original conversation file is preserved. Keep the newly
 enrolled file in its private relocation directory. It now stores the live
 conversation and may receive new entries. The linked CLI builds and exposes
 both commands. The rebuilt CLI adopted a verified synthetic candidate
-and preserved its source and settled receipt. Preparation through the
-stock Pi fork remains pending.
+and preserved its source and settled receipt. In the stock Pi 1.8.0
+checkout probe, a completed conversation and a fixture for its former
+work directory exercised both commands. The new file kept the original
+session ID, complete history and owned ordinary close. Preparation left
+the original binding in place. Adoption retained the same ready listener,
+and a second adoption reported `already_current`. The original file
+remained byte-for-byte intact, and relocation made no model request.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --relocation
+```
 
 The host can replay connect from the original work directory to add this
 record to an existing matching enrollment. A later replay preserves the

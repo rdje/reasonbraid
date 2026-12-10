@@ -54438,7 +54438,7 @@ silently promoted.
                     `host_process_departure`, completed one saved-session
                     wake and retained its registration and queued mail.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.4`
-                Status: `pending` — qualify the rebuilt Pi enrollment path.
+                Status: `done` — qualified the rebuilt Pi enrollment path.
                 Owner: engineering, coordinated compiler window and stock Pi verification.
                 Acceptance: run `host_connect_installs_a_pi_grant_for_only_the_exact_session`
                   from the rebuilt CLI. Verify work-directory and session
@@ -54452,6 +54452,10 @@ silently promoted.
                   an owner observation. Run the relocation preparation command
                   with the stock fork and check the verified candidate and
                   original session before adoption.
+                Qualification: linked grant and lease checks, stock wake,
+                  contention, abrupt loss, stop and relocation passed.
+                  Live watcher rollout and cross-harness checks remain
+                  in the parent and mandatory host watcher tasks.
                 - ID: `PEER-COLLAB.7.3.1.9.7.3.4.1`
                   Status: `done` — restore the linked mailbox CLI build.
                   Owner: engineering, REASONBRAID-REPAIR-2099 after clean `94220a03`.
@@ -54531,6 +54535,19 @@ silently promoted.
                     supervisor, and the worker reaped its stock Pi child.
                     The exact receipt remained pending and both questions
                     stayed queued after reconciliation of the stopped role.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.4.7`
+                  Status: `done` — prepared and adopted a verified copy through the stock Pi fork.
+                  Owner: engineering, REASONBRAID-REPAIR-2150 after clean `22ac08bce`.
+                  Acceptance: exercise both normal relocation commands with
+                    a stock saved conversation and a former working-directory
+                    fixture. Before adoption, verify the original and new
+                    copies, exact session ID, history and owned close. Adopt
+                    only after the former path is absent, recheck native
+                    readiness and preserve the original listener and file.
+                  Qualification: stock Pi 1.8.0 supplied the verified copy.
+                    Its complete history, exact ID and owned ordinary
+                    close survived adoption, with the original session
+                    file intact and the same listener ready.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
                 Status: `pending` — qualify the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
@@ -55361,7 +55378,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.4` | `pending` | Prepare a checked stock Pi relocation from the original saved conversation. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.5` | `pending` | Qualify the rebuilt DSH profile and its first stock ACP wake. |
+| 1vin67 | `PEER-COLLAB.7.3.1.9.7.3.4.7` | `done` | Stock Pi prepared and adopted the exact saved conversation while retaining the listener and source. |
+| 1vin66 | `PEER-COLLAB.7.3.1.9.7.3.4` | `done` | Rebuilt Pi enrollment, wake and relocation passed their focused stock and linked controls. |
 | 1vin65 | `PEER-COLLAB.7.3.1.9.7.2.7.1` | `done` | Sent ANVIL the authorized route procedure and manual check-in fallback. |
 | 1vin64 | `PEER-COLLAB.7.3.1.9.7.2.7` | `pending` | Verify the original ANVIL Codex route and repeat idle wake with its authorized owner. |
 | 1vin63 | `PEER-COLLAB.7.3.1.9.7.2.8` | `pending` | Use reported interim wait gaps to verify the permanent managed watcher. |
@@ -102299,3 +102318,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt `mailbox_commands` test binary ran `paired_codex_session_state_uses_only_exact_metadata --exact --test-threads=1`. The selected test passed in 1.01 seconds. It distinguishes an unavailable connection, mismatched role, and exact matching runtime metadata. The known installed CLI exposes profile registration, reconciliation and native grant configuration help.
 - [x] **LOCKSTEP** — Update the mdBook's session observation section with the authorized route check, interim check-in, and evidence to collect when a peer misses mail.
 - Commit: REASONBRAID-REPAIR-2149 (leaf PEER-COLLAB.7.3.1.9.7.2.7.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.4.7
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2150 | Qualify stock Pi relocation preparation and adoption
+- Behavior: With a saved conversation whose old working directory is absent, the CLI prepares a verified stock Pi fork and then adopts the same candidate. The original conversation file is retained. The same listener stays ready, and repeating adoption returns `already_current`.
+- Limits: The isolated probe simulates the absent former workspace in the native header and seeds an owned ordinary-close entry. The stock CLI supplies the conversation and the fork. The linked synthetic test separately verified that adoption preserves a pre-existing settled receipt. Shared activation remains open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial real stock fork returned the same session and complete JSON history. The byte comparison rejected its final entry because the fixture wrote the close marker with spaces, while stock Pi emits compact JSON. The first six history records decoded identically, and only the fixture close differed in bytes. Write that marker in Pi's native format and keep the original byte comparison.
+- [x] **ADDRESSED** — With the host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --relocation` completed with child exit 0. Stock Pi prepared a worktree-local copy with the exact ID, relocated working directory and byte-identical complete history. Before adoption the original binding stayed unavailable for wake. Adoption restored its retained ordinary close while preserving the original ready listener, original file and identical result path on retry. It made no model request.
+- [x] **NO REGRESSION** — Under the same guard, the default stock Pi first-enrollment wake completed with child exit 0. It confirmed the exact owner, settled the original receipt and restored ordinary close. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook's Pi relocation contract with the verified stock command, preservation and idempotent adoption results.
+- Commit: REASONBRAID-REPAIR-2150 (leaf PEER-COLLAB.7.3.1.9.7.3.4.7).

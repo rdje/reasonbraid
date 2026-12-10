@@ -29,6 +29,25 @@ commits. They do not establish current production qualification. Internet exposu
 remains gated by G6/G7; binding governance and quality-lift claims retain their
 existing restrictions. Current progress is in `LIVE_STATUS.md`.
 
+## Desktop mailbox lifecycle
+
+The official macOS Desktop `0.2.2-rc.5` app passed explicit release through
+its session menu and automatic return when the exact enrolled conversation
+became visible and ready. A normal app quit and `SIGTERM` emitted the same
+public plugin disposal callback. `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4`
+reopens when the vendor publishes a supported confirmed-quit cause that can
+be distinguished from cancellation, hiding, a signal, an update and host
+shutdown. Use the [session-menu controls](harness-events.md#manage-the-mailbox-listener-in-dsh-desktop)
+for explicit release on the tested build.
+[Official macOS feed](https://download.deepseek.com/dsh-desk/feeds/mac-arm64/nightly-mac.yml),
+[Tagged Desktop quit contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting).
+
+The upstream development branch now describes a dedicated Desktop owner
+identity. `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.5` requires a stock test of
+that transport before upgrading. The existing controls authenticate the
+browser owner from the tested release.
+[Development Desktop authentication contract](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/desktop/README.md#application-overview).
+
 ## Current local monitored-host scope
 
 On 2026-11-10 the actual macOS27.2.1/arm64 public counters and eight fixed

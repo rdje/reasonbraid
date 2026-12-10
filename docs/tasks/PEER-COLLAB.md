@@ -54756,9 +54756,19 @@ silently promoted.
                               Owner: engineering, REASONBRAID-REPAIR-2129 after clean `298d72bc9`.
                               Acceptance: distinguish authenticated Desktop selection and readiness from host startup, background inspection, tool activity and unrelated sessions. Require a matching retained exit, wait for the prior worker to drain and preserve manual stop.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4`
-                              Status: `pending` — qualify a published native Desktop quit-intent signal for automatic listener release.
+                              Status: `deferred` — the released Desktop contract has no verified public cause for confirmed native Quit.
                               Owner: engineering, native Desktop coverage before shared qualification.
-                              Acceptance: distinguish confirmed app Quit from Cancel, hide, signal, update and failed shutdown on supported platforms. Use the existing explicit menu path where the vendor's public extension contract provides no quit cause.
+                              Trigger: a published Desktop extension API or a supported native event exposes confirmed owner quit separately from cancellation, hide, process loss, update or system shutdown. Re-qualify against that exact official build before enabling automatic release.
+                              Acceptance: preserve the session-menu release for current Desktop and verify each native cause before adopting a documented signal.
+                              - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4.1`
+                                Status: `done` — confirmed the current signed release boundary and inspected the published upstream quit contract.
+                                Owner: engineering, REASONBRAID-REPAIR-2130 after clean `50cca9672`.
+                                Acceptance: record the observed published signal limit and its precise requalification trigger. Keep ordinary quit and generic teardown distinct.
+                            - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.5`
+                              Status: `pending` — qualify the dedicated Desktop owner credential before adopting a build that ships it.
+                              Owner: engineering, forward compatibility before the next Desktop build is selected.
+                              Reproduction: current `0.2.2-rc.5` presents `ctx.connection.browserPeer` for the native window. Upstream `da0d9842537f4ce472691d53ad9467eaa5a0b0a8` describes a separately created Desktop owner Peer, so the current equality guard could refuse real Desktop menu and automatic return requests after the change ships.
+                              Acceptance: use a public authoritative Desktop admission on a signed vendor build with that transport. Exercise both existing and new Desktop credentials and independently authenticated API owners before selecting the build. Do not treat every owner principal as a Desktop owner.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4`
                           Status: `pending` — qualify automatic return and any native Web departure signal.
                           Owner: engineering, before transparent Web lifecycle rollout.
@@ -55081,7 +55091,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4` | `pending` | Qualify a published native quit cause without conflating it with generic app disposal. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4` | `pending` | Qualify automatic Web return on an authenticated exact visible session and investigate native Web departure. |
+| 1vin41 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4.1` | `done` | The signed macOS release and upstream event reference offered no verified public confirmed-quit cause. |
+| 1vin42 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4` | `deferred` | Reopen when a supported Desktop owner-quit cause is available. |
+| 1vin43 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.5` | `pending` | Verify the separate upstream Desktop owner Peer before upgrading the native build. |
 | 1vin40 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3` | `done` | Selecting the exact visible Desktop conversation returned the listener without a menu action. |
 | 1vin39 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2` | `done` | The stock Desktop menu released and restored the exact listener with queued work and manual stop guarded. |
 | 1vin38 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.1` | `done` | The stock Desktop renderer reached the authenticated Fetch route and independent callers were refused. |
@@ -55089,7 +55102,6 @@ silently promoted.
 | 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role after two host clearances required manual resume. |
 | 1vin37 | `PEER-COLLAB.7.3.1.9.7.1.9` | `pending` | Make an unpaired Kimi observer distinguishable from a detected native harness. |
 | 1vin33 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2` | `done` | The stock DSH Web browser owner released and restored its exact mailbox listener. |
-| 1vin34 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4` | `pending` | Qualify transparent Web return and an explicit native departure observation if available. |
 | 1vin31 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1` | `done` | The stock DSH Web registry admitted the exact owner's direct command and refused unrelated and canceled dispatch. |
 | 1vin30 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `done` | The linked stock DSH ACP profile passed exact close and return while preserving the listener on ordinary EOF. |
 | 1vin29 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `done` | The linked guard refused stale identities and restored the matching session after the old owner drained. |
@@ -101759,3 +101771,14 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same stock probe exercised explicit release and exact manual return through the rendered menu, preserved queued mail and native work, and verified the unauthorized request and operator-stop controls. The latter selected the exact visible session after a manual stop and observed refusal from the shared Host guard. `node --check crates/reasonbraid-cli/integrations/dsh-mailbox/client.js` passed.
 - [x] **LOCKSTEP** — Update the paired Desktop walkthrough and the lifecycle coverage. Keep the vendor's native quit cause owned separately.
 - Commit: REASONBRAID-REPAIR-2129 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2130 | Qualify the current public Desktop quit boundary
+- Behavior: The official Apple Silicon feed still names `0.2.2-rc.5` on its stable channel. Its supported event surface currently leaves native Quit and generic teardown indistinguishable to ReasonBraid. Keep the explicit Desktop session-menu release and automatic return on exact visible selection.
+- Limits: The released stock probe observed the same public plugin disposal callback for AppKit quit and `SIGTERM`. The development branch retains the private quit confirmation path, so it provides no newly qualified public cause. `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4` remains owned with a published-cause trigger. The development branch describes a dedicated Desktop owner Peer that has yet to be verified on a signed Desktop build. `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.5` owns that compatibility check before upgrading.
+- Documentation: current
+- [x] **ROOT CAUSE** — The tagged [Desktop quit reference](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting) and the [pinned development quit reference](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/desktop/README.md#closing-the-window-and-quitting) place native confirmation on private IPC. The [pinned public event map](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/event-producer-consumer.md) exposes agent disposal but has no named confirmed Desktop quit event.
+- [x] **ADDRESSED** — The [official macOS update feed](https://download.deepseek.com/dsh-desk/feeds/mac-arm64/nightly-mac.yml) returned version `0.2.2-rc.5`, a stable archive path and release timestamp `2026-11-18T10:23:34.611Z`. The prior stock tests provide runtime evidence for that version. The [pinned development authentication contract](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/desktop/README.md#application-overview) documents the separate Peer.
+- [x] **LOCKSTEP** — Record the current Desktop boundary and the upgrade checks in the harness event coverage and qualification chapter.
+- Commit: REASONBRAID-REPAIR-2130 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4.1).

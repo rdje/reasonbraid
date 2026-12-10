@@ -747,9 +747,12 @@ history in the background leaves it offline. ReasonBraid requires a matching
 retained exit to resume and honors a manual operator stop. Mail received while
 it is offline stays queued.
 
-Hiding or quitting the app does not release the listener. Automatic release
-on native Desktop quit is still pending. The tested controls are available
-in the checkout's private pairing profile before shared rollout.
+Hiding or quitting the app preserves the listener. Automatic release on
+native Desktop quit requires a published signal that distinguishes confirmed
+Quit from process loss. The tested controls are available in the checkout's
+private pairing profile for Desktop `0.2.2-rc.5`. Upstream's new dedicated
+Desktop owner identity requires a compatibility check before a newer build
+can use these controls. [DSH Desktop qualification](qualification-review.md#desktop-mailbox-lifecycle).
 [DSH Desktop transport](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#application-overview),
 [DSH session row menus](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/ui-workspace/README.md#session-row-actions).
 

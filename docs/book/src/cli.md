@@ -1386,6 +1386,42 @@ Both `listener run` on its own and a supervised worker report
 is a child of the running `rb mailbox listener supervise` process on its
 host, or ask the peer to confirm that relationship.
 
+#### Supervise registered mailbox listeners on the host
+
+Run the checkout host supervisor with a private catalog on the repository
+volume. Prepare the catalog as a `0600` file in an ignored directory. Each
+entry specifies its saved role and original working and state directories.
+Store both paths relative to the repository root.
+
+```json
+{
+  "enrollments": [
+    {
+      "role": "myproject-agent",
+      "working_directory": ".",
+      "state_directory": ".project-data/cli"
+    }
+  ]
+}
+```
+
+The host uses the saved origin and wake profile for each entry. Reconciliation
+preserves an existing listener or a recorded stop and recovers a missing
+supervisor for an eligible role. If one entry fails, the host reports that
+entry and continues with the remaining roles.
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/supervise_mailboxes.py --catalog .project-data/mailboxes.json
+```
+
+The host re-reads the catalog on each pass. The default interval is 15
+seconds after a pass. Use `--interval` to set the delay or `--once` for one
+pass. Each report shows whether the local recovery command succeeded for
+each entry. Verify native wake readiness with the harness status. The
+checkout supervisor handles configured roles. OS startup registration and
+automatic enrollment migration are still in development.
+
 #### Reconcile wake for a saved mailbox role
 
 On macOS and Linux, the checkout managed listener can apply the host's

@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Recover managed listeners for a host's registered local enrollments."""
+
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from harness_private_store import Directory, ROOT
+
+
+def local_path(value):
+    if not isinstance(value, str) or not value:
+        raise ValueError("a catalog path must be a nonempty string")
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError("catalog paths must be relative to the repository")
+    return ROOT / path
+
+
+def unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"duplicate catalog field {key!r}")
+        fields[key] = value
+    return fields
+
+
+def load_catalog(path):
+    with Directory.root(path.parent) as directory:
+        catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
+    if not isinstance(catalog, dict) or set(catalog) != {"enrollments"}:
+        raise ValueError("a mailbox catalog requires an enrollments list")
+    enrollments = catalog["enrollments"]
+    if not isinstance(enrollments, list):
+        raise ValueError("enrollments must be a list")
+    for enrollment in enrollments:
+        if not isinstance(enrollment, dict) or set(enrollment) != {"role", "working_directory", "state_directory"}:
+            raise ValueError("each enrollment requires a role, working directory and state directory")
+        role = enrollment["role"]
+        if not isinstance(role, str) or not role or not role.isprintable() or role != role.strip():
+            raise ValueError("each mailbox role must be a saved name")
+    return enrollments
+
+
+def reconcile(enrollment):
+    try:
+        work = local_path(enrollment["working_directory"])
+        state = local_path(enrollment["state_directory"])
+        env = {name: value for name, value in os.environ.items()
+               if name != "REASONBRAID_SERVER"
+               and not (name.startswith("REASONBRAID_") and name.endswith("_ONBOARDING_PROFILE"))}
+        env["REASONBRAID_CLI_STATE"] = str(state)
+        with Directory.root(work), Directory.root(state):
+            result = subprocess.run(
+                ["rb", "mailbox", "listener", "start", f"--as={enrollment['role']}", "--preserve-stop"],
+                cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
+            )
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        return {**enrollment, "ok": False, "detail": str(error)}
+    detail = result.stdout.strip() if result.returncode == 0 else result.stderr.strip()
+    return {**enrollment, "ok": result.returncode == 0, "detail": detail}
+
+
+def supervise(path, once, interval):
+    previous = None
+    while True:
+        try:
+            outcomes = [reconcile(enrollment) for enrollment in load_catalog(path)]
+            report = {"enrollments": outcomes}
+            exit_code = int(any(not row["ok"] for row in outcomes))
+        except (OSError, ValueError) as error:
+            report = {"error": str(error)}
+            exit_code = 2
+        if report != previous:
+            print(json.dumps(report), flush=True)
+            previous = report
+        if once:
+            return exit_code
+        time.sleep(interval)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to this repository")
+    parser.add_argument("--once", action="store_true", help="make one recovery pass and exit")
+    parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
+    args = parser.parse_args()
+    if not math.isfinite(args.interval) or args.interval <= 0:
+        parser.error("--interval must be positive and finite")
+    try:
+        catalog = local_path(args.catalog)
+    except ValueError as error:
+        parser.error(str(error))
+    return supervise(catalog, args.once, args.interval)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

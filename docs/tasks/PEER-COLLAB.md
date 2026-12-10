@@ -54614,6 +54614,21 @@ silently promoted.
                     both kinds of stop and restored a lost supervisor with
                     one new subscription. A repeated recovery reused it.
                     Host scheduler integration remains in the parent.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.2`
+                  Status: `done` — recover registered local enrollments through one host process.
+                  Owner: engineering, REASONBRAID-REPAIR-2153 after clean `eb9825c55`.
+                  Acceptance: at startup and on recheck, recover each
+                    exact configured local role through stop-preserving
+                    recovery and the original saved state and work directory.
+                    Preserve stops and healthy ownership, retry independent
+                    bindings on later passes and keep the catalog on the
+                    repository volume. OS startup and enrollment migration
+                    follow in the parent.
+                  Qualification: the running host re-read its private
+                    catalog and recovered a new saved role while another
+                    remained stopped. A role error did not prevent
+                    independent recovery and recheck retained the same
+                    worker. Each role used its saved mailbox setup.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55434,7 +55449,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Connect stop-preserving recovery to permanent host supervision for every enrolled role. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Populate the private host catalog for new and existing enrollments and register OS startup. |
+| 1vin71 | `PEER-COLLAB.7.3.1.9.7.4.1.2` | `done` | The host catalog recovered a new saved role on recheck and preserved the other role's stop. |
 | 1vin70 | `PEER-COLLAB.7.3.1.9.7.4.1.1` | `done` | The linked CLI restored a lost supervisor without clearing either kind of stop or duplicating a listener. |
 | 1vin69 | `PEER-COLLAB.7.3.1.9.7.3.5.1` | `done` | Linked profile diagnostics and enrolled stock DSH ACP wake and stop replay passed. |
 | 1vin68 | `PEER-COLLAB.7.3.1.9.7.3.5` | `done` | Rebuilt DSH enrollment and stock wake qualification passed. |
@@ -102413,3 +102429,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under Archogen's host guard approval, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_supervisor_recovers_its_worker_and_honors_stop -- --exact --test-threads=1` rebuilt in 54.61 seconds and passed one test in 6.24 seconds. It verified the operator stop, exact intentional native exit and return, incompatible flags, recovery after supervisor loss, and one subscription after a repeated recovery. Rust formatting and `git diff --check` passed. ReasonBraid sent OUT immediately after the test ended at 09:27 UTC.
 - [x] **LOCKSTEP** — Document the supported recovery call, stop behavior and linked observations in the mdBook's listener recovery section. Record OS startup conditions and the crossed host handoffs for the later owned qualification.
 - Commit: REASONBRAID-REPAIR-2152 (leaf PEER-COLLAB.7.3.1.9.7.4.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2153 | Supervise registered mailbox listeners from the host catalog
+- Behavior: The host runs a startup pass and periodic reconciliation over a private repository-local enrollment catalog. It runs stop-preserving recovery in each entry's original work and state directories. A binding failure leaves the other eligible registrations available for recovery.
+- Limits: This slice handles explicitly configured local entries using the rebuilt CLI. Automatic catalog enrollment and existing-role adoption, OS service registration, and shared rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Stop-preserving start could restore one exact saved listener. Host operation lacked an entry point that rechecks independently registered roles as the enrollment catalog changes.
+- [x] **ADDRESSED** — Use the existing descriptor-held repository storage to read the private catalog. Launch recovery from each validated local scope, using its saved origin and wake profile. Repeat with the current catalog, retaining result information per role.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py` completed with exit 0. The host refused a world-readable catalog before recovery. A failed role lookup in the rebuilt CLI did not block the valid roles. A running host process recovered a new exact saved role on recheck, kept the same ready worker afterward, preserved the other role's stop and used the saved origin and profile despite conflicting ambient defaults. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the private catalog layout and host entry point, including its recovery interval, output scope and remaining installation work.
+- Commit: REASONBRAID-REPAIR-2153 (leaf PEER-COLLAB.7.3.1.9.7.4.1.2).

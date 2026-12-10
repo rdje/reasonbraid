@@ -937,10 +937,10 @@ def probe_startup_compliance(work):
     print("Ordinary and distinct worktree macOS definitions ran the configured recovery and compliance fixture.")
 
 
-def launchd_definition(catalog, work, env, log, *, scope=ROOT):
+def launchd_definition(selection, work, env, log, *, scope=ROOT):
     log_path = str(log.relative_to(scope))
     command = [sys.executable, "-B", str(ROOT / "deploy/render_mailbox_launch_daemon.py"),
-               "--catalog", str(catalog.relative_to(scope)), "--report-file", log_path]
+               *selection, "--report-file", log_path]
     scoped = ["--worktree"] if scope != ROOT else []
     result = subprocess.run(
         [*command, *scoped], cwd=scope, env=env, capture_output=True, timeout=10, check=True,
@@ -952,7 +952,7 @@ def launchd_definition(catalog, work, env, log, *, scope=ROOT):
     require(job["UserName"] == pwd.getpwuid(os.geteuid()).pw_name and job["RunAtLoad"] and job["KeepAlive"],
             "The startup job did not retain the non-root owner and supervisor lifetime")
     trailing = ["--report-file", log_path, *scoped]
-    require(job["ProgramArguments"][-len(trailing):] == trailing
+    require(job["ProgramArguments"][3:] == [*selection, *trailing]
             and job["WorkingDirectory"] == str(scope)
             and not {"StandardOutPath", "StandardErrorPath"} & job.keys()
             and log.parent.stat().st_dev == ROOT.stat().st_dev,
@@ -1249,7 +1249,7 @@ def probe_legacy_catalog(rb, work, *, worktree=False):
     print("The host migrated the existing alias once and retained its ready listener across restart.")
 
 
-def probe(rb, work, launchd_mode, login_registration, *, scoped=False):
+def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_store=False):
     if scoped:
         scope = workspace = work / "peer"
         data = fixture_worktree(scope)
@@ -1297,6 +1297,8 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False):
             return enrollment
 
         catalog = data / "catalog.json"
+        selection = (["--saved-state-dir", str(state.relative_to(scope))] if discover_store
+                     else ["--catalog", str(catalog.relative_to(scope))])
 
         def publish(*roles):
             pending = catalog.with_suffix(".pending")
@@ -1310,19 +1312,34 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False):
         try:
             cli("listener", "start", "--as", "host-stopped")
             stop("host-stopped")
-            publish("not-enrolled", "host-stopped")
-            command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
-                       "--catalog", str(catalog.relative_to(scope))]
+            command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), *selection]
             if scoped:
                 command.append("--worktree")
             host_env = dict(env, REASONBRAID_SERVER="http://127.0.0.1:1",
                             REASONBRAID_CODEX_ONBOARDING_PROFILE="target/unavailable-onboarding.json")
-            catalog.chmod(0o644)
-            refused = subprocess.run([*command, "--once"], cwd=scope, env=host_env, capture_output=True,
-                                     text=True, timeout=5)
-            require(refused.returncode == 2 and "error" in json.loads(refused.stdout),
-                    "The supervisor accepted a catalog readable by other users")
-            catalog.chmod(0o600)
+            if discover_store:
+                saved = state / "state.json"
+                saved_before = saved.read_bytes()
+                refused = subprocess.run([*command, "--once", "--report-file", str(saved.relative_to(scope))],
+                                         cwd=scope, env=host_env, capture_output=True, text=True, timeout=5)
+                require(refused.returncode == 2 and "separate from saved mailbox CLI state" in refused.stderr
+                        and saved.read_bytes() == saved_before, "Store discovery used saved CLI state as a report")
+                state.chmod(0o755)
+                try:
+                    refused = subprocess.run([*command, "--once"], cwd=scope, env=host_env, capture_output=True,
+                                             text=True, timeout=5)
+                    require(refused.returncode == 2 and "private" in refused.stderr,
+                            "Store discovery accepted a directory accessible by other users")
+                finally:
+                    state.chmod(0o700)
+            else:
+                publish("not-enrolled", "host-stopped")
+                catalog.chmod(0o644)
+                refused = subprocess.run([*command, "--once"], cwd=scope, env=host_env, capture_output=True,
+                                         text=True, timeout=5)
+                require(refused.returncode == 2 and "error" in json.loads(refused.stdout),
+                        "The supervisor accepted a catalog readable by other users")
+                catalog.chmod(0o600)
 
             log = data / "host.log"
             if launchd_mode:
@@ -1333,7 +1350,7 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False):
                 require(refused.returncode == 2 and log.read_text(encoding="utf-8") == "unchanged\n",
                         "The supervisor wrote to a report readable by other users")
                 log.unlink()
-                job = launchd_definition(catalog, work, host_env, log, scope=scope)
+                job = launchd_definition(selection, work, host_env, log, scope=scope)
             else:
                 job = None
             if launchd_mode == "native":
@@ -1344,23 +1361,30 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False):
             else:
                 supervisor = local_supervisor(command, ROOT, host_env, log)
             with supervisor as restart:
-                initial = wait_for(lambda: report("not-enrolled", "host-stopped"), "first host pass",
-                                   timeout=25 if launchd_mode == "native" else 10)
-                require(not initial[0]["ok"] and initial[1]["ok"], "One invalid role prevented recovery of another")
-                require(not status("host-stopped")["owned"], "The first pass overrode the operator stop")
-                publish("not-enrolled", ready_alias, "host-stopped")
-                changed = wait_for(lambda: report("not-enrolled", ready_alias, "host-stopped"),
-                                   "next host pass with a new role")
-                before = status("host-ready")
-                require(changed[1]["ok"] and before["stream"] == "ready", "The newly registered role did not recover")
-                wait_for(lambda: status("host-ready").get("automatic_wake") == "profile_required",
-                         "the new role's independent saved profile lookup")
-                publish("host-ready", "host-stopped")
-                wait_for(lambda: report("host-ready", "host-stopped"), "host pass after catalog cleanup")
-                require(status("host-ready")["owner"] == before["owner"], "Recheck replaced the healthy worker")
-                publish(None)
+                first_timeout = 25 if launchd_mode == "native" else 10
+                if discover_store:
+                    wait_for(lambda: report(ready_alias, "host-stopped"), "first direct store pass", timeout=first_timeout)
+                    before = status("host-ready")
+                    require(before["stream"] == "ready", "The earlier saved role did not recover")
+                else:
+                    initial = wait_for(lambda: report("not-enrolled", "host-stopped"), "first host pass",
+                                       timeout=first_timeout)
+                    require(not initial[0]["ok"] and initial[1]["ok"], "One invalid role prevented recovery of another")
+                    require(not status("host-stopped")["owned"], "The first pass overrode the operator stop")
+                    publish("not-enrolled", ready_alias, "host-stopped")
+                    changed = wait_for(lambda: report("not-enrolled", ready_alias, "host-stopped"),
+                                       "next host pass with a new role")
+                    before = status("host-ready")
+                    require(changed[1]["ok"] and before["stream"] == "ready", "The newly registered role did not recover")
+                    wait_for(lambda: status("host-ready").get("automatic_wake") == "profile_required",
+                             "the new role's independent saved profile lookup")
+                    publish("host-ready", "host-stopped")
+                    wait_for(lambda: report("host-ready", "host-stopped"), "host pass after catalog cleanup")
+                    require(status("host-ready")["owner"] == before["owner"], "Recheck replaced the healthy worker")
+                    publish(None)
                 discovered = wait_for(lambda: report(ready_alias, "host-stopped"), "existing roles from one store")
                 require(all(row["ok"] for row in discovered), "Discovery refused a saved role or its exact alias")
+                require(not status("host-stopped")["owned"], "Discovery overrode the operator stop")
                 offset = log.stat().st_size
                 restart()
                 recovered = wait_for(lambda: report(ready_alias, "host-stopped", after=offset),
@@ -1374,6 +1398,8 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False):
                 require(status("host-later")["stream"] == "ready", "Ordinary enrollment did not join host recovery")
                 require(status("host-ready")["owner"] == before["owner"], "Discovery duplicated an aliased worker")
                 require(not status("host-stopped")["owned"], "A catalog change overrode the operator stop")
+                if discover_store:
+                    require(not catalog.exists(), "Direct store discovery depended on a catalog")
         finally:
             if later_enrolled:
                 stop("host-later")
@@ -1406,11 +1432,15 @@ def main():
                         help="stage only the temporary launchd definition in the native per-user registration directory")
     parser.add_argument("--worktree-startup", action="store_true",
                         help="run the generated startup probe in a separate fixture Git worktree")
+    parser.add_argument("--discover-saved-store", action="store_true",
+                        help="select the fixture worktree's verified saved store directly")
     args = parser.parse_args()
     if args.launchd_login_registration and args.launchd != "native":
         parser.error("--launchd-login-registration requires --launchd-native")
     if args.worktree_startup and args.launchd is None:
         parser.error("--worktree-startup requires --launchd or --launchd-native")
+    if args.discover_saved_store and not args.worktree_startup:
+        parser.error("--discover-saved-store requires --worktree-startup")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mailbox-host-supervisor.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
@@ -1443,7 +1473,8 @@ def main():
     elif args.legacy_catalog or args.worktree_legacy_catalog:
         probe_legacy_catalog(rb, work, worktree=args.worktree_legacy_catalog)
     else:
-        probe(rb, work, args.launchd, args.launchd_login_registration, scoped=args.worktree_startup)
+        probe(rb, work, args.launchd, args.launchd_login_registration, scoped=args.worktree_startup,
+              discover_store=args.discover_saved_store)
 
 
 if __name__ == "__main__":

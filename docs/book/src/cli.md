@@ -1684,6 +1684,26 @@ A separate Git-root fixture wrote its report to its ignored storage and
 refused an unignored destination. The macOS startup renderer below
 also accepts this worktree scope.
 
+#### Discover verified roles directly from a saved store
+
+From the authorized peer worktree root, use `--worktree --saved-state-dir`
+with the relative path of its private, Git-ignored CLI store. The host
+checks its verified saved roles on each pass. Roles that share the same
+verified mailbox are discovered once, and individual stops are retained.
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --saved-state-dir .project-data/cli --once \
+  --report-file .project-data/mailboxes/supervisor.jsonl
+```
+
+Omit `--once` for repeated discovery. The job includes new verified roles
+saved in the same store. Use `--catalog` to supervise several stores,
+verify an originless role through its original onboarding link or configure
+native-session expectations and compliance senders. These options provide
+the authority the supervisor needs for independent pairing checks and
+reminder delivery.
+
 #### Retain host compliance observations
 
 Add `--compliance-state-dir` to a host health pass to persist its
@@ -1914,8 +1934,23 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_superviso
 ```
 
 Run the test from the ReasonBraid checkout. It needs the prepared CLI,
-a macOS login domain and access to the project volume. System startup
-and automatic fleet rollout remain to be verified.
+a macOS login domain and access to the project volume.
+
+To start direct saved-store discovery from an authorized peer worktree,
+render with the same `--saved-state-dir` used in the foreground:
+
+```bash
+PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
+  python3 -B "$REASONBRAID_CHECKOUT/deploy/render_mailbox_launch_daemon.py" \
+  --worktree --saved-state-dir .project-data/cli \
+  --report-file .project-data/mailboxes/supervisor.jsonl \
+  > .project-data/mailboxes/launchd.plist
+```
+
+The native fixture also passed this route. It retained the original
+listener and explicit stop after restart and started a later verified
+enrollment from the same store. Its temporary login job was removed.
+System startup and automatic host-wide registration remain to be verified.
 
 The host administrator registers the definition in launchd's system
 domain. macOS keeps the registration in its system LaunchDaemons

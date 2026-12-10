@@ -54965,7 +54965,7 @@ silently promoted.
                         no registration or staged job file. The ordinary
                         generated command replay also passed.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3`
-                      Status: `pending` — automatically include verified new and previously enrolled worktree roles.
+                      Status: `active` — automatically include verified new and previously enrolled worktree roles.
                       Owner: engineering, authorized local enrollment discovery and rollout.
                       Acceptance: publish exact role and verified host
                         scope from ordinary enrollment and reconcile
@@ -54976,8 +54976,8 @@ silently promoted.
                         automatic restart. Keep system registration and
                         fleet qualification under their existing owners.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1`
-                        Status: `pending` — discover roles in a worktree's exact authorized saved store.
-                        Owner: engineering, standing enrollment discovery.
+                        Status: `done` — discovered roles in a worktree's exact authorized saved store.
+                        Owner: engineering, REASONBRAID-REPAIR-2191 after clean `2beae7588`.
                         Acceptance: support selecting a verified, private
                           ignored store through the scoped supervisor and
                           its startup definition. Reuse verified saved-role
@@ -54986,6 +54986,24 @@ silently promoted.
                           stops, catalog mode and report collision guards.
                           Native-session expectations and host-wide job
                           registration remain part of the parent.
+                        Evidence: the linked command and native macOS
+                          login job discovered existing and later roles
+                          directly from their private saved store. They
+                          retained the original worker and explicit stop
+                          after restart. The fixture refused unsafe store
+                          permissions and protected the saved snapshot.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2`
+                        Status: `pending` — verify the expected native session from authorized enrollment.
+                        Owner: engineering, private enrollment authority for independent health.
+                        Acceptance: recover the host-authorized expected
+                          native session for Codex, Claude Code, Kimi Code,
+                          Pi and DSH from the exact saved enrollment. Keep
+                          this evidence independent of the installed wake
+                          pairing and report only safe status or a bounded
+                          identity digest. Preserve an explicit catalog
+                          expectation and fail closed for absent or invalid
+                          evidence. Scope automatic reminder consumption
+                          and fleet activation under the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56244,7 +56262,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `pending` | Start role discovery against the exact saved store authorized for a peer worktree. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `pending` | Verify a native-session expectation from the exact authorized enrollment. |
+| 1vin111 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `done` | Verified direct saved-store discovery through emitted and native startup, with restart, late enrollment and stop controls. |
 | 1vin110 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `done` | Verified command and native macOS scoped restart, retained stop, new enrollment and cleanup. |
 | 1vin109 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.1` | `done` | Verified distinct worktree startup definitions and an emitted command's scoped recovery and compliance. |
 | 1vin108 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2` | `done` | Verified private worktree reports, saved state separation and report replacement handling. |
@@ -103749,3 +103768,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Both the scoped `--launchd --worktree-startup` and ordinary `--launchd` generated-command replay passed.
 - [x] **LOCKSTEP** — Document the native scoped test, actual restart behavior and remaining system startup and fleet rollout.
 - Commit: REASONBRAID-REPAIR-2190 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2191 | Discover roles directly from an authorized saved store
+- Behavior: select one private ignored CLI store in the exact current worktree. The foreground supervisor and generated startup job discover verified roles there and recover them with their explicit stops preserved.
+- Limits: native login-domain and linked fixture qualification. Independent native-session expectations, automatic host registration and live acceptance remain open. A configured catalog continues to provide reminder authority and legacy origin verification.
+- Documentation: current
+- [x] **ROOT CAUSE** — The scoped startup job could discover roles from a whole saved store only after someone prepared a distinct private catalog file.
+- [x] **ADDRESSED** — Reuse verified saved-role discovery directly from one explicitly selected and validated worktree store. Preserve the existing catalog option and report guards.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-native --worktree-startup --launchd-login-registration --discover-saved-store` passed native replacement, original worker ownership, stop, later enrollment, unsafe store and snapshot collision controls. The unique fixture registration was absent afterward. `git diff --check` passed.
+- [x] **NO REGRESSION** — The direct emitted command, scoped catalog restart, `--report-contract` and `--startup-compliance-contract` checks passed.
+- [x] **LOCKSTEP** — Document the direct supervisor and startup commands, existing and later role discovery, and the catalog configuration boundary.
+- Commit: REASONBRAID-REPAIR-2191 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1).

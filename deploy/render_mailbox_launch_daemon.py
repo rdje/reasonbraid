@@ -12,7 +12,10 @@ import shutil
 import subprocess
 import sys
 
-from supervise_mailboxes import add_compliance_options, load_catalog, reminder_schedule, require_separate_report
+from supervise_mailboxes import (
+    add_compliance_options, add_enrollment_options, load_catalog, reminder_schedule, require_separate_report,
+    select_catalog,
+)
 from harness_private_store import ROOT
 from mailbox_compliance_state import LEDGER, LOCK, verify_storage_paths
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory
@@ -20,14 +23,14 @@ from project_env import local_directory
 
 
 def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_reminders=None, send_reminders=False,
-                  worktree=None):
+                  worktree=None, saved_state_dir=None):
     account = os.geteuid()
     if account == 0:
         raise ValueError("render the job as the checkout owner so the supervisor runs unprivileged")
     reminder_schedule(compliance_state_dir, reserve_reminders, send_reminders)
     root = ROOT if worktree is None else worktree[0]
-    catalog_path = local_path(catalog, worktree)
-    _, _, senders = load_catalog(catalog_path, worktree)
+    source = select_catalog(catalog, saved_state_dir, worktree)
+    _, _, senders = load_catalog(source, worktree)
     if send_reminders and not senders:
         raise ValueError("--send-reminders requires a configured reminder sender")
     path = os.pathsep.join(str(Path(directory).absolute()) for directory in os.get_exec_path())
@@ -49,7 +52,7 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     if worktree is None:
         local_directory(root, report_path.parent.relative_to(root).as_posix())
     with worktree_directory(report_path.parent, worktree) as reports:
-        require_separate_report(catalog_path, report_path, reports, worktree)
+        require_separate_report(source, report_path, reports, worktree)
         try:
             existing = os.open(report_path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                                dir_fd=reports.fd)
@@ -57,19 +60,21 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
             pass
         else:
             try:
-                require_separate_report(catalog_path, report_path, reports, worktree, existing)
+                require_separate_report(source, report_path, reports, worktree, existing)
             finally:
                 os.close(existing)
     label = "org.reasonbraid.mailbox-host"
+    selection = ("--catalog", catalog) if saved_state_dir is None else ("--saved-state-dir", saved_state_dir)
     arguments = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
-                 "--catalog", catalog, "--report-file", report_file]
+                 *selection, "--report-file", report_file]
     if worktree is not None:
         label += "." + sha256(os.fsencode(root)).hexdigest()[:20]
         arguments.append("--worktree")
     if compliance_state_dir is not None:
         state_path = local_path(compliance_state_dir, worktree)
         with worktree_directory(state_path, worktree, private=True):
-            verify_storage_paths(state_path, catalog_path, report_path, worktree=worktree)
+            verify_storage_paths(state_path, source if isinstance(source, Path) else None, report_path,
+                                 worktree=worktree)
             require_ignored_paths(worktree, state_path, state_path / LEDGER, state_path / LOCK)
         arguments.extend(("--compliance-state-dir", compliance_state_dir))
     if reserve_reminders is not None:
@@ -90,10 +95,9 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to the selected root")
+    add_enrollment_options(parser)
     parser.add_argument("--report-file", default=".project-data/mailboxes/launchd/supervisor.log",
                         help="private supervisor report relative to the selected root")
-    parser.add_argument("--worktree", action="store_true", help="render the startup job for the current Git worktree")
     add_compliance_options(parser)
     args = parser.parse_args()
     if sys.platform != "darwin":
@@ -103,7 +107,7 @@ def main():
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
             job = launch_daemon(args.catalog, args.report_file, compliance_state_dir=args.compliance_state_dir,
                                 reserve_reminders=args.reserve_reminders, send_reminders=args.send_reminders,
-                                worktree=worktree)
+                                worktree=worktree, saved_state_dir=args.saved_state_dir)
         plistlib.dump(job, sys.stdout.buffer)
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))

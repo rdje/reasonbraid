@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
 from hashlib import sha256
 import json
 import math
@@ -34,6 +35,11 @@ PAIRING_STATES = {"matching", "mismatched", "missing", "unavailable"}
 LIFECYCLE_STATES = {
     "clear", "retained_stop", "expected_session_exit", "different_session_exit", "unscoped_session_exit", "unverified",
 }
+
+
+@dataclass(frozen=True)
+class SavedRoleStore:
+    directory: str
 
 
 def unique_fields(pairs):
@@ -85,6 +91,13 @@ def reminder_senders(entries):
 
 
 def load_catalog(path, worktree=None):
+    if isinstance(path, SavedRoleStore):
+        if worktree is None:
+            raise ValueError("--saved-state-dir requires --worktree")
+        state = local_path(path.directory, worktree)
+        with worktree_directory(state, worktree, private=True):
+            require_ignored_paths(worktree, *(state / name for name in sorted(CLI_STATE_FILES)))
+        return [{"working_directory": ".", "state_directory": path.directory}], {}, {}
     with worktree_directory(path.parent, worktree) as directory:
         catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
     if not isinstance(catalog, dict) or not {"enrollments"} <= catalog.keys() <= {"enrollments", "reminder_senders"}:
@@ -477,12 +490,13 @@ def require_separate_report(catalog, path, directory, worktree, descriptor=None)
     opened = None
     if descriptor is not None:
         opened = validate(descriptor, directory.device, directory=False, private=True)
-        try:
-            with worktree_directory(catalog.parent, worktree) as parent:
-                if same_report_file(parent, catalog.name, opened):
-                    raise ValueError("The supervisor report and catalog must use different files.")
-        except FileNotFoundError:
-            pass
+        if isinstance(catalog, Path):
+            try:
+                with worktree_directory(catalog.parent, worktree) as parent:
+                    if same_report_file(parent, catalog.name, opened):
+                        raise ValueError("The supervisor report and catalog must use different files.")
+            except FileNotFoundError:
+                pass
 
     reserved_name = path.name.casefold() in CLI_STATE_FILES
     if opened is None and not reserved_name:
@@ -551,6 +565,21 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
         time.sleep(interval)
 
 
+def add_enrollment_options(parser):
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--catalog", help="private mailbox catalog relative to the selected root")
+    source.add_argument("--saved-state-dir", help="discover verified roles in one saved CLI store in the selected worktree")
+    parser.add_argument("--worktree", action="store_true", help="scope mailbox supervision to the current Git worktree")
+
+
+def select_catalog(catalog, saved_state_dir, worktree):
+    if saved_state_dir is None:
+        return local_path(catalog, worktree)
+    store = SavedRoleStore(saved_state_dir)
+    load_catalog(store, worktree)
+    return store
+
+
 def add_compliance_options(parser):
     parser.add_argument("--compliance-state-dir", help="check health and retain observations in an existing private directory")
     parser.add_argument("--reserve-reminders", type=int, nargs=2, metavar=("FIRST_DELAY_SECONDS", "RETRY_SECONDS"),
@@ -573,25 +602,27 @@ def reminder_schedule(compliance_state_dir, reserve_reminders, send_reminders):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to the selected root")
+    add_enrollment_options(parser)
     parser.add_argument("--report-file", help="append reports to a private file relative to the selected root")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="make one supervisor pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
-    parser.add_argument("--worktree", action="store_true", help="scope mailbox supervision to the current Git worktree")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
+    if args.saved_state_dir is not None and args.send_reminders:
+        parser.error("--send-reminders requires a catalog with a configured sender")
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
-            catalog = local_path(args.catalog, worktree)
+            catalog = select_catalog(args.catalog, args.saved_state_dir, worktree)
             report_path = local_path(args.report_file, worktree) if args.report_file is not None else None
             compliance_state = local_path(args.compliance_state_dir, worktree) if args.compliance_state_dir is not None else None
             if compliance_state is not None:
-                verify_storage_paths(compliance_state, catalog, report_path, worktree=worktree)
+                verify_storage_paths(compliance_state, catalog if isinstance(catalog, Path) else None, report_path,
+                                     worktree=worktree)
             with report_destination(report_path, catalog, worktree) as output:
                 return supervise(catalog, args.once, args.interval, output,
                                  check_health=args.check_health, compliance_state=compliance_state,

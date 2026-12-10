@@ -55044,8 +55044,8 @@ silently promoted.
                     ownership and report-file collisions preserved
                     the existing private state.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.4`
-                  Status: `pending` — pace and reserve a reminder for a fresh episode.
-                  Owner: engineering, durable reminder timing and retry identity.
+                  Status: `done` — pace and reserve a reminder for a fresh episode.
+                  Owner: engineering, REASONBRAID-REPAIR-2176 after clean `c71fb692e`.
                   Acceptance: decide from the latest verified mailbox
                     observation and current episode. Suppress stale or
                     intentionally exited cases and honor a configurable
@@ -55053,6 +55053,21 @@ silently promoted.
                     stable, private reservation across process restart
                     for a later idempotent send. Delivery remains
                     outside this slice.
+                  Evidence: the focused compliance controls passed
+                    for a delayed first reservation, the stored retry
+                    interval after a host restart, exact idempotency key
+                    reuse, omitted or stale observations and verified
+                    intentional exit.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.3.5`
+                  Status: `pending` — resolve a reserved reminder's exact mailbox recipient.
+                  Owner: engineering, verified delivery addressing.
+                  Acceptance: resolve the scoped saved name to the
+                    canonical role and origin through the CLI. Require
+                    equality with the reserved mailbox binding and
+                    refuse missing or changed authority. Support local
+                    aliases whose text differs from the peer's public
+                    enrollment name. Keep the session identity private.
+                    Sending and recording the server receipt follow.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55922,7 +55937,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.4` | `pending` | Reserve a paced reminder from a fresh verified episode. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `pending` | Resolve a reserved reminder to the exact canonical role and origin. |
+| 1vin94 | `PEER-COLLAB.7.3.1.9.7.4.3.4` | `done` | Verified durable reminder pacing and stable retry identity. |
 | 1vin93 | `PEER-COLLAB.7.3.1.9.7.4.3.3` | `done` | Verified private state publication and episode continuity across host processes. |
 | 1vin92 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `done` | Verified one compliance assessment per mailbox across enrolled scopes. |
 | 1vin91 | `PEER-COLLAB.7.3.1.9.7.4.2.10` | `done` | Verified physical state directory identity and disappearing scopes. |
@@ -103214,3 +103230,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` and `--migration-contract` passed. The ordinary health report and recovery entry points retain their behavior.
 - [x] **LOCKSTEP** — Document the command, private directory, record semantics, atomic publication and pending reminder path in the mdBook.
 - Commit: REASONBRAID-REPAIR-2175 (leaf PEER-COLLAB.7.3.1.9.7.4.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.4
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2176 | Reserve paced reminders for verified mailbox episodes
+- Behavior: a host health pass can reserve a due reminder from a fresh eligible episode with a configured initial delay and retry interval. It publishes the reservation before reporting it, retains a stable idempotency key and clears the pending reservation on exact recovery or intentional exit.
+- Limits: This slice prepares reservations. Recipient resolution and delivery follow. Existing observation records without a reservation remain readable. Linked health qualification remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The durable episode tracked duration but had no paced boundary or stable retry identity for a later send.
+- [x] **ADDRESSED** — Reserve once when the configured initial delay is met, then reuse the stored key after the retry interval. A changed verified native session starts a different episode. Use only a newly observed eligible mailbox.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --compliance-contract` passed. It covered a real reservation entry point, retained retry timing across processes, legacy state, stale and omitted observations, a different verified session and exact exit.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` and `--migration-contract` passed. Reservation remains an opt-in host operation.
+- [x] **LOCKSTEP** — Document the delay, retry interval, durable output and pending delivery in the mdBook.
+- Commit: REASONBRAID-REPAIR-2176 (leaf PEER-COLLAB.7.3.1.9.7.4.3.4).

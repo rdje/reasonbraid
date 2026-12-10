@@ -1614,8 +1614,8 @@ and state directory. A verified healthy worker or exact intentional exit
 takes precedence over an absent alternate scope. Competing registrations
 or different configured sessions route the mailbox to host attention.
 The per-enrollment rows retain their individual observations. The command
-exit code still reflects every inspected enrollment. Durable reminder
-scheduling and sending remain pending.
+exit code still reflects every inspected enrollment. A host can retain
+these observations and reserve reminders for later delivery.
 
 The focused dispatch fixture passed with all five harnesses accepted as
 expectations and with separate supervision and pairing outcomes. The
@@ -1646,8 +1646,24 @@ fingerprint and omits the raw ID.
 Writers use a private lock and publish complete records atomically.
 A stale or failed update preserves the newer or previous valid record.
 Keep the catalog and any report file separate from the compliance data.
-This option records observations. Reminder scheduling and delivery
-remain pending.
+The host can reserve reminders during the same pass with
+`--reserve-reminders FIRST_DELAY_SECONDS RETRY_SECONDS`. For example:
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/supervise_mailboxes.py --catalog .project-data/mailboxes.json \
+  --check-health --compliance-state-dir .project-data/mailboxes/compliance \
+  --reserve-reminders 60 900
+```
+
+The example waits one minute after the first eligible absence and
+offers the same pending reservation at most once every 15 minutes.
+Use zero for an immediate initial reservation and a positive retry
+interval. The `reminders` array contains due reservations with the
+selected mailbox scope, an idempotency key and the next retry time.
+The host saves the reservation before reporting it. A newer verified
+exit or recovery clears the pending reservation, and stale or omitted
+evidence yields none. Delivery is pending.
 
 #### Start the mailbox supervisor at macOS system startup
 

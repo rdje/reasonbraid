@@ -293,7 +293,7 @@ def summarize_mailboxes(outcomes, settings):
     return mailboxes
 
 
-def read_catalog_report(path, *, check_health=False, compliance_state=None):
+def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None):
     observed_at_ns = time.time_ns() if compliance_state is not None else None
     enrollments, settings = load_catalog(path)
     outcomes = []
@@ -324,13 +324,17 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None):
     for row in outcomes:
         row["compliance"] = classify_compliance(row)
     mailboxes = summarize_mailboxes(outcomes, settings)
+    report = {"enrollments": outcomes, "mailboxes": mailboxes}
     if compliance_state is not None:
         observations = [
             (mailbox, settings.get(binding_key(mailbox, mailbox["role"]), {}).get("native_session"))
             for mailbox in mailboxes
         ]
-        record_observations(compliance_state, observations, observed_at_ns)
-    return {"enrollments": outcomes, "mailboxes": mailboxes}
+        reservations = record_observations(compliance_state, observations, observed_at_ns,
+                                          reminder_timing=reminder_timing)
+        if reminder_timing is not None:
+            report["reminders"] = reservations
+    return report
 
 
 @contextmanager
@@ -349,11 +353,12 @@ def report_destination(path):
             os.close(descriptor)
 
 
-def supervise(path, once, interval, output, *, check_health=False, compliance_state=None):
+def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None):
     previous = None
     while True:
         try:
-            report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state)
+            report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
+                                         reminder_timing=reminder_timing)
             exit_code = int(any(not row["ok"] for row in report["enrollments"]))
         except (OSError, ValueError) as error:
             report = {"error": str(error)}
@@ -374,12 +379,22 @@ def main():
     mode.add_argument("--once", action="store_true", help="make one recovery pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
     parser.add_argument("--compliance-state-dir", help="retain observations in an existing private local directory")
+    parser.add_argument("--reserve-reminders", type=int, nargs=2, metavar=("FIRST_DELAY_SECONDS", "RETRY_SECONDS"),
+                        help="reserve eligible reminders with the specified initial delay and retry interval")
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
     if args.compliance_state_dir is not None and not args.check_health:
         parser.error("--compliance-state-dir requires --check-health")
+    reminder_timing = None
+    if args.reserve_reminders is not None:
+        if args.compliance_state_dir is None:
+            parser.error("--reserve-reminders requires --compliance-state-dir")
+        first_delay, retry_interval = args.reserve_reminders
+        if first_delay < 0 or retry_interval <= 0:
+            parser.error("the first reminder delay must be nonnegative and the retry interval must be positive")
+        reminder_timing = first_delay * 1_000_000_000, retry_interval * 1_000_000_000
     try:
         catalog = local_path(args.catalog)
         report_path = local_path(args.report_file) if args.report_file is not None else None
@@ -388,7 +403,8 @@ def main():
             verify_storage_paths(compliance_state, catalog, report_path)
         with report_destination(report_path) as output:
             return supervise(catalog, args.once, args.interval, output,
-                             check_health=args.check_health, compliance_state=compliance_state)
+                             check_health=args.check_health, compliance_state=compliance_state,
+                             reminder_timing=reminder_timing)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

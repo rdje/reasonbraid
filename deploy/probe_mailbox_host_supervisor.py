@@ -396,7 +396,58 @@ def probe_compliance_state(work):
                                cwd=ROOT, env=env, text=True, capture_output=True, timeout=8)
     require(collision.returncode == 2 and ledger.read_bytes() == before,
             "The report destination overwrote compliance state")
+    observe("absent")
+    reserve = [*command, "--reserve-reminders", "0", "900"]
+    first_pass = subprocess.run(reserve, cwd=ROOT, env=env, text=True, capture_output=True, timeout=8)
+    require(first_pass.returncode == 1, first_pass.stderr or first_pass.stdout)
+    reservation, = json.loads(first_pass.stdout)["reminders"]
+    retained = json.loads(ledger.read_text())["mailboxes"][binding]["pending_reminder"]
+    require(reservation["idempotency_key"] == retained["idempotency_key"] and reservation["role"] == scope["role"],
+            "The host emitted a reminder before retaining its exact reservation")
+    cooling = subprocess.run(reserve, cwd=ROOT, env=env, text=True, capture_output=True, timeout=8)
+    require(cooling.returncode == 1 and not json.loads(cooling.stdout)["reminders"],
+            "A fresh host process bypassed the recorded retry interval")
     print("Fresh host processes preserved an exact episode and cleared it on verified recovery or intentional exit.")
+
+
+def probe_reminder_reservation(work):
+    private = work / "paced"
+    private.mkdir(mode=0o700)
+    binding = sha256(b"paced fixture").hexdigest()
+    scope = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT)), "role": "fixture peer"}
+    candidate = {**scope, "binding": binding, "compliance": {"state": "reminder_candidate", "reason": "absent"}}
+    unavailable = {**candidate, "compliance": {"state": "host_attention", "reason": "unverified"}}
+    exited = {**candidate, "compliance": {"state": "intentional_exit", "reason": "expected_session_exit"}}
+    session = "pi:paced-fixture-session"
+    timing = (100, 400)
+    ledger = private / LEDGER
+
+    def observe(at, mailbox=candidate, expected=session):
+        samples = [] if mailbox is None else [(mailbox, expected)]
+        return record_observations(private, samples, at, reminder_timing=timing)
+
+    require(not observe(100), "A new episode skipped the first-notice delay")
+    legacy = json.loads(ledger.read_text())
+    del legacy["mailboxes"][binding]["pending_reminder"]
+    write_json(ledger, legacy)
+    require(not observe(199), "Loading an earlier ledger skipped the first-notice delay")
+    first, = observe(200)
+    require(first["reserved_at_ns"] == 200 and first["retry_at_ns"] == 600,
+            "The due observation lost its exact retry time")
+    require(not observe(599), "A reservation returned before the retry interval")
+    require(not observe(600, unavailable), "Unavailable health evidence generated a reservation")
+    retry, = observe(601)
+    require(retry["idempotency_key"] == first["idempotency_key"] and retry["reserved_at_ns"] == 200
+            and retry["retry_at_ns"] == 1001, "A fresh pass failed to reuse the pending reservation")
+    require(not observe(1001, None) and not observe(1000), "An omitted mailbox or stale pass generated a reservation")
+    replacement = "pi:replacement-paced-session"
+    require(not observe(1100, expected=replacement), "A new session inherited the old reminder deadline")
+    fresh, = observe(1200, expected=replacement)
+    require(fresh["idempotency_key"] != first["idempotency_key"], "A new session inherited the previous reservation key")
+    require(not observe(1210, exited, replacement)
+            and json.loads(ledger.read_text())["mailboxes"][binding]["pending_reminder"] is None,
+            "A verified exit left a pending reservation")
+    print("Reminder reservations respect the initial delay, survive restart and reuse the exact key through paced retries.")
 
 
 def launchd_definition(catalog, work, env, log):
@@ -749,6 +800,7 @@ def main():
         return
     if args.compliance_contract:
         probe_compliance_state(work)
+        probe_reminder_reservation(work)
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")

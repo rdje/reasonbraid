@@ -16,6 +16,7 @@ LOCK = "mailbox-compliance.lock"
 SCOPE_FIELDS = ("role", "working_directory", "state_directory")
 STATES = {"healthy", "intentional_exit", "host_attention", "reminder_candidate"}
 RECORD_FIELDS = {*SCOPE_FIELDS, "compliance", "observed_at_ns", "session_key", "episode_started_at_ns"}
+REMINDER_FIELDS = {"idempotency_key", "reserved_at_ns", "retry_at_ns"}
 KEY = re.compile(r"[0-9a-f]{64}")
 
 
@@ -40,8 +41,14 @@ def valid_time(value, latest):
     return type(value) is int and 0 < value <= latest
 
 
+def reminder_key(binding, record):
+    episode = f'{binding}:{record["session_key"]}:{record["episode_started_at_ns"]}'
+    return sha256(episode.encode()).hexdigest()
+
+
 def validate_record(binding, record, latest):
-    if not KEY.fullmatch(binding) or not isinstance(record, dict) or set(record) != RECORD_FIELDS:
+    if (not KEY.fullmatch(binding) or not isinstance(record, dict)
+            or set(record) not in (RECORD_FIELDS, RECORD_FIELDS | {"pending_reminder"})):
         raise ValueError("Invalid mailbox compliance record.")
     if any(not isinstance(record[field], str) or not record[field] or "\0" in record[field] for field in SCOPE_FIELDS):
         raise ValueError("Invalid scope in mailbox compliance state.")
@@ -63,6 +70,14 @@ def validate_record(binding, record, latest):
         raise ValueError("Invalid session key in mailbox compliance state.")
     if episode is not None and session_key is None:
         raise ValueError("A mailbox compliance episode requires a verified session key.")
+    reminder = record.get("pending_reminder")
+    if reminder is not None and (
+        episode is None or not isinstance(reminder, dict) or set(reminder) != REMINDER_FIELDS
+        or reminder["idempotency_key"] != reminder_key(binding, record)
+        or not valid_time(reminder["reserved_at_ns"], observed) or reminder["reserved_at_ns"] < episode
+        or type(reminder["retry_at_ns"]) is not int or reminder["retry_at_ns"] <= reminder["reserved_at_ns"]
+    ):
+        raise ValueError("Invalid pending mailbox reminder.")
 
 
 def read_state(directory):
@@ -95,16 +110,37 @@ def update_record(previous, mailbox, expected_session, observed_at_ns):
         elif episode is None or session_key != expected_key:
             episode = observed_at_ns
         session_key = expected_key
+    reminder = None
+    if episode is not None and episode == previous.get("episode_started_at_ns") and session_key == previous.get("session_key"):
+        reminder = previous.get("pending_reminder")
     return {
         **{field: mailbox[field] for field in SCOPE_FIELDS},
         "compliance": assessment,
         "observed_at_ns": observed_at_ns,
         "session_key": session_key,
         "episode_started_at_ns": episode,
+        "pending_reminder": reminder,
     }
 
 
-def record_observations(path, observations, observed_at_ns):
+def reserve_reminder(binding, record, observed_at_ns, timing):
+    if record["compliance"]["state"] != "reminder_candidate":
+        return None
+    first_delay_ns, retry_interval_ns = timing
+    if observed_at_ns < record["episode_started_at_ns"] + first_delay_ns:
+        return None
+    pending = record["pending_reminder"]
+    if pending is None:
+        pending = {"idempotency_key": reminder_key(binding, record), "reserved_at_ns": observed_at_ns}
+    elif observed_at_ns < pending["retry_at_ns"]:
+        return None
+    pending = {**pending, "retry_at_ns": observed_at_ns + retry_interval_ns}
+    record["pending_reminder"] = pending
+    return {"binding": binding, **{field: record[field] for field in SCOPE_FIELDS}, **pending}
+
+
+def record_observations(path, observations, observed_at_ns, *, reminder_timing=None):
+    reservations = []
     with Directory.root() as root, root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
         lock = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                        0o600, dir_fd=directory.fd)
@@ -113,11 +149,15 @@ def record_observations(path, observations, observed_at_ns):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             state = read_state(directory)
             if observed_at_ns <= state["observed_at_ns"]:
-                return
+                return reservations
             for mailbox, expected_session in observations:
                 binding = mailbox["binding"]
                 previous = state["mailboxes"].get(binding, {})
                 record = update_record(previous, mailbox, expected_session, observed_at_ns)
+                if reminder_timing is not None:
+                    reservation = reserve_reminder(binding, record, observed_at_ns, reminder_timing)
+                    if reservation is not None:
+                        reservations.append(reservation)
                 validate_record(binding, record, observed_at_ns)
                 state["mailboxes"][binding] = record
             state["observed_at_ns"] = observed_at_ns
@@ -136,3 +176,4 @@ def record_observations(path, observations, observed_at_ns):
                     pass
         finally:
             os.close(lock)
+    return reservations

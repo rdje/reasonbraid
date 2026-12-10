@@ -1,23 +1,82 @@
 globalThis.__ModuleLoader__.load({
     id: "reasonbraid-dsh-mailbox",
     factory() {
+        function mailboxUrl(sessionId) {
+            const url = new URL("./api/reasonbraid-mailbox", document.baseURI);
+            url.searchParams.set("session", sessionId);
+            return url;
+        }
+
+        function submit(url, action, signal) {
+            return fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action }),
+                signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),
+            });
+        }
+
         return {
             inject: ["contextMenus"],
             apply(ctx) {
                 if (location.protocol !== "dsh-app:" || location.hostname !== "app") return;
                 const menus = ctx.contextMenus;
                 const lifetime = new AbortController();
+                let selection;
                 ctx.effect(() => () => lifetime.abort());
 
+                function observeReturn(ctx) {
+                    const main = ctx.uiSession.adapter.current;
+                    const panel = ctx.layout.panelInfo;
+
+                    function considerReturn() {
+                        if (!selection || selection.requested || document.visibilityState !== "visible"
+                            || panel.getSnapshot().activePanelId !== null) return;
+                        const snapshot = selection.session.getSnapshot();
+                        if (snapshot.openState !== "open" || snapshot.removed || snapshot.subagent) return;
+                        selection.requested = true;
+                        void submit(mailboxUrl(snapshot.sessionId), "return", selection.abort.signal)
+                            .then(response => response.body?.cancel())
+                            .catch(() => {
+                                // The explicit session-menu action remains available if the request cannot settle.
+                            });
+                    }
+
+                    function updateSelection() {
+                        const id = main.getSnapshot().key;
+                        const session = typeof id === "string" ? ctx.sessions.binding(id)?.session : undefined;
+                        if (selection?.session !== session) {
+                            selection?.abort.abort();
+                            selection?.unsubscribe();
+                            selection = session && {
+                                session, abort: new AbortController(), requested: false,
+                                unsubscribe: session.subscribe(considerReturn),
+                            };
+                        }
+                        considerReturn();
+                    }
+
+                    const unsubscribeMain = main.subscribe(updateSelection);
+                    const unsubscribePanel = panel.subscribe(considerReturn);
+                    document.addEventListener("visibilitychange", considerReturn);
+                    updateSelection();
+                    return () => {
+                        unsubscribeMain();
+                        unsubscribePanel();
+                        document.removeEventListener("visibilitychange", considerReturn);
+                        selection?.abort.abort();
+                        selection?.unsubscribe();
+                        selection = undefined;
+                    };
+                }
+
                 async function change(url, action) {
-                    const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(25000)]);
+                    if (action === "leave" && selection?.session.getSnapshot().sessionId === url.searchParams.get("session")) {
+                        selection.requested = true;
+                        selection.abort.abort();
+                    }
                     try {
-                        const response = await fetch(url, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ action }),
-                            signal,
-                        });
+                        const response = await submit(url, action, lifetime.signal);
                         const result = await response.json();
                         if (!lifetime.signal.aborted) menus.notify(result.message, response.ok);
                     } catch {
@@ -32,8 +91,7 @@ globalThis.__ModuleLoader__.load({
                     target: "session",
                     order: 550,
                     async resolve({ sessionId }, signal) {
-                        const url = new URL("./api/reasonbraid-mailbox", document.baseURI);
-                        url.searchParams.set("session", sessionId);
+                        const url = mailboxUrl(sessionId);
                         const response = await fetch(url, { signal });
                         if (!response.ok) return [];
                         return [
@@ -42,6 +100,9 @@ globalThis.__ModuleLoader__.load({
                         ];
                     },
                 }));
+                ctx.inject(["sessions", "uiSession", "layout"], (desktop) => {
+                    desktop.effect(() => observeReturn(desktop));
+                });
             },
         };
     },

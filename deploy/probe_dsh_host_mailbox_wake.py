@@ -35,6 +35,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
     terminal_patch = approval_policy(work)
+    other = None
     with acp(binary, work, env, terminal_patch, "initial") as native:
         identity = native.call("session/new", scope)["sessionId"]
         native.session = identity
@@ -42,6 +43,9 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
         provider_request(requests, "ordinary")
         native.completed(ordinary)
         native.call("session/close", {"sessionId": identity})
+        if desktop_app:
+            other = native.call("session/new", scope)["sessionId"]
+            native.call("session/close", {"sessionId": other})
 
     grant_path = work / "wake.json"
     grant = {"role": ROLE, "session": identity, "senders": [sender], "kinds": ["question"],
@@ -122,7 +126,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
     with listener():
         if desktop_app:
             probe_desktop_owner(desktop_app, work, env, dict(config, managedRecovery=False), terminal_patch,
-                                cli, arrive, requests)
+                                other, cli, arrive, requests)
             return
         if web_lifecycle:
             probe_web_owner(binary, launcher, work, env, dict(config, managedRecovery=False), cli, arrive, requests)
@@ -389,7 +393,7 @@ def main():
               requests, history, arrive, enrolled, args.owner_lifecycle, args.frontend_binding,
               args.web_owner_lifecycle, desktop_app)
     if desktop_app:
-        print("DSH DESKTOP OWNER: exact menu release and return passed, with queued native work and manual stop preserved")
+        print("DSH DESKTOP OWNER: menu release, manual return, and automatic exact selection passed")
         return
     if args.web_owner_lifecycle:
         print("DSH WEB OWNER: authenticated departure released the exact listener and return restored queued mail")

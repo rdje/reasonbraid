@@ -13,29 +13,36 @@ from probe_dsh_mailbox_pairing import PAIRING
 
 
 PACKAGE = "reasonbraid-dsh-desktop-owner-fixture"
-HOST = '''import { appendFileSync } from "node:fs";
+HOST = '''import { appendFileSync, existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 export const inject = ["agents", "agentLoop", "connection", "webServer"];
-export function apply(ctx, { audit, session, action, cli }) {
+export function apply(ctx, { audit, session, other, action, returnGate, cli }) {
     const note = value => appendFileSync(audit, JSON.stringify(value) + "\\n", { mode: 0o600 });
     const connection = ctx.connection;
     const path = '/api/reasonbraid-desktop-fixture';
     let ready = false;
+    let actionCount = 0;
     Object.assign(process.env, cli);
     ctx.on('connection/request', async (request, response, next) => {
         const url = new URL(request.url, 'http://localhost');
         await next();
         if (url.pathname === '/api/reasonbraid-mailbox' && request.method === 'POST'
             && url.searchParams.get('session') === session) {
+            actionCount += 1;
             note({ event: 'action', status: response.statusCode });
         }
     });
     connection.fetch.register({
-        path, methods: ['GET'], requestBody: 'buffered',
+        path, methods: ['GET', 'POST'], requestBody: 'buffered',
         async fetch(request) {
             if (connection.admit(request).peer !== connection.browserPeer) return new Response(null, { status: 403 });
             if (!ready) return new Response(null, { status: 409 });
-            return Response.json({ session, action });
+            if (request.method === 'POST' && action === 'automatic-return') {
+                const info = await request.json();
+                note(info);
+                return new Response(null, { status: 204 });
+            }
+            return Response.json({ session, other, action, actionCount, selectExact: existsSync(returnGate) });
         },
     });
     void ctx.agents.resume({ resumeSessionId: session }).then(({ agent }) => {
@@ -68,13 +75,48 @@ CLIENT = '''globalThis.__ModuleLoader__.load({
             throw new Error('The native mailbox menu fixture did not become ready.');
         }
         return {
-            inject: ['contextMenus'],
+            inject: ['contextMenus', 'sessions', 'uiWorkspace'],
             apply(ctx) {
                 async function exercise() {
-                    const config = await until(async () => {
+                    async function readConfig() {
                         const response = await fetch('./api/reasonbraid-desktop-fixture');
                         return response.ok ? response.json() : undefined;
-                    });
+                    }
+                    const config = await until(readConfig);
+                    if (config.action === 'automatic-return') {
+                        const report = info => fetch('./api/reasonbraid-desktop-fixture', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(info),
+                        });
+                        try {
+                            await until(() => {
+                                const { byId } = ctx.sessions.list.getSnapshot();
+                                return byId[config.session] && byId[config.other];
+                            });
+                            ctx.uiWorkspace.openSession(config.other);
+                            const reference = ctx.sessions.retain(config.session, { source: 'workspaceOperation' });
+                            try {
+                                await reference.ready;
+                                await report({ event: 'background-open' });
+                                await until(() => document.visibilityState === 'visible'
+                                    && ctx.sessions.binding(config.other)?.session.getSnapshot().openState === 'open');
+                                await report({ event: 'background-ready' });
+                                await until(async () => (await readConfig())?.selectExact);
+                                ctx.uiWorkspace.openSession(config.session);
+                            } finally {
+                                reference.release();
+                            }
+                        } catch (error) {
+                            await report({ event: 'failure', message: `${error.message} (${document.visibilityState}, `
+                                + `${ctx.sessions.binding(config.other)?.session.getSnapshot().openState})` });
+                        }
+                        return;
+                    }
+                    if (['leave-again', 'manual-stop'].includes(config.action)) {
+                        await until(() => ctx.sessions.list.getSnapshot().byId[config.session]);
+                        ctx.uiWorkspace.openSession(config.session);
+                        if (config.action === 'manual-stop') return;
+                        await until(async () => (await readConfig())?.actionCount);
+                    }
                     const target = sessionId => ({ kind: 'session', value: { sessionId, displayTitle: 'Mailbox fixture' } });
                     const unrelated = ctx.contextMenus.resolve(target('unrelated-fixture-session'));
                     try {
@@ -86,7 +128,7 @@ CLIENT = '''globalThis.__ModuleLoader__.load({
                         unrelated.dispose();
                     }
                     if (config.action === 'disconnect') return;
-                    const label = ['return', 'manual-stop'].includes(config.action) ? restore : release;
+                    const label = config.action === 'return' ? restore : release;
                     ctx.contextMenus.open(target(config.session), { x: 120, y: 120 });
                     const row = await until(() => Array.from(document.querySelectorAll('[role="menuitem"]'))
                         .find(item => item.textContent.trim() === label));
@@ -100,8 +142,10 @@ CLIENT = '''globalThis.__ModuleLoader__.load({
 '''
 
 
-def probe_desktop_owner(bundle, work, env, config, policy_patch, cli, arrive, requests):
+def probe_desktop_owner(bundle, work, env, config, policy_patch, other, cli, arrive, requests):
     session = config["session"]
+    require(other is not None and other != session, "The Desktop control needs a separate native session.")
+    return_gate = work / "allow-exact-selection"
     executable, _ = desktop_executable(bundle)
     fixture = work / "desktop-owner-fixture"
     fixture.mkdir(mode=0o700)
@@ -128,17 +172,18 @@ def probe_desktop_owner(bundle, work, env, config, policy_patch, cli, arrive, re
             "registration": previous, "native": {"harness": "dsh", "session": session},
         }
 
-    def from_audit(audit, event):
+    def from_audit(audit, event, occurrence=0):
         records = [json.loads(row) for row in audit.read_text().splitlines()] if audit.is_file() else []
         failure = next((row for row in records if row["event"] == "failure"), None)
         require(failure is None, failure["message"] if failure else "Desktop Host failed.")
-        return next((row for row in records if row["event"] == event), None)
+        events = [row for row in records if row["event"] == event]
+        return events[occurrence] if occurrence < len(events) else None
 
     @contextmanager
     def connected(action):
         audit = work / f"{action}.jsonl"
         fixture_config = {
-            "session": session, "audit": str(audit), "action": action,
+            "session": session, "other": other, "audit": str(audit), "action": action, "returnGate": str(return_gate),
             "cli": {key: env[key] for key in ("PATH", "REASONBRAID_CLI_STATE", "REASONBRAID_SERVER")},
         }
         (profile / "cordis.patch.yml").write_text(policy_patch.read_text()
@@ -153,8 +198,8 @@ def probe_desktop_owner(bundle, work, env, config, policy_patch, cli, arrive, re
                     "The isolated Desktop Host must use loopback.")
             yield audit, boot["origin"]
 
-    def assert_action(audit, status_code):
-        response = wait_for(lambda: from_audit(audit, "action"), "the real Desktop menu action", timeout=24)
+    def assert_action(audit, status_code, occurrence=0):
+        response = wait_for(lambda: from_audit(audit, "action", occurrence), "the real Desktop owner action", timeout=24)
         require(response["status"] == status_code, f"The Desktop menu returned HTTP {response['status']}.")
 
     original = wait_for(registration, "the paired listener registration")
@@ -174,9 +219,24 @@ def probe_desktop_owner(bundle, work, env, config, policy_patch, cli, arrive, re
         queued = arrive()
         require(released(original), "Queued mail overrode the retained Desktop exit.")
 
+    with connected("automatic-return") as (audit, _):
+        wait_for(lambda: from_audit(audit, "background-ready"), "an unrelated visible selection and background history")
+        require(released(original) and from_audit(audit, "action") is None,
+                "A background history read restored the listener without selecting the paired conversation.")
+        return_gate.touch()
+        assert_action(audit, 200)
+        require(registration() not in {None, original}, "Visible exact selection did not restore the Desktop listener.")
+
+    replacement = registration()
+    with connected("leave-again") as (audit, _):
+        assert_action(audit, 409)
+        assert_action(audit, 200, occurrence=1)
+        wait_for(lambda: released(replacement), "the retained exit from the already selected conversation")
+        require(from_audit(audit, "action", occurrence=2) is None,
+                "An unchanged visible selection immediately returned its own listener.")
     with connected("return") as (audit, _):
         assert_action(audit, 200)
-        require(registration() not in {None, original}, "The Desktop returned without a replacement listener.")
+        require(registration() not in {None, replacement}, "The Desktop returned without a replacement listener.")
         require(queued in [item["message_id"] for item in json.loads(cli("--json", mailbox_command="inbox"))["messages"]],
                 "The revived Desktop listener lost queued mail.")
 

@@ -54752,8 +54752,8 @@ silently promoted.
                               Owner: engineering, REASONBRAID-REPAIR-2128 after clean `9fccd02be`.
                               Acceptance: expose explicit release and exact return in the enrolled session through a Desktop client plugin. Reuse the guarded listener operations while refusing wrong sessions, work in progress, independent callers and superseding manual stops. Exercise the real app and recorded results without using native quit as an intent signal.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3`
-                              Status: `pending` — restore a retained Desktop listener automatically when its owner reopens the exact saved conversation.
-                              Owner: engineering, after the stock Desktop menu controls.
+                              Status: `done` — selecting the exact visible Desktop conversation restored its retained listener automatically.
+                              Owner: engineering, REASONBRAID-REPAIR-2129 after clean `298d72bc9`.
                               Acceptance: distinguish authenticated Desktop selection and readiness from host startup, background inspection, tool activity and unrelated sessions. Require a matching retained exit, wait for the prior worker to drain and preserve manual stop.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4`
                               Status: `pending` — qualify a published native Desktop quit-intent signal for automatic listener release.
@@ -55081,9 +55081,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3` | `pending` | Restore the retained listener after authenticated exact Desktop session return. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4` | `pending` | Qualify a published native quit cause without conflating it with generic app disposal. |
+| 1vin40 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3` | `done` | Selecting the exact visible Desktop conversation returned the listener without a menu action. |
 | 1vin39 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2` | `done` | The stock Desktop menu released and restored the exact listener with queued work and manual stop guarded. |
-| 1vin40 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4` | `pending` | Qualify a published native quit cause without conflating it with generic app disposal. |
 | 1vin38 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.1` | `done` | The stock Desktop renderer reached the authenticated Fetch route and independent callers were refused. |
 | 1vin35 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1` | `done` | The stock Desktop app resumed the exact session and reported identical plugin disposal for quit and process loss. |
 | 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role after two host clearances required manual resume. |
@@ -101747,3 +101747,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — With the pinned Google Chrome for Testing 153.0.8010.36 available as `R3_BROWSER_BIN`, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-owner-lifecycle` exited 0. The rendered Web panel continued to release and restore the exact listener and keep queued mail and manual stop intact. The old route mistakenly read `admission.status`; DSH returns `admission.rejection`. The test now requires HTTP 401 for a missing credential and HTTP 403 for foreign and missing origins.
 - [x] **LOCKSTEP** — Document the paired Desktop session menu, its blocked cases and verified macOS recipe in the mdBook. Track transparent Desktop return and native quit separately.
 - Commit: REASONBRAID-REPAIR-2128 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2129 | Restore the DSH listener on exact Desktop selection
+- Behavior: The paired Desktop client makes one automatic return request per selected native Session binding. It waits until the main conversation is visible and history is ready. The owner-only Host route and exact retained-exit guard decide whether to restart the listener. Choosing **Take mailbox offline** suppresses automatic return during the current visit. A new qualifying visit can restore it, while an operator stop stays in force.
+- Limits: The test exercised visible exact navigation on macOS and verified that an unrelated selection plus background history of the enrolled conversation left it offline. It did not qualify Windows or stock application quit intent. If a request cannot settle, the explicit **Resume mailbox listener** action remains available. Shared rollout is pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous product needed an explicit resume click even after authentic exact return. Native agent creation can come from background ownership as well as a visible conversation. Use the published DSH main Session binding, central panel and history-open state together, with the existing authenticated exact return operation.
+- [x] **ADDRESSED** — With `APP_BUNDLE` set to the verified stock app's repository-relative path, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app "$APP_BUNDLE"` passed on macOS 27.2.1 using stock DSH Desktop 0.2.2-rc.5. The fixture waited for the live Session catalog before navigation after an early lookup failed. It opened the enrolled history in the background while an unrelated conversation was visible, then switched the enrolled conversation into view. Only the exact visible return restored ownership. After selection with no retained exit, a deliberate offline action in the same visit left it offline.
+- [x] **NO REGRESSION** — The same stock probe exercised explicit release and exact manual return through the rendered menu, preserved queued mail and native work, and verified the unauthorized request and operator-stop controls. The latter selected the exact visible session after a manual stop and observed refusal from the shared Host guard. `node --check crates/reasonbraid-cli/integrations/dsh-mailbox/client.js` passed.
+- [x] **LOCKSTEP** — Update the paired Desktop walkthrough and the lifecycle coverage. Keep the vendor's native quit cause owned separately.
+- Commit: REASONBRAID-REPAIR-2129 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3).

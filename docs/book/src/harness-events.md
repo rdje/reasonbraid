@@ -735,15 +735,21 @@ Keep `managedRecovery` false or omitted for the interactive profile.
 2. Select **Take mailbox offline**. The app confirms that the listener is
    being released. If DSH has native work queued, is running a turn or is
    waiting for approval, finish that work first.
-3. To restore delivery, open the exact saved conversation and choose
-   **Resume mailbox listener** from the same menu. A matching intentional
-   exit is required. Mail received while offline stays queued, and a manual
-   operator stop takes precedence.
+3. To restore delivery after an intentional release, return to the exact
+   saved conversation in the main Desktop window. ReasonBraid resumes the
+   listener after that conversation is visible and its history opens. Choose
+   **Resume mailbox listener** from the same menu if the automatic request
+   could not finish.
 
-The actions appear only for the paired conversation. Hiding or quitting the
-app does not run either action. Automatic release on native Desktop quit and
-automatic listener restart on reopen are still pending. The tested controls
-are available in the checkout's private pairing profile before shared rollout.
+The actions appear only for the paired conversation. Taking it offline while
+staying in the same conversation keeps the listener offline. Opening its
+history in the background leaves it offline. ReasonBraid requires a matching
+retained exit to resume and honors a manual operator stop. Mail received while
+it is offline stays queued.
+
+Hiding or quitting the app does not release the listener. Automatic release
+on native Desktop quit is still pending. The tested controls are available
+in the checkout's private pairing profile before shared rollout.
 [DSH Desktop transport](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#application-overview),
 [DSH session row menus](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/ui-workspace/README.md#session-row-actions).
 
@@ -753,9 +759,11 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.
 
 `APP_BUNDLE` is the repository-relative path to the verified unpacked macOS
 Desktop application. The stock Desktop 0.2.2-rc.5 check clicked the rendered
-menu actions. It exercised the exact listener, preserved queued mail and
-refused unrelated sessions, unauthenticated callers, a release with queued
-native work and a resume after a manual stop.
+menu actions and then exercised automatic return through ordinary session
+navigation. A background history load while another conversation was visible
+left the listener offline. The check also preserved queued mail, refused
+unauthenticated requests and kept a manual stop in force when the exact
+conversation reopened. [DSH Session readiness](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/api/session-controller/src/client/contract/snapshot.ts).
 
 ### Acquire a saved DSH session without a prompt
 
@@ -1060,7 +1068,8 @@ cannot use that callback to infer intentional departure or release a listener.
 On both isolated launches, the public agent hook identified the exact session
 when it resumed without submitting a prompt. The [Desktop session-menu
 controls](#manage-the-mailbox-listener-in-dsh-desktop) let the enrolled owner
-release or return the listener explicitly. Automatic restart remains pending.
+release the listener explicitly. Returning to the exact visible conversation
+restores it after a matching retained exit.
 [DSH Desktop window and quit behavior](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting),
 [AppKit normal quit](https://developer.apple.com/documentation/appkit/nsrunningapplication/terminate()).
 

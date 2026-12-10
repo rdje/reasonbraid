@@ -7372,6 +7372,172 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
     let _ = server.await;
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn listener_send_reminder_uses_only_the_configured_host_mailbox_and_recipient() {
+    let fixture = Fixture::new();
+    let sender = AgentRoleId::new().to_string();
+    let recipient = AgentRoleId::new().to_string();
+    let other = AgentRoleId::new().to_string();
+    let key = "a".repeat(64);
+    let requests: Requests = Arc::default();
+    let router =
+        Router::new()
+            .route(
+                "/v1/messages",
+                post(
+                    |State(requests): State<Requests>,
+                     headers: HeaderMap,
+                     Json(body): Json<Value>| async move {
+                        let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
+                        let mut requests = requests.lock().await;
+                        let recipient = if requests.len() == 2 {
+                            json!(AgentRoleId::new())
+                        } else {
+                            body["recipient_role"].clone()
+                        };
+                        let message_id = if requests.len() == 3 {
+                            "msg_\0invalid"
+                        } else {
+                            "msg_fixture"
+                        };
+                        let replayed = !requests.is_empty();
+                        requests.push((sender.to_owned(), body));
+                        let status = if replayed {
+                            StatusCode::OK
+                        } else {
+                            StatusCode::CREATED
+                        };
+                        (
+                            status,
+                            Json(json!({
+                                "message_id": message_id,
+                                "sender_id": sender,
+                                "recipient_role": recipient,
+                                "kind": "other",
+                                "reply_to": null,
+                                "replayed": replayed,
+                            })),
+                        )
+                    },
+                ),
+            )
+            .with_state(requests.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let state_dir = fixture.0.join("state");
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    for (name, server) in [("host", Some(origin.clone())), ("legacy-host", None)] {
+        state.principals.insert(
+            name.into(),
+            StoredPrincipal {
+                kind: "role".into(),
+                id: sender.clone(),
+                tenant: TenantId::new().to_string(),
+                server,
+            },
+        );
+    }
+    state.save(&state_dir).unwrap();
+    let before = std::fs::read(state_dir.join("state.json")).unwrap();
+    let send = async |base: Option<&str>, alias: Option<&str>, from: &str, to: &str| {
+        let mut args = vec![
+            "mailbox",
+            "listener",
+            "send-reminder",
+            to,
+            "--sender-id",
+            from,
+            "--idempotency-key",
+            &key,
+        ];
+        if let Some(alias) = alias {
+            args.extend(["--as", alias]);
+        }
+        rb_with_input(&fixture, base, &args, None).await
+    };
+    for (base, alias, from, to, reason) in [
+        (
+            Some(origin.as_str()),
+            None,
+            &sender,
+            &recipient,
+            "configured host mailbox",
+        ),
+        (
+            None,
+            Some("host"),
+            &sender,
+            &recipient,
+            "recipient's verified origin",
+        ),
+        (
+            Some(origin.as_str()),
+            Some("legacy-host"),
+            &sender,
+            &recipient,
+            "verified origin",
+        ),
+        (
+            Some("http://127.0.0.1:1"),
+            Some("host"),
+            &sender,
+            &recipient,
+            "This connection uses",
+        ),
+        (
+            Some(origin.as_str()),
+            Some("host"),
+            &other,
+            &recipient,
+            "match the configured sender",
+        ),
+        (
+            Some(origin.as_str()),
+            Some("host"),
+            &sender,
+            &sender,
+            "differ from the recipient",
+        ),
+    ] {
+        let (ok, out, err) = send(base, alias, from, to).await;
+        assert!(
+            !ok && out.is_empty() && err.contains(reason),
+            "{out}: {err}"
+        );
+    }
+    assert!(requests.lock().await.is_empty());
+
+    for replayed in [false, true] {
+        let (ok, out, err) = send(Some(&origin), Some("host"), &sender, &recipient).await;
+        assert!(ok, "{err}");
+        let receipt: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(receipt["message_id"], "msg_fixture");
+        assert_eq!(receipt["replayed"], replayed);
+    }
+    for reason in ["receipt did not match", "invalid message ID"] {
+        let (ok, out, err) = send(Some(&origin), Some("host"), &sender, &recipient).await;
+        assert!(
+            !ok && out.is_empty() && err.contains(reason),
+            "{out}: {err}"
+        );
+    }
+    let request = json!({
+        "idempotency_key": key,
+        "recipient_role": recipient,
+        "kind": "other",
+        "body": "ReasonBraid could not verify the supervised mailbox watcher for this enrollment. The host will recheck the watcher.",
+    });
+    assert_eq!(*requests.lock().await, vec![(sender, request); 4]);
+    assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
+    server.abort();
+    let _ = server.await;
+}
+
 #[tokio::test]
 async fn mailbox_guide_discovers_help_and_reads_public_text_and_version() {
     const GUIDE: &str = "# Peer guide\n\nUse the saved connection.\n";

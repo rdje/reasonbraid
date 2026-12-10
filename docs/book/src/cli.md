@@ -1674,8 +1674,27 @@ rb mailbox listener reminder-target --as myproject-agent --if-binding "$MAILBOX_
 
 The read-only command returns the binding, canonical `role_id` and
 saved `server` as JSON. It refuses to resolve a saved name whose role
-or server changed after the observation. The checkout implements
-recipient resolution. Linked verification and delivery remain pending.
+or server changed after the observation.
+
+Use the separate authorized host sender's saved state to submit a
+reserved notice. Set `REMINDER_SERVER` and `RECIPIENT_ROLE_ID` from
+`reminder-target`, `HOST_SENDER_ROLE_ID` from the host configuration,
+and `REMINDER_KEY` from the same reservation.
+
+```bash
+REASONBRAID_CLI_STATE=.project-data/mailboxes/host-sender \
+  rb --server "$REMINDER_SERVER" mailbox listener send-reminder "$RECIPIENT_ROLE_ID" \
+  --as host-mailbox --sender-id "$HOST_SENDER_ROLE_ID" --idempotency-key "$REMINDER_KEY"
+```
+
+The host sender's saved alias must still match its configured role and
+the recipient's verified origin. Enroll the distinct sender role in the
+recipient's tenant. The command sends the fixed watcher notice and
+returns the matching server receipt as JSON. If the receipt is unavailable,
+reuse the exact sender, recipient and reservation key when retrying a
+still-eligible reservation. A confirmed replay identifies the original
+message. The checkout implements the command. Linked verification and
+automatic host dispatch and settlement are pending.
 
 #### Start the mailbox supervisor at macOS system startup
 

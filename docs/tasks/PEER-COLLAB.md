@@ -54850,6 +54850,8 @@ silently promoted.
                     for the worker and supervisor-gap stop observations.
                     Run `listener_reminder_target_requires_the_verified_saved_binding`
                     for the exact saved role, origin, and alias controls.
+                    Run `listener_send_reminder_uses_only_the_configured_host_mailbox_and_recipient`
+                    against its isolated HTTP origin for send and replay.
                   Window: LinkedSpec released at 14:58 UTC in
                     `msg_01a260761f1a7ae28179458d87e17074`. SpecForge
                     confirmed actual IN at 15:01 UTC for its reserved
@@ -55073,16 +55075,43 @@ silently promoted.
                   Limits: formatting passed. The linked command control
                     remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6`
-                  Status: `pending` — deliver reserved notices through an authorized host mailbox.
+                  Status: `active` — deliver reserved notices through an authorized host mailbox.
                   Owner: engineering, verified reminder delivery.
                   Acceptance: recheck the fresh reservation for the
                     exact binding and resolve its canonical role and
                     origin. Send through a separately configured host
-                    role on that same verified origin. Use the retained
-                    idempotency key so a transient failure or restart
-                    cannot create a duplicate notice. Require a
-                    verified server receipt. Keep isolated delivery
-                    checks separate from live fleet activation.
+                    role in the recipient's tenant on that verified
+                    origin. Retain the idempotency key and exact sender
+                    across restart. Require a verified server receipt.
+                    Keep isolated delivery checks separate from live
+                    fleet activation.
+                  Delivery risk: the server scopes an idempotency key
+                    to the tenant and sender role. A lost receipt followed
+                    by sender replacement could queue a second notice for
+                    the same reservation. Preserve exact sender authority
+                    before the first network attempt and suppress retries
+                    through a replacement role while delivery is unknown.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.1`
+                    Status: `done` — implemented a constrained CLI transport for the reserved notice.
+                    Owner: engineering, REASONBRAID-REPAIR-2178 after clean `72657f89f`.
+                    Acceptance: require an explicit saved sending alias, its
+                      configured canonical role and the verified recipient
+                      origin. Refuse self-address, a changed role, a changed
+                      origin and an unverified origin before sending. Send
+                      the fixed notice only to the exact recipient role
+                      with the supplied reservation key and validate the
+                      server receipt. Host dispatch and settlement follow.
+                    Limits: formatting passed. The linked binary control
+                      remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.2`
+                    Status: `pending` — connect and qualify host dispatch of a fresh reservation.
+                    Owner: engineering, host mailbox supervisor.
+                    Acceptance: recheck the newest eligible observation and
+                      exact pending reservation before using the configured
+                      tenant sender through the constrained CLI. Persist
+                      that authority before sending so a configuration
+                      change cannot redirect a pending retry. Validate
+                      the result with isolated inputs before live activation.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55952,7 +55981,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6` | `pending` | Deliver a verified reservation through a separately authorized host mailbox. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `pending` | Dispatch a fresh reservation through the separately configured host mailbox. |
+| 1vin96 | `PEER-COLLAB.7.3.1.9.7.4.3.6.1` | `done` | Implemented the exact host sender and receipt checks with linked controls scheduled. |
 | 1vin95 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `done` | Implemented exact reminder addressing with linked controls scheduled. |
 | 1vin94 | `PEER-COLLAB.7.3.1.9.7.4.3.4` | `done` | Verified durable reminder pacing and stable retry identity. |
 | 1vin93 | `PEER-COLLAB.7.3.1.9.7.4.3.3` | `done` | Verified private state publication and episode continuity across host processes. |
@@ -103272,3 +103302,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The new linked assertions cover a saved alias, changed role, changed origin and an unverified legacy entry. Existing health keeps the same verified role lookup.
 - [x] **LOCKSTEP** — Document the exact target command, input and report fields with the remaining linked verification and delivery limits.
 - Commit: REASONBRAID-REPAIR-2177 (leaf PEER-COLLAB.7.3.1.9.7.4.3.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.6.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2178 | Send the reserved notice through the exact host mailbox
+- Behavior: `rb mailbox listener send-reminder` sends the fixed watcher notice from a saved host alias whose canonical role and verified origin match the explicit inputs. It uses the original reservation key and prints a JSON receipt only after validating the response.
+- Limits: Implementation only. Formatting and parsing passed. The linked binary and isolated HTTP control are scheduled under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Host dispatch, settlement and live activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The ordinary mailbox sender can infer a default role and use an origin for an older saved entry. Host reminders require evidence of a separate, explicitly configured sender at the exact recipient origin.
+- [x] **ADDRESSED** — Match the named sender to the canonical role and verified origin before contacting the server. Refuse self-address and reuse the mailbox send and receipt contract with the retained key.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on the three modified Rust files. `git diff --check` passed.
+- [x] **NO REGRESSION** — The isolated binary control covers missing and changed authority, fixed payload, exact key reuse, replay and malformed receipts. The existing peer send entry point keeps its current behavior. Linked execution is pending.
+- [x] **LOCKSTEP** — Document the command, configured sender and same-origin requirement, stable key, receipt and rollout limits in the mdBook.
+- Commit: REASONBRAID-REPAIR-2178 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.1).

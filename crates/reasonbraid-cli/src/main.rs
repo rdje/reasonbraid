@@ -546,6 +546,17 @@ enum MailboxListenerCommand {
         #[arg(long)]
         if_binding: String,
     },
+    /// Send a reserved watcher notice from a verified host mailbox, returning JSON.
+    SendReminder {
+        /// Exact recipient role ID from the reserved binding.
+        recipient: reasonbraid_core::AgentRoleId,
+        /// Canonical role ID of the configured host sender.
+        #[arg(long)]
+        sender_id: reasonbraid_core::AgentRoleId,
+        /// Original idempotency key from the reservation.
+        #[arg(long)]
+        idempotency_key: String,
+    },
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2380,6 +2391,27 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             explicit_server,
             &if_binding,
         ),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command:
+                MailboxListenerCommand::SendReminder {
+                    recipient,
+                    sender_id,
+                    idempotency_key,
+                },
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_send_reminder(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                sender_id,
+                recipient,
+                &idempotency_key,
+            )
+            .await
+        }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

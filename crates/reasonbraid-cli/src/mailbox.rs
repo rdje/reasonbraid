@@ -2571,6 +2571,62 @@ pub async fn run_send_addressed(
     format_sent(&receipt, replayed, "Message", json_out)
 }
 
+/// Send the fixed watcher notice from the explicitly configured host mailbox.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub async fn run_listener_send_reminder(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    sender_id: AgentRoleId,
+    recipient: AgentRoleId,
+    idempotency_key: &str,
+) -> Result<String, CliError> {
+    let alias = selected_role.ok_or_else(|| {
+        CliError::usage("Select the configured host mailbox with --as ROLE_NAME.".into())
+    })?;
+    if !explicit_server {
+        return Err(CliError::usage(
+            "Supply the recipient's verified origin with --server or REASONBRAID_SERVER.".into(),
+        ));
+    }
+    let (api, role) = verified_listener_role(cfg, state, Some(alias), true)?;
+    if role.id != sender_id.to_string() || sender_id == recipient {
+        return Err(CliError::usage(
+            "The saved host role must match the configured sender and differ from the recipient."
+                .into(),
+        ));
+    }
+    check_send_key(idempotency_key)?;
+    let recipient = recipient.to_string();
+    let body = message_body(Some(concat!(
+        "ReasonBraid could not verify the supervised mailbox watcher for this enrollment. ",
+        "The host will recheck the watcher."
+    )))?;
+    let (receipt, _) = post_message(
+        &api,
+        &role,
+        &OutgoingMessage {
+            recipient_role: &recipient,
+            kind: "other",
+            body: &body,
+            reply_to: None,
+            idempotency_key,
+        },
+    )
+    .await?;
+    if receipt["message_id"]
+        .as_str()
+        .and_then(|id| MailboxMessageRef::new(id).ok())
+        .is_none()
+    {
+        return Err(CliError::Malformed(
+            "the message receipt has an invalid message ID".into(),
+        ));
+    }
+    or_json(&receipt, true)
+}
+
 /// A broadcast to the saved role's eligible peers.
 pub struct BroadcastInput<'a> {
     pub text: Option<&'a str>,

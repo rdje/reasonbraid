@@ -54748,9 +54748,17 @@ silently promoted.
                               Owner: engineering, REASONBRAID-REPAIR-2127.
                               Acceptance: load a test-only client plugin into the isolated stock Desktop, observe an exact harmless request and its admitted Peer, and distinguish it from independent callers. Send no mailbox operations or model requests.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2`
-                              Status: `pending` — connect authenticated Desktop mailbox controls to the exact enrolled listener.
-                              Owner: engineering, after the stock owner-admission proof.
+                              Status: `done` — stock Desktop menu released the exact listener and restored queued mail on return.
+                              Owner: engineering, REASONBRAID-REPAIR-2128 after clean `9fccd02be`.
                               Acceptance: expose explicit release and exact return in the enrolled session through a Desktop client plugin. Reuse the guarded listener operations while refusing wrong sessions, work in progress, independent callers and superseding manual stops. Exercise the real app and recorded results without using native quit as an intent signal.
+                            - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3`
+                              Status: `pending` — restore a retained Desktop listener automatically when its owner reopens the exact saved conversation.
+                              Owner: engineering, after the stock Desktop menu controls.
+                              Acceptance: distinguish authenticated Desktop selection and readiness from host startup, background inspection, tool activity and unrelated sessions. Require a matching retained exit, wait for the prior worker to drain and preserve manual stop.
+                            - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4`
+                              Status: `pending` — qualify a published native Desktop quit-intent signal for automatic listener release.
+                              Owner: engineering, native Desktop coverage before shared qualification.
+                              Acceptance: distinguish confirmed app Quit from Cancel, hide, signal, update and failed shutdown on supported platforms. Use the existing explicit menu path where the vendor's public extension contract provides no quit cause.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4`
                           Status: `pending` — qualify automatic return and any native Web departure signal.
                           Owner: engineering, before transparent Web lifecycle rollout.
@@ -55073,7 +55081,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2` | `pending` | Connect the public authenticated Desktop route to explicit release and exact return controls. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.3` | `pending` | Restore the retained listener after authenticated exact Desktop session return. |
+| 1vin39 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2` | `done` | The stock Desktop menu released and restored the exact listener with queued work and manual stop guarded. |
+| 1vin40 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4` | `pending` | Qualify a published native quit cause without conflating it with generic app disposal. |
 | 1vin38 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.1` | `done` | The stock Desktop renderer reached the authenticated Fetch route and independent callers were refused. |
 | 1vin35 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1` | `done` | The stock Desktop app resumed the exact session and reported identical plugin disposal for quit and process loss. |
 | 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role after two host clearances required manual resume. |
@@ -101725,3 +101735,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same bundle, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_desktop_lifecycle.py --app "$APP_BUNDLE"` passed. The previous probe now waits for AppKit's hidden state even when initial window startup races the first hide request. The exact session survived hide, resumed twice and still exposed the same disposal for ordinary quit and `SIGTERM`.
 - [x] **LOCKSTEP** — Record the tested Desktop owner transport and the remaining product controls in the mdBook and advance the task frontier and resume pointer.
 - Commit: REASONBRAID-REPAIR-2127 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2128 | Control the exact DSH Desktop mailbox from its session menu
+- Behavior: The private Desktop pairing contributes **Take mailbox offline** and **Resume mailbox listener** to the enrolled conversation's native app session menu. The protected Host route admits the authenticated browser owner and rechecks the exact session. Both Desktop and Web apply the same guarded listener operations. Queued or running native work and pending approval block release. Return requires an exact retained exit, so an operator stop still takes precedence.
+- Limits: This deliberately manages the listener through the session menu. Automatic listener return on exact Desktop selection, native quit detection, other platform checks and shared rollout remain pending. The initial renderer admission and stock teardown limits stay documented in the previous leaves.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock Desktop lifecycle leaves intentional quit indistinguishable from generic teardown, and the previous Web panel required the Web application route. The native app now contributes controls through the published Client context-menu API and sends them through the exact Fetch route verified in REASONBRAID-REPAIR-2127.
+- [x] **ADDRESSED** — With `APP_BUNDLE` set to the verified stock app's repository-relative path, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app "$APP_BUNDLE"` passed on macOS 27.2.1 using stock DSH Desktop 0.2.2-rc.5. The probe clicked the rendered menu choices in the exact session, observed the retained exit and new worker, confirmed queued mail, and verified refusal without the owner credential, absence of controls for an unrelated session, and refusal while native input was queued. It preserved listener ownership on process loss and preserved a manual stop. The busy control uses the published native queue with waking disabled after a fixture-generated follow-up did not reach its model stub, and no model request was needed to exercise the Desktop menu.
+- [x] **NO REGRESSION** — With the pinned Google Chrome for Testing 153.0.8010.36 available as `R3_BROWSER_BIN`, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-owner-lifecycle` exited 0. The rendered Web panel continued to release and restore the exact listener and keep queued mail and manual stop intact. The old route mistakenly read `admission.status`; DSH returns `admission.rejection`. The test now requires HTTP 401 for a missing credential and HTTP 403 for foreign and missing origins.
+- [x] **LOCKSTEP** — Document the paired Desktop session menu, its blocked cases and verified macOS recipe in the mdBook. Track transparent Desktop return and native quit separately.
+- Commit: REASONBRAID-REPAIR-2128 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.2).

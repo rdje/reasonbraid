@@ -1,0 +1,15 @@
+{
+  "name": "reasonbraid-dsh-mailbox",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.js"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-context-menu"]
+    }
+  }
+}

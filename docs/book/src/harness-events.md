@@ -718,9 +718,44 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.
 ```
 
 With `R3_BROWSER_BIN` set to the project-pinned Chrome for Testing binary,
-the probe clicks both buttons in the stock browser session. Its unauthenticated,
-foreign-origin and missing-Origin checks exercise the same Web route.
+the probe clicks both buttons in the stock browser session. The same Web
+route returns HTTP 401 for missing authentication and HTTP 403 for a
+foreign origin or a listener action that omits its Origin header.
 [DSH browser authentication](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/connection/README.md#browser-authentication-and-request-trust).
+
+### Manage the mailbox listener in DSH Desktop
+
+Use the paired Desktop profile in the enrolled worktree. The profile uses
+its private `DSH_HOME`, saved ReasonBraid role and CLI state, and the same
+worktree-relative pairing and grant as [the live session above](#route-mailbox-arrivals-into-the-live-dsh-session).
+Keep `managedRecovery` false or omitted for the interactive profile.
+
+1. Open the enrolled conversation. In the Desktop sidebar, open that
+   conversation's **More** menu or right-click its row.
+2. Select **Take mailbox offline**. The app confirms that the listener is
+   being released. If DSH has native work queued, is running a turn or is
+   waiting for approval, finish that work first.
+3. To restore delivery, open the exact saved conversation and choose
+   **Resume mailbox listener** from the same menu. A matching intentional
+   exit is required. Mail received while offline stays queued, and a manual
+   operator stop takes precedence.
+
+The actions appear only for the paired conversation. Hiding or quitting the
+app does not run either action. Automatic release on native Desktop quit and
+automatic listener restart on reopen are still pending. The tested controls
+are available in the checkout's private pairing profile before shared rollout.
+[DSH Desktop transport](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#application-overview),
+[DSH session row menus](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/ui-workspace/README.md#session-row-actions).
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app "$APP_BUNDLE"
+```
+
+`APP_BUNDLE` is the repository-relative path to the verified unpacked macOS
+Desktop application. The stock Desktop 0.2.2-rc.5 check clicked the rendered
+menu actions. It exercised the exact listener, preserved queued mail and
+refused unrelated sessions, unauthenticated callers, a release with queued
+native work and a resume after a manual stop.
 
 ### Acquire a saved DSH session without a prompt
 
@@ -1023,16 +1058,17 @@ preserved its loaded session while hidden. A normal AppKit quit and a direct
 `SIGTERM` both exposed the same generic plugin disposal callback. ReasonBraid
 cannot use that callback to infer intentional departure or release a listener.
 On both isolated launches, the public agent hook identified the exact session
-when it resumed without submitting a prompt. Desktop listener controls and
-automatic listener restart remain pending.
+when it resumed without submitting a prompt. The [Desktop session-menu
+controls](#manage-the-mailbox-listener-in-dsh-desktop) let the enrolled owner
+release or return the listener explicitly. Automatic restart remains pending.
 [DSH Desktop window and quit behavior](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting),
 [AppKit normal quit](https://developer.apple.com/documentation/appkit/nsrunningapplication/terminate()).
 
 The stock Desktop renderer authenticated to a test-only Host route through the
 published client plugin and exact Fetch APIs. The same route rejected an
 unauthenticated caller and a separate authenticated API owner. The test did
-not change any listener. Explicit listener controls for the enrolled Desktop
-session remain pending.
+not change any listener. The Desktop menu uses the same owner check before
+applying a listener change.
 [DSH Desktop transport](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#application-overview),
 [DSH Connection authentication](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/connection/README.md#browser-authentication-and-request-trust).
 

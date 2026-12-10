@@ -1,5 +1,6 @@
 //! Report the image of the worker that holds this managed registration.
 
+use super::terminal_process::ChildIdentity;
 use crate::{state_store::MailboxRecord, CliError};
 use serde::{Deserialize, Serialize};
 use std::num::NonZeroU32;
@@ -7,6 +8,8 @@ use std::path::Path;
 use uuid::Uuid;
 
 const WORKER: &str = "worker";
+const WORKER_SUPERVISION: &str = "supervision";
+const SUPERVISOR_IDENTITY: &str = "identity";
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -34,8 +37,97 @@ enum LoadedImage {
     ExecutableFile { device: String, inode: String },
 }
 
+#[derive(Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+struct SupervisorIdentity {
+    generation: String,
+    process: ChildIdentity,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct WorkerSupervision {
+    registration: String,
+    supervisor: Option<SupervisorIdentity>,
+}
+
+pub(super) struct WorkerLease {
+    _worker: MailboxRecord,
+    _supervision: Option<MailboxRecord>,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub(super) enum SupervisionStatus {
+    Absent,
+    Unverified,
+    Standalone {
+        worker_registration: String,
+    },
+    SupervisorUnavailable {
+        worker_registration: String,
+    },
+    Supervised {
+        worker_registration: String,
+        supervisor_generation: String,
+    },
+}
+
+fn publish_evidence(path: &Path, snapshot: &impl Serialize) -> Result<MailboxRecord, CliError> {
+    let bytes = serde_json::to_vec(snapshot).map_err(|error| {
+        CliError::state(format!("Could not encode mailbox supervision: {error}"))
+    })?;
+    let record = MailboxRecord::open_with_observers(path)?;
+    record.publish(&bytes)?;
+    Ok(record)
+}
+
+pub(super) fn publish_supervisor(
+    path: &Path,
+    generation: &str,
+) -> Result<Option<MailboxRecord>, CliError> {
+    let Some(process) = ChildIdentity::capture(std::process::id()) else {
+        return Ok(None);
+    };
+    let snapshot = SupervisorIdentity {
+        generation: generation.into(),
+        process,
+    };
+    publish_evidence(
+        &path.join("supervisor").join(SUPERVISOR_IDENTITY),
+        &snapshot,
+    )
+    .map(Some)
+}
+
+fn publish_supervision(
+    managed: &Path,
+    registration: &str,
+    supervised_by: Option<&str>,
+) -> Result<Option<MailboxRecord>, CliError> {
+    let supervisor = if let Some(generation) = supervised_by {
+        let Some(process) = ChildIdentity::capture_current_parent() else {
+            return Ok(None);
+        };
+        Some(SupervisorIdentity {
+            generation: generation.into(),
+            process,
+        })
+    } else {
+        None
+    };
+    let snapshot = WorkerSupervision {
+        registration: registration.into(),
+        supervisor,
+    };
+    publish_evidence(&managed.join(WORKER_SUPERVISION), &snapshot).map(Some)
+}
+
 /// Publish before taking the managed lock and keep this lock for the run.
-pub(super) fn publish(managed: &Path) -> Result<Option<MailboxRecord>, CliError> {
+pub(super) fn publish(
+    managed: &Path,
+    supervised_by: Option<&str>,
+) -> Result<Option<WorkerLease>, CliError> {
     let Some(image) = loaded_image() else {
         return Ok(None);
     };
@@ -48,7 +140,14 @@ pub(super) fn publish(managed: &Path) -> Result<Option<MailboxRecord>, CliError>
         .map_err(|error| CliError::state(format!("Could not encode mailbox worker: {error}")))?;
     let record = MailboxRecord::open_with_observers(&managed.join(WORKER))?;
     record.publish(&bytes)?;
-    Ok(Some(record))
+    // Missing ownership evidence must not interrupt mailbox delivery.
+    let supervision = publish_supervision(managed, &registration.registration, supervised_by)
+        .ok()
+        .flatten();
+    Ok(Some(WorkerLease {
+        _worker: record,
+        _supervision: supervision,
+    }))
 }
 
 pub(super) fn observe(managed: &Path) -> Result<Option<WorkerRegistration>, CliError> {
@@ -77,6 +176,76 @@ pub(super) fn observe(managed: &Path) -> Result<Option<WorkerRegistration>, CliE
         return Ok(None);
     }
     WorkerRegistration::read(&bytes).map(Some)
+}
+
+fn matches_supervisor(path: &Path, expected: &SupervisorIdentity) -> Result<bool, CliError> {
+    let supervisor_path = path.join("supervisor");
+    let Some(lease) = MailboxRecord::reader(&supervisor_path)? else {
+        return Ok(false);
+    };
+    let Some(identity) = MailboxRecord::reader(&supervisor_path.join(SUPERVISOR_IDENTITY))? else {
+        return Ok(false);
+    };
+    if !lease.is_owned()? || !identity.is_owned()? {
+        return Ok(false);
+    }
+    let Some(snapshot) = identity.read_for_poll()? else {
+        return Ok(false);
+    };
+    let observed: SupervisorIdentity = serde_json::from_slice(&snapshot)
+        .map_err(|_| CliError::state("Invalid mailbox supervisor identity.".into()))?;
+    // A replacement may acquire the lease before it publishes its generation.
+    // Match the worker's native parent as well as the live lease snapshot.
+    Ok(&observed == expected
+        && observed.process.is_live()
+        && lease.read_for_poll()?.as_deref() == Some(expected.generation.as_bytes())
+        && identity.is_owned()?
+        && identity.read_for_poll()?.as_deref() == Some(snapshot.as_slice())
+        && lease.is_owned()?)
+}
+
+pub(super) fn observe_supervision(path: &Path) -> Result<SupervisionStatus, CliError> {
+    let managed = path.join("managed");
+    if !MailboxRecord::is_owned(path)? || !MailboxRecord::is_owned(&managed)? {
+        return Ok(SupervisionStatus::Absent);
+    }
+    let Some(evidence) = MailboxRecord::reader(&managed.join(WORKER_SUPERVISION))? else {
+        return Ok(SupervisionStatus::Unverified);
+    };
+    if !evidence.is_owned()? {
+        return Ok(SupervisionStatus::Unverified);
+    }
+    let Some(snapshot) = evidence.read_for_poll()? else {
+        return Ok(SupervisionStatus::Unverified);
+    };
+    let witness: WorkerSupervision = serde_json::from_slice(&snapshot)
+        .map_err(|_| CliError::state("Invalid mailbox worker supervision evidence.".into()))?;
+    let worker_registration = witness.registration;
+    let supervisor_live = match &witness.supervisor {
+        Some(supervisor) => matches_supervisor(path, supervisor)?,
+        None => false,
+    };
+    let current =
+        observe(&managed)?.is_some_and(|worker| worker.registration == worker_registration);
+    if !current
+        || !MailboxRecord::is_owned(path)?
+        || !evidence.is_owned()?
+        || evidence.read_for_poll()?.as_deref() != Some(snapshot.as_slice())
+    {
+        return Ok(SupervisionStatus::Unverified);
+    }
+    Ok(match witness.supervisor {
+        Some(supervisor) if supervisor_live => SupervisionStatus::Supervised {
+            worker_registration,
+            supervisor_generation: supervisor.generation,
+        },
+        Some(_) => SupervisionStatus::SupervisorUnavailable {
+            worker_registration,
+        },
+        None => SupervisionStatus::Standalone {
+            worker_registration,
+        },
+    })
 }
 
 /// Read the last published worker identity, even after it releases its locks.

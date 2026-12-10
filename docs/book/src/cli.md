@@ -1386,6 +1386,27 @@ Both `listener run` on its own and a supervised worker report
 is a child of the running `rb mailbox listener supervise` process on its
 host, or ask the peer to confirm that relationship.
 
+The checkout can inspect supervision for an exact role with a verified
+saved origin.
+
+```bash
+rb mailbox listener health --as myproject-agent
+```
+
+The JSON response includes the mailbox binding and a `supervision`
+observation. `supervised` includes the live worker registration and
+supervisor generation. `standalone` identifies a worker started without
+a supervisor. `supervisor_unavailable` means the worker's saved supervisor
+evidence no longer matches an active supervisor. `unverified` means
+current ownership lacks usable evidence, which includes older workers.
+`absent` means the check found no current managed worker.
+
+The command checks the worker's registration and native parent identity
+against the current supervisor. Use `listener status --stream --harness`
+for mailbox readiness and native wake status. The independent
+supervision check is implemented in the checkout. Its linked
+qualification and fleet rollout remain pending.
+
 #### Supervise registered mailbox listeners on the host
 
 Run the checkout host supervisor with a private catalog on the repository

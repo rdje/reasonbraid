@@ -40,15 +40,19 @@ impl ChildIdentity {
     }
 
     pub(super) fn capture_parent(expected: u32) -> Option<Self> {
-        let parent = || {
-            let pid = rustix::process::getppid()?;
-            u32::try_from(pid.as_raw_nonzero().get()).ok()
-        };
-        if parent()? != expected {
+        if parent_pid()? != expected {
             return None;
         }
         let identity = Self::capture(expected)?;
-        (parent() == Some(expected)).then_some(identity)
+        (parent_pid() == Some(expected)).then_some(identity)
+    }
+
+    pub(super) fn capture_current_parent() -> Option<Self> {
+        Self::capture_parent(parent_pid()?)
+    }
+
+    pub(super) fn is_live(&self) -> bool {
+        Self::capture(self.pid).as_ref() == Some(self)
     }
 
     /// The caller holds a lease in a local store confined to this host.
@@ -75,6 +79,11 @@ impl ChildIdentity {
         process_scope().as_ref() == Some(&self.scope)
             && observed.is_ok_and(|start| start.as_ref() != Some(&self.start))
     }
+}
+
+fn parent_pid() -> Option<u32> {
+    let pid = rustix::process::getppid()?;
+    u32::try_from(pid.as_raw_nonzero().get()).ok()
 }
 
 #[cfg(target_os = "linux")]

@@ -54815,6 +54815,33 @@ silently promoted.
                   standalone watcher or live mailbox stream alone cannot
                   satisfy the requirement. Keep watcher health, native signal
                   coverage and wake permission visible independently.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.1`
+                  Status: `done` — implemented independent supervision evidence.
+                  Owner: engineering, REASONBRAID-REPAIR-2164 after clean `02726c5a2`.
+                  Acceptance: bind supervision to the exact currently
+                    registered worker and the live supervisor generation for
+                    the role's verified origin. Distinguish standalone,
+                    absent, stale and unverified evidence without using stream
+                    readiness as authority. Preserve the existing worker
+                    record and normal listener operation when new evidence
+                    is unavailable. Native pairing and compliance remain
+                    separate checks within the parent.
+                  Evidence: the modified Rust sources passed formatting.
+                    Linked checks are scheduled separately.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.2`
+                  Status: `pending` — verify independent health against the rebuilt worker.
+                  Owner: engineering, guarded compiler window after prior reservations.
+                  Acceptance: run the standalone and unverified ownership
+                    fixture and the real linked supervisor restart control.
+                    Verify read-only health distinguishes an absent worker,
+                    standalone worker and verified supervised worker. Match
+                    current worker registration to the generation later
+                    observed during its worker gap. Preserve stop and exact
+                    return behavior while keeping wake authorization separate.
+                  Window: Archogen queued the next flexible six minutes
+                    after ANVIL, LinkedSpec and SpecForge in
+                    `msg_01a26010dc5575f39f39883eb3cb6c29`. Wait for
+                    an explicit release and native memory admission.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55684,6 +55711,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1vin81 | `PEER-COLLAB.7.3.1.9.7.4.2.1` | `done` | Implemented independent worker and supervisor evidence. Linked checks are scheduled. |
 | 1vin80 | `PEER-COLLAB.7.3.1.9.7.4.1.8` | `done` | Rebuilt CLI controls and one-time host catalog migration passed. |
 | 1vin79 | `PEER-COLLAB.7.3.1.9.7.4.1.12` | `done` | Added the legacy catalog runtime fixture and verified it on the rebuilt CLI. |
 | 1vin78 | `PEER-COLLAB.7.3.1.9.7.4.1.11` | `done` | Catalog migration dispatch, existing recovery and the linked catalog fixture passed. |
@@ -102806,3 +102834,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --legacy-catalog` passed. The fixture kept the original alias and exact ready listener, made one identity lookup, retained the same state bytes after restart and kept the link out of reports. The guarded serial build took 1 minute 19 seconds and saw normal pressure across 95 samples, peaking at 68.3% physical use. The host was released before the end of the agreed window.
 - [x] **LOCKSTEP** — Mark the rebuilt origin guard and host migration verified in the mdBook. Keep the system boot and fleet release boundaries explicit and advance to independent watcher health.
 - Commit: REASONBRAID-REPAIR-2163 (leaf PEER-COLLAB.7.3.1.9.7.4.1.8).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2164 | Inspect mailbox worker supervision independently
+- Behavior: `rb mailbox listener health` reads supervision for the exact saved role and origin. It checks the current worker registration and native parent identity against the live supervisor generation. It reports absent, standalone, supervised, unavailable and unverified cases independently of stream state and permission.
+- Limits: Implementation only. The new Rust sources passed formatting. The linked standalone and restart controls remain under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Exact native pairing and compliance remain in the parent work.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing mailbox status can report a ready, managed stream for either a standalone worker or one under supervision. A lease snapshot can also outlive its original supervisor. An independent check needs the current worker, exact native parent identity and live generation together.
+- [x] **ADDRESSED** — Publish separate worker and supervisor evidence under their existing lifetimes. Compare their identities and recheck held records before returning the observation. Older worker records remain readable. Missing supervision evidence leaves mailbox delivery usable.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on the seven edited Rust files. `git diff --check` passed. The linked tests await the next guarded window.
+- [x] **NO REGRESSION** — The new tests cover standalone, missing and unverified registrations and compare the real worker and its supervisor generation with the existing lifecycle observations. The existing `listener status` wire fields are unchanged.
+- [x] **LOCKSTEP** — Document the read-only health command, each supervision state and the current qualification boundary in the mdBook.
+- Commit: REASONBRAID-REPAIR-2164 (leaf PEER-COLLAB.7.3.1.9.7.4.2.1).

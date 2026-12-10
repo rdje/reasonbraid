@@ -6575,6 +6575,16 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     let mut notices = BufReader::new(supervisor.stdout.take().unwrap()).lines();
     assert_eq!(next_notice(&mut notices).await, ready_notice);
     let first = worker_pid(supervisor_id);
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "listener", "health", "--as", "trial"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    let supervision = serde_json::from_str::<Value>(&out).unwrap()["supervision"].clone();
+    assert_eq!(supervision["state"], "supervised");
     let mut followers = Vec::new();
     for (level, format, expected, reminder, updated) in [
         (
@@ -6737,10 +6747,15 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
         );
     };
     let first_registration = status().await["owner"]["worker"]["registration"].clone();
+    assert_eq!(supervision["worker_registration"], first_registration);
     kill_process(supervisor_pid, Signal::STOP).unwrap();
     kill_process(first, Signal::KILL).unwrap();
     let first_gap = wait_for_gap().await;
     assert_eq!(first_gap["last_worker_registration"], first_registration);
+    assert_eq!(
+        supervision["supervisor_generation"],
+        first_gap["generation"]
+    );
     kill_process(supervisor_pid, Signal::CONT).unwrap();
     assert_eq!(
         next_notice(&mut notices).await,

@@ -65,6 +65,27 @@ impl Drop for Fixture {
 }
 
 #[test]
+fn listener_health_distinguishes_standalone_and_unverified_ownership() {
+    let fixture = Fixture::new("http://127.0.0.1:1".into());
+    let health = || {
+        let report =
+            run_listener_health(&fixture.cfg, &fixture.state, Some("fixture"), false).unwrap();
+        serde_json::from_str::<Value>(&report).unwrap()
+    };
+    assert_eq!(health()["supervision"]["state"], "absent");
+    let _binding = MailboxRecord::open(&fixture.binding).unwrap();
+    let _registration = MailboxRecord::open_with_observers(&fixture.managed).unwrap();
+    assert_eq!(health()["supervision"]["state"], "unverified");
+
+    let standalone = listener_worker::publish(&fixture.managed, None).unwrap();
+    let observed = health();
+    assert_eq!(observed["supervision"]["state"], "standalone");
+    assert!(observed["supervision"]["worker_registration"].is_string());
+    drop(standalone);
+    assert_eq!(health()["supervision"]["state"], "unverified");
+}
+
+#[test]
 fn native_session_exit_accepts_only_the_live_initial_supervisor_gap() {
     let fixture = Fixture::new("http://127.0.0.1:1".into());
     let generation = Uuid::now_v7();

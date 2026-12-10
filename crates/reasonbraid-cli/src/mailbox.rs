@@ -1068,6 +1068,35 @@ pub fn run_listener_saved_roles(state: &StateFile, selected_role: Option<&str>) 
     format!("{}\n", json!({"roles": roles}))
 }
 
+/// Inspect local worker supervision for the exact saved role and origin.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_health(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let name = mailbox_role_name(state, selected_role)?;
+    validate_connect_name(name)?;
+    if !state
+        .principals
+        .get(name)
+        .is_some_and(|binding| binding.kind == "role" && binding.server.is_some())
+    {
+        return Err(CliError::usage(
+            "Choose a saved mailbox role with a verified origin.".into(),
+        ));
+    }
+    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let supervision = listener_worker::observe_supervision(&path)?;
+    let binding = path.file_name().and_then(std::ffi::OsStr::to_str);
+    Ok(format!(
+        "{}\n",
+        json!({"binding": binding, "supervision": supervision})
+    ))
+}
+
 /// Report whether the local listener ownership lock is held for this binding.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub fn run_listener_status(
@@ -1443,7 +1472,7 @@ pub async fn run_managed_listener(
         stream.publish(initial_state.as_bytes())?;
         let activity_log = listener_activity::ActivityWriter::open(&managed.join("activity"))?;
         let codex_outcome = codex_wake::managed::open_outcome(&path)?;
-        let worker = listener_worker::publish(&managed)?;
+        let worker = listener_worker::publish(&managed, supervised_by)?;
         let registration = MailboxRecord::open_with_observers(&managed)?;
         ListenerSessionExit::clear(&managed)?;
         if supervisor.is_none() {

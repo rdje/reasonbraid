@@ -1,7 +1,7 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    listener_origin_required, listener_path, listener_should_run, listener_status,
+    listener_origin_required, listener_path, listener_should_run, listener_status, listener_worker,
     mailbox_role_name, role_mailbox, validate_connect_name, ActivityVerbosity, ListenerSessionExit,
     ListenerStreamState,
 };
@@ -326,6 +326,9 @@ pub async fn run_listener_supervisor_when(
         control.publish(b"running")?;
         (lease, control.into_reader())
     };
+    let _identity = listener_worker::publish_supervisor(&path, &generation)
+        .ok()
+        .flatten();
 
     let executable = std::env::current_exe()
         .map_err(|error| CliError::state(format!("Could not locate rb: {error}")))?;

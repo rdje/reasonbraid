@@ -47,6 +47,9 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
                                cwd=root, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
         if check.returncode != 0:
             raise ValueError(f"the selected rb does not support mailbox listener {command}")
+        if (command == "health" and saved_state_dir is not None
+                and b"--expect-enrolled-session" not in check.stdout.split()):
+            raise ValueError("the selected rb does not support saved enrollment health")
 
     report_path = local_path(report_file, worktree)
     if worktree is None:

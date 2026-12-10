@@ -121,15 +121,14 @@ def read_state(directory):
     return state
 
 
-def update_record(previous, mailbox, expected_session, observed_at_ns):
+def update_record(previous, mailbox, expected_key, observed_at_ns):
     assessment = mailbox["compliance"]
     state = assessment["state"]
     session_key = previous.get("session_key")
     episode = previous.get("episode_started_at_ns")
     if state != "host_attention":
-        if expected_session is None:
-            raise ValueError("Verified mailbox compliance requires an expected session.")
-        expected_key = sha256(expected_session.encode()).hexdigest()
+        if not isinstance(expected_key, str) or KEY.fullmatch(expected_key) is None:
+            raise ValueError("Verified mailbox compliance requires an expected session digest.")
         if state != "reminder_candidate":
             episode = None
         elif episode is None or session_key != expected_key:
@@ -210,10 +209,10 @@ def record_observations(path, observations, observed_at_ns, *, reminder_timing=N
     with locked_state(path, worktree) as (root, directory, state):
         if observed_at_ns <= state["observed_at_ns"]:
             return reservations
-        for mailbox, expected_session in observations:
+        for mailbox, expected_key in observations:
             binding = mailbox["binding"]
             previous = state["mailboxes"].get(binding, {})
-            record = update_record(previous, mailbox, expected_session, observed_at_ns)
+            record = update_record(previous, mailbox, expected_key, observed_at_ns)
             if reminder_timing is not None:
                 reservation = reserve_reminder(binding, record, observed_at_ns, reminder_timing)
                 if reservation is not None:

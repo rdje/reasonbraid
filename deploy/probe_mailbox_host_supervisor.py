@@ -366,12 +366,13 @@ def probe_compliance_state(work):
             "An omitted mailbox appeared freshly observed")
 
     candidate = {**scope, "binding": binding, "compliance": {"state": "reminder_candidate", "reason": "absent"}}
+    expected_key = sha256(expected.encode()).hexdigest()
     before = ledger.read_bytes()
-    record_observations(private, [(candidate, expected)], first["observed_at_ns"])
+    record_observations(private, [(candidate, expected_key)], first["observed_at_ns"])
     require(ledger.read_bytes() == before, "An older snapshot replaced fresh compliance evidence")
     with patch("mailbox_compliance_state.os.replace", side_effect=OSError("fixture publication failed")):
         try:
-            record_observations(private, [(candidate, expected)], omitted["observed_at_ns"] + 1)
+            record_observations(private, [(candidate, expected_key)], omitted["observed_at_ns"] + 1)
         except OSError:
             pass
         else:
@@ -426,7 +427,7 @@ def probe_reminder_reservation(work):
     ledger = private / LEDGER
 
     def observe(at, mailbox=candidate, expected=session):
-        samples = [] if mailbox is None else [(mailbox, expected)]
+        samples = [] if mailbox is None else [(mailbox, sha256(expected.encode()).hexdigest())]
         return record_observations(private, samples, at, reminder_timing=timing)
 
     require(not observe(100), "A new episode skipped the first-notice delay")
@@ -799,6 +800,64 @@ def probe_worktree_health(work):
     print("Health, its private report and stop-preserving recovery used the exact current Git worktree.")
 
 
+def probe_enrolled_store_health(work):
+    peer = work / "enrolled-peer"
+    private = fixture_worktree(peer)
+    for subdirectory in ("cli", "compliance"):
+        (private / subdirectory).mkdir(mode=0o700)
+    binding = sha256(b"enrollment observation fixture").hexdigest()
+    session_key = sha256(b"pi:expected-fixture-session").hexdigest()
+    health = private / "health.json"
+    shim = private / "rb"
+    shim.write_text('#!/bin/sh\n'
+                    'test "$(pwd -P)" = "$FIXTURE_WORK" && test "$REASONBRAID_CLI_STATE" = "$FIXTURE_STATE" || exit 91\n'
+                    'case "$1 $2 $3" in\n'
+                    '  "mailbox listener saved-roles") printf "%s\\n" \'{"roles":["existing peer"]}\';;\n'
+                    '  "mailbox listener health") test "$4" = "--as=existing peer" && '
+                    'test "$5" = "--expect-enrolled-session" || exit 90; exec cat "$FIXTURE_HEALTH";;\n'
+                    '  *) exit 92;;\n'
+                    'esac\n', encoding="utf-8")
+    shim.chmod(0o700)
+    env = dict(os.environ, PATH=f"{private}{os.pathsep}{os.environ['PATH']}", FIXTURE_WORK=str(peer),
+               FIXTURE_STATE=str(private / "cli"), FIXTURE_HEALTH=str(health))
+    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree",
+               "--saved-state-dir", ".mailbox/cli", "--check-health", "--compliance-state-dir",
+               ".mailbox/compliance", "--reserve-reminders", "0", "900"]
+
+    def observe(expectation, *, observed="absent", lifecycle="clear", exit_code=1):
+        write_json(health, {"binding": binding, "supervision": {"state": observed},
+                            "lifecycle": {"state": lifecycle}, "enrollment_expectation": expectation,
+                            "native_pairing": {"harness": "pi", "state": "matching"}})
+        result = subprocess.run(command, cwd=peer, env=env, capture_output=True, text=True, timeout=10)
+        require(result.returncode == exit_code and session_key not in result.stdout, result.stderr or result.stdout)
+        report = json.loads(result.stdout)
+        require(report["enrollments"][0]["role"] == "existing peer", "Direct health escaped the saved enrollment")
+        return report
+
+    verified = {"state": "verified", "session_digest": session_key}
+    healthy = observe(verified, observed="supervised", exit_code=0)
+    require(healthy["mailboxes"][0]["compliance"]["state"] == "healthy" and not healthy["reminders"],
+            "Verified saved enrollment did not produce healthy supervision")
+    absent = observe(verified)
+    record = json.loads((private / "compliance" / LEDGER).read_text())["mailboxes"][binding]
+    require(absent["mailboxes"][0]["compliance"]["state"] == "reminder_candidate"
+            and len(absent["reminders"]) == 1 and record["session_key"] == session_key,
+            "A verified absent pairing lost or changed its durable identity")
+    for state, reason in (("missing", "pairing_expectation_missing"), ("unavailable", "pairing_unavailable")):
+        unresolved = observe({"state": state})
+        require(unresolved["mailboxes"][0]["compliance"] == {"state": "host_attention", "reason": reason}
+                and not unresolved["reminders"], "Unverified enrollment evidence was counted as matching")
+    malformed = observe({"state": "verified", "session_digest": "invalid"})
+    require("binding" not in malformed["enrollments"][0] and not malformed["reminders"],
+            "A malformed enrollment digest was accepted")
+    exited = observe(verified, lifecycle="expected_session_exit")
+    record = json.loads((private / "compliance" / LEDGER).read_text())["mailboxes"][binding]
+    require(exited["mailboxes"][0]["compliance"]["state"] == "intentional_exit"
+            and not exited["reminders"] and record["pending_reminder"] is None,
+            "A verified enrolled exit did not settle the earlier absence")
+    print("Direct store health validated the enrolled pairing and kept its digest private in the ledger.")
+
+
 def probe_startup_compliance(work):
     private = work / "compliance"
     private.mkdir(mode=0o700)
@@ -834,8 +893,10 @@ def probe_startup_compliance(work):
                     'fi\n'
                     'if [ "$4" = "--help" ]; then\n'
                     '  case "$3" in saved-roles|health|reminder-target|send-reminder) '
-                    'test "$3" != "$PROBE_UNSUPPORTED";; *) exit 91;; esac\n'
-                    '  exit $?\n'
+                    'test "$3" != "$PROBE_UNSUPPORTED" || exit 1;; *) exit 91;; esac\n'
+                    '  if [ "$3" = "health" ] && [ -n "$PROBE_ENROLLED_HEALTH" ]; then '
+                    'printf "%s\\n" "--expect-enrolled-session"; fi\n'
+                    '  exit 0\n'
                     'fi\n'
                     'case "$3 $4 $5" in\n'
                     '  "start --as=fixture-peer --preserve-stop") exit 0;;\n'
@@ -844,7 +905,8 @@ def probe_startup_compliance(work):
                     '  *) exit 92;;\n'
                     'esac\n', encoding="utf-8")
     shim.chmod(0o700)
-    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_UNSUPPORTED="", PROBE_WORKTREE="")
+    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_UNSUPPORTED="",
+               PROBE_WORKTREE="", PROBE_ENROLLED_HEALTH="")
     renderer = [sys.executable, "-B", "deploy/render_mailbox_launch_daemon.py",
                 "--catalog", str(catalog.relative_to(ROOT)), "--report-file", str(report_file.relative_to(ROOT))]
     options = ["--compliance-state-dir", str(private.relative_to(ROOT)), "--reserve-reminders", "60", "900",
@@ -934,6 +996,18 @@ def probe_startup_compliance(work):
     alias = render_worktree(peer, ".mailbox/catalog.json")
     require(alias.returncode == 2 and b"report and catalog must use different files" in alias.stderr,
             "The renderer accepted its catalog as a report")
+    store_renderer = [*worktree_command[:-2], "--saved-state-dir", ".mailbox/cli",
+                      "--report-file", ".mailbox/direct.jsonl", "--compliance-state-dir", ".mailbox/compliance"]
+    unavailable = subprocess.run(store_renderer, cwd=peer, env=dict(env, PROBE_WORKTREE=str(peer)),
+                                 capture_output=True, timeout=10)
+    require(unavailable.returncode == 2 and b"does not support saved enrollment health" in unavailable.stderr,
+            "The renderer accepted a CLI unable to verify saved enrollment health")
+    supported = subprocess.run(store_renderer, cwd=peer,
+                               env=dict(env, PROBE_WORKTREE=str(peer), PROBE_ENROLLED_HEALTH="yes"),
+                               capture_output=True, timeout=10)
+    require(supported.returncode == 0
+            and plistlib.loads(supported.stdout)["ProgramArguments"][3:5] == ["--saved-state-dir", ".mailbox/cli"],
+            supported.stderr.decode() or "Direct store compliance lost its startup selection")
     print("Ordinary and distinct worktree macOS definitions ran the configured recovery and compliance fixture.")
 
 
@@ -1455,6 +1529,7 @@ def main():
         return
     if args.worktree_health_contract:
         probe_worktree_health(work)
+        probe_enrolled_store_health(work)
         return
     if args.compliance_contract:
         probe_compliance_state(work)

@@ -55026,14 +55026,20 @@ silently promoted.
                             Wait for explicit OPEN and native admission,
                             then hand back at actual OUT.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3`
-                        Status: `pending` — use saved enrollment expectations in scoped host health.
-                        Owner: engineering, automatic pairing verification for discovered roles.
+                        Status: `done` — used saved enrollment expectations in scoped host health.
+                        Owner: engineering, REASONBRAID-REPAIR-2195 after clean `3d75f2c14`.
                         Acceptance: request authorized enrollment health
                           when inspecting a directly selected saved store.
                           Preserve exact catalog expectations, role scope,
                           conflict detection and safe failure when evidence
                           is missing or changes. Keep reminder dispatch
                           authorization and fleet activation separately owned.
+                        Evidence: the scoped fixture used the enrolled
+                          selector, verified a healthy pairing, retained
+                          its exact digest in the private ledger, and
+                          suppressed notices for missing or unavailable evidence and
+                          a verified exit. Startup rejects a CLI that
+                          lacks the enrolled selector when health is enabled.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56314,8 +56320,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3` | `pending` | Inspect directly discovered roles using the host-authorized enrollment expectation. |
-| 1vin114 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `pending` | Link the authorized expectation controls after Archogen's explicit OPEN. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `pending` | Link the authorized expectation controls after Archogen's explicit OPEN. |
+| 1vin115 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3` | `done` | Verified direct host enrollment health, private digest and retained exit controls. |
 | 1vin112 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `done` | Implemented read-only detection from the exact authorized profile. Formatting passed and linked verification is queued. |
 | 1vin113 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `done` | Verified isolated host reminder delivery and durable settlement through the rebuilt CLI. |
 | 1vin111 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `done` | Verified direct saved-store discovery through emitted and native startup, with restart, late enrollment and stop controls. |
@@ -103874,3 +103880,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The existing explicit CLI entry point uses the same worker, pairing and retained-exit observations. Added focused controls for explicit and saved expectations across all five harnesses and stale authorization replacement. Linked results remain pending.
 - [x] **LOCKSTEP** — Document the new CLI selector, safe expectation fields and current verification boundary.
 - Commit: REASONBRAID-REPAIR-2194 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2195 | Verify authorized enrollment in scoped host health
+- Behavior: direct saved-store inspection requests the exact authorized enrollment expectation. The host checks pairing and retained lifecycle separately and uses the verified digest for private compliance state.
+- Limits: scoped host dispatch is verified with controlled CLI evidence. The linked selector qualification and live fleet rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The host could discover verified saved roles but lacked an independent native expectation without a private catalog.
+- [x] **ADDRESSED** — Consume the CLI's read-only host-authorized expectation, reject malformed or absent evidence, and pass the existing normalized identity into the compliance ledger. Preserve the explicit catalog selection and validate startup capability.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --worktree-health-contract` passed verified, missing, unavailable and malformed expectations, private digest storage and exact exit. `git diff --check` passed.
+- [x] **NO REGRESSION** — Catalog health, compliance, startup and reminder delivery fixture controls passed. The existing catalog configuration also passed the real `--linked-reminder-delivery` loopback control with the rebuilt CLI.
+- [x] **LOCKSTEP** — Document direct health, private persistence and continued catalog reminder authority.
+- Commit: REASONBRAID-REPAIR-2195 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3).

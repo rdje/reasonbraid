@@ -1722,11 +1722,25 @@ python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
 ```
 
 Omit `--once` for repeated discovery. The job includes new verified roles
-saved in the same store. Use `--catalog` to supervise several stores,
-verify an originless role through its original onboarding link or configure
-native-session expectations and compliance senders. These options provide
-the authority the supervisor needs for independent pairing checks and
-reminder delivery.
+saved in the same store. To inspect the host-authorized native pairing for
+each role, use `--check-health` with a checkout CLI that supports
+`--expect-enrolled-session`:
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --saved-state-dir .project-data/cli --check-health
+```
+
+Missing or unavailable authorization goes to host attention. When
+`--compliance-state-dir` is configured, the supervisor retains a
+verified session digest in its private ledger. Its report shows
+the enrollment expectation status and keeps the digest private.
+
+Use `--catalog` to supervise multiple stores, verify an originless role
+through its original onboarding link, or configure explicit session
+expectations and an authorized reminder sender. The catalog continues
+to control reminder delivery. The direct host controls passed with
+fixture CLI evidence. The linked saved-expectation check remains queued.
 
 #### Retain host compliance observations
 
@@ -1974,7 +1988,10 @@ PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
   > .project-data/mailboxes/launchd.plist
 ```
 
-The native fixture also passed this route. It retained the original
+When a direct store startup job includes `--compliance-state-dir`, the
+renderer checks that the selected CLI advertises
+`--expect-enrolled-session`. The native fixture also passed direct
+discovery. It retained the original
 listener and explicit stop after restart and started a later verified
 enrollment from the same store. Its temporary login job was removed.
 System startup and automatic host-wide registration remain to be verified.

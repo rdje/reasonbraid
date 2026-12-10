@@ -180,10 +180,24 @@ def observation_state(observation, supported):
     return state if isinstance(state, str) and state in supported else None
 
 
-def enrollment_health(enrollment, native_session, worktree=None):
+def reported_pairing(report, expected_harness=None):
+    observed = report.get("native_pairing")
+    state = observation_state(observed, PAIRING_STATES)
+    if state is None:
+        raise ValueError("invalid native pairing evidence")
+    harness = observed.get("harness")
+    if (not isinstance(harness, str) or harness not in HARNESSES
+            or (expected_harness is not None and harness != expected_harness)):
+        raise ValueError("invalid native pairing harness")
+    return {"harness": harness, "state": state}
+
+
+def enrollment_health(enrollment, native_session, worktree=None, *, expect_enrolled=False):
     arguments = ["health", f"--as={enrollment['role']}"]
     if native_session is not None:
         arguments.append(f"--expect-native-session={native_session}")
+    elif expect_enrolled:
+        arguments.append("--expect-enrolled-session")
     failure = {**enrollment, "ok": False}
     try:
         root_path = local_path(".", worktree)
@@ -204,13 +218,23 @@ def enrollment_health(enrollment, native_session, worktree=None):
             raise ValueError("invalid supervision evidence")
         lifecycle = observation_state(report.get("lifecycle"), LIFECYCLE_STATES) or "unverified"
         pairing = {"state": "expectation_missing"}
+        session_key = None
+        enrolled_state = None
         if native_session is not None:
-            harness = native_session.partition(":")[0]
-            observed = report.get("native_pairing")
-            state = observation_state(observed, PAIRING_STATES)
-            if state is None or observed.get("harness") != harness:
-                raise ValueError("invalid pairing evidence")
-            pairing = {"harness": harness, "state": state}
+            pairing = reported_pairing(report, native_session.partition(":")[0])
+            session_key = sha256(native_session.encode()).hexdigest()
+        elif expect_enrolled:
+            expectation = report.get("enrollment_expectation")
+            enrolled_state = observation_state(expectation, {"missing", "unavailable", "verified"})
+            if enrolled_state is None:
+                raise ValueError("invalid enrollment expectation evidence")
+            if enrolled_state == "verified":
+                session_key = expectation.get("session_digest")
+                if not isinstance(session_key, str) or not re.fullmatch(r"[0-9a-f]{64}", session_key):
+                    raise ValueError("invalid enrollment session digest")
+                pairing = reported_pairing(report)
+            elif enrolled_state == "unavailable":
+                pairing = {"state": "unavailable"}
     except subprocess.TimeoutExpired:
         return {**failure, "detail": "The mailbox health command timed out."}
     except (OSError, ValueError):
@@ -222,6 +246,8 @@ def enrollment_health(enrollment, native_session, worktree=None):
         "supervision": {"state": supervision},
         "native_pairing": pairing,
         "lifecycle": {"state": lifecycle},
+        **({"enrollment_expectation": {"state": enrolled_state}} if enrolled_state is not None else {}),
+        "_session_key": session_key,
         "_state_identity": (state_identity.st_dev, state_identity.st_ino),
     }
 
@@ -239,7 +265,7 @@ def saved_roles(enrollment, worktree=None):
     return roles
 
 
-def merge_health_aliases(outcomes, settings):
+def merge_health_aliases(outcomes):
     groups = {}
     for index, row in enumerate(outcomes):
         binding = row.get("binding")
@@ -253,10 +279,9 @@ def merge_health_aliases(outcomes, settings):
             continue
         expected = {}
         for row in group:
-            scope = binding_key(row, row["role"])
-            native = settings.get(scope, {}).get("native_session")
-            if native is not None:
-                expected[native] = row
+            session_key = row.get("_session_key")
+            if session_key is not None:
+                expected[session_key] = row
         primary = next(iter(expected.values()), group[0])
         report = {**primary, "aliases": [row["role"] for row in group]}
         if len(expected) > 1:
@@ -305,7 +330,7 @@ def classify_compliance(row):
     return {"state": "host_attention", "reason": supervision}
 
 
-def summarize_mailboxes(outcomes, settings):
+def summarize_mailboxes(outcomes):
     by_binding = {}
     for row in outcomes:
         if "binding" in row:
@@ -319,7 +344,7 @@ def summarize_mailboxes(outcomes, settings):
         expected_sessions = set()
         conflicts = []
         for row in rows:
-            expected = settings.get(binding_key(row, row["role"]), {}).get("native_session")
+            expected = row.get("_session_key")
             if expected is not None:
                 configured.append(row)
                 expected_sessions.add(expected)
@@ -335,6 +360,7 @@ def summarize_mailboxes(outcomes, settings):
             "working_directory": selected["working_directory"],
             "state_directory": selected["state_directory"],
             "compliance": assessment,
+            "_session_key": selected.get("_session_key"),
         })
     return mailboxes
 
@@ -406,7 +432,7 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
         return {**outcome, "state": "state_unavailable"}
 
 
-def inspect_enrollments(enrollments, settings, *, check_health, worktree=None):
+def inspect_enrollments(enrollments, settings, *, check_health, worktree=None, expect_enrolled=False):
     outcomes = []
     seen = set()
     for entry in enrollments:
@@ -425,26 +451,31 @@ def inspect_enrollments(enrollments, settings, *, check_health, worktree=None):
             selected = {**enrollment, "role": role}
             configured = settings.get(binding, {})
             if check_health:
-                outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree))
+                outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree,
+                                                  expect_enrolled=expect_enrolled))
             else:
                 outcomes.append(reconcile(selected, configured.get("onboarding_link"), worktree))
     return outcomes
 
 
-def catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree=None):
+def catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree=None,
+                   *, expect_enrolled=False):
     observed_at_ns = time.time_ns() if compliance_state is not None else None
-    outcomes = inspect_enrollments(enrollments, settings, check_health=True, worktree=worktree)
-    outcomes = merge_health_aliases(outcomes, settings)
+    outcomes = inspect_enrollments(enrollments, settings, check_health=True, worktree=worktree,
+                                   expect_enrolled=expect_enrolled)
+    outcomes = merge_health_aliases(outcomes)
     mark_competing_workers(outcomes)
     for row in outcomes:
         row["compliance"] = classify_compliance(row)
-    mailboxes = summarize_mailboxes(outcomes, settings)
+    mailboxes = summarize_mailboxes(outcomes)
+    observations = []
+    for mailbox in mailboxes:
+        session_key = mailbox.pop("_session_key")
+        observations.append((mailbox, session_key))
+    for row in outcomes:
+        row.pop("_session_key", None)
     report = {"enrollments": outcomes, "mailboxes": mailboxes}
     if compliance_state is not None:
-        observations = [
-            (mailbox, settings.get(binding_key(mailbox, mailbox["role"]), {}).get("native_session"))
-            for mailbox in mailboxes
-        ]
         reservations = record_observations(compliance_state, observations, observed_at_ns,
                                           reminder_timing=reminder_timing, worktree=worktree)
         if reminder_timing is not None:
@@ -461,15 +492,18 @@ def catalog_health(enrollments, settings, senders, compliance_state, reminder_ti
 def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False,
                         worktree=None):
     enrollments, settings, senders = load_catalog(path, worktree)
+    expect_enrolled = isinstance(path, SavedRoleStore)
     if check_health:
         if send_reminders and not senders:
             raise ValueError("--send-reminders requires a configured reminder sender")
-        return catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree)
+        return catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
+                              worktree, expect_enrolled=expect_enrolled)
     recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False, worktree=worktree)}
     if compliance_state is None:
         return recovery
     try:
-        health = catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree)
+        health = catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders,
+                                worktree, expect_enrolled=expect_enrolled)
     except (OSError, ValueError) as error:
         health = {"error": str(error)}
     return {"recovery": recovery, "health": health}

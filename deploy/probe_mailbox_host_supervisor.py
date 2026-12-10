@@ -43,7 +43,7 @@ def probe_catalog_migration(work):
     write_json(catalog, {"enrollments": entries})
     calls = []
 
-    def cli(enrollment, *arguments):
+    def cli(enrollment, *arguments, worktree=None):
         require("onboarding_link" not in enrollment, "The report context contains the private migration input")
         calls.append(arguments)
         if arguments[-1] == refused:
@@ -112,7 +112,7 @@ def probe_catalog_health(work):
     write_json(catalog, {"enrollments": entries})
     calls = []
 
-    def cli(enrollment, *arguments):
+    def cli(enrollment, *arguments, worktree=None):
         require(not {"onboarding_link", "native_session"} & enrollment.keys(), "Private settings left the catalog context")
         calls.append(arguments)
         if arguments == ("saved-roles",):
@@ -481,7 +481,7 @@ def probe_reminder_delivery(work):
     post_ids = {}
     recovery_calls = []
 
-    def cli(scope, *arguments):
+    def cli(scope, *arguments, worktree=None):
         nonlocal health_calls
         if arguments[0] == "start":
             require(scope == peered and arguments[1:] == ("--as=peer alias", "--preserve-stop"),
@@ -631,6 +631,52 @@ def probe_reminder_delivery(work):
     require(failed["recovery"]["enrollments"][0]["ok"] and failed["health"]["error"] == "fixture ledger unavailable",
             "A failed ledger hid the recovery outcome")
     print("The standing service recovers and observes every pass and isolates ledger errors from recovery.")
+
+
+def probe_worktree_health(work):
+    state = work / "scope"
+    state.mkdir(mode=0o700)
+    binary_dir = work / "bin"
+    binary_dir.mkdir(mode=0o700)
+    expected = "pi:worktree-scope-fixture"
+    catalog, response = work / "catalog.json", work / "health.json"
+    write_json(catalog, {"enrollments": [{
+        "working_directory": str(work.relative_to(ROOT)), "state_directory": str(state.relative_to(ROOT)),
+        "role": "fixture", "native_session": expected,
+    }]})
+    write_json(response, {"binding": sha256(b"worktree health fixture").hexdigest(),
+                          "supervision": {"state": "supervised"},
+                          "native_pairing": {"harness": "pi", "state": "matching"},
+                          "lifecycle": {"state": "clear"}})
+    shim = binary_dir / "rb"
+    shim.write_text('#!/bin/sh\n'
+                    'test "$1 $2 $3 $4 $5" = "mailbox listener health --as=fixture --expect-native-session=pi:worktree-scope-fixture" || exit 90\n'
+                    'test "$(pwd -P)" = "$FIXTURE_WORK" && test "$REASONBRAID_CLI_STATE" = "$FIXTURE_STATE" || exit 91\n'
+                    'exec cat "$FIXTURE_HEALTH"\n', encoding="utf-8")
+    shim.chmod(0o700)
+    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}",
+               FIXTURE_WORK=str(work), FIXTURE_STATE=str(state), FIXTURE_HEALTH=str(response), GIT_WORK_TREE=str(work))
+    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree", "--check-health"]
+    catalog_args = ["--catalog", str(catalog.relative_to(ROOT))]
+
+    def inspect(arguments, cwd=ROOT):
+        return subprocess.run([*command, *arguments], cwd=cwd, env=env, capture_output=True, text=True, timeout=10)
+
+    result = inspect(catalog_args)
+    require(result.returncode == 0, result.stderr or result.stdout)
+    health = json.loads(result.stdout)
+    require(health["enrollments"][0]["ok"] and expected not in result.stdout and not list(state.iterdir()),
+            "Read-only worktree health changed or disclosed its scoped state")
+    wrong_root = inspect(catalog_args, cwd=work)
+    require(wrong_root.returncode == 2 and "exact Git worktree root" in wrong_root.stderr,
+            "Worktree inspection accepted a subdirectory as an authority root")
+    escaped = inspect(["--catalog", "../other-project/catalog.json"])
+    require(escaped.returncode == 2 and "paths must be relative to the repository" in escaped.stderr,
+            "Worktree inspection accepted an escaped catalog")
+    discarded = work / "refused-report.jsonl"
+    write_request = inspect([*catalog_args, "--report-file", str(discarded.relative_to(ROOT))])
+    require(write_request.returncode == 2 and not discarded.exists(), "Read-only inspection opened a report file")
+    print("Health inspection used the exact current Git worktree and kept its catalog, state and reports read-only.")
 
 
 def probe_startup_compliance(work):
@@ -1155,6 +1201,7 @@ def main():
                       help="restart a temporary macOS launchd job in the current login domain")
     mode.add_argument("--migration-contract", action="store_true", help="check the host's legacy migration dispatch")
     mode.add_argument("--health-contract", action="store_true", help="check read-only catalog health dispatch")
+    mode.add_argument("--worktree-health-contract", action="store_true", help="check the exact current Git worktree health scope")
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
     mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
@@ -1173,6 +1220,9 @@ def main():
         return
     if args.health_contract:
         probe_catalog_health(work)
+        return
+    if args.worktree_health_contract:
+        probe_worktree_health(work)
         return
     if args.compliance_contract:
         probe_compliance_state(work)

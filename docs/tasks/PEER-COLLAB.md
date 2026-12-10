@@ -54806,6 +54806,74 @@ silently promoted.
                     generated-command restart probe passed with the shared
                     helpers. The rebuilt legacy fixture also passed under
                     `PEER-COLLAB.7.3.1.9.7.4.1.8`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13`
+                  Status: `active` — supervise authorized peer worktrees across the host.
+                  Owner: engineering, required for the existing-peer fleet rollout.
+                  Reproduction: StitchCAD uses a sibling Git checkout on
+                    the same volume. From the ReasonBraid checkout, pass
+                    either that absolute directory or `../stitchcad` to the
+                    catalog's `local_path` validator. Both forms return
+                    `catalog paths must be relative to the repository`.
+                    At `817a11292` the supervisor could inspect only its
+                    own checkout.
+                  Impact: roles with saved state in other peer projects
+                    cannot use this host entry point for mandatory recovery
+                    and compliance. They are part of the rollout cohort.
+                  Acceptance: attach an authorized local job to the peer's
+                    verified worktree root. Keep relative paths, private
+                    state, same-volume storage and exact mailbox authority.
+                    Preserve default ReasonBraid checkout behavior and the
+                    cross-repository write boundary during development.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.1`
+                    Status: `done` — added read-only health from an explicitly scoped peer worktree.
+                    Owner: engineering, REASONBRAID-REPAIR-2184 after clean `817a11292`.
+                    Acceptance: validate the runtime Git worktree and its
+                      same-volume descriptor. Read the catalog and run the
+                      normal health checks with paths relative to that
+                      worktree. Refuse nested scopes and unverified
+                      worktree selection. Verify from the ReasonBraid
+                      checkout and inspect the sibling root read-only.
+                    Evidence: the scoped health fixture verified exact
+                      working and state directories, inherited Git setting
+                      isolation, an escaped path, a wrong root and a refused
+                      report write. StitchCAD's same-volume Git root passed
+                      the descriptor check without a file write there.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2`
+                    Status: `pending` — run recovery and compliance in each authorized worktree.
+                    Owner: engineering, exact peer-owned state and supervisor scope.
+                    Acceptance: preserve the relative private state and
+                      report through recovery, dispatch and restart for
+                      an authorized workspace. Refuse mismatched or
+                      overlapping scopes and preserve holds.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1`
+                      Status: `pending` — prevent a supervisor report from writing into its catalog.
+                      Owner: engineering, repair before enabling scoped writes.
+                      Reproduction: create a private fixture catalog with
+                        an empty `enrollments` list. Run the normal supervisor
+                        once, passing that same path for both `--catalog` and
+                        `--report-file`. The command exits zero and appends
+                        a second JSON record. The next catalog read fails
+                        with `Extra data`.
+                      Impact: a report destination can corrupt the live
+                        configuration and stop all later recovery passes.
+                      Acceptance: refuse the catalog's actual file as a
+                        report destination before appending, including
+                        aliases that resolve to the same file. Preserve the
+                        catalog bytes and independent reporting.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2`
+                      Status: `pending` — run recovery and stateful compliance per authorized worktree.
+                      Owner: engineering, scoped supervisor runtime.
+                      Acceptance: apply the same-identity guards to the
+                        worktree's relative catalog, CLI state, ledger and
+                        report. Exercise only isolated local state during
+                        development and preserve exact enrollment authority.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3`
+                    Status: `pending` — activate per-worktree supervision through enrollment and startup.
+                    Owner: engineering, host registration and permissions.
+                    Acceptance: new and existing authorized scopes acquire
+                      standing supervision without a peer-side command.
+                      Verify the exact OS registration and behavior across
+                      restart before enabling the live fleet.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56059,7 +56127,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `pending` | Run the linked worker, transport and stock Pi checks after the negotiated host release. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1` | `pending` | Refuse a report destination that resolves to its catalog before enabling scoped writes. |
+| 1vin104 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `pending` | Run the linked worker, transport and stock Pi checks after the negotiated host release. |
+| 1vin103 | `PEER-COLLAB.7.3.1.9.7.4.1.13.1` | `done` | Verified read-only health rooted in the current Git worktree and observed the sibling root read-only. |
 | 1vin102 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `pending` | Run the loopback delivery control with the rebuilt checkout CLI. |
 | 1vin101 | `PEER-COLLAB.7.3.1.9.7.4.4.1.1` | `done` | Prepared the host and CLI delivery control and verified the old-binary refusal. |
 | 1vin100 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4.2` | `done` | Verified the configured macOS definition and an isolated run of its emitted command. |
@@ -103465,3 +103535,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` passed again.
 - [x] **LOCKSTEP** — Document the integrated command, what is controlled, and the remaining linked verification.
 - Commit: REASONBRAID-REPAIR-2183 (leaf PEER-COLLAB.7.3.1.9.7.4.4.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2184 | Inspect mailbox health in the current peer worktree
+- Behavior: `--worktree --check-health` uses the caller's verified current Git root on the same volume. The catalog and CLI state stay relative to that scope. It runs discovery and health, reports to stdout and refuses writes in this mode.
+- Limits: isolated scoped health and read-only sibling root verification passed. Active recovery, host registration and peer rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The packaged supervisor resolved every directory from its own checkout. StitchCAD is a separate sibling worktree on the same volume and its catalog paths were refused by both absolute and relative escape forms.
+- [x] **ADDRESSED** — Pin the current owned Git root within the host supervisor, verify its name and device, and constrain catalog and CLI paths to that descriptor using the shared directory API. Admit only the read-only CLI operations in the explicit scope.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --worktree-health-contract` passed for exact root, scoped paths and read-only output, and refused a wrong root and escaped paths. Invoking the host supervisor's `current_worktree()` from StitchCAD validated the same-volume root read-only. `git diff --check` passed.
+- [x] **NO REGRESSION** — The `--health-contract` and `--migration-contract` probes passed. `python3 -B scripts/project_env.py python3 -B scripts/tests/test_harness_private_store.py` passed all eight controls.
+- [x] **LOCKSTEP** — Document the caller-worktree invocation, selected authority and remaining recovery and startup steps.
+- Commit: REASONBRAID-REPAIR-2184 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.1).

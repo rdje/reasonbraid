@@ -1622,6 +1622,25 @@ The focused dispatch fixture passed with all five harnesses accepted as
 expectations and with separate supervision and pairing outcomes. The
 linked catalog health check and fleet rollout are still pending.
 
+#### Inspect a peer worktree in its own scope
+
+From the peer's Git worktree root, run the prepared supervisor with
+`--worktree --check-health`. Set `REASONBRAID_CHECKOUT` to the location
+of the supervisor source for this invocation and use a catalog relative
+to the peer worktree.
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --check-health --catalog .project-data/mailboxes.json
+```
+
+The command verifies the exact current Git root on the same volume as
+the supervisor, then resolves the catalog and saved state within the
+peer's root. The inspection reports to standard output. Recovery,
+compliance storage and startup for these scopes remain separate rollout
+steps. The focused health fixture passed, and a read-only check verified
+the sibling StitchCAD worktree root.
+
 #### Retain host compliance observations
 
 Add `--compliance-state-dir` to a host health pass to persist its

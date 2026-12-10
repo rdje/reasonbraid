@@ -2,7 +2,7 @@
 """Recover managed listeners and inspect enrolled mailbox health on the host."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from hashlib import sha256
 import json
 import math
@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -34,13 +35,62 @@ LIFECYCLE_STATES = {
 }
 
 
-def local_path(value):
+def require_named_worktree(path, root):
+    if not os.path.samestat(root.check(), path.stat(follow_symlinks=False)):
+        raise ValueError("The current Git worktree changed during inspection.")
+
+
+@contextmanager
+def current_worktree():
+    """Anchor the host's explicitly selected current Git worktree."""
+    if sys.platform not in ("darwin", "linux"):
+        raise ValueError("Worktree inspection requires macOS or Linux.")
+    path = Path.cwd()
+    device = ROOT.stat().st_dev
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    with Directory(fd, device, "", private=False) as root:
+        try:
+            marker = os.stat(".git", dir_fd=root.fd, follow_symlinks=False)
+        except FileNotFoundError as error:
+            raise ValueError("Start at the exact Git worktree root.") from error
+        if (not (stat.S_ISDIR(marker.st_mode) or stat.S_ISREG(marker.st_mode))
+                or marker.st_uid != os.geteuid() or marker.st_dev != device):
+            raise ValueError("The current Git worktree marker must be an owned same-volume file or directory.")
+        env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        result = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=path, env=env,
+                                capture_output=True, stdin=subprocess.DEVNULL, timeout=5)
+        if result.returncode != 0 or result.stdout != os.fsencode(path) + b"\n":
+            raise ValueError("Start at the exact Git worktree root.")
+        require_named_worktree(path, root)
+        yield path, root
+
+
+def local_path(value, worktree=None):
     if not isinstance(value, str) or not value:
         raise ValueError("a catalog path must be a nonempty string")
     path = Path(value)
     if path.is_absolute() or ".." in path.parts:
         raise ValueError("catalog paths must be relative to the repository")
-    return ROOT / path
+    root = ROOT if worktree is None else worktree[0]
+    return root / path
+
+
+@contextmanager
+def worktree_directory(path, worktree=None):
+    if worktree is None:
+        with Directory.root(path) as directory:
+            yield directory
+        return
+    root_path, root = worktree
+    require_named_worktree(root_path, root)
+    relative = path.relative_to(root_path).as_posix()
+    if relative == ".":
+        yield root
+    else:
+        with root.walk(relative) as directory:
+            yield directory
+    require_named_worktree(root_path, root)
 
 
 def unique_fields(pairs):
@@ -91,8 +141,8 @@ def reminder_senders(entries):
     return senders
 
 
-def load_catalog(path):
-    with Directory.root(path.parent) as directory:
+def load_catalog(path, worktree=None):
+    with worktree_directory(path.parent, worktree) as directory:
         catalog = json.loads(directory.read_file(path.name), object_pairs_hook=unique_fields)
     if not isinstance(catalog, dict) or not {"enrollments"} <= catalog.keys() <= {"enrollments", "reminder_senders"}:
         raise ValueError("a mailbox catalog requires an enrollments list")
@@ -131,9 +181,11 @@ def load_catalog(path):
     return enrollments, settings, reminder_senders(catalog.get("reminder_senders", []))
 
 
-def run_mailbox(enrollment, *arguments):
-    work = local_path(enrollment["working_directory"])
-    state = local_path(enrollment["state_directory"])
+def run_mailbox(enrollment, *arguments, worktree=None):
+    if worktree is not None and arguments[0] not in {"saved-roles", "health"}:
+        raise ValueError("An explicitly scoped health inspection can only read mailbox state.")
+    work = local_path(enrollment["working_directory"], worktree)
+    state = local_path(enrollment["state_directory"], worktree)
     env = {name: value for name, value in os.environ.items()
            if name != "REASONBRAID_SERVER"
            and not (name.startswith("REASONBRAID_") and name.endswith("_ONBOARDING_PROFILE"))}
@@ -141,7 +193,7 @@ def run_mailbox(enrollment, *arguments):
     executable = shutil.which("rb")
     if executable is None:
         raise ValueError("the host supervisor could not find rb on its PATH")
-    with Directory.root(work), Directory.root(state):
+    with worktree_directory(work, worktree), worktree_directory(state, worktree):
         return subprocess.run(
             [Path(executable).absolute(), "mailbox", "listener", *arguments], cwd=work, env=env,
             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
@@ -170,15 +222,16 @@ def observation_state(observation, supported):
     return state if isinstance(state, str) and state in supported else None
 
 
-def enrollment_health(enrollment, native_session):
+def enrollment_health(enrollment, native_session, worktree=None):
     arguments = ["health", f"--as={enrollment['role']}"]
     if native_session is not None:
         arguments.append(f"--expect-native-session={native_session}")
     failure = {**enrollment, "ok": False}
     try:
-        state_path = local_path(enrollment["state_directory"])
-        with Directory.root() as root, Directory.root(state_path) as state_directory:
-            result = run_mailbox(enrollment, *arguments)
+        root_path = local_path(".", worktree)
+        state_path = local_path(enrollment["state_directory"], worktree)
+        with worktree_directory(root_path, worktree) as root, worktree_directory(state_path, worktree) as state_directory:
+            result = run_mailbox(enrollment, *arguments, worktree=worktree)
             if not state_directory.still_named_by(root):
                 return {**failure, "detail": "The mailbox state directory changed during inspection."}
             state_identity = os.fstat(state_directory.fd)
@@ -215,10 +268,10 @@ def enrollment_health(enrollment, native_session):
     }
 
 
-def saved_roles(enrollment):
+def saved_roles(enrollment, worktree=None):
     if "role" in enrollment:
         return [enrollment["role"]]
-    result = run_mailbox(enrollment, "saved-roles")
+    result = run_mailbox(enrollment, "saved-roles", worktree=worktree)
     if result.returncode != 0:
         raise ValueError(result.stderr.strip() or "the CLI could not list saved mailbox roles")
     payload = json.loads(result.stdout)
@@ -394,13 +447,13 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
         return {**outcome, "state": "state_unavailable"}
 
 
-def inspect_enrollments(enrollments, settings, *, check_health):
+def inspect_enrollments(enrollments, settings, *, check_health, worktree=None):
     outcomes = []
     seen = set()
     for entry in enrollments:
         enrollment = {field: value for field, value in entry.items() if field in ROLE_FIELDS}
         try:
-            roles = saved_roles(enrollment)
+            roles = saved_roles(enrollment, worktree)
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             detail = "Saved mailbox roles could not be read." if check_health else str(error)
             outcomes.append({**enrollment, "role": None, "ok": False, "detail": detail})
@@ -413,15 +466,15 @@ def inspect_enrollments(enrollments, settings, *, check_health):
             selected = {**enrollment, "role": role}
             configured = settings.get(binding, {})
             if check_health:
-                outcomes.append(enrollment_health(selected, configured.get("native_session")))
+                outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree))
             else:
                 outcomes.append(reconcile(selected, configured.get("onboarding_link")))
     return outcomes
 
 
-def catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders):
+def catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree=None):
     observed_at_ns = time.time_ns() if compliance_state is not None else None
-    outcomes = inspect_enrollments(enrollments, settings, check_health=True)
+    outcomes = inspect_enrollments(enrollments, settings, check_health=True, worktree=worktree)
     outcomes = merge_health_aliases(outcomes, settings)
     mark_competing_workers(outcomes)
     for row in outcomes:
@@ -446,12 +499,15 @@ def catalog_health(enrollments, settings, senders, compliance_state, reminder_ti
     return report
 
 
-def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False):
-    enrollments, settings, senders = load_catalog(path)
+def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False,
+                        worktree=None):
+    if worktree is not None and (not check_health or compliance_state is not None or reminder_timing is not None or send_reminders):
+        raise ValueError("An explicitly scoped health inspection can only read mailbox state.")
+    enrollments, settings, senders = load_catalog(path, worktree)
     if check_health:
         if send_reminders and not senders:
             raise ValueError("--send-reminders requires a configured reminder sender")
-        return catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders)
+        return catalog_health(enrollments, settings, senders, compliance_state, reminder_timing, send_reminders, worktree)
     recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False)}
     if compliance_state is None:
         return recovery
@@ -479,12 +535,12 @@ def report_destination(path):
 
 
 def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None,
-              send_reminders=False):
+              send_reminders=False, worktree=None):
     previous = None
     while True:
         try:
             report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
-                                         reminder_timing=reminder_timing, send_reminders=send_reminders)
+                                         reminder_timing=reminder_timing, send_reminders=send_reminders, worktree=worktree)
             checks = report.values() if "recovery" in report else [report]
             if any("error" in check for check in checks):
                 exit_code = 2
@@ -528,23 +584,27 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="make one supervisor pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
+    parser.add_argument("--worktree", action="store_true", help="scope health inspection to the current Git worktree")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
+    if args.worktree and (not args.check_health or args.report_file is not None or args.compliance_state_dir is not None):
+        parser.error("--worktree requires --check-health with reports on standard output and no compliance state")
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
-        catalog = local_path(args.catalog)
-        report_path = local_path(args.report_file) if args.report_file is not None else None
-        compliance_state = local_path(args.compliance_state_dir) if args.compliance_state_dir is not None else None
-        if compliance_state is not None:
-            verify_storage_paths(compliance_state, catalog, report_path)
-        with report_destination(report_path) as output:
-            return supervise(catalog, args.once, args.interval, output,
-                             check_health=args.check_health, compliance_state=compliance_state,
-                             reminder_timing=reminder_timing, send_reminders=args.send_reminders)
-    except (OSError, ValueError) as error:
+        with (current_worktree() if args.worktree else nullcontext()) as worktree:
+            catalog = local_path(args.catalog, worktree)
+            report_path = local_path(args.report_file) if args.report_file is not None else None
+            compliance_state = local_path(args.compliance_state_dir) if args.compliance_state_dir is not None else None
+            if compliance_state is not None:
+                verify_storage_paths(compliance_state, catalog, report_path)
+            with report_destination(report_path) as output:
+                return supervise(catalog, args.once, args.interval, output,
+                                 check_health=args.check_health, compliance_state=compliance_state,
+                                 reminder_timing=reminder_timing, send_reminders=args.send_reminders, worktree=worktree)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 
 

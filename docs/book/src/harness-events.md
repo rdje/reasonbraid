@@ -896,9 +896,12 @@ startup fails, and the listener can retry. An explicitly stopped mailbox
 listener stays stopped on connect replay. `rb mailbox listener start --as
 myproject-dsh-main` resumes it. [ACP initialization](https://agentclientprotocol.com/protocol/v1/initialization)
 
-The plugin binding passed with stock DSH and a test-launched ACP process.
-Verification of launcher startup from enrollment with the rebuilt CLI
-and shared rollout are pending.
+The rebuilt linked check rejected a public overlay, kept the mailbox
+ready, and then installed the exact grant with private permissions. It
+reported an unavailable executable and an unsuccessful early exit while
+the mailbox stream stayed ready. A stopped worker cleared its current
+launch observation. Stock DSH `0.2.2-rc.5` also passed startup from the
+enrolled listener. Shared rollout remains pending.
 
 #### Test the private DSH supervisor
 
@@ -934,9 +937,16 @@ The stock DSH control passed two wakes after ordinary close using the
 rebuilt CLI, a private supervisor profile, and a synthetic mailbox and
 provider. It verified original history and native owner release, including
 when a terminal owned the session between arrivals. It also checked a
-paused grant, an expired grant, and a saved approval hold. Use the same
-control with `--enrolled` after rebuilding the checkout CLI to exercise
-host startup and explicit stop replay.
+paused grant, an expired grant, and a saved approval hold. The enrolled
+variant passed with stock DSH `0.2.2-rc.5`. An eligible arrival started
+the native supervisor and woke the original conversation. Enrollment
+replay preserved an explicit listener stop. An explicit restart then
+woke the saved session for the queued arrival. The retained approval
+hold prevented another native wake.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled
+```
 
 ## Choosing subscriptions
 

@@ -54549,7 +54549,7 @@ silently promoted.
                     close survived adoption, with the original session
                     file intact and the same listener ready.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.5`
-                Status: `pending` — qualify the rebuilt DSH enrollment path.
+                Status: `done` — qualified the rebuilt DSH enrollment path.
                 Owner: engineering, coordinated compiler window and stock ACP control.
                 Acceptance: run `host_connect_binds_only_the_exact_private_dsh_profile`
                   from the rebuilt CLI. Verify overlay privacy, separate
@@ -54559,6 +54559,22 @@ silently promoted.
                   `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled`
                   with the rebuilt binary. Verify arrival-triggered startup,
                   exact native ownership, explicit stop and queued replay.
+                Qualification: rebuilt linked profile and worker controls
+                  passed. An enrolled stock DSH ACP worker woke the saved
+                  conversation, yielded ownership, preserved explicit
+                  stop and retained the approval hold. Shared rollout
+                  remains in the parent and mandatory host watcher tasks.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.5.1`
+                  Status: `done` — verified linked DSH enrollment, startup diagnostics and stock ACP wake.
+                  Owner: engineering, REASONBRAID-REPAIR-2151 after clean `f602ec066`.
+                  Acceptance: exercise the linked profile and worker controls
+                    with the current binary. Then run the stock enrolled path
+                    with local fixtures and verify the original conversation,
+                    native owner release, retained holds and stop replay.
+                  Qualification: the rebuilt CLI enforced overlay privacy
+                    and exact enrollment. Stock DSH 0.2.2-rc.5 passed
+                    enrolled startup and settled the saved-session wake
+                    on arrival and after an explicit restart.
             - ID: `PEER-COLLAB.7.3.1.9.7.4`
               Status: `pending` — require and verify the host-managed watcher for every enrolled agent.
               Owner: engineering, host supervision and enrollment compliance.
@@ -55378,7 +55394,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.5` | `pending` | Qualify the rebuilt DSH profile and its first stock ACP wake. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Implement permanent host supervision across boot, crash, reconnect and upgrade. |
+| 1vin69 | `PEER-COLLAB.7.3.1.9.7.3.5.1` | `done` | Linked profile diagnostics and enrolled stock DSH ACP wake and stop replay passed. |
+| 1vin68 | `PEER-COLLAB.7.3.1.9.7.3.5` | `done` | Rebuilt DSH enrollment and stock wake qualification passed. |
 | 1vin67 | `PEER-COLLAB.7.3.1.9.7.3.4.7` | `done` | Stock Pi prepared and adopted the exact saved conversation while retaining the listener and source. |
 | 1vin66 | `PEER-COLLAB.7.3.1.9.7.3.4` | `done` | Rebuilt Pi enrollment, wake and relocation passed their focused stock and linked controls. |
 | 1vin65 | `PEER-COLLAB.7.3.1.9.7.2.7.1` | `done` | Sent ANVIL the authorized route procedure and manual check-in fallback. |
@@ -102330,3 +102348,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same guard, the default stock Pi first-enrollment wake completed with child exit 0. It confirmed the exact owner, settled the original receipt and restored ordinary close. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook's Pi relocation contract with the verified stock command, preservation and idempotent adoption results.
 - Commit: REASONBRAID-REPAIR-2150 (leaf PEER-COLLAB.7.3.1.9.7.3.4.7).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.5.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2151 | Qualify rebuilt DSH enrollment and stock ACP wake
+- Behavior: The rebuilt managed listener applies the private DSH enrollment, exposes startup failure separately from mailbox readiness, and starts the stock ACP supervisor on an eligible arrival. The supervisor wakes the original conversation, settles the exact receipt and yields its temporary ownership. Enrollment replay preserves the explicit stop.
+- Limits: The checks used stock DSH 0.2.2-rc.5 with isolated mailbox and provider fixtures. Permanent host supervision, five-harness rollout and live peer wake remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock supervisor and worker startup had been exercised separately. Neither run showed that the rebuilt enrollment path itself launched the native supervisor with the exact existing private pairing.
+- [x] **ADDRESSED** — With the host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled` completed with child exit 0. The control woke the original saved conversation, settled receipts, yielded ownership, respected the active terminal and retained approval hold, and woke the queued arrival after an explicit restart. Enrollment replay kept the owner stopped.
+- [x] **NO REGRESSION** — The rebuilt `mailbox_commands` test binary ran `host_connect_binds_only_the_exact_private_dsh_profile --exact --test-threads=1` and passed in 16.73 seconds. It refused a world-readable overlay, accepted the private overlay, and kept the stream ready during unavailable-executable, early-exit and mismatched-grant diagnostics. After stop the launch observation was absent. `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook's DSH enrollment and private supervisor descriptions with the linked diagnostics and stock enrolled reproduction.
+- Commit: REASONBRAID-REPAIR-2151 (leaf PEER-COLLAB.7.3.1.9.7.3.5.1).

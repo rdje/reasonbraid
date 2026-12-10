@@ -147,6 +147,13 @@ def terminal(args, env, transcript_path, *, cwd=ROOT):
 
 def run_probe(server, directory, rb, pi):
     base = f"http://127.0.0.1:{server.server_port}"
+    state = directory / "cli"
+    state.mkdir(mode=0o700)
+    state_path = state / "state.json"
+    write_json(state_path, {"version": 3, "principals": {
+        "another-saved-role": {"kind": "role", "id": f"rol_{uuid.uuid4()}", "tenant": TENANT_ID, "server": base},
+    }, "threads": {}})
+    state_path.chmod(0o600)
     agent = directory / "pi-agent"
     sessions = agent / "sessions"
     sessions.mkdir(parents=True)
@@ -171,7 +178,7 @@ def run_probe(server, directory, rb, pi):
         f"import mailbox from {json.dumps(str(follower))};\n"
         'import { appendFileSync } from "node:fs";\n'
         "export default pi => {\n"
-        f"  mailbox(pi, {{ role: {json.dumps(ROLE_NAME)}, follow: true }});\n"
+        f"  mailbox(pi, {{ role: {json.dumps(ROLE_ID)}, follow: true }});\n"
         '  for (const kind of ["session_start", "session_shutdown"]) {\n'
         f"    pi.on(kind, (event, ctx) => appendFileSync({json.dumps(str(audit))},\n"
         '      JSON.stringify({kind, reason: event.reason, session: ctx.sessionManager.getSessionId()}) + "\\n"));\n'
@@ -185,7 +192,7 @@ def run_probe(server, directory, rb, pi):
     shim.chmod(0o700)
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
            "PROBE_RB": str(rb), "PROBE_RB_ERRORS": str(directory / "rb-errors.log"),
-           "REASONBRAID_CLI_STATE": str((directory / "cli").relative_to(ROOT)),
+           "REASONBRAID_CLI_STATE": str(state.relative_to(ROOT)),
            "REASONBRAID_PI_ONBOARDING_PROFILE": str(profile.relative_to(ROOT)),
            "PI_CODING_AGENT_DIR": str(agent), "TMPDIR": str(directory), "TMP": str(directory),
            "TEMP": str(directory), "BUN_INSTALL_CACHE_DIR": str(directory / "bun-cache"),
@@ -229,6 +236,7 @@ def run_probe(server, directory, rb, pi):
             "--session", str(session_file), "--extension", str(extension)]
     try:
         cli("connect", f"{base}/onboarding?tenant_id={TENANT_ID}", "--enroll", ROLE_NAME)
+        assert set(json.loads(state_path.read_text())["principals"]) == {ROLE_NAME, "another-saved-role"}
         first = wait_for(ready, "the original listener")
         write_json(directory / "original-listener.json", status())
         with terminal(args, env, directory / "first.tty") as first_pi:
@@ -247,7 +255,7 @@ def run_probe(server, directory, rb, pi):
             second = wait_for(lambda: ready(first), "the replacement listener", reopened)
             messages = json.loads(cli("inbox", "--as", ROLE_NAME, "--json"))["messages"]
             assert [(message["message_id"], message["body"]) for message in messages] == [(MESSAGE_ID, MESSAGE_BODY)]
-            print("Reopening the same Pi session restored its listener and queued mail.", flush=True)
+            print("The same Pi session restored its listener and queued mail by canonical role ID with two saved roles.", flush=True)
             reopened.send("/reload")
             wait_for(lambda: observed("session_start", "reload"), "Pi /reload", reopened)
             assert observed("session_shutdown", "reload") == 1 and ready() == second

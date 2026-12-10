@@ -54204,6 +54204,12 @@ silently promoted.
                 Coordination: send the active-turn mailbox wait procedure and
                   explain the unpaired Kimi observer. RGX used the interim
                   wait during the gate and retains its saved pairing identity.
+                Follow-up: Queue keeper report `msg_01a25de1b9e27a43972a6206c20f3874`
+                  recorded no acknowledgement for an additional 02:51 UTC
+                  clearance by 02:56 UTC on December 10. Request
+                  `msg_01a25de2b9b37c70821509dc54a1d0bc` asks RGX whether its
+                  interim wait was armed and when it saw the clearance. The
+                  delivery and wake causes remain open.
                 Acceptance: coordinate with RGX without touching its worktree.
                   Bind or verify the authorized original App Server route, then
                   observe an eligible exact arrival in ordinary idle. Keep the
@@ -54406,8 +54412,8 @@ silently promoted.
                         for its resumed native session. Ignore late or repeated
                         resume evidence and preserve a manual stop or hold.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3`
-                      Status: `pending` — allow exact guarded resume by saved role ID.
-                      Owner: engineering, before shared lifecycle rollout.
+                      Status: `done` — stock Pi resumed the exact listener by canonical role ID with multiple saved roles.
+                      Owner: engineering, REASONBRAID-REPAIR-2135 after clean `793179c55`.
                       Reproduction: select a Pi enrollment by its canonical
                         role ID from a state containing multiple saved roles.
                         Status and stop accept that ID. Guarded start requires
@@ -55117,7 +55123,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `pending` | Qualify guarded resume by canonical role ID with multiple saved roles before shared rollout. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.1.9` | `pending` | Make an unpaired Kimi observer distinguishable from a detected native harness. |
+| 1vin49 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `done` | The stock Pi probe restored the exact listener and queued mail by canonical role ID across multiple saved roles. |
 | 1vin48 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2` | `done` | Linked Codex, Claude Code, Kimi Code and DSH ACP owner checks passed. |
 | 1vin47 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.1` | `done` | The stock Pi owner and the authenticated Web control supplied exact supervisor-gap evidence. |
 | 1vin46 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.1` | `done` | The linked CLI stopped the exact supervisor gap and rejected a retired worker observation. |
@@ -55131,7 +55138,6 @@ silently promoted.
 | 1vin38 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.1` | `done` | The stock Desktop renderer reached the authenticated Fetch route and independent callers were refused. |
 | 1vin35 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.1` | `done` | The stock Desktop app resumed the exact session and reported identical plugin disposal for quit and process loss. |
 | 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify RGX's original Codex role after two host clearances required manual resume. |
-| 1vin37 | `PEER-COLLAB.7.3.1.9.7.1.9` | `pending` | Make an unpaired Kimi observer distinguishable from a detected native harness. |
 | 1vin33 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.2` | `done` | The stock DSH Web browser owner released and restored its exact mailbox listener. |
 | 1vin31 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.1` | `done` | The stock DSH Web registry admitted the exact owner's direct command and refused unrelated and canceled dispatch. |
 | 1vin30 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3` | `done` | The linked stock DSH ACP profile passed exact close and return while preserving the listener on ordinary EOF. |
@@ -101859,3 +101865,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same serial host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py`, `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked` and `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` each exited 0. They confirmed exact quit or close and resume, while preserving Claude Code `/clear` and abrupt loss, Kimi `/new` and operator stop, and DSH ACP transport EOF. Formatting, Python parsing and `git diff --check` passed. The host slot was released after all six guarded commands completed.
 - [x] **LOCKSTEP** — Update the mdBook's lifecycle scope and stock Codex reproduction. Preserve the qualified limits for DSH Web and Desktop and keep shared rollout separate.
 - Commit: REASONBRAID-REPAIR-2134 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.2.2.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2135 | Resume the exact listener by saved canonical role ID
+- Behavior: A guarded return with an exact native session accepts the already-saved canonical role ID and its saved server. The detached supervisor carries the same selector and revalidates the native exit before starting a worker for that binding. Pi passes its configured role even when the selection is canonical and several roles are saved.
+- Limits: Ordinary listener starts and legacy registration-only returns retain their saved-name selection. A canonical role ID saved at multiple server origins requires a saved name. The linked Pi result used an isolated mailbox. Shared activation and RGX's original Codex wake route remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py` against the previous checkout executable recorded the exact Pi quit, exited 1 waiting for the replacement and captured `Choose a saved role name to start its listener.` The fixture configured the canonical ID and saved a second role before onboarding the first.
+- [x] **ADDRESSED** — With `CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true`, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_excludes_aliases_and_can_restart_after_owner_exit -- --exact --test-threads=1` passed with one passing test in 8.77 seconds. It refused stale exit registrations, a different role, a canonical caller without native identity, a wrong configured origin, and a canonical ID saved on distinct origins. Two valid canonical returns waited on the old lock and shared one replacement. With the rebuilt executable, the stock Pi probe passed and restored the exact listener and queued mail.
+- [x] **NO REGRESSION** — The same linked test preserved worker registration, manual stop and exact legacy and native exit checks. The stock Pi probe preserved its current listener on `/reload` and abrupt loss. Formatting, Node syntax, Python parsing and `git diff --check` passed. The host slot was released after the two guarded commands finished.
+- [x] **LOCKSTEP** — Update the mdBook's CLI example, role and origin rules, and the stock Pi reproduction. Keep the pending harness diagnostic and peer wake cases distinct from the completed restart repair.
+- Commit: REASONBRAID-REPAIR-2135 (leaf PEER-COLLAB.7.3.1.9.7.4.5.2.2.3).

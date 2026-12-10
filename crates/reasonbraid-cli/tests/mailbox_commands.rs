@@ -6044,20 +6044,23 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         server: &origin,
         role: "primary",
     };
-    let resume = async |registration: &str, native: Option<&str>| {
+    let resume_by = async |selector: &str, registration: &str, native: Option<&str>| {
         let mut args = vec![
             "mailbox",
             "listener",
             "start",
             "--as",
-            "primary",
+            selector,
             "--if-exit-registration",
             registration,
         ];
         if let Some(native) = native {
             args.extend(["--native-session", native]);
         }
-        let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
+        rb_with_input(&fixture, None, &args, None).await
+    };
+    let resume = async |registration: &str, native: Option<&str>| {
+        let (ok, out, err) = resume_by("primary", registration, native).await;
         assert!(ok, "{err}");
         out
     };
@@ -6066,6 +6069,43 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         resume(replacement_registration, Some(native_session)).await,
         no_match
     );
+    for (selector, registration) in [
+        (&role, replacement_registration),
+        (&other, restarted_registration),
+    ] {
+        let (ok, out, err) = resume_by(selector, registration, Some(native_session)).await;
+        assert!(ok, "{err}");
+        assert_eq!(out, no_match);
+    }
+    let (ok, _, err) = resume_by(&role, restarted_registration, None).await;
+    assert!(!ok && err.contains("saved role name"), "{err}");
+    let (ok, _, err) = rb(
+        &fixture,
+        "http://127.0.0.1:9",
+        &[
+            "mailbox",
+            "listener",
+            "start",
+            "--as",
+            &role,
+            "--if-exit-registration",
+            restarted_registration,
+            "--native-session",
+            native_session,
+        ],
+    )
+    .await;
+    assert!(!ok && err.contains("This connection uses"), "{err}");
+    let mut ambiguous = state.clone();
+    let mut duplicate_role = ambiguous.principals["primary"].clone();
+    duplicate_role.server = Some("http://127.0.0.1:9".into());
+    ambiguous
+        .principals
+        .insert("other-origin".into(), duplicate_role);
+    ambiguous.save(&directory).unwrap();
+    let (ok, _, err) = resume_by(&role, restarted_registration, Some(native_session)).await;
+    assert!(!ok && err.contains("more than one server"), "{err}");
+    state.save(&directory).unwrap();
     for different in [
         None,
         Some("pi:replaced-session"),
@@ -6091,7 +6131,7 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         no_match
     );
     std::fs::write(&state_path, bound_exit).unwrap();
-    let matches = {
+    let ((first_ok, first_output, first_error), (second_ok, second_output, second_error)) = {
         use rustix::fs::{flock, FlockOperation};
         let draining_worker =
             std::fs::File::open(directory.join("listeners").join(binding).join("state.lock"))
@@ -6099,8 +6139,8 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         flock(&draining_worker, FlockOperation::NonBlockingLockExclusive).unwrap();
         let mut resumes = Box::pin(async {
             tokio::join!(
-                resume(restarted_registration, Some(native_session)),
-                resume(restarted_registration, Some(native_session))
+                resume_by(&role, restarted_registration, Some(native_session)),
+                resume_by(&role, restarted_registration, Some(native_session))
             )
         });
         assert!(
@@ -6112,9 +6152,11 @@ async fn role_listener_excludes_aliases_and_can_restart_after_owner_exit() {
         drop(draining_worker);
         resumes.await
     };
+    assert!(first_ok, "{first_error}");
+    assert!(second_ok, "{second_error}");
     assert!(
-        matches.0.contains("Mailbox listener ready.")
-            || matches.1.contains("Mailbox listener ready.")
+        first_output.contains("Mailbox listener ready.")
+            || second_output.contains("Mailbox listener ready.")
     );
     let resumed_status = owner_status("same-role", true).await;
     assert!(resumed_status["session_exit"].is_null());

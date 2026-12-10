@@ -1323,9 +1323,18 @@ mailbox listener to resume.` and preserves the retained exit. Duplicate resume
 requests share one supervisor. Verify the replacement worker and its new
 registration with `status --stream --owner`.
 
-The trusted Pi follower uses these commands with its native session lease
-and the enrolled saved name for start. A Pi setup that selects the role by
-bare canonical ID needs a unique saved default to restart automatically.
+For a verified native return, `--as` also accepts the canonical role ID with
+its saved server. This works when other roles are present in the same CLI
+state. Choose a saved role name when that ID appears on multiple saved
+servers. Ordinary starts and legacy registration-only returns use saved names.
+
+```bash
+rb mailbox listener start --as "$ROLE_ID" --server "$REASONBRAID_ORIGIN" \
+  --if-exit-registration "$EXIT_REGISTRATION" --native-session "$native_session"
+```
+
+The trusted Pi follower uses its enrolled role and exact native session for
+both stop and return, including when its configuration selects the role ID.
 The checkout also wires the enrolled Claude Code terminal hooks, the Kimi
 Code and Codex terminal launchers, and the DSH ACP owner's explicit close
 and resume. [Harness exit monitoring](harness-events.md#automatic-cleanup-on-intentional-exit)

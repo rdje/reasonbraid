@@ -163,8 +163,8 @@ async function updateManagedListener(owner, ctx, action) {
         } else {
             const exit = status.session_exit;
             if (typeof exit?.registration === "string" && exit.native?.harness === "pi" && exit.native.session === session) {
-                const startRole = owner.binding.savedRole ? ["--as", owner.binding.savedRole] : [];
-                await exec("rb", ["mailbox", "listener", "start", ...startRole, `--server=${server}`,
+                const startRole = owner.binding.savedRole ?? roleId;
+                await exec("rb", ["mailbox", "listener", "start", "--as", startRole, `--server=${server}`,
                     "--if-exit-registration", exit.registration, "--native-session", nativeSession], { ...options, timeout: 12000 });
             }
         }

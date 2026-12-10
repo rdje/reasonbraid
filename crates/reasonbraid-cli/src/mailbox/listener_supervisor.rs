@@ -4,8 +4,12 @@ use super::{
     listener_path, listener_should_run, listener_status, mailbox_role_name, role_mailbox,
     ActivityVerbosity, ListenerSessionExit, ListenerStreamState,
 };
-use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
+use crate::{
+    resolve_principal, state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef,
+    StateFile,
+};
 use clap::ValueEnum;
+use reasonbraid_core::AgentRoleId;
 use rustix::process::Signal;
 use std::io::{self, Write};
 use std::os::unix::process::ExitStatusExt;
@@ -47,6 +51,45 @@ impl From<bool> for ListenerStartCondition {
     }
 }
 
+fn resolve_listener_role<'a>(
+    cfg: &Config,
+    state: &'a StateFile,
+    selector: &'a str,
+    explicit_server: bool,
+    condition: &ListenerStartCondition,
+    saved_name_error: &'static str,
+) -> Result<(ApiClient, PrincipalRef, &'a str), CliError> {
+    let is_saved_name = state.principals.contains_key(selector);
+    let native_return = matches!(condition, ListenerStartCondition::AfterSessionExit(exit) if exit.native.is_some());
+    if !is_saved_name && (!native_return || selector.parse::<AgentRoleId>().is_err()) {
+        return Err(CliError::usage(saved_name_error.into()));
+    }
+    let (api, role) = role_mailbox(cfg, state, Some(selector), explicit_server)?;
+    if is_saved_name {
+        return Ok((api, role, selector));
+    }
+
+    let name = state
+        .principals
+        .iter()
+        .find_map(|(name, saved)| {
+            if saved.kind != "role"
+                || saved.id != role.id
+                || saved.server.as_deref() != Some(api.base.as_str())
+            {
+                return None;
+            }
+            // A saved name that itself parses as an ID must resolve to this same role.
+            resolve_principal(state, name)
+                .is_ok_and(|candidate| candidate.kind == "role" && candidate.id == role.id)
+                .then_some(name.as_str())
+        })
+        .ok_or_else(|| {
+            CliError::usage("Save this role on its server before resuming the listener.".into())
+        })?;
+    Ok((api, role, name))
+}
+
 /// Start one independent supervisor and report its observed subscription state.
 pub async fn run_listener_start(
     cfg: &Config,
@@ -73,13 +116,15 @@ pub async fn run_listener_start_when(
     explicit_server: bool,
     condition: ListenerStartCondition,
 ) -> Result<String, CliError> {
-    let name = mailbox_role_name(state, selected_role)?;
-    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
-    if !state.principals.contains_key(name) {
-        return Err(CliError::usage(
-            "Choose a saved role name to start its listener.".into(),
-        ));
-    }
+    let selector = mailbox_role_name(state, selected_role)?;
+    let (api, role, _) = resolve_listener_role(
+        cfg,
+        state,
+        selector,
+        explicit_server,
+        &condition,
+        "Choose a saved role name to start its listener.",
+    )?;
     let path = listener_path(cfg, &api, &role);
     let preserve_stop = matches!(condition, ListenerStartCondition::PreserveStop);
     if matches!(condition, ListenerStartCondition::AfterSessionExit(_))
@@ -99,7 +144,7 @@ pub async fn run_listener_start_when(
     let mut launch = Command::new(executable);
     launch
         .args(["mailbox", "listener", "supervise", "--detached"])
-        .arg(format!("--as={name}"))
+        .arg(format!("--as={selector}"))
         .args(["--server", &api.base])
         .env("REASONBRAID_CLI_STATE", &cfg.state_dir)
         .stdin(Stdio::null())
@@ -234,13 +279,15 @@ pub async fn run_listener_supervisor_when(
             CliError::state(format!("Could not detach the mailbox supervisor: {error}"))
         })?;
     }
-    let name = mailbox_role_name(state, selected_role)?;
-    if !state.principals.contains_key(name) {
-        return Err(CliError::usage(
-            "Choose a saved role name with --as ROLE_NAME to supervise its mailbox.".into(),
-        ));
-    }
-    let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
+    let selector = mailbox_role_name(state, selected_role)?;
+    let (api, role, name) = resolve_listener_role(
+        cfg,
+        state,
+        selector,
+        explicit_server,
+        &condition,
+        "Choose a saved role name with --as ROLE_NAME to supervise its mailbox.",
+    )?;
     let path = listener_path(cfg, &api, &role);
     let managed = path.join("managed");
     let generation = Uuid::now_v7().to_string();

@@ -1228,9 +1228,9 @@ rb mailbox listener start --as myproject-agent --preserve-stop
 ```
 
 Run the command from the enrolled worktree and saved state. It restores
-a missing supervisor when the saved role is eligible to run and leaves
-an existing listener in place. Each recovery attempt preserves a
-recorded stop. Plain `listener start` remains the explicit operator start.
+a missing supervisor when the saved role has a verified server and is
+eligible to run. Recovery keeps an existing listener or a recorded stop.
+Plain `listener start` remains the explicit operator start.
 The paired harness can also resume an intentional native exit through its
 exact native return path. The linked supervisor test restored a lost
 supervisor and reissued recovery against the same subscription. It also
@@ -1410,7 +1410,19 @@ ordinary enrollment on a later pass. To select a single role, add `"role":
 state store, `rb mailbox listener saved-roles` prints the discovered names
 as JSON. Aliases for the same role and origin share one listener. For a
 legacy state entry without an origin, the host first verifies and saves
-the existing mailbox connection.
+the existing mailbox connection. Use the role's existing private ID, its
+original tenant link and the exact local alias in the enrolled worktree.
+
+```bash
+printf '%s\n' "$REASONBRAID_ROLE" |
+  rb mailbox connect "$ONBOARDING_URL" --as myproject-agent --save-only
+```
+
+An unverified legacy role is omitted from automatic discovery. If the
+catalog names it explicitly, recovery reports that the origin must be
+saved before it can start a listener. The host can complete the migration
+using the existing enrollment. This guard is implemented in the checkout.
+The rebuilt listener check and shared rollout remain pending.
 
 The host uses the saved origin and wake profile for each entry. Reconciliation
 preserves an existing listener or a recorded stop and recovers a missing
@@ -1486,9 +1498,10 @@ access, system startup and reboot remain to be verified.
 #### Reconcile wake for a saved mailbox role
 
 On macOS and Linux, the checkout managed listener can apply the host's
-wake profile to an existing Codex, Claude Code, Kimi Code, Pi or DSH role
-without a new enrollment. From the peer's worktree and saved CLI state,
-the host can register one profile for its existing role. Use `codex`,
+wake profile to an existing Codex, Claude Code, Kimi Code, Pi or DSH role.
+`rb mailbox listener reconcile` requires a verified saved server. From
+the peer's worktree and saved CLI state, the host can register one profile
+for its existing role. Use `codex`,
 `claude`, `kimi`, `pi`, or `dsh` for `--harness`.
 
 ```bash

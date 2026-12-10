@@ -676,6 +676,9 @@ pub async fn run_listener_reconcile(
         .ok_or_else(|| {
             CliError::usage("Choose a saved role name to reconcile its listener.".into())
         })?;
+    if saved.server.is_none() {
+        return Err(listener_origin_required());
+    }
     let (api, role) = role_mailbox(cfg, state, Some(name), explicit_server)?;
     let (tenant, canonical_name) = verified_mailbox_enrollment(&api, &role, saved).await?;
     let path = listener_path(cfg, &api, &role);
@@ -744,6 +747,14 @@ async fn verified_mailbox_enrollment(
         .parse()
         .map_err(|_| CliError::Malformed("the server returned an invalid mailbox tenant".into()))?;
     Ok((tenant, identity.name))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn listener_origin_required() -> CliError {
+    CliError::usage(
+        "Verify and save this role's server with rb mailbox connect before automatic listener recovery."
+            .into(),
+    )
 }
 
 fn mailbox_role_name<'a>(

@@ -506,7 +506,7 @@ struct MailboxMessageArgs {
 enum MailboxListenerCommand {
     /// Start a supervised mailbox listener for the saved role.
     Start {
-        /// Recover a missing listener while preserving a recorded stop.
+        /// Recover a verified saved role while preserving a recorded stop.
         #[arg(long, conflicts_with = "if_exit_registration")]
         preserve_stop: bool,
         /// Resume only the listener stopped for this recorded session exit.
@@ -516,7 +516,7 @@ enum MailboxListenerCommand {
         #[arg(long, requires = "if_exit_registration")]
         native_session: Option<reasonbraid_cli::mailbox::ListenerNativeSession>,
     },
-    /// Apply a host wake profile to the saved role while preserving holds.
+    /// Apply a host wake profile to a verified saved role while preserving holds.
     Reconcile,
     /// Save a private host wake profile for the managed worker to discover.
     SaveWakeProfile {

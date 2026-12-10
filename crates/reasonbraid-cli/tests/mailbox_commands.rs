@@ -2729,11 +2729,65 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
             server: None,
         },
     );
+    before.principals.insert(
+        "myproject-agent".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: role.clone(),
+            tenant: tenant.clone(),
+            server: None,
+        },
+    );
     before.save(&original).unwrap();
     let previous = std::fs::read(original.join("state.json")).unwrap();
     let input = format!("{role}\n");
     let link = format!("{base}/onboarding?tenant_id={tenant}");
     let wrong = format!("{base}/onboarding?tenant_id={}", TenantId::new());
+
+    let recovery_commands: &[&[&str]] = &[
+        &[
+            "mailbox",
+            "listener",
+            "start",
+            "--as",
+            "myproject-agent",
+            "--preserve-stop",
+        ],
+        &[
+            "mailbox",
+            "listener",
+            "supervise",
+            "--as",
+            "myproject-agent",
+            "--detached",
+            "--preserve-stop",
+        ],
+        &[
+            "mailbox",
+            "listener",
+            "reconcile",
+            "--as",
+            "myproject-agent",
+        ],
+    ];
+    for args in recovery_commands {
+        let (ok, out, err) = timeout(
+            Duration::from_secs(8),
+            rb_with_input(&fixture, Some(&base), args, None),
+        )
+        .await
+        .expect("legacy automatic recovery should refuse before starting a listener");
+        assert!(
+            !ok && out.is_empty() && err.contains("Verify and save this role's server"),
+            "{out}: {err}"
+        );
+    }
+    assert!(requests.lock().await.is_empty());
+    assert!(!original.join("listeners").exists());
+    assert_eq!(
+        std::fs::read(original.join("state.json")).unwrap(),
+        previous
+    );
 
     let (ok, help, err) =
         rb_with_input(&fixture, None, &["mailbox", "connect", "--help"], None).await;

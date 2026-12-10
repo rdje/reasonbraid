@@ -54690,6 +54690,41 @@ silently promoted.
                     definition failed the ownership check. Catalog, state
                     and reports remain on the repository volume. System
                     registration and boot remain separate parent checks.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.7`
+                  Status: `done` — implemented the verified-origin condition for recovery.
+                  Owner: engineering, REASONBRAID-REPAIR-2158 after clean `bb17c34fc`.
+                  Reproduction: state-store discovery excludes roles without
+                    saved origins. An explicit catalog role bypasses that
+                    discovery and reaches `listener start --preserve-stop`.
+                    The listener resolver then falls back to the CLI default
+                    or configured origin. The detached recovery checks that
+                    same unverified route again.
+                  Impact: an older role could subscribe to or create
+                    listener state for an unintended server during host recovery.
+                  Acceptance: refuse this before any request or listener
+                    state write in both launch and detached recovery. Refuse
+                    automatic wake profile reconciliation before it can apply
+                    to an unverified origin. Retain the ordinary manual
+                    legacy route and the verified connection workflow.
+                  Evidence: the previous checkout CLI reproduced the fallback
+                    and released the fixture listener. The updated Rust
+                    sources parsed and formatted. Linked qualification
+                    waits for the shared compiler window.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.8`
+                  Status: `pending` — verify the rebuilt origin guard and legacy route.
+                  Owner: engineering, guarded compiler window after the existing host reservations.
+                  Acceptance: rerun `connect_saves_an_existing_role_and_reuses_its_verified_server`
+                    and `role_listener_supervisor_recovers_its_worker_and_honors_stop`
+                    using the rebuilt CLI. Verify the three automatic paths
+                    refuse before any request or listener write. Reconnect
+                    the old role through its confirmed tenant, retain the
+                    alias and start one ready supervisor. Verify the
+                    explicit and native stop paths retain their behavior.
+                  Window: SpecForge reports a revised 12:05 UTC release
+                    target, then ANVIL and LinkedSpec hold prior claims.
+                    Archogen offered ReasonBraid six minutes before its
+                    requested window. Wait for actual handoff and memory
+                    admission before starting a serial build.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55567,7 +55602,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Qualify native launchd restart with volume permission, actual system startup and migration. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Continue migration and verify the origin guard in the compiler window. Native macOS restart and system boot remain open. |
+| 1vin75 | `PEER-COLLAB.7.3.1.9.7.4.1.7` | `done` | Automatic recovery requires a saved verified origin in the checkout. Linked checks are scheduled. |
 | 1vin74 | `PEER-COLLAB.7.3.1.9.7.4.1.5` | `done` | Moved report opening into the supervisor and replayed restart. |
 | 1vin73 | `PEER-COLLAB.7.3.1.9.7.4.1.4` | `done` | The generated macOS LaunchDaemon passed native validation and its command recovered the fixtures. |
 | 1vin72 | `PEER-COLLAB.7.3.1.9.7.4.1.3` | `done` | The host discovered existing and newly saved connections without a per-role catalog edit. |
@@ -102608,3 +102644,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **OWNERSHIP** — Record the director's three DBIQNP discussions as proposed work with a revisit trigger after the current watcher rollout.
 - [x] **FOCUSED CHECK** — `python3 -B scripts/check_frontier_status.py`, `python3 -B scripts/census_relative_leaf_refs.py --check` and `git diff --check` passed. The current book describes implemented behavior and its generated review surface includes this discussion record.
 - Commit: REASONBRAID-REPAIR-2157 (leaf PEER-COLLAB.6.6.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.7
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2158 | Require a saved origin for automatic listener recovery
+- Behavior: Stop-preserving starts, their detached supervisors and wake profile reconciliation require a verified saved role origin before they can contact the server or modify listener state. The host can verify and save a legacy role under its existing alias using `mailbox connect`.
+- Limits: Implementation only. The previous binary reproduced the defect and the changed Rust sources passed formatting. The rebuilt results remain under `PEER-COLLAB.7.3.1.9.7.4.1.8`. Shared activation and automatic migration remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous checkout binary omitted an originless version-one role from `saved-roles` and nevertheless opened a ready subscription when recovery explicitly named the role and the CLI configuration supplied the isolated loopback origin. The test stopped and released the fixture listener.
+- [x] **ADDRESSED** — Apply the origin guard in the common stop-preserving listener resolver and in profile reconciliation before network or write work. Extend the linked connect regression with the originless role, all three refusals, empty request history, no listener directory and byte-preserved state.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on the four edited Rust files. `git diff --check` passed. The linked assertions await the confirmed compiler window, as SpecForge explained in `msg_01a25fc413767b3282447332d65c3d0c`.
+- [x] **NO REGRESSION** — The checked source keeps manual startup, exact native return and verified stop-preserving recovery on their existing paths. The scheduled rebuilt control covers their runtime behavior.
+- [x] **LOCKSTEP** — Document the verified-origin condition, the host migration command, and the current qualification boundary in the mdBook.
+- Commit: REASONBRAID-REPAIR-2158 (leaf PEER-COLLAB.7.3.1.9.7.4.1.7).

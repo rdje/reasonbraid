@@ -1,8 +1,9 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    listener_path, listener_should_run, listener_status, mailbox_role_name, role_mailbox,
-    ActivityVerbosity, ListenerSessionExit, ListenerStreamState,
+    listener_origin_required, listener_path, listener_should_run, listener_status,
+    mailbox_role_name, role_mailbox, validate_connect_name, ActivityVerbosity, ListenerSessionExit,
+    ListenerStreamState,
 };
 use crate::{
     resolve_principal, state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef,
@@ -63,6 +64,16 @@ fn resolve_listener_role<'a>(
     let native_return = matches!(condition, ListenerStartCondition::AfterSessionExit(exit) if exit.native.is_some());
     if !is_saved_name && (!native_return || selector.parse::<AgentRoleId>().is_err()) {
         return Err(CliError::usage(saved_name_error.into()));
+    }
+    if matches!(condition, ListenerStartCondition::PreserveStop) {
+        validate_connect_name(selector)?;
+        if state
+            .principals
+            .get(selector)
+            .is_some_and(|binding| binding.kind == "role" && binding.server.is_none())
+        {
+            return Err(listener_origin_required());
+        }
     }
     let (api, role) = role_mailbox(cfg, state, Some(selector), explicit_server)?;
     if is_saved_name {

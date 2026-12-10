@@ -57,6 +57,10 @@ pub(super) struct EnrollmentProfile {
 }
 
 impl EnrollmentProfile {
+    pub(super) fn into_native_session(self) -> String {
+        self.grant.session_id
+    }
+
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_KIMI_ONBOARDING_PROFILE";
 
     pub(super) fn from_path(

@@ -63,6 +63,16 @@ pub(super) struct EnrollmentProfile {
 }
 
 impl EnrollmentProfile {
+    pub(super) fn into_native_session(self) -> Result<String, CliError> {
+        let grant = require_grant(&self.grant)?;
+        if grant.role != self.role {
+            return Err(CliError::usage(
+                "The Claude Code wake grant names a different enrollment.".into(),
+            ));
+        }
+        Ok(grant.session)
+    }
+
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_CLAUDE_ONBOARDING_PROFILE";
 
     pub(super) fn from_path(

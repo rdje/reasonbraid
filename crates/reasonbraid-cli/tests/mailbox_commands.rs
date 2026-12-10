@@ -88,6 +88,33 @@ async fn assert_expected_native_pairing(
             json!({"harness":harness, "state":state})
         );
     }
+
+    use sha2::{Digest, Sha256};
+    let (ok, out, err) = rb_with_input(
+        fixture,
+        None,
+        &[
+            "mailbox",
+            "listener",
+            "health",
+            "--as",
+            alias,
+            "--expect-enrolled-session",
+        ],
+        None,
+    )
+    .await;
+    assert!(ok && !out.contains(session), "{out}: {err}");
+    let health: Value = serde_json::from_str(&out).unwrap();
+    let digest = format!("{:x}", Sha256::digest(format!("{harness}:{session}")));
+    assert_eq!(
+        health["enrollment_expectation"],
+        json!({"state": "verified", "session_digest": digest})
+    );
+    assert_eq!(
+        health["native_pairing"],
+        json!({"harness": harness, "state": "matching"})
+    );
 }
 
 async fn rb_with_input(

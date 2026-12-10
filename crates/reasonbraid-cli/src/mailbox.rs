@@ -16,6 +16,8 @@ mod dsh_acp_owner;
 mod dsh_managed_wake;
 mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod host_wake_expectation;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_acp;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_cli;
@@ -256,7 +258,7 @@ pub enum HostWakeHarness {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 struct HostWakeSource {
     harness: HostWakeHarness,
@@ -295,6 +297,10 @@ impl HostWakeSource {
         if let Some(source) = Self::from_environment()? {
             return Ok(Some(source));
         }
+        Self::saved(path)
+    }
+
+    fn saved(path: &std::path::Path) -> Result<Option<Self>, CliError> {
         state_store::MailboxRecord::read_current(&path.join(HOST_WAKE_SOURCE))?
             .map(Self::decode)
             .transpose()
@@ -323,12 +329,16 @@ impl HostWakeSource {
             .map_err(|_| CliError::state("Invalid saved host wake profile source.".into()))
     }
 
-    fn save_for_listener(&self, path: &std::path::Path) -> Result<(), CliError> {
+    fn save_for_listener(
+        &self,
+        path: &std::path::Path,
+    ) -> Result<state_store::MailboxRecord, CliError> {
         let bytes = serde_json::to_vec(self).map_err(|_| {
             CliError::state("Could not encode the host wake profile source.".into())
         })?;
-        state_store::MailboxRecord::open_with_observers(&path.join(HOST_WAKE_SOURCE))?
-            .publish(&bytes)
+        let record = state_store::MailboxRecord::open_with_observers(&path.join(HOST_WAKE_SOURCE))?;
+        record.publish(&bytes)?;
+        Ok(record)
     }
 
     fn load(
@@ -365,6 +375,17 @@ impl HostWakeSource {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 impl HostWakeProfile {
+    fn expected_session(self) -> Result<ListenerNativeSession, CliError> {
+        let (harness, session) = match self {
+            Self::Codex(profile) => (HostWakeHarness::Codex, profile.into_native_session()),
+            Self::Claude(profile) => (HostWakeHarness::Claude, profile.into_native_session()?),
+            Self::Kimi(profile) => (HostWakeHarness::Kimi, profile.into_native_session()),
+            Self::Pi(profile) => (HostWakeHarness::Pi, profile.into_native_session()),
+            Self::Dsh(profile) => (HostWakeHarness::Dsh, profile.into_native_session()),
+        };
+        ListenerNativeSession::new(harness, session)
+    }
+
     fn install(
         self,
         cfg: &Config,
@@ -410,6 +431,7 @@ impl HostWakeInstallation {
 struct OnboardingWakeProfile {
     source: HostWakeSource,
     profile: HostWakeProfile,
+    canonical_role: String,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -423,7 +445,11 @@ impl OnboardingWakeProfile {
             return Ok(None);
         };
         let profile = source.load(server, tenant, name)?;
-        Ok(Some(Self { source, profile }))
+        Ok(Some(Self {
+            source,
+            profile,
+            canonical_role: name.to_owned(),
+        }))
     }
 
     fn apply(
@@ -434,15 +460,19 @@ impl OnboardingWakeProfile {
         install_now: bool,
     ) -> Result<String, CliError> {
         let retained = state_store::require_ignored_mailbox_host_profile(&self.source.path).is_ok();
-        if retained {
-            self.source
-                .save_for_listener(&listener_path(cfg, api, role))?;
-        }
+        let authorization = if retained {
+            let path = listener_path(cfg, api, role);
+            let _source_lock = self.source.save_for_listener(&path)?;
+            host_wake_expectation::remember(&path, &self.source, &self.canonical_role)
+        } else {
+            Ok(())
+        };
         let mut output = if install_now {
             self.profile.install(cfg, api, role)?.describe()
         } else {
             String::new()
         };
+        authorization?;
         if !retained {
             output.push_str(
                 "Automatic profile retry across restarts requires an ignored host profile file.\n",
@@ -469,18 +499,26 @@ fn apply_host_wake_profile(
     tenant: TenantId,
     name: &str,
 ) -> Result<HostWakeInstallation, HostWakeApplyError> {
-    let (source, _source_lock) = HostWakeSource::lock_for_install(path)
+    let (source, source_lock) = HostWakeSource::lock_for_install(path)
         .map_err(HostWakeApplyError::Source)?
         .ok_or_else(|| {
             HostWakeApplyError::Source(CliError::usage(
                 "Provide a host wake profile for this mailbox role.".into(),
             ))
         })?;
-    source
+    let profile = source
         .load(&api.base, tenant, name)
-        .map_err(HostWakeApplyError::Source)?
+        .map_err(HostWakeApplyError::Source)?;
+    let authorization = if source_lock.is_some() {
+        host_wake_expectation::remember(path, &source, name)
+    } else {
+        Ok(())
+    };
+    let installation = profile
         .install(cfg, api, role)
-        .map_err(HostWakeApplyError::Install)
+        .map_err(HostWakeApplyError::Install)?;
+    authorization.map_err(HostWakeApplyError::Source)?;
+    Ok(installation)
 }
 
 /// Enroll or verify a role, save its connection, and start its local listener.
@@ -769,7 +807,7 @@ pub fn run_listener_save_wake_profile(
         harness,
         path: profile,
     };
-    source.save_for_listener(&listener_path(cfg, &api, &role))?;
+    let _source_lock = source.save_for_listener(&listener_path(cfg, &api, &role))?;
     Ok(
         "Saved the host wake profile location. Check rb mailbox listener status --harness.\n"
             .into(),
@@ -1100,14 +1138,52 @@ pub fn run_listener_health(
 ) -> Result<String, CliError> {
     let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
+    let health = listener_health(&path, &api, &role, expect_native_session)?;
+    Ok(format!("{health}\n"))
+}
+
+/// Inspect the saved host authorization and installed listener independently.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_enrolled_health(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    use host_wake_expectation::Observation;
+
+    let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let observed = host_wake_expectation::observe(&path, &api, &role);
+    let mut health = listener_health(&path, &api, &role, observed.session())?;
+    let stable = if observed == host_wake_expectation::observe(&path, &api, &role) {
+        observed
+    } else {
+        health["lifecycle"] = json!({"state": "unverified"});
+        if let Some(report) = health.as_object_mut() {
+            report.remove("native_pairing");
+        }
+        Observation::Unavailable
+    };
+    health["enrollment_expectation"] = stable.report();
+    Ok(format!("{health}\n"))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn listener_health(
+    path: &std::path::Path,
+    api: &ApiClient,
+    role: &PrincipalRef,
+    expect_native_session: Option<&ListenerNativeSession>,
+) -> Result<Value, CliError> {
     let managed = path.join("managed");
     let observe_stop =
         || listener_exit::ListenerStopObservation::observe(&managed, expect_native_session);
     let mut lifecycle = observe_stop();
-    let mut supervision = listener_worker::observe_supervision(&path)?;
-    let native_pairing = expect_native_session
-        .map(|session| native_pairing_observation(&path, &api, &role, session));
-    if native_pairing.is_some() && supervision != listener_worker::observe_supervision(&path)? {
+    let mut supervision = listener_worker::observe_supervision(path)?;
+    let native_pairing =
+        expect_native_session.map(|session| native_pairing_observation(path, api, role, session));
+    if native_pairing.is_some() && supervision != listener_worker::observe_supervision(path)? {
         supervision = listener_worker::SupervisionStatus::Unverified;
     }
     if lifecycle != observe_stop() {
@@ -1122,7 +1198,7 @@ pub fn run_listener_health(
     if let Some(native_pairing) = native_pairing {
         health["native_pairing"] = native_pairing;
     }
-    Ok(format!("{health}\n"))
+    Ok(health)
 }
 
 /// Resolve the saved mailbox addressed by an exact observed binding.

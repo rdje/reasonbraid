@@ -77,6 +77,10 @@ struct EnrollmentPairing {
 }
 
 impl EnrollmentProfile {
+    pub(in crate::mailbox) fn into_native_session(self) -> String {
+        self.grant.pairing.thread_id
+    }
+
     pub(in crate::mailbox) const ENVIRONMENT: &str = "REASONBRAID_CODEX_ONBOARDING_PROFILE";
 
     pub(in crate::mailbox) fn from_path(

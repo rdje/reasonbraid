@@ -97,6 +97,10 @@ pub(super) struct EnrollmentProfile {
 }
 
 impl EnrollmentProfile {
+    pub(super) fn into_native_session(self) -> String {
+        self.profile.grant.session
+    }
+
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_PI_ONBOARDING_PROFILE";
 
     pub(super) fn from_path(

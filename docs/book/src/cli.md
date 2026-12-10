@@ -1413,6 +1413,20 @@ names are `codex`, `claude`, `kimi`, `pi` and `dsh`.
 rb mailbox listener health --as myproject-agent --expect-native-session "codex:$CODEX_THREAD_ID"
 ```
 
+Use `--expect-enrolled-session` to compare against the host's saved
+enrollment for this role. Choose one expectation option per run.
+
+```bash
+rb mailbox listener health --as myproject-agent --expect-enrolled-session
+```
+
+The checkout reads the retained profile authorized during enrollment or
+managed reconciliation. `enrollment_expectation` reports `verified`
+with a session digest, `missing` when no authority has been saved, or
+`unavailable` when it cannot verify that evidence. The expected session
+comes from the authorized profile and the pairing observation comes from
+the installed listener binding.
+
 The optional `native_pairing` observation reports `matching`,
 `mismatched`, `missing` or `unavailable`. It includes the harness name
 and keeps the session identifier private. A worker change detected
@@ -1425,7 +1439,7 @@ supervision and pairing.
 - `clear` means the control allows a worker to run or has yet to record
   a state.
 - `expected_session_exit` means the retained exit belongs to the exact
-  harness and session supplied with `--expect-native-session`.
+  harness and session selected by the expectation option.
 - `different_session_exit` means the retained exit names a different
   native session or harness.
 - `unscoped_session_exit` means an exit is recorded and comparison
@@ -1437,9 +1451,10 @@ supervision and pairing.
 
 An intentional exit can produce a report with `supervision.state` set
 to `absent` and `lifecycle.state` set to `expected_session_exit`. The
-reply keeps the departed session ID private. Use the CLI to inspect this
-checkout observation for one role. Linked qualification and fleet
-rollout remain pending.
+reply keeps the departed session ID private. The explicit expectation
+passed linked checks for all five harnesses, and stock Pi passed the
+catalog quit and reopen control. Linked verification of the saved
+expectation option and fleet rollout remain pending.
 
 #### Supervise registered mailbox listeners on the host
 

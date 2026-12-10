@@ -101,6 +101,10 @@ impl Grant {
 }
 
 impl EnrollmentProfile {
+    pub(super) fn into_native_session(self) -> String {
+        self.session
+    }
+
     pub(super) const ENVIRONMENT: &str = "REASONBRAID_DSH_ONBOARDING_PROFILE";
 
     pub(super) fn from_path(

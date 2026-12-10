@@ -54993,8 +54993,8 @@ silently promoted.
                           after restart. The fixture refused unsafe store
                           permissions and protected the saved snapshot.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2`
-                        Status: `pending` — verify the expected native session from authorized enrollment.
-                        Owner: engineering, private enrollment authority for independent health.
+                        Status: `done` — implemented the saved enrollment expectation. Linked verification is owned by `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1`.
+                        Owner: engineering, REASONBRAID-REPAIR-2194 after clean `aa90bc0aa`.
                         Acceptance: recover the host-authorized expected
                           native session for Codex, Claude Code, Kimi Code,
                           Pi and DSH from the exact saved enrollment. Keep
@@ -55004,6 +55004,36 @@ silently promoted.
                           expectation and fail closed for absent or invalid
                           evidence. Scope automatic reminder consumption
                           and fleet activation under the parent.
+                        Evidence: the checkout retains the verified name
+                          and exact relative profile source and reads it
+                          independently of the installed pairing. The CLI
+                          uses a stable digest and marks missing, invalid
+                          or changing evidence explicitly. Formatting passed
+                          and five integration assertions are authored.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1`
+                          Status: `pending` — link and run saved enrollment expectation controls.
+                          Owner: engineering, guarded focused build and five harness controls.
+                          Acceptance: run the new unit control for missing
+                            and replaced authorization. Rerun the five exact
+                            host enrollment integration controls with their
+                            added saved-profile assertions. Confirm the
+                            explicit expectation retains its behavior.
+                          Window: Archogen offered four minutes after its
+                            first commit around 20:05 UTC in
+                            `msg_01a26175c3af7602a65bbda103b3a982`.
+                            ReasonBraid accepted in
+                            `msg_01a261764d8b7982a43f1d49aab88a1b`.
+                            Wait for explicit OPEN and native admission,
+                            then hand back at actual OUT.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3`
+                        Status: `pending` — use saved enrollment expectations in scoped host health.
+                        Owner: engineering, automatic pairing verification for discovered roles.
+                        Acceptance: request authorized enrollment health
+                          when inspecting a directly selected saved store.
+                          Preserve exact catalog expectations, role scope,
+                          conflict detection and safe failure when evidence
+                          is missing or changes. Keep reminder dispatch
+                          authorization and fleet activation separately owned.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56284,7 +56314,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `pending` | Verify a native-session expectation from the exact authorized enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3` | `pending` | Inspect directly discovered roles using the host-authorized enrollment expectation. |
+| 1vin114 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `pending` | Link the authorized expectation controls after Archogen's explicit OPEN. |
+| 1vin112 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `done` | Implemented read-only detection from the exact authorized profile. Formatting passed and linked verification is queued. |
 | 1vin113 | `PEER-COLLAB.7.3.1.9.7.4.4.1.2` | `done` | Verified isolated host reminder delivery and durable settlement through the rebuilt CLI. |
 | 1vin111 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.1` | `done` | Verified direct saved-store discovery through emitted and native startup, with restart, late enrollment and stop controls. |
 | 1vin110 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.2` | `done` | Verified command and native macOS scoped restart, retained stop, new enrollment and cleanup. |
@@ -103829,3 +103861,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control produced no notice for a healthy watcher, retained recovery alongside health and exercised only local fixture state.
 - [x] **LOCKSTEP** — Update the mdBook with the completed linked supervisor delivery control and its deployment boundary.
 - Commit: REASONBRAID-REPAIR-2193 (leaf PEER-COLLAB.7.3.1.9.7.4.4.1.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2194 | Read native-session expectations from authorized enrollment
+- Behavior: CLI health can opt into the host-authorized profile for the exact saved enrollment. It compares that expectation with the installed pairing and retained exit, while exposing only provenance state and a session digest.
+- Limits: implementation and formatting checks. The new unit and five harness integration assertions await the guarded linked run under `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1`. Automatic host consumption and fleet rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Saved store discovery had no independent native-session expectation unless an operator supplied an explicit catalog entry.
+- [x] **ADDRESSED** — Retain canonical host authorization for the verified relative profile and independently derive the intended native session. Keep the existing explicit CLI expectation and fail closed on missing, rejected or changing authorization.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py rustfmt --check --edition 2021 --config skip_children=true` passed on all ten changed Rust files. `git diff --check` passed.
+- [x] **NO REGRESSION** — The existing explicit CLI entry point uses the same worker, pairing and retained-exit observations. Added focused controls for explicit and saved expectations across all five harnesses and stale authorization replacement. Linked results remain pending.
+- [x] **LOCKSTEP** — Document the new CLI selector, safe expectation fields and current verification boundary.
+- Commit: REASONBRAID-REPAIR-2194 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2).

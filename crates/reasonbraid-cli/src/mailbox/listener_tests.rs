@@ -1,7 +1,7 @@
 use super::*;
 use crate::state_store::{after_next_snapshot_open, MailboxRecord};
 use std::fs;
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::PathBuf;
 use std::rc::Rc;
 use uuid::Uuid;
@@ -154,6 +154,66 @@ fn listener_health_reports_missing_pairing_for_each_expected_harness() {
             json!({"harness": harness, "state": "missing"})
         );
     }
+}
+
+#[test]
+fn listener_health_rejects_an_unverified_replacement_enrollment_profile() {
+    let fixture = Fixture::new("http://127.0.0.1:1".into());
+    let health = || {
+        let report =
+            run_listener_enrolled_health(&fixture.cfg, &fixture.state, Some("fixture"), false)
+                .unwrap();
+        assert!(!report.contains("private-fixture-session"));
+        serde_json::from_str::<Value>(&report).unwrap()
+    };
+    assert_eq!(health()["enrollment_expectation"]["state"], "missing");
+
+    let profile = fixture.cfg.state_dir.join("profile.json");
+    fs::write(
+        &profile,
+        json!({
+            "server": fixture.cfg.server_base,
+            "tenant_id": fixture.state.principals["fixture"].tenant,
+            "role": "canonical-fixture",
+            "grant": {
+                "session": "private-fixture-session",
+                "senders": [AgentRoleId::new().to_string()],
+                "kinds": ["question"],
+                "since": "2026-01-01T00:00:00Z",
+                "expiresAt": "2099-01-01T00:00:00Z",
+            },
+        })
+        .to_string(),
+    )
+    .unwrap();
+    fs::set_permissions(&profile, fs::Permissions::from_mode(0o600)).unwrap();
+    let workspace = state_store::mailbox_workspace_root().unwrap();
+    let source = HostWakeSource {
+        harness: HostWakeHarness::Pi,
+        path: profile.strip_prefix(workspace).unwrap().to_path_buf(),
+    };
+    drop(source.save_for_listener(&fixture.binding).unwrap());
+    assert_eq!(health()["enrollment_expectation"]["state"], "missing");
+    host_wake_expectation::remember(&fixture.binding, &source, "canonical-fixture").unwrap();
+
+    let verified = health();
+    assert_eq!(verified["enrollment_expectation"]["state"], "verified");
+    assert_eq!(
+        verified["native_pairing"],
+        json!({"harness": "pi", "state": "missing"})
+    );
+
+    let replacement = HostWakeSource {
+        path: source.path.with_file_name("replacement.json"),
+        ..source
+    };
+    drop(replacement.save_for_listener(&fixture.binding).unwrap());
+    let unavailable = health();
+    assert_eq!(
+        unavailable["enrollment_expectation"]["state"],
+        "unavailable"
+    );
+    assert!(unavailable.get("native_pairing").is_none());
 }
 
 #[test]

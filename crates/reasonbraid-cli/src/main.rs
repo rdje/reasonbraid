@@ -537,8 +537,11 @@ enum MailboxListenerCommand {
     /// Report local supervision evidence for a verified saved role as JSON.
     Health {
         /// Compare the installed native pairing with this HARNESS:SESSION.
-        #[arg(long)]
+        #[arg(long, conflicts_with = "expect_enrolled_session")]
         expect_native_session: Option<reasonbraid_cli::mailbox::ListenerNativeSession>,
+        /// Compare the installed pairing with the saved host enrollment.
+        #[arg(long)]
+        expect_enrolled_session: bool,
     },
     /// Resolve the canonical role and server for a reserved mailbox binding.
     ReminderTarget {
@@ -2372,14 +2375,26 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             command:
                 MailboxListenerCommand::Health {
                     expect_native_session,
+                    expect_enrolled_session,
                 },
-        }) => reasonbraid_cli::mailbox::run_listener_health(
-            cfg,
-            &state,
-            as_.as_deref(),
-            explicit_server,
-            expect_native_session.as_ref(),
-        ),
+        }) => {
+            if expect_enrolled_session {
+                reasonbraid_cli::mailbox::run_listener_enrolled_health(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                )
+            } else {
+                reasonbraid_cli::mailbox::run_listener_health(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    expect_native_session.as_ref(),
+                )
+            }
+        }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

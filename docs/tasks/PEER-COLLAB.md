@@ -54842,8 +54842,9 @@ silently promoted.
                     and the five existing host enrollment controls in
                     `mailbox_commands` for current and mismatched native
                     pairings. Verify the returned data omits raw session IDs.
-                    Exercise the read-only host catalog through the rebuilt
-                    CLI with the exact installed pairing and supervisor.
+                    Run `deploy/probe_pi_listener_exit.py --catalog-health`
+                    through the rebuilt CLI for the exact installed pairing,
+                    native quit and supervised reopen.
                     Run `listener_health_distinguishes_retained_native_exits`
                     and `native_session_exit_accepts_only_the_live_initial_supervisor_gap`
                     for the worker and supervisor-gap stop observations.
@@ -54954,8 +54955,8 @@ silently promoted.
                     alternate scope, and two work directories pointing
                     to the same state directory.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.9`
-                  Status: `pending` — exercise host catalog health through stock Pi exit and reopen.
-                  Owner: engineering, linked fixture before compliance reminders.
+                  Status: `done` — implemented stock Pi catalog health assertions.
+                  Owner: engineering, REASONBRAID-REPAIR-2171 after clean `1e6134903`.
                   Acceptance: extend the existing isolated native
                     terminal exit control with an opt-in host catalog
                     check. Verify live supervision, correct pairing,
@@ -54965,6 +54966,8 @@ silently promoted.
                     IDs out of reports. Run the new route in
                     `PEER-COLLAB.7.3.1.9.7.4.2.2` alongside the five
                     harness pairing controls.
+                  Limits: the fixture flag and host dispatch passed
+                    focused checks. Linked execution is pending.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -54974,6 +54977,16 @@ silently promoted.
                   retries across restart. Continue until fresh exact health
                   evidence, then stop reminders and clear stale pending ones.
                   A peer acknowledgement does not close the health issue.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.3.1`
+                  Status: `pending` — distinguish reminder candidates from host issues and verified exits.
+                  Owner: engineering, preparation for durable reminders.
+                  Acceptance: use the strict live, pairing and lifecycle
+                    observations to identify actionable watcher loss and
+                    verify recovery. Preserve an exact intentional exit
+                    independently. Route missing expectations, conflicting
+                    bindings and unavailable proof to host attention
+                    without repeated peer prompts. Keep classification
+                    read-only until the durable reminder path is installed.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55843,7 +55856,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.1` | `pending` | Classify actionable watcher loss, intentional exit and host attention before arming reminders. |
+| 1vin89 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Run independent health and stock Pi catalog qualification in the queued host window. |
+| 1vin88 | `PEER-COLLAB.7.3.1.9.7.4.2.9` | `done` | Implemented stock Pi catalog health assertions. Linked replay is pending. |
 | 1vin87 | `PEER-COLLAB.7.3.1.9.7.4.2.8` | `done` | Verified competing workers across enrolled scopes. |
 | 1vin86 | `PEER-COLLAB.7.3.1.9.7.4.2.7` | `done` | Verified host lifecycle dispatch with linked health scheduled. |
 | 1vin85 | `PEER-COLLAB.7.3.1.9.7.4.2.6` | `done` | Implemented retained exit evidence with linked checks scheduled. |
@@ -103064,3 +103079,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. Alias and intentional lifecycle controls remain green in the health fixture.
 - [x] **LOCKSTEP** — Document the competing worker count, participation and effect on catalog health in the mdBook.
 - Commit: REASONBRAID-REPAIR-2170 (leaf PEER-COLLAB.7.3.1.9.7.4.2.8).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.9
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2171 | Exercise catalog health in the stock Pi exit probe
+- Behavior: `deploy/probe_pi_listener_exit.py --catalog-health` adds host catalog assertions before Pi quits, after the exact exit, with a different expected session, and after native reopen. Inspection checks the worker registration remains intact during each pass and requires reports to omit raw session IDs.
+- Limits: Implementation only for the linked route. Help and focused catalog dispatch passed. The stock Pi replay with the rebuilt checkout CLI is scheduled under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The stock Pi behavior and catalog dispatch were checked separately. Neither fixture alone established catalog health through a real native exit and reopen.
+- [x] **ADDRESSED** — Reuse the stock terminal and isolated mailbox fixture. Inspect the exact role through the real host entry point and verify that the stop persists until Pi reopens the configured session.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py --help` exposed the flag. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. `git diff --check` passed.
+- [x] **NO REGRESSION** — The default stock Pi probe retains its original lifecycle checks. The optional assertions use the same local-only fixture and private state.
+- [x] **LOCKSTEP** — Document the new stock Pi option and pending linked replay in the harness events chapter.
+- Commit: REASONBRAID-REPAIR-2171 (leaf PEER-COLLAB.7.3.1.9.7.4.2.9).

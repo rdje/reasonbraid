@@ -1050,6 +1050,19 @@ mailbox with no model request.
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py
 ```
 
+With the rebuilt checkout CLI, add `--catalog-health` to check the host
+catalog across the same native lifecycle.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py --catalog-health
+```
+
+The option checks that the original worker is supervised, the catalog
+retains the exact session exit after `/quit`, and the same Pi session
+registers a healthy replacement on reopen. It also checks a different
+session expectation and keeps the raw session IDs out of the report.
+The option is implemented and its linked replay is pending.
+
 A separate stock Pi control exercised an orderly exit during a simulated
 supervisor gap. The managed follower supplied the held generation, last
 worker and exact native session to the stop command. Reopening the exact

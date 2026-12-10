@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise stock Pi terminal exit and reopen with a built ReasonBraid CLI."""
 
+import argparse
 import contextlib
 import datetime
 import errno
@@ -14,6 +15,7 @@ import shutil
 import signal
 import struct
 import subprocess
+import sys
 import tempfile
 import termios
 import threading
@@ -145,7 +147,7 @@ def terminal(args, env, transcript_path, *, cwd=ROOT):
             os.close(master)
 
 
-def run_probe(server, directory, rb, pi):
+def run_probe(server, directory, rb, pi, *, check_catalog=False):
     base = f"http://127.0.0.1:{server.server_port}"
     state = directory / "cli"
     state.mkdir(mode=0o700)
@@ -213,6 +215,26 @@ def run_probe(server, directory, rb, pi):
     def status():
         return json.loads(cli("listener", "status", "--stream", "--owner", "--as", ROLE_NAME))
 
+    def inspect_catalog(expected=SESSION_ID):
+        catalog = directory / "host-mailboxes.json"
+        write_json(catalog, {"enrollments": [{
+            "working_directory": ".",
+            "state_directory": str(state.relative_to(ROOT)),
+            "role": ROLE_NAME,
+            "native_session": f"pi:{expected}",
+        }]})
+        command = [
+            sys.executable, "-B", "deploy/supervise_mailboxes.py",
+            "--catalog", str(catalog.relative_to(ROOT)), "--check-health",
+        ]
+        result = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=20)
+        assert SESSION_ID not in result.stdout and expected not in result.stdout, "Catalog health exposed the native session"
+        assert result.returncode in (0, 1), result.stderr or "The catalog check could not run"
+        row, = json.loads(result.stdout)["enrollments"]
+        assert row["role"] == ROLE_NAME
+        assert result.returncode == (0 if row["ok"] else 1)
+        return row["ok"], row["supervision"]["state"], row["native_pairing"]["state"], row["lifecycle"]["state"]
+
     def observed(kind, reason):
         events = audit.read_text().splitlines() if audit.exists() else []
         return sum(json.loads(line) == {"kind": kind, "reason": reason, "session": SESSION_ID}
@@ -234,11 +256,14 @@ def run_probe(server, directory, rb, pi):
     args = [pi, "--offline", "--approve", "--no-extensions", "--no-mcp", "--no-tools",
             "--no-context-files", "--provider", "fixture", "--model", "fixture", "--thinking", "off",
             "--session", str(session_file), "--extension", str(extension)]
+    running_health = (True, "supervised", "matching", "clear")
     try:
         cli("connect", f"{base}/onboarding?tenant_id={TENANT_ID}", "--enroll", ROLE_NAME)
         assert set(json.loads(state_path.read_text())["principals"]) == {ROLE_NAME, "another-saved-role"}
         first = wait_for(ready, "the original listener")
         write_json(directory / "original-listener.json", status())
+        if check_catalog:
+            assert inspect_catalog() == running_health and ready() == first
         with terminal(args, env, directory / "first.tty") as first_pi:
             wait_for(lambda: observed("session_start", "startup"), "the original Pi startup", first_pi)
             first_pi.send("/quit")
@@ -247,12 +272,19 @@ def run_probe(server, directory, rb, pi):
             assert observed("session_shutdown", "quit") == 1
         wait_for(lambda: stopped(first), "the original listener releasing its lock")
         print("Native /quit released the exact listener and retained its exit registration.", flush=True)
+        if check_catalog:
+            assert inspect_catalog() == (False, "absent", "matching", "expected_session_exit")
+            assert inspect_catalog(str(uuid.uuid4())) == (False, "absent", "mismatched", "different_session_exit")
+            assert stopped(first), "Catalog inspection changed the retained stop"
 
         server.waiting = {"message_id": MESSAGE_ID, "sender_id": SENDER_ID, "kind": "question",
                           "body": MESSAGE_BODY, "created_at": iso_now(), "expires_at": iso_now(300)}
         with terminal(args, env, directory / "reopened.tty") as reopened:
             wait_for(lambda: observed("session_start", "startup") == 2, "the same Pi session reopening", reopened)
             second = wait_for(lambda: ready(first), "the replacement listener", reopened)
+            if check_catalog:
+                assert inspect_catalog() == running_health and ready() == second
+                print("Catalog health tracked the live worker, exact quit and verification after native reopen.", flush=True)
             messages = json.loads(cli("inbox", "--as", ROLE_NAME, "--json"))["messages"]
             assert [(message["message_id"], message["body"]) for message in messages] == [(MESSAGE_ID, MESSAGE_BODY)]
             print("The same Pi session restored its listener and queued mail by canonical role ID with two saved roles.", flush=True)
@@ -269,6 +301,9 @@ def run_probe(server, directory, rb, pi):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog-health", action="store_true", help="inspect host catalog health during the native lifecycle")
+    args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     pi = shutil.which("pi")
     if not rb.is_file() or not pi:
@@ -283,7 +318,7 @@ def main():
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            run_probe(server, directory, rb, pi)
+            run_probe(server, directory, rb, pi, check_catalog=args.catalog_health)
         finally:
             server.closed.set()
             server.shutdown()

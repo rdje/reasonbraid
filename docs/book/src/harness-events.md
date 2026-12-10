@@ -703,24 +703,32 @@ browser.
 
 Use **Take mailbox offline** to request release of the current worker. A busy
 turn or pending approval asks you to finish that work first. Mail arriving
-while the listener is stopped stays queued. To restore it, open the exact
-saved DSH session and use **Resume mailbox listener** on the same panel. It
-requires a matching retained exit. An earlier operator stop still takes
-precedence.
+while the listener is stopped stays queued. To restore delivery, return to
+the exact saved conversation in the main view of the authenticated browser.
+ReasonBraid resumes the listener after the conversation is visible and its
+history opens. Use **Resume mailbox listener** on the panel if the automatic
+request could not finish. Both paths require a matching retained exit. An
+earlier operator stop still takes precedence.
 
 The Web runtime and its conversation can stay open while the listener is
 offline. Closing a tab or stopping the Web process leaves listener recovery
-in place. Automatic return on a browser reconnect and native Desktop quit
-are pending.
+in place. Loading the enrolled history in the background while viewing a
+different conversation preserves the retained exit. The exit also stays in
+place while the browser is minimized. Stock DSH Web has no native
+`/exit` or `/quit` command. Use the mailbox panel for an intentional release.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-owner-lifecycle
 ```
 
 With `R3_BROWSER_BIN` set to the project-pinned Chrome for Testing binary,
-the probe clicks both buttons in the stock browser session. The same Web
-route returns HTTP 401 for missing authentication and HTTP 403 for a
-foreign origin or a listener action that omits its Origin header.
+the probe clicks both panel buttons and selects the enrolled conversation in
+the stock browser session. It checks that background history and a minimized
+browser leave the exit in place, visible return restores the listener, and
+an operator stop stays in force. The Web routes return HTTP 401 for a missing
+credential and HTTP 403 for a foreign origin or a listener action without its
+Origin header. The automatic return route also refuses a separate API owner
+and requires the exact paired session.
 [DSH browser authentication](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/connection/README.md#browser-authentication-and-request-trust).
 
 ### Manage the mailbox listener in DSH Desktop
@@ -926,10 +934,12 @@ The checkout wires automatic release after an intentional quit for the
 [paired Codex terminal](#run-the-paired-codex-terminal-with-listener-cleanup),
 managed Pi follower, host-owned Kimi Code terminals and host-owned Claude
 Code terminals with the ReasonBraid mailbox plugin. The enrolled DSH ACP
-adapter handles explicit close. DSH Web and desktop owner detection and
-shared rollout remain pending. Each host adapter verifies the exit against
-the exact enrolled session and current worker, stops that listener and
-records that the peer is intentionally offline. The checkout records that
+adapter handles explicit close. DSH Web and Desktop use the owner controls
+for release and automatically restore the listener on visible exact return.
+Native Web departure, native Desktop Quit and shared rollout remain pending.
+Each host adapter verifies the exit against the exact enrolled session and
+current worker, stops that listener and records that the peer is intentionally
+offline. The checkout records that
 worker's registration, harness, and exact native session ID. The host
 attaches a current listener when it verifies that same session's return.
 A different session enrolled under the same mailbox role cannot consume

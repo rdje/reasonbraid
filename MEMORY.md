@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2130` — the official macOS Desktop feed still serves `0.2.2-rc.5`, and the published Desktop contract has no verified quit cause for external plugins. The next Desktop authentication transport has its own upgrade check. Guide 35 and automatic receipts remain live on build `d8661d5d988e`.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.7.4.5.3.5.2.2.4` (`pending`).
-- next_action: Qualify automatic return for the exact visible DSH Web session using the browser owner's admission. Qualify any published native Web departure before relying on it. Keep Desktop quit tied to a published cause and preserve the verified Desktop explicit release and automatic return.
+- latest_commit: `REASONBRAID-REPAIR-2131` — returning to the exact visible DSH Web conversation restores its listener after a matching intentional exit. Use the existing Web panel for explicit departure. Guide 35 and automatic receipts remain live on build `d8661d5d988e`.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.7.4.5.2.2.7` (`pending`).
+- next_action: Preserve verified native departure during a managed supervisor's worker gap by qualifying the exact supervisor generation under the listener control lock. Exercise stale generation, replacement worker and exact native return without relaxing the existing worker guard.

@@ -13,8 +13,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 from threading import Event
 from urllib.error import HTTPError
-from urllib.parse import urljoin, urlsplit
-from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
+from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, HTTPCookieProcessor, Request, build_opener, urlopen
 from uuid import uuid4
 
 from probe_claude_cli_mailbox_wake import no_request_during_recheck, wait_for, write_private
@@ -43,7 +43,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
         provider_request(requests, "ordinary")
         native.completed(ordinary)
         native.call("session/close", {"sessionId": identity})
-        if desktop_app:
+        if desktop_app or web_lifecycle:
             other = native.call("session/new", scope)["sessionId"]
             native.call("session/close", {"sessionId": other})
 
@@ -129,7 +129,8 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                                 other, cli, arrive, requests)
             return
         if web_lifecycle:
-            probe_web_owner(binary, launcher, work, env, dict(config, managedRecovery=False), cli, arrive, requests)
+            probe_web_owner(binary, work, env, dict(config, managedRecovery=False), other,
+                            cli, arrive, requests)
             return
         if owner_lifecycle:
             probe_owner(launcher, work, env, scope, identity, status, arrive, requests, stop)
@@ -256,11 +257,24 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
     require(requests.empty(), "The DSH lifecycle started unexpected model work")
 
 
-def probe_web_owner(binary, launcher, work, env, config, cli, arrive, requests):
+class KeepRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def probe_web_owner(binary, work, env, config, other, cli, arrive, requests):
     workspace = work / "workspace"
     session = config["session"]
     url_file = work / "browser-owner.json"
-    module = work / "web-owner-fixture.mjs"
+    plugin = work / "web-owner-fixture"
+    plugin.mkdir(mode=0o700)
+    package = "reasonbraid-dsh-web-owner-fixture"
+    (plugin / "package.json").write_text(json.dumps({
+        "name": package, "version": "1.0.0", "type": "module",
+        "exports": {".": "./host.mjs", "./client": "./client.js"},
+        "dsh": {"client": {"platform": "web", "inject": ["@deepseek-ai/dsh-api-session-controller"]}},
+    }), encoding="utf-8")
+    module = plugin / "host.mjs"
     module.write_text('''import { renameSync, writeFileSync } from "node:fs";
 export const inject = ["agents", "agentLoop", "commands", "connection", "webApp"];
 export function apply(ctx, { file, session }) {
@@ -275,6 +289,28 @@ export function apply(ctx, { file, session }) {
         renameSync(`${file}.next`, file);
     });
 }
+''', encoding="utf-8")
+    (plugin / "client.js").write_text('''globalThis.__ModuleLoader__.load({
+    id: 'reasonbraid-dsh-web-owner-fixture',
+    factory() {
+        return {
+            inject: ['sessions', 'uiWorkspace'],
+            apply(ctx) {
+                globalThis.reasonbraidWebFixture = {
+                    available: id => Boolean(ctx.sessions.list.getSnapshot().byId[id]),
+                    open: id => ctx.uiWorkspace.openSession(id),
+                    ready: id => ctx.sessions.binding(id)?.session.getSnapshot().openState === 'open',
+                    async background(id) {
+                        const reference = ctx.sessions.retain(id, { source: 'workspaceOperation' });
+                        ctx.effect(() => () => reference.release());
+                        await reference.ready;
+                        return true;
+                    },
+                };
+            },
+        };
+    },
+});
 ''', encoding="utf-8")
     patch = work / "web-owner.patch.yml"
     fixture = {"file": str(url_file), "session": session}
@@ -307,6 +343,29 @@ export function apply(ctx, { file, session }) {
                 f"The pinned browser could not exercise the native Web form: {run.stderr[-1600:]}")
         return 200
 
+    def return_request(opener, base, native, origin=None, cookie=None, action="return"):
+        origin_header = {} if origin is None else {"Origin": origin}
+        credentials = {} if cookie is None else {"Cookie": cookie}
+        route = urljoin(base, f"api/reasonbraid-mailbox?{urlencode({'session': native})}")
+        req = Request(route, data=json.dumps({"action": action}).encode(),
+                      headers={"Content-Type": "application/json", **origin_header, **credentials})
+        try:
+            with opener(req, timeout=12) as result:
+                return result.status
+        except HTTPError as error:
+            return error.code
+
+    def api_credential(base, login):
+        query = urlsplit(login).query
+        try:
+            build_opener(KeepRedirect()).open(urljoin(base, f"connect?{query}"), timeout=10).close()
+        except HTTPError as error:
+            with error:
+                cookie = error.headers.get("Set-Cookie")
+                require(error.code == 302 and cookie, "Stock DSH Web did not issue an independent API credential")
+                return cookie.split(";", 1)[0]
+        raise RuntimeError("Stock DSH Web did not redirect the independent API connection")
+
     @contextmanager
     def connected(label, browser_check=False):
         url_file.unlink(missing_ok=True)
@@ -332,8 +391,30 @@ export function apply(ctx, { file, session }) {
             "registration": registration, "native": {"harness": "dsh", "session": session},
         }
 
+    def queued_messages():
+        inbox = json.loads(cli("--json", mailbox_command="inbox"))
+        return {message["message_id"] for message in inbox["messages"]}
+
+    def select_exact(base, login, chromium, label, expected_status, same_while_background):
+        ready = work / f"{label}-background"
+        gate = work / f"{label}-select"
+        worker = ROOT / "deploy/probe_dsh_web_browser.mjs"
+        command = ["node", worker, str(Path(chromium).resolve()), work]
+        with process(command, env, work / f"{label}-browser.log", cwd=workspace, interactive=True) as child:
+            child.stdin.write(json.dumps({
+                "login": login, "panel": urljoin(base, "reasonbraid-mailbox"), "action": "select",
+                "session": session, "other": other, "ready": str(ready), "gate": str(gate),
+                "status": expected_status,
+            }).encode())
+            child.stdin.close()
+            wait_for(lambda: ready.exists() or child.poll() is not None, "DSH Web background history")
+            require(ready.exists(), "The stock Web client could not load background history")
+            require(same_while_background(), "Background DSH Web history changed the listener state")
+            gate.touch(mode=0o600)
+            require(child.wait(timeout=20) == 0, "The stock Web client did not observe the expected return response")
+
     initial = status()["owner"]["worker"]["registration"]
-    with connected("disconnect") as (browser, base, _):
+    with connected("disconnect") as (browser, base, login):
         code, panel = request(browser, base)
         require(code == 200 and "Take mailbox offline" in panel, f"The browser owner could not open the panel ({code})")
         origin = base.rstrip("/")
@@ -341,6 +422,15 @@ export function apply(ctx, { file, session }) {
         require(request(browser, base, "leave", "http://different.invalid")[0] == 403,
                 "The panel accepted a different origin")
         require(request(browser, base, "leave")[0] == 403, "The panel accepted a post without an origin")
+        require(return_request(urlopen, base, session, origin) == 401, "The return route accepted a missing credential")
+        require(return_request(browser, base, session, "http://different.invalid") == 403,
+                "The return route accepted a different origin")
+        require(return_request(browser, base, session) == 403, "The return route accepted a missing origin")
+        require(return_request(browser, base, other, origin) == 404, "The return route accepted a different session")
+        require(return_request(browser, base, session, origin, action="leave") == 400,
+                "The Web return route accepted a leave action")
+        require(return_request(urlopen, base, session, origin, cookie=api_credential(base, login)) == 403,
+                "The Web return route accepted an independent API owner")
     require(status()["owner"]["worker"]["registration"] == initial, "Web shutdown unexpectedly released the listener")
 
     with connected("departure", browser_check=True) as (browser, base, login):
@@ -350,19 +440,34 @@ export function apply(ctx, { file, session }) {
         queued = arrive()
         require(released(initial), "Queued mail overrode the Web owner's intentional exit")
 
+    chromium = os.getenv("R3_BROWSER_BIN")
+    previous = initial
+    if chromium:
+        with connected("automatic-return", browser_check=True) as (_, base, login):
+            select_exact(base, login, chromium, "automatic-return", 200, lambda: released(initial))
+        previous = status()["owner"]["worker"]["registration"]
+        require(previous != initial and queued in queued_messages(),
+                "Visible exact Web return did not restore the listener and its queued message")
+        with connected("leave-again", browser_check=True) as (browser, base, login):
+            require(submit(browser, base, login, "leave") == 200, "The Web panel could not release the second listener")
+            wait_for(lambda: released(previous), "the second retained Web exit")
+
     with connected("return", browser_check=True) as (browser, base, login):
         code = submit(browser, base, login, "return")
         require(code == 200, f"The exact Web owner failed to restore the listener ({code})")
-        require(status()["owner"]["worker"]["registration"] != initial, "The Web return reused a retired worker")
-        result = subprocess.run([launcher, "mailbox", "inbox", "--as", ROLE, "--json"], cwd=workspace,
-                                env=env, text=True, capture_output=True, timeout=8, check=True)
-        require(queued in [item["message_id"] for item in json.loads(result.stdout)["messages"]],
-                "The revived Web listener lost its queued message")
+        require(status()["owner"]["worker"]["registration"] != previous, "The Web return reused a retired worker")
+        require(queued in queued_messages(), "The revived Web listener lost its queued message")
     cli("stop")
     wait_for(lambda: not status()["owned"], "the operator's Web listener stop")
-    with connected("manual-stop") as (browser, base, _):
+    with connected("manual-stop") as (browser, base, login):
         require(request(browser, base, "return", base.rstrip("/"))[0] == 409,
                 "The Web owner bypassed an operator stop")
+        if chromium:
+            select_exact(base, login, chromium, "manual-stop", 409, lambda: not status()["owned"])
+        require(not status()["owned"] and status().get("session_exit") is None,
+                "Web return overrode the operator's listener stop")
+    if chromium:
+        print("DSH WEB OWNER: visible exact return, held background history, minimized browser and operator stop passed")
     require(requests.empty(), "The DSH Web lifecycle started unexpected model work")
 
 

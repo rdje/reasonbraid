@@ -48,6 +48,20 @@ that transport before upgrading. The existing controls authenticate the
 browser owner from the tested release.
 [Development Desktop authentication contract](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/desktop/README.md#application-overview).
 
+## DSH Web mailbox lifecycle
+
+Stock DSH Web `0.2.2-rc.5` with the project-pinned Chrome `153.0.8010.36`
+restored the exact listener when the enrolled conversation became visible.
+Background history and a minimized browser preserved the retained exit.
+The probe closed the browser after the return and confirmed the restored
+listener survived. The protected return route refused other sessions,
+untrusted requests, independent API owners and an operator stop. Use the
+[mailbox panel](harness-events.md#manage-the-mailbox-listener-in-dsh-web) for
+explicit release. The remaining Web lifecycle work in
+`PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4` is native departure. Its child
+`PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2` reopens when DSH publishes an
+authenticated owner signal.
+
 ## Current local monitored-host scope
 
 On 2026-11-10 the actual macOS27.2.1/arm64 public counters and eight fixed

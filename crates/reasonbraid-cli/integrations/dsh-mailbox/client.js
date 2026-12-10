@@ -19,11 +19,9 @@ globalThis.__ModuleLoader__.load({
         return {
             inject: ["contextMenus"],
             apply(ctx) {
-                if (location.protocol !== "dsh-app:" || location.hostname !== "app") return;
-                const menus = ctx.contextMenus;
-                const lifetime = new AbortController();
+                const desktop = location.protocol === "dsh-app:" && location.hostname === "app";
+                if (!desktop && !["http:", "https:"].includes(location.protocol)) return;
                 let selection;
-                ctx.effect(() => () => lifetime.abort());
 
                 function observeReturn(ctx) {
                     const main = ctx.uiSession.adapter.current;
@@ -38,7 +36,7 @@ globalThis.__ModuleLoader__.load({
                         void submit(mailboxUrl(snapshot.sessionId), "return", selection.abort.signal)
                             .then(response => response.body?.cancel())
                             .catch(() => {
-                                // The explicit session-menu action remains available if the request cannot settle.
+                                // The explicit mailbox controls remain available if the request cannot settle.
                             });
                     }
 
@@ -70,6 +68,15 @@ globalThis.__ModuleLoader__.load({
                     };
                 }
 
+                ctx.inject(["sessions", "uiSession", "layout"], (browser) => {
+                    browser.effect(() => observeReturn(browser));
+                });
+                if (!desktop) return;
+
+                const menus = ctx.contextMenus;
+                const lifetime = new AbortController();
+                ctx.effect(() => () => lifetime.abort());
+
                 async function change(url, action) {
                     if (action === "leave" && selection?.session.getSnapshot().sessionId === url.searchParams.get("session")) {
                         selection.requested = true;
@@ -100,9 +107,6 @@ globalThis.__ModuleLoader__.load({
                         ];
                     },
                 }));
-                ctx.inject(["sessions", "uiSession", "layout"], (desktop) => {
-                    desktop.effect(() => observeReturn(desktop));
-                });
             },
         };
     },

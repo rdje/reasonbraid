@@ -54770,13 +54770,23 @@ silently promoted.
                               Reproduction: current `0.2.2-rc.5` presents `ctx.connection.browserPeer` for the native window. Upstream `da0d9842537f4ce472691d53ad9467eaa5a0b0a8` describes a separately created Desktop owner Peer, so the current equality guard could refuse real Desktop menu and automatic return requests after the change ships.
                               Acceptance: use a public authoritative Desktop admission on a signed vendor build with that transport. Exercise both existing and new Desktop credentials and independently authenticated API owners before selecting the build. Do not treat every owner principal as a Desktop owner.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4`
-                          Status: `pending` — qualify automatic return and any native Web departure signal.
+                          Status: `deferred` — automatic Web return passed. Native departure awaits a supported owner signal.
                           Owner: engineering, before transparent Web lifecycle rollout.
+                          Trigger: reopen with the published native departure signal described in child `.4.2`.
                           Acceptance: distinguish authenticated owner selection
                             of the exact native session from background discovery,
                             tab loss, startup recovery and competing clients.
                             Identify an explicit native Web departure action if
                             available; the owner panel remains the explicit path.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.1`
+                            Status: `done` — selecting the exact visible DSH Web session restored the retained listener.
+                            Owner: engineering, REASONBRAID-REPAIR-2131 after clean `360438fdd`.
+                            Acceptance: exercise a visible exact selection through the stock Web client and its browser owner. Preserve a matching exit during background or unrelated viewing. Preserve operator stop, refusal of independent API owners and explicit panel controls.
+                          - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2`
+                            Status: `deferred` — the stock Web profile has no verified native intentional departure command.
+                            Owner: engineering, native Web departure before its shared qualification.
+                            Trigger: a published DSH Web command or extension event carries explicit departure by the authenticated owner of the selected session. The stock `0.2.2-rc.5` command probe in `.7.3.1.9.7.4.5.3.5.2.2.1` found no native exit or quit command.
+                            Acceptance: distinguish and verify explicit departure, background inspection, tab or connection loss, and competing browsers. Keep the explicit mailbox panel available.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.3`
                         Status: `done` — link and verify the enrolled DSH ACP launcher.
                         Owner: engineering, REASONBRAID-REPAIR-2123 after clean `69389d2c1`.
@@ -55091,7 +55101,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4` | `pending` | Qualify automatic Web return on an authenticated exact visible session and investigate native Web departure. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
+| 1vin44 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.1` | `done` | The stock authenticated Web client restored the exact listener on visible return. |
+| 1vin45 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2` | `deferred` | Verify a native Web departure cause when DSH publishes an authenticated owner signal. |
 | 1vin41 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4.1` | `done` | The signed macOS release and upstream event reference offered no verified public confirmed-quit cause. |
 | 1vin42 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4` | `deferred` | Reopen when a supported Desktop owner-quit cause is available. |
 | 1vin43 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.5` | `pending` | Verify the separate upstream Desktop owner Peer before upgrading the native build. |
@@ -55107,7 +55119,6 @@ silently promoted.
 | 1vin29 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.6` | `done` | The linked guard refused stale identities and restored the matching session after the old owner drained. |
 | 1vin28 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.2` | `done` | The paired stock Codex launcher passed intentional listener release, quiet exact return and abrupt-loss preservation. |
 | 1vin27 | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.2.1` | `done` | Stock Codex confirmed exact quiet reattachment and distinguished deliberate terminal close from transport loss. |
-| 1vin26 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7` | `pending` | Retain verified native departures when the current supervisor is between workers. |
 | 1vin23 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.1` | `done` | The checkout observes exact ACP close and return; the stock frontend binding preserved wake and ownership. |
 | 1vin21 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.5` | `done` | The checkout stores the native identity and requires an exact match to resume a retained exit. |
 | 1vin19 | `PEER-COLLAB.7.3.1.9.7.4.5.3.5.1` | `done` | Stock DSH reported identical disposal on ACP close and EOF and exposed no Web exit slash alias. |
@@ -101782,3 +101793,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **ADDRESSED** — The [official macOS update feed](https://download.deepseek.com/dsh-desk/feeds/mac-arm64/nightly-mac.yml) returned version `0.2.2-rc.5`, a stable archive path and release timestamp `2026-11-18T10:23:34.611Z`. The prior stock tests provide runtime evidence for that version. The [pinned development authentication contract](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/desktop/README.md#application-overview) documents the separate Peer.
 - [x] **LOCKSTEP** — Record the current Desktop boundary and the upgrade checks in the harness event coverage and qualification chapter.
 - Commit: REASONBRAID-REPAIR-2130 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2131 | Restore the DSH listener on exact Web return
+- Behavior: The private Web pairing reuses the visible selected conversation and open history check. Its POST route permits only exact-session return by the authenticated browser owner with a trusted origin. The listener resumes from the exact retained exit. The existing mailbox panel keeps both explicit actions, and the shared stop guard preserves an operator stop.
+- Limits: The probes use stock DSH `0.2.2-rc.5`, project-pinned Chrome `153.0.8010.36` and an isolated mailbox. The stock Web command registry exposes no native `/exit` or `/quit`. `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2` retains the published owner-signal requirement. Native Desktop Quit and shared rollout remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE** — The selected-session observer and exact Fetch route previously ran only in Desktop. The stock Web browser uses the same published Session Controller and authenticated browser-owner admission. Reuse the observer and exact return operation while keeping the Web panel as the explicit release path.
+- [x] **ADDRESSED** — With `R3_BROWSER_BIN` set to the project-pinned Chrome, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-owner-lifecycle` observed the separate visible session, opened the enrolled history in the background, and preserved the retained exit. Creating or activating a second headless target did not change page visibility. Minimizing the actual browser window produced a verified hidden page. The probe selected the exact session there, confirmed no return request, restored the window, and observed confirmed return, a replacement worker and the queued message. It also preserved the worker on browser loss and preserved a manual stop on exact return.
+- [x] **NO REGRESSION** — The Web probe kept both rendered panel actions, declined missing credentials or origin, foreign origin, a different session and a separate authenticated API owner, and required the explicit panel for departure. With the verified macOS `APP_BUNDLE`, `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app "$APP_BUNDLE"` passed Desktop menu release, manual return and automatic exact selection. Node syntax checks, Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the interactive CLI matrix, Web walkthrough, lifecycle coverage and qualification chapter. Keep native Web departure assigned to its open task.
+- Commit: REASONBRAID-REPAIR-2131 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.1).

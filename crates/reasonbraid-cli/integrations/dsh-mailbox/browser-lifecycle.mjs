@@ -6,20 +6,23 @@ function reply(status, message) {
     });
 }
 
-export function enableDesktopLifecycle(ctx, binding, changeListener) {
-    ctx.inject(["profileContext", "connection"], (desktop) => {
-        if (desktop.profileContext.name !== "desktop") return;
-        const connection = desktop.connection;
+export function enableBrowserLifecycle(ctx, binding, changeListener) {
+    ctx.inject(["profileContext", "connection"], (browser) => {
+        const { name: profile } = browser.profileContext;
+        const desktop = profile === "desktop";
+        if (!desktop && profile !== "web") return;
+        const connection = browser.connection;
         connection.fetch.register({
             path: PATH,
-            methods: ["GET", "POST"],
+            methods: desktop ? ["GET", "POST"] : ["POST"],
             requestBody: "buffered",
             async fetch(request) {
                 const admission = connection.admit(request);
                 if (!admission.peer || admission.peer !== connection.browserPeer
                     || admission.peer.principal.kind !== "owner") {
-                    return reply(admission.rejection ?? 403, "Open the enrolled DSH Desktop window.");
+                    return reply(admission.rejection ?? 403, "Open the enrolled DSH conversation.");
                 }
+                if (!desktop && !request.headers.get("origin")) return reply(403, "Open DSH Web in your browser.");
                 const native = new URL(request.url).searchParams.get("session");
                 if (native !== binding.session) return reply(404, "This DSH session has no paired mailbox.");
                 if (request.method === "GET") return reply(200, "ReasonBraid mailbox controls are available.");
@@ -32,6 +35,7 @@ export function enableDesktopLifecycle(ctx, binding, changeListener) {
                 } catch {
                     return reply(400, "Choose a mailbox action.");
                 }
+                if (!desktop && action !== "return") return reply(400, "Use the DSH Web mailbox panel to go offline.");
                 const [status, message] = await changeListener(action, request.signal);
                 return reply(status, message);
             },

@@ -1,15 +1,16 @@
-// Exercise the two DSH mailbox buttons with the project-pinned browser.
+// Exercise the DSH mailbox controls and exact return in the project-pinned browser.
 
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { text } from "node:stream/consumers";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 const [browser, scratch] = process.argv.slice(2);
-const { login, panel, action } = JSON.parse(await text(process.stdin));
-if (!["leave", "return"].includes(action) || new URL(login).origin !== new URL(panel).origin) {
+const { login, panel, action, session, other, ready, gate, status } = JSON.parse(await text(process.stdin));
+if (!["leave", "return", "select"].includes(action) || new URL(login).origin !== new URL(panel).origin) {
     throw new Error("Supply the same fixture origin and one listener action.");
 }
 const profile = await mkdtemp(join(scratch, "chrome-owner-"));
@@ -49,13 +50,14 @@ function send(method, params = {}, sessionId) {
         sendPipe.write(`${JSON.stringify({ id: request, method, params, sessionId })}\0`);
     });
 }
-const stop = setTimeout(() => child.kill("SIGTERM"), 24_000);
+const stop = setTimeout(() => child.kill("SIGTERM"), 30_000);
 try {
     const { targetId } = await send("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
     const page = (method, params) => send(method, params, sessionId);
     async function evaluate(expression) {
-        const result = await page("Runtime.evaluate", { expression, returnByValue: true });
+        const result = await page("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+        if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
         return result.result.value;
     }
     async function waitFor(expression, awaited) {
@@ -69,13 +71,43 @@ try {
     if (navigated.errorText) throw new Error(`DSH login navigation: ${navigated.errorText}`);
     await waitFor(`location.href === ${JSON.stringify(new URL(".", panel).href)} && document.readyState === 'complete'`,
         "The browser did not complete DSH login");
-    await page("Page.navigate", { url: panel });
-    const control = `button[formaction="?action=${action}"]`;
-    await waitFor(`Boolean(document.querySelector(${JSON.stringify(control)}))`, "The browser did not render the mailbox control");
-    await evaluate(`document.querySelector(${JSON.stringify(control)}).click()`);
-    const expected = action === "leave" ? "taking this mailbox listener offline" : "listener is online";
-    await waitFor(`document.body?.textContent.includes(${JSON.stringify(expected)})`, "The browser did not render the listener change result");
-    process.stdout.write("Verified the authenticated mailbox button.\n");
+    if (action === "select") {
+        const fixture = "globalThis.reasonbraidWebFixture";
+        const exact = JSON.stringify(session);
+        const unrelated = JSON.stringify(other);
+        await waitFor(`${fixture}?.available(${exact}) && ${fixture}.available(${unrelated})`,
+            "The Web session catalog did not load both fixture conversations");
+        await evaluate(`${fixture}.open(${unrelated})`);
+        await evaluate(`${fixture}.background(${exact})`);
+        await waitFor(`document.visibilityState === 'visible' && ${fixture}.ready(${unrelated})`,
+            "The unrelated conversation did not open in the visible Web client");
+        const returnUrl = new URL("api/reasonbraid-mailbox", panel);
+        returnUrl.searchParams.set("session", session);
+        const entries = `performance.getEntriesByName(${JSON.stringify(returnUrl.href)})`;
+        if (await evaluate(`${entries}.length`)) throw new Error("Background history requested listener return.");
+        await writeFile(ready, "", { mode: 0o600 });
+        while (!existsSync(gate)) {
+            if (child.exitCode !== null || child.signalCode !== null) throw new Error("The test browser disconnected.");
+            await delay(50);
+        }
+        const { windowId } = await send("Browser.getWindowForTarget", { targetId });
+        await send("Browser.setWindowBounds", { windowId, bounds: { windowState: "minimized" } });
+        await waitFor("document.visibilityState === 'hidden'", "The minimized browser did not hide the page");
+        await evaluate(`${fixture}.open(${exact})`);
+        await waitFor(`${fixture}.ready(${exact})`, "The hidden Web conversation did not finish opening");
+        if (await evaluate(`${entries}.length`)) throw new Error("The minimized browser requested listener return.");
+        await send("Browser.setWindowBounds", { windowId, bounds: { windowState: "normal" } });
+        await page("Page.bringToFront");
+        await waitFor(`document.visibilityState === 'visible' && ${entries}.some(entry => entry.responseStatus === ${status})`,
+            "Showing the exact Web conversation did not give the expected listener response");
+    } else {
+        await page("Page.navigate", { url: panel });
+        const control = `button[formaction="?action=${action}"]`;
+        await waitFor(`Boolean(document.querySelector(${JSON.stringify(control)}))`, "The browser did not render the mailbox control");
+        await evaluate(`document.querySelector(${JSON.stringify(control)}).click()`);
+        const expected = action === "leave" ? "taking this mailbox listener offline" : "listener is online";
+        await waitFor(`document.body?.textContent.includes(${JSON.stringify(expected)})`, "The browser did not render the listener change result");
+    }
 } finally {
     if (child.exitCode === null && child.signalCode === null) {
         void send("Browser.close").catch(() => {});

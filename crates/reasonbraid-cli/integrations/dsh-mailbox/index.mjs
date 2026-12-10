@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
-import { enableDesktopLifecycle } from "./desktop-lifecycle.mjs";
+import { enableBrowserLifecycle } from "./browser-lifecycle.mjs";
 import { listenerLifecycle } from "./lifecycle.mjs";
 import { watchMailbox } from "./listener.mjs";
 import { enableWebLifecycle } from "./web-lifecycle.mjs";
@@ -305,7 +305,7 @@ export function apply(ctx, config) {
             };
             const changeListener = listenerLifecycle(binding, lifecycleOwner);
             enableWebLifecycle(ctx, lifecycleOwner, changeListener);
-            enableDesktopLifecycle(ctx, binding, changeListener);
+            enableBrowserLifecycle(ctx, binding, changeListener);
         }
     }
 }

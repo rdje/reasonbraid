@@ -1028,6 +1028,21 @@ automatic listener restart remain pending.
 [DSH Desktop window and quit behavior](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting),
 [AppKit normal quit](https://developer.apple.com/documentation/appkit/nsrunningapplication/terminate()).
 
+The stock Desktop renderer authenticated to a test-only Host route through the
+published client plugin and exact Fetch APIs. The same route rejected an
+unauthenticated caller and a separate authenticated API owner. The test did
+not change any listener. Explicit listener controls for the enrolled Desktop
+session remain pending.
+[DSH Desktop transport](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#application-overview),
+[DSH Connection authentication](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/client/connection/README.md#browser-authentication-and-request-trust).
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_desktop_admission.py --app "$APP_BUNDLE"
+```
+
+`APP_BUNDLE` is the repository-relative path to the verified unpacked macOS
+Desktop application.
+
 For example, a confirmed `/quit` ends that session's listener. A dropped
 connection leaves the exit cause unknown and lets the existing recovery
 path continue. A temporary process launched to deliver one wake releases

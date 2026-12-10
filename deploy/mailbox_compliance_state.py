@@ -17,8 +17,10 @@ LOCK = "mailbox-compliance.lock"
 SCOPE_FIELDS = ("role", "working_directory", "state_directory")
 STATES = {"healthy", "intentional_exit", "host_attention", "reminder_candidate"}
 RECORD_FIELDS = {*SCOPE_FIELDS, "compliance", "observed_at_ns", "session_key", "episode_started_at_ns"}
+OPTIONAL_RECORD_FIELDS = {"pending_reminder", "last_delivery"}
 REMINDER_FIELDS = {"idempotency_key", "reserved_at_ns", "retry_at_ns"}
 BOUND_REMINDER_FIELDS = REMINDER_FIELDS | {"sender_key"}
+DELIVERY_FIELDS = {"count", "message_id", "confirmed_at_ns", "next_notice_at_ns"}
 KEY = re.compile(r"[0-9a-f]{64}")
 
 
@@ -43,14 +45,21 @@ def valid_time(value, latest):
     return type(value) is int and 0 < value <= latest
 
 
+def valid_message_id(value):
+    return isinstance(value, str) and 0 < len(value.encode("utf-8")) <= 1024 and "\0" not in value
+
+
 def reminder_key(binding, record):
     episode = f'{binding}:{record["session_key"]}:{record["episode_started_at_ns"]}'
+    previous = record.get("last_delivery")
+    if previous is not None:
+        episode += f':{previous["count"] + 1}'
     return sha256(episode.encode()).hexdigest()
 
 
 def validate_record(binding, record, latest):
     if (not KEY.fullmatch(binding) or not isinstance(record, dict)
-            or set(record) not in (RECORD_FIELDS, RECORD_FIELDS | {"pending_reminder"})):
+            or not RECORD_FIELDS <= record.keys() <= RECORD_FIELDS | OPTIONAL_RECORD_FIELDS):
         raise ValueError("Invalid mailbox compliance record.")
     if any(not isinstance(record[field], str) or not record[field] or "\0" in record[field] for field in SCOPE_FIELDS):
         raise ValueError("Invalid scope in mailbox compliance state.")
@@ -72,6 +81,16 @@ def validate_record(binding, record, latest):
         raise ValueError("Invalid session key in mailbox compliance state.")
     if episode is not None and session_key is None:
         raise ValueError("A mailbox compliance episode requires a verified session key.")
+    delivery = record.get("last_delivery")
+    if delivery is not None and (
+        episode is None or not isinstance(delivery, dict) or set(delivery) != DELIVERY_FIELDS
+        or type(delivery["count"]) is not int or delivery["count"] <= 0
+        or not valid_message_id(delivery["message_id"])
+        or type(delivery["confirmed_at_ns"]) is not int or delivery["confirmed_at_ns"] < episode
+        or type(delivery["next_notice_at_ns"]) is not int
+        or delivery["next_notice_at_ns"] <= delivery["confirmed_at_ns"]
+    ):
+        raise ValueError("Invalid confirmed mailbox reminder.")
     reminder = record.get("pending_reminder")
     if reminder is not None and (
         episode is None or not isinstance(reminder, dict)
@@ -115,17 +134,19 @@ def update_record(previous, mailbox, expected_session, observed_at_ns):
         elif episode is None or session_key != expected_key:
             episode = observed_at_ns
         session_key = expected_key
-    reminder = None
-    if episode is not None and episode == previous.get("episode_started_at_ns") and session_key == previous.get("session_key"):
-        reminder = previous.get("pending_reminder")
-    return {
+    same_episode = (episode is not None and episode == previous.get("episode_started_at_ns")
+                    and session_key == previous.get("session_key"))
+    record = {
         **{field: mailbox[field] for field in SCOPE_FIELDS},
         "compliance": assessment,
         "observed_at_ns": observed_at_ns,
         "session_key": session_key,
         "episode_started_at_ns": episode,
-        "pending_reminder": reminder,
+        "pending_reminder": previous.get("pending_reminder") if same_episode else None,
     }
+    if same_episode and "last_delivery" in previous:
+        record["last_delivery"] = previous["last_delivery"]
+    return record
 
 
 def reserve_reminder(binding, record, observed_at_ns, timing):
@@ -133,6 +154,9 @@ def reserve_reminder(binding, record, observed_at_ns, timing):
         return None
     first_delay_ns, retry_interval_ns = timing
     if observed_at_ns < record["episode_started_at_ns"] + first_delay_ns:
+        return None
+    delivery = record.get("last_delivery")
+    if delivery is not None and observed_at_ns < delivery["next_notice_at_ns"]:
         return None
     pending = record["pending_reminder"]
     if pending is None:
@@ -205,11 +229,11 @@ def reminder_dispatch(path, reservation, observed_at_ns, sender_key):
                 or record["compliance"]["state"] != "reminder_candidate" or pending is None
                 or any(record[field] != reservation[field] for field in SCOPE_FIELDS)
                 or any(pending[field] != reservation[field] for field in REMINDER_FIELDS)):
-            yield "stale_reservation"
+            yield "stale_reservation", None
             return
         prior_sender = pending.get("sender_key")
         if prior_sender is not None and prior_sender != sender_key:
-            yield "sender_changed"
+            yield "sender_changed", None
             return
         if prior_sender is None:
             pending["sender_key"] = sender_key
@@ -217,4 +241,18 @@ def reminder_dispatch(path, reservation, observed_at_ns, sender_key):
             publish_state(root, directory, state)
         if not directory.still_named_by(root):
             raise ValueError("The mailbox compliance directory changed before delivery.")
-        yield "ready"
+        def settle(message_id, confirmed_at_ns):
+            previous = record.get("last_delivery")
+            confirmed_at_ns = max(confirmed_at_ns, observed_at_ns)
+            retry_interval_ns = pending["retry_at_ns"] - observed_at_ns
+            record["last_delivery"] = {
+                "count": previous["count"] + 1 if previous is not None else 1,
+                "message_id": message_id,
+                "confirmed_at_ns": confirmed_at_ns,
+                "next_notice_at_ns": confirmed_at_ns + retry_interval_ns,
+            }
+            record["pending_reminder"] = None
+            validate_record(binding, record, observed_at_ns)
+            publish_state(root, directory, state)
+
+        yield "ready", settle

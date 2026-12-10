@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
-from mailbox_compliance_state import record_observations, reminder_dispatch, verify_storage_paths
+from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
 
 
 SCOPE_FIELDS = {"working_directory", "state_directory"}
@@ -353,7 +353,7 @@ def send_reserved_reminder(sender, target, key):
             or "reply_to" not in receipt or receipt["reply_to"] is not None):
         raise ValueError("The receipt did not match the reserved notice.")
     message_id = receipt.get("message_id")
-    if not isinstance(message_id, str) or not 0 < len(message_id.encode("utf-8")) <= 1024 or "\0" in message_id:
+    if not valid_message_id(message_id):
         raise ValueError("The receipt did not contain a valid message ID.")
     return message_id
 
@@ -376,7 +376,7 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
     sender_path = local_path(sender["state_directory"]).relative_to(ROOT)
     try:
         with (Directory.root() as root, root.walk(sender_path.as_posix(), private=True) as sender_directory,
-              reminder_dispatch(path, reservation, observed_at_ns, sender_key) as state):
+              reminder_dispatch(path, reservation, observed_at_ns, sender_key) as (state, settle)):
             if state != "ready":
                 return {**outcome, "state": state}
             if not sender_directory.still_named_by(root):
@@ -385,6 +385,10 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
                 message_id = send_reserved_reminder(sender, target, reservation["idempotency_key"])
             except (OSError, ValueError, subprocess.TimeoutExpired):
                 return {**outcome, "state": "send_unconfirmed"}
+            try:
+                settle(message_id, time.time_ns())
+            except (OSError, ValueError):
+                return {**outcome, "state": "settlement_unconfirmed"}
             return {**outcome, "state": "accepted", "message_id": message_id}
     except (OSError, ValueError):
         return {**outcome, "state": "state_unavailable"}

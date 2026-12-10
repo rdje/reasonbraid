@@ -55120,13 +55120,26 @@ silently promoted.
                       replacement, and accepted only the matching receipt.
                       Linked verification remains under `.7.4.2.2`.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.3`
-                    Status: `pending` — settle confirmed delivery and pace subsequent notices.
-                    Owner: engineering, host reminder lifecycle.
+                    Status: `done` — confirmed delivery settles the reservation and paces later notices.
+                    Owner: engineering, REASONBRAID-REPAIR-2180 after clean `9197f0f6d`.
                     Acceptance: settle only the exact pending reservation
                       after a matching server receipt. Reuse its original
                       key while delivery is unknown. A continuing verified
                       absence can reserve a new notice after the cooldown.
                       Verified recovery or exit ends the episode.
+                    Evidence: the isolated dispatch fixture confirmed
+                      the matching receipt under the reservation lock,
+                      retried the same key after a publication failure,
+                      produced a new key only after cooldown and cleared
+                      the verified exit episode.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.3.6.4`
+                    Status: `pending` — schedule compliance and recovery together under the standing host service.
+                    Owner: engineering, recurring mailbox supervision.
+                    Acceptance: enable the configured reminder lifecycle
+                      through the normal host supervisor and startup
+                      definition. Preserve passive one-pass inspection and
+                      verify recurring operation with isolated enrollments
+                      before the fleet qualification.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55996,7 +56009,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.3` | `pending` | Settle confirmed reservations and pace subsequent notices while the verified absence continues. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.6.4` | `pending` | Schedule periodic health, recovery and configured reminders under the standing host service. |
+| 1vin98 | `PEER-COLLAB.7.3.1.9.7.4.3.6.3` | `done` | Verified receipt persistence, exact retry after interruption and a later notice after cooldown. |
 | 1vin97 | `PEER-COLLAB.7.3.1.9.7.4.3.6.2` | `done` | Verified isolated dispatch from the exact durable tenant sender, with the linked gate queued. |
 | 1vin96 | `PEER-COLLAB.7.3.1.9.7.4.3.6.1` | `done` | Implemented the exact host sender and receipt checks with linked controls scheduled. |
 | 1vin95 | `PEER-COLLAB.7.3.1.9.7.4.3.5` | `done` | Implemented exact reminder addressing with linked controls scheduled. |
@@ -103345,3 +103359,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--compliance-contract`, `--health-contract` and `--migration-contract` probes passed. Existing unbound reservations remain readable.
 - [x] **LOCKSTEP** — Document the verified tenant output, per-tenant host sender, one-pass invocation, delivery result and qualification limits.
 - Commit: REASONBRAID-REPAIR-2179 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.6.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2180 | Settle confirmed watcher notices and pace later reminders
+- Behavior: the host closes the current reservation only after retaining the matching server receipt. Unconfirmed delivery reuses the pending key and sender. Continued verified absence can reserve a distinct notice after the confirmed delivery cooldown. Exact recovery or exit ends the episode.
+- Limits: isolated host dispatch and settlement controls passed. Linked verification and activation of recurring live delivery remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The one-pass host reported an accepted receipt while leaving its reservation pending. A later pass could replay that receipt indefinitely without sending a new notice for continued absence.
+- [x] **ADDRESSED** — Publish the validated message reference, notice count and cooldown under the existing reservation lock. The next eligible notice derives a distinct key, and a failed publication can replay the original delivery.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --reminder-delivery-contract` passed for a failed receipt publication, exact retry, a matching receipt, the cooldown boundary, a second notice and exact exit. `git diff --check` passed.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --compliance-contract` passed. Earlier episode and unconfirmed reservation records remain readable.
+- [x] **LOCKSTEP** — Document accepted receipt durability, uncertain settlement, cooldown and a new notice for continued absence.
+- Commit: REASONBRAID-REPAIR-2180 (leaf PEER-COLLAB.7.3.1.9.7.4.3.6.3).

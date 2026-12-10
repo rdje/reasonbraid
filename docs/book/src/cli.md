@@ -1657,8 +1657,9 @@ PATH="$PWD/target/debug:$PATH" \
   --reserve-reminders 60 900
 ```
 
-The example waits one minute after the first eligible absence and
-offers the same pending reservation at most once every 15 minutes.
+The example waits one minute after the first eligible absence. While
+delivery is unconfirmed, it offers the same pending reservation at
+most once every 15 minutes.
 Use zero for an immediate initial reservation and a positive retry
 interval. The `reminders` array contains due reservations with the
 selected mailbox scope, an idempotency key and the next retry time.
@@ -1674,8 +1675,8 @@ rb mailbox listener reminder-target --as myproject-agent --if-binding "$MAILBOX_
 ```
 
 The read-only command returns the binding, canonical `role_id`,
-`tenant_id` and saved `server` as JSON. It refuses to resolve a saved name whose role
-or server changed after the observation.
+`tenant_id` and saved `server` as JSON. It refuses to resolve a saved
+name whose role or server changed after the observation.
 
 Use the separate authorized host sender's saved state to submit a
 reserved notice. Set `REMINDER_SERVER` and `RECIPIENT_ROLE_ID` from
@@ -1734,12 +1735,21 @@ chosen sender before contacting the server. An unconfirmed attempt keeps
 the reservation key and sender across passes. Replacing the sender in
 the catalog yields `sender_changed` for that pending reservation.
 `reminder_delivery` reports the disposition for each due reservation. An
-`accepted` result includes the matching receipt's `message_id`. The
-enrollment health rows still determine the pass exit code.
+`accepted` result includes the matching receipt's `message_id` and means
+the host recorded that receipt and closed the reservation. A local
+publication failure yields `settlement_unconfirmed`. While a reservation
+remains pending, a fresh eligible pass retries through the same sender
+with the same key.
 
-The isolated host dispatch control passed. Linked send verification,
-settling a confirmed reservation, and scheduling delivery in the live
-host supervisor remain pending.
+An eligible watcher absence that continues after a confirmed notice can
+create a new notice when the cooldown elapses. With the example above,
+the next notice can follow 15 minutes after confirmation, with a new
+key. Verified recovery or intentional exit ends the episode. The health
+rows still determine the pass exit code.
+
+The isolated dispatch and receipt settlement controls passed. Linked
+send verification and scheduling delivery in the live host supervisor
+remain pending.
 
 #### Start the mailbox supervisor at macOS system startup
 

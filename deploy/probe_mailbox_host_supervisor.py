@@ -22,7 +22,7 @@ from uuid import uuid4
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
 from probe_pi_listener_exit import wait_for, write_json
 from supervise_mailboxes import main as supervisor_main, read_catalog_report
-from mailbox_compliance_state import LEDGER, LOCK, record_observations
+from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
 
 
 def probe_catalog_migration(work):
@@ -476,6 +476,7 @@ def probe_reminder_delivery(work):
     phase = None
     health_calls = 0
     post_keys = []
+    post_ids = {}
 
     def cli(scope, *arguments):
         nonlocal health_calls
@@ -487,6 +488,8 @@ def probe_reminder_delivery(work):
                      "native_pairing": {"harness": "pi", "state": "matching"},
                      "lifecycle": {"state": "clear"}}
             if health_calls == 2 and phase == "exited":
+                value["lifecycle"]["state"] = "expected_session_exit"
+            if phase == "exit_before_pass":
                 value["lifecycle"]["state"] = "expected_session_exit"
         elif arguments[0] == "reminder-target":
             require(scope["role"] == peered["role"] and arguments[1:] ==
@@ -505,16 +508,17 @@ def probe_reminder_delivery(work):
             post_keys.append(key)
             if phase == "timeout":
                 raise subprocess.TimeoutExpired("fixture send", 15)
+            message_id = post_ids.setdefault(key, f"msg_fixture_{len(post_ids) + 1}")
             value = {"sender_id": sender["sender_id"], "recipient_role": target["role_id"], "kind": "other",
-                     "reply_to": None, "message_id": "msg_fixture"}
+                     "reply_to": None, "message_id": message_id}
             if phase == "bad_receipt":
                 value["recipient_role"] = f"rol_{uuid4()}"
         return subprocess.CompletedProcess(arguments, 0, json.dumps(value), "")
 
-    def run_pass(outcome, *, scenario=None, send=True, sources=None):
+    def run_pass(outcome, *, scenario=None, send=True, sources=None, advance=1_000_000_000):
         nonlocal phase, at, health_calls
         phase = scenario
-        at += 1_000_000_000
+        at += advance
         health_calls = 0
         write_json(catalog, {"enrollments": [{**peered, "native_session": expected}],
                              "reminder_senders": [sender, unrelated] if sources is None else sources})
@@ -523,14 +527,18 @@ def probe_reminder_delivery(work):
                 patch("supervise_mailboxes.time.time_ns", return_value=at), redirect_stdout(StringIO()) as output:
             require(supervisor_main() == 1, "A missing watcher should retain its failed health result")
         report = json.loads(output.getvalue())
+        reservation = next(iter(report["reminders"]), None)
+        key = reservation["idempotency_key"] if reservation is not None else None
         if send:
             wanted = {"binding": binding, "state": outcome}
             if outcome == "accepted":
-                wanted["message_id"] = "msg_fixture"
-            require(report["reminder_delivery"] == [wanted], f"Unexpected delivery report: {report['reminder_delivery']}")
+                wanted["message_id"] = post_ids[key]
+            expected_deliveries = [] if outcome is None else [wanted]
+            require(report["reminder_delivery"] == expected_deliveries,
+                    f"Unexpected delivery report: {report['reminder_delivery']}")
         else:
             require("reminder_delivery" not in report, "Reserving alone attempted delivery")
-        return report["reminders"][0]["idempotency_key"]
+        return key
 
     key = run_pass(None, send=False)
     run_pass("target_unverified", scenario="bad_target")
@@ -545,9 +553,33 @@ def probe_reminder_delivery(work):
     require(post_keys == [key] and json.loads(ledger.read_text())["mailboxes"][binding]["pending_reminder"]["sender_key"] == retained,
             "Replacing a sender redirected a pending retry")
     run_pass("send_unconfirmed", scenario="bad_receipt")
+
+    def fail_settlement(root, directory, state):
+        if state["mailboxes"][binding].get("last_delivery") is not None:
+            raise OSError("fixture settlement publication failed")
+        return publish_state(root, directory, state)
+
+    with patch("mailbox_compliance_state.publish_state", side_effect=fail_settlement):
+        run_pass("settlement_unconfirmed")
+    pending = json.loads(ledger.read_text())["mailboxes"][binding]["pending_reminder"]
+    require(pending["idempotency_key"] == key and pending["sender_key"] == retained,
+            "The failed settlement changed the pending key or sender")
     run_pass("accepted")
-    require(post_keys == [key, key, key], "A new invocation changed the key while delivery was unknown")
-    print("Fresh host passes preserve the exact sender and key and refuse stale authority before sending.")
+    require(post_keys == [key] * 4, "A new invocation changed the key while delivery was unknown")
+    settled = json.loads(ledger.read_text())["mailboxes"][binding]
+    require(settled["pending_reminder"] is None and settled["last_delivery"] == {
+        "count": 1, "message_id": post_ids[key], "confirmed_at_ns": at, "next_notice_at_ns": at + 1_000_000_000,
+    }, "The verified receipt and cooldown were not retained")
+    run_pass(None, advance=999_999_999)
+    require(post_keys == [key] * 4, "A later pass sent before the confirmed delivery cooldown")
+    second = run_pass("accepted", advance=1)
+    require(second != key and post_keys == [key] * 4 + [second],
+            "A later notice replayed the already confirmed delivery")
+    run_pass(None, scenario="exit_before_pass")
+    closed = json.loads(ledger.read_text())["mailboxes"][binding]
+    require(closed["episode_started_at_ns"] is None and closed.get("last_delivery") is None
+            and closed["pending_reminder"] is None, "Verified exit left a reminder episode open")
+    print("Fresh host passes retain unconfirmed delivery and settle exact receipts before pacing new notices.")
 
 
 def launchd_definition(catalog, work, env, log):

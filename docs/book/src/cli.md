@@ -1621,6 +1621,34 @@ The focused dispatch fixture passed with all five harnesses accepted as
 expectations and with separate supervision and pairing outcomes. The
 linked catalog health check and fleet rollout are still pending.
 
+#### Retain host compliance observations
+
+Add `--compliance-state-dir` to a host health pass to persist its
+verified mailbox assessments. Use an existing private directory on the
+repository volume. For example, from the checkout root:
+
+```bash
+install -d -m 700 .project-data/mailboxes/compliance
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/supervise_mailboxes.py --catalog .project-data/mailboxes.json \
+  --check-health --compliance-state-dir .project-data/mailboxes/compliance
+```
+
+The pass retains the scope, assessment and observation time for each
+verified mailbox in `mailbox-compliance.json`. A continuing eligible
+absence keeps its reminder episode's original start time across
+processes. Verified recovery or an intentional exit clears the active
+episode. A different verified session starts its own. An omitted mailbox
+keeps its previous observation time so the host can distinguish stale
+evidence. The file protects the exact session association with a
+fingerprint and omits the raw ID.
+
+Writers use a private lock and publish complete records atomically.
+A stale or failed update preserves the newer or previous valid record.
+Keep the catalog and any report file separate from the compliance data.
+This option records observations. Reminder scheduling and delivery
+remain pending.
+
 #### Start the mailbox supervisor at macOS system startup
 
 Render the LaunchDaemon definition as the repository owner, with the

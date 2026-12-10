@@ -15,6 +15,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
+from mailbox_compliance_state import record_observations, verify_storage_paths
 
 
 SCOPE_FIELDS = {"working_directory", "state_directory"}
@@ -292,7 +293,8 @@ def summarize_mailboxes(outcomes, settings):
     return mailboxes
 
 
-def read_catalog_report(path, *, check_health=False):
+def read_catalog_report(path, *, check_health=False, compliance_state=None):
+    observed_at_ns = time.time_ns() if compliance_state is not None else None
     enrollments, settings = load_catalog(path)
     outcomes = []
     seen = set()
@@ -321,7 +323,14 @@ def read_catalog_report(path, *, check_health=False):
     mark_competing_workers(outcomes)
     for row in outcomes:
         row["compliance"] = classify_compliance(row)
-    return {"enrollments": outcomes, "mailboxes": summarize_mailboxes(outcomes, settings)}
+    mailboxes = summarize_mailboxes(outcomes, settings)
+    if compliance_state is not None:
+        observations = [
+            (mailbox, settings.get(binding_key(mailbox, mailbox["role"]), {}).get("native_session"))
+            for mailbox in mailboxes
+        ]
+        record_observations(compliance_state, observations, observed_at_ns)
+    return {"enrollments": outcomes, "mailboxes": mailboxes}
 
 
 @contextmanager
@@ -340,11 +349,11 @@ def report_destination(path):
             os.close(descriptor)
 
 
-def supervise(path, once, interval, output, *, check_health=False):
+def supervise(path, once, interval, output, *, check_health=False, compliance_state=None):
     previous = None
     while True:
         try:
-            report = read_catalog_report(path, check_health=check_health)
+            report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state)
             exit_code = int(any(not row["ok"] for row in report["enrollments"]))
         except (OSError, ValueError) as error:
             report = {"error": str(error)}
@@ -364,15 +373,22 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="make one recovery pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
+    parser.add_argument("--compliance-state-dir", help="retain observations in an existing private local directory")
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be positive and finite")
+    if args.compliance_state_dir is not None and not args.check_health:
+        parser.error("--compliance-state-dir requires --check-health")
     try:
         catalog = local_path(args.catalog)
         report_path = local_path(args.report_file) if args.report_file is not None else None
+        compliance_state = local_path(args.compliance_state_dir) if args.compliance_state_dir is not None else None
+        if compliance_state is not None:
+            verify_storage_paths(compliance_state, catalog, report_path)
         with report_destination(report_path) as output:
-            return supervise(catalog, args.once, args.interval, output, check_health=args.check_health)
+            return supervise(catalog, args.once, args.interval, output,
+                             check_health=args.check_health, compliance_state=compliance_state)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

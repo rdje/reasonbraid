@@ -55027,8 +55027,8 @@ silently promoted.
                     exit, two absent scopes, competing workers and
                     different native expectations across scopes.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.3.3`
-                  Status: `pending` — persist verified mailbox compliance observations.
-                  Owner: engineering, durable observation state.
+                  Status: `done` — persist verified mailbox compliance observations.
+                  Owner: engineering, REASONBRAID-REPAIR-2175 after clean `385d3926c`.
                   Acceptance: keep the current assessment, exact selected
                     scope and observation times in a private local record.
                     Preserve an ongoing reminder episode across host
@@ -55037,6 +55037,22 @@ silently promoted.
                     to the exact verified mailbox and keep the transition
                     recoverable if a process exits during publication.
                     Sending and resolving reminder messages are separate.
+                  Evidence: fresh host processes preserved an active
+                    episode and reset it for a different verified session.
+                    Recovery and exact exit cleared the episode. Stale
+                    observations, a failed publication, concurrent lock
+                    ownership and report-file collisions preserved
+                    the existing private state.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.3.4`
+                  Status: `pending` — pace and reserve a reminder for a fresh episode.
+                  Owner: engineering, durable reminder timing and retry identity.
+                  Acceptance: decide from the latest verified mailbox
+                    observation and current episode. Suppress stale or
+                    intentionally exited cases and honor a configurable
+                    first-notice delay and retry interval. Preserve one
+                    stable, private reservation across process restart
+                    for a later idempotent send. Delivery remains
+                    outside this slice.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `pending` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
@@ -55906,7 +55922,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.3` | `pending` | Persist exact compliance observations and carry an active reminder episode across host restart. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.3.4` | `pending` | Reserve a paced reminder from a fresh verified episode. |
+| 1vin93 | `PEER-COLLAB.7.3.1.9.7.4.3.3` | `done` | Verified private state publication and episode continuity across host processes. |
 | 1vin92 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `done` | Verified one compliance assessment per mailbox across enrolled scopes. |
 | 1vin91 | `PEER-COLLAB.7.3.1.9.7.4.2.10` | `done` | Verified physical state directory identity and disappearing scopes. |
 | 1vin90 | `PEER-COLLAB.7.3.1.9.7.4.3.1` | `done` | Verified read-only compliance assessment for healthy, absent, intentionally exited and host-attention cases. |
@@ -103184,3 +103201,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. Per-enrollment health, recovery reports and original migration selection remain intact.
 - [x] **LOCKSTEP** — Document the mailbox summary, selected scope, conflict outcomes and exit-code contract in the mdBook.
 - Commit: REASONBRAID-REPAIR-2174 (leaf PEER-COLLAB.7.3.1.9.7.4.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.3.3
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2175 | Retain verified mailbox compliance observations
+- Behavior: a host health pass can persist exact mailbox assessments and timestamps in a private local ledger. Active reminder episodes survive fresh process invocations, clear on verified recovery or intentional exit, and start fresh for a different verified native session.
+- Limits: This slice persists observations. It leaves reminder pacing, delivery and resolution to their owners. Linked health remains scheduled under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The catalog summary described the current mailbox but retained no episode history. A host restart could lose how long an unchanged absence had been observed.
+- [x] **ADDRESSED** — Publish bounded private state atomically under one local writer lock. Bind each record to the verified role and origin and a private session fingerprint. Preserve older per-mailbox observation times when a fresh pass omits them.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --compliance-contract` passed. Fresh processes preserved an episode, exact verified evidence ended it, older observations could not supersede it, and injected publication failure, lock contention and a destination collision preserved the earlier state.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` and `--migration-contract` passed. The ordinary health report and recovery entry points retain their behavior.
+- [x] **LOCKSTEP** — Document the command, private directory, record semantics, atomic publication and pending reminder path in the mdBook.
+- Commit: REASONBRAID-REPAIR-2175 (leaf PEER-COLLAB.7.3.1.9.7.4.3.3).

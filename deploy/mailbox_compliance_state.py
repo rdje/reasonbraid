@@ -1,0 +1,138 @@
+"""Persist verified host mailbox assessments on the repository volume."""
+
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+from uuid import uuid4
+
+from harness_private_store import Directory, MAX_BYTES, ROOT, validate
+
+
+LEDGER = "mailbox-compliance.json"
+LOCK = "mailbox-compliance.lock"
+SCOPE_FIELDS = ("role", "working_directory", "state_directory")
+STATES = {"healthy", "intentional_exit", "host_attention", "reminder_candidate"}
+RECORD_FIELDS = {*SCOPE_FIELDS, "compliance", "observed_at_ns", "session_key", "episode_started_at_ns"}
+KEY = re.compile(r"[0-9a-f]{64}")
+
+
+def verify_storage_paths(state_path, *other_paths):
+    with Directory.root(state_path) as state_directory:
+        identity = os.fstat(state_directory.fd)
+        for path in other_paths:
+            if path is not None and path.name.casefold() in {LEDGER, LOCK}:
+                with Directory.root(path.parent) as parent:
+                    if os.path.samestat(identity, os.fstat(parent.fd)):
+                        raise ValueError("Keep the mailbox catalog and report separate from compliance state.")
+
+
+def unique_state_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate field in mailbox compliance state.")
+    return fields
+
+
+def valid_time(value, latest):
+    return type(value) is int and 0 < value <= latest
+
+
+def validate_record(binding, record, latest):
+    if not KEY.fullmatch(binding) or not isinstance(record, dict) or set(record) != RECORD_FIELDS:
+        raise ValueError("Invalid mailbox compliance record.")
+    if any(not isinstance(record[field], str) or not record[field] or "\0" in record[field] for field in SCOPE_FIELDS):
+        raise ValueError("Invalid scope in mailbox compliance state.")
+    for field in ("working_directory", "state_directory"):
+        path = Path(record[field])
+        if path.is_absolute() or ".." in path.parts:
+            raise ValueError("Mailbox compliance scopes must be repository-relative.")
+    assessment = record["compliance"]
+    if (not isinstance(assessment, dict) or set(assessment) != {"state", "reason"}
+            or not isinstance(assessment["state"], str) or assessment["state"] not in STATES
+            or not isinstance(assessment["reason"], str) or not assessment["reason"]):
+        raise ValueError("Invalid mailbox compliance assessment.")
+    observed = record["observed_at_ns"]
+    episode = record["episode_started_at_ns"]
+    session_key = record["session_key"]
+    if not valid_time(observed, latest) or (episode is not None and not valid_time(episode, observed)):
+        raise ValueError("Invalid observation time in mailbox compliance state.")
+    if session_key is not None and (not isinstance(session_key, str) or not KEY.fullmatch(session_key)):
+        raise ValueError("Invalid session key in mailbox compliance state.")
+    if episode is not None and session_key is None:
+        raise ValueError("A mailbox compliance episode requires a verified session key.")
+
+
+def read_state(directory):
+    try:
+        encoded = directory.read_file(LEDGER, maximum=MAX_BYTES)
+    except FileNotFoundError:
+        return {"version": 1, "observed_at_ns": 0, "mailboxes": {}}
+    state = json.loads(encoded, object_pairs_hook=unique_state_fields)
+    if (not isinstance(state, dict) or set(state) != {"version", "observed_at_ns", "mailboxes"}
+            or type(state["version"]) is not int or state["version"] != 1
+            or type(state["observed_at_ns"]) is not int or state["observed_at_ns"] <= 0
+            or not isinstance(state["mailboxes"], dict)):
+        raise ValueError("Invalid mailbox compliance state.")
+    for binding, record in state["mailboxes"].items():
+        validate_record(binding, record, state["observed_at_ns"])
+    return state
+
+
+def update_record(previous, mailbox, expected_session, observed_at_ns):
+    assessment = mailbox["compliance"]
+    state = assessment["state"]
+    session_key = previous.get("session_key")
+    episode = previous.get("episode_started_at_ns")
+    if state != "host_attention":
+        if expected_session is None:
+            raise ValueError("Verified mailbox compliance requires an expected session.")
+        expected_key = sha256(expected_session.encode()).hexdigest()
+        if state != "reminder_candidate":
+            episode = None
+        elif episode is None or session_key != expected_key:
+            episode = observed_at_ns
+        session_key = expected_key
+    return {
+        **{field: mailbox[field] for field in SCOPE_FIELDS},
+        "compliance": assessment,
+        "observed_at_ns": observed_at_ns,
+        "session_key": session_key,
+        "episode_started_at_ns": episode,
+    }
+
+
+def record_observations(path, observations, observed_at_ns):
+    with Directory.root() as root, root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+        lock = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                       0o600, dir_fd=directory.fd)
+        try:
+            validate(lock, directory.device, directory=False, private=True)
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            state = read_state(directory)
+            if observed_at_ns <= state["observed_at_ns"]:
+                return
+            for mailbox, expected_session in observations:
+                binding = mailbox["binding"]
+                previous = state["mailboxes"].get(binding, {})
+                record = update_record(previous, mailbox, expected_session, observed_at_ns)
+                validate_record(binding, record, observed_at_ns)
+                state["mailboxes"][binding] = record
+            state["observed_at_ns"] = observed_at_ns
+            encoded = (json.dumps(state, sort_keys=True) + "\n").encode()
+            temporary = f"mailbox-compliance-{uuid4().hex}.pending"
+            directory.create_file(temporary, encoded, maximum=MAX_BYTES)
+            try:
+                if not directory.still_named_by(root):
+                    raise ValueError("The mailbox compliance directory changed during publication.")
+                os.replace(temporary, LEDGER, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
+                os.fsync(directory.fd)
+            finally:
+                try:
+                    os.unlink(temporary, dir_fd=directory.fd)
+                except FileNotFoundError:
+                    pass
+        finally:
+            os.close(lock)

@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import ExitStack, contextmanager, redirect_stdout
+import fcntl
 from hashlib import sha256
 from io import StringIO
 import json
@@ -21,6 +22,7 @@ from uuid import uuid4
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
 from probe_pi_listener_exit import wait_for, write_json
 from supervise_mailboxes import main as supervisor_main, read_catalog_report
+from mailbox_compliance_state import LEDGER, LOCK, record_observations
 
 
 def probe_catalog_migration(work):
@@ -305,6 +307,96 @@ def probe_catalog_health(work):
         require(mailbox["compliance"] == rows[0]["compliance"], "A saved alias conflict lost its host assessment")
 
     print("The host requires verified supervision and an exact pairing, keeps private settings out of reports, and leaves listeners untouched.")
+
+
+def probe_compliance_state(work):
+    private = work / "compliance"
+    private.mkdir(mode=0o700)
+    binary_dir = work / "bin"
+    binary_dir.mkdir(mode=0o700)
+    shim = binary_dir / "rb"
+    shim.write_text('#!/bin/sh\n'
+                    'test "$1 $2 $3" = "mailbox listener health" || exit 90\n'
+                    'exec cat "$PROBE_HEALTH_RESULT"\n', encoding="utf-8")
+    shim.chmod(0o700)
+    catalog, response = work / "catalog.json", work / "cli-health.json"
+    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_HEALTH_RESULT=str(response))
+    command = [
+        sys.executable, "-B", "deploy/supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT)),
+        "--check-health", "--compliance-state-dir", str(private.relative_to(ROOT)),
+    ]
+    binding = sha256(b"compliance fixture").hexdigest()
+    scope = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT)), "role": "fixture peer"}
+    expected = "pi:durable-fixture-session"
+    ledger = private / LEDGER
+
+    def observe(supervision, lifecycle="clear", *, include=True):
+        enrollments = [{**scope, "native_session": expected}] if include else []
+        write_json(catalog, {"enrollments": enrollments})
+        write_json(response, {
+            "binding": binding,
+            "supervision": {"state": supervision},
+            "native_pairing": {"harness": "pi", "state": "matching"},
+            "lifecycle": {"state": lifecycle},
+        })
+        result = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=8)
+        code = 0 if not include or (supervision == "supervised" and lifecycle == "clear") else 1
+        require(result.returncode == code, result.stderr or result.stdout)
+        retained = ledger.read_text()
+        require(expected not in retained and expected.partition(":")[2] not in retained,
+                "The durable state disclosed the native session")
+        return json.loads(retained)
+
+    initial = observe("absent")
+    first = initial["mailboxes"][binding]
+    require(first["episode_started_at_ns"] == first["observed_at_ns"], "The first absence has no episode")
+    paused = observe("unverified")["mailboxes"][binding]
+    require(paused["episode_started_at_ns"] == first["episode_started_at_ns"]
+            and paused["compliance"]["state"] == "host_attention",
+            "Unavailable evidence erased the existing reminder episode")
+    repeated = observe("absent")["mailboxes"][binding]
+    require(repeated["episode_started_at_ns"] == first["episode_started_at_ns"]
+            and repeated["observed_at_ns"] > first["observed_at_ns"],
+            "A fresh host process restarted the same reminder episode")
+    omitted = observe("absent", include=False)
+    require(omitted["mailboxes"][binding] == repeated and omitted["observed_at_ns"] > repeated["observed_at_ns"],
+            "An omitted mailbox appeared freshly observed")
+
+    candidate = {**scope, "binding": binding, "compliance": {"state": "reminder_candidate", "reason": "absent"}}
+    before = ledger.read_bytes()
+    record_observations(private, [(candidate, expected)], first["observed_at_ns"])
+    require(ledger.read_bytes() == before, "An older snapshot replaced fresh compliance evidence")
+    with patch("mailbox_compliance_state.os.replace", side_effect=OSError("fixture publication failed")):
+        try:
+            record_observations(private, [(candidate, expected)], omitted["observed_at_ns"] + 1)
+        except OSError:
+            pass
+        else:
+            raise RuntimeError("The failed publication unexpectedly succeeded")
+    require(ledger.read_bytes() == before and not list(private.glob("*.pending")),
+            "A failed publication damaged the active ledger or stranded its temporary file")
+
+    healthy = observe("supervised")["mailboxes"][binding]
+    require(healthy["episode_started_at_ns"] is None, "Verified recovery retained an active episode")
+    previous_episode = observe("absent")["mailboxes"][binding]["episode_started_at_ns"]
+    expected = "pi:replacement-fixture-session"
+    changed = observe("absent")["mailboxes"][binding]
+    require(changed["episode_started_at_ns"] > previous_episode and changed["session_key"] != first["session_key"],
+            "A different verified session inherited the previous episode")
+    exited = observe("absent", "expected_session_exit")["mailboxes"][binding]
+    require(exited["episode_started_at_ns"] is None and stat.S_IMODE(ledger.stat().st_mode) == 0o600,
+            "Intentional exit or private ledger permissions were lost")
+    before = ledger.read_bytes()
+    with (private / LOCK).open("r+b") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        busy = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=8)
+    require(busy.returncode == 2 and ledger.read_bytes() == before,
+            "A competing writer changed the locked compliance state")
+    collision = subprocess.run([*command, "--report-file", str(ledger.relative_to(ROOT))],
+                               cwd=ROOT, env=env, text=True, capture_output=True, timeout=8)
+    require(collision.returncode == 2 and ledger.read_bytes() == before,
+            "The report destination overwrote compliance state")
+    print("Fresh host processes preserved an exact episode and cleared it on verified recovery or intentional exit.")
 
 
 def launchd_definition(catalog, work, env, log):
@@ -639,6 +731,7 @@ def main():
                       help="restart a temporary macOS launchd job in the current login domain")
     mode.add_argument("--migration-contract", action="store_true", help="check the host's legacy migration dispatch")
     mode.add_argument("--health-contract", action="store_true", help="check read-only catalog health dispatch")
+    mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
@@ -653,6 +746,9 @@ def main():
         return
     if args.health_contract:
         probe_catalog_health(work)
+        return
+    if args.compliance_contract:
+        probe_compliance_state(work)
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")

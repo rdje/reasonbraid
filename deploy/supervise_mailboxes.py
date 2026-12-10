@@ -140,7 +140,12 @@ def enrollment_health(enrollment, native_session):
         arguments.append(f"--expect-native-session={native_session}")
     failure = {**enrollment, "ok": False}
     try:
-        result = run_mailbox(enrollment, *arguments)
+        state_path = local_path(enrollment["state_directory"])
+        with Directory.root() as root, Directory.root(state_path) as state_directory:
+            result = run_mailbox(enrollment, *arguments)
+            if not state_directory.still_named_by(root):
+                return {**failure, "detail": "The mailbox state directory changed during inspection."}
+            state_identity = os.fstat(state_directory.fd)
         if result.returncode != 0:
             return {**failure, "detail": "The mailbox health command failed."}
         report = json.loads(result.stdout, object_pairs_hook=unique_fields)
@@ -170,6 +175,7 @@ def enrollment_health(enrollment, native_session):
         "supervision": {"state": supervision},
         "native_pairing": pairing,
         "lifecycle": {"state": lifecycle},
+        "_state_identity": (state_identity.st_dev, state_identity.st_ino),
     }
 
 
@@ -217,10 +223,13 @@ def merge_health_aliases(outcomes, settings):
 
 
 def mark_competing_workers(outcomes):
-    live = [row for row in outcomes if row.get("supervision", {}).get("state") in LIVE_WORKER_STATES]
+    live = []
     state_directories = {}
-    for row in live:
-        state_directories.setdefault(row["binding"], set()).add(Path(row["state_directory"]))
+    for row in outcomes:
+        identity = row.pop("_state_identity", None)
+        if identity is not None and row["supervision"]["state"] in LIVE_WORKER_STATES:
+            live.append(row)
+            state_directories.setdefault(row["binding"], set()).add(identity)
     for row in live:
         worker_count = len(state_directories[row["binding"]])
         if worker_count > 1:

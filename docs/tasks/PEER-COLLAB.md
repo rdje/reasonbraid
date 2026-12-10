@@ -54848,11 +54848,12 @@ silently promoted.
                     Run `listener_health_distinguishes_retained_native_exits`
                     and `native_session_exit_accepts_only_the_live_initial_supervisor_gap`
                     for the worker and supervisor-gap stop observations.
-                  Window: Archogen handed the host to RGX for its earlier
-                    retry in `msg_01a26028f5a67c20aed4b45c6bbe3e0f`.
-                    ANVIL, LinkedSpec and SpecForge follow, then the
-                    requested flexible six-minute ReasonBraid slot. Wait for
-                    an explicit release and native memory admission.
+                  Window: LinkedSpec reported actual IN at 14:54 UTC
+                    under Archogen's fallback in
+                    `msg_01a2607329907ff1861dcdedb5d4fda8`. SpecForge is
+                    next, then the queued flexible six-minute ReasonBraid
+                    slot. Wait for the explicit release and native memory
+                    admission before starting linked checks.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
                   Status: `done` — implemented expected-session checks for all five harnesses.
                   Owner: engineering, REASONBRAID-REPAIR-2165 after clean `53e1ecf36`.
@@ -54968,6 +54969,25 @@ silently promoted.
                     harness pairing controls.
                   Limits: the fixture flag and host dispatch passed
                     focused checks. Linked execution is pending.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.10`
+                  Status: `done` — identify the physical state directory for competing workers.
+                  Owner: engineering, REASONBRAID-REPAIR-2173 after clean `66baf0fc6`.
+                  Reproduction: the checkout volume resolves alternate
+                    capitalization to the same directory. Two catalog
+                    entries for one verified mailbox can use different
+                    spellings for that state directory and trigger a false
+                    competing-worker report.
+                  Acceptance: establish the inspected state directory's
+                    physical identity through the repository-local private
+                    store. Count alternate spellings once, preserve the
+                    distinction between genuine directories, and mark an
+                    unavailable directory as unverified. Resume the
+                    mailbox-level assessment under
+                    `PEER-COLLAB.7.3.1.9.7.4.3.2`.
+                  Evidence: reproduced the false count on the checkout
+                    volume. The focused health fixture passed with two
+                    spellings of one state directory, two genuine
+                    directories and a directory removed during inspection.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55872,6 +55892,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.3.2` | `pending` | Consolidate enrollment reports to one verified mailbox target. |
+| 1vin91 | `PEER-COLLAB.7.3.1.9.7.4.2.10` | `done` | Verified physical state directory identity and disappearing scopes. |
 | 1vin90 | `PEER-COLLAB.7.3.1.9.7.4.3.1` | `done` | Verified read-only compliance assessment for healthy, absent, intentionally exited and host-attention cases. |
 | 1vin89 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Run independent health and stock Pi catalog qualification in the queued host window. |
 | 1vin88 | `PEER-COLLAB.7.3.1.9.7.4.2.9` | `done` | Implemented stock Pi catalog health assertions. Linked replay is pending. |
@@ -103121,3 +103142,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. The report retains individual lifecycle, pairing and supervision evidence and the existing exit codes.
 - [x] **LOCKSTEP** — Document all four assessment states, an example and the pending reminder path in the mdBook.
 - Commit: REASONBRAID-REPAIR-2172 (leaf PEER-COLLAB.7.3.1.9.7.4.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.10
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2173 | Count one physical state directory in mailbox health
+- Behavior: catalog health identifies the inspected state directory through its verified local descriptor. Alternate spellings count once. A directory that disappears or changes during inspection cannot provide live ownership evidence.
+- Limits: The checks cover repository-local scopes seen during a catalog pass. Linked qualification remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`. No listener is modified.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous count compared path strings. The checkout volume resolves alternate capitalization to the same physical state directory, and the old report counted two workers for two spellings of one directory.
+- [x] **ADDRESSED** — Keep the validated directory open during the CLI inspection, confirm its name still refers to it, and count actual directory identities. Keep the underlying device and inode private to the report process.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. It covered a capitalization alias on this volume, different physical directories, and a directory removed during inspection.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` passed. Conflict, eligibility and exact exit cases still passed in the health fixture.
+- [x] **LOCKSTEP** — Document physical state directory counting and unavailable directory evidence in the mdBook.
+- Commit: REASONBRAID-REPAIR-2173 (leaf PEER-COLLAB.7.3.1.9.7.4.2.10).

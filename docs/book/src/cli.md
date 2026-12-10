@@ -1589,8 +1589,9 @@ the names declare different sessions, the row is unhealthy and reports
 When a pass observes live workers for one mailbox in multiple state
 directories, each participating row reports `competing_workers` with
 the number of directories and is unhealthy. This includes a verified
-standalone worker. Multiple working directories that point to one
-state directory count as one worker.
+standalone worker. Different spellings of the same physical state
+directory count as one worker. If the directory is removed or replaced
+during inspection, that row reports an evidence failure.
 
 Each row includes a read-only `compliance` assessment with a state and
 its reason.

@@ -81,6 +81,10 @@ def probe_catalog_migration(work):
 def probe_catalog_health(work):
     scope = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT))}
     other_scope = {**scope, "state_directory": f"{scope['state_directory']}/missing"}
+    separate_state = work / "SeparateState"
+    separate_state.mkdir(mode=0o700)
+    removed_state = work / "RemovedState"
+    removed_state.mkdir(mode=0o700)
     catalog = work / "catalog.json"
     session = f"codex:{uuid4()}"
     link = "https://approved.invalid/onboarding?tenant_id=fixture-tenant"
@@ -120,6 +124,8 @@ def probe_catalog_health(work):
             return subprocess.CompletedProcess(arguments, 1, "", f"Could not inspect {native}")
         if role == "timeout":
             raise subprocess.TimeoutExpired(arguments, 15)
+        if enrollment["state_directory"] == str(removed_state.relative_to(ROOT)):
+            removed_state.rmdir()
         supervision = {"standalone": "standalone", "exited": "absent"}.get(role, "supervised")
         reply = {
             "binding": ready_binding if role == second_alias else sha256(role.encode()).hexdigest(),
@@ -146,6 +152,7 @@ def probe_catalog_health(work):
         private_values = [link, *(native.partition(":")[2] for native in expected_sessions.values())]
         require(all(value not in output.getvalue() for value in private_values),
                 "Inspection disclosed private catalog settings")
+        require("_state_identity" not in output.getvalue(), "Inspection exposed internal state-directory identity")
         return code, json.loads(output.getvalue())
 
     with patch("supervise_mailboxes.run_mailbox", side_effect=cli):
@@ -201,7 +208,7 @@ def probe_catalog_health(work):
         discovered = ["ready"]
         expected_sessions[second_alias] = expected_sessions.pop("ready")
         explicit = {**scope, "role": second_alias, "native_session": session}
-        independent = {**explicit, "state_directory": f"{scope['state_directory']}/separate"}
+        independent = {**explicit, "state_directory": str(separate_state.relative_to(ROOT))}
         write_json(catalog, {"enrollments": [scope, explicit, independent]})
         for competing_state in ("supervised", "standalone"):
             scope_supervision[independent["state_directory"]] = competing_state
@@ -231,6 +238,24 @@ def probe_catalog_health(work):
         rows = result["enrollments"]
         require(code == 0 and len(rows) == 2 and all(row["ok"] and "competing_workers" not in row for row in rows),
                 "One state directory was counted twice")
+
+        case_alias = separate_state.with_name("separatestate")
+        if case_alias.exists() and case_alias.samefile(separate_state):
+            scope_supervision[independent["state_directory"]] = "supervised"
+            alternate_case = {**independent, "state_directory": str(case_alias.relative_to(ROOT))}
+            write_json(catalog, {"enrollments": [independent, alternate_case]})
+            code, result = inspect()
+            require(code == 0 and len(result["enrollments"]) == 2
+                    and all("competing_workers" not in row for row in result["enrollments"]),
+                    "Alternate capitalization was counted as a competing worker")
+
+        vanished = {**explicit, "state_directory": str(removed_state.relative_to(ROOT))}
+        write_json(catalog, {"enrollments": [vanished]})
+        code, result = inspect()
+        row, = result["enrollments"]
+        require(code == 1 and not row["ok"] and "changed during inspection" in row["detail"]
+                and row["compliance"] == {"state": "host_attention", "reason": "evidence_unavailable"},
+                "A state directory removed during inspection supplied trusted evidence")
 
         conflicting = f"codex:{uuid4()}"
         expected_sessions["ready"] = conflicting

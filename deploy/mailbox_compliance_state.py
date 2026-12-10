@@ -9,7 +9,8 @@ from pathlib import Path
 import re
 from uuid import uuid4
 
-from harness_private_store import Directory, MAX_BYTES, ROOT, validate
+from harness_private_store import MAX_BYTES, validate
+from mailbox_worktree import require_ignored_paths, require_named_worktree, worktree_directory, worktree_root
 
 
 LEDGER = "mailbox-compliance.json"
@@ -24,12 +25,12 @@ DELIVERY_FIELDS = {"count", "message_id", "confirmed_at_ns", "next_notice_at_ns"
 KEY = re.compile(r"[0-9a-f]{64}")
 
 
-def verify_storage_paths(state_path, *other_paths):
-    with Directory.root(state_path) as state_directory:
+def verify_storage_paths(state_path, *other_paths, worktree=None):
+    with worktree_directory(state_path, worktree) as state_directory:
         identity = os.fstat(state_directory.fd)
         for path in other_paths:
             if path is not None and path.name.casefold() in {LEDGER, LOCK}:
-                with Directory.root(path.parent) as parent:
+                with worktree_directory(path.parent, worktree) as parent:
                     if os.path.samestat(identity, os.fstat(parent.fd)):
                         raise ValueError("Keep the mailbox catalog and report separate from compliance state.")
 
@@ -170,8 +171,10 @@ def reserve_reminder(binding, record, observed_at_ns, timing):
 
 
 @contextmanager
-def locked_state(path):
-    with Directory.root() as root, root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+def locked_state(path, worktree=None):
+    with (worktree_root(worktree) as (root_path, root),
+          root.walk(path.relative_to(root_path).as_posix(), private=True) as directory):
+        require_ignored_paths(worktree, path, path / LEDGER, path / LOCK)
         lock = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                        0o600, dir_fd=directory.fd)
         try:
@@ -182,11 +185,15 @@ def locked_state(path):
             os.close(lock)
 
 
-def publish_state(root, directory, state):
+def publish_state(root, directory, state, worktree=None):
     encoded = (json.dumps(state, sort_keys=True) + "\n").encode()
     temporary = f"mailbox-compliance-{uuid4().hex}.pending"
+    if worktree is not None:
+        require_named_worktree(worktree[0], root)
     directory.create_file(temporary, encoded, maximum=MAX_BYTES)
     try:
+        if worktree is not None:
+            require_named_worktree(worktree[0], root)
         if not directory.still_named_by(root):
             raise ValueError("The mailbox compliance directory changed during publication.")
         os.replace(temporary, LEDGER, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
@@ -198,9 +205,9 @@ def publish_state(root, directory, state):
             pass
 
 
-def record_observations(path, observations, observed_at_ns, *, reminder_timing=None):
+def record_observations(path, observations, observed_at_ns, *, reminder_timing=None, worktree=None):
     reservations = []
-    with locked_state(path) as (root, directory, state):
+    with locked_state(path, worktree) as (root, directory, state):
         if observed_at_ns <= state["observed_at_ns"]:
             return reservations
         for mailbox, expected_session in observations:
@@ -214,14 +221,14 @@ def record_observations(path, observations, observed_at_ns, *, reminder_timing=N
             validate_record(binding, record, observed_at_ns)
             state["mailboxes"][binding] = record
         state["observed_at_ns"] = observed_at_ns
-        publish_state(root, directory, state)
+        publish_state(root, directory, state, worktree)
     return reservations
 
 
 @contextmanager
-def reminder_dispatch(path, reservation, observed_at_ns, sender_key):
+def reminder_dispatch(path, reservation, observed_at_ns, sender_key, *, worktree=None):
     """Keep the exact current reservation locked through one outbound attempt."""
-    with locked_state(path) as (root, directory, state):
+    with locked_state(path, worktree) as (root, directory, state):
         binding = reservation["binding"]
         record = state["mailboxes"].get(binding, {})
         pending = record.get("pending_reminder")
@@ -238,7 +245,9 @@ def reminder_dispatch(path, reservation, observed_at_ns, sender_key):
         if prior_sender is None:
             pending["sender_key"] = sender_key
             validate_record(binding, record, observed_at_ns)
-            publish_state(root, directory, state)
+            publish_state(root, directory, state, worktree)
+        if worktree is not None:
+            require_named_worktree(worktree[0], root)
         if not directory.still_named_by(root):
             raise ValueError("The mailbox compliance directory changed before delivery.")
         def settle(message_id, confirmed_at_ns):
@@ -253,6 +262,6 @@ def reminder_dispatch(path, reservation, observed_at_ns, sender_key):
             }
             record["pending_reminder"] = None
             validate_record(binding, record, observed_at_ns)
-            publish_state(root, directory, state)
+            publish_state(root, directory, state, worktree)
 
         yield "ready", settle

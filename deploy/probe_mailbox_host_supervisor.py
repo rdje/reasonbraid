@@ -25,6 +25,7 @@ from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, req
 from probe_pi_listener_exit import wait_for, write_json
 from supervise_mailboxes import main as supervisor_main, read_catalog_report
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
+from mailbox_worktree import current_worktree, require_ignored_paths
 
 
 def probe_catalog_migration(work):
@@ -480,9 +481,12 @@ def probe_reminder_delivery(work):
     post_keys = []
     post_ids = {}
     recovery_calls = []
+    scoped = False
 
     def cli(scope, *arguments, worktree=None):
         nonlocal health_calls
+        if scoped:
+            require(worktree is not None and worktree[0] == ROOT, "Compliance lost the authorized worktree")
         if arguments[0] == "start":
             require(scope == peered and arguments[1:] == ("--as=peer alias", "--preserve-stop"),
                     "The standing service changed normal recovery semantics")
@@ -562,10 +566,10 @@ def probe_reminder_delivery(work):
             "Replacing a sender redirected a pending retry")
     run_pass("send_unconfirmed", scenario="bad_receipt")
 
-    def fail_settlement(root, directory, state):
+    def fail_settlement(root, directory, state, worktree=None):
         if state["mailboxes"][binding].get("last_delivery") is not None:
             raise OSError("fixture settlement publication failed")
-        return publish_state(root, directory, state)
+        return publish_state(root, directory, state, worktree)
 
     with patch("mailbox_compliance_state.publish_state", side_effect=fail_settlement):
         run_pass("settlement_unconfirmed")
@@ -604,11 +608,13 @@ def probe_reminder_delivery(work):
     at += 1_000_000_000
     phase = None
     health_calls = 0
+    scoped = True
     service = [argument for argument in command if argument != "--check-health"]
-    service += ["--send-reminders", "--interval", "0.1"]
+    service += ["--worktree", "--send-reminders", "--interval", "0.1"]
     with patch.object(sys, "argv", service), patch("supervise_mailboxes.run_mailbox", side_effect=cli), \
-            patch("supervise_mailboxes.time.time_ns", side_effect=lambda: at), \
-            patch("supervise_mailboxes.time.sleep", side_effect=wait_between_passes), redirect_stdout(StringIO()) as output:
+            patch("supervise_mailboxes.time") as clock, redirect_stdout(StringIO()) as output:
+        clock.time_ns.side_effect = lambda: at
+        clock.sleep.side_effect = wait_between_passes
         try:
             supervisor_main()
         except EndFixtureLoop:
@@ -630,7 +636,14 @@ def probe_reminder_delivery(work):
     failed = json.loads(output.getvalue())
     require(failed["recovery"]["enrollments"][0]["ok"] and failed["health"]["error"] == "fixture ledger unavailable",
             "A failed ledger hid the recovery outcome")
-    print("The standing service recovers and observes every pass and isolates ledger errors from recovery.")
+    with current_worktree() as scope:
+        try:
+            require_ignored_paths(scope, ROOT / "docs" / "book" / "src" / "cli.md")
+        except ValueError as error:
+            require("must be Git-ignored" in str(error), "The generated destination was refused for the wrong reason")
+        else:
+            raise RuntimeError("The scoped compliance store accepted a tracked destination")
+    print("The scoped supervisor recovers, observes and sends within its worktree and isolates ledger errors.")
 
 
 def probe_catalog_report_separation(work):
@@ -721,6 +734,17 @@ def probe_worktree_health(work):
     row, = json.loads(recovery.stdout)["enrollments"]
     require(row["ok"] and row["detail"] == "Retained fixture stop.",
             "Scoped recovery changed its worktree, mailbox authority or stop semantics")
+    peer = work / "peer"
+    peer.mkdir(mode=0o700)
+    git_env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    subprocess.run(["git", "init", "--quiet", "--template="], cwd=peer, env=git_env, check=True, timeout=5)
+    (peer / ".gitignore").write_text("/.mailbox/\n", encoding="utf-8")
+    private = peer / ".mailbox"
+    private.mkdir(mode=0o700)
+    write_json(private / "catalog.json", {"enrollments": []})
+    persisted = inspect(["--catalog", ".mailbox/catalog.json", "--compliance-state-dir", ".mailbox"], cwd=peer)
+    require(persisted.returncode == 0 and json.loads((private / LEDGER).read_text())["mailboxes"] == {},
+            persisted.stderr or "A separate worktree did not persist its ledger at the authorized root")
     print("Health and stop-preserving recovery used the exact current Git worktree.")
 
 

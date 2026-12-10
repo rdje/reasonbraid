@@ -54884,12 +54884,40 @@ silently promoted.
                           CLI migrated one fixture alias and kept the same
                           ready listener across a supervisor restart.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2`
-                        Status: `pending` — keep scoped compliance and reports in private worktree storage.
+                        Status: `active` — keep scoped compliance and reports in private worktree storage.
                         Owner: engineering, active worktree persistence and delivery.
                         Acceptance: keep the catalog, CLI state, compliance
                           ledger and reports separate and locally scoped.
                           Verify ignored generated destinations and preserve
                           the exact sender, episode and retry identity.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1`
+                          Status: `done` — anchored compliance, reminders and sender state to the owning worktree.
+                          Owner: engineering, REASONBRAID-REPAIR-2187 after clean `ca0f36cdb`.
+                          Acceptance: use the same verified root for the
+                            native observations, durable ledger, target and
+                            authorized sender. Require private Git-ignored
+                            ledger storage and preserve exact retry state.
+                            Exercise only isolated local state in development.
+                          Evidence: the scoped fixture recovered, observed,
+                            delivered and settled one notice, isolated a
+                            ledger failure and refused a tracked destination.
+                            A separate fixture Git root retained its ledger
+                            relative to that root.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2`
+                          Status: `pending` — append scoped supervisor reports to an independent private file.
+                          Owner: engineering, scoped reporting and startup preparation.
+                          Acceptance: use an ignored report path in the
+                            verified worktree, protect the catalog and
+                            durable mailbox data from aliases, and verify
+                            the opened file before writing.
+                          Reproduction: give the default supervisor a
+                            fixture catalog whose state directory has a
+                            private valid `state.json`. Pass that same file
+                            as `--report-file` on a one-pass run. The report
+                            appends a second JSON record to the saved state.
+                          Impact: the catalog stays readable but the role
+                            store fails its next JSON read, interrupting
+                            worker recovery and mailbox operations.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3`
                     Status: `pending` — activate per-worktree supervision through enrollment and startup.
                     Owner: engineering, host registration and permissions.
@@ -56152,7 +56180,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2` | `pending` | Keep compliance and reports in the exact authorized worktree's private storage. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.2` | `pending` | Protect mailbox state and enable an independent private worktree report. |
+| 1vin107 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1` | `done` | Verified scoped compliance persistence, delivery, settlement and the generated-path guard. |
 | 1vin106 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1` | `done` | Verified scoped health and recovery and a real legacy migration and restart. |
 | 1vin105 | `PEER-COLLAB.7.3.1.9.7.4.1.13.2.1` | `done` | Verified catalog/report file separation at startup and after catalog replacement. |
 | 1vin104 | `PEER-COLLAB.7.3.1.9.7.4.2.2` | `pending` | Run the linked worker, transport and stock Pi checks after the negotiated host release. |
@@ -103601,3 +103630,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same scope fixture preserved the exact root, stdout health and refusal of escaped paths and premature report writes.
 - [x] **LOCKSTEP** — Document the scoped one-pass and repeated recovery modes, actual fixture result and remaining persistence and startup work.
 - Commit: REASONBRAID-REPAIR-2186 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2187 | Keep compliance and reminders in the owning worktree
+- Behavior: an explicitly scoped supervisor can retain observations, reserve reminders and deliver through a verified sender in that same worktree. The private ledger is anchored to the verified root and checks Git ignore rules before writing.
+- Limits: scoped host dispatch, settlement and ledger controls passed with fixture state. Real linked transport verification, scoped file reports and startup remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The worktree selector scoped recovery, while compliance state and reminder sender resolution used the supervisor's checkout root.
+- [x] **ADDRESSED** — Reuse one verified worktree anchor for native observations, durable reservations, canonical target lookup and sender dispatch. Require ignored ledger destinations before taking the write lock.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --reminder-delivery-contract` passed for scoped recovery, observation, sender and receipt handling, ledger failure isolation and tracked-path refusal. `git diff --check` passed.
+- [x] **NO REGRESSION** — The `--compliance-contract`, `--worktree-health-contract` and `--report-contract` controls passed. The separate Git-root fixture retained its ledger in that root.
+- [x] **LOCKSTEP** — Document the scoped compliance invocation, private ignored ledger and pending file reports and startup.
+- Commit: REASONBRAID-REPAIR-2187 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.2.2.2.1).

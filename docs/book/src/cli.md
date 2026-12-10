@@ -1651,9 +1651,24 @@ python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
 Omit `--once` for repeated recovery. The supervisor uses the saved
 mailbox and authorized origin within the selected worktree. The linked
 local fixture migrated an existing alias once and retained its ready
-listener after restart. Scoped health and recovery report to standard
-output. Scoped compliance storage, file reports and system startup
-remain separate rollout steps.
+listener after restart.
+
+Add the same compliance options used by the checkout supervisor to
+retain the worktree's health observations and deliver due reminders.
+Keep the compliance directory private and Git-ignored within the
+selected worktree, and use the catalog's authorized sender.
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --catalog .project-data/mailboxes.json \
+  --compliance-state-dir .project-data/mailboxes/compliance \
+  --reserve-reminders 60 900 --send-reminders
+```
+
+The scoped fixture exercised recovery, health, reminder delivery and
+receipt settlement through the selected worktree. It refused a tracked
+generated destination. Scoped reports go to standard output. File
+reports and system startup for peer worktrees remain rollout steps.
 
 #### Retain host compliance observations
 

@@ -54842,9 +54842,12 @@ silently promoted.
                     and the five existing host enrollment controls in
                     `mailbox_commands` for current and mismatched native
                     pairings. Verify the returned data omits raw session IDs.
-                  Window: Archogen queued the next flexible six minutes
-                    after ANVIL, LinkedSpec and SpecForge in
-                    `msg_01a26010dc5575f39f39883eb3cb6c29`. Wait for
+                    Exercise the read-only host catalog through the rebuilt
+                    CLI with the exact installed pairing and supervisor.
+                  Window: Archogen handed the host to RGX for its earlier
+                    retry in `msg_01a26028f5a67c20aed4b45c6bbe3e0f`.
+                    ANVIL, LinkedSpec and SpecForge follow, then the
+                    requested flexible six-minute ReasonBraid slot. Wait for
                     an explicit release and native memory admission.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.2.3`
                   Status: `done` — implemented expected-session checks for all five harnesses.
@@ -54861,6 +54864,24 @@ silently promoted.
                     compliance and fleet activation are separate. Linked
                     assertions are owned under
                     `PEER-COLLAB.7.3.1.9.7.4.2.2`.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.2.4`
+                  Status: `done` — report independent health for catalog enrollments.
+                  Owner: engineering, REASONBRAID-REPAIR-2166 after clean `58e96548a`.
+                  Acceptance: add a one-pass host catalog inspection that
+                    verifies current supervision and the role's expected
+                    native pairing separately. Require both for a healthy
+                    result and distinguish an absent expectation. Keep
+                    session IDs and onboarding links out of reports.
+                    Preserve role discovery, migration, and recovery entry
+                    points. Health inspection never starts, stops or
+                    migrates a listener. Durable notices and intentional
+                    lifecycle evidence remain separate.
+                  Evidence: five harness names, matching and mismatched
+                    pairing, standalone worker, missing expectation,
+                    failed discovery and unhealthy CLI responses passed the
+                    focused dispatch fixture. Legacy migration and
+                    stop-preserving recovery controls passed. Linked health
+                    remains under `PEER-COLLAB.7.3.1.9.7.4.2.2`.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.3`
                 Status: `pending` — retry compliance reminders until verified recovery.
                 Owner: engineering, durable role notices and host intervention.
@@ -55731,6 +55752,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.2` | `pending` | Verify each role's supervised worker independently of its mailbox stream and wake permission. |
 | 1vin82 | `PEER-COLLAB.7.3.1.9.7.4.2.3` | `done` | Implemented exact native-pairing checks across five harnesses. Linked checks are scheduled. |
+| 1vin83 | `PEER-COLLAB.7.3.1.9.7.4.2.4` | `done` | Added read-only host catalog health. Focused dispatch passed, linked health remains scheduled. |
 | 1vin81 | `PEER-COLLAB.7.3.1.9.7.4.2.1` | `done` | Implemented independent worker and supervisor evidence. Linked checks are scheduled. |
 | 1vin80 | `PEER-COLLAB.7.3.1.9.7.4.1.8` | `done` | Rebuilt CLI controls and one-time host catalog migration passed. |
 | 1vin79 | `PEER-COLLAB.7.3.1.9.7.4.1.12` | `done` | Added the legacy catalog runtime fixture and verified it on the rebuilt CLI. |
@@ -102880,3 +102902,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Add linked assertions for matching and mismatched pairings in the five existing host enrollment controls, and a unit case for absent pairings. Observations without the optional argument retain the original supervision fields.
 - [x] **LOCKSTEP** — Document the supported names, result states and separation from wake readiness in the mdBook.
 - Commit: REASONBRAID-REPAIR-2165 (leaf PEER-COLLAB.7.3.1.9.7.4.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.2.4
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2166 | Inspect supervised mailbox enrollments from the host catalog
+- Behavior: `deploy/supervise_mailboxes.py --check-health` checks current supervision and an optional expected native session for each selected role. Only verified supervision with a matching pairing is healthy. Inspection leaves all listeners and saved roles unchanged.
+- Limits: The host dispatch fixture and existing linked recovery passed. The linked catalog health and five harness controls remain under `PEER-COLLAB.7.3.1.9.7.4.2.2`. Intentional exit evidence, fleet rollout and reminders remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Normal host recovery reports whether the start command succeeded. That result cannot determine whether a live worker is supervised and paired to the enrolled session.
+- [x] **ADDRESSED** — Add a read-only check over the same private catalog and role discovery. Require both observations for the same verified binding. Keep onboarding links, raw session IDs and command errors that might contain them out of the report.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --health-contract` passed. The check covered the five harness names, matching and mismatched pairings, missing expectation, standalone supervision, invalid evidence, timeout, catalog conflicts and independent failure reports.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --migration-contract` and the existing linked `--legacy-catalog` fixture passed. The original alias and ready worker survived host restart.
+- [x] **LOCKSTEP** — Document the private expectation, read-only host command, exit codes and pending linked verification in the mdBook.
+- Commit: REASONBRAID-REPAIR-2166 (leaf PEER-COLLAB.7.3.1.9.7.4.2.4).

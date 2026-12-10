@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recover managed listeners for a host's registered local enrollments."""
+"""Recover managed listeners and inspect enrolled mailbox health on the host."""
 
 import argparse
 from contextlib import contextmanager
@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,10 @@ from harness_private_store import Directory, ROOT, validate
 
 SCOPE_FIELDS = {"working_directory", "state_directory"}
 ROLE_FIELDS = SCOPE_FIELDS | {"role"}
-MIGRATION_FIELDS = ROLE_FIELDS | {"onboarding_link"}
+CATALOG_FIELDS = ROLE_FIELDS | {"onboarding_link", "native_session"}
+HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
+SUPERVISION_STATES = {"absent", "standalone", "supervisor_unavailable", "supervised", "unverified"}
+PAIRING_STATES = {"matching", "mismatched", "missing", "unavailable"}
 
 
 def local_path(value):
@@ -55,22 +59,36 @@ def load_catalog(path):
     enrollments = catalog["enrollments"]
     if not isinstance(enrollments, list):
         raise ValueError("enrollments must be a list")
-    migrations = {}
+    settings = {}
     for enrollment in enrollments:
-        if not isinstance(enrollment, dict) or set(enrollment) not in (SCOPE_FIELDS, ROLE_FIELDS, MIGRATION_FIELDS):
-            raise ValueError("catalog entries require working and state directories. An onboarding link also needs a role.")
+        if not isinstance(enrollment, dict) or not SCOPE_FIELDS <= enrollment.keys() <= CATALOG_FIELDS:
+            raise ValueError("catalog entries require working and state directories")
+        role_settings = enrollment.keys() - ROLE_FIELDS
+        if role_settings and "role" not in enrollment:
+            raise ValueError("an onboarding link or native session requires an exact role")
         if any(not isinstance(enrollment[field], str) for field in SCOPE_FIELDS):
             raise ValueError("catalog directories must be strings")
         if "role" in enrollment and not saved_name(enrollment["role"]):
             raise ValueError("each mailbox role must be a saved name")
+        if not role_settings:
+            continue
+        binding = binding_key(enrollment, enrollment["role"])
+        configured = settings.setdefault(binding, {})
         if "onboarding_link" in enrollment:
             link = enrollment["onboarding_link"]
             if not saved_name(link) or link.strip() != link or len(link.encode("utf-8")) > 4096:
                 raise ValueError("an onboarding link must be nonempty and fit in 4096 bytes without surrounding whitespace")
-            binding = binding_key(enrollment, enrollment["role"])
-            if migrations.setdefault(binding, link) != link:
+            if configured.setdefault("onboarding_link", link) != link:
                 raise ValueError("each catalog role allows only one onboarding link in its work and state scope")
-    return enrollments, migrations
+        if "native_session" in enrollment:
+            native = enrollment["native_session"]
+            if not isinstance(native, str) or not re.fullmatch(r"[a-z]+:[A-Za-z0-9._-]{1,256}", native):
+                raise ValueError("a native session must use HARNESS:SESSION")
+            if native.partition(":")[0] not in HARNESSES:
+                raise ValueError("a native session requires codex, claude, kimi, pi or dsh")
+            if configured.setdefault("native_session", native) != native:
+                raise ValueError("each catalog role allows only one native session in its work and state scope")
+    return enrollments, settings
 
 
 def run_mailbox(enrollment, *arguments):
@@ -107,6 +125,48 @@ def reconcile(enrollment, onboarding_link):
     return {**enrollment, "ok": result.returncode == 0, "detail": detail}
 
 
+def observation_state(observation, supported):
+    state = observation.get("state") if isinstance(observation, dict) else None
+    return state if isinstance(state, str) and state in supported else None
+
+
+def enrollment_health(enrollment, native_session):
+    arguments = ["health", f"--as={enrollment['role']}"]
+    if native_session is not None:
+        arguments.append(f"--expect-native-session={native_session}")
+    failure = {**enrollment, "ok": False}
+    try:
+        result = run_mailbox(enrollment, *arguments)
+        if result.returncode != 0:
+            return {**failure, "detail": "The mailbox health command failed."}
+        report = json.loads(result.stdout, object_pairs_hook=unique_fields)
+        if not isinstance(report, dict):
+            raise ValueError("expected a health report")
+        binding = report.get("binding")
+        supervision = observation_state(report.get("supervision"), SUPERVISION_STATES)
+        if not isinstance(binding, str) or not re.fullmatch(r"[0-9a-f]{64}", binding) or supervision is None:
+            raise ValueError("invalid supervision evidence")
+        pairing = {"state": "expectation_missing"}
+        if native_session is not None:
+            harness = native_session.partition(":")[0]
+            observed = report.get("native_pairing")
+            state = observation_state(observed, PAIRING_STATES)
+            if state is None or observed.get("harness") != harness:
+                raise ValueError("invalid pairing evidence")
+            pairing = {"harness": harness, "state": state}
+    except subprocess.TimeoutExpired:
+        return {**failure, "detail": "The mailbox health command timed out."}
+    except (OSError, ValueError):
+        return {**failure, "detail": "Mailbox health evidence could not be read."}
+    return {
+        **enrollment,
+        "binding": binding,
+        "ok": supervision == "supervised" and pairing["state"] == "matching",
+        "supervision": {"state": supervision},
+        "native_pairing": pairing,
+    }
+
+
 def saved_roles(enrollment):
     if "role" in enrollment:
         return [enrollment["role"]]
@@ -120,23 +180,29 @@ def saved_roles(enrollment):
     return roles
 
 
-def recover_catalog(path):
-    enrollments, migrations = load_catalog(path)
+def catalog_outcomes(path, *, check_health=False):
+    enrollments, settings = load_catalog(path)
     outcomes = []
     seen = set()
     for entry in enrollments:
-        enrollment = {field: value for field, value in entry.items() if field != "onboarding_link"}
+        enrollment = {field: value for field, value in entry.items() if field in ROLE_FIELDS}
         try:
             roles = saved_roles(enrollment)
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
-            outcomes.append({**enrollment, "role": None, "ok": False, "detail": str(error)})
+            detail = "Saved mailbox roles could not be read." if check_health else str(error)
+            outcomes.append({**enrollment, "role": None, "ok": False, "detail": detail})
             continue
         for role in roles:
             binding = binding_key(enrollment, role)
             if binding in seen:
                 continue
             seen.add(binding)
-            outcomes.append(reconcile({**enrollment, "role": role}, migrations.get(binding)))
+            selected = {**enrollment, "role": role}
+            configured = settings.get(binding, {})
+            if check_health:
+                outcomes.append(enrollment_health(selected, configured.get("native_session")))
+            else:
+                outcomes.append(reconcile(selected, configured.get("onboarding_link")))
     return outcomes
 
 
@@ -156,11 +222,11 @@ def report_destination(path):
             os.close(descriptor)
 
 
-def supervise(path, once, interval, output):
+def supervise(path, once, interval, output, *, check_health=False):
     previous = None
     while True:
         try:
-            outcomes = recover_catalog(path)
+            outcomes = catalog_outcomes(path, check_health=check_health)
             report = {"enrollments": outcomes}
             exit_code = int(any(not row["ok"] for row in outcomes))
         except (OSError, ValueError) as error:
@@ -169,7 +235,7 @@ def supervise(path, once, interval, output):
         if report != previous:
             print(json.dumps(report), file=output, flush=True)
             previous = report
-        if once:
+        if once or check_health:
             return exit_code
         time.sleep(interval)
 
@@ -178,7 +244,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", required=True, help="private mailbox catalog relative to this repository")
     parser.add_argument("--report-file", help="append reports to a private file relative to this repository")
-    parser.add_argument("--once", action="store_true", help="make one recovery pass and exit")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--once", action="store_true", help="make one recovery pass and exit")
+    mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
     if not math.isfinite(args.interval) or args.interval <= 0:
@@ -187,7 +255,7 @@ def main():
         catalog = local_path(args.catalog)
         report_path = local_path(args.report_file) if args.report_file is not None else None
         with report_destination(report_path) as output:
-            return supervise(catalog, args.once, args.interval, output)
+            return supervise(catalog, args.once, args.interval, output, check_health=args.check_health)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

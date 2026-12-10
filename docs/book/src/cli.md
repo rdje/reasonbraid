@@ -1515,6 +1515,48 @@ parent must be an existing directory on the repository volume. Verify
 native wake readiness with the harness status. The
 checkout supervisor handles registered state stores and explicit roles.
 
+#### Check a host catalog without changing listeners
+
+Give an exact role entry its expected `native_session` to check that the
+supervised listener is paired to the right harness session. Use the same
+`HARNESS:SESSION` value as for `rb mailbox listener health`. The catalog
+can also carry an onboarding link for that role.
+
+```json
+{
+  "enrollments": [
+    {
+      "working_directory": ".",
+      "state_directory": ".project-data/cli",
+      "role": "myproject-agent",
+      "native_session": "codex:01938b5e-2b9a-7b35-9b25-9a9b32750d39"
+    }
+  ]
+}
+```
+
+Replace the example session ID with the enrolled session ID. Inspect the
+catalog once with the rebuilt checkout CLI on `PATH`.
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/supervise_mailboxes.py --catalog .project-data/mailboxes.json --check-health
+```
+
+Health inspection lists and checks roles. It never starts, stops or
+migrates listeners and does not send compliance reminders. A row is
+healthy (`"ok": true`) when supervision is `supervised` and native
+pairing is `matching`. A role without an explicit expectation reports
+`expectation_missing` alongside its supervision observation. A failed
+CLI check appears on the affected row. Reports omit native session IDs
+and onboarding links. The command exits with `0` for a successful pass
+with every reported role healthy, `1` for a failed or unhealthy row and
+`2` when the catalog cannot be loaded or is invalid.
+
+The focused dispatch fixture passed with all five harnesses accepted as
+expectations and with separate supervision and pairing outcomes. The
+linked catalog health check and fleet rollout are still pending.
+
 #### Start the mailbox supervisor at macOS system startup
 
 Render the LaunchDaemon definition as the repository owner, with the

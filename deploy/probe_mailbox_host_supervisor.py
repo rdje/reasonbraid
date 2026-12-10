@@ -2,7 +2,8 @@
 """Exercise host catalog recovery with the rebuilt CLI and a loopback mailbox."""
 
 import argparse
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, redirect_stdout
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,7 @@ from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
 from probe_pi_listener_exit import wait_for, write_json
-from supervise_mailboxes import recover_catalog
+from supervise_mailboxes import catalog_outcomes, main as supervisor_main
 
 
 def probe_catalog_migration(work):
@@ -48,7 +49,7 @@ def probe_catalog_migration(work):
         return subprocess.CompletedProcess(arguments, 0, detail, "")
 
     with patch("supervise_mailboxes.run_mailbox", side_effect=cli):
-        reports = recover_catalog(catalog)
+        reports = catalog_outcomes(catalog)
         require(calls == [
             ("migrate-origin", "--as=legacy mailbox", "--", approved),
             ("start", "--as=legacy mailbox", "--preserve-stop"),
@@ -66,7 +67,7 @@ def probe_catalog_migration(work):
         calls.clear()
         write_json(catalog, {"enrollments": [*entries, {**entries[3], "onboarding_link": refused}]})
         try:
-            recover_catalog(catalog)
+            catalog_outcomes(catalog)
         except ValueError as error:
             require("only one onboarding link" in str(error) and not calls,
                     "A conflicting onboarding link reached the CLI")
@@ -74,6 +75,96 @@ def probe_catalog_migration(work):
             raise RuntimeError("The host accepted conflicting onboarding links")
 
     print("The host verified explicit migrations before recovery, preserved reports and isolated failures.")
+
+
+def probe_catalog_health(work):
+    scope = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT))}
+    other_scope = {**scope, "state_directory": f"{scope['state_directory']}/missing"}
+    catalog = work / "catalog.json"
+    session = f"codex:{uuid4()}"
+    link = "https://approved.invalid/onboarding?tenant_id=fixture-tenant"
+    expected_sessions = {
+        "ready": session, "standalone": f"claude:{uuid4()}", "wrong": "kimi:kimi-fixture-session",
+        "missing": "pi:pi-fixture-session", "bad response": "dsh:dsh-fixture-session",
+        "failed": session, "timeout": session,
+    }
+    entries = [
+        scope, other_scope,
+        {**scope, "role": "ready", "native_session": session, "onboarding_link": link},
+        *({**scope, "role": role, "native_session": native} for role, native in expected_sessions.items()),
+    ]
+    write_json(catalog, {"enrollments": entries})
+    calls = []
+
+    def cli(enrollment, *arguments):
+        require(not {"onboarding_link", "native_session"} & enrollment.keys(), "Private settings left the catalog context")
+        calls.append(arguments)
+        if arguments == ("saved-roles",):
+            if enrollment == other_scope:
+                return subprocess.CompletedProcess(arguments, 1, "", f"Discovery failed for {link}")
+            return subprocess.CompletedProcess(arguments, 0, json.dumps({"roles": ["ready", "unknown"]}), "")
+        role = enrollment["role"]
+        expected = ("health", f"--as={role}")
+        native = expected_sessions.get(role)
+        if native is not None:
+            expected += (f"--expect-native-session={native}",)
+        require(arguments == expected, "Inspection changed state or queried the wrong enrollment")
+        if role == "failed":
+            return subprocess.CompletedProcess(arguments, 1, "", f"Could not inspect {native}")
+        if role == "timeout":
+            raise subprocess.TimeoutExpired(arguments, 15)
+        reply = {
+            "binding": "a" * 64,
+            "supervision": {"state": "standalone" if role == "standalone" else "supervised"},
+        }
+        if native is not None:
+            reply["native_pairing"] = {
+                "harness": "pi" if role == "bad response" else native.partition(":")[0],
+                "state": {"wrong": "mismatched", "missing": "missing"}.get(role, "matching"),
+                "session": native,
+            }
+        return subprocess.CompletedProcess(arguments, 0, json.dumps(reply), "")
+
+    def inspect():
+        output = StringIO()
+        arguments = ["supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT)), "--check-health"]
+        with patch.object(sys, "argv", arguments), redirect_stdout(output):
+            code = supervisor_main()
+        private_values = [link, *(native.partition(":")[2] for native in expected_sessions.values())]
+        require(all(value not in output.getvalue() for value in private_values),
+                "Inspection disclosed private catalog settings")
+        return code, json.loads(output.getvalue())
+
+    with patch("supervise_mailboxes.run_mailbox", side_effect=cli):
+        code, result = inspect()
+        rows = result["enrollments"]
+        require(code == 1 and [row["role"] for row in rows] == [
+            "ready", "unknown", None, "standalone", "wrong", "missing", "bad response", "failed", "timeout",
+        ] and [row["ok"] for row in rows] == [True] + [False] * 8,
+                "Health inspection lost an enrollment or accepted incomplete evidence")
+        require([row["native_pairing"]["state"] for row in (rows[0], rows[1], rows[3], rows[4], rows[5])]
+                == ["matching", "expectation_missing", "matching", "mismatched", "missing"]
+                and rows[3]["supervision"]["state"] == "standalone"
+                and rows[0]["binding"] == "a" * 64, "The report lost independent health evidence")
+        require(all("detail" in row for row in (rows[2], *rows[6:])), "The report lost inspection failures")
+
+        calls.clear()
+        write_json(catalog, {"enrollments": [entries[2], entries[3]]})
+        code, result = inspect()
+        require(code == 0 and len(calls) == 1 and result["enrollments"][0]["ok"],
+                "Equivalent explicit entries did not share one successful inspection")
+
+        for invalid, detail in (
+            ({**entries[3], "native_session": f"codex:{uuid4()}"}, "only one native session"),
+            ({**scope, "native_session": session}, "requires an exact role"),
+        ):
+            calls.clear()
+            write_json(catalog, {"enrollments": [entries[2], invalid]})
+            code, result = inspect()
+            require(code == 2 and detail in result["error"] and not calls,
+                    "Invalid session settings reached the mailbox CLI")
+
+    print("The host requires verified supervision and an exact pairing, keeps private settings out of reports, and leaves listeners untouched.")
 
 
 def launchd_definition(catalog, work, env, log):
@@ -407,6 +498,7 @@ def main():
     mode.add_argument("--launchd-native", dest="launchd", action="store_const", const="native",
                       help="restart a temporary macOS launchd job in the current login domain")
     mode.add_argument("--migration-contract", action="store_true", help="check the host's legacy migration dispatch")
+    mode.add_argument("--health-contract", action="store_true", help="check read-only catalog health dispatch")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     parser.add_argument("--launchd-login-registration", action="store_true",
                         help="stage only the temporary launchd definition in the native per-user registration directory")
@@ -418,6 +510,9 @@ def main():
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
     if args.migration_contract:
         probe_catalog_migration(work)
+        return
+    if args.health_contract:
+        probe_catalog_health(work)
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")

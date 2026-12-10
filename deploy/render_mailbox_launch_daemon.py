@@ -13,8 +13,8 @@ import subprocess
 import sys
 
 from supervise_mailboxes import (
-    add_compliance_options, add_enrollment_options, load_catalog, reminder_schedule, require_separate_report,
-    select_catalog,
+    add_compliance_options, add_enrollment_options, binding_key, load_catalog, reminder_schedule,
+    require_separate_report, select_catalog,
 )
 from harness_private_store import ROOT
 from mailbox_compliance_state import LEDGER, LOCK, verify_storage_paths
@@ -30,7 +30,7 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     reminder_schedule(compliance_state_dir, reserve_reminders, send_reminders)
     root = ROOT if worktree is None else worktree[0]
     source = select_catalog(catalog, saved_state_dir, worktree)
-    _, _, senders = load_catalog(source, worktree)
+    enrollments, settings, senders = load_catalog(source, worktree)
     if send_reminders and not senders:
         raise ValueError("--send-reminders requires a configured reminder sender")
     path = os.pathsep.join(str(Path(directory).absolute()) for directory in os.get_exec_path())
@@ -40,6 +40,10 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     commands = ["saved-roles"]
     if compliance_state_dir is not None:
         commands.append("health")
+    needs_enrolled_health = any(
+        "role" not in entry or "native_session" not in settings.get(binding_key(entry, entry["role"]), {})
+        for entry in enrollments
+    )
     if send_reminders:
         commands.extend(("reminder-target", "send-reminder"))
     for command in commands:
@@ -47,7 +51,7 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
                                cwd=root, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
         if check.returncode != 0:
             raise ValueError(f"the selected rb does not support mailbox listener {command}")
-        if (command == "health" and saved_state_dir is not None
+        if (command == "health" and needs_enrolled_health
                 and b"--expect-enrolled-session" not in check.stdout.split()):
             raise ValueError("the selected rb does not support saved enrollment health")
 

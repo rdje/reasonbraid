@@ -55069,8 +55069,8 @@ silently promoted.
                           ledger. The original alias and CLI snapshot
                           survived. The next pass preserved explicit stop.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5`
-                        Status: `pending` — assess catalog roles using saved enrollment when no explicit expectation is set.
-                        Owner: engineering, host compliance and paced mailbox notices.
+                        Status: `done` — verified catalog health and reminders from saved enrollment.
+                        Owner: engineering, REASONBRAID-REPAIR-2198 after clean `6548ff300`.
                         Acceptance: keep explicit session expectations
                           authoritative. For each catalog role without
                           one, accept only an independently verified saved
@@ -55080,6 +55080,25 @@ silently promoted.
                           unavailable evidence before sending. Retain the
                           existing exact-recipient checks, episode pacing,
                           privacy and explicit stop behavior.
+                        Evidence: the catalog uses saved enrollment for
+                          unconfigured roles and keeps the explicit
+                          expectation for aliases in the same scope.
+                          Under the compliance lock, a fresh observation
+                          must match the reserved session digest. Missing
+                          or unavailable observations produce no notice.
+                          Focused contract probes and linked explicit
+                          loopback delivery passed.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6`
+                        Status: `pending` — publish an exact host worktree scope through ordinary enrollment.
+                        Owner: engineering, automatic inclusion of authorized host scopes.
+                        Acceptance: represent an operator-authorized
+                          saved CLI store in its exact worktree so ordinary
+                          enrollment and pre-existing roles can use the
+                          same scope. Derive paths from that root on the
+                          repository volume and reject unrelated scopes.
+                          Do not require per-role setup from a peer.
+                          Retain an explicit stop and separate real
+                          system startup and fleet deployment proof.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56360,7 +56379,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5` | `pending` | Apply saved enrollment expectations to catalog compliance and recheck the exact digest for host notices. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6` | `pending` | Bind ordinary enrollment and existing saved roles to an exact authorized worktree store for host supervision. |
+| 1vin118 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5` | `done` | Verified catalog saved enrollment health, changes during dispatch and linked exact notice settlement. |
 | 1vin117 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4` | `done` | Verified recovery for an older saved alias and retained profile through the actual scoped supervisor. |
 | 1vin116 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `done` | Verified four unit controls and five linked harness enrollment controls. |
 | 1vin115 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3` | `done` | Verified direct host enrollment health, private digest and retained exit controls. |
@@ -103961,3 +103981,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stored alias and original saved snapshot were unchanged. One verified canonical identity read established the exact binding. Only the private ledger received the session digest. A later pass preserved the operator stop.
 - [x] **LOCKSTEP** — Document retained profile verification, alias use, explicit stops and linked limits in the mdBook.
 - Commit: REASONBRAID-REPAIR-2197 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2198 | Use saved enrollment for catalog compliance and notices
+- Behavior: catalog roles without explicit sessions use independent saved enrollment health. An explicit expectation prevails for a shared alias scope. Before send, the ledger compares the verified session digest from the fresh observation to the one under reservation. Native startup validates the selected CLI capability for catalogs that need saved enrollment health.
+- Limits: focused catalog, scoped store, dispatch and startup fixtures, plus linked loopback transport with an explicit expectation. First native system boot and fleet rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Catalog roles without explicit session strings could not qualify for configured notices even if a verified local profile supplied the exact intent. The dispatch lock had no freshly verified session comparison.
+- [x] **ADDRESSED** — Reuse saved enrollment evidence for catalog inspection and compare its digest to the current reservation under the existing lock. Keep configured explicit expectations and exact sender and recipient scopes.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --reminder-delivery-contract` passed, including missing, unavailable, changed and freshly verified replacement authority. `git diff --check` passed.
+- [x] **NO REGRESSION** — The same probe passed `--health-contract`, `--worktree-health-contract`, `--startup-compliance-contract` and `--linked-reminder-delivery`. The configured sender and receipt transport retained their exact behavior.
+- [x] **LOCKSTEP** — Document saved catalog expectations, override scope, reminder recheck and CLI capability in the mdBook.
+- Commit: REASONBRAID-REPAIR-2198 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5).

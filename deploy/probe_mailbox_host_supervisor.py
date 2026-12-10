@@ -96,6 +96,7 @@ def probe_catalog_health(work):
     second_alias = "alias with expectation"
     discovered = ["ready", "unknown"]
     ready_binding = sha256(b"ready").hexdigest()
+    discovered_digest = sha256(b"pi:other-authorized-session").hexdigest()
     scope_supervision = {}
     scope_lifecycle = {}
     expected_sessions = {
@@ -123,8 +124,7 @@ def probe_catalog_health(work):
         role = enrollment["role"]
         expected = ("health", f"--as={role}")
         native = expected_sessions.get(role)
-        if native is not None:
-            expected += (f"--expect-native-session={native}",)
+        expected += (f"--expect-native-session={native}" if native is not None else "--expect-enrolled-session",)
         require(arguments == expected, "Inspection changed state or queried the wrong enrollment")
         if role == "failed":
             return subprocess.CompletedProcess(arguments, 1, "", f"Could not inspect {native}")
@@ -148,6 +148,11 @@ def probe_catalog_health(work):
                 "state": {"wrong": "mismatched", "missing": "missing"}.get(role, "matching"),
                 "session": native,
             }
+        elif role == "ready":
+            reply["enrollment_expectation"] = {"state": "verified", "session_digest": discovered_digest}
+            reply["native_pairing"] = {"harness": "pi", "state": "matching"}
+        else:
+            reply["enrollment_expectation"] = {"state": "missing"}
         return subprocess.CompletedProcess(arguments, 0, json.dumps(reply), "")
 
     def inspect():
@@ -155,7 +160,7 @@ def probe_catalog_health(work):
         arguments = ["supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT)), "--check-health"]
         with patch.object(sys, "argv", arguments), redirect_stdout(output):
             code = supervisor_main()
-        private_values = [link, *(native.partition(":")[2] for native in expected_sessions.values())]
+        private_values = [link, discovered_digest, *(native.partition(":")[2] for native in expected_sessions.values())]
         require(all(value not in output.getvalue() for value in private_values),
                 "Inspection disclosed private catalog settings")
         require("_state_identity" not in output.getvalue(), "Inspection exposed internal state-directory identity")
@@ -483,6 +488,9 @@ def probe_reminder_delivery(work):
     post_ids = {}
     recovery_calls = []
     scoped = False
+    native_override = True
+    original_digest = sha256(expected.encode()).hexdigest()
+    replacement_digest = sha256(b"pi:replacement-delivery-fixture").hexdigest()
 
     def cli(scope, *arguments, worktree=None):
         nonlocal health_calls
@@ -495,7 +503,8 @@ def probe_reminder_delivery(work):
             value = "fixture recovery"
         elif arguments[0] == "health":
             health_calls += 1
-            require(arguments[1:] == ("--as=peer alias", f"--expect-native-session={expected}"),
+            expectation = f"--expect-native-session={expected}" if native_override else "--expect-enrolled-session"
+            require(arguments[1:] == ("--as=peer alias", expectation),
                     "Health did not inspect the exact reserved session")
             value = {"binding": binding, "supervision": {"state": "absent"},
                      "native_pairing": {"harness": "pi", "state": "matching"},
@@ -504,6 +513,14 @@ def probe_reminder_delivery(work):
                 value["lifecycle"]["state"] = "expected_session_exit"
             if phase == "exit_before_pass":
                 value["lifecycle"]["state"] = "expected_session_exit"
+            if not native_override:
+                if phase in {"missing", "unavailable"}:
+                    value["enrollment_expectation"] = {"state": phase}
+                    del value["native_pairing"]
+                else:
+                    changed = phase == "replacement" or (phase == "changed_during_pass" and health_calls == 2)
+                    digest = replacement_digest if changed else original_digest
+                    value["enrollment_expectation"] = {"state": "verified", "session_digest": digest}
         elif arguments[0] == "reminder-target":
             require(scope["role"] == peered["role"] and arguments[1:] ==
                     ("--as=peer alias", f"--if-binding={binding}"), "Target resolution lost the reserved binding")
@@ -533,13 +550,16 @@ def probe_reminder_delivery(work):
         phase = scenario
         at += advance
         health_calls = 0
-        write_json(catalog, {"enrollments": [{**peered, "native_session": expected}],
+        entry = {**peered, "native_session": expected} if native_override else peered
+        write_json(catalog, {"enrollments": [entry],
                              "reminder_senders": [sender, unrelated] if sources is None else sources})
         args = [*command, "--send-reminders"] if send else command
         with patch.object(sys, "argv", args), patch("supervise_mailboxes.run_mailbox", side_effect=cli), \
                 patch("supervise_mailboxes.time.time_ns", return_value=at), redirect_stdout(StringIO()) as output:
             require(supervisor_main() == 1, "A missing watcher should retain its failed health result")
         report = json.loads(output.getvalue())
+        require(all(secret not in output.getvalue() for secret in (expected, original_digest, replacement_digest)),
+                "Host reports disclosed a private session or digest")
         reservation = next(iter(report["reminders"]), None)
         key = reservation["idempotency_key"] if reservation is not None else None
         if send:
@@ -645,6 +665,19 @@ def probe_reminder_delivery(work):
         else:
             raise RuntimeError("The scoped compliance store accepted a tracked destination")
     print("The scoped supervisor recovers, observes and sends within its worktree and isolates ledger errors.")
+
+    native_override = False
+    scoped = False
+    posted_before = len(post_keys)
+    for unavailable in ("missing", "unavailable"):
+        require(run_pass(None, scenario=unavailable) is None, "Unverified enrollment reserved a notice")
+    stale = run_pass("stale_reservation", scenario="changed_during_pass")
+    require(len(post_keys) == posted_before, "A changed enrollment session contacted the sender")
+    replaced = run_pass("accepted", scenario="replacement")
+    stored = json.loads(ledger.read_text())["mailboxes"][binding]
+    require(replaced != stale and post_keys[posted_before:] == [replaced] and stored["session_key"] == replacement_digest,
+            "The fresh enrollment reused the prior session reservation or lost its own receipt")
+    print("The configured host sender requires current saved enrollment authority for every notice.")
 
 
 def probe_catalog_report_separation(work):
@@ -1008,6 +1041,16 @@ def probe_startup_compliance(work):
     require(supported.returncode == 0
             and plistlib.loads(supported.stdout)["ProgramArguments"][3:5] == ["--saved-state-dir", ".mailbox/cli"],
             supported.stderr.decode() or "Direct store compliance lost its startup selection")
+    del peer_catalog["enrollments"][0]["native_session"]
+    write_json(peer_private / "catalog.json", peer_catalog)
+    unavailable = render_worktree(peer, peer_report, *worktree_options)
+    require(unavailable.returncode == 2 and b"does not support saved enrollment health" in unavailable.stderr,
+            "The renderer accepted a catalog pairing without the required CLI support")
+    capable = subprocess.run([*worktree_command, "--report-file", peer_report, *worktree_options], cwd=peer,
+                             env=dict(env, PROBE_WORKTREE=str(peer), PROBE_ENROLLED_HEALTH="yes"),
+                             capture_output=True, timeout=10)
+    require(capable.returncode == 0 and capable.stdout == scoped.stdout,
+            capable.stderr.decode() or "Enrollment health capability changed the native job")
     print("Ordinary and distinct worktree macOS definitions ran the configured recovery and compliance fixture.")
 
 

@@ -1557,10 +1557,11 @@ supervisor handles registered state stores and explicit roles.
 
 #### Check a host catalog without changing listeners
 
-Give an exact role entry its expected `native_session` to check that the
-supervised listener is paired to the right harness session. Use the same
-`HARNESS:SESSION` value as for `rb mailbox listener health`. The catalog
-can also carry an onboarding link for that role.
+Health inspection uses the host-authorized native session already saved
+for each enrollment. To provide an explicit expectation, add
+`native_session` to an exact role entry. Use the same `HARNESS:SESSION`
+value as for `rb mailbox listener health`. The catalog can also carry
+an onboarding link for that role.
 
 ```json
 {
@@ -1587,10 +1588,13 @@ Health inspection lists and checks roles. Listener recovery and
 migration run through separate commands. Sending compliance notices
 requires `--send-reminders` and a configured host sender. A row is
 healthy (`"ok": true`) when supervision is `supervised`, native pairing
-is `matching` and lifecycle is `clear`. A role without an explicit
-expectation reports `expectation_missing` alongside its supervision
-observation. A failed CLI check appears on the affected row. Reports
-omit native session IDs and onboarding links. The command exits with
+is `matching` and lifecycle is `clear`. An explicit expectation takes
+precedence for aliases that resolve to the same mailbox in one scope.
+When using saved enrollment, the report shows whether its independent
+authority is `verified`, `missing` or `unavailable`. Missing or
+unavailable evidence requires host attention before a notice can qualify.
+A failed CLI check appears on the affected row. Reports omit native
+session IDs, session digests and onboarding links. The command exits with
 `0` for a successful pass with every reported role healthy, `1` for a
 failed or unhealthy row and `2` when the catalog cannot be loaded or is
 invalid.
@@ -1861,8 +1865,12 @@ PATH="$PWD/target/debug:$PATH" \
   --reserve-reminders 60 900 --send-reminders
 ```
 
-The host rechecks the verified native session and latest eligible
-reservation before attempting delivery. It saves a fingerprint of the
+The host rechecks the exact verified native session against the latest
+eligible reservation before attempting delivery. For a role with no
+explicit `native_session`, this uses the host-authorized saved enrollment.
+If the session changes between observation and delivery, the pending
+attempt reports `stale_reservation`. A later eligible pass can start an
+episode for the newly verified session. The host saves a fingerprint of the
 chosen sender before contacting the server. An unconfirmed attempt keeps
 the reservation key and sender across passes. Replacing the sender in
 the catalog yields `sender_changed` for that pending reservation.
@@ -1999,9 +2007,10 @@ PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
   > .project-data/mailboxes/launchd.plist
 ```
 
-When a direct store startup job includes `--compliance-state-dir`, the
-renderer checks that the selected CLI advertises
-`--expect-enrolled-session`. The native fixture also passed direct
+When a startup job includes `--compliance-state-dir` and discovers
+roles or checks a catalog role without an explicit session, the renderer
+checks that the selected CLI advertises `--expect-enrolled-session`.
+The native fixture also passed direct
 discovery. It retained the original
 listener and explicit stop after restart and started a later verified
 enrollment from the same store. Its temporary login job was removed.

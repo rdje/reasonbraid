@@ -225,7 +225,7 @@ def record_observations(path, observations, observed_at_ns, *, reminder_timing=N
 
 
 @contextmanager
-def reminder_dispatch(path, reservation, observed_at_ns, sender_key, *, worktree=None):
+def reminder_dispatch(path, reservation, observed_at_ns, sender_key, session_key, *, worktree=None):
     """Keep the exact current reservation locked through one outbound attempt."""
     with locked_state(path, worktree) as (root, directory, state):
         binding = reservation["binding"]
@@ -233,6 +233,7 @@ def reminder_dispatch(path, reservation, observed_at_ns, sender_key, *, worktree
         pending = record.get("pending_reminder")
         if (state["observed_at_ns"] != observed_at_ns or record.get("observed_at_ns") != observed_at_ns
                 or record["compliance"]["state"] != "reminder_candidate" or pending is None
+                or record["session_key"] != session_key
                 or any(record[field] != reservation[field] for field in SCOPE_FIELDS)
                 or any(pending[field] != reservation[field] for field in REMINDER_FIELDS)):
             yield "stale_reservation", None

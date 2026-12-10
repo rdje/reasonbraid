@@ -506,6 +506,9 @@ struct MailboxMessageArgs {
 enum MailboxListenerCommand {
     /// Start a supervised mailbox listener for the saved role.
     Start {
+        /// Recover a missing listener while preserving a recorded stop.
+        #[arg(long, conflicts_with = "if_exit_registration")]
+        preserve_stop: bool,
         /// Resume only the listener stopped for this recorded session exit.
         #[arg(long)]
         if_exit_registration: Option<uuid::Uuid>,
@@ -2268,6 +2271,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             as_,
             command:
                 MailboxListenerCommand::Start {
+                    preserve_stop,
                     if_exit_registration,
                     native_session,
                 },
@@ -2278,7 +2282,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 &state,
                 as_.as_deref(),
                 explicit_server,
-                if_exit_registration.map_or(ListenerStartCondition::Manual, |registration| {
+                if_exit_registration.map_or(preserve_stop.into(), |registration| {
                     ListenerStartCondition::AfterSessionExit(ListenerSessionExit {
                         registration,
                         native: native_session,

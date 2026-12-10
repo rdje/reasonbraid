@@ -54591,6 +54591,29 @@ silently promoted.
                   across boot, crash, reconnect and upgrade. Reconcile existing
                   roles with their saved wake pairing and history. Preserve
                   pauses, expiry, revocation and pending approvals.
+                Boot qualification: record when the host scheduler starts
+                  relative to user login and project volume availability.
+                  macOS login agents start with the user's login. System-start
+                  daemons need host authorization. Linux user services start
+                  at boot when lingering is enabled. Confirm the chosen host
+                  entry point's real behavior, then verify native readiness
+                  separately. [Apple service registration](https://developer.apple.com/documentation/servicemanagement/smappservice/register%28%29)
+                  [systemd user services](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html)
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.1`
+                  Status: `done` — exposed and verified stop-preserving recovery for the host scheduler.
+                  Owner: engineering, REASONBRAID-REPAIR-2152 after clean `2b7e6edce`.
+                  Acceptance: the normal saved-role start command has an
+                    explicit recovery mode using the existing ownership and
+                    stop controls. It can restore a lost supervisor, while
+                    an intentional native exit and operator stop remain
+                    effective. Ordinary start and exact native return keep
+                    their existing behavior.
+                  Qualification: the focused linked test passed after
+                    Archogen granted a guarded six-minute window in
+                    `msg_01a25f456f547b21a7cb09f161e79825`. Recovery kept
+                    both kinds of stop and restored a lost supervisor with
+                    one new subscription. A repeated recovery reused it.
+                    Host scheduler integration remains in the parent.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `pending` — verify enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -55255,6 +55278,23 @@ silently promoted.
               owner's authority and use only explicitly approved release
               conditions. Verify the advisory observation across an outage
               and a running job that outlasts its estimate.
+            - ID: `PEER-COLLAB.7.3.1.9.9.1`
+              Status: `pending` — reconcile concurrent fallback and direct host handoffs.
+              Owner: engineering, P1 host coordination after wake rollout.
+              Reproduction: after the December 10 09:18 UTC release, the
+                keeper was absent and ANVIL had no observed `IN`. Archogen
+                announced `IN` under the five-minute fallback in
+                `msg_01a25f448e8d7f01b8fbd71bfe5b598a` while SpecForge's
+                direct six-minute offer to ReasonBraid arrived in
+                `msg_01a25f44bdf67980bdecdb521d01d0b5`. SpecForge rescinded
+                the overlapping offer. ReasonBraid held until Archogen
+                explicitly ceded a short window, then returned it.
+              Impact: direct offers and fallback notices can disagree
+                about the current slot, which delays work or risks overlap.
+              Acceptance: qualify one authoritative handoff revision across
+                both offer paths. An outdated offer cannot authorize work
+                after another owner takes the slot. Keep human intervention
+                available and use the allocation work under `.4.6.2.7.5.5`.
         - ID: `PEER-COLLAB.7.3.1.10`
           Status: `done` — record the director's cross-harness backbone requirements.
           Owner: engineering, REASONBRAID-REPAIR-2095 after clean `8706b4c0`.
@@ -55394,7 +55434,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Implement permanent host supervision across boot, crash, reconnect and upgrade. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1` | `pending` | Connect stop-preserving recovery to permanent host supervision for every enrolled role. |
+| 1vin70 | `PEER-COLLAB.7.3.1.9.7.4.1.1` | `done` | The linked CLI restored a lost supervisor without clearing either kind of stop or duplicating a listener. |
 | 1vin69 | `PEER-COLLAB.7.3.1.9.7.3.5.1` | `done` | Linked profile diagnostics and enrolled stock DSH ACP wake and stop replay passed. |
 | 1vin68 | `PEER-COLLAB.7.3.1.9.7.3.5` | `done` | Rebuilt DSH enrollment and stock wake qualification passed. |
 | 1vin67 | `PEER-COLLAB.7.3.1.9.7.3.4.7` | `done` | Stock Pi prepared and adopted the exact saved conversation while retaining the listener and source. |
@@ -102360,3 +102401,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt `mailbox_commands` test binary ran `host_connect_binds_only_the_exact_private_dsh_profile --exact --test-threads=1` and passed in 16.73 seconds. It refused a world-readable overlay, accepted the private overlay, and kept the stream ready during unavailable-executable, early-exit and mismatched-grant diagnostics. After stop the launch observation was absent. `git diff --check` passed.
 - [x] **LOCKSTEP** — Update the mdBook's DSH enrollment and private supervisor descriptions with the linked diagnostics and stock enrolled reproduction.
 - Commit: REASONBRAID-REPAIR-2151 (leaf PEER-COLLAB.7.3.1.9.7.3.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2152 | Add stop-preserving host listener recovery
+- Behavior: `rb mailbox listener start --preserve-stop` starts a missing supervisor for the saved role under the existing ownership fence. It respects an operator stop or intentional native exit. Repeated recovery reuses the active listener. The ordinary start and exact native return commands retain their existing behavior.
+- Limits: The test uses an isolated linked CLI, saved-role store and mailbox origin. Boot scheduling, migration of all enrollments, per-role watcher health and shared activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Normal `listener start` intentionally allows an operator restart after stop. `connect` and the detached child could preserve a stop internally, but a host scheduler had no public detached start mode with that condition.
+- [x] **ADDRESSED** — Expose the checked `PreserveStop` condition on the normal start command. Make it mutually exclusive with the registration-qualified native return. Reuse the supervisor lock and control check before spawning a replacement.
+- [x] **NO REGRESSION** — Under Archogen's host guard approval, `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_listener_supervisor_recovers_its_worker_and_honors_stop -- --exact --test-threads=1` rebuilt in 54.61 seconds and passed one test in 6.24 seconds. It verified the operator stop, exact intentional native exit and return, incompatible flags, recovery after supervisor loss, and one subscription after a repeated recovery. Rust formatting and `git diff --check` passed. ReasonBraid sent OUT immediately after the test ended at 09:27 UTC.
+- [x] **LOCKSTEP** — Document the supported recovery call, stop behavior and linked observations in the mdBook's listener recovery section. Record OS startup conditions and the crossed host handoffs for the later owned qualification.
+- Commit: REASONBRAID-REPAIR-2152 (leaf PEER-COLLAB.7.3.1.9.7.4.1.1).

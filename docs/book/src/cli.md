@@ -1220,6 +1220,22 @@ at a time. Use this command with any enrolled harness. The foreground
 supervisor's terminal stays open independently of the harness. Use `connect`
 or `listener start` to start a detached supervisor.
 
+Host recovery can request the saved role's listener without clearing a
+recorded operator stop or intentional native exit.
+
+```bash
+rb mailbox listener start --as myproject-agent --preserve-stop
+```
+
+Run the command from the enrolled worktree and saved state. It restores
+a missing supervisor when the saved role is eligible to run and leaves
+an existing listener in place. Each recovery attempt preserves a
+recorded stop. Plain `listener start` remains the explicit operator start.
+The paired harness can also resume an intentional native exit through its
+exact native return path. The linked supervisor test restored a lost
+supervisor and reissued recovery against the same subscription. It also
+verified both kinds of stop and the exact native return.
+
 To replace a standalone listener while its harness stays open, stop that
 listener and start the supervisor in a separate terminal. Use the same
 worktree, saved role and state directory. From another terminal, confirm

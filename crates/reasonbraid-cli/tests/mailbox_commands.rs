@@ -6609,6 +6609,46 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     assert!(exit.success());
     assert_eq!(requests.load(Ordering::SeqCst), 2);
 
+    let recover = async || {
+        let (ok, output, error) = rb_with_input(
+            &fixture,
+            None,
+            &[
+                "mailbox",
+                "listener",
+                "start",
+                "--as",
+                "trial",
+                "--preserve-stop",
+            ],
+            None,
+        )
+        .await;
+        assert!(ok, "{error}");
+        output
+    };
+    let stopped_notice =
+        "Mailbox listener is stopped. Use rb mailbox listener start to resume it.\n";
+    assert_eq!(recover().await, stopped_notice);
+    assert_eq!(requests.load(Ordering::SeqCst), 2);
+    let (ok, _, error) = rb_with_input(
+        &fixture,
+        None,
+        &[
+            "mailbox",
+            "listener",
+            "start",
+            "--as",
+            "trial",
+            "--preserve-stop",
+            "--if-exit-registration",
+            second_gap["generation"].as_str().unwrap(),
+        ],
+        None,
+    )
+    .await;
+    assert!(!ok && error.contains("cannot be used with"), "{error}");
+
     let resume = async |native: &str| {
         let (ok, output, error) = rb_with_input(
             &fixture,
@@ -6666,6 +6706,8 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
     })
     .await
     .expect("the resumed listener and supervisor did not stop");
+    assert_eq!(recover().await, stopped_notice);
+    assert_eq!(status().await["owned"], false);
 
     let mut supervisor = launch();
     let mut notices = BufReader::new(supervisor.stdout.take().unwrap()).lines();
@@ -6678,6 +6720,10 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
         .unwrap();
     assert_eq!(remaining, None);
     assert_eq!(requests.load(Ordering::SeqCst), 4);
+    assert_eq!(recover().await, "Mailbox listener ready.\n");
+    assert_eq!(status().await["stream"], "ready");
+    assert_eq!(recover().await, "Mailbox listener ready.\n");
+    assert_eq!(requests.load(Ordering::SeqCst), 5);
     server.abort();
     let _ = server.await;
 }

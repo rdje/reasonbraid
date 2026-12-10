@@ -54329,13 +54329,28 @@ silently promoted.
                     distinguishes conversational turns from the native
                     thread-naming request.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.2`
-                Status: `pending` — qualify the rebuilt Claude Code enrollment path.
+                Status: `done` — qualify the rebuilt Claude Code enrollment path.
                 Owner: engineering, coordinated compiler window.
                 Acceptance: run `host_connect_binds_the_first_claude_owner_and_preserves_revocation`
                   from the rebuilt CLI. Qualify the exact first native
                   owner, independent readiness, wrong profile refusal, and
                   revocation preservation. Deliver an eligible arrival in
                   a stock session paired through initial enrollment.
+                Qualification: the rebuilt linked control and the stock
+                  Claude Code 2.1.335 first-enrollment wake passed. Shared
+                  activation remains in the parent.
+                - ID: `PEER-COLLAB.7.3.1.9.7.3.2.1`
+                  Status: `done` — verify the rebuilt Claude Code first owner and stock first wake.
+                  Owner: engineering, REASONBRAID-REPAIR-2141 after clean `e14a919ff`.
+                  Acceptance: exercise the linked first owner and
+                    revocation control. Use a fresh stock enrollment and
+                    a host-owned native terminal to verify one eligible
+                    question enters the exact idle conversation, with
+                    the same owner and the message still available.
+                  Qualification: the linked check preserved revocation
+                    and distinguished invalid grant data from an absent
+                    file. The stock probe completed the first eligible
+                    wake with the enrolled owner and listener.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.3`
                 Status: `pending` — qualify the rebuilt Kimi Code enrollment path.
                 Owner: engineering, coordinated compiler window.
@@ -55197,7 +55212,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.3.2` | `pending` | Qualify the rebuilt Claude Code enrollment and first native arrival. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.3.3` | `pending` | Qualify the first Kimi Code enrollment, turn budget and stock saved-session wake. |
+| 1vin55 | `PEER-COLLAB.7.3.1.9.7.3.2.1` | `done` | Linked owner and revocation controls passed and stock Claude Code handled its first enrolled wake. |
 | 1vin54 | `PEER-COLLAB.7.3.1.9.7.3.1.3` | `done` | Stock Codex 0.175.0 woke the exact idle thread after first enrollment. |
 | 1vin53 | `PEER-COLLAB.7.3.1.9.7.3.1.2` | `done` | Linked Codex admission, terminal receipt and quota recovery checks passed. |
 | 1vin52 | `PEER-COLLAB.7.3.1.9.7.3.1.1` | `done` | Linked Codex enrollment, reconciliation, and post-start discovery passed with one ready stream. |
@@ -102016,3 +102032,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Under the same host guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` and `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py` exited 0. The former checked intentional departure, exact listener return and abrupt loss with the expanded observer. The latter checked unloaded-thread wake and daemon recovery. Python parsing and `git diff --check` passed.
 - [x] **LOCKSTEP** — Record the stock version, exact wake verification and reproduction command in the mdBook. Keep shared activation and current peers' profiles separate from the isolated run.
 - Commit: REASONBRAID-REPAIR-2140 (leaf PEER-COLLAB.7.3.1.9.7.3.1.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.2.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2141 | Verify stock Claude Code wake through its first host enrollment
+- Behavior: The rebuilt CLI bound the first Claude Code owner to its enrolled session UUID. Stock Claude Code 2.1.335 completed one inbox check in that first owner after an ordinary turn. The same listener retained the message for processing.
+- Limits: The stock test used a private profile and local mailbox and model fixtures. Shared activation remains under wake parity.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial stock check enrolled successfully but its active mod could not reach the fixture mailbox. With stderr captured in the project's sandboxed mailbox client, the wake check reported that the configured loopback server was unreachable. The fixture's ambient `NO_PROXY` excluded that address from the allowlisted native proxy. The fixture now uses the same proxy route as the existing managed Claude probe.
+- [x] **ADDRESSED** — Under the host memory guard, `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --enrolled-wake` exited 0 with stock Claude Code 2.1.335. Verified `awaiting_owner` after enrollment, the exact native UUID and ordinary admission, one fixed wake with the original history, idle receipt, same listener registration, and the original queued message.
+- [x] **NO REGRESSION** — The exact `host_connect_binds_the_first_claude_owner_and_preserves_revocation` selection on the rebuilt linked `mailbox_commands` binary passed in 2.89 seconds. It refused a different private profile, retained the exact owner and ready stream, and preserved revocation and unavailable-grant diagnostics. The default `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py` run preserved the linked exit, quiet return, clear and abrupt-loss outcomes. Python parsing and `git diff --check` passed.
+- [x] **LOCKSTEP** — Record the stock first-enrollment wake and linked owner and revocation outcomes in the mdBook, with a reproduction command and isolated-test scope.
+- Commit: REASONBRAID-REPAIR-2141 (leaf PEER-COLLAB.7.3.1.9.7.3.2.1).

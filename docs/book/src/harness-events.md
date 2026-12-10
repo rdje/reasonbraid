@@ -269,6 +269,20 @@ owner's admission are reported independently.
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py
 ```
 
+#### Check the first enrolled Claude Code wake
+
+The checkout probe enrolls a fresh local mailbox with the first
+host-owned Claude Code session. In stock Claude Code 2.1.335, that exact
+session completed an ordinary turn and then received one eligible
+question through its enrolled listener. The wake used the earlier
+conversation, returned to idle, and kept the question in the inbox.
+The fixture uses the sandbox's allowlisted mailbox connection and a
+local synthetic provider.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --enrolled-wake
+```
+
 #### Resume the exact saved Claude Code conversation
 
 In the stock Claude Code 2.1.335 control, the first process exited normally.

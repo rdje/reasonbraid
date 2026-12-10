@@ -1841,8 +1841,11 @@ ready before the terminal starts. In that case an active grant reports
 `claude_wake.state: "awaiting_owner"`. The first managed launch uses the
 enrolled UUID and configuration. It records admission through the installed
 mod. Enrollment replay preserves the existing setup and any grant pause or
-revocation. The checkout has this enrollment path. A rebuilt binary and
-shared rollout remain pending.
+revocation. The rebuilt CLI verified the first owner and preserved a
+revoked grant on replay. The isolated stock Claude Code 2.1.335 trial
+completed one inbox check in the attached idle conversation after first
+enrollment. Shared rollout remains pending.
+[Stock enrollment wake check](harness-events.md#check-the-first-enrolled-claude-code-wake)
 
 Use the same grant file as the installed mod. The host selects the exact
 saved role and session from the managed terminal, keeps the file private

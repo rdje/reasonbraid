@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Verify stock Claude Code terminal exit and resume with the linked ReasonBraid CLI."""
+"""Verify stock Claude Code first-enrollment wake, exit and resume with the linked CLI."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -8,9 +9,10 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+from threading import Event
 from uuid import uuid4
 
-from probe_claude_cli_mailbox_wake import MOD, write_private
+from probe_claude_cli_mailbox_wake import MOD, no_request_during_recheck, write_private
 from probe_claude_mailbox_wake import ROOT, provider_fixture, provider_request, require
 from probe_codex_mailbox_wake import mailbox_fixture, timestamp
 from probe_pi_listener_exit import terminal, wait_for
@@ -18,7 +20,7 @@ from probe_pi_listener_exit import terminal, wait_for
 ROLE = "fixture-claude"
 
 
-def prepare(work, claude, session, sender, tenant, provider, mailbox):
+def prepare(work, claude, rb, session, sender, tenant, provider, mailbox, *, wake_enabled):
     profile, temporary, bin_dir, plugin = (work / name for name in ("profile", "tmp", "bin", "plugin"))
     for path in (profile, temporary, bin_dir):
         path.mkdir(mode=0o700)
@@ -26,7 +28,7 @@ def prepare(work, claude, session, sender, tenant, provider, mailbox):
     grant = work / "wake.json"
     write_private(grant, {
         "role": ROLE, "session": session, "senders": [sender], "kinds": ["question"],
-        "since": timestamp(-60), "expiresAt": timestamp(300), "paused": True,
+        "since": timestamp(-60), "expiresAt": timestamp(300), "paused": not wake_enabled,
     })
     manifest = plugin / ".claude-plugin/plugin.json"
     plugin_config = json.loads(manifest.read_text())
@@ -52,6 +54,12 @@ def prepare(work, claude, session, sender, tenant, provider, mailbox):
     wrapper = bin_dir / "claude"
     wrapper.write_text(f'#!/bin/sh\nexec {shlex.quote(claude)} "$@" {shlex.join(arguments)}\n')
     wrapper.chmod(0o700)
+    # The sandboxed mailbox client uses Claude's allowlisted proxy.
+    client = bin_dir / "rb"
+    client_log = shlex.quote(str(work / "client.log"))
+    client.write_text(f'#!/bin/sh\nunset NO_PROXY no_proxy\n'
+                      f'exec {shlex.quote(str(rb))} "$@" 2>> {client_log}\n')
+    client.chmod(0o700)
 
     env = {
         "PATH": f"{bin_dir}{os.pathsep}{(ROOT / 'target/debug')}{os.pathsep}{os.environ['PATH']}",
@@ -73,8 +81,9 @@ def accept_fixture_key(pty, transcript, profile):
              "the fixture key selection", pty)
 
 
-def probe(work, rb, claude, session, sender, tenant, provider, mailbox, arrive, requests):
-    profile, env = prepare(work, claude, session, sender, tenant, provider, mailbox)
+def probe(work, rb, claude, session, sender, tenant, provider, mailbox, arrive, requests, *, enrolled_history=None):
+    profile, env = prepare(work, claude, rb, session, sender, tenant, provider, mailbox,
+                           wake_enabled=enrolled_history is not None)
     base = [str(rb), "mailbox"]
 
     def cli(*args):
@@ -107,10 +116,19 @@ def probe(work, rb, claude, session, sender, tenant, provider, mailbox, arrive, 
         wait_for(lambda: b"API Usage Billing" in transcript.read_bytes(), "the native prompt", pty)
         wait_for(lambda: status()["claude_wake"]["admission"] is not None, "the native owner binding", pty)
 
+    def wake_settled():
+        if status()["claude_wake"]["admission"] != "idle":
+            return False
+        receipt = json.loads(cli("wake", "receipt", "--harness", "claude", "--session", session, "status"))
+        return receipt["status"] == "idle"
+
     command = [*base, "listener", "claude-terminal", "--as", ROLE, "--config-dir", str(profile.relative_to(ROOT))]
     try:
-        cli("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE)
+        connected = cli("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE)
         first = wait_for(ready, "the initial managed listener")
+        if enrolled_history is not None:
+            require("Saved the host Claude Code wake grant" in connected, "Enrollment did not install the host grant")
+            require(status()["claude_wake"]["state"] == "awaiting_owner", "The first grant was not ready for its owner")
         transcript = work / "first.tty"
         with terminal(command, env, transcript) as pty:
             accept_fixture_key(pty, transcript, profile)
@@ -120,8 +138,22 @@ def probe(work, rb, claude, session, sender, tenant, provider, mailbox, arrive, 
             provider_request(requests, "ordinary")
             wait_for(lambda: status()["claude_wake"]["admission"] == "idle", "ordinary admission settling", pty)
             require(status()["claude_terminal"]["session_id"] == session, "the launcher changed the enrolled session")
+            if enrolled_history is not None:
+                message = arrive()
+                wait_for(lambda: not requests.empty(), "the enrolled Claude Code wake request", pty)
+                provider_request(requests, "wake")
+                wait_for(wake_settled, "the enrolled wake receipt to settle", pty)
+                require(enrolled_history.is_set() and status()["claude_terminal"]["session_id"] == session,
+                        "The wake did not continue the enrolled conversation")
+                require(ready() == first, "A new listener replaced the first enrolled watcher")
+                no_request_during_recheck(requests)
+                messages = json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"]
+                require(any(item["message_id"] == message for item in messages), "The enrolled wake lost its queued mail")
             leave(pty, "/exit")
         wait_for(lambda: released(first), "the exact listener's exit registration")
+        if enrolled_history is not None:
+            print("Stock Claude Code first enrollment woke the exact idle conversation once and retained the queued mail.")
+            return
 
         message = arrive()
         transcript = work / "reopened.tty"
@@ -152,6 +184,9 @@ def probe(work, rb, claude, session, sender, tenant, provider, mailbox, arrive, 
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--enrolled-wake", action="store_true", help="verify the first enrolled idle wake")
+    args = parser.parse_args()
     claude = shutil.which("claude")
     rb = ROOT / "target/debug/rb"
     require(claude and os.access(rb, os.X_OK), "Install Claude Code and build the checkout rb")
@@ -159,9 +194,11 @@ def main():
     os.umask(0o077)
     work = Path(tempfile.mkdtemp(prefix="claude-listener-exit.", dir=ROOT / "target"))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
-    with (provider_fixture() as (provider, requests, _, _),
+    enrolled_history = Event() if args.enrolled_wake else None
+    with (provider_fixture(resumed_history=enrolled_history) as (provider, requests, _, _),
           mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _)):
-        probe(work, rb, claude, str(uuid4()), sender, tenant, provider, mailbox, arrive, requests)
+        probe(work, rb, claude, str(uuid4()), sender, tenant, provider, mailbox, arrive, requests,
+              enrolled_history=enrolled_history)
 
 
 if __name__ == "__main__":

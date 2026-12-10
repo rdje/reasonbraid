@@ -21,7 +21,7 @@ from threading import Thread
 from unittest.mock import patch
 from uuid import uuid4
 
-from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
+from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require, timestamp
 from probe_pi_listener_exit import wait_for, write_json
 from supervise_mailboxes import main as supervisor_main, read_catalog_report, report_destination, supervise
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
@@ -1148,6 +1148,85 @@ def catalog_report(log, roles, after=0):
     return None
 
 
+def probe_linked_enrolled_store(rb, work):
+    workspace = work / "previously-enrolled"
+    private = fixture_worktree(workspace)
+    state, compliance = private / "cli", private / "compliance"
+    for path in (state, compliance):
+        path.mkdir(mode=0o700)
+    role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+    alias, canonical = "existing alias", "existing-peer"
+    session = str(uuid4())
+    identity_reads = []
+
+    with mailbox_fixture(role, sender, enrollment=(canonical, tenant), on_identity=identity_reads.append) as (origin, _, _):
+        saved = state / "state.json"
+        write_json(saved, {"version": 3, "principals": {
+            alias: {"kind": "role", "id": role, "tenant": tenant, "server": origin},
+        }, "threads": {}})
+        snapshot = saved.read_bytes()
+        profile = private / "onboarding.json"
+        write_json(profile, {"server": origin, "tenant_id": tenant, "role": canonical,
+                             "grant": {"session": session, "senders": [sender], "kinds": ["question"],
+                                       "since": timestamp(-5), "expiresAt": timestamp(300)}})
+        cli, env = fixture_cli(rb, workspace, state)
+        selector = f"--as={alias}"
+        command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+                   "--worktree", "--saved-state-dir", ".mailbox/cli"]
+
+        def supervise_fixture(*args, expected_exit=0):
+            result = subprocess.run([*command, *args], cwd=workspace, env=env, capture_output=True,
+                                    text=True, timeout=20)
+            require(result.returncode == expected_exit, result.stderr or result.stdout)
+            return json.loads(result.stdout)
+
+        def released():
+            status = json.loads(cli("listener", "status", selector, "--owner", "--stream"))
+            return not status["owned"] and status.get("supervisor_gap") is None
+
+        def stop():
+            cli("listener", "stop", selector)
+            wait_for(released, "the fixture worker and supervisor to stop")
+
+        cli("listener", "save-wake-profile", selector, "--harness", "pi", "--profile",
+            str(profile.relative_to(workspace)))
+        before = json.loads(cli("listener", "health", selector, "--expect-enrolled-session"))
+        require(before["enrollment_expectation"] == {"state": "missing"} and not identity_reads,
+                "A retained profile already had verified enrollment authority")
+        try:
+            recovery, = supervise_fixture("--once")["enrollments"]
+            require(recovery["role"] == alias and recovery["ok"], "Recovery missed the saved alias")
+
+            def paired():
+                health = json.loads(cli("listener", "health", selector, "--expect-enrolled-session"))
+                return health.get("native_pairing") == {"harness": "pi", "state": "matching"}
+
+            wait_for(paired, "the worker to reconcile the retained Pi enrollment")
+            report = supervise_fixture("--check-health", "--compliance-state-dir", ".mailbox/compliance")
+            current, = report["enrollments"]
+            require(identity_reads == [role] and current["role"] == alias and current["ok"]
+                    and current["binding"] == before["binding"]
+                    and current["enrollment_expectation"] == {"state": "verified"}
+                    and current["supervision"] == {"state": "supervised"},
+                    "Health did not match the independently verified saved enrollment")
+            digest = sha256(f"pi:{session}".encode()).hexdigest()
+            record = json.loads((compliance / LEDGER).read_text())["mailboxes"][current["binding"]]
+            public = json.dumps(report)
+            require(record["session_key"] == digest and session not in public and digest not in public,
+                    "Scoped health lost or disclosed its native session evidence")
+            stop()
+            supervise_fixture("--once")
+            stopped, = supervise_fixture("--check-health", expected_exit=1)["enrollments"]
+            require(released() and saved.read_bytes() == snapshot and identity_reads == [role]
+                    and stopped["enrollment_expectation"] == {"state": "verified"}
+                    and stopped["lifecycle"] == {"state": "retained_stop"},
+                    "A repeated recovery overrode the stop or changed the saved enrollment")
+        finally:
+            if not released():
+                stop()
+    print("The rebuilt CLI reconciled a retained Pi enrollment and preserved its saved alias and explicit stop.")
+
+
 def probe_linked_reminder_delivery(rb, work):
     for command in ("reminder-target", "send-reminder"):
         capability = subprocess.run([rb, "mailbox", "listener", command, "--help"], cwd=ROOT,
@@ -1499,6 +1578,7 @@ def main():
     mode.add_argument("--compliance-contract", action="store_true", help="check durable compliance observations across processes")
     mode.add_argument("--reminder-delivery-contract", action="store_true", help="check reserved delivery through an isolated sender")
     mode.add_argument("--startup-compliance-contract", action="store_true", help="check configured macOS startup arguments")
+    mode.add_argument("--linked-enrolled-store", action="store_true", help="reconcile a retained profile through the rebuilt CLI")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     mode.add_argument("--worktree-legacy-catalog", action="store_true", help="recover a legacy role in an explicit worktree")
@@ -1543,7 +1623,9 @@ def main():
         return
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
-    if args.linked_reminder_delivery:
+    if args.linked_enrolled_store:
+        probe_linked_enrolled_store(rb, work)
+    elif args.linked_reminder_delivery:
         probe_linked_reminder_delivery(rb, work)
     elif args.legacy_catalog or args.worktree_legacy_catalog:
         probe_legacy_catalog(rb, work, worktree=args.worktree_legacy_catalog)

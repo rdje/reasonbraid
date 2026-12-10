@@ -1722,8 +1722,15 @@ python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
 ```
 
 Omit `--once` for repeated discovery. The job includes new verified roles
-saved in the same store. To inspect the host-authorized native pairing for
-each role, use `--check-health` with a checkout CLI that supports
+saved in the same store. If an existing role already has a retained private
+wake profile, the listener verifies the saved role's canonical enrollment
+at its recorded origin before applying the profile. For example, a role
+saved under a local alias continues to use that alias for status and stop.
+Its private profile identifies the canonical enrollment. An explicit stop
+still holds on the next recovery pass.
+
+To inspect the host-authorized native pairing for each role, use
+`--check-health` with a checkout CLI that supports
 `--expect-enrolled-session`:
 
 ```bash
@@ -1741,7 +1748,10 @@ through its original onboarding link, or configure explicit session
 expectations and an authorized reminder sender. The catalog continues
 to control reminder delivery. The direct host controls passed with
 fixture CLI evidence. The rebuilt CLI passed its saved-expectation
-checks across all five harnesses.
+checks across all five harnesses. An isolated saved Pi enrollment also
+passed recovery, exact identity and health checks, session privacy, and
+stop retention through the actual scoped supervisor. Live fleet rollout
+remains to be verified.
 
 #### Retain host compliance observations
 

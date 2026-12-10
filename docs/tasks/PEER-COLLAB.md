@@ -55051,8 +55051,8 @@ silently promoted.
                           a verified exit. Startup rejects a CLI that
                           lacks the enrolled selector when health is enabled.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4`
-                        Status: `pending` — reconcile a previously enrolled profile through scoped supervision.
-                        Owner: engineering, linked existing enrollment and host health control.
+                        Status: `done` — verified an existing enrollment through scoped supervision.
+                        Owner: engineering, REASONBRAID-REPAIR-2197 after clean `f339d976b`.
                         Acceptance: start with a verified saved role, a
                           retained private onboarding profile and no
                           authorization record. Use the actual host
@@ -55062,6 +55062,24 @@ silently promoted.
                           Preserve exact alias, report privacy and the
                           retained stop. Use an isolated worktree and
                           endpoint and keep fleet rollout independent.
+                        Evidence: the linked supervisor recovered the
+                          retained Pi profile after a canonical identity
+                          check, reported a matching supervised worker,
+                          and kept the exact session digest in its private
+                          ledger. The original alias and CLI snapshot
+                          survived. The next pass preserved explicit stop.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5`
+                        Status: `pending` — assess catalog roles using saved enrollment when no explicit expectation is set.
+                        Owner: engineering, host compliance and paced mailbox notices.
+                        Acceptance: keep explicit session expectations
+                          authoritative. For each catalog role without
+                          one, accept only an independently verified saved
+                          enrollment. Use its private session digest to
+                          authorize notices through the configured host
+                          sender. Suppress stale, changed, missing or
+                          unavailable evidence before sending. Retain the
+                          existing exact-recipient checks, episode pacing,
+                          privacy and explicit stop behavior.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56342,7 +56360,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4` | `pending` | Exercise an existing saved role and retained profile through real scoped host health and reconciliation. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.5` | `pending` | Apply saved enrollment expectations to catalog compliance and recheck the exact digest for host notices. |
+| 1vin117 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4` | `done` | Verified recovery for an older saved alias and retained profile through the actual scoped supervisor. |
 | 1vin116 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1` | `done` | Verified four unit controls and five linked harness enrollment controls. |
 | 1vin115 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.3` | `done` | Verified direct host enrollment health, private digest and retained exit controls. |
 | 1vin112 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2` | `done` | Verified read-only detection from the exact authorized profile in source and the guarded linked run. |
@@ -103929,3 +103948,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All five linked harness controls kept the explicit expectation matched and mismatched cases, existing authorized decisions and session privacy. The rebuilt CLI refused both expectation options in one request.
 - [x] **LOCKSTEP** — Update the mdBook with the completed saved expectation verification and remaining native rollout.
 - Commit: REASONBRAID-REPAIR-2196 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2197 | Verify recovery of a previously enrolled mailbox
+- Behavior: scoped recovery found an older saved role and applied its retained Pi profile after the canonical identity check. The same saved alias reported verified supervision. Recovery retained an explicit stop on the following pass.
+- Limits: separate fixture Git worktree, rebuilt CLI and loopback mailbox with an empty inbox. Scope covers existing-profile reconciliation and health. Live deployment and cross-store enrollment discovery remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing-role recovery path required composed proof with the real CLI and no previously recorded profile authorization.
+- [x] **ADDRESSED** — Exercise the normal supervisor using an established saved-role snapshot and retained private profile, with fixture cleanup on exit.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-enrolled-store` passed. `git diff --check` passed.
+- [x] **NO REGRESSION** — The stored alias and original saved snapshot were unchanged. One verified canonical identity read established the exact binding. Only the private ledger received the session digest. A later pass preserved the operator stop.
+- [x] **LOCKSTEP** — Document retained profile verification, alias use, explicit stops and linked limits in the mdBook.
+- Commit: REASONBRAID-REPAIR-2197 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.4).

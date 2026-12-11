@@ -57053,12 +57053,26 @@ silently promoted.
                                 current binding lock. A competing worktree
                                 cannot publish or alter the observation.
                             - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2`
-                              Status: `pending` — consume fresh host registry observations in recurring dispatch.
+                              Status: `active` — consume fresh host registry observations in recurring dispatch.
                               Owner: engineering, after private publication.
                               Acceptance: use only current held grants and
                                 matching owner revisions and boot freshness.
                                 Report registry observations independently of
                                 delivery and ordinary grant authority.
+                              - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1`
+                                Status: `done` — verified exact fresh registry wake evidence during foreground dispatch.
+                                Owner: engineering, REASONBRAID-REPAIR-2266 after clean `7f7fa7d67`.
+                                Acceptance: pair each authorized held grant
+                                  and its receipt with current registry
+                                  evidence. Reject old boot, stale tick and
+                                  replaced owner revisions without reading
+                                  any foreign saved-state directory.
+                              - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2`
+                                Status: `pending` — run host registry observation through native startup.
+                                Owner: engineering, after foreground consumption.
+                                Acceptance: wire the producer and consumer
+                                  into the authorized host startup jobs and
+                                  prove current evidence across restart.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57540,7 +57554,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2` | `pending` | Consume fresh owner observations in recurring dispatch. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2` | `pending` | Run host registry observation through native startup. |
+| 1ops51 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1` | `done` | The foreground dispatcher pairs exact held grants and confirmed notices with fresh registry evidence. |
 | 1ops50 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1` | `done` | The exact owner atomically publishes one private wake record while competing worktrees are refused. |
 | 1ops49 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1` | `done` | Verified private, fresh wake evidence from the owner while refusing a competing worktree. |
 | 1ops48 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1` | `done` | Verified the same recipient and grant receipt after a real dispatcher login restart. |
@@ -106037,3 +106052,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed the existing private registry and scoped recovery controls. The linked control also preserved explicit same-store transfer after native exit.
 - [x] **LOCKSTEP** — The CLI chapter describes private publication, identity, atomic replacement and the remaining dispatcher import. The deployment chapter links to the host storage route. Next, consume fresh observations through recurring dispatch.
 - Commit: REASONBRAID-REPAIR-2265 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2266 | Read fresh owner wake observations in recurring dispatch
+- Behavior: The foreground dispatcher can report shared host registry wake observations through `grant_wake_observations`. It selects the current held grants from the pinned coordinator and approved roles. Each row joins the original notice receipt with evidence checked against the exact CLI origin and role binding, tenant, retained owner revision and current boot-relative freshness.
+- Limits: The dispatcher only reads registry evidence, and its status does not authorize or change a grant. The focused checks use a loopback mailbox and injected times for old boot and age controls. Native startup configuration and periodic publication of cross-checkout observations remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The producer retained one private owner-bound record but recurring coordination still required a recipient store in the same checkout. The registry reader recovers matching evidence without opening that recipient's saved state.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with a real foreground dispatcher and injected observation times. It retained the original exact confirmed notice and sanitized wake labels, withheld an expired or previous-boot sample, and rejected the old sample after the owner record was replaced. The dispatcher preserved its normal queue and notice custody.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` exited 0 with fresh paused native evidence and the existing confirmed receipt and invalid-binding checks.
+- [x] **LOCKSTEP** — The CLI and harness chapters document the reader, verified scope and time bounds. The deployment process map shows the shared registry data path. `xmllint` and Chrome verified the SVG and its box labels. Native startup and periodic publication are next.
+- Commit: REASONBRAID-REPAIR-2266 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1).

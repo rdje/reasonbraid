@@ -2157,7 +2157,10 @@ explicitly verified recipient, including when started as a macOS login job.
 
 On macOS the verified owning worktree can also report its exact wake state
 to a host process. The report leaves the enrollment and listener in place.
-[Observe wake from the owning worktree](cli.md#observe-wake-from-the-owning-worktree)
+The foreground dispatcher can read fresh samples through the shared
+registry for its held grants.
+[Observe wake from the owning worktree](cli.md#observe-wake-from-the-owning-worktree) ·
+[Read owner wake observations during dispatch](cli.md#read-owner-wake-observations-during-dispatch)
 
 On Codex a held notice can wake one inbox check after a grant has ended.
 The trusted launcher holds any late workload under that exact grant.

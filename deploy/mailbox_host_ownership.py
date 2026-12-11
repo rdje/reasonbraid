@@ -20,6 +20,7 @@ from mailbox_worktree import local_path, require_ignored_paths, require_named_wo
 KEY = re.compile(r"[0-9a-f]{64}")
 OWNER_FIELDS = {"scope", "worktree", "state_directory"}
 TRANSFER_FIELDS = {"destination_worktree", "physical_store", "native_session"}
+WAKE_OBSERVATION_MAX_AGE_SECONDS = 45
 
 
 @dataclass(frozen=True)
@@ -105,12 +106,13 @@ def owner_bytes(owner):
 
 
 @contextmanager
-def open_ownership_store(state_dir):
+def open_ownership_store(state_dir, *, identify_volume=True):
     path = local_path(state_dir)
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path)
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
-            store = OwnershipStore(root, directory, volume_identity((ROOT, root)))
+            volume = volume_identity((ROOT, root)) if identify_volume else None
+            store = OwnershipStore(root, directory, volume)
             require_named_ownership(store)
             yield store
 
@@ -196,6 +198,45 @@ def publish_owned_wake(store, owner, observation):
                 os.unlink(pending, dir_fd=directory.fd)
             except FileNotFoundError:
                 pass
+
+
+def read_published_wake(store, origin, tenant_id, role_id, boot_session, observed_at):
+    unavailable = {"state": "unavailable"}
+    name = wake_observation_name(origin, tenant_id, role_id)
+    require_named_ownership(store)
+    require_ignored_paths((ROOT, store.root), ROOT / store.directory.relative / name)
+    try:
+        encoded = store.directory.read_file(name, maximum=16384)
+    except FileNotFoundError:
+        return {**unavailable, "reason": "not_published"}
+    envelope = json.loads(encoded)
+    if (not isinstance(envelope, dict) or set(envelope) != {"owner_revision", "observation"}
+            or encoded != (json.dumps(envelope, sort_keys=True) + "\n").encode()):
+        raise ValueError("Invalid published wake record.")
+    observation = envelope["observation"]
+    # Match the saved CLI listener binding, which hashes the compact origin/role pair.
+    binding = sha256(json.dumps([origin, role_id], separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+    if (not isinstance(observation, dict) or observation.get("type") != "reasonbraid.mailbox.wake-observation.v1"
+            or (observation.get("origin"), observation.get("tenant_id"), observation.get("role_id"),
+                observation.get("binding")) != (origin, tenant_id, role_id, binding)
+            or type(observation.get("observed_tick")) is not int or observation["observed_tick"] < 0):
+        raise ValueError("The published wake record does not match the exact mailbox.")
+    if boot_session is None:
+        return {**unavailable, "reason": "boot_unavailable"}
+    if observation.get("boot_session") != boot_session:
+        return {**unavailable, "reason": "boot_changed"}
+    if not 0 <= observed_at - observation["observed_tick"] <= WAKE_OBSERVATION_MAX_AGE_SECONDS * 10**9:
+        return {**unavailable, "reason": "stale"}
+    with ownership_directory(store, binding) as (directory, record, _):
+        owner = read_owner(directory, record)
+        if owner is None or "transfer" in owner or owner["scope"] != observation.get("owner_scope"):
+            return {**unavailable, "reason": "owner_changed"}
+        try:
+            if owner_revision(directory, record, owner) != envelope["owner_revision"]:
+                return {**unavailable, "reason": "owner_changed"}
+        except ValueError:
+            return {**unavailable, "reason": "owner_changed"}
+    return {"state": "observed", "wake": observation.get("wake")}
 
 
 def claim_mailbox_owner(store, binding, requested):

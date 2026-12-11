@@ -24,6 +24,7 @@ from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VER
                              offset_timestamp, pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
                              require_memory_cap, requires_managed_custody, requires_trusted_start, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
+from mailbox_host_ownership import open_ownership_store, read_published_wake
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
 from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, unique_fields
 
@@ -369,8 +370,12 @@ def inspect_grant_wake(args, state_directory, verify):
         if current_snapshot is None:
             raise ValueError("The exact host grant disappeared during wake inspection.")
         current, notice_id = current_snapshot
+    return {**grant_wake_report(current, notice_id, wake), "observed_at": int(time.time())}
+
+
+def grant_wake_report(current, notice_id, wake):
     return {"grant_id": current["grant_id"], "request_id": current["request_id"], "grant_state": current["state"],
-            "expected_end": current["expected_end"], "observed_at": int(time.time()),
+            "expected_end": current["expected_end"],
             "delivery": {"state": "confirmed" if notice_id is not None else "unconfirmed", "notice_message": notice_id},
             "wake": wake}
 
@@ -729,6 +734,41 @@ def dispatch_grant_wake(args, state_directory, verify):
     return {"state": "observed", **report}
 
 
+def dispatch_registry_wake(args, state_directory, verify, boot, ticks):
+    try:
+        with pinned_mailbox(args, "registry wake inspection") as (_, coordinator, _, recheck):
+            def snapshot():
+                result = []
+                with queue_database(state_directory, change=False, check_identity=verify) as db:
+                    now = int(time.time())
+                    for holder in (() if db is None else held_grants(db)):
+                        if holder["role"] in args.allow_role:
+                            source = request_source(db, holder)
+                            if source_matches(source, coordinator):
+                                result.append((describe(holder, now), source["notice_message_id"]))
+                return result
+
+            grants = snapshot()
+            reports = []
+            if grants:
+                with open_ownership_store(args.ownership_state_dir, identify_volume=False) as store:
+                    for grant, notice_id in grants:
+                        try:
+                            observation = read_published_wake(store, coordinator["server"], coordinator["tenant_id"],
+                                                              grant["role"], boot, ticks())
+                        except (OSError, ValueError):
+                            observation = {"state": "unavailable", "reason": "record_unverified"}
+                        wake = (summarize_wake_status(observation["wake"], published=True)
+                                if observation["state"] == "observed" else observation)
+                        reports.append(grant_wake_report(grant, notice_id, wake))
+            recheck()
+            if snapshot() != grants:
+                return {"state": "unavailable"}
+    except OPERATION_ERRORS:
+        return {"state": "unavailable"}
+    return {"state": "observed", "grants": reports}
+
+
 def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
     cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(cap)
@@ -772,6 +812,8 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
             result = {"state_dir": scope, "mailbox": args.mailbox, "intake": intake, "scheduling": scheduling}
             if args.recipient_mailbox is not None:
                 result["grant_wake"] = dispatch_grant_wake(args, scope, verify)
+            if args.ownership_state_dir is not None:
+                result["grant_wake_observations"] = dispatch_registry_wake(args, scope, verify, boot, ticks)
             require_writer()
             evaluated = int(time.time())
             evidence = {"pid": os.getpid(), "boot_session": boot, "observed_tick": ticks(),
@@ -824,6 +866,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     parser.add_argument("--allow-role", action="append", type=enrolled_role,
                         help="canonical role approved for host windows, repeat for more roles")
     add_recipient_scope_options(parser)
+    parser.add_argument("--ownership-state-dir", help="private host ownership registry relative to the checkout")
     parser.add_argument("--rb-path", help="executable relative to the checkout, default rb on PATH")
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")
@@ -837,6 +880,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         parser.error("wake inspection requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
     if not (args.inspect_grant_wake or args.watch) and has_recipient_options:
         parser.error("recipient mailbox options require --inspect-grant-wake or --watch")
+    if args.ownership_state_dir is not None and not args.watch:
+        parser.error("--ownership-state-dir requires --watch")
     if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once or --watch")
     if not args.intake_once and args.after is not None:

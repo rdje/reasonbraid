@@ -253,7 +253,7 @@ def status_label(value):
     return value if isinstance(value, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,79}", value) else None
 
 
-def wake_labels(observation):
+def wake_labels(observation, *, published=False):
     if not isinstance(observation, dict):
         return {}
     summary = {}
@@ -261,21 +261,26 @@ def wake_labels(observation):
         label = status_label(observation.get(field))
         if label is not None:
             summary[field] = label
-    attempt = observation.get("last_attempt")
-    if isinstance(attempt, dict):
-        label = status_label(attempt.get("status"))
-        if label is not None:
-            summary["last_attempt_status"] = label
+    if published:
+        attempt_status = observation.get("last_attempt_status")
+    else:
+        attempt = observation.get("last_attempt")
+        attempt_status = attempt.get("status") if isinstance(attempt, dict) else None
+    label = status_label(attempt_status)
+    if label is not None:
+        summary["last_attempt_status"] = label
     return summary
 
 
-def summarize_wake_status(report, binding):
+def summarize_wake_status(report, binding=None, *, published=False):
     unavailable = {"state": "unavailable"}
     if (not isinstance(report, dict) or type(report.get("managed")) is not bool
             or type(report.get("owned")) is not bool):
         return unavailable
     owner = report.get("owner")
-    if report["owned"] and (not isinstance(owner, dict) or owner.get("binding") != binding):
+    if published and report.get("state") != "observed":
+        return unavailable
+    if not published and report["owned"] and (not isinstance(owner, dict) or owner.get("binding") != binding):
         return unavailable
     summary = {"state": "observed", "owned": report["owned"], "managed": report["managed"],
                "stream": status_label(report.get("stream"))}
@@ -283,12 +288,12 @@ def summarize_wake_status(report, binding):
     if automatic is not None:
         summary["automatic_wake"] = automatic
     for name in ("codex_wake", "claude_wake", "pi_wake", "dsh_wake"):
-        labels = wake_labels(report.get(name))
+        labels = wake_labels(report.get(name), published=published)
         if labels:
             summary[name] = labels
-    kimi = report.get("harness")
+    kimi = report.get("kimi" if published else "harness")
     if isinstance(kimi, dict) and kimi.get("observer") == "kimi_code_cli":
-        summary["kimi"] = {**wake_labels(kimi), "wake": wake_labels(kimi.get("wake"))}
+        summary["kimi"] = {**wake_labels(kimi, published=published), "wake": wake_labels(kimi.get("wake"), published=published)}
     return summary
 
 

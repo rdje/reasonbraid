@@ -1897,8 +1897,8 @@ retained owner revision and the observation's boot and sample time.
 Replacement is atomic and keeps the file private to the host account.
 The two-worktree check published a first record, refused a competing
 worktree and refreshed the record from its original owner.
-Use the ordinary command for a one-time stdout report. Import of the
-published records into recurring dispatch remains pending.
+Use the ordinary command for a one-time stdout report.
+[Read owner wake observations during dispatch](#read-owner-wake-observations-during-dispatch)
 
 #### Transfer a released mailbox to another worktree
 
@@ -4315,6 +4315,31 @@ same checkout. Cross-checkout and fleet enrollment remain pending.
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher
 ```
+
+#### Read owner wake observations during dispatch
+
+The foreground dispatcher can read current wake samples from the shared
+host ownership registry. Run it from the ReasonBraid checkout and use the
+same private registry path as the owning worktrees.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --watch \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID" --ownership-state-dir "$OWNERSHIP_DIR"
+```
+
+`--status` includes `observation.grant_wake_observations.grants` for the
+held grants from this coordinator and its approved roles. Each row
+reports the exact grant and its saved delivery receipt alongside `wake`.
+The host verifies the origin, tenant, role and binding, then checks the
+retained owner revision and the sample's boot and monotonic age. It accepts
+samples up to 45 seconds old from the current boot. An absent, stale or
+superseded sample shows `wake.state: unavailable` with a reason when one is
+known. The same receipt remains available. The dispatcher reads only the
+private registry and its own saved state and grant queue for this check.
+Intake, scheduling and launch authority continue independently of wake
+observations. Automatic host startup and periodic publication of these
+registry samples remain pending.
 
 #### Start the mailbox dispatcher at macOS login
 

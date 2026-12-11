@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from contextlib import closing, contextmanager
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import plistlib
@@ -25,6 +26,7 @@ from coordinate_host import (DATABASE, HELD, LAUNCH_RECOVERY_SCHEMA_VERSION, MAI
                              queue_database, record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
+from mailbox_host_ownership import hold_mailbox_claim, locked_owner_record, open_ownership_store, publish_owned_wake
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 from probe_mailbox_host_supervisor import native_supervisor
 from probe_pi_listener_exit import wait_for
@@ -603,11 +605,11 @@ def probe(work, native_dispatcher=False):
             inbox_outage.set()
 
             @contextmanager
-            def watch(report_path, observed_at=schedule_now, additional_roles=()):
+            def watch(report_path, observed_at=schedule_now, additional_roles=(), extra_options=()):
                 options = arguments("--watch", "--state-dir", ack_queue, observed_at=observed_at,
                                     additional_roles=additional_roles)
                 with report_path.open("w", encoding="utf-8") as output:
-                    child = subprocess.Popen(options, cwd=ROOT, env=env, stdout=output, stderr=output)
+                    child = subprocess.Popen([*options, *extra_options], cwd=ROOT, env=env, stdout=output, stderr=output)
                     try:
                         yield
                     finally:
@@ -647,10 +649,48 @@ def probe(work, native_dispatcher=False):
                         "Recurring intake and scheduling did not settle one exact request and notice")
 
             restarted_report = work / "dispatcher-restarted.log"
-            with watch(restarted_report):
+            wake_registry = work / "dispatcher-owners"
+            wake_registry.mkdir(mode=0o700)
+            registry = wake_registry.relative_to(ROOT).as_posix()
+            wake_binding = sha256(json.dumps([origin, allowed], separators=(",", ":")).encode()).hexdigest()
+            wake_owner = {"scope": sha256(b"dispatcher wake fixture").hexdigest(),
+                          "worktree": "fixture-peer-worktree", "state_directory": ".mailbox/cli"}
+            wake = {"state": "observed", "managed": True, "owned": True, "stream": "ready",
+                    "pi_wake": {"state": "inactive", "hold_reason": "paused", "last_attempt_status": "waiting_for_mail"}}
+            observed_wake = {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": wake_binding,
+                             "role_id": allowed, "tenant_id": tenant, "origin": origin, "owner_scope": wake_owner["scope"],
+                             "boot_session": "scheduler fixture boot", "observed_tick": schedule_now * 10**9,
+                             "wake": {**wake, "native_session": "private-fixture-session"}}
+
+            def publish_registry_wake(**overrides):
+                with (open_ownership_store(registry, identify_volume=False) as store,
+                      hold_mailbox_claim(store, wake_binding, wake_owner) as owner):
+                    publish_owned_wake(store, owner, {**observed_wake, **overrides})
+
+            def reported_wake(frame):
+                grants = frame.get("grant_wake_observations", {}).get("grants", ())
+                return grants[0]["wake"] if grants else {}
+
+            publish_registry_wake()
+            with watch(restarted_report, extra_options=("--ownership-state-dir", registry)):
                 held = report(restarted_report, lambda row: row["scheduling"]["decision"] == "held")
                 require(held["scheduling"]["grant_id"] == live["grant_id"] and len(notices) == 7,
                         "A resumed dispatcher duplicated or replaced the current grant")
+                evidence = held["grant_wake_observations"]
+                require(evidence["state"] == "observed" and len(evidence["grants"]) == 1
+                        and evidence["grants"][0]["grant_id"] == live["grant_id"]
+                        and evidence["grants"][0]["delivery"] == {"state": "confirmed", "notice_message": live["notice_message"]}
+                        and reported_wake(held) == wake,
+                        "Registry observation lost the exact grant and receipt or exposed raw session data")
+                publish_registry_wake(observed_tick=(schedule_now - 46) * 10**9)
+                report(restarted_report, lambda row: reported_wake(row) == {"state": "unavailable", "reason": "stale"})
+                publish_registry_wake(boot_session="earlier fixture boot")
+                report(restarted_report, lambda row: reported_wake(row) == {"state": "unavailable", "reason": "boot_changed"})
+                publish_registry_wake()
+                with (open_ownership_store(registry, identify_volume=False) as store,
+                      locked_owner_record(store, wake_binding) as (owner, replace)):
+                    replace(owner)
+                report(restarted_report, lambda row: reported_wake(row) == {"state": "unavailable", "reason": "owner_changed"})
 
                 # Replace only the named fixture database while the dispatcher still pins the original.
                 copy = work / "dispatcher-copy.sqlite3"

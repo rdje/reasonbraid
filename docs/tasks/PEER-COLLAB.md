@@ -56989,10 +56989,14 @@ silently promoted.
                               its original admitted deadline. Keep the reservation
                               until exact release and preserve uncertainty.
                           - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3`
-                            Status: `pending` — respond to unsafe host pressure within held custody.
-                            Owner: engineering, after exact deadline enforcement.
+                            Status: `done` — verified scoped recovery under sustained unsafe pressure.
+                            Owner: engineering, REASONBRAID-REPAIR-2237 after clean `0fb39a6db`.
                             Acceptance: use retained pressure to take scoped
                               recovery action without signalling peers' unrelated work.
+                              Require a sustained current monitor observation,
+                              fresh unsafe physical or native pressure, and a
+                              pausable grant still claimed by its own launcher.
+                              Keep release authority separate from cleanup.
                           - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4`
                             Status: `pending` — recover interrupted launch claims with exact host evidence.
                             Owner: engineering, after managed runtime enforcement.
@@ -57216,7 +57220,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `pending` | Apply scoped pressure recovery to an exact managed workload. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4` | `pending` | Recover detached coordinator launch claims from exact host evidence. |
+| 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `done` | Verified recovery for an exact pausable job, the original deadline and separate release authority. |
 | 1wake7 | `PEER-COLLAB.7.3.1.9.7.4.4.7` | `done` | Verified two recurring DSH wakes, original history and native owner return through one recovered watcher. |
 | 1wake6 | `PEER-COLLAB.7.3.1.9.7.4.4.6` | `done` | Verified recurring saved Kimi wakes and retained intentional exit on the recovered watcher. |
 | 1wake6a | `PEER-COLLAB.7.3.1.9.7.4.4.6.1` | `done` | Reopened the exact Kimi terminal after verified abrupt departure and rejected mismatched evidence. |
@@ -105349,3 +105354,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe exited 0 in `--enrolled` mode with first enrollment, operator-stop replay and a retained approval hold. `--owner-lifecycle` retained the exact ACP close, resumed the same conversation and preserved ownership on transport EOF.
 - [x] **LOCKSTEP** — The harness chapter describes the recurring DSH control and its observed release and return boundaries.
 - Commit: REASONBRAID-REPAIR-2236 (leaf PEER-COLLAB.7.3.1.9.7.4.4.7).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2237 | Recover an exact pausable workload under sustained host pressure
+- Behavior: The trusted launcher checks an exact pausable claim for at least ten seconds of continuous unsafe evidence on the current boot. A fresh unsafe memory sample triggers scoped group cleanup with up to three seconds for a graceful stop within the original deadline. The launcher reports `sustained_pressure` with both observations and keeps the reservation until exact release.
+- Limits: Two lightweight native workloads ran with injected pressure samples. Measurements on the actual 14-peer workload, detached custody recovery and automated grant dispatch remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The trusted launcher enforced the original grant deadline but had no pressure response after spawn. The retained monitor already distinguished brief observations and continuous unsafe evidence. The launcher now reads that evidence independently of the deadline timer and checks its exact claim before acting.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --runtime-pressure` exited 0. Brief, prior-boot and recovered-live-memory controls kept the job running. Sustained pressure stopped only the pausable group, recorded the graceful checkpoint and retained exact release authority while the second job continued.
+- [x] **NO REGRESSION** — The same scope completed the fixed job normally. While a pressure read was blocked, the pausable deadline fixture still stopped its exact child and retained custody until the in-flight observation ended.
+- [x] **LOCKSTEP** — The coordinator chapter documents pausable recovery, the sustained interval, current sampling, process scope and separate exact release.
+- Commit: REASONBRAID-REPAIR-2237 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3).

@@ -4,22 +4,67 @@
 import argparse
 import json
 import os
+from queue import Empty, SimpleQueue
 import sqlite3
 import subprocess
 import sys
+from threading import Event, Thread
 import time
 from uuid import uuid4
 
-from coordinate_host import (ROOT, STATE_DIRECTORY, change_grant, check_start, identifier, managed_launch,
-                             native_boot_session, native_memory, pin_queue_identity, queue_database)
+from coordinate_host import (PRESSURE_POLL_SECONDS, ROOT, STATE_DIRECTORY, UNSAFE_PRESSURE, change_grant,
+                             check_start, describe_pressure, identifier, last_pressure, managed_launch,
+                             native_boot_session, native_memory, pin_queue_identity, queue_database,
+                             sample_host_memory)
 from harness_owned_child import available, exited_unreaped, kill_and_reap
 from project_env import STORES, local_directory, python_cache_directory
+
+
+SUSTAINED_PRESSURE_SECONDS = PRESSURE_POLL_SECONDS * 2
+PRESSURE_STOP_GRACE_SECONDS = 3
 
 
 def clear_claim(db, grant_id, claim_id):
     if db is None or db.execute("DELETE FROM managed_launch WHERE grant_id = ? AND claim_id = ?",
                                 (grant_id, claim_id)).rowcount != 1:
         raise ValueError("The trusted launch claim is no longer current.")
+
+
+def sustained_pressure(db, grant_id, claim_id, pid, read_memory, read_boot, ticks, clock):
+    claim = managed_launch(db, grant_id)
+    if claim is None or claim["claim_id"] != claim_id or claim["observed_pid"] != pid:
+        raise ValueError("The trusted launch claim changed during pressure observation.")
+    recorded = last_pressure(db, read_boot, ticks, clock)
+    if not recorded["fresh"]:
+        return None
+    observation = recorded["observation"]
+    if observation["state"] not in UNSAFE_PRESSURE or observation["unsafe_seconds"] < SUSTAINED_PRESSURE_SECONDS:
+        return None
+    now = int(clock())
+    memory = sample_host_memory(read_memory, now, clock)
+    live = describe_pressure(db, observation["max_used_percent"], now, memory)
+    if live["state"] not in UNSAFE_PRESSURE:
+        return None
+    return {"monitor": {key: observation[key] for key in ("state", "observed_at", "unsafe_seconds")},
+            "state": live["state"], "memory": memory}
+
+
+def watch_pressure(read_pressure, stopped, observations):
+    last_error = None
+    while not stopped.is_set():
+        try:
+            observation = read_pressure()
+        except (OSError, RuntimeError, ValueError, sqlite3.Error, subprocess.SubprocessError) as error:
+            message = str(error)
+            if message != last_error:
+                print(f"Host pressure observation unavailable: {message}", file=sys.stderr)
+            last_error = message
+        else:
+            last_error = None
+            if observation is not None:
+                observations.put(observation)
+                return
+        stopped.wait(PRESSURE_POLL_SECONDS)
 
 
 def run(state_dir, grant_id, command, read_memory, read_boot, ticks, clock):
@@ -44,6 +89,8 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
     child = None
     recorded = False
     expired = False
+    pressure_stop = None
+    observer = None
     try:
         with queue_database(state_dir, change=True, check_identity=check_identity) as db:
             claim = managed_launch(db, grant_id)
@@ -69,21 +116,56 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
             db.execute("UPDATE managed_launch SET observed_pid = ? WHERE grant_id = ? AND claim_id = ?",
                        (child.pid, grant_id, claim_id))
         recorded = True
+        if started["pausable"]:
+            def read_pressure():
+                with queue_database(state_dir, change=False, check_identity=check_identity) as db:
+                    return sustained_pressure(db, grant_id, claim_id, child.pid, read_memory, read_boot, ticks, clock)
+
+            stopped = Event()
+            observations = SimpleQueue()
+            worker = Thread(target=watch_pressure, args=(read_pressure, stopped, observations))
+            try:
+                worker.start()
+            except RuntimeError as error:
+                print(f"Host pressure observer could not start: {error}", file=sys.stderr)
+            else:
+                observer = worker
         while not exited_unreaped(child):
             remaining = min(deadline - time.monotonic(), expected_end - clock())
             if remaining <= 0:
                 expired = True
                 break
+            if observer is not None:
+                try:
+                    pressure = observations.get_nowait()
+                except Empty:
+                    pass
+                else:
+                    if not exited_unreaped(child):
+                        pressure_stop = pressure
+                    break
             time.sleep(min(0.05, remaining))
     finally:
-        if child is not None:
-            kill_and_reap(child, grace=0 if expired else 0.2)
-            if recorded:
-                with queue_database(state_dir, change=True, check_identity=check_identity) as db:
-                    clear_claim(db, grant_id, claim_id)
+        if observer is not None:
+            stopped.set()
+        try:
+            if child is not None:
+                grace = 0 if expired else 0.2
+                if pressure_stop is not None:
+                    remaining = min(deadline - time.monotonic(), expected_end - clock())
+                    grace = max(0, min(remaining, PRESSURE_STOP_GRACE_SECONDS))
+                kill_and_reap(child, grace=grace)
+        finally:
+            if observer is not None:
+                observer.join()
+        if recorded:
+            with queue_database(state_dir, change=True, check_identity=check_identity) as db:
+                clear_claim(db, grant_id, claim_id)
     result = {"decision": "completed", "grant_id": grant_id, "request": started, "exit_code": child.returncode}
     if expired:
         result.update(decision="stopped", reason="window_elapsed")
+    elif pressure_stop is not None:
+        result.update(decision="stopped", reason="sustained_pressure", pressure=pressure_stop)
     return result
 
 

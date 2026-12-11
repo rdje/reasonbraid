@@ -3548,9 +3548,10 @@ python3 -B deploy/coordinate_host.py status
 Keep the request UUID when retrying a submission. Reusing the UUID with
 the same terms retrieves the existing request. Use `--earliest` with an
 explicit UTC offset to defer eligibility, such as `2026-12-11T00:15:00Z`.
-The `--pausable` flag records whether the peer can pause the requested
-job. `cancel REQUEST_ID` withdraws a request that has yet to receive a
-grant.
+Use `--pausable` for a job that can stop under pressure and continue
+from a checkpoint. The trusted launcher uses this flag to authorize
+scoped pressure recovery. `cancel REQUEST_ID` withdraws a request that
+has yet to receive a grant.
 
 The coordinator considers each peer's oldest eligible request. It ranks
 those requests by the later of submission time and the peer's most recent
@@ -3669,8 +3670,8 @@ A normal or unavailable reading ends that sequence. A gap longer than
 15 seconds, a clock rollback or a different boot starts a new sequence.
 `--last` returns `fresh: false` when the saved observation cannot be
 treated as current. A fresh record of `memory_unavailable` still means
-the physical-memory reading is missing. Workload recovery from retained
-pressure remains pending.
+the physical-memory reading is missing. The trusted launcher uses
+retained pressure to decide when to check a pausable workload for recovery.
 
 Copy `grant_id` from the grant. The host can run `check-start` before
 launching work under that exact reservation. It checks a recent same-boot
@@ -3739,14 +3740,24 @@ its window has up to 15 seconds left. The launcher measures elapsed time
 on a monotonic clock so a backward wall-clock adjustment during the run
 cannot extend that window.
 
+For `--pausable` grants, the launcher watches for at least ten seconds of
+consecutive unsafe observations on the current boot. It confirms unsafe
+physical use or native pressure with a new sample. It then signals only
+its owned workload group and allows up to three seconds for a graceful
+stop within the original deadline. The result says `decision: stopped`
+with reason `sustained_pressure` and includes the retained observation
+and the fresh sample. A brief spike, stale evidence, or an unavailable
+sample leaves the workload running under its original deadline. The
+pressure check runs independently of that deadline.
+
 The grant remains held until the operator records the exact release
 after checking that the work is finished. If the launcher dies
 before it can finish cleanup, the claim remains and recovery must establish
 what happened before another launch or release. The launcher checks the
 original checkout, state directory and database at each step. If one has
 changed, it refuses the next step and leaves the original claim for
-recovery. Pressure recovery during a workload, interrupted-workload
-recovery and automatic dispatch remain pending.
+recovery. Interrupted-workload recovery and automatic dispatch remain
+pending.
 
 #### Supervise coordinator pressure at macOS login
 

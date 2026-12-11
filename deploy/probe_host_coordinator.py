@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check durable host queue admission without running peer jobs."""
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+from queue import Queue
 import select
 import shutil
 import signal
@@ -13,6 +15,7 @@ import sqlite3
 import subprocess
 import sys
 from tempfile import mkdtemp
+from threading import Event
 import time
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -591,6 +594,168 @@ def probe_launch_store_identity(work):
                 "A scope change erased the original claim or recorded a false start or release")
 
 
+def probe_runtime_pressure(work):
+    state = work.relative_to(ROOT).as_posix()
+    epoch = 1_798_000_000
+    offset = 0
+    live = Memory(1000, 300, "fixture")
+    observed = Queue()
+    granted = {}
+    finish = work / "finish"
+
+    def clock():
+        return epoch + offset
+
+    def ticks():
+        return clock() * 10**9
+
+    def read_memory():
+        return live
+
+    def read_boot():
+        return "runtime fixture boot"
+
+    def publish(at, available=100, *, boot=read_boot()):
+        nonlocal offset
+        now = epoch + at
+        sample = coordinator.sample_host_memory(lambda: Memory(1000, available, "fixture"), now, lambda: now)
+        with coordinator.queue_database(state, change=True) as db:
+            pressure = coordinator.describe_pressure(db, 88, now, sample)
+            record = coordinator.record_pressure(db, pressure, now, lambda: boot, lambda: now * 10**9, lambda: now)
+        offset = at
+        return record
+
+    inspect_pressure = launcher.sustained_pressure
+
+    def observe(*args):
+        at = offset
+        result = inspect_pressure(*args)
+        observed.put((at, result))
+        return result
+
+    def expect_observation(at):
+        until = time.monotonic() + 8
+        while time.monotonic() < until:
+            timestamp, result = observed.get(timeout=max(0.01, until - time.monotonic()))
+            if timestamp == at:
+                return result
+        raise RuntimeError(f"The launcher did not observe fixture pressure at offset {at}")
+
+    recipe = """
+from pathlib import Path
+import os, signal, sys, time
+started, checkpoint, finish = map(Path, sys.argv[1:])
+def stop(*_):
+    checkpoint.touch()
+    raise SystemExit(75)
+signal.signal(signal.SIGTERM, stop)
+pending = started.with_suffix('.next')
+pending.write_text(str(os.getpid()))
+pending.replace(started)
+while not finish.exists():
+    time.sleep(0.01)
+"""
+
+    def grant_job(db, pausable, duration):
+        request = SimpleNamespace(request_id=str(uuid4()), role=f"rol_{uuid4()}", duration_seconds=duration,
+                                  peak_bytes=20, earliest=clock(), pausable=pausable, shared=True)
+        coordinator.submit(db, request, clock())
+        return coordinator.grant(db, 88, clock(), read_memory, clock)["request"]["grant_id"]
+
+    with coordinator.queue_database(state, change=True, create=True) as db:
+        for pausable in (True, False):
+            granted[pausable] = grant_job(db, pausable, 60)
+    publish(0, 300)
+
+    def execute(grant_id, name):
+        command = [sys.executable, "-B", "-c", recipe, str(work / f"{name}-started"),
+                   str(work / f"{name}-checkpoint"), str(finish)]
+        return launcher.run(state, grant_id, command, read_memory, read_boot, ticks, clock)
+
+    def started_pid(name):
+        marker = work / f"{name}-started"
+        until = time.monotonic() + 8
+        while time.monotonic() < until and not marker.exists():
+            time.sleep(0.02)
+        require(marker.exists(), f"The {name} trusted workload did not start")
+        return int(marker.read_text())
+
+    with (patch.object(launcher, "PRESSURE_POLL_SECONDS", 0.05),
+          patch.object(launcher, "sustained_pressure", observe), ThreadPoolExecutor(max_workers=2) as pool):
+        pausable = pool.submit(execute, granted[True], "pausable")
+        fixed = pool.submit(execute, granted[False], "fixed")
+        try:
+            started_pid("pausable")
+            started_pid("fixed")
+
+            live = Memory(1000, 100, "fixture")
+            publish(1)
+            require(expect_observation(1) is None and not pausable.done(), "A brief unsafe sample stopped work")
+            publish(2, boot="prior fixture boot")
+            require(publish(12, boot="prior fixture boot")["unsafe_seconds"] == 10,
+                    "The prior boot fixture did not establish sustained pressure")
+            require(expect_observation(12) is None and not pausable.done(), "A prior boot stopped current work")
+
+            publish(13, 300)
+            publish(14)
+            live = Memory(1000, 300, "fixture")
+            require(publish(24)["unsafe_seconds"] == 10, "The current fixture did not establish sustained pressure")
+            require(expect_observation(24) is None and not pausable.done(), "Recovered live memory stopped work")
+            publish(25)
+            live = Memory(1000, 100, "fixture")
+            result = pausable.result(timeout=8)
+            require(result["decision"] == "stopped" and result["reason"] == "sustained_pressure"
+                    and result["pressure"]["monitor"]["unsafe_seconds"] == 11
+                    and result["pressure"]["memory"]["used_bytes"] == 900
+                    and result["exit_code"] == 75 and (work / "pausable-checkpoint").exists(),
+                    "Sustained pressure did not produce an exact graceful stop")
+            require(not fixed.done() and not (work / "fixed-checkpoint").exists(),
+                    "Pressure signalled a job that did not authorize recovery")
+            with coordinator.queue_database(state, change=True) as db:
+                require(coordinator.managed_launch(db, granted[True]) is None
+                        and coordinator.grant_row(db, granted[True])["released_at"] is None
+                        and coordinator.managed_launch(db, granted[False]) is not None,
+                        "Pressure changed release authority or the second job's custody")
+                coordinator.change_grant(db, "release", granted[True], clock())
+        finally:
+            finish.touch()
+        require(fixed.result(timeout=8)["decision"] == "completed", "The unrelated job failed to finish normally")
+
+    live = Memory(1000, 300, "fixture")
+    publish(26, 300)
+    with coordinator.queue_database(state, change=True) as db:
+        coordinator.change_grant(db, "release", granted[False], clock())
+        short = grant_job(db, True, 3)
+    finish.unlink()
+    entered, unblock = Event(), Event()
+
+    def blocked_observation(*_):
+        entered.set()
+        require(unblock.wait(10), "The fixture did not unblock its pressure observation")
+        return None
+
+    with patch.object(launcher, "sustained_pressure", blocked_observation), ThreadPoolExecutor(max_workers=1) as pool:
+        bounded = pool.submit(execute, short, "deadline")
+        try:
+            require(entered.wait(6), "The runtime observer did not start")
+            pid = started_pid("deadline")
+            until = time.monotonic() + 5
+            while time.monotonic() < until:
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.02)
+            else:
+                raise RuntimeError("Waiting for a pressure read extended the original deadline")
+            require(not bounded.done(), "The launcher closed custody during an in-flight pressure read")
+        finally:
+            unblock.set()
+            finish.touch()
+        require(bounded.result(timeout=8)["reason"] == "window_elapsed",
+                "A blocked pressure read changed the original deadline outcome")
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
@@ -814,5 +979,10 @@ def probe(work):
 if __name__ == "__main__":
     os.umask(0o077)
     work = Path(mkdtemp(prefix="host-coordinator.", dir=local_directory(ROOT, "target")))
-    probe(work)
-    print("The durable host queue preserved request, grant and release authority across independent invocations.")
+    if sys.argv[1:] == ["--runtime-pressure"]:
+        probe_runtime_pressure(work)
+        print("The trusted launcher stopped only its pausable workload under verified sustained pressure.")
+    else:
+        require(not sys.argv[1:], "Use --runtime-pressure for the scoped runtime pressure control")
+        probe(work)
+        print("The durable host queue preserved request, grant and release authority across independent invocations.")

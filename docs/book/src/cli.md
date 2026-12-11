@@ -3560,14 +3560,24 @@ identifies every exact outstanding grant, including overdue grants.
 | `ceiling_exceeded` | Measured physical use is above 88%. |
 | `memory_unavailable` | The current sample could not be verified. The report still identifies held grants and their reserved peaks. |
 
-Each invocation samples once. Add `--record` to retain the latest
-observation in the coordinator database. Use `--last` to inspect the
-retained observation without sampling memory or updating the database.
+Add `--record` to retain a single observation in the coordinator
+database. Run `--watch` for recurring observations, including when
+the queue is empty or a grant is held. Use `--last` to inspect the
+retained observation from another process.
 
 ```bash
 python3 -B deploy/coordinate_host.py pressure --record
+python3 -B deploy/coordinate_host.py pressure --watch
 python3 -B deploy/coordinate_host.py pressure --last
 ```
+
+`--watch` records a sample on startup and waits five seconds between
+passes. It prints the initial state and each state change as a JSON
+line. Each pass refreshes the database record. One pressure writer owns
+the coordinator directory at a time. While the monitor owns it, use
+`--last` to read the retained sample or `pressure` for a fresh read-only
+sample. Ctrl-C releases the writer lease. The monitor exits if the
+selected directory or lock is replaced.
 
 `unsafe_seconds` measures time between consecutively observed
 `ceiling_exceeded` or `native_pressure` samples on the same macOS boot.
@@ -3575,8 +3585,9 @@ A normal or unavailable reading ends that sequence. A gap longer than
 15 seconds, a clock rollback or a different boot starts a new sequence.
 `--last` returns `fresh: false` when the saved observation cannot be
 treated as current. A fresh record of `memory_unavailable` still means
-the physical-memory reading is missing. Automatic sampling and workload
-recovery remain pending.
+the physical-memory reading is missing. Starting the monitor as part of
+coordinator startup and acting on pressure for exact held workloads
+remain pending.
 
 Copy `grant_id` from the grant. Record actual start and actual release
 using that revision. `status --request` shows the stored request,

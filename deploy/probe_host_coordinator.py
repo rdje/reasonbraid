@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import select
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -34,6 +36,20 @@ def boot_session():
 
 raise SystemExit(main(sys.argv[7:], state_directory=directory, read_memory=memory, clock=lambda: int(now),
                       read_boot=boot_session, ticks=lambda: int(tick)))
+"""
+
+MONITOR = """
+from pathlib import Path
+import sys
+from coordinate_host import main
+from guard_startup_diagnostic import Memory
+
+directory, sample, *arguments = sys.argv[1:]
+def read_memory():
+    return Memory(1000, int(Path(sample).read_text()), 'fixture')
+
+raise SystemExit(main(arguments, state_directory=directory, read_memory=read_memory,
+                      read_boot=lambda: 'monitor fixture boot'))
 """
 
 
@@ -83,6 +99,75 @@ def probe_pressure_retention(run, database, now):
             and resumed["unsafe_seconds"] == 0 and cleared["unsafe_seconds"] is None
             and run("status", now=now + 27)["holders"] == holders,
             "A missing or normal reading continued pressure or changed an active grant")
+
+
+def probe_pressure_monitor(work):
+    state, retired = work / "monitor-queue", work / "retained-queue"
+    state.mkdir(mode=0o700)
+    sample = work / "monitor-memory"
+    sample.write_text("300")
+    environment = dict(os.environ, PYTHONPATH=str(ROOT / "deploy"))
+
+    def command(directory, *arguments):
+        return [sys.executable, "-B", "-c", MONITOR, directory.relative_to(ROOT).as_posix(),
+                sample.relative_to(ROOT).as_posix(), *arguments]
+
+    def run(directory, *arguments, code=0):
+        result = subprocess.run(command(directory, *arguments), cwd=ROOT, env=environment,
+                                capture_output=True, text=True, timeout=8)
+        require(result.returncode == code, result.stderr or result.stdout)
+        return json.loads(result.stdout) if code == 0 else result.stderr
+
+    def start_monitor(directory):
+        return subprocess.Popen(command(directory, "pressure", "--watch"), cwd=ROOT, env=environment,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def next_state(child):
+        readable, _, _ = select.select([child.stdout], [], [], 12)
+        require(bool(readable), "The pressure monitor did not publish its next transition")
+        return json.loads(child.stdout.readline())
+
+    child = start_monitor(state)
+    try:
+        initial = next_state(child)
+        require(initial["state"] == "within_budget" and initial["holders"] == [],
+                "A fresh monitor required a queued request before sampling")
+        for mode in ("--watch", "--record"):
+            require("pressure writer already owns" in run(state, "pressure", mode, code=2),
+                    "Another pressure writer acquired a running monitor's store")
+        request = str(uuid4())
+        run(state, "submit", request, "--role", f"rol_{uuid4()}", "--duration-seconds", "60", "--peak-bytes", "20")
+        held = run(state, "grant")["request"]
+        replacement = sample.with_suffix(".pending")
+        replacement.write_text("119")
+        replacement.replace(sample)
+        alarm = next_state(child)
+        retained = run(state, "pressure", "--last")
+        require(alarm["state"] == "ceiling_exceeded" and retained["fresh"]
+                and retained["observation"]["holders"] == alarm["holders"]
+                and [row["grant_id"] for row in alarm["holders"]] == [held["grant_id"]],
+                "The recurring monitor failed to retain the measured breach with the current holder")
+        state.rename(retired)
+        state.mkdir(mode=0o700)
+        _, error = child.communicate(timeout=12)
+        require(child.returncode == 2 and "pressure writer's directory" in error and not any(state.iterdir()),
+                "The monitor continued into a replacement coordinator directory")
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.communicate(timeout=5)
+
+    child = start_monitor(retired)
+    try:
+        require(next_state(child)["state"] == "ceiling_exceeded", "The surviving store did not permit a fresh monitor")
+        child.send_signal(signal.SIGINT)
+        child.communicate(timeout=8)
+        require(child.returncode == 130 and run(retired, "pressure", "--record")["state"] == "ceiling_exceeded",
+                "The stopped monitor kept the writer lock or lost the known observation")
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.communicate(timeout=5)
 
 
 def probe(work):
@@ -273,6 +358,7 @@ def probe(work):
             and run("grant", now=window + 12)["decision"] == "held",
             "An exclusive grant did not block later shared admission")
     probe_pressure_retention(run, work / DATABASE, window + 13)
+    probe_pressure_monitor(work)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@
 import argparse
 from contextlib import closing, contextmanager
 from datetime import datetime
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -29,8 +30,10 @@ SCHEMA_VERSION = PRESSURE_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
+PRESSURE_POLL_SECONDS = 5
 PRESSURE_MAX_GAP_SECONDS = 15
 UNSAFE_PRESSURE = {"ceiling_exceeded", "native_pressure"}
+PRESSURE_WRITER_LOCK = "pressure-writer.lock"
 TABLE = """
 CREATE TABLE requests (
     position INTEGER PRIMARY KEY,
@@ -156,11 +159,13 @@ def add_shared_grants(db):
 
 
 @contextmanager
-def queue_database(state_dir, *, change, create=False):
+def queue_database(state_dir, *, change, create=False, expected_scope=None):
     path = local_path(state_dir)
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path, path / DATABASE, *(path / name for name in SIDECARS))
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+            if expected_scope is not None and not os.path.samestat(expected_scope, directory.check()):
+                raise ValueError("The pressure writer's directory changed.")
             flags = os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
             flags |= os.O_RDWR | os.O_CREAT if create else os.O_RDONLY
             try:
@@ -381,6 +386,53 @@ def pressure_snapshot(db, max_used_percent, now, read_memory, clock):
             "remaining_budget_bytes": remaining, "holders": [describe(row, memory["sampled_at"]) for row in active]}
 
 
+@contextmanager
+def pressure_writer(state_dir):
+    path = local_path(state_dir)
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), path, path / PRESSURE_WRITER_LOCK)
+        with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+            flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+            descriptor = os.open(PRESSURE_WRITER_LOCK, flags, 0o600, dir_fd=directory.fd)
+            try:
+                original = validate(descriptor, directory.device, directory=False, private=True)
+                try:
+                    fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError as error:
+                    raise ValueError("A pressure writer already owns this coordinator store.") from error
+
+                def require_current_writer():
+                    require_named_worktree(ROOT, root)
+                    current = os.stat(PRESSURE_WRITER_LOCK, dir_fd=directory.fd, follow_symlinks=False)
+                    if not directory.still_named_by(root) or not os.path.samestat(original, current):
+                        raise ValueError("The pressure writer's directory or lock changed.")
+
+                require_current_writer()
+                yield require_current_writer, directory.check()
+            finally:
+                os.close(descriptor)
+
+
+def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock):
+    previous_state = None
+    with pressure_writer(state_dir) as (require_current_writer, scope):
+        while True:
+            require_current_writer()
+            with queue_database(state_dir, change=True, create=True, expected_scope=scope) as db:
+                require_current_writer()
+                now = int(clock())
+                report = pressure_snapshot(db, max_used_percent, now, read_memory, clock)
+                observation = record_pressure(db, report, now, read_boot, ticks, clock)
+                require_current_writer()
+            state = observation["state"]
+            if state != previous_state:
+                print(json.dumps({"evaluated_at": max(now, int(clock())), **observation}, sort_keys=True), flush=True)
+            if not watch:
+                return 0
+            previous_state = state
+            time.sleep(PRESSURE_POLL_SECONDS)
+
+
 def grant(db, max_used_percent, now, read_memory, clock):
     require_memory_cap(max_used_percent)
     if db is None:
@@ -482,6 +534,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     retention = pressure.add_mutually_exclusive_group()
     retention.add_argument("--record", action="store_true", help="retain this pressure observation")
     retention.add_argument("--last", action="store_true", help="read the retained pressure observation")
+    retention.add_argument("--watch", action="store_true", help="record pressure continuously and report transitions")
     for command in (admit, pressure):
         command.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
                              metavar=f"1–{MAX_HOST_USED_PERCENT}")
@@ -496,9 +549,10 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     try:
         if args.action in {"grant", "pressure"}:
             require_memory_cap(args.max_used_percent)
-        recording = args.action == "pressure" and args.record
-        read_only = args.action == "status" or (args.action == "pressure" and not recording)
-        with queue_database(state_directory, change=not read_only, create=args.action == "submit" or recording) as db:
+        if args.action == "pressure" and (args.record or args.watch):
+            return maintain_pressure(state_directory, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock)
+        with queue_database(state_directory, change=args.action not in {"status", "pressure"},
+                            create=args.action == "submit") as db:
             now = int(clock())
             if args.action == "status":
                 report = status(db, args.request, now)
@@ -511,14 +565,14 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                     report = last_pressure(db, read_boot, ticks, clock)
                 else:
                     report = pressure_snapshot(db, args.max_used_percent, now, read_memory, clock)
-                    if recording:
-                        report = record_pressure(db, report, now, read_boot, ticks, clock)
             elif args.action == "cancel":
                 report = cancel(db, args.request_id, now)
             else:
                 report = change_grant(db, args.action, args.grant_id, now)
         print(json.dumps({"evaluated_at": max(now, int(clock())), **report}, sort_keys=True))
         return 0
+    except KeyboardInterrupt:
+        return 130
     except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
         parser.error(str(error))
 

@@ -56793,11 +56793,24 @@ silently promoted.
                   Require a matching boot and fresh bounded sample interval.
                   Report old evidence as stale and leave all grants intact.
               - ID: `PEER-COLLAB.6.6.1.4.2.2.2`
-                Status: `pending` — monitor pressure continuously and govern new work after unsafe observations.
+                Status: `active` — monitor pressure continuously and govern new work after unsafe observations.
                 Owner: engineering, automatic sampling and exact workload controls.
                 Acceptance: start the production polling path without a peer
                   command, use fresh pressure for pre-start admission, and
                   coordinate pause or recovery with the exact grant holder.
+                - ID: `PEER-COLLAB.6.6.1.4.2.2.2.1`
+                  Status: `done` — verified recurring sampling and one writer per coordinator store.
+                  Owner: engineering, REASONBRAID-REPAIR-2218 after clean `409782acc`.
+                  Acceptance: sample automatically while idle and held, keep
+                    the latest durable snapshot, report state transitions,
+                    and release writer ownership when the monitor stops.
+                    Refuse competing writers and directory replacement.
+                - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2`
+                  Status: `pending` — start the sampler with coordinator supervision and apply exact workload controls.
+                  Owner: engineering, service startup and authorized admission recovery.
+                  Acceptance: restore and expose monitor health after restart,
+                    hold new work with unsafe or unavailable evidence, and
+                    preserve the actual start and release of exact grants.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -56974,7 +56987,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2` | `pending` | Start recurring observation and connect safety decisions to exact authorized workloads. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2` | `pending` | Connect recurring monitoring and exact workload authority to coordinator startup. |
+| 1ops10 | `PEER-COLLAB.6.6.1.4.2.2.2.1` | `done` | Verified recurring pressure sampling, single writer ownership and safe release. |
 | 1ops9 | `PEER-COLLAB.6.6.1.4.2.2.1` | `done` | Verified retained pressure and measured unsafe sample continuity across coordinator invocations. |
 | 1ops8 | `PEER-COLLAB.6.6.1.4.2.1` | `done` | Verified measured pressure, held reservations and guarded read-only inspection. |
 | 1vin129 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1` | `done` | Verified the volume-backed scope, read-only legacy observation, migration and exact transfer compatibility. |
@@ -104858,3 +104872,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with linked CLI migration, exact grant delivery, actual holder reports and replay.
 - [x] **LOCKSTEP** — The CLI chapter describes `--record`, `--last`, retained duration, freshness and the pending live scope.
 - Commit: REASONBRAID-REPAIR-2217 (leaf PEER-COLLAB.6.6.1.4.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2218 | Run one recurring pressure monitor per coordinator store
+- Behavior: `pressure --watch` refreshes the retained observation while idle and during held work. It prints its initial state and transitions, takes an exclusive writer lock for its exact store, and releases it on exit. Takeover of a replacement directory is refused.
+- Limits: isolated controls cover recurring samples, an exact held grant, competing writers, directory replacement and exit. A native macOS smoke check observed a second sample and stopped the exact test process. Managed startup, active workload recovery and fleet qualification remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The coordinator retained observations only when invoked for each reading. Overlapping recorders could compete for the same retained pressure decision.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exercised the continuous monitor, normal and above-ceiling states, one writer, a matching holder, unchanged replacement storage and clean interruption.
+- [x] **NO REGRESSION** — The same probe exercised manual recording, read-only status, migration, independent grants and exact releases. The native isolated monitor recorded a second normal sample and exited on Ctrl-C.
+- [x] **LOCKSTEP** — The CLI chapter describes polling, the observable transitions, writer scope, retained status and the managed startup limit.
+- Commit: REASONBRAID-REPAIR-2218 (leaf PEER-COLLAB.6.6.1.4.2.2.2.1).

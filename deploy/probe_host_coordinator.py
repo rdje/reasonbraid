@@ -468,29 +468,56 @@ while not Path(sys.argv[2]).exists():
             "Workload completion permitted a duplicate launch or consumed release authority")
     run("release", grant, now=now + 7)
 
-    interrupted_request = str(uuid4())
-    run(*submission(interrupted_request, 10), now=now + 8)
-    interrupted_grant = run("grant", now=now + 8)["request"]["grant_id"]
+    bounded_request = str(uuid4())
+    run(*submission(bounded_request, 10, duration=45), now=now + 8)
+    bounded_grant = run("grant", now=now + 8)["request"]["grant_id"]
     started.unlink()
     stop.unlink()
+    run("pressure", "--record", now=now + 52)
+    launch[1] = bounded_grant
+    invocation = command(launch, now + 52, 300, 1)
+    with subprocess.Popen(invocation, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True) as launcher:
+        try:
+            output, error = launcher.communicate(timeout=8)
+        except subprocess.TimeoutExpired:
+            stop.touch()
+            launcher.communicate(timeout=8)
+            raise RuntimeError("The trusted launcher restarted the grant's budget or ignored elapsed time")
+    require(launcher.returncode in (128 + signal.SIGTERM, 128 + signal.SIGKILL) and started.exists(),
+            error or "The deadline did not stop the original running child")
+    stopped = json.loads(output)
+    bound = run("status", "--request", bounded_request, now=now + 53)
+    require(stopped["decision"] == "stopped" and stopped["reason"] == "window_elapsed"
+            and stopped["exit_code"] in (-signal.SIGTERM, -signal.SIGKILL)
+            and bound["request"]["expected_end"] == now + 53 and bound["request"]["started_at"] == now + 52
+            and bound["request"]["state"] == "overdue" and bound["request"]["released_at"] is None
+            and "managed_launch" not in bound, "Stopping at the original deadline altered release authority")
+    run("release", bounded_grant, now=now + 53)
+
+    interrupted_request = str(uuid4())
+    run(*submission(interrupted_request, 10), now=now + 54)
+    interrupted_grant = run("grant", now=now + 54)["request"]["grant_id"]
+    started.unlink()
+    stop.unlink(missing_ok=True)
     launch[1] = interrupted_grant
-    invocation = command(launch, now + 9, 300, 1)
+    invocation = command(launch, now + 55, 300, 1)
     with subprocess.Popen(invocation, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True) as launcher:
         try:
             wait_for_launch()
-            interrupted = run("status", "--request", interrupted_request, now=now + 10)
+            interrupted = run("status", "--request", interrupted_request, now=now + 56)
             require(interrupted["managed_launch"]["observed_pid"] == int(started.read_text()),
                     "The interrupted workload was not recorded before the custody test")
             launcher.kill()
         finally:
             stop.touch()
             launcher.communicate(timeout=8)
-    retained = run("status", "--request", interrupted_request, now=now + 11)
+    retained = run("status", "--request", interrupted_request, now=now + 57)
     require(launcher.returncode == -signal.SIGKILL
             and retained["request"] == interrupted["request"] and retained["managed_launch"] == interrupted["managed_launch"]
-            and run(*launch, now=now + 11)["reason"] == "launch_claimed"
-            and "trusted launcher still holds" in run("release", interrupted_grant, now=now + 11, exit_code=2),
+            and run(*launch, now=now + 57)["reason"] == "launch_claimed"
+            and "trusted launcher still holds" in run("release", interrupted_grant, now=now + 57, exit_code=2),
             "Losing the launcher freed or reused a grant whose cleanup could not be established")
 
 

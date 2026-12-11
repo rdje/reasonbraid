@@ -43,6 +43,7 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
 
     child = None
     recorded = False
+    expired = False
     try:
         with queue_database(state_dir, change=True, check_identity=check_identity) as db:
             claim = managed_launch(db, grant_id)
@@ -52,6 +53,12 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
             if gate["decision"] != "ready":
                 clear_claim(db, grant_id, claim_id)
                 return gate
+            expected_end = gate["request"]["expected_end"]
+            observed_at = max(clock(), gate["pressure"]["memory"]["sampled_at"], gate["request"]["granted_at"])
+            if observed_at >= expected_end:
+                clear_claim(db, grant_id, claim_id)
+                return {**gate, "decision": "held", "reason": "overdue"}
+            deadline = time.monotonic() + (expected_end - observed_at)
             try:
                 child = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=sys.stderr,
                                          start_new_session=True)
@@ -63,14 +70,21 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
                        (child.pid, grant_id, claim_id))
         recorded = True
         while not exited_unreaped(child):
-            time.sleep(0.05)
+            remaining = min(deadline - time.monotonic(), expected_end - clock())
+            if remaining <= 0:
+                expired = True
+                break
+            time.sleep(min(0.05, remaining))
     finally:
         if child is not None:
-            kill_and_reap(child)
+            kill_and_reap(child, grace=0 if expired else 0.2)
             if recorded:
                 with queue_database(state_dir, change=True, check_identity=check_identity) as db:
                     clear_claim(db, grant_id, claim_id)
-    return {"decision": "completed", "grant_id": grant_id, "request": started, "exit_code": child.returncode}
+    result = {"decision": "completed", "grant_id": grant_id, "request": started, "exit_code": child.returncode}
+    if expired:
+        result.update(decision="stopped", reason="window_elapsed")
+    return result
 
 
 def main(argv=None, *, read_memory=native_memory, read_boot=native_boot_session, ticks=time.monotonic_ns, clock=time.time):

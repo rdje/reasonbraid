@@ -55933,6 +55933,14 @@ silently promoted.
                       retained it, suppressed early repeats and ended the
                       episode on intentional exit. This used only fixture
                       mailboxes and controlled native health observations.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.2`
+                  Status: `pending` — verify recurring idle delivery through the mandatory host watcher.
+                  Owner: engineering, native host and exact harness qualification.
+                  Acceptance: exercise a previously enrolled Pi fixture first.
+                    Use the host setup and exact managed watcher to deliver
+                    consecutive eligible messages through ordinary idle returns
+                    without asking the peer to re-arm a wait. Record evidence
+                    for the other supported harnesses in their own slices.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -56917,8 +56925,8 @@ silently promoted.
                               state directory and database may admit the workload
                               or clear its exact claim after completion.
                           - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2`
-                            Status: `pending` — enforce the managed grant deadline for the exact child.
-                            Owner: engineering, after queue identity continuity.
+                            Status: `done` — verified the original managed deadline with exact owned-child cleanup.
+                            Owner: engineering, REASONBRAID-REPAIR-2230 after clean `82b34664b`.
                             Acceptance: stop only the owned workload group at
                               its original admitted deadline. Keep the reservation
                               until exact release and preserve uncertainty.
@@ -57150,7 +57158,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2` | `pending` | Enforce the original managed deadline on the exact owned child. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.2` | `pending` | Verify recurring idle delivery through the mandatory host watcher, starting with Pi. |
+| 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `pending` | Apply scoped pressure recovery to an exact managed workload. |
+| 1ops21 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2` | `done` | Verified the original managed deadline and retained exact release authority. |
 | 1ops20 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1` | `done` | Verified that replacement stores cannot start work or settle original custody. |
 | 1ops19 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1` | `done` | Verified trusted launch, fresh pressure and durable custody on interruption. |
 | 1ops18 | `PEER-COLLAB.6.6.1.4.4.3.2` | `done` | Verified exact waiting turns, restart continuity and safe clearing. |
@@ -105190,3 +105200,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Isolated native macOS `pressure --record`, trusted launch with `/usr/bin/true`, and exact release all passed against the original queue.
 - [x] **LOCKSTEP** — The CLI chapter describes the checkout, directory and database identity checks and how a refused scope change leaves custody.
 - Commit: REASONBRAID-REPAIR-2229 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2230 | Enforce the original deadline of an exact managed grant
+- Behavior: the trusted launcher bounds the owned workload by the grant's existing `expected_end`. Before spawning it checks that time again, then compares the wall-clock deadline with an elapsed-time deadline for the remaining window. An expired running workload is stopped through the original owned process handle. The launcher reports `window_elapsed` after cleanup, and the original reservation remains held until exact release.
+- Limits: the control applies to trusted commands that retain their processes in the owned group. Scoped pressure recovery, recovery after launcher loss, automatic dispatch and short-job admission around protected turns remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The trusted launch checked expiry before starting but waited for the child without enforcing the remainder of the admitted window.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0. A real fixture child started with one second left in a 45-second grant. Its wall clock remained fixed and the elapsed-time bound stopped it. The exact overdue holding remained until release.
+- [x] **NO REGRESSION** — The run of `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with normal completion, competing launch and release refusal, interrupted custody, and replacement-store controls.
+- [x] **NATIVE CHECK** — An isolated macOS six-second grant stopped `/bin/sleep 20` with `window_elapsed` and `SIGTERM`. The ordinary CLI still reported the exact request overdue before release and released after the operator action.
+- [x] **LOCKSTEP** — The CLI chapter describes the remaining window, stop result and retained reservation.
+- Commit: REASONBRAID-REPAIR-2230 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2).

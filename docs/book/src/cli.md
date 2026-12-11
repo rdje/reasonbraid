@@ -3730,14 +3730,21 @@ unstarted grant once the cause clears.
 
 After the launcher confirms completion, it clears the claim. The result
 says `completed` and records `exit_code`, which the launcher also returns
-to the shell. The grant remains held until the operator records the exact
-release after checking that the work is finished. If the launcher dies
+to the shell. The launcher stops a workload still running at the grant's
+original `expected_end` and reports `decision: stopped` with reason
+`window_elapsed`. For example, a 60-second grant started 45 seconds into
+its window has up to 15 seconds left. The launcher measures elapsed time
+on a monotonic clock so a backward wall-clock adjustment during the run
+cannot extend that window.
+
+The grant remains held until the operator records the exact release
+after checking that the work is finished. If the launcher dies
 before it can finish cleanup, the claim remains and recovery must establish
 what happened before another launch or release. The launcher checks the
 original checkout, state directory and database at each step. If one has
 changed, it refuses the next step and leaves the original claim for
-recovery. Deadline enforcement, interrupted-workload recovery and automatic
-dispatch remain pending.
+recovery. Pressure recovery during a workload, interrupted-workload
+recovery and automatic dispatch remain pending.
 
 #### Supervise coordinator pressure at macOS login
 

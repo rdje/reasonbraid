@@ -55454,12 +55454,44 @@ silently promoted.
                                   scopes, and verify changed device numbers with
                                   controlled inputs and the native volume lookup.
                               - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2`
-                                Status: `pending` — qualify native APFS remount and launchd recovery before rollout.
+                                Status: `active` — qualify native APFS remount and launchd recovery before rollout.
                                 Owner: engineering, exact retained listener and isolated remount acceptance.
                                 Acceptance: preserve the same on-disk binding and
                                   intentional stop across a supported native remount
                                   or boot, refuse another scope, and recover the same
                                   listener after verified native return.
+                                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.1`
+                                  Status: `done` — verified native APFS remount with a different device number.
+                                  Owner: engineering, REASONBRAID-REPAIR-2222 after clean `a0c97196a`.
+                                  Acceptance: verify the native UUID, exact
+                                    worktree and store fingerprints across
+                                    detach and reattach with a new device
+                                    number. Refuse distinct volume and inode
+                                    identities. Use only synthetic fixtures on
+                                    disposable APFS images backed by ignored
+                                    files on the repository volume. This
+                                    isolated filesystem is necessary to induce
+                                    a real remount without changing the host's
+                                    project volume or rebooting.
+                                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2`
+                                  Status: `pending` — qualify recovery of the retained exact listener after native remount.
+                                  Owner: engineering, rebuilt CLI and scoped native startup.
+                                  Acceptance: preserve the on-disk registry and
+                                    native intentional stop across the remount,
+                                    refuse a competing worktree and restore the
+                                    exact listener on verified native return.
+                                - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.3`
+                                  Status: `proposed` — qualify macOS's current disk-image attachment command for native fixtures.
+                                  Owner: engineering, platform compatibility follow-up after rollout qualification.
+                                  Evidence: `diskutil image attach` timed out
+                                    for ASIF and DMG fixtures at the default
+                                    mount location. Explicit nested mounting
+                                    also failed. The installed compatibility
+                                    tool mounted the same DMG at its default
+                                    location, and exact detach removed all
+                                    the test devices. Revisit at the next
+                                    macOS tooling update or when the working
+                                    compatibility command becomes unavailable.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -57033,7 +57065,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2` | `pending` | Qualify native remount identity and no competing owner before live conversion. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2` | `pending` | Qualify the exact retained mailbox listener and competing worktree across native remount. |
+| 1vin130 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.1` | `done` | Verified exact owner, worktree and saved-store fingerprints across a real APFS device change. |
 | 1ops14 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1` | `done` | Verified late local and authenticated start reports preserve exact ownership and capacity. |
 | 1ops13 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2` | `pending` | Gate trusted launches and recover only within exact authority. |
 | 1ops12 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.1` | `done` | Verified exact pre-start grant and current pressure checks, including the 88% boundary. |
@@ -104969,3 +105002,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. The exact authenticated request passed receipt-time expiry, stable replay after inbox removal, release and preservation of the observation. The probe retained its prior sender, notice and competing grant controls.
 - [x] **LOCKSTEP** — The CLI chapter describes the observation time, overdue flag and continued exact release through both routes.
 - Commit: REASONBRAID-REPAIR-2221 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2222 | Verify watcher ownership identity across a real APFS device change
+- Behavior: the native probe mounts a disposable APFS image, measures the production ownership fingerprints and reattaches it under a different device number. The same volume, worktree and saved-store identities survive. The old device-based scope changes and the competing worktree and second volume remain distinct.
+- Limits: scoped ownership fingerprints passed actual APFS detach and reattach. The retained registry, full listener and launchd recovery across remount or reboot remain open under `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2`. Fixtures use isolated virtual filesystems backed by ignored files on the repository volume. The images were detached and removed after verification.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous checkout test used controlled device numbers, so it could not establish that the same on-disk IDs survive a native macOS remount.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_ownership_remount.py` exited 0 with a verified device number change, the same native volume UUID and identical preferred owner and transfer fingerprints. A competing worktree and second APFS volume produced different scopes.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed its exact ownership, in-flight startup and read-only health controls.
+- [x] **LOCKSTEP** — The CLI chapter describes the native proof, fixture boundaries, reproduction command and remaining end-to-end qualification.
+- Commit: REASONBRAID-REPAIR-2222 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.1).

@@ -1921,13 +1921,27 @@ older scope, health reports `ownership_conflict` and the supervisor leaves
 the listener as it found it. If macOS cannot verify the volume UUID,
 supervision with the ownership registry exits with a volume identity
 diagnostic. Linux continues to use the device and directory IDs from
-the current mount. Native macOS remount and launchd recovery qualification
-is pending.
+the current mount.
 
 ```bash
 python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
   --worktree --ownership-state-dir "$OWNERSHIP_DIR" --saved-state-dir "$MAILBOX_STATE_DIR" --once
 ```
+
+On macOS, a disposable APFS image retained the same worktree, owner
+and saved-store fingerprints after detach and reattach with a different
+mount device number. The probe also distinguished a competing worktree
+and a separate volume. The images are created under the repository's
+ignored output directory, mounted through the native disk-image service
+and detached after the test. The probe uses the compatibility attach
+command on this host. [Apple disk-image guide](https://support.apple.com/en-ca/guide/disk-utility/dskutl11888/mac)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_ownership_remount.py
+```
+
+End-to-end listener and launchd recovery after remount or reboot remain
+pending.
 
 #### Retain host compliance observations
 

@@ -602,8 +602,9 @@ def probe(work, native_dispatcher=False):
             inbox_outage.set()
 
             @contextmanager
-            def watch(report_path, observed_at=schedule_now):
-                options = arguments("--watch", "--state-dir", ack_queue, observed_at=observed_at)
+            def watch(report_path, observed_at=schedule_now, additional_roles=()):
+                options = arguments("--watch", "--state-dir", ack_queue, observed_at=observed_at,
+                                    additional_roles=additional_roles)
                 with report_path.open("w", encoding="utf-8") as output:
                     child = subprocess.Popen(options, cwd=ROOT, env=env, stdout=output, stderr=output)
                     try:
@@ -919,6 +920,71 @@ def probe(work, native_dispatcher=False):
             following = handoff("--schedule-once", observed_at=release_time)
             require(following["request"]["request_id"] == second["request_id"] and notices[-1]["recipient_role"] == second_role,
                     "The other peer did not advance after the exact successor released")
+            handoff_receipts = None
+
+            overlap_queue = work / "dispatch-overlap"
+            overlap_queue.mkdir(mode=0o700)
+            ack_queue = overlap_queue.relative_to(ROOT).as_posix()
+            handoff_receipts = {}
+            second_holder, protected_role, short_role = (f"rol_{uuid4()}" for _ in range(3))
+            overlap_roles = (second_holder, protected_role, short_role)
+            gib = 1024**3
+            shared = {**terms, "shared": True}
+            occupying = [message(allowed, {**shared, "peak_bytes": 3 * gib, "duration_seconds": 55}),
+                         message(second_holder, {**shared, "peak_bytes": 3 * gib // 2, "duration_seconds": 120})]
+            incoming[:] = occupying
+            pressure(schedule_now, destination=ack_queue)
+
+            def overlap_pass(*operation):
+                return invoke(*operation, destination=ack_queue, additional_roles=overlap_roles, observed_at=schedule_now)
+
+            for entry in occupying:
+                overlap_pass(entry["message_id"])
+            holders = [overlap_pass("--schedule-once")["request"] for _ in occupying]
+            require(all(row["state"] == "granted" and row["shared"] for row in holders),
+                    "The overlap fixture did not establish its two original shared holders")
+
+            protected = message(protected_role, {**shared, "peak_bytes": 2 * gib})
+            short = message(short_role, {**shared, "peak_bytes": gib // 4, "duration_seconds": 15})
+            incoming.extend((protected, short))
+            protected_id = overlap_pass(protected["message_id"])["request"]["request_id"]
+            short_id = overlap_pass(short["message_id"])["request"]["request_id"]
+            waiting = overlap_pass("--schedule-once")
+            require(waiting["decision"] == "insufficient_headroom" and waiting["protection"]["request_id"] == protected_id,
+                    "The dispatcher fixture did not protect the feasible larger request")
+            overlap_log = work / "dispatcher-overlap.log"
+            with watch(overlap_log, additional_roles=overlap_roles):
+                compatible = report(overlap_log, lambda row: row["scheduling"].get("managed_overlap") is not None)
+                bounded = compatible["scheduling"]
+                grant_id = bounded["grant_id"]
+                require(bounded["decision"] == "granted" and bounded["request_id"] == short_id
+                        and bounded["managed_overlap"] == {
+                            "protected_request_id": protected_id, "finish_before": holders[0]["expected_end"],
+                            "release_grant_ids": [holders[0]["grant_id"]],
+                        }
+                        and notices[-1]["recipient_role"] == short_role
+                        and json.loads(notices[-1]["body"])["trusted_launcher_required"] is True,
+                        "The recurring dispatcher lost the protected turn, exact cutoff or launcher requirement")
+                with queue_database(ack_queue, change=False) as db:
+                    scoped = status(db, short_id, schedule_now)["request"]
+                    require(scoped["expected_end"] < bounded["managed_overlap"]["finish_before"]
+                            and 100 * scoped["admission"]["projected_used_bytes"] <= 82 * 16 * gib,
+                            "The dispatcher backfilled work beyond the protected cutoff or RAM cap")
+                ran = subprocess.run([sys.executable, "-B", "-c", WORKLOAD_RUNNER, str(schedule_now),
+                                      "--state-dir", ack_queue, grant_id, "--", "/usr/bin/true"],
+                                     cwd=ROOT, env=env, capture_output=True, text=True, timeout=15, check=True)
+                require(json.loads(ran.stdout)["departure"]["exit_code"] == 0,
+                        "The bounded grant could not run through the trusted launcher")
+                report(overlap_log, lambda row: row["scheduling"]["decision"] == "released_completed"
+                       and row["scheduling"].get("grant_id") == grant_id)
+                with queue_database(ack_queue, change=True) as db:
+                    observed = status(db, None, schedule_now)
+                    require(observed["protection"]["request_id"] == protected_id
+                            and {row["grant_id"] for row in observed["holders"]} == {row["grant_id"] for row in holders},
+                            "Completing the short workload displaced a held or protected request")
+                    change_grant(db, "release", holders[0]["grant_id"], schedule_now)
+                report(overlap_log, lambda row: row["scheduling"]["decision"] == "granted"
+                       and row["scheduling"].get("request_id") == protected_id)
             handoff_receipts = None
 
             if native_dispatcher:

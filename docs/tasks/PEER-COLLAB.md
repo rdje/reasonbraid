@@ -57113,8 +57113,24 @@ silently promoted.
               normal pressure. SpecForge released the slot at `0a8078132298`
               with a clean observed worktree and no reported running job
               (`msg_01a264a01e6e74829734997507ee9bf5`).
+            - ID: `PEER-COLLAB.6.6.1.4.3.1`
+              Status: `pending` — qualify a bounded queue with 14 distinct peers.
+              Owner: engineering, after recurring bounded overlap.
+              Acceptance: run repeat short work, feasible large work,
+                exclusive timing work and an infeasible request through
+                ordinary coordinator decisions. Check every eligible
+                peer's progress, protected turns and the physical cap.
+                Record whether memory and workload timing are controlled.
+            - ID: `PEER-COLLAB.6.6.1.4.3.2`
+              Status: `pending` — measure native capacity and recovery with the supported watchers.
+              Owner: engineering, after bounded queue qualification and harness fixture readiness.
+              Acceptance: measure native idle cost before admitting
+                representative work. Observe total physical RAM during
+                overlapping jobs, verify compatible recovery and preserve
+                host availability. Record exactly which peer sessions and
+                watcher configurations the measurement exercised.
           - ID: `PEER-COLLAB.6.6.1.4.4`
-            Status: `active` — schedule shared work fairly without starving a peer.
+            Status: `done` — verified per-peer ordering, protected turns and bounded shared work.
             Owner: engineering, per-peer fairness after the capacity model.
             Acceptance: age eligible requests, account for repeated work by
               one peer, and protect a future window for feasible requests
@@ -57134,7 +57150,7 @@ silently promoted.
               Acceptance: surface requests that exceed the configured budget
                 even on an empty host and preserve the order of feasible work.
             - ID: `PEER-COLLAB.6.6.1.4.4.3`
-              Status: `active` — protect a feasible request while using spare capacity safely.
+              Status: `done` — verified protected turns and bounded overlap in recurring scheduling.
               Owner: engineering, protected waiting window and bounded overlap.
               Acceptance: show the exact held capacity preventing admission,
                 preserve a protected turn, and bound short work before it.
@@ -57176,8 +57192,8 @@ silently promoted.
                   `.6.6.1.4.2.2.2.2.2.2.2.3` and active holds when
                   departure evidence is incomplete.
               - ID: `PEER-COLLAB.6.6.1.4.4.3.5`
-                Status: `pending` — use verified bounded overlap in recurring host scheduling.
-                Owner: engineering, after verified completion release.
+                Status: `done` — verified recurring bounded overlap, trusted completion and protected progress.
+                Owner: engineering, REASONBRAID-REPAIR-2250 after clean `c34d045f0`.
                 Acceptance: admit short compatible jobs from the
                   dispatcher under its trusted launcher and deadline.
                   Preserve the exact protected turn, scope, physical
@@ -57333,7 +57349,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.4.3.5` | `pending` | Use trusted bounded overlap directly in recurring scheduling. |
+| 1 | `PEER-COLLAB.6.6.1.4.3.1` | `pending` | Qualify fair service, exclusivity and pressure holds for 14 distinct peers. |
+| 1ops36 | `PEER-COLLAB.6.6.1.4.4.3.5` | `done` | Verified recurring bounded overlap, exact cutoff, native completion release and the protected turn. |
 | 1ops35 | `PEER-COLLAB.6.6.1.4.4.3.4` | `done` | Verified prompt completion release, progress for the next eligible request and exact later reports. |
 | 1ops34 | `PEER-COLLAB.6.6.1.3.1` | `done` | Verified three concurrent observers, one successor notice and intact release history. |
 | 1ops33 | `PEER-COLLAB.6.6.1.3.2.4.2.2` | `done` | Verified normal workload departure, known exit code, migration and exact expired grant release. |
@@ -105635,3 +105652,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The linked probe preserved exact scope, detached and unstarted expiry recovery, concurrent exclusive handoff and original release replay. It retained an outsider's historical reply and kept the later holder active.
 - [x] **LOCKSTEP** — The coordinator chapter documents prompt completion release, exact evidence, and later authenticated reports.
 - Commit: REASONBRAID-REPAIR-2249 (leaf PEER-COLLAB.6.6.1.4.4.3.4).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.3.5
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2250 | Apply bounded overlap in recurring coordinator scheduling
+- Behavior: The recurring dispatcher uses the existing bounded-overlap policy for its trusted-launcher grants. A compatible job can use spare measured capacity when it can finish strictly before the protected forecast. Dispatcher status reports the protected request, cutoff and exact forecast dependencies.
+- Limits: The checks used an isolated queue, loopback mailbox and injected pressure, plus one actual lightweight trusted workload. The 14-peer workload, native watcher footprint and live rollout remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Bounded overlap was available through the manual grant command while recurring scheduling held all other work during a protected turn. The dispatcher now uses the same policy under its existing launch custody and completion rules.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. The pass chose one compatible short request within the injected 82% cap and exact cutoff. The trusted launcher completed the short grant, the dispatcher returned its capacity, and the protected request advanced after the expected original reservation released.
+- [x] **NO REGRESSION** — The same probe held the protected request in ordinary one-pass scheduling, kept the two original shared holders, and preserved exclusive handoff and completion reconciliation.
+- [x] **LOCKSTEP** — The coordinator chapter documents default bounded overlap for the dispatcher, status evidence, and separate release handling for direct operator grants.
+- Commit: REASONBRAID-REPAIR-2250 (leaf PEER-COLLAB.6.6.1.4.4.3.5).

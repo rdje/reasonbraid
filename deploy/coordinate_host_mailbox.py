@@ -384,6 +384,7 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
             if pending is None:
                 cap = min(requested_cap, observation["max_used_percent"])
                 report = grant(db, cap, now, read_memory, time.time, can_assign=can_assign,
+                               managed_overlap=managed_execution,
                                managed_execution=managed_execution)
             elif pending["expected_end"] <= now:
                 report = {"decision": "held", "reason": "notice_expired_unconfirmed",
@@ -569,6 +570,9 @@ def describe_dispatch(decision):
     request = decision.get("request")
     if request is not None:
         status.update(request_id=request["request_id"], grant_id=request["grant_id"])
+        overlap = (request["admission"] or {}).get("managed_overlap")
+        if overlap is not None:
+            status["managed_overlap"] = overlap
     notice = decision.get("notice")
     if notice is not None:
         status["notice_message"] = notice["notice_message"]

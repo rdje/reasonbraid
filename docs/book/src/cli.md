@@ -3621,9 +3621,11 @@ queued, clears its protection, and considers other eligible work. Every
 actual grant still requires a fresh sample and enough headroom. During a
 protected wait, ordinary `grant` preserves the waiting order.
 
-Host-managed scheduling can use spare capacity with `grant --managed-overlap`.
-It considers each peer's oldest eligible request and admits shared work
-that fits the current physical budget and can finish strictly before the
+The recurring dispatcher uses bounded overlap to make use of spare
+capacity. An operator can select the same policy with
+`grant --managed-overlap`. It considers each peer's oldest eligible
+request and admits shared work that fits the current physical budget
+and can finish strictly before the
 protected request's forecast. The short grant leaves the protected turn
 in place. `protected_wait` shows the forecast, and the short grant's
 `admission.managed_overlap` records the protected request, cutoff and
@@ -3635,8 +3637,9 @@ five-minute job granted at 10:04 can use the spare budget. A six-minute
 job would reach the cutoff. The admitted job must run through the
 [trusted launcher](#run-a-trusted-workload-under-an-exact-grant), which
 enforces its own deadline. Ordinary `check-start` returns
-`trusted_launcher_required` for that grant. The short grant still
-requires exact release when the workload finishes.
+`trusted_launcher_required` for that grant. The dispatcher releases its
+short grant after verifying completion. For an operator grant, record
+the exact release when the workload finishes.
 
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory
@@ -4085,6 +4088,13 @@ Run workloads for dispatcher-issued grants through the
 the first start under its durable launch claim. If a grant reaches its
 deadline with neither a claim nor a recorded start, the dispatcher
 releases that unused reservation and considers new work on the next pass.
+
+When a feasible request is protected but waiting, the dispatcher can
+grant compatible work that fits the remaining RAM budget and finishes
+strictly before the protected request's conditional release forecast.
+Its status includes `managed_overlap` with the protected request, cutoff
+and exact grant releases the forecast depends on. Completion of that
+short job returns its capacity while the protected request keeps its turn.
 
 #### Start the mailbox dispatcher at macOS login
 

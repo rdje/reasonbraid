@@ -19,9 +19,10 @@ from uuid import UUID, uuid4
 
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION,
                              STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant,
-                             coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier, last_pressure,
-                             native_boot_session, native_memory, offset_timestamp, pin_queue_identity, positive_integer,
-                             queue_database, request_row, require_memory_cap, submit)
+                             coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier,
+                             last_pressure, managed_launch, native_boot_session, native_memory, offset_timestamp,
+                             pin_queue_identity, positive_integer, queue_database, request_row, require_memory_cap,
+                             requires_managed_custody, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
 from supervise_mailboxes import resolve_reminder_target, unique_fields
@@ -252,7 +253,8 @@ def send_grant(executable, authority, active, source_message, env):
             **{field: active[field] for field in ("request_id", "grant_id", "granted_at", "expected_end")}}
     if active["shared"]:
         body["shared"] = True
-    if json.loads(active["admission"]).get("managed_overlap") is not None:
+    admission = json.loads(active["admission"])
+    if requires_managed_custody(admission) or admission.get("managed_overlap") is not None:
         body["trusted_launcher_required"] = True
     command = [str(executable), "mailbox", "send", active["role"], f"--as={authority['role_id']}",
                f"--server={authority['server']}", "--kind=other", f"--idempotency-key=host-grant-v1-{grant_id}", "--json"]
@@ -305,13 +307,31 @@ def deliver(args, state_directory):
         return deliver_bound(db, args.deliver_grant, args.allow_role, executable, authority, env, recheck)
 
 
-def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify):
+def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, *, managed_execution=False):
     requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(requested_cap)
     allowed = set(args.allow_role)
     with pinned_mailbox(args, "coordinator scheduling") as (executable, authority, env, recheck):
         with queue_database(state_directory, change=True, check_identity=verify) as db:
             recheck()
+            now = int(time.time())
+            pending = None
+            holders = held_grants(db) if db is not None else ()
+            for holder in holders:
+                if holder["role"] not in allowed:
+                    continue
+                source = request_source(db, holder)
+                if not source_matches(source, authority):
+                    continue
+                if (now >= holder["expected_end"] and holder["started_at"] is None
+                        and requires_managed_custody(json.loads(holder["admission"]))
+                        and managed_launch(db, holder["grant_id"]) is None):
+                    released = change_grant(db, "release", holder["grant_id"], now)
+                    recheck()
+                    return {"decision": "released_expired", "reason": "verified_unstarted",
+                            "request": released["request"]}
+                if pending is None and source["notice_message_id"] is None:
+                    pending = holder
             recorded = last_pressure(db, read_boot, ticks, time.time)
             observation = recorded["observation"]
             if observation is None:
@@ -324,18 +344,10 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify):
             def can_assign(request):
                 return request["role"] in allowed and source_matches(request_source(db, request), authority)
 
-            now = int(time.time())
-            pending = None
-            for holder in held_grants(db):
-                if holder["role"] not in allowed:
-                    continue
-                source = request_source(db, holder)
-                if source_matches(source, authority) and source["notice_message_id"] is None:
-                    pending = holder
-                    break
             if pending is None:
                 cap = min(requested_cap, observation["max_used_percent"])
-                report = grant(db, cap, now, read_memory, time.time, can_assign=can_assign)
+                report = grant(db, cap, now, read_memory, time.time, can_assign=can_assign,
+                               managed_execution=managed_execution)
             elif pending["expected_end"] <= now:
                 report = {"decision": "held", "reason": "notice_expired_unconfirmed",
                           "request": describe(pending, now)}
@@ -620,7 +632,8 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                 if stopping():
                     break
                 try:
-                    scheduling = describe_dispatch(schedule_once(args, scope, read_memory, read_boot, ticks, verify))
+                    scheduling = describe_dispatch(schedule_once(
+                        args, scope, read_memory, read_boot, ticks, verify, managed_execution=True))
                 except OPERATION_ERRORS as error:
                     scheduling = {"decision": "held", "reason": "scheduling_error", "error": str(error)}
             require_writer()

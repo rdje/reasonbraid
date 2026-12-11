@@ -19,7 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE,
-                             bind_mailbox_request, cancel, describe_pressure, grant, queue_database,
+                             bind_mailbox_request, cancel, clear_claim, describe_pressure, grant, queue_database,
                              record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
@@ -100,6 +100,7 @@ def probe(work, native_dispatcher=False):
     state_file = state / "state.json"
     dispatching = Event()
     inbox_outage = Event()
+    notice_outage = Event()
     dispatch_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
 
     def saved_state(origin, principal, *, coordinator_tenant=tenant):
@@ -176,7 +177,9 @@ def probe(work, native_dispatcher=False):
                 return
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             notices.append(data)
-            if dispatching.is_set():
+            if notice_outage.is_set():
+                self.send_error(503)
+            elif dispatching.is_set():
                 self.send_json(201, dispatch_receipt)
             elif len(notices) == 1:
                 self.send_error(503)
@@ -573,8 +576,8 @@ def probe(work, native_dispatcher=False):
             inbox_outage.set()
 
             @contextmanager
-            def watch(report_path):
-                options = arguments("--watch", "--state-dir", ack_queue, observed_at=schedule_now)
+            def watch(report_path, observed_at=schedule_now):
+                options = arguments("--watch", "--state-dir", ack_queue, observed_at=observed_at)
                 with report_path.open("w", encoding="utf-8") as output:
                     child = subprocess.Popen(options, cwd=ROOT, env=env, stdout=output, stderr=output)
                     try:
@@ -611,7 +614,8 @@ def probe(work, native_dispatcher=False):
                 granted = report(first_report, lambda row: row["scheduling"]["decision"] == "granted")
                 live = granted["scheduling"]
                 require(live["notice_message"] == dispatch_receipt["message_id"]
-                        and acknowledgements[-1] == (dispatched["message_id"], True) and len(notices) == 7,
+                        and acknowledgements[-1] == (dispatched["message_id"], True) and len(notices) == 7
+                        and json.loads(notices[6]["body"])["trusted_launcher_required"] is True,
                         "Recurring intake and scheduling did not settle one exact request and notice")
 
             restarted_report = work / "dispatcher-restarted.log"
@@ -638,12 +642,76 @@ def probe(work, native_dispatcher=False):
                     and health["observation"]["scheduling"]["reason"] == "scheduling_error",
                     "The saved dispatcher status lost its exact error or freshness boundary")
 
+            expiry_queue = work / "dispatch-expiry"
+            expiry_queue.mkdir(mode=0o700)
+            ack_queue = expiry_queue.relative_to(ROOT).as_posix()
+            pressure(schedule_now, destination=ack_queue)
+            unused = message(allowed, terms)
+            incoming[:] = [unused]
+            notice_outage.set()
+            before_attempt = len(notices)
+            expiry_log = work / "dispatcher-expiry.log"
+            with watch(expiry_log):
+                report(expiry_log, lambda row: "unconfirmed" in row["scheduling"].get("error", ""))
+            notice_outage.clear()
+            with queue_database(ack_queue, change=False) as db:
+                booked = status(db, None, schedule_now)
+                unused_grant = booked["holder"]
+            require(len(booked["holders"]) == 1 and unused_grant["admission"]["trusted_launcher_required"]
+                    and before_attempt < len(notices)
+                    and all(entry["idempotency_key"] == f"host-grant-v1-{unused_grant['grant_id']}"
+                            for entry in notices[before_attempt:]),
+                    "Uncertain delivery did not retain the exact managed grant")
+            unused_id = unused_grant["grant_id"]
+            coordinator = [sys.executable, "-B", "deploy/coordinate_host.py", "--state-dir", ack_queue]
+            external_gate = subprocess.run([*coordinator, "check-start", unused_id], cwd=ROOT, env=env,
+                                           capture_output=True, text=True, timeout=10, check=True)
+            manual_start = subprocess.run([*coordinator, "start", unused_id], cwd=ROOT, env=env,
+                                          capture_output=True, text=True, timeout=10)
+            require(json.loads(external_gate.stdout)["reason"] == "trusted_launcher_required"
+                    and manual_start.returncode == 2 and "trusted launcher" in manual_start.stderr,
+                    "An unclaimed automatic grant could start outside native custody")
+
+            next_waiting = message(allowed, terms)
+            incoming.append(next_waiting)
+            expiry = unused_grant["expected_end"]
+            next_accepted = intake(next_waiting, observed_at=expiry, destination=ack_queue)["request"]
+            pressure(expiry, destination=ack_queue)
+            claim = str(uuid4())
+            with queue_database(ack_queue, change=True) as db:
+                db.execute("INSERT INTO managed_launch (grant_id, claim_id, claimed_at) VALUES (?, ?, ?)",
+                           (unused_id, claim, schedule_now))
+            before_expiry = len(notices)
+            retained = invoke("--schedule-once", observed_at=expiry, destination=ack_queue)
+            require(retained["reason"] == "notice_expired_unconfirmed"
+                    and retained["request"]["grant_id"] == unused_id and len(notices) == before_expiry,
+                    "The expiry pass reclaimed a reservation with an unresolved launch claim")
+            with queue_database(ack_queue, change=True) as db:
+                clear_claim(db, unused_id, claim)
+            pressure(expiry - PRESSURE_MAX_GAP_SECONDS - 1, destination=ack_queue)
+            reclaimed = invoke("--schedule-once", observed_at=expiry, destination=ack_queue)
+            require(reclaimed["decision"] == "released_expired" and reclaimed["reason"] == "verified_unstarted"
+                    and reclaimed["request"]["grant_id"] == unused_id and reclaimed["request"]["state"] == "released"
+                    and reclaimed["request"]["started_at"] is None and len(notices) == before_expiry,
+                    "The verified unstarted reservation was not reclaimed or a stale notice was sent")
+            require(invoke("--schedule-once", observed_at=expiry, destination=ack_queue)["reason"] == "monitor_stale"
+                    and len(notices) == before_expiry, "Expiry reconciliation weakened the new-grant pressure gate")
+            pressure(expiry, destination=ack_queue)
+            followup_log = work / "dispatcher-after-expiry.log"
+            dispatch_receipt = {**dispatch_receipt, "message_id": f"msg_{uuid4().hex}"}
+            with watch(followup_log, observed_at=expiry):
+                followup = report(followup_log, lambda row: row["scheduling"]["decision"] == "granted")
+                require(followup["scheduling"]["request_id"] == next_accepted["request_id"]
+                        and followup["scheduling"]["grant_id"] != unused_id and len(notices) == before_expiry + 1,
+                        "The verified release did not advance to the next eligible request")
+
             if native_dispatcher:
                 native_queue = work / "native-dispatch"
                 native_queue.mkdir(mode=0o700)
                 ack_queue = native_queue.relative_to(ROOT).as_posix()
                 incoming[:] = [message(allowed, terms)]
                 native_source = incoming[0]["message_id"]
+                before_native = len(notices)
                 dispatch_receipt = {**dispatch_receipt, "message_id": f"msg_{uuid4().hex}"}
                 render = [sys.executable, "-B", "deploy/render_host_coordinator_launch_agent.py",
                           "--state-dir", ack_queue]
@@ -683,15 +751,24 @@ def probe(work, native_dispatcher=False):
                             lambda state: state["scheduling"].get("notice_message") == dispatch_receipt["message_id"]
                         ), "a native dispatcher to deliver one exact grant", timeout=35)
                         native_grant = settled["scheduling"]["grant_id"]
-                        require(acknowledgements[-1] == (native_source, True) and len(notices) == 8,
+                        require(acknowledgements[-1] == (native_source, True) and len(notices) == before_native + 1,
                                 "Native dispatch lost its queue receipt or delivered a duplicate")
                         restart()
                         reopened = wait_for(lambda: latest(
                             lambda state: state["pid"] != settled["pid"]
                             and state["scheduling"].get("grant_id") == native_grant
                         ), "the restarted native dispatcher to recover the exact grant", timeout=35)
-                        require(reopened["scheduling"]["decision"] == "held" and len(notices) == 8,
+                        require(reopened["scheduling"]["decision"] == "held" and len(notices) == before_native + 1,
                                 "Native restart granted again or replaced the current lease")
+                        managed = subprocess.run([sys.executable, "-B", "deploy/run_host_grant.py", "--state-dir",
+                                                  ack_queue, native_grant, "--", "/usr/bin/true"],
+                                                 cwd=ROOT, env=env, capture_output=True, text=True, check=True,
+                                                 timeout=15)
+                        outcome = json.loads(managed.stdout)
+                        require(outcome["decision"] == "completed" and outcome["exit_code"] == 0
+                                and outcome["request"]["grant_id"] == native_grant
+                                and outcome["request"]["started_at"] is not None,
+                                "The exact native launcher could not start the approved grant")
                 for job in (pressure_job, dispatcher_job):
                     registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
                     require(not registration.exists(), "A native dispatcher fixture job remained registered")

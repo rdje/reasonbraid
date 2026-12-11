@@ -114,7 +114,7 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
             except OSError as error:
                 clear_claim(db, grant_id, claim_id)
                 return {"decision": "held", "reason": "spawn_failed", "grant_id": grant_id, "errno": error.errno}
-            started = change_grant(db, "start", grant_id, int(clock()))["request"]
+            started = change_grant(db, "start", grant_id, int(clock()), claim_id=claim_id)["request"]
             db.execute("UPDATE managed_launch SET observed_pid = ? WHERE grant_id = ? AND claim_id = ?",
                        (child.pid, grant_id, claim_id))
         recorded = True

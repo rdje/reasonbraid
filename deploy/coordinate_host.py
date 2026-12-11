@@ -559,9 +559,12 @@ def describe_wait(active, now, reason, minimum_release_bytes):
             "forecast": forecast}
 
 
-def grant_memory(memory, reserved_peak, peak, max_used_percent):
-    return {**memory, "projected_used_bytes": memory["used_bytes"] + reserved_peak + peak,
-            "reserved_peak_bytes": reserved_peak, "max_used_percent": max_used_percent}
+def grant_memory(memory, reserved_peak, peak, max_used_percent, managed_execution):
+    evidence = {**memory, "projected_used_bytes": memory["used_bytes"] + reserved_peak + peak,
+                "reserved_peak_bytes": reserved_peak, "max_used_percent": max_used_percent}
+    if managed_execution:
+        evidence["trusted_launcher_required"] = True
+    return evidence
 
 
 def record_grant(db, candidate, sampled_at, evidence):
@@ -573,7 +576,7 @@ def record_grant(db, candidate, sampled_at, evidence):
     return describe(request_row(db, candidate["request_id"]), sampled_at)
 
 
-def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign):
+def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign, managed_execution):
     forecast = report["wait"]["forecast"]
     if forecast is None or memory is None or memory["pressure_level"] != 1 or "protection" not in report:
         return report
@@ -589,7 +592,7 @@ def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_ass
         return report
     overlap = {"protected_request_id": report["protection"]["request_id"],
                "finish_before": forecast["at"], "release_grant_ids": forecast["release_grant_ids"]}
-    evidence = {**grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent),
+    evidence = {**grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent, managed_execution),
                 "managed_overlap": overlap}
     result = {"decision": "granted", "request": record_grant(db, candidate, sampled_at, evidence),
               "memory": evidence, "protection": report["protection"], "protected_wait": report["wait"]}
@@ -598,7 +601,8 @@ def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_ass
     return result
 
 
-def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=False, can_assign=None):
+def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=False, can_assign=None,
+          managed_execution=False):
     require_memory_cap(max_used_percent)
     if db is None:
         return {"decision": "no_waiting_request"}
@@ -650,7 +654,7 @@ def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=Fals
         if held_exclusive or candidate is not None:
             report["wait"] = describe_wait(active, observed_at, "exclusive", reserved_peak)
         if managed_overlap and not held_exclusive and candidate is not None:
-            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign)
+            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign, managed_execution)
         return report
     if candidate is None:
         next_time = db.execute(f"SELECT min(earliest_at) FROM requests WHERE {QUEUED}").fetchone()[0]
@@ -660,7 +664,7 @@ def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=Fals
     if memory is None:
         return {**details, "decision": "memory_unavailable", "request": describe(candidate, now)}
     sampled_at = memory["sampled_at"]
-    evidence = grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent)
+    evidence = grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent, managed_execution)
     if memory["pressure_level"] != 1:
         return {**details, "decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
     if 100 * evidence["projected_used_bytes"] > max_used_percent * memory["total_bytes"]:
@@ -673,7 +677,7 @@ def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=Fals
         report = {**details, "decision": "insufficient_headroom", "request": describe(candidate, now),
                   "memory": evidence, "wait": wait}
         if managed_overlap:
-            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign)
+            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign, managed_execution)
         return report
     admitted = record_grant(db, candidate, sampled_at, evidence)
     if protected is not None:
@@ -754,6 +758,10 @@ def recover_launch(db, grant_id, scope, read_boot, clock):
     return {**result, "replayed": False, "recovery": describe_recovery(launch_recovery(db, grant_id))}
 
 
+def requires_managed_custody(admission):
+    return admission.get("trusted_launcher_required") is True
+
+
 def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, claim_id=None, trusted_launcher=False):
     request = describe(grant_row(db, grant_id), now)
     result = {"decision": "held", "grant_id": grant_id, "request": request}
@@ -764,7 +772,8 @@ def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, clai
         return {**result, "reason": "launch_claimed"}
     if request["state"] != "granted":
         return {**result, "reason": request["state"]}
-    if request["admission"].get("managed_overlap") is not None and not trusted_launcher:
+    admission = request["admission"]
+    if not trusted_launcher and (requires_managed_custody(admission) or admission.get("managed_overlap") is not None):
         return {**result, "reason": "trusted_launcher_required"}
     memory = sample_host_memory(read_memory, now, clock)
     recorded = last_pressure(db, read_boot, ticks, clock)
@@ -789,7 +798,7 @@ def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, clai
     return {**result, "decision": "ready"}
 
 
-def change_grant(db, action, grant_id, now):
+def change_grant(db, action, grant_id, now, *, claim_id=None):
     row = grant_row(db, grant_id)
     if row is None:
         raise ValueError("The exact host grant was not found.")
@@ -798,6 +807,10 @@ def change_grant(db, action, grant_id, now):
             raise ValueError("The host grant has already been released.")
         if row["started_at"] is not None:
             return {"request": describe(row, now), "replayed": True}
+        if requires_managed_custody(json.loads(row["admission"])):
+            launch = managed_launch(db, grant_id)
+            if launch is None or claim_id != launch["claim_id"]:
+                raise ValueError("Only the trusted launcher can record the first start for this host grant.")
         db.execute("UPDATE requests SET started_at = ? WHERE grant_id = ?", (max(now, row["granted_at"]), grant_id))
     else:
         if row["released_at"] is not None:

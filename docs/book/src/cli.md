@@ -3901,11 +3901,12 @@ python3 -B deploy/coordinate_host_mailbox.py --deliver-grant "$GRANT_ID" \
 The operator command sends a `reasonbraid.host.grant.v1` message of kind
 `other` to the recorded requester. Its body contains the original
 `source_message`, `request_id`, `grant_id`, `granted_at` and `expected_end`.
-For a shared window it also carries `shared: true`. A bounded overlap
-notice adds `trusted_launcher_required: true`, so the requester can
-identify a grant that requires host-managed execution. Both times are
-Unix epoch seconds. The command records the mailbox's
-accepted message ID and returns it as `notice_message`.
+For a shared window it also carries `shared: true`. Notices for grants
+issued by the recurring dispatcher or bounded overlap carry
+`trusted_launcher_required: true`. Use the
+[local launcher](#run-a-trusted-workload-under-an-exact-grant) for those
+grants. Both times are Unix epoch seconds. The command records the
+mailbox's accepted message ID and returns it as `notice_message`.
 
 If the delivery result is unconfirmed, retry with the same `GRANT_ID`.
 The mailbox idempotency key comes from that grant. Once the coordinator
@@ -3929,8 +3930,8 @@ python3 -B deploy/coordinate_host_mailbox.py --schedule-once \
   --binding "$binding" --allow-role "$PEER_ROLE_ID"
 ```
 
-The pass holds if the pressure observation is missing, stale, from an
-earlier boot, or unsafe. For a new grant it also reads current physical
+For a new grant, the pass holds if the pressure observation is missing,
+stale, from an earlier boot, or unsafe. It also reads current physical
 memory and takes the lower of the monitor's cap and the pass's cap.
 The pass defaults to 86%, and accepts `--max-used-percent` up to 88%.
 If the next eligible request has no verified source in the configured
@@ -3940,10 +3941,18 @@ that request in place.
 The pass commits the reservation before sending its notice. If delivery
 is uncertain, run the same pass again. It retries the held grant with
 the same idempotency key before considering another request. A confirmed
-notice is recorded once. If an unsettled notice reaches the grant's
-deadline, the pass reports `notice_expired_unconfirmed` and retains
-the exact reservation for reconciliation. Automatic reconciliation of
-that state remains in development.
+notice is recorded once. At the deadline the pass can release a grant
+issued by the recurring dispatcher when there is neither a recorded
+start nor a launch claim. It returns `released_expired` with reason
+`verified_unstarted` and sends no new notice for that grant. This release
+uses the recorded launch evidence and can proceed with stale pressure.
+The next grant still requires fresh pressure and sufficient headroom.
+
+An unconfirmed grant with a recorded start, an unresolved launch claim
+or older operator authority remains reserved. The pass reports
+`notice_expired_unconfirmed` and retains the exact grant for
+reconciliation. Automatic reconciliation using verified native
+departure remains in development.
 
 #### Record actual start and release from the holder's replies
 
@@ -3969,9 +3978,12 @@ python3 -B deploy/coordinate_host_mailbox.py --apply-report "$REPORT_MESSAGE_ID"
 ```
 
 The report must come from the approved holder and reply to the saved grant
-notice for that revision. The coordinator records the transition at its
-local time. An authenticated first start report received at or after the
-deadline adds `start_observed_after_window: true` to the exact grant.
+notice for that revision. For grants issued by the recurring dispatcher,
+the native launcher records the first actual start under its exact claim.
+The coordinator can then accept a linked start report for that same grant.
+The start time reflects the host's observation. An authenticated first start
+report for an operator grant received at or after the deadline adds
+`start_observed_after_window: true` to the exact grant.
 That observation stays in its history when the holder reports release.
 For a grant whose work never started, the operator can record release
 with the local `coordinate_host.py release` command.
@@ -4035,6 +4047,12 @@ and notice IDs where available, and reasons for holds. Use Ctrl-C or
 send SIGTERM to stop it. A restart uses the saved queue and active
 grants. A running dispatcher refuses a replacement database in its
 queue directory.
+
+Run workloads for dispatcher-issued grants through the
+[local launcher](#run-a-trusted-workload-under-an-exact-grant). It records
+the first start under its durable launch claim. If a grant reaches its
+deadline with neither a claim nor a recorded start, the dispatcher
+releases that unused reservation and considers new work on the next pass.
 
 #### Start the mailbox dispatcher at macOS login
 

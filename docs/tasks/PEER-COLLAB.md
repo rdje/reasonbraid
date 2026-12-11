@@ -56864,7 +56864,7 @@ silently promoted.
                   expose current health, and verify exact queue
                   and grant recovery through an isolated native restart.
             - ID: `PEER-COLLAB.6.6.1.3.2.4`
-              Status: `pending` — reconcile expired grants whose notices were unconfirmed.
+              Status: `active` — reconcile expired grants whose notices were unconfirmed.
               Owner: engineering, coordinator availability blocker before live rollout, after automatic intake.
               Reproduction: run the mailbox coordinator probe. Make the
                 notice response uncertain and advance through the grant
@@ -56878,6 +56878,20 @@ silently promoted.
                 departed. Preserve ambiguous and active reservations,
                 report what evidence is missing, and verify that the next
                 eligible request proceeds after exact reconciliation.
+              - ID: `PEER-COLLAB.6.6.1.3.2.4.1`
+                Status: `done` — verified custody-gated dispatcher grants and release of expired unstarted reservations.
+                Owner: engineering, REASONBRAID-REPAIR-2245 after clean `bdb697007`.
+                Acceptance: bind automatic grants to observed native launch
+                  custody. Reclaim exact expired reservations with neither a
+                  start nor a claim. Retain active, ambiguous and older
+                  operator allocations. Verify the next eligible grant.
+              - ID: `PEER-COLLAB.6.6.1.3.2.4.2`
+                Status: `pending` — reconcile expired allocations with exact native departure.
+                Owner: engineering, after the verified unstarted-grant path.
+                Acceptance: use durable exact departure evidence to retire
+                  a started grant when its notice could not be confirmed.
+                  Keep absent or incomplete evidence and active claims
+                  visible and reserved until verified recovery.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57283,7 +57297,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.2.4` | `pending` | Reconcile expired uncertain grant notices before live coordinator rollout. |
+| 1 | `PEER-COLLAB.6.6.1.3.2.4.2` | `pending` | Reconcile started expired allocations using exact native departure. |
+| 1ops31 | `PEER-COLLAB.6.6.1.3.2.4.1` | `done` | Verified trusted dispatcher launch, exact expired unstarted release and fresh-pressure admission of the next request. |
 | 1ops30 | `PEER-COLLAB.6.6.1.3.2.3.2` | `done` | Verified native login startup, fresh private status and exact grant recovery under a new PID. |
 | 1ops29 | `PEER-COLLAB.6.6.1.3.2.3.1` | `done` | Verified recurring dispatch, a single queue owner, outage holds and restart continuity. |
 | 1ops28 | `PEER-COLLAB.6.6.1.3.2.2` | `done` | Verified durable inbox intake, ordered holder reports and exact ACK retry. |
@@ -105520,3 +105535,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py` preserved the standalone pressure job. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --compliance-contract` preserved exact reminder reconciliation and replay.
 - [x] **LOCKSTEP** — The coordinator chapter documents the distinct native job, matching queue and cap, private status, and isolated recovery evidence.
 - Commit: REASONBRAID-REPAIR-2244 (leaf PEER-COLLAB.6.6.1.3.2.3.2).
+
+## Change record — PEER-COLLAB.6.6.1.3.2.4.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2245 | Reclaim expired dispatcher grants proved unstarted
+- Behavior: Recurring dispatcher grants require trusted native launch custody and mark that requirement in the notice. The launcher owns the first start. An expired attributed grant with neither a recorded start nor a claim is released without another notice, including while pressure evidence is stale. Fresh same-boot pressure remains required for the next allocation.
+- Limits: The expiry checks used isolated pressure values and a loopback mailbox. A native macOS dispatcher and launcher ran one lightweight command under exactly its grant. Older operator allocations, unresolved launch claims and verified-start departure reconciliation retain their separate paths.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The service conservatively retained every uncertain notice deadline because it could not establish whether work began. Native custody now supplies positive evidence for new dispatcher grants when neither a claim nor a start exists. A reservation with an unresolved claim stays held.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-dispatcher` exited 0. It verified the advertised custody requirement, refused an unclaimed start, held the exact grant during a simulated claim, released it with stale pressure after exact claim clearance, and advanced the next eligible request after pressure recovered. The native job restarted with the same grant and `run_host_grant.py` completed `/usr/bin/true` under that grant.
+- [x] **NO REGRESSION** — The linked probe preserved legacy operator notice uncertainty and exact holder reports. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` exited 0 and preserved both protected turns.
+- [x] **LOCKSTEP** — The coordinator chapter documents the launcher requirement, expired unstarted release, retained ambiguous grants, and remaining native departure work.
+- Commit: REASONBRAID-REPAIR-2245 (leaf PEER-COLLAB.6.6.1.3.2.4.1).

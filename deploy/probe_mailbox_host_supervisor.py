@@ -19,6 +19,7 @@ import subprocess
 import sys
 from tempfile import mkdtemp
 from threading import Thread
+from time import monotonic_ns
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -1760,6 +1761,33 @@ def probe_linked_ownership(rb, work, *, remount=None):
                      == {"harness": "pi", "state": "matching"}, "the original fixture to reconcile its pairing")
             ready = status(original)
             require(ready["owned"] and ready["stream"] == "ready", "The original listener did not become ready")
+            if sys.platform == "darwin":
+                exact_binding = unclaimed["binding"]
+                observe = ["--observe-wake", alias, "--if-binding", exact_binding]
+                record, = authority.glob("owner-*.json")
+                original_snapshot = (original / ".mailbox/cli/state.json").read_bytes()
+                registry_bytes = record.read_bytes()
+                started = monotonic_ns()
+                observation = run(original, observe, 0)
+                observed_at = monotonic_ns()
+                scope = {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": exact_binding,
+                         "role_id": role, "tenant_id": tenant, "origin": origin, "owner_scope": held["owner"]["scope"]}
+                private_values = (str(original), session, ready["owner"]["worker"]["registration"])
+                require({field: observation.get(field) for field in scope} == scope
+                        and set(observation) == {*scope, "boot_session", "observed_tick", "wake"}
+                        and re.fullmatch(r"[0-9a-f-]{36}", observation["boot_session"])
+                        and started <= observation["observed_tick"] <= observed_at
+                        and observation["wake"]["state"] == "observed" and observation["wake"]["owned"]
+                        and observation["wake"]["stream"] == "ready"
+                        and all(value not in json.dumps(observation) for value in private_values),
+                        "Owned wake observation lost its exact role and route or exposed private session data")
+                wrong = ("1" if exact_binding[0] == "0" else "0") + exact_binding[1:]
+                require("does not hold the exact mailbox ownership" in run(contender, observe, 2)
+                        and "does not hold the exact mailbox ownership" in run(original, [*observe[:-1], wrong], 2)
+                        and sorted(authority.glob("owner-*.json")) == [record] and record.read_bytes() == registry_bytes
+                        and (original / ".mailbox/cli/state.json").read_bytes() == original_snapshot
+                        and status(original)["owner"] == ready["owner"],
+                        "Observing wake crossed the worktree ownership or changed the original mailbox")
 
             rejected, = run(contender, "--once", 1)["enrollments"]
             conflict = rejected["host_ownership"]

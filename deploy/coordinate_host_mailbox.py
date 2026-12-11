@@ -25,7 +25,7 @@ from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VER
                              require_memory_cap, requires_managed_custody, requires_trusted_start, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
-from supervise_mailboxes import resolve_reminder_target, unique_fields
+from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, unique_fields
 
 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
@@ -307,26 +307,6 @@ def deliver(args, state_directory):
         return deliver_bound(db, args.deliver_grant, args.allow_role, executable, authority, env, recheck)
 
 
-def status_label(value):
-    return value if isinstance(value, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,79}", value) else None
-
-
-def wake_labels(observation):
-    if not isinstance(observation, dict):
-        return {}
-    summary = {}
-    for field in ("state", "reason", "hold_reason", "admission", "observer"):
-        label = status_label(observation.get(field))
-        if label is not None:
-            summary[field] = label
-    attempt = observation.get("last_attempt")
-    if isinstance(attempt, dict):
-        label = status_label(attempt.get("status"))
-        if label is not None:
-            summary["last_attempt_status"] = label
-    return summary
-
-
 def recipient_wake_status(executable, alias, recipient, env):
     command = [str(executable), "mailbox", "listener", "status", "--stream", "--owner", "--harness",
                f"--as={alias}"]
@@ -339,25 +319,7 @@ def recipient_wake_status(executable, alias, recipient, env):
         report = json.loads(result.stdout, object_pairs_hook=unique_fields)
     except (OSError, ValueError, subprocess.SubprocessError):
         return unavailable
-    if (not isinstance(report, dict) or type(report.get("managed")) is not bool
-            or type(report.get("owned")) is not bool):
-        return unavailable
-    owner = report.get("owner")
-    if report["owned"] and (not isinstance(owner, dict) or owner.get("binding") != recipient["binding"]):
-        return unavailable
-    summary = {"state": "observed", "owned": report["owned"], "managed": report["managed"],
-               "stream": status_label(report.get("stream"))}
-    automatic = status_label(report.get("automatic_wake"))
-    if automatic is not None:
-        summary["automatic_wake"] = automatic
-    for name in ("codex_wake", "claude_wake", "pi_wake", "dsh_wake"):
-        labels = wake_labels(report.get(name))
-        if labels:
-            summary[name] = labels
-    kimi = report.get("harness")
-    if isinstance(kimi, dict) and kimi.get("observer") == "kimi_code_cli":
-        summary["kimi"] = {**wake_labels(kimi), "wake": wake_labels(kimi.get("wake"))}
-    return summary
+    return summarize_wake_status(report, recipient["binding"])
 
 
 @contextmanager

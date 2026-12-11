@@ -2155,6 +2155,10 @@ explicitly verified recipient, including when started as a macOS login job.
 [Recurring grant wake observation](cli.md#observe-a-grant-wake-during-recurring-dispatch) ·
 [Dispatcher login job](cli.md#start-the-mailbox-dispatcher-at-macos-login)
 
+On macOS the verified owning worktree can also report its exact wake state
+to a host process. The report leaves the enrollment and listener in place.
+[Observe wake from the owning worktree](cli.md#observe-wake-from-the-owning-worktree)
+
 On Codex a held notice can wake one inbox check after a grant has ended.
 The trusted launcher holds any late workload under that exact grant.
 [Verify a wake after the grant ends](cli.md#verify-a-wake-after-the-grant-ends)

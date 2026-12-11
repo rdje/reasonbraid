@@ -57022,11 +57022,28 @@ silently promoted.
                             and show the same exact notice and recipient status,
                             with fixture teardown and ordinary scheduling intact.
                         - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2`
-                          Status: `pending` — consume authorized supervisor observations across project checkouts.
+                          Status: `active` — consume authorized supervisor observations across project checkouts.
                           Owner: engineering, after configured login recovery.
                           Acceptance: preserve the per-checkout boundary while
                             showing fresh, role-bound wake evidence without a
                             peer command or a foreign saved-state lookup.
+                          - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1`
+                            Status: `done` — verified a fresh wake observation from the exact owning worktree.
+                            Owner: engineering, REASONBRAID-REPAIR-2264 after clean `860245da2`.
+                            Acceptance: the macOS host supervisor emits a
+                              fresh, scoped observation from the current
+                              verified mailbox owner. Require the exact
+                              binding and private central ownership record.
+                              Refuse a competing worktree and keep native
+                              session IDs, process IDs and paths private.
+                          - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2`
+                            Status: `pending` — supply fresh owner observations to the recurring host coordinator.
+                            Owner: engineering, after the exact owned-source observation.
+                            Acceptance: publish and consume protected wake
+                              observations through the existing central
+                              ReasonBraid ownership boundary. Reject stale
+                              or transferred ownership and preserve the
+                              foreign saved-state boundary.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57508,7 +57525,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2` | `pending` | Consume authorized supervisor wake observations across project checkouts. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2` | `pending` | Supply fresh authorized owner wake observations to recurring coordination. |
+| 1ops49 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1` | `done` | Verified private, fresh wake evidence from the owner while refusing a competing worktree. |
 | 1ops48 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1` | `done` | Verified the same recipient and grant receipt after a real dispatcher login restart. |
 | 1ops47 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1` | `done` | Published the exact saved receipt and paused native route in fresh dispatcher status cycles. |
 | 1ops46 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.1` | `done` | Verified that an ended grant can wake an inbox check while the launcher holds the late workload. |
@@ -105979,3 +105997,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` exited 0 with two fresh foreground observations, invalid-binding refusal and one wake after restoring the native route.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the same verified startup scope, native test boundary and recurring diagnostics. Next, carry fresh authorized evidence across worktrees without opening foreign saved state.
 - Commit: REASONBRAID-REPAIR-2263 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2264 | Observe a verified mailbox owner's wake state from its worktree
+- Behavior: On macOS, the worktree supervisor accepts an explicit role and binding for a one-time read. It verifies the retained central ownership record and the pinned local saved store, then emits a versioned identity and wake observation with the boot session and monotonic sample time. The coordinator and host supervisor share the same projection of listener and native wake labels.
+- Limits: The command writes the observation to stdout for an authorized host caller. It preserves the saved store and the ownership decision. Transport and automatic recurring cross-checkout reporting remain open. The linked test verifies an owned worker and Pi profile pairing, rather than a native Pi turn.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The central ownership registry already established a single worktree owner per verified binding. The diagnostics had no wake observation from that owner which could be handed to the coordinator without opening its saved state.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` exited 0 with the rebuilt CLI and two isolated worktrees. It observed the exact current binding, role, tenant and origin at a fresh boot-relative tick, saw the original ready listener, and refused the same binding from the competing worktree and a wrong binding from the owner. Native identifiers and local paths were absent, and the original worker, saved store and owner record were preserved. Existing explicit transfer passed after native exit.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` exited 0. The foreground dispatcher still published two fresh exact observations of the paused native route and preserved the delivery receipt.
+- [x] **LOCKSTEP** — The CLI and harness chapters document the owned worktree command, its scope and the timing evidence. Next, connect this evidence to the dispatcher through the central ownership boundary.
+- Commit: REASONBRAID-REPAIR-2264 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1).

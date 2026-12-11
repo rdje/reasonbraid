@@ -1859,6 +1859,38 @@ same-store transfer. Fleet rollout remains pending.
 python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership
 ```
 
+#### Observe wake from the owning worktree
+
+On macOS, the host can read one saved role's current wake status from its
+owning worktree. Run from that worktree's root using the existing host
+ownership registry. Supply the exact saved binding.
+
+```bash
+binding=$(
+  REASONBRAID_CLI_STATE="$MAILBOX_STATE_DIR" \
+    "$REASONBRAID_CHECKOUT/target/debug/rb" mailbox listener health --as "$PEER_ROLE" | jq -er .binding
+)
+PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
+  python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --ownership-state-dir "$OWNERSHIP_DIR" --saved-state-dir "$MAILBOX_STATE_DIR" \
+  --observe-wake "$PEER_ROLE" --if-binding "$binding"
+```
+
+The command prints one `reasonbraid.mailbox.wake-observation.v1` record
+to standard output. It includes the verified role, tenant, origin, binding
+and opaque owner scope. `boot_session` and `observed_tick` identify when the
+host sampled `wake`. For example, an owned listener can report
+`"wake": {"state": "observed", "owned": true, "managed": true, "stream": "ready"}`.
+The route can include native wake labels while keeping process IDs, native
+session IDs and paths private.
+
+The host verifies the saved role and retained ownership across the read.
+An unclaimed binding, pending transfer or competing worktree is refused.
+The isolated two-worktree check read the original registered role and
+refused a wrong binding and the competing worktree while preserving the
+listener, saved mailbox and registry decision. Automatic delivery of these
+observations to the dispatcher remains pending.
+
 #### Transfer a released mailbox to another worktree
 
 Use the same private host ownership registry in both worktrees. Obtain

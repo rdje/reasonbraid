@@ -421,7 +421,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False):
 
                 ready = wait_for(watching, "the ready enrolled Codex watcher", tui)
                 if retained:
-                    pause_at_idle("codex")
+                    pause_at_idle("codex", session, ready["owner"]["worker"]["registration"])
                 messages, turns = set(), set()
                 for _ in range(2 if retained else 1):
                     received_from = len(records)

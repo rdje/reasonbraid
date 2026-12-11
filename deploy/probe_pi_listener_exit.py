@@ -270,7 +270,7 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False):
             wait_for(lambda: observed("session_start", "startup"), "the original Pi startup", first_pi)
             if check_catalog:
                 assert inspect_catalog() == running_health and ready() == first
-                pause_at_idle("pi")
+                pause_at_idle("pi", SESSION_ID, first)
             first_pi.send("/quit")
             wait_for(lambda: first_pi.process.poll() is not None, "Pi /quit", first_pi)
             assert first_pi.process.returncode == 0

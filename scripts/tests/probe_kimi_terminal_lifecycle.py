@@ -244,7 +244,7 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                              "the enrolled terminal's ordinary turn", pty)
                     wait_for(lambda: status()["harness"]["state"] == "idle", "the enrolled idle observation", pty)
                     if retained:
-                        pause_at_idle("kimi")
+                        pause_at_idle("kimi", session, registration)
                     request_count = len(enrolled_model.calls)
                     message = arrive()
                     sleep(2.1)

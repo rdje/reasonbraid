@@ -56801,7 +56801,7 @@ silently promoted.
                 already accepted request after acknowledgement, and keep all new
                 requests dependent on verified inbox content.
         - ID: `PEER-COLLAB.6.6.1.3`
-          Status: `pending` — supervise the coordinator across host restart and qualify shared use.
+          Status: `active` — supervise the coordinator across host restart and qualify shared use.
           Owner: engineering, native host service and fleet qualification.
           Acceptance: restart the coordinator without losing the queue or
             current holder. Qualify pressure diagnostics, fairness, notified
@@ -56906,6 +56906,16 @@ silently promoted.
                     after normal trusted execution and use it to settle an
                     expired notice without inferring completion from a
                     missing launch claim alone.
+          - ID: `PEER-COLLAB.6.6.1.3.3`
+            Status: `pending` — verify a coordinator grant notice reaches one intended idle harness wake.
+            Owner: engineering, coordinator mailbox and native wake integration after capacity qualification.
+            Acceptance: drive the authenticated coordinator through request
+              intake, an exact current grant and delivery to the intended
+              saved role. Qualify one authorized native wake, replay after
+              restart and preservation of busy or paused holds. Expose a
+              missing wake route while the exact grant is still current.
+              Follow the allocation and wake authority under
+              `PEER-COLLAB.4.6.2.7.5.5`.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57097,7 +57107,7 @@ silently promoted.
                           Acceptance: preserve the reported observation and its
                             authority without modifying a release or a newer grant.
           - ID: `PEER-COLLAB.6.6.1.4.3`
-            Status: `active` — qualify concurrent operation and recovery.
+            Status: `done` — qualified bounded concurrent operation and recovery in queue and native fixtures.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
             Acceptance: verify compatible overlapping jobs, exclusivity for
               timing work, stale and late exits without accidental release,
@@ -57122,7 +57132,7 @@ silently promoted.
                 peer's progress, protected turns and the physical cap.
                 Record whether memory and workload timing are controlled.
             - ID: `PEER-COLLAB.6.6.1.4.3.2`
-              Status: `active` — measure native capacity and recovery with the supported watchers.
+              Status: `done` — measured native capacity and recovery with fixture watchers and 14 native sessions.
               Owner: engineering, after bounded queue qualification and harness fixture readiness.
               Acceptance: measure native idle cost before admitting
                 representative work. Observe total physical RAM during
@@ -57146,8 +57156,8 @@ silently promoted.
                   Code, Kimi Code, Pi and DSH. Keep unsupported live modes
                   explicit and verify compatible work and recovery.
               - ID: `PEER-COLLAB.6.6.1.4.3.2.3`
-                Status: `pending` — qualify a 14-session native harness mix.
-                Owner: engineering, after the five-harness native capacity trial.
+                Status: `done` — qualified a 14-session native harness mix under measured shared work.
+                Owner: engineering, REASONBRAID-REPAIR-2255 after clean `fa5412c2b`.
                 Acceptance: verify all 14 isolated native agent sessions
                   and mailbox workers can coexist at their measured
                   idle points before running bounded shared work. Start
@@ -57387,7 +57397,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.3.2.3` | `pending` | Qualify a bounded 14-session native harness mix. |
+| 1 | `PEER-COLLAB.6.6.1.3.3` | `pending` | Verify exact coordinator grant delivery and its authorized native wake. |
+| 1ops41 | `PEER-COLLAB.6.6.1.4.3.2.3` | `done` | Qualified 14 distinct native sessions and their mailbox workers under measured shared work. |
 | 1ops40 | `PEER-COLLAB.6.6.1.4.3.2.2` | `done` | Measured all five native fixture types alongside trusted work and verified their lifecycle results. |
 | 1ops39 | `PEER-COLLAB.6.6.1.4.3.2.1` | `done` | Measured 14 native fixture listeners and two trusted jobs through supervisor recovery. |
 | 1ops38 | `PEER-COLLAB.6.6.1.4.3.1` | `done` | Qualified 14 peer roles under controlled pressure, including per-peer waits and protected progress. |
@@ -105754,3 +105765,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All five stock probes completed after resumption. Codex and Claude Code settled both exact idle wakes, Pi retained exact quit and reopen behavior, Kimi held an arrival in the open terminal before recovering two saved-session wakes, and DSH completed two wakes around the exact ACP owner. The process census found none of the recorded native fixture paths after teardown.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the five session scope, workload overlap, native outcomes and Kimi's open-terminal gap. The next frontier is the 14-session native mix.
 - Commit: REASONBRAID-REPAIR-2254 (leaf PEER-COLLAB.6.6.1.4.3.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.4.3.2.3
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2255 | Qualify a bounded 14-session native harness mix
+- Behavior: The expanded stock cohort measures three Codex, Claude Code, Kimi Code and Pi sessions each and two DSH sessions. Their idle checkpoints record distinct native sessions and listener registrations. The fixtures stay open during the native mailbox control with fourteen additional listeners and two shared trusted workloads, then finish the original lifecycle checks.
+- Limits: The test uses private stock sessions, fake providers, isolated mailboxes and two bounded 96 MiB workloads. The peak is an observed host sample. Already-open stock Kimi wake remains blocked on upstream #4232. Fleet deployment and the coordinator-to-wake link remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The bounded work qualification used an injected 14-role queue, and the previous native run held five harness sessions together. The expanded mode verifies fourteen concurrently idle session identities and their own worker registrations under measured physical usage.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_native_harness_capacity.py --fourteen-sessions` exited 0. The test recorded 14 distinct sessions and 14 distinct paired workers. The idle session sample was 19,423,985,664 bytes (75.37% of 25,769,803,776). The highest sampled overlap use was 19,476,774,912 bytes (75.58%). The extra listener supervisor retained all 14 original owners, and two shared grants released independently.
+- [x] **NO REGRESSION** — All 14 stock fixture lifecycle checks finished. Native pressure was normal at the recorded checkpoints. Kimi retained open-terminal holds and completed saved-session wake after host-verified departure. The teardown census found no process on any of the 13 recorded fixture paths.
+- [x] **LOCKSTEP** — Both mdBook chapters show the expanded scope and the CLI chapter includes the reproduction command and actual readings. The next frontier is exact coordinator grant delivery and authorized harness wake.
+- Commit: REASONBRAID-REPAIR-2255 (leaf PEER-COLLAB.6.6.1.4.3.2.3).

@@ -2132,9 +2132,10 @@ and [reopen an ordinarily closed session](#wake-an-ordinarily-closed-dsh-session
 from a running private supervisor. The remaining work includes
 open-terminal Kimi wake.
 
-One stock fixture for each harness reached its verified idle point during
-the same native capacity test. The five fixtures completed their existing
-wake or lifecycle checks after the shared workloads released.
+The native capacity test held one stock fixture for each harness at its
+verified idle point, then ran an expanded mix of 14 distinct sessions.
+All the fixtures completed their existing wake or lifecycle checks after
+the shared workloads released.
 [Mixed macOS capacity check](cli.md#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator)
 
 In the planned rollout, onboarding activates the required notifications,

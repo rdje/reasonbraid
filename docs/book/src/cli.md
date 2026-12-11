@@ -3688,6 +3688,19 @@ open and processed it after verified departure.
 python3 -B scripts/project_env.py python3 -B deploy/probe_native_harness_capacity.py
 ```
 
+The expanded check verified 14 distinct native sessions and 14 distinct
+paired mailbox workers. The mix used three each of Codex, Claude Code,
+Kimi Code and Pi, plus two DSH fixtures. Whole-host use was 75.37% with
+the native sessions idle. It reached 75.58% at the highest sampled point
+with the 14 additional listeners and the same two overlapping jobs.
+Native pressure stayed normal at the recorded checkpoints. All 14
+native fixture lifecycles completed, and each of the additional
+listener owners survived supervisor restart.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_native_harness_capacity.py --fourteen-sessions
+```
+
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory
 and native pressure evidence as admission and leaves all grants intact.

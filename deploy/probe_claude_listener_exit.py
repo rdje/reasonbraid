@@ -163,7 +163,7 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             wait_for(lambda: status()["claude_wake"]["admission"] == "idle", "ordinary admission settling", pty)
             require(status()["claude_terminal"]["session_id"] == session, "the launcher changed the enrolled session")
             if retained:
-                pause_at_idle("claude")
+                pause_at_idle("claude", session, first)
             if enrolled_history is not None:
                 count = 2 if retained else 1
                 messages = set()

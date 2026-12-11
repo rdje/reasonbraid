@@ -203,7 +203,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
             with acp(binary, work, env, terminal_patch, "interactive") as native:
                 acquire_terminal(native)
                 if retained:
-                    pause_at_idle("dsh")
+                    pause_at_idle("dsh", identity, registration)
                 second = arrive()
                 no_request_during_recheck(requests)
                 require(not settled(second), "The supervisor displaced the native terminal owner")

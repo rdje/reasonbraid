@@ -4028,6 +4028,32 @@ exact notice in the same thread.
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake busy
 ```
 
+#### Inspect the granted peer's wake state
+
+The host can inspect a grant and the recipient's saved mailbox state in
+the same checkout. The command verifies both saved bindings. It checks
+that the recipient is the exact holder and shares the grant's origin
+and tenant.
+
+```bash
+recipient_binding=$(
+  REASONBRAID_CLI_STATE="$RECIPIENT_STATE_DIR" \
+    rb mailbox listener health --as "$RECIPIENT_MAILBOX" | jq -er .binding
+)
+python3 -B deploy/coordinate_host_mailbox.py --inspect-grant-wake "$GRANT_ID" \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID" \
+  --recipient-mailbox "$RECIPIENT_MAILBOX" --recipient-state-dir "$RECIPIENT_STATE_DIR" \
+  --recipient-binding "$recipient_binding"
+```
+
+`delivery` reports the coordinator's saved notice receipt.
+`wake` reports the observed recipient listener and its available harness
+states, including pauses and missing profiles. A harness's last attempt
+describes that worker and can refer to an earlier message. The separate
+`grant_state` reports the exact grant lifecycle. The command reads state
+without changing the queue, sending a notice, or starting a turn.
+
 #### Schedule and deliver one grant
 
 Run a scheduling pass after the pressure monitor starts. Use the same

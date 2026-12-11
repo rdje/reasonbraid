@@ -157,7 +157,7 @@ def mailbox_executable(rb_path):
 
 
 @contextmanager
-def pinned_mailbox(args, operation):
+def pinned_mailbox(args, operation, *, mailbox_kind="coordinator"):
     path = local_path(args.mailbox_state_dir)
     scope = {"role": args.mailbox, "binding": args.binding,
              "state_directory": args.mailbox_state_dir, "working_directory": "."}
@@ -170,15 +170,15 @@ def pinned_mailbox(args, operation):
             try:
                 authority = resolve_reminder_target(scope, (ROOT, root), executable=executable)
             except ValueError as error:
-                raise ValueError("The saved coordinator mailbox does not match the pinned binding.") from error
+                raise ValueError(f"The saved {mailbox_kind} mailbox does not match the pinned binding.") from error
             def recheck():
                 require_named_worktree(ROOT, root)
                 try:
                     current = resolve_reminder_target(scope, (ROOT, root), executable=executable)
                 except ValueError as error:
-                    raise ValueError(f"The pinned coordinator mailbox changed during {operation}.") from error
+                    raise ValueError(f"The pinned {mailbox_kind} mailbox changed during {operation}.") from error
                 if not directory.still_named_by(root) or current != authority:
-                    raise ValueError(f"The pinned coordinator mailbox changed during {operation}.")
+                    raise ValueError(f"The pinned {mailbox_kind} mailbox changed during {operation}.")
 
             yield executable, authority, env, recheck
 
@@ -305,6 +305,91 @@ def deliver(args, state_directory):
     with (pinned_mailbox(args, "grant delivery") as (executable, authority, env, recheck),
           queue_database(state_directory, change=True) as db):
         return deliver_bound(db, args.deliver_grant, args.allow_role, executable, authority, env, recheck)
+
+
+def status_label(value):
+    return value if isinstance(value, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,79}", value) else None
+
+
+def wake_labels(observation):
+    if not isinstance(observation, dict):
+        return {}
+    summary = {}
+    for field in ("state", "reason", "hold_reason", "admission", "observer"):
+        label = status_label(observation.get(field))
+        if label is not None:
+            summary[field] = label
+    attempt = observation.get("last_attempt")
+    if isinstance(attempt, dict):
+        label = status_label(attempt.get("status"))
+        if label is not None:
+            summary["last_attempt_status"] = label
+    return summary
+
+
+def recipient_wake_status(executable, alias, recipient, env):
+    command = [str(executable), "mailbox", "listener", "status", "--stream", "--owner", "--harness",
+               f"--as={alias}"]
+    unavailable = {"state": "unavailable"}
+    try:
+        result = subprocess.run(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=5)
+        if result.returncode != 0:
+            return unavailable
+        report = json.loads(result.stdout, object_pairs_hook=unique_fields)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return unavailable
+    if (not isinstance(report, dict) or type(report.get("managed")) is not bool
+            or type(report.get("owned")) is not bool):
+        return unavailable
+    owner = report.get("owner")
+    if report["owned"] and (not isinstance(owner, dict) or owner.get("binding") != recipient["binding"]):
+        return unavailable
+    summary = {"state": "observed", "owned": report["owned"], "managed": report["managed"],
+               "stream": status_label(report.get("stream"))}
+    automatic = status_label(report.get("automatic_wake"))
+    if automatic is not None:
+        summary["automatic_wake"] = automatic
+    for name in ("codex_wake", "claude_wake", "pi_wake", "dsh_wake"):
+        labels = wake_labels(report.get(name))
+        if labels:
+            summary[name] = labels
+    kimi = report.get("harness")
+    if isinstance(kimi, dict) and kimi.get("observer") == "kimi_code_cli":
+        summary["kimi"] = {**wake_labels(kimi), "wake": wake_labels(kimi.get("wake"))}
+    return summary
+
+
+def inspect_grant_wake(args, state_directory):
+    recipient_args = argparse.Namespace(mailbox=args.recipient_mailbox, mailbox_state_dir=args.recipient_state_dir,
+                                        binding=args.recipient_binding, rb_path=args.rb_path)
+    with (pinned_mailbox(args, "grant wake inspection") as (_, coordinator, _, check_coordinator),
+          pin_queue_identity() as (verify, _)):
+        def snapshot():
+            with queue_database(state_directory, change=False, check_identity=verify) as db:
+                row = grant_row(db, args.inspect_grant_wake)
+                if row is None:
+                    raise ValueError("The exact host grant was not found.")
+                source = grant_source(db, row, coordinator, args.allow_role)
+                return describe(row, int(time.time())), source["notice_message_id"]
+
+        request, _ = snapshot()
+        with pinned_mailbox(recipient_args, "wake inspection", mailbox_kind="recipient") as (
+            executable, recipient, env, check_recipient,
+        ):
+            if (request["role"] != recipient["role_id"] or coordinator["server"] != recipient["server"]
+                    or coordinator["tenant_id"] != recipient["tenant_id"]):
+                raise ValueError("The recipient mailbox does not match the exact grant holder and origin.")
+            wake = recipient_wake_status(executable, args.recipient_mailbox, recipient, env)
+            check_recipient()
+            check_coordinator()
+            current, notice_id = snapshot()
+        if current["role"] != recipient["role_id"]:
+            raise ValueError("The grant holder changed during wake inspection.")
+    return {"grant_id": current["grant_id"], "request_id": current["request_id"], "grant_state": current["state"],
+            "expected_end": current["expected_end"], "observed_at": int(time.time()),
+            "delivery": {"state": "confirmed" if notice_id is not None else "unconfirmed", "notice_message": notice_id},
+            "wake": wake}
 
 
 def saved_completion(db, grant_id):
@@ -725,6 +810,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("message_id", nargs="?", type=message_id, help="admit the exact inbox message")
     operation.add_argument("--deliver-grant", type=identifier, help="deliver the exact current grant")
     operation.add_argument("--apply-report", type=message_id, help="apply an exact holder reply")
+    operation.add_argument("--inspect-grant-wake", type=identifier, help="inspect delivery and wake state for an exact grant")
     operation.add_argument("--schedule-once", action="store_true", help="schedule and deliver at most one exact grant")
     operation.add_argument("--intake-once", action="store_true", help="apply and acknowledge one coordinator inbox page")
     operation.add_argument("--watch", action="store_true", help="run recurring intake and scheduling as one dispatcher")
@@ -735,6 +821,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
     parser.add_argument("--allow-role", action="append", type=enrolled_role,
                         help="canonical role approved for host windows, repeat for more roles")
+    parser.add_argument("--recipient-mailbox", help="saved recipient role name for the wake inspection")
+    parser.add_argument("--recipient-state-dir", help="private recipient state relative to the checkout")
+    parser.add_argument("--recipient-binding", type=binding_digest, help="verified recipient mailbox binding")
     parser.add_argument("--rb-path", help="executable relative to the checkout, default rb on PATH")
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")
@@ -742,6 +831,11 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     args = parser.parse_args(argv)
     if not args.status and not all((args.mailbox, args.mailbox_state_dir, args.binding, args.allow_role)):
         parser.error("mailbox operations require --mailbox, --mailbox-state-dir, --binding and --allow-role")
+    recipient_options = (args.recipient_mailbox, args.recipient_state_dir, args.recipient_binding)
+    if args.inspect_grant_wake and not all(recipient_options):
+        parser.error("--inspect-grant-wake requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
+    if not args.inspect_grant_wake and any(recipient_options):
+        parser.error("recipient mailbox options require --inspect-grant-wake")
     if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once or --watch")
     if not args.intake_once and args.after is not None:
@@ -762,6 +856,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                     result = intake_once(args, args.state_dir, args.after, verify)
         elif args.apply_report:
             result = apply_report(args, args.state_dir)
+        elif args.inspect_grant_wake:
+            result = inspect_grant_wake(args, args.state_dir)
         elif args.deliver_grant:
             result = deliver(args, args.state_dir)
         else:

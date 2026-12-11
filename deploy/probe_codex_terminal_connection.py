@@ -339,7 +339,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
     missing_profile = coordinator_wake == "missing-profile"
     exchange = CoordinatorExchange(role, sender, tenant) if coordinated else None
     workspace = work / "workspace"
-    if retained:
+    if retained and not coordinated:
         private, scope = fixture_worktree(workspace), workspace
     else:
         workspace.mkdir(mode=0o700)
@@ -348,7 +348,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
     snapshot = state / "state.json"
     profile = private / "onboarding.json"
     env = dict(isolate_codex(work, port), TERM="xterm-256color",
-               REASONBRAID_CLI_STATE=str(state.relative_to(scope)))
+               REASONBRAID_CLI_STATE=str(state if coordinated else state.relative_to(scope)))
     with (work / "codex" / "config.toml").open("a", encoding="utf-8") as settings:
         print(f'\n[projects.{json.dumps(str(ROOT))}]\ntrust_level = "untrusted"', file=settings)
     backend, endpoint = private / "s", work / "c"
@@ -368,7 +368,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
 
     def register_profile():
         run("listener", "save-wake-profile", "--as", name, "--harness", "codex",
-            "--profile", str(profile.relative_to(workspace)))
+            "--profile", str(profile.relative_to(scope)))
 
     def configure_pause(paused):
         grant = json.loads(profile.read_text(encoding="utf-8"))["grant"]
@@ -420,8 +420,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                         register_profile()
                     host_env = dict(env, PATH=f"{rb.parent}{os.pathsep}{env['PATH']}")
                     command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
-                               "--worktree", "--saved-state-dir", str(state.relative_to(workspace))]
-                    supervisor.enter_context(local_supervisor(command, workspace, host_env, work / "host-recovery.log"))
+                               "--worktree", "--saved-state-dir", str(state.relative_to(scope))]
+                    supervisor.enter_context(local_supervisor(command, scope, host_env, work / "host-recovery.log"))
                 else:
                     connected = run("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", name)
                     require("Saved the host Codex wake grant" in connected, "Enrollment did not install the host grant")
@@ -482,7 +482,18 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                 for _ in range(arrival_count):
                     received_from = len(records)
                     sent_at = datetime.now(timezone.utc)
-                    notice = arrive() if exchange is None else exchange.issue(work, rb, mailbox, env, run)
+                    if exchange is None:
+                        notice = arrive()
+                    else:
+                        notice, wake = exchange.issue(work, rb, mailbox, env, run, name)
+                        require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
+                                "The grant diagnostic did not observe the live recipient listener")
+                        if missing_profile:
+                            require(wake.get("automatic_wake") == "profile_required",
+                                    "The grant diagnostic lost the missing wake profile state")
+                        elif coordinator_wake == "paused":
+                            require(wake["codex_wake"]["hold_reason"] == "paused",
+                                    "The grant diagnostic lost the separate wake pause")
                     messages.add(notice)
 
                     def turn_events(method):

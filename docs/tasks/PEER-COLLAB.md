@@ -56956,12 +56956,28 @@ silently promoted.
                     ordinary turn completes, settle one native wake from
                     that same notice.
                 - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2`
-                  Status: `pending` — qualify late notices and coordinator wake-route evidence.
+                  Status: `active` — qualify late notices and coordinator wake-route evidence.
                   Owner: engineering, after the exact busy grant check.
                   Acceptance: prove stale or unavailable routes cannot
                     authorize work on a released or overdue grant, and
                     show exact recipient wake evidence separately from
                     delivery in the coordinator's diagnostics.
+                  - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.1`
+                    Status: `done` — verified read-only delivery and native wake diagnostics for the exact grant and recipient.
+                    Owner: engineering, REASONBRAID-REPAIR-2259 after clean `8a60eb210`.
+                    Acceptance: expose one read-only diagnostic for the
+                      exact grant with pinned coordinator and recipient
+                      scopes. Separate durable notice delivery from
+                      observed listener and harness states. Refuse an
+                      unrelated saved role or origin and preserve
+                      grant and listener state.
+                  - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2`
+                    Status: `pending` — verify late notice custody and connect wake evidence to recurring coordination.
+                    Owner: engineering, after the read-only diagnostic.
+                    Acceptance: retain historical delivery evidence for
+                      an ended grant, hold any attempted late start and
+                      surface known wake holds through the supervised
+                      coordinator without a peer-side diagnostic step.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57443,7 +57459,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2` | `pending` | Qualify late notices and coordinator wake-route diagnostics. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2` | `pending` | Verify late notice custody and connect wake evidence to recurring coordination. |
+| 1ops45 | `PEER-COLLAB.6.6.1.3.3.2.2.2.1` | `done` | Added exact read-only grant delivery and recipient wake-state diagnostics. |
 | 1ops44 | `PEER-COLLAB.6.6.1.3.3.2.2.1` | `done` | Verified the exact grant wake waited for the original stock Codex turn to complete. |
 | 1ops43 | `PEER-COLLAB.6.6.1.3.3.2.1` | `done` | Verified unchanged Codex notice and worker across pause and missing-profile recovery. |
 | 1ops42 | `PEER-COLLAB.6.6.1.3.3.1` | `done` | Verified one exact Codex turn from a coordinator grant through loss and replay of the send receipt. |
@@ -105862,3 +105879,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake` and the same command with `--retained-wake` exited 0 with one exact immediate coordinator wake and two ordinary retained wakes, respectively.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the busy hold, completion order and reproduction command. The frontier advances to late notices and coordinator wake-route diagnostics.
 - Commit: REASONBRAID-REPAIR-2258 (leaf PEER-COLLAB.6.6.1.3.3.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2259 | Inspect the exact host grant and recipient wake state
+- Behavior: `--inspect-grant-wake` reads an exact grant and the authenticated recipient's local listener status, giving the host distinct grant, notice and wake observations. It verifies both mailbox bindings and the coordinator-to-holder role, origin and tenant. The output projects listener and native wake labels without message bodies, process identifiers or native session IDs.
+- Limits: The named coordinator and recipient stores are private, ignored paths in the same checkout. The recipient wake fields describe the observed worker. A last attempt may belong to another notice. Late-launch custody, recurring coordination across worktrees and fleet activation remain adjacent work.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Coordinator intake and dispatch persisted delivery evidence independently of the recipient's ability to wake. Previously the host needed a separate lookup and manual correspondence. The new read-only diagnostic binds both observations to the exact grant holder and rechecks the scopes after observation.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake paused` and the same command with `--coordinator-wake missing-profile` exited 0. Both returned one confirmed notice and an independent ready mailbox with its correct paused or missing-profile state, refused an unrelated saved role and a different origin, and preserved the queue byte-for-byte before host restoration.
+- [x] **NO REGRESSION** — The same stock probe exited 0 with `--coordinator-wake busy` and preserved the original turn and subsequent single wake. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with the existing durable intake, scheduling and recurring restart controls.
+- [x] **LOCKSTEP** — The CLI chapter describes the exact selector, required saved bindings, output scope and read-only observations. The harness chapter links directly to the new diagnostic, and the task index advances to late and recurring coordination evidence.
+- Commit: REASONBRAID-REPAIR-2259 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.1).

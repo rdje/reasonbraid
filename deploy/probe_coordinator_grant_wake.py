@@ -1,11 +1,13 @@
 """Fixture mailbox exchange for a real coordinator notice and native receiver."""
 
 import json
+from pathlib import Path
 import subprocess
 import sys
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from coordinate_host import DATABASE
 from coordinate_host_mailbox import GRANT_TYPE, REQUEST_TYPE
 from probe_codex_mailbox_wake import ROOT, require, timestamp
 
@@ -63,7 +65,7 @@ class CoordinatorExchange:
             handler.send_error(409)
         return True
 
-    def issue(self, work, rb, origin, env, peer_cli):
+    def issue(self, work, rb, origin, env, peer_cli, recipient_alias):
         private, queue = work / "coordinator", work / "coordinator-queue"
         private.mkdir(mode=0o700)
         queue.mkdir(mode=0o700)
@@ -77,8 +79,8 @@ class CoordinatorExchange:
         coordinator_env.pop("REASONBRAID_SERVER", None)
         queue_name = queue.relative_to(ROOT).as_posix()
 
-        def run(*command, expected=0):
-            child = subprocess.run(command, cwd=ROOT, env=coordinator_env, capture_output=True,
+        def run(*command, expected=0, command_env=coordinator_env):
+            child = subprocess.run(command, cwd=ROOT, env=command_env, capture_output=True,
                                    text=True, timeout=15)
             require(child.returncode == expected, child.stderr or child.stdout)
             return json.loads(child.stdout) if expected == 0 else child.stderr
@@ -106,4 +108,31 @@ class CoordinatorExchange:
                 and self.notice_attempts == 2, "The restarted coordinator did not settle the same exact notice")
         require(run(*invoke, "--schedule-once")["decision"] == "held" and self.notice_attempts == 2,
                 "The settled grant was sent again")
-        return self.notice["message_id"]
+        recipient_state = Path(env["REASONBRAID_CLI_STATE"]).relative_to(ROOT).as_posix()
+        recipient_binding = json.loads(peer_cli("listener", "health"))["binding"]
+        before = (queue / DATABASE).read_bytes()
+        observed = run(*invoke, "--inspect-grant-wake", grant["grant_id"], "--recipient-mailbox", recipient_alias,
+                       "--recipient-state-dir", recipient_state, "--recipient-binding", recipient_binding)
+        refused = run(*invoke, "--inspect-grant-wake", grant["grant_id"], "--recipient-mailbox", alias,
+                      "--recipient-state-dir", private.relative_to(ROOT).as_posix(),
+                      "--recipient-binding", binding, expected=2)
+        other_origin = work / "recipient-other-origin"
+        other_origin.mkdir(mode=0o700)
+        other_state = other_origin / "state.json"
+        other_state.write_text(json.dumps({"version": 3, "principals": {
+            recipient_alias: {"kind": "role", "id": self.receiver, "tenant": self.tenant, "server": "http://127.0.0.1:9"},
+        }, "threads": {}}), encoding="utf-8")
+        other_state.chmod(0o600)
+        other_env = dict(coordinator_env, REASONBRAID_CLI_STATE=str(other_origin))
+        other_binding = run(rb, "mailbox", "listener", "health", "--as", recipient_alias,
+                            command_env=other_env)["binding"]
+        refused_origin = run(*invoke, "--inspect-grant-wake", grant["grant_id"], "--recipient-mailbox", recipient_alias,
+                             "--recipient-state-dir", other_origin.relative_to(ROOT).as_posix(),
+                             "--recipient-binding", other_binding, expected=2)
+        require(observed["grant_id"] == grant["grant_id"] and observed["request_id"] == grant["request_id"]
+                and observed["grant_state"] == "granted" and observed["delivery"] == {
+                    "state": "confirmed", "notice_message": self.notice["message_id"],
+                } and all("does not match the exact grant holder" in error for error in (refused, refused_origin))
+                and (queue / DATABASE).read_bytes() == before and self.notice_attempts == 2,
+                "The grant wake diagnostic changed the queue or lost exact recipient and delivery scope")
+        return self.notice["message_id"], observed["wake"]

@@ -2145,6 +2145,10 @@ host restored the route. An active ordinary turn held a coordinator
 notice until the same thread finished that turn.
 [Coordinator grant wake check](cli.md#deliver-a-grant-to-the-recorded-requester)
 
+The host can read the original grant receipt and the verified recipient's
+local wake state together when both stores are in its checkout.
+[Inspect the granted peer's wake state](cli.md#inspect-the-granted-peers-wake-state)
+
 In the planned rollout, onboarding activates the required notifications,
 mailbox subscriptions, and always-on watcher for all five harnesses. The
 host will bring existing enrollments to the same defaults and keep their

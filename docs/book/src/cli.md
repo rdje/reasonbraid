@@ -2306,8 +2306,11 @@ Omit `--saved-state-dir` to discover the default `.reasonbraid-cli`
 store, or use `--catalog` to select an existing private worktree catalog.
 A new job reports `{"state":"loaded","label":"…"}`. Repeating the same
 configuration for a loaded job reports `present` and reuses its native
-process. Add `--remove` to the same command and environment to remove that
-exact registration. The output state is `removed` or `absent`. If a
+process. On every launch, the supervisor checks the retained physical
+worktree fingerprint before opening the mailbox store or its report.
+If the directory is later occupied by a different Git root, startup
+refuses that scope. Use the same command and environment with `--remove`
+to unregister that job. The output state is `removed` or `absent`. If a
 different definition already uses the label, the command reports a
 conflict and preserves that definition.
 

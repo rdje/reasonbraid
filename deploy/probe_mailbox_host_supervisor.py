@@ -2451,6 +2451,13 @@ def probe_login_reconciliation(rb, work):
         require(job["WorkingDirectory"] == str(data.parent) and "UserName" not in job
                 and stat.S_IMODE(original_file.st_mode) == 0o600 and job["RunAtLoad"] and job["KeepAlive"],
                 "The installed login definition lost its verified private worktree scope")
+        alternate_root = work / "different-worktree"
+        alternate_data = fixture_worktree(alternate_root)
+        refused = subprocess.run([*job["ProgramArguments"], "--once"], cwd=alternate_root,
+                                 env=job["EnvironmentVariables"], capture_output=True, text=True, timeout=15)
+        require(refused.returncode == 2 and "does not match the authorized fingerprint" in refused.stderr
+                and not (alternate_data / "host.jsonl").exists() and not (alternate_data / "cli").exists(),
+                "The installed supervisor accepted a different worktree at startup")
         for operation in ((), ("--remove",)):
             require("A different login definition" in run(*operation, expected=2, report=".mailbox/other.jsonl")
                     and definition.read_bytes() == original,

@@ -201,6 +201,7 @@ def main():
             job = launch_daemon(args.catalog, args.report_file, worktree=worktree,
                                 saved_state_dir=args.saved_state_dir, ownership_state_dir=args.ownership_state_dir)
             job.pop("UserName")
+            job["ProgramArguments"].extend(("--if-worktree", args.if_worktree))
             state = reconcile(job, native_directory, worktree, store, remove=args.remove)
             print(json.dumps({"state": state, "label": job["Label"]}))
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:

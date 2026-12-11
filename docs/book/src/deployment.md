@@ -47,7 +47,8 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
    On macOS, the verified owning supervisor refreshes the role's wake
    observation during each recovery pass when configured with the private
    host registry. The host can register this supervisor as a macOS
-   login job for an authorized worktree.
+   login job for an authorized worktree. Each native launch verifies the
+   recorded worktree identity before accessing the peer's saved state.
    [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
    [Owned worktree wake observation](cli.md#observe-wake-from-the-owning-worktree) ·
    [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login)

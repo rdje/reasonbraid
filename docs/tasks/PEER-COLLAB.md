@@ -55521,6 +55521,22 @@ silently promoted.
                         the native job with no peer administrative action.
                         Keep runtime authority and live fleet activation
                         in their existing tasks.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.6`
+                      Status: `done` — verified the authorized physical worktree across native supervisor startup.
+                      Owner: engineering, REASONBRAID-REPAIR-2270 after clean `a39b9b276`, required before fleet installation.
+                      Reproduction: inspect the login definition emitted by
+                        REASONBRAID-REPAIR-2269. Registration verifies the
+                        fingerprint but the supervisor invocation carries
+                        only a working-directory path and scoped arguments.
+                      Impact: later startup does not distinguish the original
+                        verified worktree from a different Git root at the
+                        same directory path.
+                      Acceptance: keep the exact authorized fingerprint
+                        in the native program arguments and recheck it before
+                        opening the saved state or report. Verify a normal
+                        authorized launch and that a different fixture Git
+                        root cannot run the saved definition. Preserve
+                        ordinary scoped supervisor compatibility.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -57602,6 +57618,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5` | `pending` | Carry verified compliance and reminder settings through the native host registration. |
+| 1ops55 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.6` | `done` | The native supervisor rechecks the approved physical worktree before opening mailbox state or its report. |
 | 1ops54 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4` | `done` | The host installed and reconciled exact macOS login jobs for isolated authorized worktrees. |
 | 1ops53 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2` | `done` | The native owning supervisor refreshes private wake evidence through restart and later enrollment. |
 | 1ops52 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1` | `done` | Verified fresh private registry evidence and its original receipt across a macOS dispatcher restart. |
@@ -106150,3 +106167,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` exited 0. `plutil` validated both generated definitions and their exact commands still ran configured recovery and compliance in ordinary and separate fixture worktrees.
 - [x] **LOCKSTEP** — CLI examples, deployment and the process map describe registration authority, recurring discovery and exact removal. Next, carry the existing compliance ledger and authorized reminder configuration into the normal registration command.
 - Commit: REASONBRAID-REPAIR-2269 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.6
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2270 | Pin the authorized worktree across macOS mailbox startup
+- Behavior: The registrar retains the exact approved worktree fingerprint in the native program arguments. On every startup the supervisor derives its current physical fingerprint and verifies the match before selecting saved mailbox state or opening the report. The native job still retains the workspace-relative catalog and report selectors.
+- Limits: The checks used isolated login jobs and a separate fixture root. Production enrollment and system boot remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The registrar checked the physical worktree but saved only its working-directory path as the launch context. A later supervisor startup had no approved identity to compare with its current root. The command now retains and revalidates the approved fingerprint.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile` exited 0 with two real macOS login jobs. Each approved job ran normally, and the installed command started from a different fixture Git root returned the fingerprint refusal before opening a mailbox store or creating the report. Repeat reconciliation and exact removal passed, and both native registrations were verified absent.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` exited 0. Both older generated native definitions passed `plutil` and their ordinary or scoped recovery and compliance commands still ran.
+- [x] **LOCKSTEP** — CLI and deployment describe the retained identity and supervisor startup check. Next, carry the existing compliance ledger and authorized reminder configuration into the native registration command.
+- Commit: REASONBRAID-REPAIR-2270 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.6).

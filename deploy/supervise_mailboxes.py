@@ -923,6 +923,7 @@ def main():
     mode.add_argument("--cancel-owner-transfer", metavar="ROLE", help="revoke a pending authorization at its source")
     parser.add_argument("--transfer-destination", help="fingerprint from the authorized destination worktree")
     parser.add_argument("--if-binding", help="exact mailbox binding for the wake observation")
+    parser.add_argument("--if-worktree", help="authorized worktree fingerprint required at startup")
     parser.add_argument("--publish-wake-observation", action="store_true", help="also retain the wake observation in the host registry")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
@@ -940,6 +941,8 @@ def main():
         parser.error("--prepare-owner-transfer requires the exact --transfer-destination worktree fingerprint")
     if args.ownership_worktree_id and not args.worktree:
         parser.error("--ownership-worktree-id requires --worktree")
+    if args.if_worktree is not None and (not args.worktree or not re.fullmatch(r"[0-9a-f]{64}", args.if_worktree)):
+        parser.error("--if-worktree requires --worktree and the exact worktree fingerprint")
     if transfer is not None and (not args.worktree or args.ownership_state_dir is None or args.catalog is not None
                                  or not saved_name(transfer[1])):
         parser.error("owner transfer requires --worktree, --ownership-state-dir and one saved role")
@@ -957,10 +960,13 @@ def main():
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
-            if args.ownership_worktree_id:
+            if args.ownership_worktree_id or args.if_worktree is not None:
                 preferred, _ = worktree_fingerprints(worktree, volume_identity(worktree))
-                print(json.dumps({"worktree_id": preferred}))
-                return 0
+                if args.if_worktree is not None and args.if_worktree != preferred:
+                    raise ValueError("The supervisor worktree does not match the authorized fingerprint.")
+                if args.ownership_worktree_id:
+                    print(json.dumps({"worktree_id": preferred}))
+                    return 0
             catalog = select_catalog(args.catalog, args.saved_state_dir, worktree)
             if args.observe_wake is not None:
                 enrollment = {"role": args.observe_wake, "working_directory": ".", "state_directory": catalog.directory}

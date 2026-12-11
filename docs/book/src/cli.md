@@ -3441,7 +3441,9 @@ grant.
 The coordinator selects the oldest eligible request. It checks physical
 memory use and macOS memory pressure immediately before admission. The
 default cap is 86% of physical RAM, including the requested additional
-peak. `grant --max-used-percent PERCENT` changes that decision's cap.
+peak. `grant --max-used-percent PERCENT` accepts a whole percentage from
+1 through 88. The host ceiling is 88%, and the projection may equal the
+selected cap when memory pressure is normal.
 Missing memory evidence, elevated pressure or insufficient headroom
 leaves the request waiting. A single database transaction admits one
 holder across coordinator processes using this checkout.

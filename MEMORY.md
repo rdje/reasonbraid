@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2210` — apply exact linked holder reports and replay their verified receipts across later grants. The rebuilt-CLI fixture and durable queue regression passed.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.6.6.1.4.1` (`pending`).
-- next_action: Enforce the 88% physical-memory ceiling and admit compatible concurrent grants while preserving exact authority and old queues. Continue mandatory default-on wake qualification across five harnesses and confirm both services before the peers return. Keep ARCHOGEN visibility investigation postponed. Guide 35 remains live on `d8661d5d988e`.
+- latest_commit: `REASONBRAID-REPAIR-2211` — the coordinator enforces the 88% host admission ceiling and retains the 86% default. The focused queue probe passed.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.6.6.1.4.1.2` (`pending`).
+- next_action: Admit compatible shared grants using bounded memory reservations and preserve existing exclusive grants and exact releases. Keep mandatory default-on wake qualification active across all five harnesses before opening the fleet. Keep ARCHOGEN visibility investigation postponed. Guide 35 remains live on `d8661d5d988e`.

@@ -10,7 +10,7 @@ import sys
 from tempfile import mkdtemp
 from uuid import uuid4
 
-from coordinate_host import DATABASE, ROOT
+from coordinate_host import DATABASE, ROOT, grant as grant_request
 from project_env import local_directory
 
 
@@ -52,6 +52,15 @@ def probe(work):
         return ["submit", request_id, "--role", f"rol_{uuid4()}", "--duration-seconds", str(duration),
                 "--peak-bytes", str(peak)]
 
+    refused = run("grant", "--max-used-percent", "89", exit_code=2)
+    require("between 1 and 88" in refused and not any(work.iterdir()),
+            "An excessive cap reached the queue database")
+    try:
+        grant_request(None, 89, base, lambda: None, lambda: base)
+    except ValueError as error:
+        require("between 1 and 88" in str(error), "The internal cap refusal reported the wrong limit")
+    else:
+        raise RuntimeError("The internal grant path accepted an excessive cap")
     require(run("status")["queue"] == [] and not any(work.iterdir()), "Uninitialized status created state")
     (work / DATABASE).touch(mode=0o600)
     require(run("status")["holder"] is None and (work / DATABASE).stat().st_size == 0,
@@ -77,7 +86,15 @@ def probe(work):
             and refused["memory"]["projected_used_bytes"] == 861 and run("status")["holder"] is None,
             "An over-limit estimate started or silently bypassed the oldest eligible request")
 
-    arguments = command(["grant"], base, 300, 1)
+    stricter = run("grant", "--max-used-percent", "85")
+    require(stricter["decision"] == "insufficient_headroom"
+            and stricter["memory"]["max_used_percent"] == 85, "A stricter explicit cap was ignored")
+    over_ceiling = run("grant", "--max-used-percent", "88", available=279)
+    require(over_ceiling["decision"] == "insufficient_headroom"
+            and over_ceiling["memory"]["projected_used_bytes"] == 881,
+            "A grant exceeded the hard physical-memory ceiling")
+
+    arguments = command(["grant", "--max-used-percent", "88"], base, 280, 1)
     with (subprocess.Popen(arguments, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as one,
           subprocess.Popen(arguments, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as two):
         decisions = []
@@ -95,6 +112,8 @@ def probe(work):
     require(granted["decision"] == "granted" and held["decision"] == "held"
             and held["request"]["grant_id"] == grant and held["request"]["request_id"] == first,
             "Independent coordinators offered overlapping grants")
+    require(granted["memory"]["projected_used_bytes"] == 880,
+            "Admission at the exact 88 percent ceiling did not retain its evidence")
     durable = run("status")["holder"]
     require(durable["admission"] == granted["memory"] and durable["expected_end"] == base + 60,
             "The grant or its decision evidence was lost when the process exited")

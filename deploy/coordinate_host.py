@@ -24,6 +24,8 @@ SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
 GRANT_REPORTS_SCHEMA_VERSION = 4
 SCHEMA_VERSION = GRANT_REPORTS_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
+DEFAULT_HOST_USED_PERCENT = 86
+MAX_HOST_USED_PERCENT = 88
 TABLE = """
 CREATE TABLE requests (
     position INTEGER PRIMARY KEY,
@@ -92,6 +94,11 @@ def positive_integer(value):
     if not 0 < number <= MAX_SQL_INTEGER:
         raise argparse.ArgumentTypeError("expected a positive integer within the storage range")
     return number
+
+
+def require_memory_cap(percent):
+    if type(percent) is not int or not 1 <= percent <= MAX_HOST_USED_PERCENT:
+        raise ValueError(f"--max-used-percent must be between 1 and {MAX_HOST_USED_PERCENT}")
 
 
 def offset_timestamp(value):
@@ -246,6 +253,7 @@ def bind_mailbox_request(db, request_id, message_id, authority):
 
 
 def grant(db, max_used_percent, now, read_memory, clock):
+    require_memory_cap(max_used_percent)
     if db is None:
         return {"decision": "no_waiting_request"}
     active = holder(db)
@@ -333,7 +341,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     inspect = commands.add_parser("status", help="read the current holder and queue without acquiring a grant")
     inspect.add_argument("--request", type=identifier, help="look up one request, including its released grant")
     admit = commands.add_parser("grant", help="admit the oldest eligible request using fresh host memory evidence")
-    admit.add_argument("--max-used-percent", type=positive_integer, default=86, metavar="1–99")
+    admit.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
+                       metavar=f"1–{MAX_HOST_USED_PERCENT}")
     for action, help_text in (("start", "record the observed start of the exact host grant"),
                               ("release", "release the exact host grant when the work has stopped")):
         command = commands.add_parser(action, help=help_text)
@@ -341,10 +350,10 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     withdraw = commands.add_parser("cancel", help="withdraw a request before it receives a grant")
     withdraw.add_argument("request_id", type=identifier)
     args = parser.parse_args(argv)
-    if args.action == "grant" and args.max_used_percent >= 100:
-        parser.error("--max-used-percent must be between 1 and 99")
     os.umask(0o077)
     try:
+        if args.action == "grant":
+            require_memory_cap(args.max_used_percent)
         with queue_database(state_directory, change=args.action != "status", create=args.action == "submit") as db:
             now = int(clock())
             if args.action == "status":

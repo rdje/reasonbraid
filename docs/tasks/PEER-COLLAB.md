@@ -56682,13 +56682,32 @@ silently promoted.
             Support the director's 14-peer workload on a 24 GB unified-memory
             host, with fair access for every peer's feasible work.
           - ID: `PEER-COLLAB.6.6.1.4.1`
-            Status: `pending` — preserve exact grant authority across shared and exclusive admission.
+            Status: `active` — preserve exact grant authority across shared and exclusive admission.
             Owner: engineering, capacity model, queue migration, and compatible grant selection.
             Acceptance: retain existing holders on upgrade, reserve bounded
               additional demand, account for demand already reflected in
               measured RAM, and admit one or several requests atomically.
               Hold work that lacks a defensible estimate or enough headroom.
               Refuse admission settings above 88% and preserve stricter caps.
+            - ID: `PEER-COLLAB.6.6.1.4.1.1`
+              Status: `done` — verified the 88% hard admission ceiling.
+              Owner: engineering, REASONBRAID-REPAIR-2211 after clean `3c74fc2fd`.
+              Reproduction: the existing single-holder command accepts
+                `grant --max-used-percent 99`, above the director's ceiling.
+                A caller can use that value even with an empty store.
+              Acceptance: keep the current stricter default. Refuse values
+                above 88% before changing the queue, safeguard the internal
+                grant path, and verify that an exact 88% projection is allowed.
+            - ID: `PEER-COLLAB.6.6.1.4.1.2`
+              Status: `pending` — admit compatible shared grants without weakening exact releases.
+              Owner: engineering, shared reservation migration after the cap is enforced.
+              Acceptance: preserve the exclusivity of existing reservations.
+                Qualify multiple concurrent grants and their independent
+                lifecycle evidence from the ordinary coordinator entry points.
+                Host-wide exclusivity must correspond to an actual shared
+                dependency or timing need. On December 11 SpecForge confirmed
+                its own corpus guard did not apply to a separate checkout
+                (`msg_01a2644fb0d679e1b85861ba42c9e07f`).
           - ID: `PEER-COLLAB.6.6.1.4.2`
             Status: `pending` — monitor pressure and enforce recovery within workload authority.
             Owner: engineering, sustained pressure and peer coordination.
@@ -56867,7 +56886,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.1` | `pending` | Enforce the 88% ceiling and admit compatible shared grants without losing exact grant authority. |
+| 1 | `PEER-COLLAB.6.6.1.4.1.2` | `pending` | Admit compatible shared grants without losing exact grant authority. |
+| 1ops6 | `PEER-COLLAB.6.6.1.4.1.1` | `done` | Verified the 88% ceiling and stricter operator caps. |
 | 1ops5 | `PEER-COLLAB.6.6.1.2.2.3.1` | `done` | Verified exact holder start and release reports and durable replay. |
 | 1ops4 | `PEER-COLLAB.6.6.1.2.2.2` | `done` | Verified exact grant delivery and recovered receipt without duplicating mail. |
 | 1ops3 | `PEER-COLLAB.6.6.1.2.2.1` | `done` | Verified durable mailbox origin, exact retries and preservation of prior holders. |
@@ -104659,3 +104679,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt mailbox fixture preserved earlier queue and grant provenance through upgrade, and `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 through the ordinary local queue entry points.
 - [x] **LOCKSTEP** — Document the linked report and replay procedure and the planned default-on watcher, shared host admission and peer readiness gates.
 - Commit: REASONBRAID-REPAIR-2210 (leaf PEER-COLLAB.6.6.1.2.2.3.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.1.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2211 | Enforce the 88 percent host admission ceiling
+- Behavior: require a whole cap from 1 through 88 at the CLI and inside the grant decision. Keep the 86% default, accept a projected use equal to the selected cap under normal pressure, and refuse a higher projection.
+- Limits: verified through the local coordinator with synthetic physical-memory readings. Shared admission and live pressure recovery remain in the next capacity slices.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous local command accepted caps through 99. A fixture invocation of `grant --max-used-percent 99` returned a normal empty-queue decision, confirming that the override skipped the director's new ceiling.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0. It refused a cap of 89 before creating the queue and inside the grant function, respected a stricter cap, refused a projection of 88.1%, and admitted exactly 88% with recorded evidence.
+- [x] **NO REGRESSION** — The same probe retained the 86% default decision, pressure and missing-memory holds, exclusive grant arbitration, and exact start and release behavior.
+- [x] **LOCKSTEP** — Document the supported operator cap and exact threshold in the CLI chapter.
+- Commit: REASONBRAID-REPAIR-2211 (leaf PEER-COLLAB.6.6.1.4.1.1).

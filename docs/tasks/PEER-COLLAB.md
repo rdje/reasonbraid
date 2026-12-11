@@ -56838,8 +56838,8 @@ silently promoted.
                 notices without duplicating reservations or bypassing the
                 pinned mailbox authority.
             - ID: `PEER-COLLAB.6.6.1.3.2.2`
-              Status: `pending` — apply and acknowledge exact coordinator messages automatically.
-              Owner: engineering, after the isolated scheduling pass.
+              Status: `done` — verified exact coordinator inbox intake and durable acknowledgement.
+              Owner: engineering, REASONBRAID-REPAIR-2242 after clean `519c03afa`.
               Acceptance: accept typed authorized requests and holder
                 reports from the pinned mailbox in lifecycle order. Settle
                 acknowledgements after durable acceptance while preserving
@@ -57270,7 +57270,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.2.2` | `pending` | Apply authenticated inbox requests and exact holder reports before acknowledging their messages. |
+| 1 | `PEER-COLLAB.6.6.1.3.2.3` | `pending` | Supervise recurring coordinator passes at native startup and qualify isolated restart. |
+| 1ops28 | `PEER-COLLAB.6.6.1.3.2.2` | `done` | Verified durable inbox intake, ordered holder reports and exact ACK retry. |
 | 1ops26 | `PEER-COLLAB.6.6.1.3.2.1` | `done` | Verified monitored scheduling, an exact durable reservation and notice retry. |
 | 1ops27 | `PEER-COLLAB.6.6.1.3.2.4` | `pending` | Reconcile expired uncertain grant notices before live coordinator rollout. |
 | 1ops25 | `PEER-COLLAB.6.6.1.2.2.4` | `done` | Verified accepted intake replay after acknowledgement and a concurrent inbox change. |
@@ -105469,3 +105470,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe preserved exact manual intake, delivery and holder lifecycle. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` exited 0 and preserved both protected turns while using compatible spare capacity.
 - [x] **LOCKSTEP** — The coordinator chapter documents each pass, scoped authority, pressure caps and notice retry, with the remaining native and reconciliation work identified.
 - Commit: REASONBRAID-REPAIR-2241 (leaf PEER-COLLAB.6.6.1.3.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.2.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2242 | Apply and acknowledge a coordinator inbox page
+- Behavior: `--intake-once` reads one page under the pinned mailbox authority, applies verified typed requests and holder reports in inbox order, and acknowledges their exact IDs after durable acceptance. An uncertain ACK can replay the committed effect. Other messages stay in the inbox. The result reports accepted, rejected and ignored messages and the cursor for continuation.
+- Limits: The checks used the rebuilt CLI, a private fixture queue and a loopback mailbox. Periodic native supervision, expired notice reconciliation and live fleet qualification remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The service could schedule previously accepted requests, but intake and holder transitions still needed separate operator-selected message IDs and acknowledgements. The bounded pass reuses those exact transition rules and records each effect before ACK.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. The pass followed a page continuation, refused a rebound mailbox, preserved unrelated and unauthorized messages, applied start before release, and retried a lost ACK without duplicating the request. The fixture read the committed source or report before answering each ACK.
+- [x] **NO REGRESSION** — The same rebuilt-CLI probe passed exact manual message replay, queue migration, monitored scheduling, notice retry and exact expired-notice retention.
+- [x] **LOCKSTEP** — The coordinator chapter documents the pass, accepted and rejected outputs, acknowledgement recovery and cursor handling.
+- Commit: REASONBRAID-REPAIR-2242 (leaf PEER-COLLAB.6.6.1.3.2.2).

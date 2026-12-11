@@ -3841,9 +3841,9 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launc
 
 Managed startup covers the pressure monitor. The local launcher enforces
 pre-start checks and supports scoped pressure recovery. The recovery
-command can settle verified detached claims. An operator can schedule and
-deliver one exact grant in a single pass. Automatic inbox processing and
-native startup of the coordinator service remain in development.
+command can settle verified detached claims. The coordinator can process
+an inbox page and schedule and deliver a grant through separate bounded
+passes. Native startup of the coordinator service remains in development.
 
 #### Admit an exact peer request from a coordinator mailbox
 
@@ -3978,9 +3978,36 @@ with the local `coordinate_host.py release` command.
 Acknowledge the report after the command succeeds. Repeating an accepted
 report returns the saved grant and its recorded times, even after inbox
 acknowledgement or a later grant. A second report cannot replace the first,
-and a late reply cannot act on a newer holder. Automatic report intake,
-qualified check-ins for queue grants, and service startup remain in
-development.
+and a late reply cannot act on a newer holder. Qualified check-ins for
+queue grants and service startup remain in development.
+
+#### Apply and acknowledge a coordinator inbox page
+
+Use the saved coordinator mailbox and approved roles to process the oldest
+waiting page. The pass accepts versioned requests and linked reports using
+the same rules as exact-message intake. It acknowledges a message only after
+the resulting request or holder transition is in the durable queue.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --intake-once \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
+```
+
+The JSON result identifies accepted messages and their acknowledgement
+status. An `acknowledged: false` result means the queue change is already
+saved and the acknowledgement is unconfirmed. If the message is still
+waiting on the next sweep, the pass reuses the saved result and retries
+the acknowledgement. Rejected messages show their reason and stay in
+the inbox along with unrelated messages. The server still records its
+normal read receipts for message bodies the pass reads.
+
+Pass a non-null `next` cursor back with `--after "$CURSOR"` to continue
+the sweep. The pass examines up to 50 entries using a 15-second work
+budget. When `page_complete` is false, `next` resumes after the most
+recent entry examined. Start again without the cursor after reaching
+the end to reconsider remaining messages. For example, a release that
+arrived before its start report stays waiting until the start is recorded.
 
 ## What happens per command
 

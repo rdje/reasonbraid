@@ -29,6 +29,13 @@ GRANT_TYPE = "reasonbraid.host.grant.v1"
 REPORT_TYPE = "reasonbraid.host.report.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
 OPTIONAL_FIELDS = {"earliest", "pausable", "shared"}
+INBOX_PASS_SECONDS = 15
+INBOX_PAGE_LIMIT = 50
+ACK_TIMEOUT_SECONDS = 3
+
+
+class RejectedInboxMessage(ValueError):
+    """The pinned inbox supplied a message that cannot be applied."""
 
 
 def message_id(value):
@@ -43,28 +50,43 @@ def binding_digest(value):
     return value
 
 
-def read_message(executable, authority, wanted, env):
+def inbox_cursor(value):
+    if not isinstance(value, str) or not 1 <= len(value) <= 4096 or "\0" in value:
+        raise ValueError("Invalid coordinator inbox cursor.")
+    return value
+
+
+def read_inbox_page(executable, authority, env, after, remaining):
     command = [str(executable), "mailbox", "inbox", f"--as={authority['role_id']}",
-               f"--server={authority['server']}", "--limit=50", "--json"]
+               f"--server={authority['server']}", f"--limit={INBOX_PAGE_LIMIT}", "--json"]
+    cursor_arg = [] if after is None else [f"--after={inbox_cursor(after)}"]
+    try:
+        result = subprocess.run([*command, *cursor_arg], cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=remaining)
+    except subprocess.TimeoutExpired as error:
+        raise ValueError("Coordinator inbox inspection timed out.") from error
+    if result.returncode != 0:
+        raise ValueError("Could not read the pinned coordinator mailbox.")
+    try:
+        page = json.loads(result.stdout, object_pairs_hook=unique_fields)
+    except ValueError as error:
+        raise ValueError("Invalid coordinator inbox page.") from error
+    if (not isinstance(page, dict) or not isinstance(page.get("messages"), list)
+            or len(page["messages"]) > INBOX_PAGE_LIMIT
+            or "next" not in page or any(not isinstance(row, dict) for row in page["messages"])):
+        raise ValueError("Invalid coordinator inbox page.")
+    return page
+
+
+def read_message(executable, authority, wanted, env):
     cursors = set()
     next_cursor = None
-    deadline = time.monotonic() + 15
+    deadline = time.monotonic() + INBOX_PASS_SECONDS
     while True:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise ValueError("Coordinator inbox inspection timed out.")
-        cursor_arg = [] if next_cursor is None else [f"--after={next_cursor}"]
-        result = subprocess.run([*command, *cursor_arg], cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=remaining)
-        if result.returncode != 0:
-            raise ValueError("Could not read the pinned coordinator mailbox.")
-        try:
-            page = json.loads(result.stdout, object_pairs_hook=unique_fields)
-        except ValueError as error:
-            raise ValueError("Invalid coordinator inbox page.") from error
-        if (not isinstance(page, dict) or not isinstance(page.get("messages"), list)
-                or "next" not in page or any(not isinstance(row, dict) for row in page["messages"])):
-            raise ValueError("Invalid coordinator inbox page.")
+        page = read_inbox_page(executable, authority, env, next_cursor, remaining)
         matching = [row for row in page["messages"] if row.get("message_id") == wanted]
         if len(matching) > 1:
             raise ValueError("The coordinator inbox returned duplicate message IDs.")
@@ -73,8 +95,7 @@ def read_message(executable, authority, wanted, env):
         next_cursor = page["next"]
         if next_cursor is None:
             raise ValueError("The request is absent from the pinned coordinator mailbox.")
-        if (not isinstance(next_cursor, str) or not 1 <= len(next_cursor) <= 4096
-                or "\0" in next_cursor or next_cursor in cursors):
+        if inbox_cursor(next_cursor) in cursors:
             raise ValueError("Invalid coordinator inbox cursor.")
         cursors.add(next_cursor)
 
@@ -153,6 +174,15 @@ def saved_intake(db, wanted, authority, allowed):
     return {"source_message": wanted, "request": describe(request, int(time.time())), "replayed": True}
 
 
+def admit_bound(db, wanted, terms, authority, allowed):
+    prior = saved_intake(db, wanted, authority, allowed)
+    if prior is not None:
+        return prior
+    result = submit(db, terms, int(time.time()))
+    bind_mailbox_request(db, terms.request_id, wanted, authority)
+    return {"source_message": wanted, **result}
+
+
 def admit(args, state_directory):
     wanted = args.message_id
     allowed = set(args.allow_role)
@@ -179,13 +209,9 @@ def admit(args, state_directory):
         recheck()
         with queue_database(state_directory, change=True, create=True) as db:
             recheck()
-            prior = saved_intake(db, wanted, authority, allowed)
-            if prior is not None:
-                return prior
-            result = submit(db, terms, int(time.time()))
-            bind_mailbox_request(db, terms.request_id, wanted, authority)
+            result = admit_bound(db, wanted, terms, authority, allowed)
             recheck()
-    return {"source_message": wanted, **result}
+    return result
 
 
 def send_grant(executable, authority, active, source_message, env):
@@ -325,6 +351,28 @@ def report_replay(db, prior, wanted, authority, allowed):
             "request": describe(request, int(time.time())), "replayed": True}
 
 
+def apply_report_bound(db, wanted, sender, terms, authority, allowed):
+    prior = saved_report(db, wanted)
+    if prior is not None:
+        return report_replay(db, prior, wanted, authority, allowed)
+    grant_id, action, notice_id = terms
+    request = grant_row(db, grant_id)
+    if request is None or request["released_at"] is not None:
+        raise ValueError("The report does not name a current host grant.")
+    source = grant_source(db, request, authority, allowed)
+    if sender != request["role"] or notice_id != source["notice_message_id"]:
+        raise ValueError("The report must be a reply from the holder to the settled grant notice.")
+    if action == "release" and request["started_at"] is None:
+        raise ValueError("Record an actual start before accepting a release report.")
+    if db.execute("SELECT 1 FROM mailbox_grant_reports WHERE grant_id = ? AND action = ?",
+                  (grant_id, action)).fetchone() is not None:
+        raise ValueError("A different mailbox report already recorded this grant action.")
+    result = change_grant(db, action, grant_id, int(time.time()))
+    db.execute("INSERT INTO mailbox_grant_reports (message_id, grant_id, action) VALUES (?, ?, ?)",
+               (wanted, grant_id, action))
+    return {"report_message": wanted, "action": action, "request": result["request"], "replayed": False}
+
+
 def apply_report(args, state_directory):
     wanted = args.apply_report
     with pinned_mailbox(args, "holder report inspection") as (executable, authority, env, recheck):
@@ -334,27 +382,97 @@ def apply_report(args, state_directory):
                 recheck()
                 return report_replay(db, prior, wanted, authority, args.allow_role)
         message = read_message(executable, authority, wanted, env)
-        grant_id, action, notice_id = report_terms(message)
+        terms = report_terms(message)
         with queue_database(state_directory, change=True) as db:
             recheck()
-            prior = saved_report(db, wanted)
-            if prior is not None:
-                return report_replay(db, prior, wanted, authority, args.allow_role)
-            request = grant_row(db, grant_id)
-            if request is None or request["released_at"] is not None:
-                raise ValueError("The report does not name a current host grant.")
-            source = grant_source(db, request, authority, args.allow_role)
-            if message.get("sender_id") != request["role"] or notice_id != source["notice_message_id"]:
-                raise ValueError("The report must be a reply from the holder to the settled grant notice.")
-            if action == "release" and request["started_at"] is None:
-                raise ValueError("Record an actual start before accepting a release report.")
-            if db.execute("SELECT 1 FROM mailbox_grant_reports WHERE grant_id = ? AND action = ?",
-                          (grant_id, action)).fetchone() is not None:
-                raise ValueError("A different mailbox report already recorded this grant action.")
-            result = change_grant(db, action, grant_id, int(time.time()))
-            db.execute("INSERT INTO mailbox_grant_reports (message_id, grant_id, action) VALUES (?, ?, ?)",
-                       (wanted, grant_id, action))
-    return {"report_message": wanted, "action": action, "request": result["request"], "replayed": False}
+            result = apply_report_bound(db, wanted, message.get("sender_id"), terms, authority, args.allow_role)
+            recheck()
+    return result
+
+
+def coordinator_type(message):
+    body = message.get("body")
+    if message.get("kind") not in ("other", "reply") or not isinstance(body, str) or len(body.encode()) > 4096:
+        return None
+    try:
+        data = json.loads(body)
+    except (ValueError, RecursionError):
+        return None
+    offered = data.get("type") if isinstance(data, dict) else None
+    return offered if offered in (REQUEST_TYPE, REPORT_TYPE) else None
+
+
+def record_inbox_message(state_directory, message, wanted, offered, authority, allowed, recheck, verify):
+    request = offered == REQUEST_TYPE
+    try:
+        terms = request_terms(message, wanted, allowed) if request else report_terms(message)
+    except (ValueError, argparse.ArgumentTypeError) as error:
+        raise RejectedInboxMessage(str(error)) from error
+    with queue_database(state_directory, change=True, create=request, check_identity=verify) as db:
+        recheck()
+        try:
+            if request:
+                result = admit_bound(db, wanted, terms, authority, allowed)
+            else:
+                result = apply_report_bound(db, wanted, message.get("sender_id"), terms, authority, allowed)
+        except ValueError as error:
+            raise RejectedInboxMessage(str(error)) from error
+        recheck()
+    return result
+
+
+def acknowledge_message(executable, authority, wanted, env, remaining):
+    if remaining <= 0:
+        return False
+    command = [str(executable), "mailbox", "ack", wanted, f"--as={authority['role_id']}",
+               f"--server={authority['server']}"]
+    try:
+        result = subprocess.run(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=min(remaining, ACK_TIMEOUT_SECONDS))
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
+
+
+def intake_once(args, state_directory):
+    allowed = set(args.allow_role)
+    deadline = time.monotonic() + INBOX_PASS_SECONDS
+    with (pinned_mailbox(args, "coordinator inbox pass") as (executable, authority, env, recheck),
+          pin_queue_identity() as (verify, _)):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ValueError("Coordinator inbox inspection timed out.")
+        page = read_inbox_page(executable, authority, env, args.after, remaining)
+        messages = page["messages"]
+        ids = [message_id(message.get("message_id")) for message in messages]
+        if len(set(ids)) != len(ids):
+            raise ValueError("The coordinator inbox returned duplicate message IDs.")
+        next_cursor = page["next"]
+        if next_cursor is not None and (inbox_cursor(next_cursor) == args.after or not messages):
+            raise ValueError("The coordinator inbox pagination did not advance.")
+        recheck()
+        result = {"accepted": [], "rejected": [], "ignored": 0, "next": args.after, "page_complete": False}
+        for wanted, message in zip(ids, messages):
+            if time.monotonic() >= deadline:
+                return result
+            result["next"] = wanted
+            offered = coordinator_type(message)
+            if offered is None:
+                result["ignored"] += 1
+                continue
+            try:
+                recorded = record_inbox_message(state_directory, message, wanted, offered, authority,
+                                                allowed, recheck, verify)
+            except RejectedInboxMessage as error:
+                result["rejected"].append({"message_id": wanted, "reason": str(error)})
+                continue
+            recheck()
+            acknowledged = acknowledge_message(executable, authority, wanted, env, deadline - time.monotonic())
+            recheck()
+            result["accepted"].append({"message_id": wanted, "replayed": recorded["replayed"],
+                                       "acknowledged": acknowledged})
+        return {**result, "next": next_cursor, "page_complete": True}
 
 
 def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory,
@@ -365,6 +483,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("--deliver-grant", type=identifier, help="deliver the exact current grant")
     operation.add_argument("--apply-report", type=message_id, help="apply an exact holder reply")
     operation.add_argument("--schedule-once", action="store_true", help="schedule and deliver at most one exact grant")
+    operation.add_argument("--intake-once", action="store_true", help="apply and acknowledge one coordinator inbox page")
     parser.add_argument("--mailbox", required=True, help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", required=True, help="private saved state relative to the checkout")
     parser.add_argument("--binding", required=True, type=binding_digest, help="exact verified coordinator mailbox binding")
@@ -372,20 +491,26 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                         help="canonical role approved for host windows, repeat for more roles")
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")
+    parser.add_argument("--after", help="resume the coordinator inbox pass after this cursor")
     args = parser.parse_args(argv)
     if not args.schedule_once and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once")
+    if not args.intake_once and args.after is not None:
+        parser.error("--after requires --intake-once")
     os.umask(0o077)
     try:
         if args.schedule_once:
             report = schedule_once(args, state_directory, read_memory, read_boot, ticks)
-            print(json.dumps({"evaluated_at": int(time.time()), **report}, sort_keys=True))
-            return 0
-        if args.apply_report:
-            run = apply_report
+            result = {"evaluated_at": int(time.time()), **report}
+        elif args.intake_once:
+            result = intake_once(args, state_directory)
+        elif args.apply_report:
+            result = apply_report(args, state_directory)
+        elif args.deliver_grant:
+            result = deliver(args, state_directory)
         else:
-            run = deliver if args.deliver_grant else admit
-        print(json.dumps(run(args, state_directory), sort_keys=True))
+            result = admit(args, state_directory)
+        print(json.dumps(result, sort_keys=True))
     except (OSError, ValueError, argparse.ArgumentTypeError, sqlite3.Error, subprocess.SubprocessError) as error:
         parser.error(str(error))
     return 0

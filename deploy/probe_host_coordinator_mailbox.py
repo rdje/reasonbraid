@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE,
-                             bind_mailbox_request, cancel, change_grant, describe_pressure, grant, queue_database,
+                             bind_mailbox_request, cancel, describe_pressure, grant, queue_database,
                              record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
@@ -84,6 +84,8 @@ def probe(work):
     incoming = [forged, spoofed, invalid_sharing, good]
     pages = []
     notices = []
+    acknowledgements = []
+    ack_fail_once = set()
     receipt = {"message_id": f"msg_{uuid4().hex}", "sender_id": recipient, "recipient_role": allowed,
                "kind": "other", "reply_to": None, "replayed": True}
     shared_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
@@ -138,7 +140,26 @@ def probe(work):
             self.send_json(200, page)
 
         def do_POST(self):
-            if self.path != "/v1/messages" or self.headers.get("x-reasonbraid-principal") != recipient:
+            if self.headers.get("x-reasonbraid-principal") != recipient:
+                self.send_error(403)
+                return
+            if self.path.startswith("/v1/messages/") and self.path.endswith("/ack"):
+                wanted = self.path.split("/")[-2]
+                with queue_database(relative_queue, change=False) as db:
+                    accepted_request = db.execute("SELECT 1 FROM mailbox_requests WHERE message_id = ?",
+                                                  (wanted,)).fetchone() is not None
+                    accepted_report = db.execute("SELECT 1 FROM mailbox_grant_reports WHERE message_id = ?",
+                                                 (wanted,)).fetchone() is not None
+                acknowledgements.append((wanted, accepted_request or accepted_report))
+                if wanted in ack_fail_once:
+                    ack_fail_once.remove(wanted)
+                    self.send_error(503)
+                    return
+                incoming[:] = [row for row in incoming if row["message_id"] != wanted]
+                self.send_json(200, {"message_id": wanted, "acknowledged_at": timestamp(),
+                                     "state": "acknowledged", "replayed": False})
+                return
+            if self.path != "/v1/messages":
                 self.send_error(403)
                 return
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -467,11 +488,53 @@ def probe(work):
             require(schedule()["decision"] == "held" and len(notices) == 5,
                     "A subsequent pass repeated an accepted scheduled notice")
 
+            waiting = message(allowed, terms)
+            lifecycle = {"type": REPORT_TYPE, "grant_id": reserved["grant_id"]}
+            notice_id = scheduled_receipt["message_id"]
+            early_release = message(allowed, {**lifecycle, "action": "release"}, kind="reply", reply_to=notice_id)
+            wrong_holder = message(outsider, {**lifecycle, "action": "start"}, kind="reply", reply_to=notice_id)
+            active_start = message(allowed, {**lifecycle, "action": "start"}, kind="reply", reply_to=notice_id)
+            incoming[:] = [forged, waiting, early_release, wrong_holder, active_start]
+            ack_fail_once.add(waiting["message_id"])
+
+            def batch(after=None, *, expected=0):
+                continuation = [] if after is None else ["--after", after]
+                return invoke("--intake-once", *continuation, observed_at=schedule_now, expected=expected)
+
+            first = batch()
+            require(first == {"accepted": [], "rejected": [], "ignored": 1, "next": "second", "page_complete": True}
+                    and not acknowledgements, "An unrelated page was consumed or had no continuation")
+            rebind.set()
+            require("changed during coordinator inbox pass" in batch(first["next"], expected=2)
+                    and not acknowledgements, "A rebound inbox processed or acknowledged messages")
+            state_file.write_text(original, encoding="utf-8")
+            processed = batch(first["next"])
+            require(processed["accepted"] == [
+                        {"message_id": waiting["message_id"], "acknowledged": False, "replayed": False},
+                        {"message_id": active_start["message_id"], "acknowledged": True, "replayed": False},
+                    ] and processed["next"] is None and processed["page_complete"]
+                    and {entry["message_id"] for entry in processed["rejected"]}
+                    == {row["message_id"] for row in (forged, early_release, wrong_holder)},
+                    "The automatic pass lost a request, consumed a refusal, or applied release before start")
+            require(acknowledgements == [(waiting["message_id"], True), (active_start["message_id"], True)],
+                    "Automatic acknowledgement preceded its committed request or start")
+
+            retried = batch(batch()["next"])
+            require(retried["accepted"] == [
+                        {"message_id": waiting["message_id"], "acknowledged": True, "replayed": True},
+                        {"message_id": early_release["message_id"], "acknowledged": True, "replayed": False},
+                    ] and acknowledgements[-2:] == [(waiting["message_id"], True), (early_release["message_id"], True)]
+                    and incoming == [forged, wrong_holder], "A retry did not settle the earlier ACK and linked release")
+            with queue_database(relative_queue, change=True) as db:
+                waiting_id = request_terms(waiting, waiting["message_id"], {allowed}).request_id
+                booked = status(db, None, schedule_now)
+                require(not booked["holders"] and [row["request_id"] for row in booked["queue"]] == [waiting_id],
+                        "A replay duplicated the request or the exact release left its grant active")
+                cancel(db, waiting_id, schedule_now)
+
             next_request = message(allowed, terms)
             incoming.append(next_request)
             intake(next_request, observed_at=schedule_now)
-            with queue_database(relative_queue, change=True) as db:
-                change_grant(db, "release", reserved["grant_id"], schedule_now)
             require("unconfirmed" in schedule(expected=2) and len(notices) == 6,
                     "The expiry control did not retain an uncertain grant")
             schedule_now += terms["duration_seconds"]
@@ -484,7 +547,7 @@ def probe(work):
         finally:
             server.shutdown()
             thread.join(timeout=5)
-    print("The rebuilt CLI preserved exact host grant scheduling, delivery, holder report order, and replay.")
+    print("The rebuilt CLI preserved host grant scheduling, durable automatic intake, holder report order, and replay.")
 
 
 if __name__ == "__main__":

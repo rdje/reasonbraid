@@ -1683,7 +1683,7 @@ def probe_linked_enrolled_store(rb, work):
     print("The rebuilt CLI reconciled a retained Pi enrollment and preserved its saved alias and explicit stop.")
 
 
-def probe_linked_ownership(rb, work):
+def probe_linked_ownership(rb, work, *, remount=None):
     authority = work / "shared-authority"
     authority.mkdir(mode=0o700)
     registry = authority.relative_to(ROOT).as_posix()
@@ -1791,6 +1791,44 @@ def probe_linked_ownership(rb, work):
             still_rejected, = run(contender, "--once", 1)["enrollments"]
             require(still_rejected["host_ownership"] == conflict and released(contender),
                     "The competing scope took over after the original session exited")
+
+            if remount is not None:
+                record, = authority.glob("owner-*.json")
+                registry_bytes = record.read_bytes()
+                remount()
+                remounted_stop, = run(original, "--check-health", 1)["mailboxes"]
+                remounted_competitor, = run(contender, "--once", 1)["enrollments"]
+                require(remounted_stop["host_ownership"] == held and remounted_stop["binding"] == exited["binding"]
+                        and remounted_stop["compliance"]["state"] == "intentional_exit"
+                        and remounted_competitor["host_ownership"] == conflict and released(contender)
+                        and record.read_bytes() == registry_bytes,
+                        "Native remount changed the binding, registry, exact stop or competing scope decision")
+                after = report.stat().st_size
+                with native_supervisor(startup, work, report, True) as restart:
+                    observed_stop, = wait_for(lambda: catalog_report(report, [alias], after),
+                                              "launchd observation of the retained stop after remount")
+                    require(observed_stop["host_ownership"] == held and "stopped" in observed_stop["detail"]
+                            and released(original), "The native startup cleared a stop held across remount")
+                    after = report.stat().st_size
+                    restart()
+                    restart_stop, = wait_for(lambda: catalog_report(report, [alias], after),
+                                             "the replacement launchd supervisor to preserve the same stop")
+                    require(restart_stop["host_ownership"] == held and released(original),
+                            "Restart of the remounted supervisor changed the owner or retained stop")
+
+                    resume = ["listener", "start", selector, "--if-exit-registration", registration, "--native-session"]
+                    original_cli(*resume, f"pi:{uuid4()}")
+                    require(released(original), "A different native session restored the retained listener")
+                    original_cli(*resume, f"pi:{session}")
+                    wait_for(lambda: status(original)["stream"] == "ready", "the exact listener to recover after remount")
+                    healthy, = run(original, "--check-health", 0)["mailboxes"]
+                    restored = status(original)
+                    require(healthy["binding"] == exited["binding"] and healthy["host_ownership"] == held
+                            and healthy["compliance"]["state"] == "healthy" and record.read_bytes() == registry_bytes
+                            and restored["owner"]["worker"]["registration"] != registration and released(contender),
+                            "The exact session did not restore its listener under the original registry authority")
+                print("The rebuilt CLI and native launchd preserved the exact owner and stop across APFS remount, then resumed the exact listener.")
+                return
 
             prepared = run(original, prepare_transfer, 0)
             require(prepared == {"state": "prepared", "owner": held["owner"]}

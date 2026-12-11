@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Verify mailbox ownership fingerprints across a real APFS fixture remount."""
 
+import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
 import os
 from pathlib import Path
 import plistlib
+import shutil
+import stat
 import subprocess
 import sys
 from tempfile import mkdtemp
@@ -43,18 +46,26 @@ def image_entities(image):
 def mounted_image(image):
     require(not image_entities(image), "The exact disposable image is already attached")
     try:
-        disk_image("attach", "-nobrowse", "-noautoopen", "-owners", "off", "-plist", str(image))
-        volumes = [Path(row["mount-point"]) for row in image_entities(image) if row.get("mount-point")]
-        require(len(volumes) == 1 and volumes[0].stat().st_dev != image.stat().st_dev,
-                "The image did not expose one isolated mounted filesystem")
-        yield volumes[0]
+        yield attach_image(image)
     finally:
-        entities = image_entities(image)
-        if entities:
-            disks = [row["dev-entry"] for row in entities if row.get("content-hint") == "GUID_partition_scheme"]
-            require(len(disks) == 1, "The exact disposable image has no verified backing device")
-            disk_image("detach", disks[0])
-        require(not image_entities(image), "The disposable image still has an attached device")
+        detach_image(image)
+
+
+def attach_image(image):
+    disk_image("attach", "-nobrowse", "-noautoopen", "-owners", "off", "-plist", str(image))
+    volumes = [Path(row["mount-point"]) for row in image_entities(image) if row.get("mount-point")]
+    require(len(volumes) == 1 and volumes[0].stat().st_dev != image.stat().st_dev,
+            "The image did not expose one isolated mounted filesystem")
+    return volumes[0]
+
+
+def detach_image(image):
+    entities = image_entities(image)
+    if entities:
+        disks = [row["dev-entry"] for row in entities if row.get("content-hint") == "GUID_partition_scheme"]
+        require(len(disks) == 1, "The exact disposable image has no verified backing device")
+        disk_image("detach", disks[0])
+    require(not image_entities(image), "The disposable image still has an attached device")
 
 
 def create_worktree(worktree):
@@ -76,11 +87,7 @@ def scope(worktree):
         return Scope(device, volume, owner, legacy, worktree_id, store_id)
 
 
-def probe(work):
-    primary = work / "mailbox-owner.dmg"
-    secondary = work / "competing-volume.dmg"
-    for image in (primary, secondary):
-        disk_image("create", "-size", "160m", "-fs", "APFS", "-volname", f"{image.stem}-{work.name[-8:]}", str(image))
+def probe_fingerprints(primary, secondary):
     with mounted_image(primary) as mount:
         for name in ("enrolled", "competing"):
             create_worktree(mount / name)
@@ -104,16 +111,77 @@ def probe(work):
             require(competing.owner == contender.owner and competing.owner["scope"] != after.owner["scope"],
                     "After remount the competing worktree could match the enrolled owner")
 
-    for image in (primary, secondary):
-        require(not image_entities(image), "The probe left an attached fixture image")
-        image.unlink()
     print("APFS reattached under a different device number. Exact owner, destination and saved-store fingerprints survived.")
 
 
+def remount_fixture(primary, secondary):
+    before = ROOT.stat().st_dev
+    require(any(row.get("mount-point") == str(ROOT.parent) for row in image_entities(primary)),
+            "The linked checkout is outside the exact disposable image")
+    detach_image(primary)
+    with mounted_image(secondary):
+        remounted = attach_image(primary)
+        require(remounted == ROOT.parent and ROOT.stat().st_dev != before,
+                "The linked fixture did not return to its original path on a different device")
+
+
+def probe_listener(primary, secondary):
+    rb = ROOT / "target/debug/rb"
+    require(rb.is_file() and os.access(rb, os.X_OK), "Build the checkout rb before running the native listener probe")
+    with mounted_image(primary) as mount:
+        checkout = mount / "fixture-checkout"
+        checkout.mkdir(mode=0o700)
+        sources = subprocess.check_output(["git", "ls-files", "-z", "--", ".gitignore", "deploy", "scripts"],
+                                          cwd=ROOT, timeout=10).split(b"\0")
+        for encoded in filter(None, sources):
+            relative = Path(os.fsdecode(encoded))
+            source = ROOT / relative
+            if stat.S_ISREG(source.lstat().st_mode):
+                destination = checkout / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+        executable = checkout / "target/debug/rb"
+        executable.parent.mkdir(parents=True, mode=0o700)
+        shutil.copyfile(rb, executable)
+        executable.chmod(0o700)
+
+        env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        subprocess.run(["git", "init", "--quiet", "--template="], cwd=checkout, env=env, check=True, timeout=8)
+        env["PYTHONPATH"] = os.pathsep.join(str(checkout / name) for name in ("deploy", "scripts"))
+        worker = """
+import sys
+from pathlib import Path
+from probe_mailbox_host_supervisor import ROOT, probe_linked_ownership
+from probe_mailbox_ownership_remount import remount_fixture
+
+primary, secondary = map(Path, sys.argv[1:])
+work = ROOT / 'target/remount-case'
+work.mkdir(mode=0o700)
+probe_linked_ownership(ROOT / 'target/debug/rb', work, remount=lambda: remount_fixture(primary, secondary))
+"""
+        subprocess.run([sys.executable, "-B", "-c", worker, str(primary), str(secondary)], cwd=ROOT, env=env,
+                       check=True, timeout=150)
+
+
+def probe(work, linked_listener):
+    primary = work / "mailbox-owner.dmg"
+    secondary = work / "competing-volume.dmg"
+    for image in (primary, secondary):
+        disk_image("create", "-size", "160m", "-fs", "APFS", "-volname", f"{image.stem}-{work.name[-8:]}", str(image))
+    (probe_listener if linked_listener else probe_fingerprints)(primary, secondary)
+    for image in (primary, secondary):
+        require(not image_entities(image), "The probe left an attached fixture image")
+        image.unlink()
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--linked-listener", action="store_true", help="verify the rebuilt CLI and a temporary native login job")
+    options = parser.parse_args()
     if sys.platform != "darwin":
-        raise SystemExit("The APFS remount probe requires macOS.")
+        parser.error("The APFS remount probe requires macOS.")
     os.umask(0o077)
     fixture = Path(mkdtemp(prefix="mailbox-ownership-remount.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {fixture.relative_to(ROOT)}", flush=True)
-    probe(fixture)
+    probe(fixture, options.linked_listener)

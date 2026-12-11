@@ -1940,8 +1940,19 @@ command on this host. [Apple disk-image guide](https://support.apple.com/en-ca/g
 python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_ownership_remount.py
 ```
 
-End-to-end listener and launchd recovery after remount or reboot remain
-pending.
+The rebuilt CLI and a native macOS login job also passed the full
+listener control on an isolated APFS remount. They retained the exact
+binding and intentional stop. A competing worktree and a mismatched
+session were refused. The matching return restored the ready listener
+with the same owner and a new worker registration. The test removed the disk
+images and its temporary launchd registration.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_ownership_remount.py --linked-listener
+```
+
+The linked probe uses the checkout's built `rb`. Whole-host reboot and
+fleet activation remain pending.
 
 #### Retain host compliance observations
 

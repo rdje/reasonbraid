@@ -64,6 +64,18 @@ explicit release. The remaining Web lifecycle work in
 `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2` reopens when DSH publishes an
 authenticated owner signal.
 
+## macOS mailbox ownership across remount
+
+An isolated native APFS remount under a different device number preserved
+the exact mailbox owner, intentional stop and saved session. A launchd
+login job and its replacement preserved that stop until the matching
+session returned. Whole-host reboot and fleet activation remain pending.
+
+`PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.3` reopens at a macOS
+disk-image tooling update or when the working compatibility command
+becomes unavailable. The verified probe uses the compatibility attach
+path because the current `diskutil image attach` command timed out.
+
 ## Current local monitored-host scope
 
 On 2026-11-10 the actual macOS27.2.1/arm64 public counters and eight fixed

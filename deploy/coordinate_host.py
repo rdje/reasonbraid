@@ -787,6 +787,10 @@ def requires_managed_custody(admission):
     return admission.get("trusted_launcher_required") is True
 
 
+def requires_trusted_start(admission):
+    return requires_managed_custody(admission) or admission.get("managed_overlap") is not None
+
+
 def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, claim_id=None, trusted_launcher=False):
     request = describe(grant_row(db, grant_id), now)
     result = {"decision": "held", "grant_id": grant_id, "request": request}
@@ -798,7 +802,7 @@ def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, clai
     if request["state"] != "granted":
         return {**result, "reason": request["state"]}
     admission = request["admission"]
-    if not trusted_launcher and (requires_managed_custody(admission) or admission.get("managed_overlap") is not None):
+    if not trusted_launcher and requires_trusted_start(admission):
         return {**result, "reason": "trusted_launcher_required"}
     memory = sample_host_memory(read_memory, now, clock)
     recorded = last_pressure(db, read_boot, ticks, clock)
@@ -832,7 +836,7 @@ def change_grant(db, action, grant_id, now, *, claim_id=None):
             raise ValueError("The host grant has already been released.")
         if row["started_at"] is not None:
             return {"request": describe(row, now), "replayed": True}
-        if requires_managed_custody(json.loads(row["admission"])):
+        if requires_trusted_start(json.loads(row["admission"])):
             launch = managed_launch(db, grant_id)
             if launch is None or claim_id != launch["claim_id"]:
                 raise ValueError("Only the trusted launcher can record the first start for this host grant.")

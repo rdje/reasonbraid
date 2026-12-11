@@ -57198,6 +57198,19 @@ silently promoted.
                   dispatcher under its trusted launcher and deadline.
                   Preserve the exact protected turn, scope, physical
                   headroom and the ordered progress of feasible peers.
+              - ID: `PEER-COLLAB.6.6.1.4.4.3.6`
+                Status: `done` — verified launcher custody for the first start of operator bounded-overlap grants.
+                Owner: engineering, REASONBRAID-REPAIR-2251 after clean `9ee60bab4`, before the 14-peer workload.
+                Reproduction: admit a short request with `grant --managed-overlap`
+                  while an older feasible request waits on a held reservation.
+                  For the short grant, `check-start` returns
+                  `trusted_launcher_required` but `start` records it as
+                  started. That loses the chance to enforce its deadline with
+                  the trusted launcher before the protected request can proceed.
+                Acceptance: reject an unclaimed first start through the
+                  CLI and linked holder reports, including existing overlap
+                  records. Verify that the trusted launcher still starts
+                  the exact grant and existing start replay works.
       - ID: `PEER-COLLAB.6.6.2`
         Status: `proposed` — make ReasonBraid process decisions inspectable.
         Owner: engineering after the watcher rollout and director revisit.
@@ -57350,6 +57363,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.6.6.1.4.3.1` | `pending` | Qualify fair service, exclusivity and pressure holds for 14 distinct peers. |
+| 1ops37 | `PEER-COLLAB.6.6.1.4.4.3.6` | `done` | Verified launcher custody for first starts from direct commands and linked holder reports. |
 | 1ops36 | `PEER-COLLAB.6.6.1.4.4.3.5` | `done` | Verified recurring bounded overlap, exact cutoff, native completion release and the protected turn. |
 | 1ops35 | `PEER-COLLAB.6.6.1.4.4.3.4` | `done` | Verified prompt completion release, progress for the next eligible request and exact later reports. |
 | 1ops34 | `PEER-COLLAB.6.6.1.3.1` | `done` | Verified three concurrent observers, one successor notice and intact release history. |
@@ -105664,3 +105678,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe held the protected request in ordinary one-pass scheduling, kept the two original shared holders, and preserved exclusive handoff and completion reconciliation.
 - [x] **LOCKSTEP** — The coordinator chapter documents default bounded overlap for the dispatcher, status evidence, and separate release handling for direct operator grants.
 - Commit: REASONBRAID-REPAIR-2250 (leaf PEER-COLLAB.6.6.1.4.4.3.5).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.3.6
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2251 | Require trusted first start for operator bounded-overlap grants
+- Behavior: Direct starts and linked holder reports now require an exact trusted launch claim to record the first start of an operator bounded-overlap grant. Both current and previously recorded overlap grants carry the evidence used by the shared start check. Existing trusted observations still support replay.
+- Limits: The checks used isolated SQLite queues and a loopback mailbox, plus a native lightweight launch under controlled pressure. The 14-peer workload, native watcher footprint and fleet rollout remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — An isolated ordinary CLI call through `python3 -B scripts/project_env.py python3 -B -` on clean `9ee60bab4` printed `check-start=trusted_launcher_required direct-start=started` for the same bounded grant. The direct transition only checked the dispatcher marker and ignored retained overlap terms. Linked holder reports used that same transition.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` exited 0. Direct first start returned exit 2 without changing the saved grant. The trusted launcher ran the same exact grant and recorded its start. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 against the loopback fixture after verifying an authenticated holder reply also leaves a bounded grant unstarted.
+- [x] **NO REGRESSION** — The same focused probes verified direct ordinary start, replay of the trusted start, an ordinary authenticated start reported at its deadline with matching release history, exact protected progress, and recurring mailbox dispatch and restart.
+- [x] **LOCKSTEP** — The coordinator chapter documents the first-start requirement and observation replay for direct commands and linked holder reports. The next frontier remains the 14-peer workload.
+- Commit: REASONBRAID-REPAIR-2251 (leaf PEER-COLLAB.6.6.1.4.4.3.6).

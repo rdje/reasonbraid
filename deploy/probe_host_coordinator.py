@@ -870,13 +870,13 @@ def probe_bounded_overlap(work):
     state = work.relative_to(ROOT).as_posix()
     env = dict(os.environ, PYTHONPATH=str(ROOT / "deploy"))
 
-    def run(*args, offset=0, available=300, pressure=1):
+    def run(*args, offset=0, available=300, pressure=1, exit_code=0):
         at = now + offset
         command = [sys.executable, "-B", "-c", WORKER, state, str(at), str(available), str(pressure),
                    "fixture boot", str(at * 10**9), *args]
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=8)
-        require(result.returncode == 0, result.stderr or result.stdout)
-        return json.loads(result.stdout)
+        require(result.returncode == exit_code, result.stderr or result.stdout)
+        return json.loads(result.stdout) if exit_code == 0 else result.stderr
 
     def submit(peak, duration, offset, *, role=None, shared=True):
         request = str(uuid4())
@@ -888,6 +888,8 @@ def probe_bounded_overlap(work):
 
     submit(80, 60, 0)
     holder = run("grant")["request"]["grant_id"]
+    require(run("start", holder)["request"]["state"] == "started",
+            "The operator could not record an ordinary grant's start")
     protected = submit(90, 60, 1)
     other_role = f"rol_{uuid4()}"
     long = submit(20, 58, 2, role=other_role)
@@ -912,10 +914,17 @@ def probe_bounded_overlap(work):
     overlap = request["grant_id"]
     require(run("check-start", overlap, offset=2)["reason"] == "trusted_launcher_required",
             "An ordinary start check authorized a managed overlap grant")
+    refused = run("start", overlap, offset=2, exit_code=2)
+    require("Only the trusted launcher can record the first start" in refused
+            and run("status", "--request", short, offset=2)["request"] == request,
+            "Recording an ordinary start changed a managed overlap grant without launcher custody")
     run("pressure", "--record", offset=3)
     launched = run("fixture-launch", overlap, "--", "/usr/bin/true", offset=3)
     require(launched["decision"] == "completed" and launched["exit_code"] == 0,
             "The trusted launcher could not execute the bounded grant")
+    repeated = run("start", overlap, offset=4)
+    require(repeated["replayed"] and repeated["request"]["started_at"] == now + 3,
+            "Repeating the start changed the trusted launcher's observation")
     require(run("status", offset=4)["protection"] == turn, "The short job displaced the saved turn")
     run("release", overlap, offset=4)
     blocked = run("grant", "--managed-overlap", offset=4)

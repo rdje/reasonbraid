@@ -411,24 +411,28 @@ def probe(work, native_dispatcher=False):
                     and "no verified source" in apply_report(first_start, expected=2, pinned=alternate_binding,
                                                              saved_alias=alternate_alias),
                     "An out-of-order or mismatched report acted on the holder")
-            started = apply_report(first_start)
+            ordinary_deadline = allocation["expected_end"]
+            started = apply_report(first_start, observed_at=ordinary_deadline)
             require(started["action"] == "start" and started["report_message"] == first_start["message_id"]
-                    and started["request"]["started_at"] is not None and not started["replayed"],
-                    "The actual start did not persist across report schema migration")
+                    and started["request"]["started_at"] == ordinary_deadline and not started["replayed"]
+                    and started["request"]["state"] == "overdue" and started["request"]["start_observed_after_window"],
+                    "The actual late start did not persist across report schema migration")
             repeated_start = report("start")
             require("different mailbox report" in apply_report(repeated_start, expected=2),
                     "A second start report replaced the original")
             incoming.remove(first_start)
             pages.clear()
-            require(apply_report(first_start) == {**started, "replayed": True} and not pages,
+            require(apply_report(first_start, observed_at=ordinary_deadline + 1) == {**started, "replayed": True}
+                    and not pages,
                     "A replay of the retained start still needed the waiting inbox")
             with queue_database(relative_queue, change=True) as db:
                 require(db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION,
                         "Applying a holder report did not upgrade the prior schema")
-            released = apply_report(first_release)
+            released = apply_report(first_release, observed_at=ordinary_deadline + 2)
             require(released["action"] == "release" and released["report_message"] == first_release["message_id"]
-                    and released["request"]["released_at"] is not None and not released["replayed"],
-                    "The exact holder reply did not release its grant")
+                    and released["request"]["state"] == "released" and not released["replayed"]
+                    and released["request"]["start_observed_after_window"],
+                    "The exact holder reply did not release its grant with the late observation intact")
             incoming.remove(first_release)
             restore_single_grant_schema(queue / DATABASE, 4)
             later = message(allowed, {**terms, "shared": True})
@@ -465,19 +469,14 @@ def probe(work, native_dispatcher=False):
             late_at = new_holder["expected_end"]
             notice_id = shared_notice["notice_message"]
             delayed = report("start", parent=notice_id, revision=late_id)
-            observed = apply_report(delayed, observed_at=late_at)
-            require(observed["request"]["grant_id"] == late_id and observed["request"]["state"] == "overdue"
-                    and observed["request"]["started_at"] == late_at
-                    and observed["request"]["start_observed_after_window"] and not observed["replayed"],
-                    "An authenticated start observed at the deadline disappeared or acquired a fresh grant")
+            require("Only the trusted launcher can record the first start"
+                    in apply_report(delayed, observed_at=late_at, expected=2),
+                    "An authenticated holder reply bypassed custody for a bounded-overlap grant")
             incoming.remove(delayed)
-            pages.clear()
-            require(apply_report(delayed, observed_at=late_at + 1) == {**observed, "replayed": True} and not pages,
-                    "A late observation did not retain its exact authenticated receipt")
-            late_release = report("release", parent=notice_id, revision=late_id)
-            settled = apply_report(late_release, observed_at=late_at + 2)
-            require(settled["request"]["state"] == "released" and settled["request"]["start_observed_after_window"],
-                    "The holder could not release an overdue grant with its late observation intact")
+            with queue_database(relative_queue, change=True) as db:
+                require(status(db, new_holder["request_id"], late_at)["request"]["started_at"] is None,
+                        "A refused start modified the bounded grant")
+                change_grant(db, "release", late_id, late_at + 1)
             manual = SimpleNamespace(request_id=str(uuid4()), role=allowed, duration_seconds=180,
                                      peak_bytes=536870912, earliest=0, pausable=True, shared=False)
             with queue_database(relative_queue, change=True) as db:

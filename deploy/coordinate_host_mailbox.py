@@ -22,7 +22,7 @@ from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VER
                              coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier,
                              last_pressure, launch_recovery, managed_launch, native_boot_session, native_memory,
                              offset_timestamp, pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
-                             require_memory_cap, requires_managed_custody, submit)
+                             require_memory_cap, requires_managed_custody, requires_trusted_start, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
 from supervise_mailboxes import resolve_reminder_target, unique_fields
@@ -254,7 +254,7 @@ def send_grant(executable, authority, active, source_message, env):
     if active["shared"]:
         body["shared"] = True
     admission = json.loads(active["admission"])
-    if requires_managed_custody(admission) or admission.get("managed_overlap") is not None:
+    if requires_trusted_start(admission):
         body["trusted_launcher_required"] = True
     command = [str(executable), "mailbox", "send", active["role"], f"--as={authority['role_id']}",
                f"--server={authority['server']}", "--kind=other", f"--idempotency-key=host-grant-v1-{grant_id}", "--json"]

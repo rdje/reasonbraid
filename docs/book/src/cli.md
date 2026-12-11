@@ -3637,8 +3637,11 @@ five-minute job granted at 10:04 can use the spare budget. A six-minute
 job would reach the cutoff. The admitted job must run through the
 [trusted launcher](#run-a-trusted-workload-under-an-exact-grant), which
 enforces its own deadline. Ordinary `check-start` returns
-`trusted_launcher_required` for that grant. The dispatcher releases its
-short grant after verifying completion. For an operator grant, record
+`trusted_launcher_required` for that grant. Direct `start` also refuses
+the first start until the trusted launcher claims and starts the workload.
+A repeated `start` after that returns the recorded observation.
+The dispatcher releases its short grant after verifying completion.
+For an operator grant, record
 the exact release when the workload finishes.
 
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
@@ -3709,7 +3712,9 @@ python3 -B deploy/coordinate_host.py check-start "$GRANT_ID"
 read-only and applies at the time of the check. Use the trusted launcher
 below to apply the check directly before executing a local workload.
 
-Record actual start and actual release using the grant ID.
+For an ordinary operator grant, record actual start and actual release
+using the grant ID. For a grant that requires the trusted launcher,
+the launcher records the first start.
 `status --request` shows the stored request,
 admission evidence and recorded times. Times are Unix epoch seconds.
 The general status output lists all active grants in `holders`. The
@@ -4011,11 +4016,12 @@ python3 -B deploy/coordinate_host_mailbox.py --apply-report "$REPORT_MESSAGE_ID"
 ```
 
 The report must come from the approved holder and reply to the saved grant
-notice for that revision. For grants issued by the recurring dispatcher,
-the native launcher records the first actual start under its exact claim.
-The coordinator can then accept a linked start report for that same grant.
+notice for that revision. The native launcher records the first actual
+start for grants issued by the recurring dispatcher and for operator
+grants admitted during bounded overlap. The coordinator accepts a linked
+start report for one of those grants after the launcher records the start.
 The start time reflects the host's observation. An authenticated first start
-report for an operator grant received at or after the deadline adds
+report for an ordinary operator grant received at or after the deadline adds
 `start_observed_after_window: true` to the exact grant.
 That observation stays in its history when the holder reports release.
 For a grant whose work never started, the operator can record release

@@ -3,7 +3,7 @@
 
 import json
 import os
-from contextlib import closing
+from contextlib import closing, contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import sqlite3
@@ -22,11 +22,12 @@ from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, PRESSURE_MAX_GAP_
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
+from probe_pi_listener_exit import wait_for
 
 
 WORKER = """
 import sys
-from time import monotonic
+from time import monotonic, sleep
 from types import SimpleNamespace
 import coordinate_host_mailbox as adapter
 from guard_startup_diagnostic import Memory
@@ -35,9 +36,11 @@ directory, observed_at, *arguments = sys.argv[1:]
 options = {}
 if observed_at:
     now = int(observed_at)
-    adapter.time = SimpleNamespace(time=lambda: now, monotonic=monotonic)
+    adapter.time = SimpleNamespace(time=lambda: now, monotonic=monotonic, sleep=sleep)
     options = dict(read_memory=lambda: Memory(16 * 1024**3, 8 * 1024**3, "scheduler fixture"),
                    read_boot=lambda: "scheduler fixture boot", ticks=lambda: now * 10**9)
+if "--watch" in arguments:
+    adapter.DISPATCH_POLL_SECONDS = 0.1
 raise SystemExit(adapter.main(arguments, state_directory=directory, **options))
 """
 
@@ -92,6 +95,9 @@ def probe(work):
     scheduled_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}"}
     rebind = Event()
     state_file = state / "state.json"
+    dispatching = Event()
+    inbox_outage = Event()
+    dispatch_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
 
     def saved_state(origin, principal, *, coordinator_tenant=tenant):
         return json.dumps({"version": 3, "principals": {
@@ -115,6 +121,9 @@ def probe(work):
             url = urlsplit(self.path)
             if url.path != "/v1/messages" or self.headers.get("x-reasonbraid-principal") not in (recipient, alternate):
                 self.send_error(403)
+                return
+            if inbox_outage.is_set():
+                self.send_error(503)
                 return
             after = parse_qs(url.query).get("after", [None])[0]
             pages.append(after)
@@ -145,7 +154,7 @@ def probe(work):
                 return
             if self.path.startswith("/v1/messages/") and self.path.endswith("/ack"):
                 wanted = self.path.split("/")[-2]
-                with queue_database(relative_queue, change=False) as db:
+                with queue_database(ack_queue, change=False) as db:
                     accepted_request = db.execute("SELECT 1 FROM mailbox_requests WHERE message_id = ?",
                                                   (wanted,)).fetchone() is not None
                     accepted_report = db.execute("SELECT 1 FROM mailbox_grant_reports WHERE message_id = ?",
@@ -164,7 +173,9 @@ def probe(work):
                 return
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             notices.append(data)
-            if len(notices) == 1:
+            if dispatching.is_set():
+                self.send_json(201, dispatch_receipt)
+            elif len(notices) == 1:
                 self.send_error(503)
             elif data == notices[0]:
                 self.send_json(200, receipt)
@@ -192,16 +203,20 @@ def probe(work):
         binding = observed_binding(alias)
         alternate_binding = observed_binding(alternate_alias)
         relative_queue = queue.relative_to(ROOT).as_posix()
+        ack_queue = relative_queue
         command = [sys.executable, "-B", "-c", WORKER]
         env.update(PYTHONPATH=str(ROOT / "deploy"), REASONBRAID_SERVER="http://127.0.0.1:9")
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
 
-        def invoke(*operation, expected=0, pinned=binding, saved_alias=alias, destination=relative_queue,
-                   allowed_role=allowed, observed_at=""):
-            result = subprocess.run([*command, destination, str(observed_at), *operation, "--mailbox", saved_alias,
-                                     "--mailbox-state-dir", state.relative_to(ROOT).as_posix(),
-                                     "--binding", pinned, "--allow-role", allowed_role], cwd=ROOT, env=env,
+        def arguments(*operation, pinned=binding, saved_alias=alias, destination=relative_queue,
+                      allowed_role=allowed, observed_at=""):
+            return [*command, destination, str(observed_at), *operation, "--mailbox", saved_alias,
+                    "--mailbox-state-dir", state.relative_to(ROOT).as_posix(),
+                    "--binding", pinned, "--allow-role", allowed_role]
+
+        def invoke(*operation, expected=0, **options):
+            result = subprocess.run(arguments(*operation, **options), cwd=ROOT, env=env,
                                     capture_output=True, text=True, timeout=20)
             require(result.returncode == expected, result.stderr or result.stdout)
             return json.loads(result.stdout) if expected == 0 else result.stderr
@@ -446,8 +461,8 @@ def probe(work):
             def schedule(*options, expected=0):
                 return invoke("--schedule-once", *options, observed_at=schedule_now, expected=expected)
 
-            def pressure(observed_at, *, level=1):
-                with queue_database(relative_queue, change=True) as db:
+            def pressure(observed_at, *, level=1, destination=relative_queue):
+                with queue_database(destination, change=True, create=True) as db:
                     clock = lambda: observed_at
                     memory = sample_host_memory(
                         lambda: Memory(16 * 1024**3, 8 * 1024**3, "scheduler fixture", pressure_level=level),
@@ -544,10 +559,79 @@ def probe(work):
                     and expired["request"]["state"] == "overdue" and len(notices) == 6
                     and json.loads(notices[5]["body"])["grant_id"] == expired["request"]["grant_id"],
                     "An expired uncertain grant was resent or lost its exact recovery identity")
+
+            dispatch_queue = work / "dispatch"
+            dispatch_queue.mkdir(mode=0o700)
+            ack_queue = dispatch_queue.relative_to(ROOT).as_posix()
+            pressure(schedule_now, destination=ack_queue)
+            dispatched = message(allowed, terms)
+            incoming[:] = [dispatched]
+            dispatching.set()
+            inbox_outage.set()
+
+            @contextmanager
+            def watch(report_path):
+                options = arguments("--watch", "--state-dir", ack_queue, observed_at=schedule_now)
+                with report_path.open("w", encoding="utf-8") as output:
+                    child = subprocess.Popen(options, cwd=ROOT, env=env, stdout=output, stderr=output)
+                    try:
+                        yield
+                    finally:
+                        if child.poll() is None:
+                            child.terminate()
+                            try:
+                                child.wait(timeout=8)
+                            except subprocess.TimeoutExpired:
+                                child.kill()
+                                child.wait(timeout=5)
+                        require(child.returncode == 0, "Coordinator dispatcher did not stop cleanly")
+
+            def report(path, condition):
+                def matching():
+                    complete, _, _ = path.read_text(encoding="utf-8").rpartition("\n")
+                    for line in complete.splitlines():
+                        row = json.loads(line)
+                        if condition(row):
+                            return row
+                    return None
+
+                return wait_for(matching, "the coordinator dispatcher status", timeout=15)
+
+            first_report = work / "dispatcher-first.log"
+            with watch(first_report):
+                held = report(first_report, lambda row: row["scheduling"].get("reason") == "inbox_unavailable")
+                require(held["state_dir"] == ack_queue and len(notices) == 6,
+                        "A mailbox outage did not keep scheduling held")
+                conflict = invoke("--watch", "--state-dir", ack_queue, observed_at=schedule_now, expected=2)
+                require("mailbox dispatcher already owns" in conflict, "Two dispatchers owned the same queue")
+                inbox_outage.clear()
+                granted = report(first_report, lambda row: row["scheduling"]["decision"] == "granted")
+                live = granted["scheduling"]
+                require(live["notice_message"] == dispatch_receipt["message_id"]
+                        and acknowledgements[-1] == (dispatched["message_id"], True) and len(notices) == 7,
+                        "Recurring intake and scheduling did not settle one exact request and notice")
+
+            restarted_report = work / "dispatcher-restarted.log"
+            with watch(restarted_report):
+                held = report(restarted_report, lambda row: row["scheduling"]["decision"] == "held")
+                require(held["scheduling"]["grant_id"] == live["grant_id"] and len(notices) == 7,
+                        "A resumed dispatcher duplicated or replaced the current grant")
+
+                # Replace only the named fixture database while the dispatcher still pins the original.
+                copy = work / "dispatcher-copy.sqlite3"
+                with closing(sqlite3.connect(dispatch_queue / DATABASE)) as original, closing(sqlite3.connect(copy)) as new:
+                    original.backup(new)
+                copy.chmod(0o600)
+                (dispatch_queue / DATABASE).replace(work / "dispatcher-original.sqlite3")
+                copy.replace(dispatch_queue / DATABASE)
+                refused = report(restarted_report,
+                                 lambda row: "store changed" in row["scheduling"].get("error", ""))
+                require(refused["scheduling"]["reason"] == "scheduling_error" and len(notices) == 7,
+                        "A running dispatcher accepted a replacement queue")
         finally:
             server.shutdown()
             thread.join(timeout=5)
-    print("The rebuilt CLI preserved host grant scheduling, durable automatic intake, holder report order, and replay.")
+    print("The rebuilt CLI preserved durable intake and grant delivery through recurring dispatcher restart.")
 
 
 if __name__ == "__main__":

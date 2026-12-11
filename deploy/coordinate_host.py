@@ -453,25 +453,25 @@ def describe_pressure(db, max_used_percent, now, memory):
 
 
 @contextmanager
-def pressure_writer(state_dir):
+def coordinator_writer(state_dir, lock_name, description):
     path = local_path(state_dir)
     with Directory.root() as root:
-        require_ignored_paths((ROOT, root), path, path / PRESSURE_WRITER_LOCK)
+        require_ignored_paths((ROOT, root), path, path / lock_name)
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
             flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
-            descriptor = os.open(PRESSURE_WRITER_LOCK, flags, 0o600, dir_fd=directory.fd)
+            descriptor = os.open(lock_name, flags, 0o600, dir_fd=directory.fd)
             try:
                 original = validate(descriptor, directory.device, directory=False, private=True)
                 try:
                     fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError as error:
-                    raise ValueError("A pressure writer already owns this coordinator store.") from error
+                    raise ValueError(f"A {description} already owns this coordinator store.") from error
 
                 def require_current_writer():
                     require_named_worktree(ROOT, root)
-                    current = os.stat(PRESSURE_WRITER_LOCK, dir_fd=directory.fd, follow_symlinks=False)
+                    current = os.stat(lock_name, dir_fd=directory.fd, follow_symlinks=False)
                     if not directory.still_named_by(root) or not os.path.samestat(original, current):
-                        raise ValueError("The pressure writer's directory or lock changed.")
+                        raise ValueError(f"The {description}'s directory or lock changed.")
 
                 require_current_writer()
                 yield require_current_writer, directory.check()
@@ -481,7 +481,7 @@ def pressure_writer(state_dir):
 
 def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock):
     previous_state = None
-    with pressure_writer(state_dir) as (require_current_writer, scope):
+    with coordinator_writer(state_dir, PRESSURE_WRITER_LOCK, "pressure writer") as (require_current_writer, scope):
         while True:
             require_current_writer()
             with queue_database(state_dir, change=True, create=True, expected_scope=scope) as db:

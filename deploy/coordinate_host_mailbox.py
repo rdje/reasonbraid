@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -15,8 +16,8 @@ import time
 from uuid import UUID
 
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION,
-                             STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant, describe,
-                             enrolled_role, grant, grant_row, held_grants, identifier, last_pressure,
+                             STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant,
+                             coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier, last_pressure,
                              native_boot_session, native_memory, offset_timestamp, pin_queue_identity, positive_integer,
                              queue_database, request_row, require_memory_cap, submit)
 from harness_private_store import Directory, ROOT
@@ -32,6 +33,9 @@ OPTIONAL_FIELDS = {"earliest", "pausable", "shared"}
 INBOX_PASS_SECONDS = 15
 INBOX_PAGE_LIMIT = 50
 ACK_TIMEOUT_SECONDS = 3
+DISPATCH_POLL_SECONDS = 5
+DISPATCH_WRITER_LOCK = "mailbox-dispatcher.lock"
+OPERATION_ERRORS = (OSError, ValueError, argparse.ArgumentTypeError, sqlite3.Error, subprocess.SubprocessError)
 
 
 class RejectedInboxMessage(ValueError):
@@ -276,12 +280,11 @@ def deliver(args, state_directory):
         return deliver_bound(db, args.deliver_grant, args.allow_role, executable, authority, env, recheck)
 
 
-def schedule_once(args, state_directory, read_memory, read_boot, ticks):
+def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify):
     requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(requested_cap)
     allowed = set(args.allow_role)
-    with (pinned_mailbox(args, "coordinator scheduling") as (executable, authority, env, recheck),
-          pin_queue_identity() as (verify, _)):
+    with pinned_mailbox(args, "coordinator scheduling") as (executable, authority, env, recheck):
         with queue_database(state_directory, change=True, check_identity=verify) as db:
             recheck()
             recorded = last_pressure(db, read_boot, ticks, time.time)
@@ -435,24 +438,23 @@ def acknowledge_message(executable, authority, wanted, env, remaining):
     return result.returncode == 0
 
 
-def intake_once(args, state_directory):
+def intake_once(args, state_directory, after, verify):
     allowed = set(args.allow_role)
     deadline = time.monotonic() + INBOX_PASS_SECONDS
-    with (pinned_mailbox(args, "coordinator inbox pass") as (executable, authority, env, recheck),
-          pin_queue_identity() as (verify, _)):
+    with pinned_mailbox(args, "coordinator inbox pass") as (executable, authority, env, recheck):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise ValueError("Coordinator inbox inspection timed out.")
-        page = read_inbox_page(executable, authority, env, args.after, remaining)
+        page = read_inbox_page(executable, authority, env, after, remaining)
         messages = page["messages"]
         ids = [message_id(message.get("message_id")) for message in messages]
         if len(set(ids)) != len(ids):
             raise ValueError("The coordinator inbox returned duplicate message IDs.")
         next_cursor = page["next"]
-        if next_cursor is not None and (inbox_cursor(next_cursor) == args.after or not messages):
+        if next_cursor is not None and (inbox_cursor(next_cursor) == after or not messages):
             raise ValueError("The coordinator inbox pagination did not advance.")
         recheck()
-        result = {"accepted": [], "rejected": [], "ignored": 0, "next": args.after, "page_complete": False}
+        result = {"accepted": [], "rejected": [], "ignored": 0, "next": after, "page_complete": False}
         for wanted, message in zip(ids, messages):
             if time.monotonic() >= deadline:
                 return result
@@ -475,6 +477,75 @@ def intake_once(args, state_directory):
         return {**result, "next": next_cursor, "page_complete": True}
 
 
+def describe_dispatch(decision):
+    status = {field: decision[field] for field in ("decision", "reason") if field in decision}
+    request = decision.get("request")
+    if request is not None:
+        status.update(request_id=request["request_id"], grant_id=request["grant_id"])
+    notice = decision.get("notice")
+    if notice is not None:
+        status["notice_message"] = notice["notice_message"]
+    waiting = decision.get("wait")
+    if waiting is not None:
+        status["wait"] = {field: waiting[field] for field in ("reason", "minimum_release_bytes", "forecast")}
+    return status
+
+
+def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
+    cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
+    require_memory_cap(cap)
+    scope = local_path(state_directory).relative_to(ROOT).as_posix()
+    cursor = None
+    previous = None
+    with (coordinator_writer(scope, DISPATCH_WRITER_LOCK, "mailbox dispatcher") as (require_writer, directory),
+          pin_queue_identity() as (pin, _)):
+        def verify(root_fd, directory_fd, database_fd):
+            require_writer()
+            if not os.path.samestat(directory, os.fstat(directory_fd)):
+                raise ValueError("The mailbox dispatcher's coordinator directory changed.")
+            pin(root_fd, directory_fd, database_fd)
+
+        while not stopping():
+            require_writer()
+            try:
+                intake = intake_once(args, scope, cursor, verify)
+            except OPERATION_ERRORS as error:
+                cursor = None
+                intake = {"error": str(error)}
+                scheduling = {"decision": "held", "reason": "inbox_unavailable"}
+            else:
+                # Restart the sweep if the scan budget expired before examining another row.
+                cursor = intake["next"] if intake["next"] != cursor else None
+                if stopping():
+                    break
+                try:
+                    scheduling = describe_dispatch(schedule_once(args, scope, read_memory, read_boot, ticks, verify))
+                except OPERATION_ERRORS as error:
+                    scheduling = {"decision": "held", "reason": "scheduling_error", "error": str(error)}
+            require_writer()
+            result = {"state_dir": scope, "mailbox": args.mailbox, "intake": intake, "scheduling": scheduling}
+            if result != previous:
+                print(json.dumps({"evaluated_at": int(time.time()), **result}, sort_keys=True), flush=True)
+                previous = result
+            if not stopping():
+                time.sleep(DISPATCH_POLL_SECONDS)
+
+
+def watch_dispatcher(args, state_directory, read_memory, read_boot, ticks):
+    stopping = False
+
+    def request_stop(*_):
+        nonlocal stopping
+        stopping = True
+
+    handlers = {kind: signal.signal(kind, request_stop) for kind in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        dispatch(args, state_directory, read_memory, read_boot, ticks, lambda: stopping)
+    finally:
+        for kind, handler in handlers.items():
+            signal.signal(kind, handler)
+
+
 def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory,
          read_boot=native_boot_session, ticks=time.monotonic_ns):
     parser = argparse.ArgumentParser(description=__doc__)
@@ -484,6 +555,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("--apply-report", type=message_id, help="apply an exact holder reply")
     operation.add_argument("--schedule-once", action="store_true", help="schedule and deliver at most one exact grant")
     operation.add_argument("--intake-once", action="store_true", help="apply and acknowledge one coordinator inbox page")
+    operation.add_argument("--watch", action="store_true", help="run recurring intake and scheduling as one dispatcher")
+    parser.add_argument("--state-dir", default=state_directory, help="private coordinator directory relative to the checkout")
     parser.add_argument("--mailbox", required=True, help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", required=True, help="private saved state relative to the checkout")
     parser.add_argument("--binding", required=True, type=binding_digest, help="exact verified coordinator mailbox binding")
@@ -493,25 +566,30 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                         help="memory cap for the scheduling pass")
     parser.add_argument("--after", help="resume the coordinator inbox pass after this cursor")
     args = parser.parse_args(argv)
-    if not args.schedule_once and args.max_used_percent is not None:
-        parser.error("--max-used-percent requires --schedule-once")
+    if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
+        parser.error("--max-used-percent requires --schedule-once or --watch")
     if not args.intake_once and args.after is not None:
         parser.error("--after requires --intake-once")
     os.umask(0o077)
     try:
-        if args.schedule_once:
-            report = schedule_once(args, state_directory, read_memory, read_boot, ticks)
-            result = {"evaluated_at": int(time.time()), **report}
-        elif args.intake_once:
-            result = intake_once(args, state_directory)
+        if args.watch:
+            watch_dispatcher(args, args.state_dir, read_memory, read_boot, ticks)
+            return 0
+        if args.schedule_once or args.intake_once:
+            with pin_queue_identity() as (verify, _):
+                if args.schedule_once:
+                    report = schedule_once(args, args.state_dir, read_memory, read_boot, ticks, verify)
+                    result = {"evaluated_at": int(time.time()), **report}
+                else:
+                    result = intake_once(args, args.state_dir, args.after, verify)
         elif args.apply_report:
-            result = apply_report(args, state_directory)
+            result = apply_report(args, args.state_dir)
         elif args.deliver_grant:
-            result = deliver(args, state_directory)
+            result = deliver(args, args.state_dir)
         else:
-            result = admit(args, state_directory)
+            result = admit(args, args.state_dir)
         print(json.dumps(result, sort_keys=True))
-    except (OSError, ValueError, argparse.ArgumentTypeError, sqlite3.Error, subprocess.SubprocessError) as error:
+    except OPERATION_ERRORS as error:
         parser.error(str(error))
     return 0
 

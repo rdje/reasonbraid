@@ -56845,11 +56845,24 @@ silently promoted.
                 acknowledgements after durable acceptance while preserving
                 ordinary peer messages and rejected requests.
             - ID: `PEER-COLLAB.6.6.1.3.2.3`
-              Status: `pending` — supervise the coordinator service at native host startup.
+              Status: `active` — supervise the coordinator service at native host startup.
               Owner: engineering, after scheduling and intake qualification.
               Acceptance: restart the coordinator process through the
                 supported host service entry point, preserve the current
                 queue and grant records, and expose its health and scope.
+              - ID: `PEER-COLLAB.6.6.1.3.2.3.1`
+                Status: `done` — verified recurring dispatch and exact queue ownership across worker restart.
+                Owner: engineering, REASONBRAID-REPAIR-2243 after clean `1ae2a24a5`.
+                Acceptance: follow inbox continuation, revisit unsettled
+                  messages, schedule after a verified intake pass, and
+                  preserve the exact queue scope throughout the worker
+                  lifetime. Expose decisions and failures without bodies.
+              - ID: `PEER-COLLAB.6.6.1.3.2.3.2`
+                Status: `pending` — register and qualify the native dispatcher login job.
+                Owner: engineering, after the recurring dispatcher probe.
+                Acceptance: render a native job for the pinned coordinator,
+                  expose current health, and verify exact queue
+                  and grant recovery through an isolated native restart.
             - ID: `PEER-COLLAB.6.6.1.3.2.4`
               Status: `pending` — reconcile expired grants whose notices were unconfirmed.
               Owner: engineering, coordinator availability blocker before live rollout, after automatic intake.
@@ -57270,7 +57283,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.2.3` | `pending` | Supervise recurring coordinator passes at native startup and qualify isolated restart. |
+| 1 | `PEER-COLLAB.6.6.1.3.2.3.2` | `pending` | Qualify native dispatcher startup, exact grant recovery and health. |
+| 1ops29 | `PEER-COLLAB.6.6.1.3.2.3.1` | `done` | Verified recurring dispatch, a single queue owner, outage holds and restart continuity. |
 | 1ops28 | `PEER-COLLAB.6.6.1.3.2.2` | `done` | Verified durable inbox intake, ordered holder reports and exact ACK retry. |
 | 1ops26 | `PEER-COLLAB.6.6.1.3.2.1` | `done` | Verified monitored scheduling, an exact durable reservation and notice retry. |
 | 1ops27 | `PEER-COLLAB.6.6.1.3.2.4` | `pending` | Reconcile expired uncertain grant notices before live coordinator rollout. |
@@ -105482,3 +105496,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same rebuilt-CLI probe passed exact manual message replay, queue migration, monitored scheduling, notice retry and exact expired-notice retention.
 - [x] **LOCKSTEP** — The coordinator chapter documents the pass, accepted and rejected outputs, acknowledgement recovery and cursor handling.
 - Commit: REASONBRAID-REPAIR-2242 (leaf PEER-COLLAB.6.6.1.3.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.3.2.3.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2243 | Run one recurring mailbox dispatcher for a pinned host queue
+- Behavior: `--watch` follows mailbox pages, revisits unsettled entries, and schedules after a verified intake pass. One dispatcher owns each queue and pins the opened database throughout its lifetime. It reports changed inbox and scheduling decisions and stops on SIGINT or SIGTERM.
+- Limits: Recurring dispatch was verified in a foreground fixture with the rebuilt CLI, isolated pressure readings and a loopback mailbox. Native login startup, expired notice reconciliation and live fleet qualification remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The bounded inbox and scheduling commands still had to be run separately. A recurring process now combines them and holds scheduling during inbox failure. Its queue lock and store identity keep concurrent or replaced dispatch authority from allocating the same work.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. The pass held during an injected mailbox outage, refused a concurrent dispatcher, traversed inbox pages, delivered one exact grant, stopped and reopened with the same grant, and rejected a copied replacement database.
+- [x] **NO REGRESSION** — The same probe preserved exact manual and automatic inbox effects, ordered holder reports and uncertain notice handling. The directly affected `probe_pressure_monitor` control in `deploy/probe_host_coordinator.py` passed exclusive writer ownership, pressure transitions and restart.
+- [x] **LOCKSTEP** — The coordinator chapter documents dispatcher setup, holds, diagnostic output, shutdown and restart scope.
+- Commit: REASONBRAID-REPAIR-2243 (leaf PEER-COLLAB.6.6.1.3.2.3.1).

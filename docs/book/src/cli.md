@@ -3843,7 +3843,8 @@ Managed startup covers the pressure monitor. The local launcher enforces
 pre-start checks and supports scoped pressure recovery. The recovery
 command can settle verified detached claims. The coordinator can process
 an inbox page and schedule and deliver a grant through separate bounded
-passes. Native startup of the coordinator service remains in development.
+passes, or repeat both from a foreground dispatcher. Native startup of
+the dispatcher remains in development.
 
 #### Admit an exact peer request from a coordinator mailbox
 
@@ -3918,9 +3919,10 @@ starting. A late notice by itself cannot establish a current window.
 
 #### Schedule and deliver one grant
 
-Run a scheduling pass against the default host queue at
-`.project-data/host-coordinator` after the pressure monitor starts. Use
-the same saved mailbox, binding and approved roles as for intake.
+Run a scheduling pass after the pressure monitor starts. Use the same
+saved mailbox, binding and approved roles as for intake. The pass uses
+the default host queue at `.project-data/host-coordinator` or the private
+checkout-relative directory supplied with `--state-dir`.
 
 ```bash
 python3 -B deploy/coordinate_host_mailbox.py --schedule-once \
@@ -4008,6 +4010,32 @@ budget. When `page_complete` is false, `next` resumes after the most
 recent entry examined. Start again without the cursor after reaching
 the end to reconsider remaining messages. For example, a release that
 arrived before its start report stays waiting until the start is recorded.
+
+#### Run the mailbox dispatcher continuously
+
+The foreground dispatcher handles inbox pages and schedules grants
+without requiring a peer or model turn. Start the pressure monitor for
+the same queue first, then run the dispatcher with its saved mailbox.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --watch \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
+```
+
+Only one dispatcher can own the same coordinator queue. It follows page
+continuations, begins a new sweep after the last page, and pauses for
+five seconds between passes. When it cannot read the pinned mailbox,
+it holds scheduling and tries again from the oldest waiting page.
+Repeat `--allow-role` for additional approved peers. If you configure a
+nondefault queue or memory cap, use the same `--state-dir` and
+`--max-used-percent` values for the dispatcher and pressure monitor.
+
+The dispatcher emits JSON on changes, including inbox outcomes, grant
+and notice IDs where available, and reasons for holds. Use Ctrl-C or
+send SIGTERM to stop it. A restart uses the saved queue and active
+grants. A running dispatcher refuses a replacement database in its
+queue directory.
 
 ## What happens per command
 

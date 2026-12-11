@@ -23,6 +23,7 @@ from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 
 def restore_single_grant_schema(path, version):
     with closing(sqlite3.connect(path)) as db, db:
+        db.execute("DROP TABLE pressure_observation")
         db.execute("DROP TRIGGER compatible_grant_insert")
         db.execute("DROP TRIGGER compatible_grant_update")
         db.execute("DROP INDEX held_grants")

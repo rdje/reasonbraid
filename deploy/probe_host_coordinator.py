@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Check durable host queue admission without running peer jobs."""
 
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 from tempfile import mkdtemp
 from uuid import uuid4
 
-from coordinate_host import DATABASE, ROOT, grant as grant_request
+from coordinate_host import DATABASE, ROOT, SCHEMA_VERSION, SHARED_GRANTS_SCHEMA_VERSION, grant as grant_request
 from project_env import local_directory
 
 
@@ -19,13 +21,19 @@ import sys
 from coordinate_host import main
 from guard_startup_diagnostic import Memory
 
-directory, now, available, pressure = sys.argv[1:5]
+directory, now, available, pressure, boot, tick = sys.argv[1:7]
 def memory():
     if available == 'missing':
         raise RuntimeError('fixture memory is unavailable')
     return Memory(1000, int(available), 'fixture', pressure_level=int(pressure))
 
-raise SystemExit(main(sys.argv[5:], state_directory=directory, read_memory=memory, clock=lambda: int(now)))
+def boot_session():
+    if boot == 'missing':
+        raise ValueError('fixture boot session is unavailable')
+    return boot
+
+raise SystemExit(main(sys.argv[7:], state_directory=directory, read_memory=memory, clock=lambda: int(now),
+                      read_boot=boot_session, ticks=lambda: int(tick)))
 """
 
 
@@ -34,16 +42,61 @@ def require(condition, detail):
         raise RuntimeError(detail)
 
 
+def probe_pressure_retention(run, database, now):
+    holders = run("status", now=now)["holders"]
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE pressure_observation")
+        db.execute(f"PRAGMA user_version = {SHARED_GRANTS_SCHEMA_VERSION}")
+    require(run("pressure", "--last", now=now).get("observation") is None,
+            "An older queue claimed to have retained observations")
+    with closing(sqlite3.connect(database)) as db:
+        require(db.execute("PRAGMA user_version").fetchone()[0] == SHARED_GRANTS_SCHEMA_VERSION,
+                "A cached pressure read changed the older shared-grant schema")
+    breach = run("pressure", "--record", now=now, available=119)
+    require(breach["state"] == "ceiling_exceeded" and breach["unsafe_seconds"] == 0
+            and breach["holders"] == holders, "The first pressure sample changed an active grant")
+    with closing(sqlite3.connect(database)) as db:
+        require(db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION,
+                "Recording pressure did not migrate the shared-grant schema")
+    warning = run("pressure", "--record", now=now + 5, pressure=2)
+    require(warning["unsafe_seconds"] == 5 and warning["state"] == "native_pressure",
+            "A new process or different unsafe state lost ongoing pressure")
+    recent = run("pressure", "--last", now=now + 6, available="missing")
+    require(recent["fresh"] and recent["observation"]["unsafe_seconds"] == 5,
+            "A retained read required another memory sample or fabricated continuity")
+    before = database.read_bytes()
+    for provenance in ({"now": now + 21}, {"now": now + 6, "boot": "next"},
+                       {"now": now + 6, "boot": "missing"}, {"now": now + 4},
+                       {"now": now + 6, "tick": (now + 4) * 10**9}):
+        stale = run("pressure", "--last", **provenance)
+        require(not stale["fresh"] and stale["observation"] == recent["observation"],
+                "A gap, different boot or clock rollback treated old pressure as current")
+    require(database.read_bytes() == before, "Inspecting retained evidence rewrote the coordinator queue")
+    for moment, reading in ((now + 21, {"available": 119}), (now + 22, {"available": 119, "boot": "next"}),
+                            (now + 24, {"available": 119})):
+        observed = run("pressure", "--record", now=moment, **reading)
+        require(observed["unsafe_seconds"] == 0, "A different boot or sample gap continued a prior pressure episode")
+    missing = run("pressure", "--record", now=now + 25, available="missing")
+    resumed = run("pressure", "--record", now=now + 26, pressure=2)
+    cleared = run("pressure", "--record", now=now + 27)
+    require(missing["state"] == "memory_unavailable" and missing["unsafe_seconds"] is None
+            and resumed["unsafe_seconds"] == 0 and cleared["unsafe_seconds"] is None
+            and run("status", now=now + 27)["holders"] == holders,
+            "A missing or normal reading continued pressure or changed an active grant")
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
     env = dict(os.environ, PYTHONPATH=str(ROOT / "deploy"))
 
-    def command(arguments, now, available, pressure):
-        return [sys.executable, "-B", "-c", WORKER, state, str(now), str(available), str(pressure), *arguments]
+    def command(arguments, now, available, pressure, boot="original", tick=None):
+        tick = now * 10**9 if tick is None else tick
+        return [sys.executable, "-B", "-c", WORKER, state, str(now), str(available), str(pressure), boot, str(tick),
+                *arguments]
 
-    def run(*arguments, now=base, available=300, pressure=1, exit_code=0):
-        result = subprocess.run(command(arguments, now, available, pressure), cwd=ROOT, env=env,
+    def run(*arguments, now=base, available=300, pressure=1, exit_code=0, boot="original", tick=None):
+        result = subprocess.run(command(arguments, now, available, pressure, boot, tick), cwd=ROOT, env=env,
                                 capture_output=True, text=True, timeout=8)
         require(result.returncode == exit_code, result.stderr or result.stdout)
         return json.loads(result.stdout) if exit_code == 0 else result.stderr
@@ -219,6 +272,7 @@ def probe(work):
     require(exclusive_grant["request_id"] == exclusive and not exclusive_grant["shared"]
             and run("grant", now=window + 12)["decision"] == "held",
             "An exclusive grant did not block later shared admission")
+    probe_pressure_retention(run, work / DATABASE, window + 13)
 
 
 if __name__ == "__main__":

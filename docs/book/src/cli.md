@@ -3560,8 +3560,23 @@ identifies every exact outstanding grant, including overdue grants.
 | `ceiling_exceeded` | Measured physical use is above 88%. |
 | `memory_unavailable` | The current sample could not be verified. The report still identifies held grants and their reserved peaks. |
 
-This command reports one observation per invocation. Continuous pressure
-monitoring and exact workload recovery remain pending.
+Each invocation samples once. Add `--record` to retain the latest
+observation in the coordinator database. Use `--last` to inspect the
+retained observation without sampling memory or updating the database.
+
+```bash
+python3 -B deploy/coordinate_host.py pressure --record
+python3 -B deploy/coordinate_host.py pressure --last
+```
+
+`unsafe_seconds` measures time between consecutively observed
+`ceiling_exceeded` or `native_pressure` samples on the same macOS boot.
+A normal or unavailable reading ends that sequence. A gap longer than
+15 seconds, a clock rollback or a different boot starts a new sequence.
+`--last` returns `fresh: false` when the saved observation cannot be
+treated as current. A fresh record of `memory_unavailable` still means
+the physical-memory reading is missing. Automatic sampling and workload
+recovery remain pending.
 
 Copy `grant_id` from the grant. Record actual start and actual release
 using that revision. `status --request` shows the stored request,

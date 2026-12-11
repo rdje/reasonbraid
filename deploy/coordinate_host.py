@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 import time
 from uuid import UUID, uuid4
@@ -22,10 +23,14 @@ STATE_DIRECTORY = ".project-data/host-coordinator"
 DATABASE = "windows.sqlite3"
 SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
 GRANT_REPORTS_SCHEMA_VERSION = 4
-SCHEMA_VERSION = 5
+SHARED_GRANTS_SCHEMA_VERSION = 5
+PRESSURE_SCHEMA_VERSION = 6
+SCHEMA_VERSION = PRESSURE_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
+PRESSURE_MAX_GAP_SECONDS = 15
+UNSAFE_PRESSURE = {"ceiling_exceeded", "native_pressure"}
 TABLE = """
 CREATE TABLE requests (
     position INTEGER PRIMARY KEY,
@@ -67,6 +72,16 @@ CREATE TABLE mailbox_grant_reports (
     grant_id TEXT NOT NULL REFERENCES requests(grant_id),
     action TEXT NOT NULL CHECK(action IN ('start', 'release')),
     UNIQUE(grant_id, action)
+)
+"""
+PRESSURE_OBSERVATION = """
+CREATE TABLE pressure_observation (
+    slot INTEGER PRIMARY KEY CHECK(slot = 1),
+    boot_session TEXT NOT NULL,
+    last_tick INTEGER NOT NULL,
+    unsafe_since_tick INTEGER,
+    report TEXT NOT NULL,
+    CHECK(unsafe_since_tick IS NULL OR unsafe_since_tick <= last_tick)
 )
 """
 HELD = "grant_id IS NOT NULL AND released_at IS NULL"
@@ -195,7 +210,10 @@ def queue_database(state_dir, *, change, create=False):
                                            "WHERE notice_message_id IS NOT NULL")
                             if version < GRANT_REPORTS_SCHEMA_VERSION:
                                 db.execute(MAILBOX_GRANT_REPORTS)
-                            add_shared_grants(db)
+                            if version < SHARED_GRANTS_SCHEMA_VERSION:
+                                add_shared_grants(db)
+                            if version < PRESSURE_SCHEMA_VERSION:
+                                db.execute(PRESSURE_OBSERVATION)
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -278,6 +296,65 @@ def sample_host_memory(read_memory, now, clock):
         return None
     return {"metric": memory.metric, "used_bytes": memory.used_bytes, "total_bytes": memory.total_bytes,
             "pressure_level": memory.pressure_level, "sampled_at": max(now, int(clock()))}
+
+
+def native_boot_session():
+    if sys.platform != "darwin":
+        raise ValueError("The host pressure journal requires a macOS boot session.")
+    try:
+        result = subprocess.run(["/usr/sbin/sysctl", "-n", "kern.bootsessionuuid"], check=True,
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=2)
+        boot = UUID(result.stdout.strip())
+        if not boot.int:
+            raise ValueError("An empty boot identity is unusable.")
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        raise ValueError("The macOS boot session could not be verified.") from error
+    return str(boot)
+
+
+def saved_pressure(db):
+    if db is None or db.execute("PRAGMA user_version").fetchone()[0] < PRESSURE_SCHEMA_VERSION:
+        return None
+    return db.execute("SELECT boot_session, last_tick, unsafe_since_tick, report FROM pressure_observation WHERE slot = 1").fetchone()
+
+
+def recent_pressure(row, report, boot_session, tick, now):
+    return (row["boot_session"] == boot_session
+            and 0 <= tick - row["last_tick"] <= PRESSURE_MAX_GAP_SECONDS * 10**9
+            and 0 <= now - report["observed_at"] <= PRESSURE_MAX_GAP_SECONDS)
+
+
+def record_pressure(db, report, now, read_boot, ticks, clock):
+    boot_session, tick = read_boot(), ticks()
+    now = max(now, int(clock()))
+    previous = saved_pressure(db)
+    unsafe_since = None
+    if report["state"] in UNSAFE_PRESSURE:
+        unsafe_since = tick
+        if (previous is not None and previous["unsafe_since_tick"] is not None
+                and recent_pressure(previous, json.loads(previous["report"]), boot_session, tick, now)):
+            unsafe_since = previous["unsafe_since_tick"]
+    observation = {**report, "observed_at": now,
+                   "unsafe_seconds": (tick - unsafe_since) // 10**9 if unsafe_since is not None else None}
+    db.execute("""
+        INSERT INTO pressure_observation (slot, boot_session, last_tick, unsafe_since_tick, report)
+        VALUES (1, ?, ?, ?, ?)
+        ON CONFLICT(slot) DO UPDATE SET boot_session = excluded.boot_session, last_tick = excluded.last_tick,
+            unsafe_since_tick = excluded.unsafe_since_tick, report = excluded.report
+    """, (boot_session, tick, unsafe_since, json.dumps(observation)))
+    return observation
+
+
+def last_pressure(db, read_boot, ticks, clock):
+    retained = saved_pressure(db)
+    if retained is None:
+        return {"fresh": False, "observation": None}
+    observation = json.loads(retained["report"])
+    try:
+        fresh = recent_pressure(retained, observation, read_boot(), ticks(), int(clock()))
+    except (OSError, ValueError):
+        fresh = False
+    return {"fresh": fresh, "observation": observation}
 
 
 def pressure_snapshot(db, max_used_percent, now, read_memory, clock):
@@ -386,7 +463,8 @@ def status(db, request_id, now):
     return {"holder": active[0] if active else None, "holders": active, "queue": [describe(row, now) for row in rows]}
 
 
-def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory, clock=time.time):
+def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory, clock=time.time,
+         read_boot=native_boot_session, ticks=time.monotonic_ns):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     request = commands.add_parser("submit", help="record an authorized peer's request")
@@ -401,6 +479,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     inspect.add_argument("--request", type=identifier, help="look up one request, including its released grant")
     admit = commands.add_parser("grant", help="admit the oldest eligible request using fresh host memory evidence")
     pressure = commands.add_parser("pressure", help="read fresh host pressure and the exact held budgets")
+    retention = pressure.add_mutually_exclusive_group()
+    retention.add_argument("--record", action="store_true", help="retain this pressure observation")
+    retention.add_argument("--last", action="store_true", help="read the retained pressure observation")
     for command in (admit, pressure):
         command.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
                              metavar=f"1–{MAX_HOST_USED_PERCENT}")
@@ -415,8 +496,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     try:
         if args.action in {"grant", "pressure"}:
             require_memory_cap(args.max_used_percent)
-        read_only = args.action in {"status", "pressure"}
-        with queue_database(state_directory, change=not read_only, create=args.action == "submit") as db:
+        recording = args.action == "pressure" and args.record
+        read_only = args.action == "status" or (args.action == "pressure" and not recording)
+        with queue_database(state_directory, change=not read_only, create=args.action == "submit" or recording) as db:
             now = int(clock())
             if args.action == "status":
                 report = status(db, args.request, now)
@@ -425,7 +507,12 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
             elif args.action == "grant":
                 report = grant(db, args.max_used_percent, now, read_memory, clock)
             elif args.action == "pressure":
-                report = pressure_snapshot(db, args.max_used_percent, now, read_memory, clock)
+                if args.last:
+                    report = last_pressure(db, read_boot, ticks, clock)
+                else:
+                    report = pressure_snapshot(db, args.max_used_percent, now, read_memory, clock)
+                    if recording:
+                        report = record_pressure(db, report, now, read_boot, ticks, clock)
             elif args.action == "cancel":
                 report = cancel(db, args.request_id, now)
             else:

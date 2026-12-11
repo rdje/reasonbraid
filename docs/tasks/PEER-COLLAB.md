@@ -56778,13 +56778,26 @@ silently promoted.
                 reservations, and retain every grant under incomplete evidence.
                 Reuse the admission evidence and keep the query read-only.
             - ID: `PEER-COLLAB.6.6.1.4.2.2`
-              Status: `pending` — retain pressure and recovery transitions in the coordinator service.
+              Status: `active` — retain pressure and recovery transitions in the coordinator service.
               Owner: engineering, recurring monitoring and safe recovery.
               Acceptance: monitor while the queue is empty or held, handle
                 brief spikes and sustained pressure, and hold admissions on
                 missing or unsafe evidence. Preserve exact active grants and
                 coordinate a pause only with the verified holder and scope.
                 Keep pre-start authorization distinct from reported actual starts.
+              - ID: `PEER-COLLAB.6.6.1.4.2.2.1`
+                Status: `done` — verified bounded pressure retention and exact grant preservation.
+                Owner: engineering, REASONBRAID-REPAIR-2217 after clean `8753b944d`.
+                Acceptance: preserve the last measured decision and the duration
+                  of consecutively observed unsafe pressure across process restarts.
+                  Require a matching boot and fresh bounded sample interval.
+                  Report old evidence as stale and leave all grants intact.
+              - ID: `PEER-COLLAB.6.6.1.4.2.2.2`
+                Status: `pending` — monitor pressure continuously and govern new work after unsafe observations.
+                Owner: engineering, automatic sampling and exact workload controls.
+                Acceptance: start the production polling path without a peer
+                  command, use fresh pressure for pre-start admission, and
+                  coordinate pause or recovery with the exact grant holder.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -56796,6 +56809,12 @@ silently promoted.
               watchers present before admitting the first heavy job.
               Check per-peer service and wait time alongside utilization and
               measured memory, including when some jobs cannot fit yet.
+              December 11 coordination evidence: SpecForge confirmed that
+              its corpus guard applied only to its own checkout. ReasonBraid
+              continued independent book builds and hooks under measured
+              normal pressure. SpecForge released the slot at `0a8078132298`
+              with a clean observed worktree and no reported running job
+              (`msg_01a264a01e6e74829734997507ee9bf5`).
           - ID: `PEER-COLLAB.6.6.1.4.4`
             Status: `pending` — schedule shared work fairly without starving a peer.
             Owner: engineering, per-peer fairness after the capacity model.
@@ -56955,7 +56974,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2` | `pending` | Retain pressure observations across passes and recover only within exact workload authority. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2` | `pending` | Start recurring observation and connect safety decisions to exact authorized workloads. |
+| 1ops9 | `PEER-COLLAB.6.6.1.4.2.2.1` | `done` | Verified retained pressure and measured unsafe sample continuity across coordinator invocations. |
 | 1ops8 | `PEER-COLLAB.6.6.1.4.2.1` | `done` | Verified measured pressure, held reservations and guarded read-only inspection. |
 | 1vin129 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1` | `done` | Verified the volume-backed scope, read-only legacy observation, migration and exact transfer compatibility. |
 | 1vin128 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2` | `pending` | Qualify native remount and launchd recovery before live conversion. |
@@ -104826,3 +104846,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe passed ordinary concurrent grant and exact release controls using the shared memory observer. A native macOS run used an isolated state directory and returned `within_budget` with normal pressure.
 - [x] **LOCKSTEP** — The CLI chapter describes the pressure command, decision fields and verification limits.
 - Commit: REASONBRAID-REPAIR-2216 (leaf PEER-COLLAB.6.6.1.4.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2217 | Retain the latest verified host pressure and its observed duration
+- Behavior: the coordinator records one latest observation and retains the observed duration of consecutive unsafe readings on the same macOS boot. A gap above 15 seconds, a clock rollback, a new boot or an unavailable reading ends the sequence. A read-only view distinguishes fresh and stale evidence.
+- Limits: controlled independent invocations exercised continuity and reset conditions. A native macOS check verified a fresh retained observation. Recurring service integration and workload actions remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — One-shot pressure evidence vanished after each process ended, leaving the coordinator unable to distinguish a newly observed excursion from an ongoing one.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with exact grants, previous-schema migration, consecutive unsafe observations, wall and monotonic clock rollback, changed or unavailable boot identity, long gaps, missing readings and recovery to normal pressure.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with linked CLI migration, exact grant delivery, actual holder reports and replay.
+- [x] **LOCKSTEP** — The CLI chapter describes `--record`, `--last`, retained duration, freshness and the pending live scope.
+- Commit: REASONBRAID-REPAIR-2217 (leaf PEER-COLLAB.6.6.1.4.2.2.1).

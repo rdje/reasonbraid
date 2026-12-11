@@ -21,8 +21,8 @@ from coordinate_host import native_boot_session
 from harness_private_store import Directory, ROOT, validate
 from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
 from mailbox_host_ownership import (hold_mailbox_claim, locked_owner_record, mailbox_owner, open_ownership_store,
-                                    ownership_fingerprints, require_named_ownership, store_owners, volume_identity,
-                                    worktree_fingerprints)
+                                    ownership_fingerprints, publish_owned_wake, require_named_ownership, store_owners,
+                                    volume_identity, worktree_fingerprints)
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory, worktree_root
 
 
@@ -555,7 +555,7 @@ def resolve_reminder_target(reservation, worktree=None, *, executable=None, stat
     return target
 
 
-def observe_owned_wake(enrollment, binding, worktree, store):
+def observe_owned_wake(enrollment, binding, worktree, store, *, publish=False):
     if mailbox_owner(store, binding) is None:
         raise ValueError("The observing worktree does not hold the exact mailbox ownership.")
     state_path = local_path(enrollment["state_directory"], worktree)
@@ -580,10 +580,13 @@ def observe_owned_wake(enrollment, binding, worktree, store):
             if (not selected.still_named_by(worktree[1]) or mailbox_owner(store, binding) != ownership["owner"]
                     or resolve_reminder_target(evidence, worktree, state_identity=identity) != target):
                 raise ValueError("The exact mailbox or its owner changed during wake observation.")
-            return {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": binding,
-                    "role_id": target["role_id"], "tenant_id": target["tenant_id"], "origin": target["server"],
-                    "owner_scope": ownership["owner"]["scope"], "boot_session": boot, "observed_tick": observed_tick,
-                    "wake": summarize_wake_status(report, binding)}
+            observation = {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": binding,
+                           "role_id": target["role_id"], "tenant_id": target["tenant_id"], "origin": target["server"],
+                           "owner_scope": ownership["owner"]["scope"], "boot_session": boot,
+                           "observed_tick": observed_tick, "wake": summarize_wake_status(report, binding)}
+            if publish:
+                publish_owned_wake(store, ownership["owner"], observation)
+            return observation
 
 
 def send_reserved_reminder(sender, target, key, worktree=None):
@@ -896,6 +899,7 @@ def main():
     mode.add_argument("--cancel-owner-transfer", metavar="ROLE", help="revoke a pending authorization at its source")
     parser.add_argument("--transfer-destination", help="fingerprint from the authorized destination worktree")
     parser.add_argument("--if-binding", help="exact mailbox binding for the wake observation")
+    parser.add_argument("--publish-wake-observation", action="store_true", help="also retain the wake observation in the host registry")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
@@ -917,13 +921,15 @@ def main():
         parser.error("owner transfer requires --worktree, --ownership-state-dir and one saved role")
     if args.if_binding is not None and args.observe_wake is None:
         parser.error("--if-binding requires --observe-wake")
+    if args.publish_wake_observation and args.observe_wake is None:
+        parser.error("--publish-wake-observation requires --observe-wake")
     if args.observe_wake is not None:
         if (sys.platform != "darwin" or not args.worktree or args.ownership_state_dir is None
                 or not re.fullmatch(r"[0-9a-f]{64}", args.if_binding or "") or not saved_name(args.observe_wake)):
             parser.error("wake observation requires macOS, --worktree, --ownership-state-dir, a saved role and --if-binding")
         outputs = (args.catalog, args.report_file, args.compliance_state_dir, args.reserve_reminders)
         if any(option is not None for option in outputs) or args.send_reminders:
-            parser.error("wake observation uses a single saved store and writes only to stdout")
+            parser.error("wake observation uses a single saved store and the selected host registry")
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
@@ -935,7 +941,8 @@ def main():
             if args.observe_wake is not None:
                 enrollment = {"role": args.observe_wake, "working_directory": ".", "state_directory": catalog.directory}
                 with ownership_configuration(args.ownership_state_dir, worktree, shutil.which("rb")) as store:
-                    print(json.dumps(observe_owned_wake(enrollment, args.if_binding, worktree, store)))
+                    print(json.dumps(observe_owned_wake(enrollment, args.if_binding, worktree, store,
+                                                        publish=args.publish_wake_observation)))
                 return 0
             if transfer is not None:
                 action, role = transfer

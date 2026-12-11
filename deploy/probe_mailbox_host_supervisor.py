@@ -1788,6 +1788,32 @@ def probe_linked_ownership(rb, work, *, remount=None):
                         and (original / ".mailbox/cli/state.json").read_bytes() == original_snapshot
                         and status(original)["owner"] == ready["owner"],
                         "Observing wake crossed the worktree ownership or changed the original mailbox")
+                require(not list(authority.glob("wake-*.json")), "A read-only observation published status")
+                publish = [*observe, "--publish-wake-observation"]
+                first_report = run(original, publish, 0)
+                wake_key = sha256(json.dumps([origin, tenant, role]).encode()).hexdigest()
+                wake_record = authority / f"wake-{wake_key}.json"
+                first_generation = wake_record.stat()
+                envelope = json.loads(wake_record.read_text(encoding="utf-8"))
+                owner_metadata = record.stat()
+                owner_identity = (owner_metadata.st_dev, owner_metadata.st_ino,
+                                  owner_metadata.st_ctime_ns, owner_metadata.st_mtime_ns)
+                revision = sha256(json.dumps(owner_identity).encode()).hexdigest()
+                require(envelope == {"owner_revision": revision, "observation": first_report}
+                        and stat.S_IMODE(first_generation.st_mode) == 0o600,
+                        "The owner did not publish the exact private observation and retained revision")
+                published = wake_record.read_bytes()
+                require("does not hold the exact mailbox ownership" in run(contender, publish, 2)
+                        and wake_record.read_bytes() == published,
+                        "A competing worktree replaced the published wake observation")
+                refreshed = run(original, publish, 0)
+                require(refreshed["observed_tick"] > first_report["observed_tick"]
+                        and json.loads(wake_record.read_text(encoding="utf-8")) == {
+                            "owner_revision": revision, "observation": refreshed,
+                        } and not os.path.samestat(first_generation, wake_record.stat())
+                        and list(authority.glob("wake-*.json")) == [wake_record]
+                        and not list(authority.glob("wake-*.pending")) and record.read_bytes() == registry_bytes,
+                        "Refreshing wake evidence failed to replace one private record while preserving ownership")
 
             rejected, = run(contender, "--once", 1)["enrollments"]
             conflict = rejected["host_ownership"]

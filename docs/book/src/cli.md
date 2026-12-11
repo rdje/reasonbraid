@@ -1888,8 +1888,17 @@ The host verifies the saved role and retained ownership across the read.
 An unclaimed binding, pending transfer or competing worktree is refused.
 The isolated two-worktree check read the original registered role and
 refused a wrong binding and the competing worktree while preserving the
-listener, saved mailbox and registry decision. Automatic delivery of these
-observations to the dispatcher remains pending.
+listener, saved mailbox and registry decision.
+
+Add `--publish-wake-observation` to that command to retain the sample in
+the private host registry. The verified owner can replace one bounded
+record per origin, tenant and role. Each record identifies the exact
+retained owner revision and the observation's boot and sample time.
+Replacement is atomic and keeps the file private to the host account.
+The two-worktree check published a first record, refused a competing
+worktree and refreshed the record from its original owner.
+Use the ordinary command for a one-time stdout report. Import of the
+published records into recurring dispatch remains pending.
 
 #### Transfer a released mailbox to another worktree
 

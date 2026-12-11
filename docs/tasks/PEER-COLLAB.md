@@ -57037,13 +57037,28 @@ silently promoted.
                               Refuse a competing worktree and keep native
                               session IDs, process IDs and paths private.
                           - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2`
-                            Status: `pending` — supply fresh owner observations to the recurring host coordinator.
+                            Status: `active` — supply fresh owner observations to the recurring host coordinator.
                             Owner: engineering, after the exact owned-source observation.
                             Acceptance: publish and consume protected wake
                               observations through the existing central
                               ReasonBraid ownership boundary. Reject stale
                               or transferred ownership and preserve the
                               foreign saved-state boundary.
+                            - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1`
+                              Status: `done` — verified atomic private publication for the exact owning mailbox.
+                              Owner: engineering, REASONBRAID-REPAIR-2265 after clean `dff416717`.
+                              Acceptance: atomically retain one bounded
+                                observation per exact origin, tenant and role.
+                                Pin it to the retained owner record under the
+                                current binding lock. A competing worktree
+                                cannot publish or alter the observation.
+                            - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2`
+                              Status: `pending` — consume fresh host registry observations in recurring dispatch.
+                              Owner: engineering, after private publication.
+                              Acceptance: use only current held grants and
+                                matching owner revisions and boot freshness.
+                                Report registry observations independently of
+                                delivery and ordinary grant authority.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57525,7 +57540,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2` | `pending` | Supply fresh authorized owner wake observations to recurring coordination. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2` | `pending` | Consume fresh owner observations in recurring dispatch. |
+| 1ops50 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1` | `done` | The exact owner atomically publishes one private wake record while competing worktrees are refused. |
 | 1ops49 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1` | `done` | Verified private, fresh wake evidence from the owner while refusing a competing worktree. |
 | 1ops48 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1` | `done` | Verified the same recipient and grant receipt after a real dispatcher login restart. |
 | 1ops47 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1` | `done` | Published the exact saved receipt and paused native route in fresh dispatcher status cycles. |
@@ -106009,3 +106025,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` exited 0. The foreground dispatcher still published two fresh exact observations of the paused native route and preserved the delivery receipt.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the owned worktree command, its scope and the timing evidence. Next, connect this evidence to the dispatcher through the central ownership boundary.
 - Commit: REASONBRAID-REPAIR-2264 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2265 | Publish the exact owner wake observation to the host registry
+- Behavior: An authorized worktree observer can retain its current wake sample in the private central host registry. Publication uses the existing binding lock, checks the retained owner revision and atomically replaces one bounded mode-0600 record per origin, tenant and canonical role. Observation stdout and ordinary read-only behavior remain available.
+- Limits: The writer uses the existing local ownership directory and same-volume policy. Recurring dispatch does not consume these records yet. The owner's retained decision is independent of the diagnostic and is preserved.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact owner observation was available to its host process but offered no protected handoff to other host processes. Use the existing ownership boundary and a private record tied to that retained decision.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` exited 0 with independent native worktree fixtures. The current owner published an exact revision-bound sample, a competing worktree was refused without changing bytes, and the original refreshed the same named record with a new inode and fresh tick. The mode was 0600, temporary files were absent, the owner decision stayed byte-for-byte identical and the ordinary read-only command wrote no wake record.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed the existing private registry and scoped recovery controls. The linked control also preserved explicit same-store transfer after native exit.
+- [x] **LOCKSTEP** — The CLI chapter describes private publication, identity, atomic replacement and the remaining dispatcher import. The deployment chapter links to the host storage route. Next, consume fresh observations through recurring dispatch.
+- Commit: REASONBRAID-REPAIR-2265 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1).

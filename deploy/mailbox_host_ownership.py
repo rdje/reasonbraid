@@ -150,6 +150,54 @@ def mailbox_owner(store, binding):
         return read_owner(directory, record)
 
 
+def named_file_generation(directory, name):
+    try:
+        metadata = os.stat(name, dir_fd=directory.fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    return metadata.st_dev, metadata.st_ino, metadata.st_ctime_ns, metadata.st_mtime_ns
+
+
+def owner_revision(directory, record, owner):
+    generation = named_file_generation(directory, record)
+    if (generation is None or "transfer" in owner or read_owner(directory, record) != owner
+            or named_file_generation(directory, record) != generation):
+        raise ValueError("The wake observation has no matching retained mailbox owner revision.")
+    return physical_fingerprint(generation)
+
+
+def wake_observation_name(origin, tenant_id, role_id):
+    return f"wake-{physical_fingerprint([origin, tenant_id, role_id])}.json"
+
+
+def publish_owned_wake(store, owner, observation):
+    """Publish a verified observation while the caller holds its binding lock."""
+    if observation["owner_scope"] != owner["scope"]:
+        raise ValueError("The wake observation does not match the retained mailbox owner scope.")
+    with ownership_directory(store, observation["binding"]) as (directory, record, _):
+        revision = owner_revision(directory, record, owner)
+        name = wake_observation_name(observation["origin"], observation["tenant_id"], observation["role_id"])
+        pending = f"wake-{uuid4().hex}.pending"
+        path = ROOT / directory.relative
+        require_ignored_paths((ROOT, store.root), path / name, path / pending)
+        previous = named_file_generation(directory, name)
+        if previous is not None:
+            directory.read_file(name, maximum=16384)
+        data = (json.dumps({"owner_revision": revision, "observation": observation}, sort_keys=True) + "\n").encode()
+        directory.create_file(pending, data, maximum=16384)
+        try:
+            require_named_ownership(store)
+            if owner_revision(directory, record, owner) != revision or named_file_generation(directory, name) != previous:
+                raise ValueError("The mailbox owner or its wake record changed during publication.")
+            os.replace(pending, name, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
+            os.fsync(directory.fd)
+        finally:
+            try:
+                os.unlink(pending, dir_fd=directory.fd)
+            except FileNotFoundError:
+                pass
+
+
 def claim_mailbox_owner(store, binding, requested):
     """Return the durable owner, keeping an existing decision on conflict."""
     with hold_mailbox_claim(store, binding, requested) as owner:

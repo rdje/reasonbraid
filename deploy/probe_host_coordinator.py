@@ -2,8 +2,9 @@
 """Check durable host queue admission without running peer jobs."""
 
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, redirect_stdout
 from datetime import datetime, timezone
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -960,6 +961,139 @@ def probe_bounded_overlap(work):
             "The original exclusive turn did not receive its reservation")
 
 
+def probe_fourteen_peers(work):
+    base = 1_798_000_000
+    now = base
+    quarter_gib = 256 * 1024**2
+    total = 24 * 1024**3
+    baseline = 18 * 1024**3
+    cap = 88
+    state = work.relative_to(ROOT).as_posix()
+    roles = [f"rol_{uuid4()}" for _ in range(14)]
+    submitted = {}
+    admitted = {}
+    active = {}
+    peak_projected = baseline
+    peak_active = 0
+    bounded = 0
+
+    def run(*args, used=baseline, pressure=1):
+        memory = Memory(total, total - used, "coordinator queue fixture", pressure_level=pressure)
+        with redirect_stdout(StringIO()) as output:
+            code = coordinator.main(args, state_directory=state, read_memory=lambda: memory, clock=lambda: now)
+        require(code == 0, f"Coordinator command failed: {args[0]}")
+        return json.loads(output.getvalue())
+
+    def submit(peer, units, duration, *, shared=True):
+        request = str(uuid4())
+        options = ("--shared",) if shared else ()
+        result = run("submit", request, "--role", roles[peer], "--duration-seconds", str(duration),
+                     "--peak-bytes", str(units * quarter_gib), *options)
+        submitted[request] = result["request"]
+        return request
+
+    def schedule(**sample):
+        return run("grant", "--managed-overlap", "--max-used-percent", str(cap), **sample)
+
+    def accept(result):
+        nonlocal peak_projected, peak_active, bounded
+        job = result["request"]
+        request_id = job["request_id"]
+        require(request_id in submitted and request_id not in admitted,
+                "An unknown or previously admitted job received a grant")
+        require(not active or (job["shared"] and all(holder["shared"] for holder in active.values())),
+                "An exclusive timing grant overlapped another reservation")
+        evidence = result["memory"]
+        reserved = sum(holder["peak_bytes"] for holder in active.values())
+        projected = evidence["projected_used_bytes"]
+        require(evidence["reserved_peak_bytes"] == reserved and evidence["used_bytes"] == baseline
+                and projected == baseline + reserved + job["peak_bytes"] and 100 * projected <= cap * total,
+                "Admission miscounted a reservation or exceeded the 88% cap")
+        overlap = evidence.get("managed_overlap")
+        if overlap is not None:
+            require(job["expected_end"] < overlap["finish_before"]
+                    and overlap["protected_request_id"] == result["protection"]["request_id"]
+                    and set(overlap["release_grant_ids"]) <= active.keys(),
+                    "Bounded overlap displaced the protected turn or exceeded its cutoff")
+            bounded += 1
+        active[job["grant_id"]] = job
+        admitted[request_id] = job
+        peak_projected = max(peak_projected, projected)
+        peak_active = max(peak_active, len(active))
+        return job
+
+    for peer, units, duration in ((0, 7, 55), (1, 4, 90)):
+        request = submit(peer, units, duration)
+        result = schedule()
+        require(result["decision"] == "granted" and result["request"]["request_id"] == request,
+                "The initial shared jobs could not reserve capacity")
+        accept(result)
+    forecast_grant = next(iter(active.values()))
+
+    now += 1
+    impossible = submit(3, 88, 30)
+    protected = submit(2, 8, 50)
+    for peer, units, duration in ((3, 1, 8), (4, 1, 9), (5, 1, 10), (6, 2, 14), (7, 6, 20),
+                                  (8, 3, 22), (9, 1, 6), (10, 4, 18), (11, 2, 14), (12, 1, 7), (13, 3, 16),
+                                  (3, 1, 8), (4, 1, 9)):
+        submit(peer, units, duration, shared=peer != 7)
+    first_overlap = schedule()
+    require(first_overlap["decision"] == "granted" and first_overlap["protection"]["request_id"] == protected
+            and first_overlap["protected_wait"]["forecast"] == {
+                "at": forecast_grant["expected_end"], "release_grant_ids": [forecast_grant["grant_id"]],
+            }, "The oldest feasible blocked request lost its exact protected forecast")
+    accept(first_overlap)
+
+    before = run("status")
+    now += 1
+    require(schedule(pressure=2)["decision"] == "memory_pressure",
+            "Elevated native pressure permitted a grant")
+    now += 1
+    high = total * 90 // 100
+    require(run("pressure", "--max-used-percent", str(cap), used=high)["state"] == "ceiling_exceeded"
+            and schedule(used=high)["decision"] == "insufficient_headroom",
+            "A sample above the physical ceiling permitted a grant")
+    after = run("status")
+    require(all(before[key] == after[key] for key in ("holders", "queue", "protection")),
+            "A transient pressure sample changed an existing reservation, queue entry or protected turn")
+
+    eligible = submitted.keys() - {impossible}
+    for _ in range(80):
+        if not active and admitted.keys() == eligible:
+            break
+        result = schedule()
+        if result["decision"] == "granted":
+            accept(result)
+            continue
+        require(active and result["decision"] in {"held", "insufficient_headroom", "peak_exceeds_budget"},
+                f"The eligible queue stopped making progress: {result['decision']}")
+        now = min(job["expected_end"] for job in active.values())
+        for grant_id, job in list(active.items()):
+            if job["expected_end"] == now:
+                release = run("release", grant_id)["request"]
+                require(release["grant_id"] == grant_id and release["released_at"] == now,
+                        "A modeled completion did not settle the exact grant")
+                del active[grant_id]
+    require(not active and admitted.keys() == eligible and bounded > 0 and peak_active > 1,
+            "The bounded fixture lost eligible work or did not exercise overlap")
+    waiting = schedule()
+    require(waiting["decision"] == "peak_exceeds_budget" and waiting["request"]["grant_id"] is None
+            and [job["request_id"] for job in waiting["infeasible"]["requests"]] == [impossible]
+            and admitted[protected]["granted_at"] == forecast_grant["expected_end"],
+            "The impossible request passed admission or the protected request missed its first available turn")
+    peer_waits = []
+    for role in roles:
+        expected = [request_id for request_id, job in submitted.items() if job["role"] == role and request_id in eligible]
+        observed = [request_id for request_id, job in admitted.items() if job["role"] == role]
+        require(observed and observed == expected, "A peer starved or its eligible requests were reordered")
+        peer_waits.append(max(admitted[key]["granted_at"] - submitted[key]["submitted_at"] for key in observed))
+    longest_wait = max(peer_waits)
+    require(longest_wait <= 180, "An eligible request exceeded the fixture's service bound")
+    return {"peers": len(roles), "eligible_grants": len(admitted), "bounded_overlap_grants": bounded,
+            "max_concurrent_grants": peak_active, "max_wait_seconds": longest_wait, "elapsed_seconds": now - base,
+            "peak_projected_percent": 100 * peak_projected / total, "peer_max_wait_seconds": peer_waits}
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
@@ -1192,7 +1326,9 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--managed-overlap"]:
         probe_bounded_overlap(work)
         print("The coordinator used compatible spare capacity without displacing either protected turn.")
+    elif sys.argv[1:] == ["--fourteen-peers"]:
+        print(json.dumps(probe_fourteen_peers(work), sort_keys=True))
     else:
-        require(not sys.argv[1:], "Use --runtime-pressure, --launch-recovery or --managed-overlap")
+        require(not sys.argv[1:], "Use --runtime-pressure, --launch-recovery, --managed-overlap or --fourteen-peers")
         probe(work)
         print("The durable host queue preserved request, grant and release authority across independent invocations.")

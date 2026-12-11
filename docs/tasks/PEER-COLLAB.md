@@ -57097,7 +57097,7 @@ silently promoted.
                           Acceptance: preserve the reported observation and its
                             authority without modifying a release or a newer grant.
           - ID: `PEER-COLLAB.6.6.1.4.3`
-            Status: `pending` — qualify concurrent operation and recovery.
+            Status: `active` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
             Acceptance: verify compatible overlapping jobs, exclusivity for
               timing work, stale and late exits without accidental release,
@@ -57114,8 +57114,8 @@ silently promoted.
               with a clean observed worktree and no reported running job
               (`msg_01a264a01e6e74829734997507ee9bf5`).
             - ID: `PEER-COLLAB.6.6.1.4.3.1`
-              Status: `pending` — qualify a bounded queue with 14 distinct peers.
-              Owner: engineering, after recurring bounded overlap.
+              Status: `done` — qualified overlap, exclusivity and pressure holds for 14 peer roles with controlled time and RAM.
+              Owner: engineering, REASONBRAID-REPAIR-2252 after clean `a926fd98c`.
               Acceptance: run repeat short work, feasible large work,
                 exclusive timing work and an infeasible request through
                 ordinary coordinator decisions. Check every eligible
@@ -57362,7 +57362,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.3.1` | `pending` | Qualify fair service, exclusivity and pressure holds for 14 distinct peers. |
+| 1 | `PEER-COLLAB.6.6.1.4.3.2` | `pending` | Measure native capacity and recovery with supported watchers. |
+| 1ops38 | `PEER-COLLAB.6.6.1.4.3.1` | `done` | Qualified 14 peer roles under controlled pressure, including per-peer waits and protected progress. |
 | 1ops37 | `PEER-COLLAB.6.6.1.4.4.3.6` | `done` | Verified launcher custody for first starts from direct commands and linked holder reports. |
 | 1ops36 | `PEER-COLLAB.6.6.1.4.4.3.5` | `done` | Verified recurring bounded overlap, exact cutoff, native completion release and the protected turn. |
 | 1ops35 | `PEER-COLLAB.6.6.1.4.4.3.4` | `done` | Verified prompt completion release, progress for the next eligible request and exact later reports. |
@@ -105690,3 +105691,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same focused probes verified direct ordinary start, replay of the trusted start, an ordinary authenticated start reported at its deadline with matching release history, exact protected progress, and recurring mailbox dispatch and restart.
 - [x] **LOCKSTEP** — The coordinator chapter documents the first-start requirement and observation replay for direct commands and linked holder reports. The next frontier remains the 14-peer workload.
 - Commit: REASONBRAID-REPAIR-2251 (leaf PEER-COLLAB.6.6.1.4.4.3.6).
+
+## Change record — PEER-COLLAB.6.6.1.4.3.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2252 | Qualify bounded host queue service for 14 peer roles
+- Behavior: The coordinator CLI probe exercises sixteen eligible requests across fourteen peer roles, including repeat work, larger requests, one exclusive timing request and a separate infeasible request. It uses a modeled 24 GiB host at 75% baseline and releases each exact reservation at its modeled completion.
+- Limits: The probe controls clock, physical-memory input and completion. Native idle watcher cost, overlapping job measurements and live rollout remain pending under the parent qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Earlier checks covered individual scheduling and custody decisions in smaller workloads. This check covers the director's 14-peer workload, eligible request service, exclusivity, protected progress and the 88% physical admission cap in one fixture.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --fourteen-peers` exited 0. All 14 roles received service and all 16 eligible requests released within 147 modeled seconds. Seven used bounded overlap, up to four grants overlapped, peak projected use was 87.5%, and the longest wait was 124 modeled seconds. The role-ordered maximum waits were 0, 0, 54, 40, 124, 17, 89, 104, 124, 27, 124, 89, 33 and 124 seconds.
+- [x] **NO REGRESSION** — The same probe preserved ordering within roles, held the impossible request, enforced exclusive service and kept the exact protected turn. Both elevated native pressure and measured use at 90% held new grants and preserved reservations. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` exited 0 and verified the trusted first start and exact protected release dependencies.
+- [x] **LOCKSTEP** — The coordinator chapter documents the reproduction command, observed counts, modeled scope and pressure decisions. The task index and resume pointer advance to native watcher and workload measurements.
+- Commit: REASONBRAID-REPAIR-2252 (leaf PEER-COLLAB.6.6.1.4.3.1).

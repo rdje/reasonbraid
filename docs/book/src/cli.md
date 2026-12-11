@@ -3641,8 +3641,21 @@ enforces its own deadline. Ordinary `check-start` returns
 the first start until the trusted launcher claims and starts the workload.
 A repeated `start` after that returns the recorded observation.
 The dispatcher releases its short grant after verifying completion.
-For an operator grant, record
-the exact release when the workload finishes.
+For an operator grant, record the exact release when the workload finishes.
+
+The bounded queue qualification uses 14 distinct peer roles with a
+modeled 24 GiB host at 75% baseline use and an 88% admission cap. All
+16 eligible requests received grants. Seven used bounded overlap, up to
+four grants overlapped, and peak projected use was 87.5%. The longest
+wait was 124 modeled seconds. The exclusive job held the host alone.
+An infeasible request stayed queued, and elevated pressure and a sample
+at 90% use both held new admissions while preserving existing grants.
+The probe uses a controlled clock, memory readings and reservation
+releases. It reports the longest wait for each role in fixture order.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --fourteen-peers
+```
 
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory

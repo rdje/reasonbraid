@@ -10,7 +10,8 @@ from uuid import uuid4
 
 from coordinate_host import DATABASE
 from coordinate_host_mailbox import GRANT_TYPE, REQUEST_TYPE
-from probe_codex_mailbox_wake import ROOT, require, timestamp
+from probe_codex_mailbox_wake import ROOT, process, require, timestamp
+from probe_pi_listener_exit import wait_for
 
 
 class CoordinatorExchange:
@@ -66,7 +67,7 @@ class CoordinatorExchange:
             handler.send_error(409)
         return True
 
-    def issue(self, work, rb, origin, env, peer_cli, recipient_alias, *, end_state=None):
+    def issue(self, work, rb, origin, env, peer_cli, recipient_alias, *, end_state=None, watch_wake=False):
         private, queue = work / "coordinator", work / "coordinator-queue"
         private.mkdir(mode=0o700)
         queue.mkdir(mode=0o700)
@@ -91,8 +92,8 @@ class CoordinatorExchange:
             "type": REQUEST_TYPE, "duration_seconds": duration, "peak_bytes": 64 * 1024**2,
         }), "--json"))
         binding = run(rb, "mailbox", "listener", "health", "--as", alias)["binding"]
-        invoke = [sys.executable, "-B", "deploy/coordinate_host_mailbox.py", "--state-dir", queue_name,
-                  "--mailbox", alias, "--mailbox-state-dir", private.relative_to(ROOT).as_posix(),
+        coordinator = [sys.executable, "-B", "deploy/coordinate_host_mailbox.py", "--state-dir", queue_name]
+        invoke = [*coordinator, "--mailbox", alias, "--mailbox-state-dir", private.relative_to(ROOT).as_posix(),
                   "--binding", binding, "--allow-role", self.receiver, "--rb-path", rb.relative_to(ROOT).as_posix()]
         accepted = run(*invoke, "--intake-once")
         require(accepted["accepted"] == [{"message_id": receipt["message_id"], "acknowledged": True, "replayed": False}],
@@ -119,9 +120,10 @@ class CoordinatorExchange:
             time.sleep(max(0, grant["expected_end"] - time.time()) + 0.1)
         recipient_state = Path(env["REASONBRAID_CLI_STATE"]).relative_to(ROOT).as_posix()
         recipient_binding = json.loads(peer_cli("listener", "health"))["binding"]
+        recipient = ["--recipient-mailbox", recipient_alias, "--recipient-state-dir", recipient_state,
+                     "--recipient-binding", recipient_binding]
         before = (queue / DATABASE).read_bytes()
-        observed = run(*invoke, "--inspect-grant-wake", grant["grant_id"], "--recipient-mailbox", recipient_alias,
-                       "--recipient-state-dir", recipient_state, "--recipient-binding", recipient_binding)
+        observed = run(*invoke, "--inspect-grant-wake", grant["grant_id"], *recipient)
         refused = run(*invoke, "--inspect-grant-wake", grant["grant_id"], "--recipient-mailbox", alias,
                       "--recipient-state-dir", private.relative_to(ROOT).as_posix(),
                       "--recipient-binding", binding, expected=2)
@@ -144,6 +146,36 @@ class CoordinatorExchange:
                 } and all("does not match the exact grant holder" in error for error in (refused, refused_origin))
                 and (queue / DATABASE).read_bytes() == before and self.notice_attempts == 2,
                 "The grant wake diagnostic changed the queue or lost exact recipient and delivery scope")
+        if watch_wake:
+            expected = {"state": "observed", **{field: value for field, value in observed.items() if field != "observed_at"}}
+            require("wake inspection requires" in run(*invoke, "--watch", "--recipient-mailbox", "", expected=2),
+                    "The dispatcher accepted an empty recipient mailbox without the other scope fields")
+
+            def cycle_after(pid, tick, expected_wake):
+                status = run(*coordinator, "--status")
+                report = status["observation"]
+                if (not status["writer_active"] or not status["fresh"] or report["pid"] != pid
+                        or report["observed_tick"] <= tick):
+                    return None
+                require(report.get("grant_wake") == expected_wake,
+                        "The dispatcher did not preserve the exact scope of its wake observation")
+                return report
+
+            def verify_cycles(options, expected_wake, cycles, log):
+                with process([*invoke, "--watch", *options], coordinator_env, work / log) as child:
+                    previous_tick = -1
+                    for _ in range(cycles):
+                        report = wait_for(lambda: cycle_after(child.pid, previous_tick, expected_wake),
+                                          "a fresh dispatcher wake observation", timeout=15)
+                        previous_tick = report["observed_tick"]
+                    child.terminate()
+                    require(child.wait(timeout=8) == 0, "The isolated dispatcher did not stop cleanly")
+
+            verify_cycles(recipient, expected, 2, "dispatcher-wake.log")
+            wrong_binding = ("1" if recipient_binding[0] == "0" else "0") + recipient_binding[1:]
+            verify_cycles([*recipient[:-1], wrong_binding], {"state": "unavailable"}, 1, "dispatcher-unavailable.log")
+            require(self.notice_attempts == 2 and (queue / DATABASE).read_bytes() == before,
+                    "Recurring observation altered or resent the grant while the recipient was paused")
         return observed
 
 

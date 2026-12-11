@@ -56988,11 +56988,31 @@ silently promoted.
                         and prove the ordinary trusted launcher holds the
                         original expired or released grant without running.
                     - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2`
-                      Status: `pending` — connect authorized wake evidence to recurring coordination.
+                      Status: `active` — connect authorized wake evidence to recurring coordination.
                       Owner: engineering, after late-wake custody qualification.
                       Acceptance: report wake observations and holds through
                         the supervised coordinator with exact holder scope
                         and separately from the grant's delivery receipt.
+                      - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1`
+                        Status: `done` — published the verified recipient grant and wake state across recurring dispatcher cycles.
+                        Owner: engineering, REASONBRAID-REPAIR-2262 after clean `1784ad827`.
+                        Acceptance: use the existing checked-out recipient
+                          binding in the ordinary watch loop. Show its held
+                          grant's confirmed notice and paused native route
+                          across successive cycles without enabling delivery,
+                          changing the queue or requiring a peer command.
+                        Reproduction: the dispatcher publishes its delivery and
+                          scheduling results, while granular wake inspection
+                          requires a separate exact-grant invocation. The host
+                          supervisor's change-only log cannot give the age
+                          of an unchanged native wake observation.
+                      - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2`
+                        Status: `pending` — carry authorized wake evidence through host-managed coordinator enrollment.
+                        Owner: engineering, after the recurring dispatcher status.
+                        Acceptance: use authorized host observations for
+                          enrolled recipients across project checkouts without
+                          opening a foreign saved-state directory. Keep route
+                          diagnostics independent of grant authority.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57474,7 +57494,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2` | `pending` | Connect authorized wake observations to recurring coordination. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2` | `pending` | Carry authorized recipient wake evidence through host-managed coordinator enrollment. |
+| 1ops47 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1` | `done` | Published the exact saved receipt and paused native route in fresh dispatcher status cycles. |
 | 1ops46 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.1` | `done` | Verified that an ended grant can wake an inbox check while the launcher holds the late workload. |
 | 1ops45 | `PEER-COLLAB.6.6.1.3.3.2.2.2.1` | `done` | Added exact read-only grant delivery and recipient wake-state diagnostics. |
 | 1ops44 | `PEER-COLLAB.6.6.1.3.3.2.2.1` | `done` | Verified the exact grant wake waited for the original stock Codex turn to complete. |
@@ -105919,3 +105940,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The ordinary `--coordinator-wake` invocation exited 0, recovering the lost send response and settling one exact turn for a current grant.
 - [x] **LOCKSTEP** — The CLI and harness chapters describe the delayed inbox check, launcher refusal and retained receipt, and supply both reproduction commands. Next, connect authorized wake observations to recurring coordination.
 - Commit: REASONBRAID-REPAIR-2261 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2262 | Report exact recipient wake observations in recurring dispatch
+- Behavior: The foreground mailbox dispatcher accepts one verified recipient scope and publishes `grant_wake` in recurring status. It reuses the same exact grant, coordinator and recipient checks as manual inspection. The state distinguishes an observed held grant, no held grant through this coordinator and unavailable evidence. The original delivery receipt remains independent of the listener and native wake labels.
+- Limits: The operator supplies one scope within the coordinator checkout. Route observations describe the recipient worker and may include a recent attempt for another message. Observations do not authorize actions or affect scheduling. Native startup configuration and cross-checkout enrollment remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Recurring status published intake and scheduling facts but had no exact held recipient wake evidence. The supervisor's reports emit on changes and cannot establish the freshness of a steady wake state.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` exited 0. Two fresh cycles from the same running dispatcher kept the confirmed notice and paused stock Codex route. A different binding gave `unavailable`, incomplete empty scope flags were refused and the original queue bytes and send count held. The same native recipient settled one inbox check when the host restored the route.
+- [x] **NO REGRESSION** — The stock probe accepted `--coordinator-wake released` with its exact late-start refusal. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with ordinary intake, delivery and dispatcher restart.
+- [x] **LOCKSTEP** — The CLI chapter describes the scope flags and recurring status including freshness. The harness chapter links to the recurring status procedure. Next, carry authorized evidence through host-managed enrollment.
+- Commit: REASONBRAID-REPAIR-2262 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1).

@@ -4245,6 +4245,36 @@ Its status includes `managed_overlap` with the protected request, cutoff
 and exact grant releases the forecast depends on. Completion of that
 short job returns its capacity while the protected request keeps its turn.
 
+#### Observe a grant wake during recurring dispatch
+
+In a checkout that holds both saved mailboxes, give the foreground
+dispatcher the same recipient binding used for
+[exact grant wake inspection](#inspect-the-granted-peers-wake-state).
+The host can read the holder's wake state during normal dispatch without a
+command from the recipient agent.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --watch \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID" \
+  --recipient-mailbox "$RECIPIENT_MAILBOX" --recipient-state-dir "$RECIPIENT_STATE_DIR" \
+  --recipient-binding "$recipient_binding"
+```
+
+Read `observation.grant_wake` with `--status` from the same state directory.
+When its state is `observed`, compare the exact `grant_id` and saved `delivery`
+with `wake`, which can itself report `unavailable`. The envelope reports
+`no_held_grant` when the selected recipient has no held grant through this
+coordinator, or `unavailable` when it cannot verify the observation's scope.
+Use the dispatcher status's `fresh` and `writer_active` fields to check the
+observation. These diagnostics leave normal intake, scheduling and grant
+authority independent. This configuration observes one recipient in the
+same checkout. Cross-checkout and fleet enrollment remain pending.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher
+```
+
 #### Start the mailbox dispatcher at macOS login
 
 Register the pressure monitor for this queue first. Render a separate

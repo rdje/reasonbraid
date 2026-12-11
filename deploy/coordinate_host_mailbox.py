@@ -360,32 +360,50 @@ def recipient_wake_status(executable, alias, recipient, env):
     return summary
 
 
-def inspect_grant_wake(args, state_directory):
+def inspect_grant_wake(args, state_directory, verify):
     recipient_args = argparse.Namespace(mailbox=args.recipient_mailbox, mailbox_state_dir=args.recipient_state_dir,
                                         binding=args.recipient_binding, rb_path=args.rb_path)
     with (pinned_mailbox(args, "grant wake inspection") as (_, coordinator, _, check_coordinator),
-          pin_queue_identity() as (verify, _)):
-        def snapshot():
+          pinned_mailbox(recipient_args, "wake inspection", mailbox_kind="recipient") as (
+              executable, recipient, env, check_recipient,
+          )):
+        if (recipient["role_id"] not in args.allow_role or coordinator["server"] != recipient["server"]
+                or coordinator["tenant_id"] != recipient["tenant_id"]):
+            raise ValueError("The recipient mailbox does not match the exact grant holder and origin.")
+
+        def snapshot(grant_id):
             with queue_database(state_directory, change=False, check_identity=verify) as db:
-                row = grant_row(db, args.inspect_grant_wake)
+                if grant_id is None:
+                    holders = () if db is None else held_grants(db)
+                    matches = [holder for holder in holders if holder["role"] == recipient["role_id"]
+                               and source_matches(request_source(db, holder), coordinator)]
+                    if len(matches) > 1:
+                        raise ValueError("The recipient has more than one held coordinator grant.")
+                    row = matches[0] if matches else None
+                else:
+                    row = grant_row(db, grant_id)
                 if row is None:
-                    raise ValueError("The exact host grant was not found.")
+                    return None
+                if row["role"] != recipient["role_id"]:
+                    raise ValueError("The recipient mailbox does not match the exact grant holder and origin.")
                 source = grant_source(db, row, coordinator, args.allow_role)
                 return describe(row, int(time.time())), source["notice_message_id"]
 
-        request, _ = snapshot()
-        with pinned_mailbox(recipient_args, "wake inspection", mailbox_kind="recipient") as (
-            executable, recipient, env, check_recipient,
-        ):
-            if (request["role"] != recipient["role_id"] or coordinator["server"] != recipient["server"]
-                    or coordinator["tenant_id"] != recipient["tenant_id"]):
-                raise ValueError("The recipient mailbox does not match the exact grant holder and origin.")
-            wake = recipient_wake_status(executable, args.recipient_mailbox, recipient, env)
+        selected = snapshot(args.inspect_grant_wake)
+        if selected is None:
             check_recipient()
             check_coordinator()
-            current, notice_id = snapshot()
-        if current["role"] != recipient["role_id"]:
-            raise ValueError("The grant holder changed during wake inspection.")
+            if args.inspect_grant_wake is not None:
+                raise ValueError("The exact host grant was not found.")
+            return None
+        request, _ = selected
+        wake = recipient_wake_status(executable, args.recipient_mailbox, recipient, env)
+        check_recipient()
+        check_coordinator()
+        current_snapshot = snapshot(request["grant_id"])
+        if current_snapshot is None:
+            raise ValueError("The exact host grant disappeared during wake inspection.")
+        current, notice_id = current_snapshot
     return {"grant_id": current["grant_id"], "request_id": current["request_id"], "grant_state": current["state"],
             "expected_end": current["expected_end"], "observed_at": int(time.time()),
             "delivery": {"state": "confirmed" if notice_id is not None else "unconfirmed", "notice_message": notice_id},
@@ -735,6 +753,17 @@ def dispatch_status(state_directory, read_boot, ticks):
     return {"writer_active": writer_active, "fresh": fresh, "observation": observation}
 
 
+def dispatch_grant_wake(args, state_directory, verify):
+    try:
+        report = inspect_grant_wake(args, state_directory, verify)
+    except OPERATION_ERRORS:
+        return {"state": "unavailable"}
+    if report is None:
+        return {"state": "no_held_grant"}
+    report.pop("observed_at")  # The dispatcher publishes the time of this cycle separately.
+    return {"state": "observed", **report}
+
+
 def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
     cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(cap)
@@ -775,8 +804,10 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                         args, scope, read_memory, read_boot, ticks, verify, store_scope, managed_execution=True))
                 except OPERATION_ERRORS as error:
                     scheduling = {"decision": "held", "reason": "scheduling_error", "error": str(error)}
-            require_writer()
             result = {"state_dir": scope, "mailbox": args.mailbox, "intake": intake, "scheduling": scheduling}
+            if args.recipient_mailbox is not None:
+                result["grant_wake"] = dispatch_grant_wake(args, scope, verify)
+            require_writer()
             evaluated = int(time.time())
             evidence = {"pid": os.getpid(), "boot_session": boot, "observed_tick": ticks(),
                         "evaluated_at": evaluated, **result}
@@ -832,10 +863,11 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     if not args.status and not all((args.mailbox, args.mailbox_state_dir, args.binding, args.allow_role)):
         parser.error("mailbox operations require --mailbox, --mailbox-state-dir, --binding and --allow-role")
     recipient_options = (args.recipient_mailbox, args.recipient_state_dir, args.recipient_binding)
-    if args.inspect_grant_wake and not all(recipient_options):
-        parser.error("--inspect-grant-wake requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
-    if not args.inspect_grant_wake and any(recipient_options):
-        parser.error("recipient mailbox options require --inspect-grant-wake")
+    has_recipient_options = any(option is not None for option in recipient_options)
+    if (args.inspect_grant_wake or has_recipient_options) and not all(recipient_options):
+        parser.error("wake inspection requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
+    if not (args.inspect_grant_wake or args.watch) and has_recipient_options:
+        parser.error("recipient mailbox options require --inspect-grant-wake or --watch")
     if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once or --watch")
     if not args.intake_once and args.after is not None:
@@ -857,7 +889,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         elif args.apply_report:
             result = apply_report(args, args.state_dir)
         elif args.inspect_grant_wake:
-            result = inspect_grant_wake(args, args.state_dir)
+            with pin_queue_identity() as (verify, _):
+                result = inspect_grant_wake(args, args.state_dir, verify)
         elif args.deliver_grant:
             result = deliver(args, args.state_dir)
         else:

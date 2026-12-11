@@ -337,8 +337,9 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
     role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
     coordinated = coordinator_wake is not None
     missing_profile = coordinator_wake == "missing-profile"
+    watch_wake = coordinator_wake == "dispatcher"
     end_state = coordinator_wake if coordinator_wake in {"released", "overdue"} else None
-    held_for_pause = coordinator_wake == "paused" or end_state is not None
+    held_for_pause = coordinator_wake == "paused" or watch_wake or end_state is not None
     exchange = CoordinatorExchange(role, sender, tenant) if coordinated else None
     workspace = work / "workspace"
     if retained and not coordinated:
@@ -487,7 +488,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     if exchange is None:
                         notice = arrive()
                     else:
-                        grant = exchange.issue(work, rb, mailbox, env, run, name, end_state=end_state)
+                        grant = exchange.issue(work, rb, mailbox, env, run, name,
+                                               end_state=end_state, watch_wake=watch_wake)
                         notice, wake = grant["delivery"]["notice_message"], grant["wake"]
                         require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
                                 "The grant diagnostic did not observe the live recipient listener")
@@ -577,6 +579,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     wait_for(drained, "the enrolled fixture listener and supervisor to stop")
     if busy_responses is not None:
         print("The retried coordinator grant held during the original turn and settled one wake after it completed.")
+    elif watch_wake:
+        print("The dispatcher reported the same confirmed notice and paused Codex route in two fresh cycles.")
     elif end_state is not None:
         print(f"The exact {end_state} grant settled one inbox-check wake and held the late workload start.")
     elif coordinated:
@@ -596,7 +600,7 @@ def main():
     mode.add_argument("--enrolled-wake", action="store_true", help="verify first host enrollment wakes stock Codex")
     mode.add_argument("--retained-wake", action="store_true", help="verify two stock Codex wakes after host recovery")
     mode.add_argument("--coordinator-wake", nargs="?", const="ready",
-                      choices=("ready", "paused", "missing-profile", "busy", "released", "overdue"),
+                      choices=("ready", "paused", "missing-profile", "busy", "released", "overdue", "dispatcher"),
                       help="verify one native wake from a coordinator grant with the selected starting route and grant state")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")

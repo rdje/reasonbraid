@@ -14,6 +14,7 @@ from coordinate_host import (DATABASE, DEFAULT_HOST_USED_PERCENT, PRESSURE_WRITE
 from coordinate_host_mailbox import (DISPATCH_STATUS, DISPATCH_WRITER_LOCK, add_recipient_scope_options, binding_digest,
                                      pinned_mailbox, pinned_recipient)
 from harness_private_store import Directory, ROOT
+from mailbox_host_ownership import open_ownership_store
 from mailbox_worktree import local_path, require_ignored_paths
 
 
@@ -51,6 +52,9 @@ def launch_agent(state_directory, max_used_percent, label, *, mailbox=None):
                                     f"--recipient-state-dir={mailbox.recipient_state_dir}",
                                     f"--recipient-binding={mailbox.recipient_binding}"))
                     verify()
+            if mailbox.ownership_state_dir is not None:
+                with open_ownership_store(mailbox.ownership_state_dir, identify_volume=False) as registry:
+                    command.append(f"--ownership-state-dir={registry.directory.relative}")
             recheck()
     return {
         "Label": label,
@@ -75,6 +79,7 @@ def main():
     parser.add_argument("--allow-role", action="append", type=enrolled_role, help="canonical allowed peer role, repeatable")
     parser.add_argument("--rb-path", help="checkout-relative rb executable, default target/debug/rb")
     add_recipient_scope_options(parser)
+    parser.add_argument("--ownership-state-dir", help="private host ownership registry relative to the checkout")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("The host coordinator login job requires macOS launchd.")
@@ -88,7 +93,7 @@ def main():
             parser.error("wake inspection requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
         if args.rb_path is None:
             args.rb_path = "target/debug/rb"
-    elif any((*fields, args.rb_path)) or has_recipient_options:
+    elif any((*fields, args.rb_path)) or has_recipient_options or args.ownership_state_dir is not None:
         parser.error("mailbox options require --dispatcher")
     label = args.label if args.label is not None else (DISPATCH_LABEL if args.dispatcher else LABEL)
     try:

@@ -57068,11 +57068,26 @@ silently promoted.
                                   replaced owner revisions without reading
                                   any foreign saved-state directory.
                               - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2`
-                                Status: `pending` — run host registry observation through native startup.
+                                Status: `active` — run host registry observation through native startup.
                                 Owner: engineering, after foreground consumption.
                                 Acceptance: wire the producer and consumer
                                   into the authorized host startup jobs and
                                   prove current evidence across restart.
+                                - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1`
+                                  Status: `done` — verified private registry observation through native dispatcher startup and restart.
+                                  Owner: engineering, REASONBRAID-REPAIR-2267 after clean `d27365dcd`.
+                                  Acceptance: render only the anchored private
+                                    registry for the dispatcher login job.
+                                    Verify fresh cross-checkout evidence with
+                                    its original receipt through a real macOS
+                                    restart and verify fixture teardown.
+                                - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2`
+                                  Status: `pending` — publish wake evidence automatically on owned supervisor cycles.
+                                  Owner: engineering, after registry-backed dispatcher startup.
+                                  Acceptance: refresh samples for existing and
+                                    newly enrolled verified worktree owners
+                                    without a peer command. Bound observer
+                                    failures and keep exact lifecycle cleanup.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57554,7 +57569,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2` | `pending` | Run host registry observation through native startup. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2` | `pending` | Publish wake evidence automatically on owned supervisor cycles. |
+| 1ops52 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1` | `done` | Verified fresh private registry evidence and its original receipt across a macOS dispatcher restart. |
 | 1ops51 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1` | `done` | The foreground dispatcher pairs exact held grants and confirmed notices with fresh registry evidence. |
 | 1ops50 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1` | `done` | The exact owner atomically publishes one private wake record while competing worktrees are refused. |
 | 1ops49 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.1` | `done` | Verified private, fresh wake evidence from the owner while refusing a competing worktree. |
@@ -106064,3 +106080,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` exited 0 with fresh paused native evidence and the existing confirmed receipt and invalid-binding checks.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the reader, verified scope and time bounds. The deployment process map shows the shared registry data path. `xmllint` and Chrome verified the SVG and its box labels. Native startup and periodic publication are next.
 - Commit: REASONBRAID-REPAIR-2266 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2267 | Carry the private wake registry into the macOS dispatcher job
+- Behavior: The dispatcher login renderer verifies the configured private registry within the ReasonBraid checkout and includes its relative selector in the launchd command. The dispatcher can report current registry observations and local same-checkout evidence for the same held grant and original receipt.
+- Limits: The native control supplies a freshly published fixture sample through the registry. This slice enables the consumer at login. Periodic publication by the owned supervisor and fleet rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The foreground dispatcher could read the shared ownership registry, but the normal macOS job renderer had no way to carry that verified path into the dispatcher startup arguments.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-dispatcher` exited 0. The renderer refused an escaped registry without emitting a job. Real launchd startup and replacement kept the exact held grant, its single original notice and current registry evidence. Both diagnostic views cleared the held grant after trusted workload completion. The exact-label census found both fixture jobs and their temporary login registrations absent.
+- [x] **NO REGRESSION** — The same probe exercised ordinary foreground intake, original notice retry and same-checkout recipient observation. The native job kept those existing results while adding the independent registry view.
+- [x] **LOCKSTEP** — The CLI, deployment and harness chapters document the verified native registry path and the fixture boundary. Next, automatically refresh producer observations during owned host supervisor cycles.
+- Commit: REASONBRAID-REPAIR-2267 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1).

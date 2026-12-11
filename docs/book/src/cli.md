@@ -4338,8 +4338,8 @@ superseded sample shows `wake.state: unavailable` with a reason when one is
 known. The same receipt remains available. The dispatcher reads only the
 private registry and its own saved state and grant queue for this check.
 Intake, scheduling and launch authority continue independently of wake
-observations. Automatic host startup and periodic publication of these
-registry samples remain pending.
+observations. The dispatcher can read the same registry when started at
+macOS login. Periodic publication of registry samples remains pending.
 
 #### Start the mailbox dispatcher at macOS login
 
@@ -4375,6 +4375,10 @@ jobs. To include a wake observation, add `--recipient-mailbox`,
 The renderer checks the exact recipient binding, the coordinator's origin
 and tenant, and the approved role before producing the job definition.
 The launched dispatcher reports that scope under `observation.grant_wake`.
+To read owner wake observations as well, pass `--ownership-state-dir "$OWNERSHIP_DIR"`
+when rendering the dispatcher job. It verifies the private registry path
+inside the ReasonBraid checkout and includes it in the launchd arguments.
+[Read owner wake observations during dispatch](#read-owner-wake-observations-during-dispatch)
 
 Use the same state directory with `--status`. Its read-only
 result gives the last completed cycle, including the dispatcher PID,
@@ -4387,7 +4391,9 @@ current boot. Check both fields and compare the reported PID with
 An isolated native probe verified one accepted request and notice, then
 restarted the dispatcher with the exact grant still held. The replacement
 published a fresh observation of the same receipt and saved recipient,
-whose listener was absent. The wake observation showed no held grant
+whose listener was absent. It also read a fresh fixture sample from the
+private registry and matched it to the same grant and notice. Both views
+showed no held grant
 after the trusted workload finished and the dispatcher released its grant.
 The probe removed both fixture jobs and their temporary login metadata.
 

@@ -15,14 +15,14 @@ import subprocess
 import sys
 from tempfile import mkdtemp
 from threading import Barrier, Event, Thread
-from time import time
+from time import monotonic_ns, time
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from coordinate_host import (DATABASE, HELD, LAUNCH_RECOVERY_SCHEMA_VERSION, MAILBOX_REQUESTS,
                              PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE, bind_mailbox_request, cancel,
-                             change_grant, clear_claim, describe_pressure, grant, pin_queue_identity,
+                             change_grant, clear_claim, describe_pressure, grant, native_boot_session, pin_queue_identity,
                              queue_database, record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
@@ -1065,12 +1065,18 @@ def probe(work, native_dispatcher=False):
                 require(mismatch.returncode == 2 and not mismatch.stdout
                         and "saved recipient mailbox does not match" in mismatch.stderr,
                         "The native job renderer did not refuse a mismatched recipient scope")
+                escaped_registry = subprocess.run([*render, *dispatch_options, "--ownership-state-dir", "../registry"],
+                                                  cwd=ROOT, env=render_env, capture_output=True, text=True, timeout=10)
+                require(escaped_registry.returncode == 2 and not escaped_registry.stdout
+                        and "relative to the repository" in escaped_registry.stderr,
+                        "The native job renderer accepted a registry outside the checkout")
                 pressure_job = render_job()
-                dispatcher_job = render_job(*dispatch_options, *recipient_options)
+                dispatcher_job = render_job(*dispatch_options, *recipient_options, "--ownership-state-dir", registry)
                 require(pressure_job["Label"] != dispatcher_job["Label"]
                         and "--watch" in dispatcher_job["ProgramArguments"]
                         and "target/debug/rb" in dispatcher_job["ProgramArguments"]
                         and f"--recipient-binding={recipient_binding}" in dispatcher_job["ProgramArguments"]
+                        and f"--ownership-state-dir={registry}" in dispatcher_job["ProgramArguments"]
                         and dispatcher_job["WorkingDirectory"] == str(ROOT)
                         and dispatcher_job["RunAtLoad"] and dispatcher_job["KeepAlive"],
                         "The native dispatcher lost its own label, pinned executable or startup configuration")
@@ -1083,6 +1089,9 @@ def probe(work, native_dispatcher=False):
                     observation = status["observation"]
                     return observation if status["writer_active"] and status["fresh"] and predicate(observation) else None
 
+                boot = native_boot_session()
+                native_wake = {"state": "observed", "managed": False, "owned": False, "stream": None}
+                publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
                 with native_supervisor(pressure_job, pressure_work, None, True, extra_arguments=()):
                     with native_supervisor(dispatcher_job, dispatcher_work, None, True, extra_arguments=()) as restart:
                         settled = wait_for(lambda: latest(
@@ -1094,15 +1103,21 @@ def probe(work, native_dispatcher=False):
                                 and observed["delivery"] == {"state": "confirmed", "notice_message": dispatch_receipt["message_id"]}
                                 and observed["wake"]["state"] == "observed" and not observed["wake"]["owned"],
                                 "The login job did not observe the exact recipient separately from its confirmed notice")
+                        registry_wake = settled["grant_wake_observations"]
+                        exact_wake = {field: value for field, value in observed.items() if field != "state"}
+                        require(exact_wake["wake"] == native_wake
+                                and registry_wake == {"state": "observed", "grants": [exact_wake]},
+                                "The login job lost the fresh registry sample or its exact grant and notice receipt")
                         require(acknowledgements[-1] == (native_source, True) and len(notices) == before_native + 1,
                                 "Native dispatch lost its queue receipt or delivered a duplicate")
+                        publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
                         restart()
                         reopened = wait_for(lambda: latest(
                             lambda state: state["pid"] != settled["pid"]
                             and state["scheduling"].get("grant_id") == native_grant
                         ), "the restarted native dispatcher to recover the exact grant", timeout=35)
                         require(reopened["scheduling"]["decision"] == "held" and len(notices) == before_native + 1
-                                and reopened["grant_wake"] == observed,
+                                and reopened["grant_wake"] == observed and reopened["grant_wake_observations"] == registry_wake,
                                 "Native restart changed the current grant or recipient wake observation")
                         managed = subprocess.run([sys.executable, "-B", "deploy/run_host_grant.py", "--state-dir",
                                                   ack_queue, native_grant, "--", "/usr/bin/true"],
@@ -1120,6 +1135,7 @@ def probe(work, native_dispatcher=False):
                         ), "the native dispatcher to release a confirmed completed grant", timeout=25)
                         require(finished["scheduling"]["recovery"] == outcome["departure"]
                                 and finished["grant_wake"] == {"state": "no_held_grant"}
+                                and finished["grant_wake_observations"] == {"state": "observed", "grants": []}
                                 and len(notices) == before_native + 1,
                                 "Native completion did not settle the confirmed grant exactly")
                         notice = dispatch_receipt["message_id"]

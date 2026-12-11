@@ -2,6 +2,7 @@
 """Verify coordinator intake, grant delivery, and exact holder reports through rb."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from contextlib import closing, contextmanager
@@ -12,7 +13,7 @@ import sqlite3
 import subprocess
 import sys
 from tempfile import mkdtemp
-from threading import Event, Thread
+from threading import Barrier, Event, Thread
 from time import time
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
@@ -114,6 +115,7 @@ def probe(work, native_dispatcher=False):
     dispatching = Event()
     inbox_outage = Event()
     notice_outage = Event()
+    handoff_receipts = None
     dispatch_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
 
     def saved_state(origin, principal, *, coordinator_tenant=tenant):
@@ -192,6 +194,16 @@ def probe(work, native_dispatcher=False):
             notices.append(data)
             if notice_outage.is_set():
                 self.send_error(503)
+            elif handoff_receipts is not None:
+                key = data["idempotency_key"]
+                prior = handoff_receipts.get(key)
+                if prior is None:
+                    prior = {**receipt, "message_id": f"msg_{uuid4().hex}",
+                             "recipient_role": data["recipient_role"], "replayed": False}
+                    handoff_receipts[key] = prior
+                    self.send_json(201, prior)
+                else:
+                    self.send_json(200, {**prior, "replayed": True})
             elif dispatching.is_set():
                 self.send_json(201, dispatch_receipt)
             elif len(notices) == 1:
@@ -229,10 +241,11 @@ def probe(work, native_dispatcher=False):
         thread.start()
 
         def arguments(*operation, pinned=binding, saved_alias=alias, destination=relative_queue,
-                      allowed_role=allowed, observed_at=""):
+                      allowed_role=allowed, additional_roles=(), observed_at=""):
             return [*command, destination, str(observed_at), *operation, "--mailbox", saved_alias,
                     "--mailbox-state-dir", state.relative_to(ROOT).as_posix(),
-                    "--binding", pinned, "--allow-role", allowed_role]
+                    "--binding", pinned, "--allow-role", allowed_role,
+                    *(f"--allow-role={role}" for role in additional_roles)]
 
         def invoke(*operation, expected=0, **options):
             result = subprocess.run(arguments(*operation, **options), cwd=ROOT, env=env,
@@ -828,6 +841,76 @@ def probe(work, native_dispatcher=False):
                     and settled["request"]["grant_id"] == completed_id and settled["recovery"] == completion
                     and len(notices) == notice_count,
                     "Expiry failed to use the retained completion or sent a stale notice")
+
+            handoff_queue = work / "exclusive-handoff"
+            handoff_queue.mkdir(mode=0o700)
+            ack_queue = handoff_queue.relative_to(ROOT).as_posix()
+            handoff_receipts = {}
+            first_role, second_role = (f"rol_{uuid4()}" for _ in range(2))
+            roles = (first_role, second_role)
+            initial_request = message(allowed, terms)
+            incoming[:] = [initial_request]
+            pressure(schedule_now, destination=ack_queue)
+
+            def handoff(*operation, observed_at=schedule_now, expected=0):
+                return invoke(*operation, destination=ack_queue, additional_roles=roles,
+                              observed_at=observed_at, expected=expected)
+
+            def holder_report(holder, sender, action):
+                payload = {"type": REPORT_TYPE, "grant_id": holder["request"]["grant_id"], "action": action}
+                reply = message(sender, payload, kind="reply", reply_to=holder["notice"]["notice_message"])
+                incoming.append(reply)
+                return reply["message_id"]
+
+            handoff(initial_request["message_id"])
+            initial = handoff("--schedule-once")
+            require(initial["decision"] == "granted" and not initial["request"]["shared"],
+                    "The exclusive handoff did not establish its first holder")
+            handoff("--apply-report", holder_report(initial, allowed, "start"))
+            first_waiting, second_waiting = (message(role, terms) for role in roles)
+            incoming.extend((first_waiting, second_waiting))
+            release_time = schedule_now + 1
+            first = handoff(first_waiting["message_id"], observed_at=release_time)["request"]
+            second = handoff(second_waiting["message_id"], observed_at=release_time)["request"]
+            original_release = holder_report(initial, allowed, "release")
+            require(handoff("--apply-report", original_release, observed_at=release_time)["request"]["state"] == "released",
+                    "The original holder did not record its exact release")
+            pressure(release_time, destination=ack_queue)
+            notices_before_race = len(notices)
+
+            ready = Barrier(4, timeout=8)
+            def contend():
+                ready.wait()
+                return handoff("--schedule-once", observed_at=release_time)
+
+            with ThreadPoolExecutor(max_workers=3) as observers:
+                passes = [observers.submit(contend) for _ in range(3)]
+                ready.wait()
+                results = [attempt.result(timeout=25) for attempt in passes]
+            winners = [row for row in results if row["decision"] == "granted"]
+            require(len(winners) == 1 and len(notices) == notices_before_race + 1,
+                    "Concurrent observers created duplicate allocations or notices")
+            successor = winners[0]
+            exact = successor["request"]["grant_id"]
+            require(successor["request"]["request_id"] == first["request_id"]
+                    and all(row["request"]["grant_id"] == exact for row in results)
+                    and all(row["decision"] in {"granted", "retry_notice", "held"} for row in results)
+                    and notices[-1]["recipient_role"] == first_role,
+                    "Observers disagreed about the exact successor or displaced the first eligible request")
+
+            late = handoff("--apply-report", original_release, observed_at=release_time)
+            with queue_database(ack_queue, change=False) as db:
+                snapshot = status(db, None, release_time)
+            require(late["replayed"] and late["request"]["grant_id"] == initial["request"]["grant_id"]
+                    and [row["grant_id"] for row in snapshot["holders"]] == [exact]
+                    and [row["request_id"] for row in snapshot["queue"]] == [second["request_id"]],
+                    "Replaying the previous release displaced its successor or dropped the waiting peer")
+            handoff("--apply-report", holder_report(successor, first_role, "start"), observed_at=release_time)
+            handoff("--apply-report", holder_report(successor, first_role, "release"), observed_at=release_time)
+            following = handoff("--schedule-once", observed_at=release_time)
+            require(following["request"]["request_id"] == second["request_id"] and notices[-1]["recipient_role"] == second_role,
+                    "The other peer did not advance after the exact successor released")
+            handoff_receipts = None
 
             if native_dispatcher:
                 native_queue = work / "native-dispatch"

@@ -3945,6 +3945,12 @@ If the next eligible request has no verified source in the configured
 mailbox and allowlist, the pass reports `queue_scope_hold` and leaves
 that request in place.
 
+Scheduling observers share the same exact queue. In the exclusive
+handoff probe, three independent passes react to one holder's release.
+They see the same successor grant and send one notice. Replaying the
+previous release retains its original grant record, and the next
+eligible peer advances when the successor releases.
+
 The pass commits the reservation before sending its notice. If delivery
 is uncertain, run the same pass again. It retries the held grant with
 the same idempotency key before considering another request. A confirmed

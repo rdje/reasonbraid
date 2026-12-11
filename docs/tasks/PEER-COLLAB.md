@@ -56808,8 +56808,8 @@ silently promoted.
             holds, supported platforms and coordinators sharing one physical
             host authority before live conversion.
           - ID: `PEER-COLLAB.6.6.1.3.1`
-            Status: `pending` — qualify exclusive handoff when multiple peers observe the same release.
-            Owner: engineering, live coordinator handoff and rollout acceptance.
+            Status: `done` — verified concurrent exclusive handoff with one successor and notice.
+            Owner: engineering, REASONBRAID-REPAIR-2248 after clean `b1827cba1`.
             Evidence: at 05:59–06:00 UTC on 2026-12-11, RGX's actual OUT
               reached peers separately. ReasonBraid issued FSMGen's OPEN
               (`msg_01a263af7f617f3192e0bc5f389051c2`) while SpecForge
@@ -57160,6 +57160,28 @@ silently promoted.
                   Require the trusted deadline launcher for each bounded
                   overlap grant and keep the protected request selected across
                   coordinator restarts. Preserve FIFO within each peer.
+              - ID: `PEER-COLLAB.6.6.1.4.4.3.4`
+                Status: `pending` — release dispatcher reservations on verified normal completion.
+                Owner: engineering, next capacity improvement before recurring bounded overlap.
+                Reproduction: complete a dispatcher-issued grant with
+                  retained native departure and run another scheduling
+                  pass before expiry. The current recovery path only
+                  releases after expiry and still holds a confirmed,
+                  completed allocation for the holder's report.
+                Impact: RAM budget remains reserved after the workload
+                  has departed, delaying protected and other eligible turns.
+                Acceptance: verify the exact saved completion against
+                  current store and mailbox authority, then release the
+                  reservation. Preserve exact historical reporting under
+                  `.6.6.1.4.2.2.2.2.2.2.2.3` and active holds when
+                  departure evidence is incomplete.
+              - ID: `PEER-COLLAB.6.6.1.4.4.3.5`
+                Status: `pending` — use verified bounded overlap in recurring host scheduling.
+                Owner: engineering, after verified completion release.
+                Acceptance: admit short compatible jobs from the
+                  dispatcher under its trusted launcher and deadline.
+                  Preserve the exact protected turn, scope, physical
+                  headroom and the ordered progress of feasible peers.
       - ID: `PEER-COLLAB.6.6.2`
         Status: `proposed` — make ReasonBraid process decisions inspectable.
         Owner: engineering after the watcher rollout and director revisit.
@@ -57311,7 +57333,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.1` | `pending` | Qualify exclusive handoff when multiple observers schedule from one release. |
+| 1 | `PEER-COLLAB.6.6.1.4.4.3.4` | `pending` | Reclaim capacity promptly using the verified native completion receipt. |
+| 1ops34 | `PEER-COLLAB.6.6.1.3.1` | `done` | Verified three concurrent observers, one successor notice and intact release history. |
 | 1ops33 | `PEER-COLLAB.6.6.1.3.2.4.2.2` | `done` | Verified normal workload departure, known exit code, migration and exact expired grant release. |
 | 1ops32 | `PEER-COLLAB.6.6.1.3.2.4.2.1` | `done` | Verified exact detached recovery, retained active holds and no stale notice. |
 | 1ops31 | `PEER-COLLAB.6.6.1.3.2.4.1` | `done` | Verified trusted dispatcher launch, exact expired unstarted release and fresh-pressure admission of the next request. |
@@ -105587,3 +105610,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The linked probe preserved schema 9 detached data as read-only, upgraded it with its unknown exit code intact, and kept operator and unstarted reconciliation behavior. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --launch-recovery` passed the detached recovery and separate release controls.
 - [x] **LOCKSTEP** — The coordinator chapter documents stored departure, known exit results, ambiguous cleanup holds and exact expired reconciliation.
 - Commit: REASONBRAID-REPAIR-2247 (leaf PEER-COLLAB.6.6.1.3.2.4.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.3.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2248 | Qualify exclusive handoff with concurrent scheduling observers
+- Behavior: Three independent coordinator invocations reacting to the same exact authenticated release converge on a single exclusive successor and one accepted grant notice. The previous release replays against its original grant, and the other waiting peer advances after the successor releases.
+- Limits: The proof used the rebuilt CLI, a pinned fixture mailbox, controlled host pressure and an isolated queue. This qualifies the implementation path. Live shared-host rollout remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Separate peer observations of actual OUT had allowed overlapping provisional windows. The qualification exercises the common coordinator queue through its ordinary scheduling and exact holder report entry points.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. Three independent passes saw the same exact successor. The fixture accepted one successor notice and the durable queue kept a single active exclusive grant.
+- [x] **NO REGRESSION** — The same probe confirmed prior release replay, exact later-holder authority, progress for the remaining peer, and unchanged intake, restart and expiry-recovery paths.
+- [x] **LOCKSTEP** — The coordinator chapter documents shared exclusive handoff and original-release replay with the isolated qualification limit.
+- Commit: REASONBRAID-REPAIR-2248 (leaf PEER-COLLAB.6.6.1.3.1).

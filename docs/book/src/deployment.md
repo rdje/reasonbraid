@@ -44,7 +44,8 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
 2. The detached `rb mailbox listener supervise` process owns its
    `rb mailbox listener run` worker. The host-level `supervise_mailboxes.py`
    service reconciles configured roles and can observe their readiness.
-   An authorized mailbox owner can retain wake observations in the private
+   On macOS, the verified owning supervisor refreshes the role's wake
+   observation during each recovery pass when configured with the private
    host registry. macOS can start the supervisor at system startup.
    [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
    [Owned worktree wake observation](cli.md#observe-wake-from-the-owning-worktree) ·

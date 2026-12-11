@@ -1898,6 +1898,16 @@ Replacement is atomic and keeps the file private to the host account.
 The two-worktree check published a first record, refused a competing
 worktree and refreshed the record from its original owner.
 Use the ordinary command for a one-time stdout report.
+
+On macOS, each recovery pass started with `--worktree` and
+`--ownership-state-dir "$OWNERSHIP_DIR"` also refreshes this record after
+successful listener recovery, including when recovery preserves an
+explicit stop. This applies to existing roles and roles subsequently
+discovered in the saved store. The recovery report shows
+`wake_publication.state` as `published` or `unavailable`. If collecting
+or publishing the sample fails, the listener recovery result is still
+reported separately. Timestamp-only changes appear in the private
+registry record.
 [Read owner wake observations during dispatch](#read-owner-wake-observations-during-dispatch)
 
 #### Transfer a released mailbox to another worktree
@@ -2239,12 +2249,14 @@ render with `--worktree` for the default CLI store. Add the same
 `--saved-state-dir` used in the foreground for a custom store. Pass
 `--ownership-state-dir` to the renderer when using the host registry.
 The renderer verifies the CLI capabilities and forwards the registry
-path to the supervisor.
+path to the supervisor. The macOS supervisor refreshes the owned roles'
+wake evidence in that registry on each recovery pass.
 
 ```bash
 PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
   python3 -B "$REASONBRAID_CHECKOUT/deploy/render_mailbox_launch_daemon.py" \
   --worktree --saved-state-dir .project-data/cli \
+  --ownership-state-dir "$OWNERSHIP_DIR" \
   --report-file .project-data/mailboxes/supervisor.jsonl \
   > .project-data/mailboxes/launchd.plist
 ```
@@ -2256,6 +2268,14 @@ The native fixture also passed direct
 discovery. It retained the original
 listener and explicit stop after restart and started a later verified
 enrollment from the same store. Its temporary login job was removed.
+With the registry configured, the same native test observed fresh
+wake samples from both sides of the restart and from the later enrollment.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py \
+  --launchd-native --worktree-startup --discover-saved-store --launchd-login-registration
+```
+
 System startup and automatic host-wide registration remain to be verified.
 
 To check discovery from a fresh worktree, use the rebuilt checkout CLI
@@ -4339,7 +4359,9 @@ known. The same receipt remains available. The dispatcher reads only the
 private registry and its own saved state and grant queue for this check.
 Intake, scheduling and launch authority continue independently of wake
 observations. The dispatcher can read the same registry when started at
-macOS login. Periodic publication of registry samples remains pending.
+macOS login. Verified worktree supervisors configured with the same
+registry refresh samples during normal macOS recovery. A stopped
+supervisor's last sample ages out.
 
 #### Start the mailbox dispatcher at macOS login
 

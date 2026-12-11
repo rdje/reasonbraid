@@ -2155,10 +2155,12 @@ explicitly verified recipient, including when started as a macOS login job.
 [Recurring grant wake observation](cli.md#observe-a-grant-wake-during-recurring-dispatch) ·
 [Dispatcher login job](cli.md#start-the-mailbox-dispatcher-at-macos-login)
 
-On macOS the verified owning worktree can also report its exact wake state
-to a host process. The report leaves the enrollment and listener in place.
-The dispatcher can read fresh samples through the shared registry for its
-held grants, including when started as a macOS login job.
+On macOS the verified owning worktree can report its exact wake state.
+When the supervisor uses the shared registry, each successful recovery
+pass refreshes that role's sample. A retained listener stop is also
+reported. The dispatcher can read fresh samples for its held grants,
+including when started as a macOS login job. Registry publication
+failures appear in the recovery report independently of listener recovery.
 [Observe wake from the owning worktree](cli.md#observe-wake-from-the-owning-worktree) ·
 [Read owner wake observations during dispatch](cli.md#read-owner-wake-observations-during-dispatch)
 

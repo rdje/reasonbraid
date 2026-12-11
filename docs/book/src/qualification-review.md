@@ -64,6 +64,20 @@ explicit release. The remaining Web lifecycle work in
 `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.4.2` reopens when DSH publishes an
 authenticated owner signal.
 
+## macOS wake evidence across worktrees
+
+The owning supervisor and dispatcher each passed a native macOS login-job
+restart check with isolated mailboxes. The owning supervisor refreshed wake
+evidence for existing and later enrollments and kept an explicitly stopped
+listener stopped. The dispatcher preserved the exact grant and delivery
+receipt while reading a fresh private registry sample.
+
+`PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` covers the combined test.
+Run it after the host features are implemented and before fleet activation.
+Verify both native jobs across restarts and confirm that a stopped
+publisher's sample expires while the original receipt remains available.
+[Process map](deployment.md#reasonbraid-process-map)
+
 ## macOS mailbox ownership across remount
 
 An isolated native APFS remount under a different device number preserved

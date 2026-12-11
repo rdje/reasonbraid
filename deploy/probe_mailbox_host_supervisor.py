@@ -29,7 +29,7 @@ from supervise_mailboxes import main as supervisor_main, read_catalog_report, re
 from harness_private_store import Directory
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
 from mailbox_host_ownership import (claim_mailbox_owner, mailbox_owner, open_ownership_store, owner_bytes,
-                                    ownership_fingerprints, store_owners)
+                                    ownership_fingerprints, store_owners, wake_observation_name)
 from mailbox_worktree import current_worktree, require_ignored_paths
 
 
@@ -1765,6 +1765,10 @@ def probe_linked_ownership(rb, work, *, remount=None):
                 exact_binding = unclaimed["binding"]
                 observe = ["--observe-wake", alias, "--if-binding", exact_binding]
                 record, = authority.glob("owner-*.json")
+                wake_record = authority / wake_observation_name(origin, tenant, role)
+                initial_wake = wake_record.read_bytes()
+                require(first["wake_publication"] == {"state": "published"},
+                        "Set up did not publish the owned listener's wake status automatically")
                 original_snapshot = (original / ".mailbox/cli/state.json").read_bytes()
                 registry_bytes = record.read_bytes()
                 started = monotonic_ns()
@@ -1788,11 +1792,17 @@ def probe_linked_ownership(rb, work, *, remount=None):
                         and (original / ".mailbox/cli/state.json").read_bytes() == original_snapshot
                         and status(original)["owner"] == ready["owner"],
                         "Observing wake crossed the worktree ownership or changed the original mailbox")
-                require(not list(authority.glob("wake-*.json")), "A read-only observation published status")
+                require(wake_record.read_bytes() == initial_wake, "A read-only observation refreshed status")
+                wake_record.chmod(0o644)
+                try:
+                    blocked, = run(original, "--once", 0)["enrollments"]
+                    require(blocked["ok"] and blocked["wake_publication"] == {"state": "unavailable"}
+                            and wake_record.read_bytes() == initial_wake and status(original)["owner"] == ready["owner"],
+                            "An unsafe wake record blocked recovery, changed the listener or was overwritten")
+                finally:
+                    wake_record.chmod(0o600)
                 publish = [*observe, "--publish-wake-observation"]
                 first_report = run(original, publish, 0)
-                wake_key = sha256(json.dumps([origin, tenant, role]).encode()).hexdigest()
-                wake_record = authority / f"wake-{wake_key}.json"
                 first_generation = wake_record.stat()
                 envelope = json.loads(wake_record.read_text(encoding="utf-8"))
                 owner_metadata = record.stat()
@@ -2150,6 +2160,10 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
     state = data / "state"
     state.mkdir(mode=0o700)
     cli, env = fixture_cli(rb, workspace, state)
+    authority = work / "host-registry" if scoped and discover_store and launchd_mode == "native" else None
+    registry = authority.relative_to(ROOT).as_posix() if authority is not None else None
+    if authority is not None:
+        authority.mkdir(mode=0o700)
 
     def status(role):
         return json.loads(cli("listener", "status", "--stream", "--owner", "--harness", "--as", role))
@@ -2159,16 +2173,39 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
         for role in ("host-ready", "host-stopped", "host-later"):
             recipient, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
             base, _, _ = fixtures.enter_context(mailbox_fixture(recipient, sender, enrollment=(role, tenant)))
-            profiles[role] = f"{base}/onboarding?tenant_id={tenant}", recipient
+            profiles[role] = base, tenant, recipient
+
+        def guide(role):
+            origin, tenant, _ = profiles[role]
+            return f"{origin}/onboarding?tenant_id={tenant}"
 
         def enroll(role):
-            cli("connect", profiles[role][0], "--enroll", role, "--save-only")
+            cli("connect", guide(role), "--enroll", role, "--save-only")
+
+        def published_wake(role, *, owned, after=-1):
+            origin, tenant, recipient = profiles[role]
+            record = authority / wake_observation_name(origin, tenant, recipient)
+
+            def matching_sample():
+                try:
+                    sample = json.loads(record.read_text(encoding="utf-8"))["observation"]
+                except FileNotFoundError:
+                    return None
+                require((sample["origin"], sample["tenant_id"], sample["role_id"]) == profiles[role],
+                        "The published sample did not identify the fixture mailbox")
+                wake = sample["wake"]
+                if (sample["observed_tick"] > after and wake["state"] == "observed" and wake["owned"] is owned
+                        and (not owned or wake["stream"] == "ready")):
+                    return sample
+                return None
+
+            return wait_for(matching_sample, f"a fresh owned wake record for {role}")
 
         enroll("host-ready")
         enroll("host-stopped")
         ready_alias = " host-ready alias "
-        ready_guide, ready_id = profiles["host-ready"]
-        cli("connect", ready_guide, "--as", ready_alias, "--save-only", input_text=f"{ready_id}\n")
+        _, _, ready_id = profiles["host-ready"]
+        cli("connect", guide("host-ready"), "--as", ready_alias, "--save-only", input_text=f"{ready_id}\n")
 
         def stop(role):
             cli("listener", "stop", "--as", role)
@@ -2205,6 +2242,8 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
             command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), *selection]
             if scoped:
                 command.append("--worktree")
+            if registry is not None:
+                command.extend(("--ownership-state-dir", registry))
             host_env = dict(env, REASONBRAID_SERVER="http://127.0.0.1:1",
                             REASONBRAID_CODEX_ONBOARDING_PROFILE="target/unavailable-onboarding.json")
             if discover_store:
@@ -2240,7 +2279,7 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
                 require(refused.returncode == 2 and log.read_text(encoding="utf-8") == "unchanged\n",
                         "The supervisor wrote to a report readable by other users")
                 log.unlink()
-                job = launchd_definition(selection, work, host_env, log, scope=scope)
+                job = launchd_definition(selection, work, host_env, log, scope=scope, ownership=registry)
             else:
                 job = None
             if launchd_mode == "native":
@@ -2275,19 +2314,38 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
                 discovered = wait_for(lambda: report(ready_alias, "host-stopped"), "existing roles from one store")
                 require(all(row["ok"] for row in discovered), "Discovery refused a saved role or its exact alias")
                 require(not status("host-stopped")["owned"], "Discovery overrode the operator stop")
+                if authority is not None:
+                    require(all(row["wake_publication"] == {"state": "published"} for row in discovered),
+                            "The native job did not publish the owned roles")
+                    initial_wake = published_wake("host-ready", owned=True)
+                    initial_stop = published_wake("host-stopped", owned=False)
+                    published_wake("host-ready", owned=True, after=initial_wake["observed_tick"])
+                    published_wake("host-stopped", owned=False, after=initial_stop["observed_tick"])
+                    require(status("host-ready")["owner"] == before["owner"], "Publication replaced the worker")
                 offset = log.stat().st_size
                 restart()
+                restarted_at = monotonic_ns()
                 recovered = wait_for(lambda: report(ready_alias, "host-stopped", after=offset),
                                      "fresh catalog pass after supervisor restart")
                 require(all(row["ok"] for row in recovered), "The restarted job failed to recover the catalog")
                 require(status("host-ready")["owner"] == before["owner"], "Restart replaced the healthy worker")
                 require(not status("host-stopped")["owned"], "Restart overrode the operator stop")
+                if authority is not None:
+                    resumed = published_wake("host-ready", owned=True, after=restarted_at)
+                    published_wake("host-stopped", owned=False, after=restarted_at)
+                    require(resumed["boot_session"] == initial_wake["boot_session"]
+                            and resumed["owner_scope"] == initial_wake["owner_scope"],
+                            "Native restart changed the boot identity or mailbox ownership")
                 enroll("host-later")
                 later_enrolled = True
                 wait_for(lambda: report(ready_alias, "host-later", "host-stopped"), "role enrolled after startup")
                 require(status("host-later")["stream"] == "ready", "Ordinary enrollment did not join host recovery")
                 require(status("host-ready")["owner"] == before["owner"], "Discovery duplicated an aliased worker")
                 require(not status("host-stopped")["owned"], "A catalog change overrode the operator stop")
+                if authority is not None:
+                    published_wake("host-later", owned=True)
+                    require(len(list(authority.glob("wake-*.json"))) == 3,
+                            "Role aliases produced extra registry records")
                 if discover_store:
                     require(not catalog.exists(), "Direct store discovery depended on a catalog")
         finally:
@@ -2299,6 +2357,8 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
     print("The restarted host retained the ready listener and operator stop and discovered a later enrollment.")
     if launchd_mode == "native":
         print("Launchd replaced the terminated fixture process and the restarted job retained the same ready listener.")
+    if authority is not None:
+        print("The native job refreshed wake and retained-stop samples across restart and published a new enrollment.")
 
 
 def main():

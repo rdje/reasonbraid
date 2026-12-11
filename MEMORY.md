@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2267` — carry the private wake registry through native dispatcher startup and restart.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2` (`pending`).
-- next_action: Publish wake evidence automatically on owned supervisor cycles. The dispatcher login job now reads the private registry and preserves the exact grant and receipt across restart. Live idle stock Kimi terminal activation still needs upstream #4232 and fleet activation remains pending. Keep ARCHOGEN visibility investigation postponed. Guide 35 remains live on `d8661d5d988e`.
+- latest_commit: `REASONBRAID-REPAIR-2268` — refresh private wake evidence on owned macOS supervisor cycles.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.3.1.9.7.4.1.13.3.4` (`pending`).
+- next_action: Reconcile one verified macOS login job for an operator-authorized peer worktree through the existing startup renderer and private registry. Qualify against fixture scopes. Fleet activation and live idle stock Kimi terminal activation remain pending, with Kimi tracked upstream at #4232. Keep ARCHOGEN visibility investigation postponed. Guide 35 remains live on `d8661d5d988e`.

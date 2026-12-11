@@ -55499,6 +55499,17 @@ silently promoted.
                                     the test devices. Revisit at the next
                                     macOS tooling update or when the working
                                     compatibility command becomes unavailable.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4`
+                      Status: `pending` — reconcile macOS login jobs for authorized peer worktrees.
+                      Owner: engineering, mandatory host watcher deployment.
+                      Acceptance: given an operator-authorized worktree and
+                        saved-store selector, reconcile its one verified login
+                        job from the host without an action from the peer.
+                        Reuse the scoped startup renderer and ownership registry.
+                        Verify installation, repeat reconciliation and exact
+                        removal on fixture scopes. Preserve existing jobs for
+                        other scopes and retain system boot and fleet activation
+                        under their existing owners.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -57082,12 +57093,22 @@ silently promoted.
                                     its original receipt through a real macOS
                                     restart and verify fixture teardown.
                                 - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2`
-                                  Status: `pending` — publish wake evidence automatically on owned supervisor cycles.
-                                  Owner: engineering, after registry-backed dispatcher startup.
+                                  Status: `done` — verified recurring private wake publication by an owned macOS supervisor.
+                                  Owner: engineering, REASONBRAID-REPAIR-2268 after clean `b3eb2553`.
                                   Acceptance: refresh samples for existing and
                                     newly enrolled verified worktree owners
                                     without a peer command. Bound observer
                                     failures and keep exact lifecycle cleanup.
+                                - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3`
+                                  Status: `deferred` — verify the complete owner-to-dispatcher path at the macOS activation milestone.
+                                  Owner: engineering, deferred integrated verification before fleet activation.
+                                  Trigger: activate after the agreed host feature set is implemented.
+                                  Acceptance: run both real login jobs in
+                                    separate verified worktrees against one
+                                    private registry and exact grant receipt.
+                                    Confirm both restarts, unchanged receipt,
+                                    sample expiration when the owning job is
+                                    absent, and exact fixture cleanup.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57569,7 +57590,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2` | `pending` | Publish wake evidence automatically on owned supervisor cycles. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4` | `pending` | Reconcile the login job for one operator-authorized peer worktree without a peer-side action. |
+| 1ops53 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2` | `done` | The native owning supervisor refreshes private wake evidence through restart and later enrollment. |
 | 1ops52 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1` | `done` | Verified fresh private registry evidence and its original receipt across a macOS dispatcher restart. |
 | 1ops51 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1` | `done` | The foreground dispatcher pairs exact held grants and confirmed notices with fresh registry evidence. |
 | 1ops50 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.1` | `done` | The exact owner atomically publishes one private wake record while competing worktrees are refused. |
@@ -106092,3 +106114,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe exercised ordinary foreground intake, original notice retry and same-checkout recipient observation. The native job kept those existing results while adding the independent registry view.
 - [x] **LOCKSTEP** — The CLI, deployment and harness chapters document the verified native registry path and the fixture boundary. Next, automatically refresh producer observations during owned host supervisor cycles.
 - Commit: REASONBRAID-REPAIR-2267 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2268 | Refresh private wake evidence during owned macOS recovery
+- Behavior: Successful macOS recovery in a scoped worktree with the private host registry refreshes the exact role's observation under the retained ownership lock. This includes a successful pass that preserves an explicit stop. Recovery reports publication status separately and the latest observation carries its boot and monotonic sample time.
+- Limits: The native producer probe uses isolated mailbox fixtures. The two services were verified independently through native restart. Joint verification is owned by `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` for the activation milestone. Production installation and fleet activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The native dispatcher could read the registry but an owning supervisor only published on an explicit diagnostic command. Normal recovery now reuses the bounded exact-ownership observer and the existing registry lock.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-native --worktree-startup --discover-saved-store --launchd-login-registration` exited 0. Existing ready and deliberately stopped roles each received fresh private samples, including after launchd replaced the original job PID. The ready listener's owner remained unchanged. Later ordinary enrollment acquired a ready worker and observation, aliases shared their record, and the isolated job and native registration were removed.
+- [x] **NO REGRESSION** — The `--linked-ownership` probe preserved manual observation, publication, competing-worktree refusal and transfer. An unsafe publication file was left intact and reported unavailable while recovery stayed successful. The `--ownership-contract` probe preserved scoped ownership and read-only health.
+- [x] **LOCKSTEP** — CLI, deployment, harness and process-map sources now describe periodic macOS publication with the configured registry. Next, reconcile login jobs for operator-authorized worktrees.
+- Commit: REASONBRAID-REPAIR-2268 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2).

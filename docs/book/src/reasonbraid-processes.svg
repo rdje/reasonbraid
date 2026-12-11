@@ -14,8 +14,9 @@
     On macOS, the pressure monitor and mailbox dispatcher share a SQLite grant
     queue. The dispatcher reads requests and sends notices through the
     coordinator mailbox. The trusted launcher checks an exact grant and owns
-    the workload it starts. A verified mailbox owner can publish wake evidence
-    in the private host registry. The dispatcher can report fresh evidence
+    the workload it starts. The configured owning supervisor automatically
+    refreshes wake evidence in the private host registry on macOS.
+    The dispatcher can report fresh evidence
     for its held grants alongside notice delivery. Fleet rollout of automatic
     wake and coordination is pending.
   </desc>

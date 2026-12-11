@@ -32,6 +32,7 @@ CATALOG_FIELDS = ROLE_FIELDS | {"onboarding_link", "native_session"}
 SENDER_FIELDS = ROLE_FIELDS | {"server", "tenant_id", "sender_id"}
 CLI_STATE_FILES = {"state.json", "state.lock", "state.json.next"}
 DEFAULT_SAVED_STATE_DIR = ".reasonbraid-cli"
+WAKE_PROBE_TIMEOUT = 2
 UUID_TEXT = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
 HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
 LIVE_WORKER_STATES = {"standalone", "supervisor_unavailable", "supervised"}
@@ -145,7 +146,7 @@ def load_catalog(path, worktree=None):
     return enrollments, settings, reminder_senders(catalog.get("reminder_senders", []))
 
 
-def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None, executable=None):
+def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None, executable=None, timeout=15):
     if worktree is not None and arguments[0] not in {
         "saved-roles", "health", "status", "migrate-origin", "start", "reminder-target", "send-reminder",
     }:
@@ -168,7 +169,7 @@ def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None, exec
                 raise ValueError("The admitted mailbox state directory changed before recovery.")
         result = subprocess.run(
             [Path(executable).absolute(), "mailbox", "listener", *arguments], cwd=work, env=env,
-            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout,
         )
         if state_identity is not None and not selected.still_named_by(worktree[1]):
             raise ValueError("The admitted mailbox state directory changed during recovery.")
@@ -236,6 +237,15 @@ def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None):
                 arguments.append(f"--if-binding={evidence['binding']}")
                 scope["state_identity"] = evidence["_state_identity"]
             result = run_mailbox(enrollment, *arguments, **scope)
+            if ownership is not None and sys.platform == "darwin" and result.returncode == 0:
+                try:
+                    owner = ownership["owner"]
+                    observation = sample_owned_wake(evidence, worktree, ownership_store, owner)
+                    publish_owned_wake(ownership_store, owner, observation)
+                    state = "published" if observation["wake"]["state"] == "observed" else "unavailable"
+                except (OSError, ValueError, subprocess.TimeoutExpired):
+                    state = "unavailable"
+                report["wake_publication"] = {"state": state}
     except subprocess.TimeoutExpired:
         return {**report, "ok": False, "detail": "The mailbox recovery command timed out."}
     except (OSError, ValueError) as error:
@@ -544,10 +554,12 @@ def summarize_mailboxes(outcomes):
     return mailboxes
 
 
-def resolve_reminder_target(reservation, worktree=None, *, executable=None, state_identity=None):
+def resolve_reminder_target(reservation, worktree=None, *, executable=None, state_identity=None, timeout=None):
     options = {} if executable is None else {"executable": executable}
     if state_identity is not None:
         options["state_identity"] = state_identity
+    if timeout is not None:
+        options["timeout"] = timeout
     result = run_mailbox(reservation, "reminder-target", f"--as={reservation['role']}",
                          f"--if-binding={reservation['binding']}", worktree=worktree, **options)
     if result.returncode != 0:
@@ -558,6 +570,30 @@ def resolve_reminder_target(reservation, worktree=None, *, executable=None, stat
             or not server_reference(target.get("server"))):
         raise ValueError("The reserved mailbox did not return its exact authority.")
     return target
+
+
+def sample_owned_wake(evidence, worktree, store, owner):
+    """Sample the exact mailbox while the caller holds its ownership lock."""
+    binding = evidence["binding"]
+    options = {"state_identity": evidence["_state_identity"], "timeout": WAKE_PROBE_TIMEOUT}
+    target = resolve_reminder_target(evidence, worktree, **options)
+    boot = native_boot_session()
+    report = None
+    try:
+        status = run_mailbox(evidence, "status", "--stream", "--owner", "--harness",
+                             f"--as={evidence['role']}", worktree=worktree, **options)
+        if status.returncode == 0:
+            report = json.loads(status.stdout, object_pairs_hook=unique_fields)
+    except (subprocess.TimeoutExpired, ValueError):
+        pass
+    observed_tick = time.monotonic_ns()
+    if (mailbox_owner(store, binding) != owner
+            or resolve_reminder_target(evidence, worktree, **options) != target):
+        raise ValueError("The exact mailbox or its owner changed during wake observation.")
+    return {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": binding,
+            "role_id": target["role_id"], "tenant_id": target["tenant_id"], "origin": target["server"],
+            "owner_scope": owner["scope"], "boot_session": boot, "observed_tick": observed_tick,
+            "wake": summarize_wake_status(report, binding)}
 
 
 def observe_owned_wake(enrollment, binding, worktree, store, *, publish=False):
@@ -571,24 +607,7 @@ def observe_owned_wake(enrollment, binding, worktree, store, *, publish=False):
         with assess_ownership(store, enrollment, evidence, worktree, hold=True) as ownership:
             if ownership["state"] != "owned":
                 raise ValueError("The observing worktree does not hold the exact mailbox ownership.")
-            target = resolve_reminder_target(evidence, worktree, state_identity=identity)
-            boot = native_boot_session()
-            report = None
-            try:
-                status = run_mailbox(enrollment, "status", "--stream", "--owner", "--harness",
-                                     f"--as={enrollment['role']}", worktree=worktree, state_identity=identity)
-                if status.returncode == 0:
-                    report = json.loads(status.stdout, object_pairs_hook=unique_fields)
-            except (subprocess.TimeoutExpired, ValueError):
-                pass
-            observed_tick = time.monotonic_ns()
-            if (not selected.still_named_by(worktree[1]) or mailbox_owner(store, binding) != ownership["owner"]
-                    or resolve_reminder_target(evidence, worktree, state_identity=identity) != target):
-                raise ValueError("The exact mailbox or its owner changed during wake observation.")
-            observation = {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": binding,
-                           "role_id": target["role_id"], "tenant_id": target["tenant_id"], "origin": target["server"],
-                           "owner_scope": ownership["owner"]["scope"], "boot_session": boot,
-                           "observed_tick": observed_tick, "wake": summarize_wake_status(report, binding)}
+            observation = sample_owned_wake(evidence, worktree, store, ownership["owner"])
             if publish:
                 publish_owned_wake(store, ownership["owner"], observation)
             return observation

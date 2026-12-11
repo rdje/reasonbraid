@@ -2343,6 +2343,61 @@ includes recovery and health, along with reminder reservations and
 delivery results. A healthy enrollment produces no reminder.
 [Host compliance and reminder states](#retain-host-compliance-observations)
 
+#### Register watcher jobs for approved worktrees
+
+The host can provision several authorized worktrees in one operation.
+Keep the catalog in a private, Git-ignored file in the ReasonBraid
+checkout. List each worktree by the fingerprint approved for it, with
+paths relative to that worktree. Obtain a fingerprint from its exact
+Git root using the [single-worktree command](#reconcile-a-verified-mailbox-job-at-macos-login).
+
+```json
+{
+  "worktrees": [
+    {
+      "worktree_id": "1111111111111111111111111111111111111111111111111111111111111111",
+      "saved_state_dir": "target/reasonbraid/cli",
+      "report_file": "target/reasonbraid/supervisor.jsonl"
+    },
+    {
+      "worktree_id": "2222222222222222222222222222222222222222222222222222222222222222",
+      "catalog": ".project-data/mailboxes/catalog.json",
+      "report_file": ".project-data/mailboxes/supervisor.jsonl",
+      "compliance_state_dir": ".project-data/mailboxes/compliance",
+      "reserve_reminders": [60, 900],
+      "send_reminders": true
+    }
+  ]
+}
+```
+
+Replace the example fingerprints with the approved values. From the
+ReasonBraid checkout, run the following as the macOS login account that
+will own the watchers.
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/reconcile_mailbox_fleet.py \
+  --fleet-file .project-data/mailboxes/authorized-worktrees.json \
+  --ownership-state-dir "$OWNERSHIP_DIR"
+```
+
+The command finds the approved fingerprints among direct children of the
+ReasonBraid checkout's parent directory on the same volume. For another
+layout, pass one or more `--workspace-parent` values at runtime. Each
+worker still validates its exact Git root before registration. With
+neither `saved_state_dir` nor `catalog` in an entry, the job discovers
+`.reasonbraid-cli`.
+
+The JSON result gives a state per approved worktree. A new job reports
+`loaded`, an existing matching job reports `present`, and an unavailable
+worktree reports `worktree_unavailable`. A scope that fails validation
+or registration reports `error` with its local diagnostic. Reconciliation
+continues for the other approved scopes and exits with status 1 if any
+scope is unavailable or fails. Jobs discover later enrollments in their
+verified stores. Peers use ordinary enrollment after the host provisions
+their worktree.
+
 To check discovery from a fresh worktree, use the rebuilt checkout CLI
 and run the isolated fixture. It runs the emitted macOS command on
 macOS, enrolls through the normal CLI, and checks restart and stop retention.

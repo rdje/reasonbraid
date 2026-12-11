@@ -2361,7 +2361,7 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
         print("The native job refreshed wake and retained-stop samples across restart and published a new enrollment.")
 
 
-def probe_login_reconciliation(rb, work):
+def probe_login_reconciliation(rb, work, *, fleet=False):
     registry = work / "host-registry"
     registry.mkdir(mode=0o700)
     owner_directory = Path(pwd.getpwuid(os.geteuid()).pw_dir) / "Library" / "LaunchAgents"
@@ -2369,6 +2369,7 @@ def probe_login_reconciliation(rb, work):
     installer = str(ROOT / "deploy/reconcile_mailbox_launch_agent.py")
     domain = f"gui/{os.geteuid()}"
     compliance = ("--compliance-state-dir", ".mailbox/compliance", "--reserve-reminders", "60", "900", "--send-reminders")
+    approved = {}
 
     def setup(name, *selection):
         scope = work / name
@@ -2377,6 +2378,7 @@ def probe_login_reconciliation(rb, work):
         args = [sys.executable, "-B", supervisor, "--worktree", "--ownership-worktree-id"]
         result = subprocess.run(args, cwd=scope, env=env, capture_output=True, check=True, timeout=10)
         identity = json.loads(result.stdout)["worktree_id"]
+        approved[name] = identity
         label = "org.reasonbraid.mailbox-host." + sha256(os.fsencode(scope)).hexdigest()[:20]
         command = [sys.executable, "-B", installer, *selection, "--report-file",
                    ".mailbox/host.jsonl", "--ownership-state-dir", registry.relative_to(ROOT).as_posix()]
@@ -2409,14 +2411,38 @@ def probe_login_reconciliation(rb, work):
     require("requires a configured reminder sender" in run_later(*compliance, expected=2)
             and not later_definition.exists() and later_loaded().returncode != 0,
             "The host registered a sending job without catalog sender authority")
+    fleet_file = work / "approved-worktrees.json"
+    fleet_entries = [
+        {"worktree_id": approved["existing-worktree"], "catalog": ".mailbox/catalog.json",
+         "report_file": ".mailbox/host.jsonl", "compliance_state_dir": ".mailbox/compliance",
+         "reserve_reminders": [60, 900], "send_reminders": True},
+        {"worktree_id": approved["later-worktree"], "saved_state_dir": ".mailbox/cli", "report_file": ".mailbox/host.jsonl"},
+        {"worktree_id": "0" * 64, "report_file": ".mailbox/host.jsonl"},
+    ]
+
+    def apply_fleet(expected):
+        env = dict(os.environ, PATH=f"{rb.parent}{os.pathsep}{os.environ['PATH']}")
+        command = [sys.executable, "-B", "deploy/reconcile_mailbox_fleet.py",
+                   "--fleet-file", fleet_file.relative_to(ROOT).as_posix(), "--workspace-parent", str(work),
+                   "--ownership-state-dir", registry.relative_to(ROOT).as_posix()]
+        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=40)
+        require(result.returncode == expected, result.stderr or result.stdout)
+        if expected == 2:
+            return result.stderr
+        outcomes = json.loads(result.stdout)["worktrees"]
+        require([outcome["worktree_id"] for outcome in outcomes] == [entry["worktree_id"] for entry in fleet_entries],
+                "The fleet reconciler changed the approved scopes or their order")
+        return [outcome["state"] for outcome in outcomes]
+
     with ExitStack() as fixtures:
         for alias, state, command, apply in (
                 ("existing", data, cli, run), ("later", later_data, later_cli, run_later)):
             recipient, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
             base, _, _ = fixtures.enter_context(mailbox_fixture(recipient, sender, enrollment=(alias, tenant)))
             if alias == "later":
-                fixtures.callback(apply, "--remove")
-                require(apply() == "loaded", "The host did not register a watcher before enrollment")
+                if not fleet:
+                    fixtures.callback(apply, "--remove")
+                    require(apply() == "loaded", "The host did not register a watcher before enrollment")
                 report_file = state / "host.jsonl"
                 wait_for(lambda: report_file.exists() and catalog_report(report_file, ()) is not None,
                          "the empty authorized worktree")
@@ -2458,7 +2484,17 @@ def probe_login_reconciliation(rb, work):
                                           "role": "host-sender", "server": base, "tenant_id": tenant, "sender_id": sender}],
                 })
                 fixtures.callback(apply, "--remove")
-                require(apply() == "loaded", "The host did not register the existing watcher")
+                if fleet:
+                    fixtures.callback(run_later, "--remove")
+                    write_json(fleet_file, {"worktrees": [fleet_entries[0], fleet_entries[0]]})
+                    require("repeats an approved worktree fingerprint" in apply_fleet(2)
+                            and not definition.exists() and not later_definition.exists(),
+                            "An invalid fleet catalog registered a job")
+                    write_json(fleet_file, {"worktrees": fleet_entries})
+                    require(apply_fleet(1) == ["loaded", "loaded", "worktree_unavailable"],
+                            "The fleet command failed to register the exact available scopes independently")
+                else:
+                    require(apply() == "loaded", "The host did not register the existing watcher")
             wait_for(lambda: listener("status", "--stream").get("stream") == "ready",
                      f"the authorized {alias} listener", timeout=25)
 
@@ -2466,6 +2502,9 @@ def probe_login_reconciliation(rb, work):
         original_file = definition.stat()
         before = re.search(r"^\s*pid = (\d+)$", loaded().stdout, re.MULTILINE)
         require(before is not None and run() == "present", "The second reconciliation did not retain the running job")
+        if fleet:
+            require(apply_fleet(1) == ["present", "present", "worktree_unavailable"],
+                    "Fleet reconciliation did not retain both running jobs")
         after = re.search(r"^\s*pid = (\d+)$", loaded().stdout, re.MULTILINE)
         require(after is not None and after[1] == before[1] and definition.read_bytes() == original
                 and os.path.samestat(original_file, definition.stat()),
@@ -2514,6 +2553,8 @@ def probe_login_reconciliation(rb, work):
     require(not later_definition.exists() and later_loaded().returncode != 0,
             "A native fixture registration remained after cleanup")
     print("The host registered both scopes, reused the running job, and removed each exact native registration.")
+    if fleet:
+        print("One host operation reconciled the available approved worktrees and reported the unavailable scope.")
 
 
 def main():
@@ -2536,6 +2577,7 @@ def main():
     mode.add_argument("--linked-enrolled-store", action="store_true", help="reconcile a retained profile through the rebuilt CLI")
     mode.add_argument("--linked-ownership", action="store_true", help="prove exclusive host ownership through the rebuilt CLI")
     mode.add_argument("--launchd-reconcile", action="store_true", help="reconcile real macOS login jobs in fixture worktrees")
+    mode.add_argument("--launchd-reconcile-fleet", action="store_true", help="reconcile several approved fixture worktrees together")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     mode.add_argument("--worktree-legacy-catalog", action="store_true", help="recover a legacy role in an explicit worktree")
@@ -2552,8 +2594,8 @@ def main():
         parser.error("--worktree-startup requires --launchd or --launchd-native")
     if args.discover_saved_store and not args.worktree_startup:
         parser.error("--discover-saved-store requires --worktree-startup")
-    if args.launchd_reconcile and sys.platform != "darwin":
-        parser.error("--launchd-reconcile requires macOS")
+    if (args.launchd_reconcile or args.launchd_reconcile_fleet) and sys.platform != "darwin":
+        parser.error("Native login reconciliation requires macOS")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mailbox-host-supervisor.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
@@ -2592,8 +2634,8 @@ def main():
         probe_linked_enrolled_store(rb, work)
     elif args.linked_ownership:
         probe_linked_ownership(rb, work)
-    elif args.launchd_reconcile:
-        probe_login_reconciliation(rb, work)
+    elif args.launchd_reconcile or args.launchd_reconcile_fleet:
+        probe_login_reconciliation(rb, work, fleet=args.launchd_reconcile_fleet)
     elif args.linked_reminder_delivery:
         probe_linked_reminder_delivery(rb, work)
     elif args.legacy_catalog or args.worktree_legacy_catalog:

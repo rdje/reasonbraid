@@ -55538,8 +55538,8 @@ silently promoted.
                         root cannot run the saved definition. Preserve
                         ordinary scoped supervisor compatibility.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7`
-                      Status: `pending` — reconcile multiple authorized watcher worktrees from the host.
-                      Owner: engineering, mandatory fleet watcher provisioning before activation.
+                      Status: `done` — verified native watcher provisioning for multiple authorized host worktrees.
+                      Owner: engineering, REASONBRAID-REPAIR-2275 after clean `bad35f3e8`.
                       Acceptance: use a host-owned configuration of approved
                         physical worktree identities and their private relative
                         enrollment stores. Resolve authorized roots at runtime
@@ -55548,6 +55548,18 @@ silently promoted.
                         of absolute persisted workspace paths. Refuse an
                         unverified worktree and exercise pre-existing and later
                         enrollment across isolated fixture scopes.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8`
+                      Status: `pending` — reconcile the approved watcher fleet continuously from the host.
+                      Owner: engineering, standing fleet recovery and diagnostics.
+                      Acceptance: reload the host-private approval catalog,
+                        provision newly reachable approved worktree jobs, and
+                        report unavailable scopes while existing jobs keep
+                        their exact identities. Treat a malformed catalog as
+                        a recoverable condition and continue after correction.
+                        Verify late worktree approval, repeat stability and
+                        graceful shutdown against isolated native login jobs.
+                        Keep launch registration of the fleet process and live
+                        activation under their own tasks.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -57670,7 +57682,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7` | `pending` | Provision verified watcher jobs for an authorized host worktree set. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8` | `pending` | Reconcile the approved watcher fleet across catalog and worktree changes. |
+| 1ops60 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7` | `done` | One native host operation provisioned available approved worktrees and reported unavailable scope separately. |
 | 1ops59 | `PEER-COLLAB.6.6.1.3.4.3` | `done` | The host can remove the exact dispatcher once its original saved mailbox route is retired. |
 | 1ops58 | `PEER-COLLAB.6.6.1.3.4.2` | `done` | The paired native coordinator kept the original grant and receipt and removed both exact jobs. |
 | 1ops57 | `PEER-COLLAB.6.6.1.3.4.1` | `done` | The pressure monitor registers and reuses the native job for its exact approved coordinator queue and cap. |
@@ -106284,3 +106297,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py` exited 0 with a native property-list validation and exact private queue selection. The registered dispatcher fixture also exercised its normal verified start, repeat and restart before the saved route was withdrawn.
 - [x] **LOCKSTEP** — The CLI chapter describes exact removal after saved route retirement. Next, reconcile the verified watcher jobs for multiple authorized host worktrees.
 - Commit: REASONBRAID-REPAIR-2274 (leaf PEER-COLLAB.6.6.1.3.4.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.7
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2275 | Reconcile watcher jobs for approved host worktrees
+- Behavior: The fleet command reads a private catalog of exact worktree fingerprints and worktree-relative job options. It locates those identities at runtime on the checkout volume and uses the existing native registration command for each scope. An unavailable or failed scope is reported independently while other authorized jobs continue.
+- Limits: The command currently runs one reconciliation pass. Native fixture checks cover an existing enrollment and a worktree whose first role is enrolled after registration. Continuous fleet reconciliation and activation of real peers remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The host could provision one native watcher job at a time. The fleet entry point reuses those registration and authority checks across the approved scopes.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile-fleet` exited 0. A duplicate fingerprint refused the entire catalog before installation. One host call registered both available native fixture jobs and reported the third scope unavailable. A repeat retained both matching jobs. The pre-existing and later enrollments reached ready, the configured compliance report passed, and both exact native registrations were verified absent after fixture cleanup.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile` exited 0. Individual native enrollment, positive compliance, exact reuse, mismatch refusal and removal still passed.
+- [x] **LOCKSTEP** — CLI examples describe the private approval catalog, runtime discovery, one-pass result states and the host's scope choices. The deployment chapter links to the fleet entry point. Next, run that reconciliation continuously across catalog changes.
+- Commit: REASONBRAID-REPAIR-2275 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.7).

@@ -51,9 +51,11 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
    recorded worktree identity before accessing the peer's saved state.
    The job can retain independent watcher health and send reminders
    using a sender authorized in the host catalog.
+   One host command can provision jobs for several approved worktrees.
    [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
    [Owned worktree wake observation](cli.md#observe-wake-from-the-owning-worktree) ·
-   [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login)
+   [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login) ·
+   [Approved worktree jobs](cli.md#register-watcher-jobs-for-approved-worktrees)
 3. If the role and native session are paired and the wake is authorized,
    the applicable integration can request an inbox-check turn. The harness
    invokes its configured model and lets the [agent](glossary.md#agent) use

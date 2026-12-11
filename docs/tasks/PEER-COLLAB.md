@@ -56925,12 +56925,28 @@ silently promoted.
                 role and authorized native session. Recover one lost
                 send receipt without repeating the native turn.
             - ID: `PEER-COLLAB.6.6.1.3.3.2`
-              Status: `pending` — retain exact wake holds and diagnose unavailable routes for host grants.
+              Status: `active` — retain exact wake holds and diagnose unavailable routes for host grants.
               Owner: engineering, after the first authenticated native grant wake.
               Acceptance: compare busy, paused and unavailable recipient
                 states through the exact current grant and wake binding.
                 Preserve launch custody and observe how late notice and
                 restart affect recipient progress.
+              - ID: `PEER-COLLAB.6.6.1.3.3.2.1`
+                Status: `done` — verified paused and unpaired Codex receivers retain the exact grant through host recovery.
+                Owner: engineering, REASONBRAID-REPAIR-2257 after clean `37ad084a6`.
+                Acceptance: keep mailbox delivery and exact grant custody
+                  during the pause or missing profile. Use the existing
+                  host configuration and reconciliation entry points to
+                  restore the authorized route without action in the
+                  receiving terminal. Verify one wake from the same
+                  notice and the original worker.
+              - ID: `PEER-COLLAB.6.6.1.3.3.2.2`
+                Status: `pending` — verify busy and late coordinator notice handling and expose wake-route state.
+                Owner: engineering, after pause and saved-role reconciliation.
+                Acceptance: exercise a current grant while the native
+                  session is busy and verify late or unavailable starts
+                  preserve exact custody. Surface route evidence to
+                  the coordinator independently of delivery receipt.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57412,7 +57428,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2` | `pending` | Verify wake holds, missing native routes and late handling for current coordinator grants. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2` | `pending` | Verify busy and late coordinator notice handling and expose wake-route evidence. |
+| 1ops43 | `PEER-COLLAB.6.6.1.3.3.2.1` | `done` | Verified unchanged Codex notice and worker across pause and missing-profile recovery. |
 | 1ops42 | `PEER-COLLAB.6.6.1.3.3.1` | `done` | Verified one exact Codex turn from a coordinator grant through loss and replay of the send receipt. |
 | 1ops41 | `PEER-COLLAB.6.6.1.4.3.2.3` | `done` | Qualified 14 distinct native sessions and their mailbox workers under measured shared work. |
 | 1ops40 | `PEER-COLLAB.6.6.1.4.3.2.2` | `done` | Measured all five native fixture types alongside trusted work and verified their lifecycle results. |
@@ -105805,3 +105822,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --retained-wake` exited 0 with two ordinary arrivals, both exact turns, unchanged saved enrollment and ready listener. The process census found none of the recorded Codex wake fixture paths after teardown.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the typed notice, authorized sender and kind, exact wake evidence and continued pre-start checks. The frontier advances to wake holds and late notices.
 - Commit: REASONBRAID-REPAIR-2256 (leaf PEER-COLLAB.6.6.1.3.3.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2257 | Verify Codex grant wake after a host restores its route
+- Behavior: The stock receiver keeps its exact coordinator notice queued while its authorized wake is paused or its saved enrollment has no wake profile. The host can clear the pause or register the pairing using existing CLI entry points. The existing managed listener opens one inbox-check turn in the same native thread from the same notice.
+- Limits: The checks use stock Codex with the linked CLI and isolated mailbox and model endpoints. The host operator establishes the ready route. Busy turns, stale notice handling, coordinator-side route diagnostics and live activation remain owned by the adjacent tasks.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous linked check verified a grant delivered to a ready native route. A ready mailbox alone can also receive while the native route is paused or missing, so one test must prove those states, held delivery and recovery on the original worker.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake paused` and the same command with `--coordinator-wake missing-profile` exited 0. Both kept the exact notice queued through a lost-response retry, held the receiving turn, and settled one wake with the same worker after host restoration. The paused grant was restored with the canonical role and native thread binding. The missing-profile worker applied the registered profile while maintaining its ready subscription.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake` and the same command with `--retained-wake` exited 0 with one exact immediate coordinator wake and two ordinary retained wakes, respectively.
+- [x] **LOCKSTEP** — The CLI and harness chapters document the distinct wake states, exact retained notice, host restoration and reproduction commands. The task index and resume pointer advance to busy and late coordinator wake evidence.
+- Commit: REASONBRAID-REPAIR-2257 (leaf PEER-COLLAB.6.6.1.3.3.2.1).

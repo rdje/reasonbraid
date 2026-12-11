@@ -331,9 +331,11 @@ def linked_probe(codex, rb, work, port, requests):
     print("The linked Codex terminal stopped the exact supervisor gap, restored queued mail, and preserved abrupt loss.")
 
 
-def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coordinated=False):
+def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coordinator_wake=None):
     name = "wake-probe"
     role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
+    coordinated = coordinator_wake is not None
+    missing_profile = coordinator_wake == "missing-profile"
     exchange = CoordinatorExchange(role, sender, tenant) if coordinated else None
     workspace = work / "workspace"
     if retained:
@@ -350,9 +352,9 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
         print(f'\n[projects.{json.dumps(str(ROOT))}]\ntrust_level = "untrusted"', file=settings)
     backend, endpoint = private / "s", work / "c"
 
-    def run(*parts):
+    def run(*parts, input_text=None):
         child = subprocess.run([rb, "mailbox", *parts], cwd=workspace, env=env,
-                               text=True, capture_output=True, timeout=15)
+                               input=input_text, text=True, capture_output=True, timeout=15)
         require(child.returncode == 0, f"The enrolled mailbox control failed: {child.stderr}")
         return child.stdout
 
@@ -362,6 +364,16 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
     def drained():
         report = status()
         return not report["owned"] and report.get("supervisor_gap") is None
+
+    def register_profile():
+        run("listener", "save-wake-profile", "--as", name, "--harness", "codex",
+            "--profile", str(profile.relative_to(workspace)))
+
+    def configure_pause(paused):
+        grant = json.loads(profile.read_text(encoding="utf-8"))["grant"]
+        grant["paused"] = paused
+        grant["pairing"].update(role_id=role, workspace=str(workspace), socket=str(backend))
+        run("wake", "codex-configure", "--as", name, input_text=json.dumps(grant))
 
     with (mailbox_fixture(role, sender, enrollment=(name, tenant),
                           on_request=exchange.handle if exchange is not None else None) as (mailbox, arrive, _),
@@ -402,8 +414,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     snapshot.chmod(0o600)
                     saved_enrollment = snapshot.read_bytes()
                     require(drained(), "The prior enrollment already had a watcher")
-                    run("listener", "save-wake-profile", "--as", name, "--harness", "codex", "--profile",
-                        str(profile.relative_to(workspace)))
+                    if not missing_profile:
+                        register_profile()
                     host_env = dict(env, PATH=f"{rb.parent}{os.pathsep}{env['PATH']}")
                     command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
                                "--worktree", "--saved-state-dir", str(state.relative_to(workspace))]
@@ -415,14 +427,31 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                 require((saved["id"], saved["tenant"], saved["server"]) == (role, tenant, mailbox),
                         "Enrollment saved a different mailbox binding")
 
-                def watching():
+                def ready_worker():
                     report = status()
-                    if (report["stream"] == "ready" and report["owner"] is not None
-                            and report.get("codex_wake", {}).get("state") == "watching"):
-                        return report
-                    return None
+                    return report if report["stream"] == "ready" and report["owner"] is not None else {}
 
-                ready = wait_for(watching, "the ready enrolled Codex watcher", tui)
+                def watching():
+                    report = ready_worker()
+                    wake = report.get("codex_wake") or {}
+                    return report if wake.get("state") == "watching" else None
+
+                def route_missing():
+                    report = ready_worker()
+                    return report if report.get("automatic_wake") == "profile_required" else None
+
+                def paused():
+                    report = ready_worker()
+                    wake = report.get("codex_wake") or {}
+                    return report if wake.get("state") == "inactive" and wake.get("hold_reason") == "paused" else None
+
+                if missing_profile:
+                    ready = wait_for(route_missing, "a ready Codex mailbox with no wake profile", tui)
+                else:
+                    ready = wait_for(watching, "the ready enrolled Codex watcher", tui)
+                if coordinator_wake == "paused":
+                    configure_pause(True)
+                    wait_for(paused, "the exact active listener to report its wake pause", tui)
                 if retained and not coordinated:
                     pause_at_idle("codex", session, ready["owner"]["worker"]["registration"])
                 messages, turns = set(), set()
@@ -438,16 +467,30 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                                 if event.get("method") == method and event.get("threadId") == session
                                 and event["connection"] == paired["connection"]]
 
+                    if missing_profile or coordinator_wake == "paused":
+                        held = route_missing() if missing_profile else paused()
+                        queued = json.loads(run("inbox", "--as", name, "--json"))["messages"]
+                        tui.drain()
+                        require(held and held["owner"] == ready["owner"]
+                                and notice in {message["message_id"] for message in queued}
+                                and not turn_events("turn/started"),
+                                "The held wake changed listener ownership, lost mail or started the thread")
+                        if missing_profile:
+                            register_profile()
+                        else:
+                            configure_pause(False)
+
                     def settled():
                         report = status()
-                        attempt = report["codex_wake"].get("last_attempt") or {}
+                        attempt = (report.get("codex_wake") or {}).get("last_attempt") or {}
                         if (attempt.get("status") == "waiting_for_mail"
                                 and datetime.fromisoformat(attempt["at"]) >= sent_at
                                 and turn_events("turn/completed")):
                             return report
                         return None
 
-                    finished = wait_for(settled, "the enrolled Codex wake to settle", tui)
+                    timeout = 40 if missing_profile else 10
+                    finished = wait_for(settled, "the enrolled Codex wake to settle", tui, timeout=timeout)
                     require(finished["stream"] == "ready" and finished["owner"] == ready["owner"],
                             "The listener lost readiness or was replaced during wake")
                     started, completed = turn_events("turn/started"), turn_events("turn/completed")
@@ -476,7 +519,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     run("listener", "stop", "--as", name)
                     wait_for(drained, "the enrolled fixture listener and supervisor to stop")
     if coordinated:
-        print("The retried coordinator grant settled one wake in the exact attached Codex thread.")
+        outcome = " after the host restored the wake route" if coordinator_wake != "ready" else ""
+        print(f"The retried coordinator grant settled one wake in the exact attached Codex thread{outcome}.")
     elif retained:
         print("The same host-recovered Codex watcher settled two arrivals in the exact attached thread across idle returns.")
     else:
@@ -490,7 +534,8 @@ def main():
     mode.add_argument("--linked", action="store_true", help="exercise the rebuilt host-owned Codex terminal")
     mode.add_argument("--enrolled-wake", action="store_true", help="verify first host enrollment wakes stock Codex")
     mode.add_argument("--retained-wake", action="store_true", help="verify two stock Codex wakes after host recovery")
-    mode.add_argument("--coordinator-wake", action="store_true", help="verify one native wake from a coordinator grant")
+    mode.add_argument("--coordinator-wake", nargs="?", const="ready", choices=("ready", "paused", "missing-profile"),
+                      help="verify one native wake from a coordinator grant with the selected starting route")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     work = Path(mkdtemp(prefix="cx-", dir=local_directory(ROOT, "target")))
@@ -503,8 +548,9 @@ def main():
             if args.linked:
                 linked_probe(codex, rb, work, port, requests)
             else:
-                enrolled_wake_probe(codex, rb, work, port, requests, retained=args.retained_wake or args.coordinator_wake,
-                                    coordinated=args.coordinator_wake)
+                enrolled_wake_probe(codex, rb, work, port, requests,
+                                    retained=args.retained_wake or args.coordinator_wake is not None,
+                                    coordinator_wake=args.coordinator_wake)
         else:
             probe(codex, work, port, requests)
 

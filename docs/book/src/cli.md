@@ -4003,6 +4003,20 @@ The grant still goes through the normal pre-start checks before execution.
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake
 ```
 
+Mailbox delivery and native wake have separate readiness. A Codex
+recipient can show `stream: ready` together with
+`codex_wake.hold_reason: paused` or `automatic_wake: profile_required`.
+The recipient keeps the queued grant notice while its route is held.
+The host can clear an authorized pause with `codex-configure` or register
+the exact saved wake profile with `save-wake-profile`. In the isolated
+check, the original listener kept its subscription and delivered one
+inbox-check turn from the same notice after each host correction.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake paused
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake missing-profile
+```
+
 #### Schedule and deliver one grant
 
 Run a scheduling pass after the pressure monitor starts. Use the same

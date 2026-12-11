@@ -14,7 +14,8 @@ import sys
 from tempfile import mkdtemp
 from uuid import uuid4
 
-from coordinate_host import DATABASE, ROOT, SCHEMA_VERSION, SHARED_GRANTS_SCHEMA_VERSION, grant as grant_request
+from coordinate_host import (DATABASE, PRESSURE_SCHEMA_VERSION, ROOT, SCHEMA_VERSION, SHARED_GRANTS_SCHEMA_VERSION,
+                             grant as grant_request)
 from project_env import local_directory
 
 
@@ -98,6 +99,7 @@ def probe_prestart(run, database, grant, now):
 def probe_pressure_retention(run, database, now):
     holders = run("status", now=now)["holders"]
     with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE protected_turn")
         db.execute("DROP TABLE pressure_observation")
         db.execute(f"PRAGMA user_version = {SHARED_GRANTS_SCHEMA_VERSION}")
     require(run("pressure", "--last", now=now).get("observation") is None,
@@ -311,6 +313,75 @@ def probe_reservation_wait(run, submission, now):
     run("cancel", later, now=now + 11)
 
 
+def probe_protected_turn(run, submission, database, now):
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE protected_turn")
+        db.execute(f"PRAGMA user_version = {PRESSURE_SCHEMA_VERSION}")
+    previous_store = database.read_bytes()
+    require("protection" not in run("status", now=now) and database.read_bytes() == previous_store,
+            "Read-only status migrated the previous schema or invented a protected turn")
+
+    def submit_shared(peak, offset, earliest=None):
+        request = str(uuid4())
+        options = () if earliest is None else (
+            "--earliest", datetime.fromtimestamp(now + earliest, tz=timezone.utc).isoformat())
+        run(*submission(request, peak), "--shared", *options, now=now + offset)
+        return request
+
+    submit_shared(70, 0)
+    holder = run("grant", now=now)["request"]["grant_id"]
+    older = submit_shared(10, 1, earliest=5)
+    waiting = submit_shared(100, 2, earliest=2)
+    protection = {"request_id": waiting, "protected_since": now + 3}
+    held = run("grant", now=now + 3)
+    require(held["decision"] == "insufficient_headroom" and held["protection"] == protection
+            and run("status", now=now + 4)["protection"] == protection,
+            "The previous store could not retain an exact feasible wait across CLI processes")
+    rolled_back = run("grant", now=now + 1)
+    require(rolled_back["decision"] == "waiting_for_earliest" and rolled_back["earliest_at"] == now + 2
+            and rolled_back["protection"] == protection,
+            "A clock rollback displaced the protected request or started it before eligibility")
+    for offset, readings, decision in ((5, {}, "insufficient_headroom"), (6, {"available": "missing"}, "memory_unavailable"),
+                                       (7, {"pressure": 2}, "memory_pressure")):
+        blocked = run("grant", now=now + offset, **readings)
+        require(blocked["decision"] == decision and blocked["request"]["request_id"] == waiting
+                and blocked["protection"] == protection,
+                "A newly eligible older request or unavailable capacity displaced the protected turn")
+
+    run("release", holder, now=now + 8)
+    admitted = run("grant", now=now + 9)
+    require(admitted["decision"] == "granted" and admitted["request"]["request_id"] == waiting
+            and "protection" not in run("status", now=now + 9),
+            "Admission did not consume the exact protected turn after verified release")
+    holder = admitted["request"]["grant_id"]
+    next_peer = run("grant", now=now + 10)["request"]
+    require(next_peer["request_id"] == older, "A fulfilled turn blocked the next compatible waiting peer")
+    run("release", next_peer["grant_id"], now=now + 11)
+
+    cancelled = submit_shared(70, 12)
+    alternative = submit_shared(10, 13)
+    require(run("grant", now=now + 14)["protection"]["request_id"] == cancelled,
+            "The cancellation fixture could not establish the protected turn")
+    run("cancel", cancelled, now=now + 15)
+    require("protection" not in run("status", now=now + 15), "Cancellation left stale protection in the queue")
+    granted = run("grant", now=now + 16)["request"]
+    require(granted["request_id"] == alternative, "Cancelled protection blocked viable shared work")
+    run("release", granted["grant_id"], now=now + 17)
+
+    too_large = submit_shared(850, 18)
+    next_small = submit_shared(10, 19)
+    require(run("grant", now=now + 20, available=1000)["protection"]["request_id"] == too_large,
+            "The capacity-change fixture could not establish a feasible wait at its original cap")
+    stricter = run("grant", "--max-used-percent", "84", now=now + 21, available=1000)
+    require(stricter["decision"] == "granted" and stricter["request"]["request_id"] == next_small
+            and stricter["infeasible"]["requests"][0]["request_id"] == too_large
+            and "protection" not in run("status", now=now + 21),
+            "A confirmed absolute limit failed to free the protected turn for feasible work")
+    run("release", stricter["request"]["grant_id"], now=now + 22)
+    run("release", holder, now=now + 22)
+    run("cancel", too_large, now=now + 22)
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
@@ -379,7 +450,8 @@ def probe(work):
     require(retry["replayed"] and retry["request"] == submitted["request"], "A submit retry changed the durable request")
     refused = run(*first_args[:-1], "161", exit_code=2)
     require("different terms" in refused, "A changed retry replaced the original request")
-    run(*submission(last, 10))
+    later_start = datetime.fromtimestamp(base + 62, tz=timezone.utc).isoformat()
+    run(*submission(last, 10), "--earliest", later_start)
     pressure = run("grant", pressure=2)
     require(pressure["decision"] == "memory_pressure" and pressure["request"]["request_id"] == first,
             "Non-normal memory pressure admitted work")
@@ -416,6 +488,7 @@ def probe(work):
             "An exact start replay changed the recorded start")
     overdue = run("grant", now=base + 61)
     require(overdue["decision"] == "held" and overdue["request"]["state"] == "overdue"
+            and overdue["protection"]["request_id"] == future
             and overdue["wait"]["reason"] == "exclusive" and overdue["wait"]["forecast"] is None,
             "An expected end made the machine available while the holder was still running")
     require("not found" in run("release", str(uuid4()), now=base + 62, exit_code=2), "An unrelated revision released the host")
@@ -523,6 +596,7 @@ def probe(work):
     probe_peer_fairness(run, window + 72)
     probe_infeasible_peaks(run, window + 76)
     probe_reservation_wait(run, submission, window + 90)
+    probe_protected_turn(run, submission, work / DATABASE, window + 110)
     probe_pressure_monitor(work)
 
 

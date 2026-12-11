@@ -26,7 +26,8 @@ SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
 GRANT_REPORTS_SCHEMA_VERSION = 4
 SHARED_GRANTS_SCHEMA_VERSION = 5
 PRESSURE_SCHEMA_VERSION = 6
-SCHEMA_VERSION = PRESSURE_SCHEMA_VERSION
+PROTECTED_TURN_SCHEMA_VERSION = 7
+SCHEMA_VERSION = PROTECTED_TURN_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -85,6 +86,13 @@ CREATE TABLE pressure_observation (
     unsafe_since_tick INTEGER,
     report TEXT NOT NULL,
     CHECK(unsafe_since_tick IS NULL OR unsafe_since_tick <= last_tick)
+)
+"""
+PROTECTED_TURN = """
+CREATE TABLE protected_turn (
+    slot INTEGER PRIMARY KEY CHECK(slot = 1),
+    request_id TEXT NOT NULL REFERENCES requests(request_id),
+    protected_since INTEGER NOT NULL
 )
 """
 HELD = "grant_id IS NOT NULL AND released_at IS NULL"
@@ -219,6 +227,8 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None):
                                 add_shared_grants(db)
                             if version < PRESSURE_SCHEMA_VERSION:
                                 db.execute(PRESSURE_OBSERVATION)
+                            if version < PROTECTED_TURN_SCHEMA_VERSION:
+                                db.execute(PROTECTED_TURN)
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -452,6 +462,25 @@ def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER):
     """, (now, peak_limit)).fetchone()
 
 
+def saved_turn(db):
+    if db.execute("PRAGMA user_version").fetchone()[0] < PROTECTED_TURN_SCHEMA_VERSION:
+        return None
+    row = db.execute("SELECT request_id, protected_since FROM protected_turn WHERE slot = 1").fetchone()
+    return dict(row) if row is not None else None
+
+
+def retain_turn(db, existing, candidate, now):
+    if existing is not None:
+        return existing
+    request_id = candidate["request_id"]
+    db.execute("INSERT INTO protected_turn (slot, request_id, protected_since) VALUES (1, ?, ?)", (request_id, now))
+    return {"request_id": request_id, "protected_since": now}
+
+
+def clear_turn(db, request_id):
+    db.execute("DELETE FROM protected_turn WHERE request_id = ?", (request_id,))
+
+
 def describe_wait(active, now, reason, minimum_release_bytes):
     reservations = [
         {"grant_id": row["grant_id"], "role": row["role"], "peak_bytes": row["peak_bytes"],
@@ -479,12 +508,17 @@ def grant(db, max_used_percent, now, read_memory, clock):
         return {"decision": "no_waiting_request"}
     active = held_grants(db)
     reserved_peak = sum(row["peak_bytes"] for row in active)
-    if active and not active[0]["shared"]:
-        return {"decision": "held", "request": describe(active[0], now),
-                "wait": describe_wait(active, now, "exclusive", reserved_peak)}
-    candidate = next_candidate(db, now)
+    held_exclusive = bool(active and not active[0]["shared"])
+    protected = saved_turn(db)
+    if protected is None:
+        candidate = next_candidate(db, now)
+    else:
+        candidate = request_row(db, protected["request_id"])
+        if candidate["earliest_at"] > now:
+            return {"decision": "waiting_for_earliest", "earliest_at": candidate["earliest_at"],
+                    "protection": protected}
     memory = sample_host_memory(read_memory, now, clock) if candidate is not None else None
-    capacity = {}
+    details = {}
     if memory is not None:
         peak_limit = min(MAX_SQL_INTEGER, max_used_percent * memory["total_bytes"] // 100)
         infeasible = db.execute(f"""
@@ -492,18 +526,27 @@ def grant(db, max_used_percent, now, read_memory, clock):
             WHERE {QUEUED} AND earliest_at <= ? AND peak_bytes > ? ORDER BY position
         """, (now, peak_limit)).fetchall()
         if infeasible:
-            capacity = {"infeasible": {"max_peak_bytes": peak_limit, "requests": [dict(row) for row in infeasible]}}
+            details["infeasible"] = {"max_peak_bytes": peak_limit, "requests": [dict(row) for row in infeasible]}
             previous = candidate
-            candidate = next_candidate(db, now, peak_limit)
-            if candidate is None:
-                return {**capacity, "decision": "peak_exceeds_budget", "request": describe(previous, now),
+            if protected is not None and candidate["peak_bytes"] > peak_limit:
+                clear_turn(db, protected["request_id"])
+                protected = None
+            if protected is None:
+                candidate = next_candidate(db, now, peak_limit)
+            if candidate is None and not held_exclusive:
+                return {**details, "decision": "peak_exceeds_budget", "request": describe(previous, now),
                         "holders": [describe(row, now) for row in active]}
-    if active and (candidate is None or not candidate["shared"]):
-        report = {**capacity, "decision": "held", "request": describe(active[0], now),
+    if protected is not None:
+        details["protection"] = protected
+    if active and (held_exclusive or candidate is None or not candidate["shared"]):
+        report = {**details, "decision": "held", "request": describe(active[0], now),
                   "holders": [describe(row, now) for row in active]}
+        observed_at = memory["sampled_at"] if memory is not None else now
         if candidate is not None:
             report["waiting_request"] = describe(candidate, now)
-            observed_at = memory["sampled_at"] if memory is not None else now
+            if memory is not None:
+                report["protection"] = retain_turn(db, protected, candidate, observed_at)
+        if held_exclusive or candidate is not None:
             report["wait"] = describe_wait(active, observed_at, "exclusive", reserved_peak)
         return report
     if candidate is None:
@@ -512,27 +555,31 @@ def grant(db, max_used_percent, now, read_memory, clock):
             "decision": "waiting_for_earliest", "earliest_at": next_time,
         }
     if memory is None:
-        return {"decision": "memory_unavailable", "request": describe(candidate, now)}
+        return {**details, "decision": "memory_unavailable", "request": describe(candidate, now)}
     sampled_at = memory["sampled_at"]
     estimate = memory["used_bytes"] + reserved_peak + candidate["peak_bytes"]
     evidence = {**memory, "projected_used_bytes": estimate, "reserved_peak_bytes": reserved_peak,
                 "max_used_percent": max_used_percent}
     if memory["pressure_level"] != 1:
-        return {**capacity, "decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
+        return {**details, "decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
     if 100 * estimate > max_used_percent * memory["total_bytes"]:
         remaining = max_used_percent * memory["total_bytes"] // 100 - memory["used_bytes"] - candidate["peak_bytes"]
         if remaining < 0:
             wait = describe_wait(active, sampled_at, "measured_memory", None)
         else:
             wait = describe_wait(active, sampled_at, "reserved_capacity", reserved_peak - remaining)
-        return {**capacity, "decision": "insufficient_headroom", "request": describe(candidate, now),
+        details["protection"] = retain_turn(db, protected, candidate, sampled_at)
+        return {**details, "decision": "insufficient_headroom", "request": describe(candidate, now),
                 "memory": evidence, "wait": wait}
     expected_end = sampled_at + candidate["duration_seconds"]
     if expected_end > MAX_SQL_INTEGER:
         raise ValueError("The requested duration exceeds the timestamp storage range.")
     db.execute("UPDATE requests SET grant_id = ?, granted_at = ?, expected_end = ?, admission = ? WHERE request_id = ?",
                (str(uuid4()), sampled_at, expected_end, json.dumps(evidence), candidate["request_id"]))
-    return {**capacity, "decision": "granted", "request": describe(request_row(db, candidate["request_id"]), sampled_at),
+    if protected is not None:
+        clear_turn(db, protected["request_id"])
+        del details["protection"]
+    return {**details, "decision": "granted", "request": describe(request_row(db, candidate["request_id"]), sampled_at),
             "memory": evidence}
 
 
@@ -591,6 +638,7 @@ def cancel(db, request_id, now):
     if row["cancelled_at"] is not None:
         return {"request": describe(row, now), "replayed": True}
     db.execute("UPDATE requests SET cancelled_at = ? WHERE request_id = ?", (max(now, row["submitted_at"]), request_id))
+    clear_turn(db, request_id)
     return {"request": describe(request_row(db, request_id), now), "replayed": False}
 
 
@@ -601,7 +649,11 @@ def status(db, request_id, now):
         return {"holder": None, "holders": [], "queue": []}
     active = [describe(row, now) for row in held_grants(db)]
     rows = db.execute(f"SELECT * FROM requests WHERE {QUEUED} ORDER BY position")
-    return {"holder": active[0] if active else None, "holders": active, "queue": [describe(row, now) for row in rows]}
+    report = {"holder": active[0] if active else None, "holders": active, "queue": [describe(row, now) for row in rows]}
+    protected = saved_turn(db)
+    if protected is not None:
+        report["protection"] = protected
+    return report
 
 
 def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory, clock=time.time,

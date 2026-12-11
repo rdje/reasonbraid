@@ -36,6 +36,7 @@ raise SystemExit(adapter.main(arguments, state_directory=directory))
 
 def restore_single_grant_schema(path, version):
     with closing(sqlite3.connect(path)) as db, db:
+        db.execute("DROP TABLE protected_turn")
         db.execute("DROP TABLE pressure_observation")
         db.execute("DROP TRIGGER compatible_grant_insert")
         db.execute("DROP TRIGGER compatible_grant_update")

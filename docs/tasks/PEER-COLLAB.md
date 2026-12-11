@@ -56946,8 +56946,8 @@ silently promoted.
                   window only when known future estimates can satisfy the wait.
                   Preserve existing admission and exact release authority.
               - ID: `PEER-COLLAB.6.6.1.4.4.3.2`
-                Status: `pending` — retain a waiting peer's turn across decisions and restarts.
-                Owner: engineering, after reservation wait diagnostics.
+                Status: `done` — verified exact durable waiting turns across decisions and restarts.
+                Owner: engineering, REASONBRAID-REPAIR-2227 after clean `bc820dcb1`.
                 Acceptance: keep the exact feasible request protected while
                   capacity is held and remove protection on grant, cancellation
                   or confirmed absolute infeasibility.
@@ -57108,14 +57108,14 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.4.3.2` | `pending` | Preserve the exact feasible waiting request across decisions and restarts. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2` | `pending` | Enforce exact grant and fresh pressure at trusted launch before allowing bounded overlap. |
+| 1ops18 | `PEER-COLLAB.6.6.1.4.4.3.2` | `done` | Verified exact waiting turns, restart continuity and safe clearing. |
 | 1ops17 | `PEER-COLLAB.6.6.1.4.4.3.1` | `done` | Verified exact wait reasons, held grants and conditional release forecasts. |
 | 1ops16 | `PEER-COLLAB.6.6.1.4.4.2` | `done` | Verified explicit absolute capacity refusals and continued fair admission. |
 | 1ops15 | `PEER-COLLAB.6.6.1.4.4.1` | `done` | Verified durable per-peer service with compatible overlapping grants. |
 | 1vin131 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2` | `done` | Verified exact retained listener authority, intentional stop, native restart and return across an APFS remount. |
 | 1vin130 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.1` | `done` | Verified exact owner, worktree and saved-store fingerprints across a real APFS device change. |
 | 1ops14 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1` | `done` | Verified late local and authenticated start reports preserve exact ownership and capacity. |
-| 1ops13 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2` | `pending` | Gate trusted launches and recover only within exact authority. |
 | 1ops12 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.1` | `done` | Verified exact pre-start grant and current pressure checks, including the 88% boundary. |
 | 1ops11 | `PEER-COLLAB.6.6.1.4.2.2.2.2.1` | `done` | Verified native login supervision, restart and continued observation of the exact reservation. |
 | 1ops10 | `PEER-COLLAB.6.6.1.4.2.2.2.1` | `done` | Verified recurring pressure sampling, single writer ownership and safe release. |
@@ -105109,3 +105109,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same CLI probe verified exclusive drain, continued reservation ownership at the estimated finish, shared overlap, per-peer order and the physical cap.
 - [x] **LOCKSTEP** — The CLI chapter describes the wait fields and how to interpret forecast times and release IDs.
 - Commit: REASONBRAID-REPAIR-2226 (leaf PEER-COLLAB.6.6.1.4.4.3.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.3.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2227 | Preserve the exact next coordinator turn while capacity is held
+- Behavior: after a fresh sample confirms absolute feasibility, a headroom or exclusivity wait protects the request in the same store as its queue. Later evaluations retain that request through newly eligible competitors, missing memory evidence or temporary pressure. A grant, cancellation or confirmed absolute mismatch clears the exact protection. An earlier clock cannot start the request ahead of its requested time.
+- Limits: the store protects one queue head. Bounded overlapping work during a protected wait needs trusted launch and runtime enforcement. The service and 14-peer workload still require qualification.
+- Documentation: current
+- [x] **ROOT CAUSE** — The admission transaction recomputed fair order after every wait. An older scheduled request could become eligible while the selected feasible request waited for held capacity, repeatedly displacing it.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with version-six read-only and mutating paths, exclusive and shared waits, newly eligible older work, temporary sample loss, clock rollback, exact release, grant, cancellation and a stricter cap.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with authenticated linked lifecycle, legacy queue upgrades, exact authority and replay. The queue probe also exercised compatible overlapping grants under the physical cap.
+- [x] **LOCKSTEP** — The CLI chapter describes protection in `grant` and `status`, its clearing events and the scheduling limit during a protected wait.
+- Commit: REASONBRAID-REPAIR-2227 (leaf PEER-COLLAB.6.6.1.4.4.3.2).

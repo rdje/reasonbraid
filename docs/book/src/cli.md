@@ -3576,9 +3576,10 @@ even with zero measured use, the coordinator leaves it queued and gives
 other eligible work a turn. `infeasible.requests` identifies the affected
 requests and `infeasible.max_peak_bytes` gives the current absolute limit.
 When every ready request exceeds that limit, the decision is
-`peak_exceeds_budget`. A later evaluation can use a changed cap within
-the 88% ceiling. A request that fits the absolute limit can still wait
-with `insufficient_headroom` because of measured use and held reservations.
+`peak_exceeds_budget` unless an active exclusive grant still holds the host.
+A later evaluation can use a changed cap within the 88% ceiling. A request
+that fits the absolute limit can still wait with `insufficient_headroom`
+because of measured use and held reservations.
 
 When a grant waits for headroom or exclusivity, `wait.reservations` identifies
 each held grant, its peer role, reserved peak, estimated finish, and
@@ -3600,6 +3601,23 @@ use and other reservations stay as observed. An overdue grant still
 counts against the budget. The forecast is `null` when the remaining
 estimates cannot cover the release condition. Run `grant` again to make a
 fresh decision after the releases or a change in host usage.
+
+After the coordinator confirms that the selected request fits the absolute
+cap, a wait for headroom or exclusivity protects that exact request's
+turn. `grant` and `status` show `protection.request_id` and the Unix
+timestamp `protection.protected_since` while the turn is held. A request
+submitted earlier whose start time becomes eligible during the wait
+queues behind the protected request. This survives coordinator restarts
+and temporary loss of memory evidence. If the clock moves back before the
+protected request's earliest start, its turn stays held until the earliest
+start is reached again.
+
+Granting or cancelling the request clears its protection. If a changed
+absolute budget puts the request beyond the cap, the coordinator leaves it
+queued, clears its protection, and considers other eligible work. Every
+actual grant still requires a fresh sample and enough headroom. During a
+protected wait, shorter requests wait their turn even if one of them
+would fit the available headroom.
 
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory

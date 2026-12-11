@@ -1411,8 +1411,10 @@ rb mailbox listener start --as myproject-agent --preserve-stop --if-binding "$bi
 
 Both the launch command and the detached supervisor check the exact
 saved role and origin before changing the listener. A changed binding
-is refused. A retained stop still holds. This guard is implemented in
-the checkout, with linked runtime verification pending.
+is refused. A retained stop still holds. The rebuilt CLI passed the
+exact recovery, stale binding and stale supervisor lease controls in
+isolated mailbox fixtures. The same run verified worker replacement
+and return of the matching session identity after a recorded exit.
 
 The command checks the worker's registration and native parent identity
 against the current supervisor. Use `listener status --stream --harness`

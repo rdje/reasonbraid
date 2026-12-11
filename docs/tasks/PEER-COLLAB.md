@@ -54383,6 +54383,16 @@ silently promoted.
                   ANVIL under `.7.2.7` reported missed clearances and an
                   unverified native route. Check the existing Archogen and
                   SpecForge observations under `.7.3.1.2` and `.7.3.1.5.4.3.4.1`.
+                December 11 reproduction: ReasonBraid's interim wait returned
+                  the SpecForge extension `msg_01a26272d9607f73886df342a2ce50a5`
+                  at 00:13 UTC. The saved page remained unacknowledged, no
+                  follow-up turn or re-arm was observed, and the 03:20 UTC
+                  release remained queued until a user prompt at 05:00 UTC.
+                  Impact: a verified checkpoint missed its release despite
+                  successful mailbox delivery. During permanent-watcher
+                  qualification, verify the completion-to-turn transition and
+                  subsequent arrivals while the original turn is idle. The
+                  exact relay failure remains unverified.
                 Acceptance: for each distinct report, correlate queued arrival,
                   wait start and exit, page returned, turn activity and next
                   arming. Use exact linked replies or read-only host evidence.
@@ -55249,7 +55259,7 @@ silently promoted.
                           be silently bypassed. Use a disposable two-root
                           fixture and retain the existing alias behavior.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1`
-                          Status: `done` — implemented exact verified mailbox recovery. Linked verification is pending in `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`.
+                          Status: `done` — implemented exact verified mailbox recovery and passed the linked checks in `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`.
                           Owner: engineering, REASONBRAID-REPAIR-2201 after clean `a6e5f99cc`.
                           Acceptance: accept the exact saved binding
                             for stop-preserving recovery and refuse any
@@ -55260,12 +55270,12 @@ silently promoted.
                           Evidence: the start and detached supervisor
                             check the same expected binding. The worker
                             requires its live supervisor lease before
-                            trying to claim the selected binding. Source
-                            formatting passed. The linked CLI proof is
-                            owned by `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`.
+                            trying to claim the selected binding. The
+                            rebuilt CLI passed the exact binding and
+                            worker recovery and native return fixtures.
                           - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1`
-                            Status: `pending` — qualify the linked exact binding and retained-stop guard.
-                            Owner: engineering, guarded focused Rust CLI window.
+                            Status: `done` — verified the linked exact binding and retained-stop guard.
+                            Owner: engineering, REASONBRAID-REPAIR-2205 after clean `f796f1086`.
                             Acceptance: run the two selected mailbox
                               CLI tests against the rebuilt binary. Verify
                               matching recovery, stale caller and detached
@@ -55290,7 +55300,31 @@ silently promoted.
                             ReasonBraid recorded its request and asked
                             ANVIL for direct release in
                             `msg_01a261fd189978f0a50299718b002c03`.
-                            Await a fresh OPEN and native admission.
+                            ANVIL's actual OUT and OPEN arrived in
+                            `msg_01a26213e29178619f22eca94d4b1de2`.
+                            The guarded build and tests ran from 22:39:28
+                            to 22:40:44 UTC with 75 memory samples,
+                            pressure 1 and peak 82.79% use. Release and
+                            SpecForge OPEN were sent in
+                            `msg_01a2621e062b7611b9e8377d41f0d5f3`.
+                            SpecForge reported IN and requested exclusive
+                            I/O until actual OUT in
+                            `msg_01a2621ee3be72428303401d3c459558`.
+                            The verified documentation commit awaits that
+                            release. A six-minute checkpoint before RGX
+                            was requested in
+                            `msg_01a2621ffe377a028c5d473d512f612b`.
+                            At 00:12 UTC SpecForge extended its exclusive
+                            gate in `msg_01a26271aaff7233b2c0d075f518e9a2`.
+                            Two gate candidates remained in the scoped
+                            process check. SpecForge released the held
+                            checkpoints at 03:20 UTC in
+                            `msg_01a2631d87ec7a03b5d77f77badd9e90`.
+                            ReasonBraid recovered that release after the
+                            director prompted at 05:00 UTC. Native preflight
+                            measured 63.61% used with pressure level 1.
+                            The interim completion gap is tracked in
+                            `PEER-COLLAB.7.3.1.9.7.2.8`.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2`
                           Status: `pending` — coordinate ownership across authorized worktree jobs.
                           Owner: engineering, host registry and competing worker diagnostics.
@@ -56668,10 +56702,10 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1w | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `pending` | Prove two-worktree admission, stop retention and conflict through the rebuilt CLI after the linked binding check. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `pending` | Prove two-worktree admission, stop retention and conflict through the rebuilt CLI. |
 | 1vin123 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2` | `done` | Connected the shared owner to exact recovery, read-only health and the macOS renderer. |
 | 1vin122 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1` | `done` | Verified private atomic records, lock contention, physical scope identity and replacement refusal. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `pending` | Run the linked exact binding and lifecycle controls in the reserved guard window. |
+| 1vin124 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `done` | The rebuilt CLI passed the exact recovery binding, stale lease, worker replacement, retained stop and native resume checks. |
 | 1vin121 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1` | `done` | Implemented the exact binding and early lease checks. Formatting passed and linked verification is pending. |
 | 1vin120 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.7` | `done` | Verified default and custom store startup, missing-store health and catalog sender enforcement. |
 | 1vin119 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.6` | `done` | Verified startup before default enrollment, later discovery, owner continuity and a retained stop with the rebuilt CLI. |
@@ -104383,3 +104417,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same focused control confirmed that status leaves an empty store unchanged, interrupted initialization can be read and retried, replay preserves the request and actual start, and an overdue holder blocks new work until its exact release. A stale release kept the new holder, and final exact release cleared it. The SQLite database stayed private.
 - [x] **LOCKSTEP** — The mdBook describes setup, the queue and decision contract, independent-process ownership, overdue and release behavior, and the remaining authenticated and native integrations.
 - Commit: REASONBRAID-REPAIR-2204 (leaf PEER-COLLAB.6.6.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1
+
+- Change record: 2026-12-10 | REASONBRAID-REPAIR-2205 | Verify exact binding through rebuilt mailbox recovery
+- Behavior: recovery with an inspected binding refused different bindings in both the caller and detached supervisor, and refused a stale worker lease before claiming the listener. The rebuilt supervisor recovered the worker, honored exact stop evidence across the worker gap, and restored the matching native session.
+- Limits: two focused linked CLI tests against isolated mailbox fixtures. Cross-worktree integration remains in `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1`. Fleet activation and full verification remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous checkout binary advertised `--preserve-stop` without the exact `--if-binding` option. The saved-alias recovery path needed the exact binding guard from `REASONBRAID-REPAIR-2201` in its normal linked command.
+- [x] **ADDRESSED / FOCUSED CHECK** — The guarded `cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands -- role_listener_stop_preserving_start_requires_the_exact_binding role_listener_supervisor_recovers_its_worker_and_honors_stop --exact --test-threads=1` exited 0 with 2 passed and 0 failed. Both a stale caller and detached supervisor refused before opening a listener, and the matching binding recovered and retained an explicit stop.
+- [x] **NO REGRESSION** — The same two tests confirmed unexpected worker replacement, current and stale session-exit evidence, refusal of an unrelated native return, and successful return of the matching session. The rebuilt `target/debug/rb` advertised both recovery options.
+- [x] **LOCKSTEP** — The CLI guide records the linked verification and retains the limit on the combined two-worktree proof.
+- Commit: REASONBRAID-REPAIR-2205 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1).

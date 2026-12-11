@@ -56845,7 +56845,7 @@ silently promoted.
                 acknowledgements after durable acceptance while preserving
                 ordinary peer messages and rejected requests.
             - ID: `PEER-COLLAB.6.6.1.3.2.3`
-              Status: `active` — supervise the coordinator service at native host startup.
+              Status: `done` — verified native login startup and exact dispatcher restart.
               Owner: engineering, after scheduling and intake qualification.
               Acceptance: restart the coordinator process through the
                 supported host service entry point, preserve the current
@@ -56858,8 +56858,8 @@ silently promoted.
                   preserve the exact queue scope throughout the worker
                   lifetime. Expose decisions and failures without bodies.
               - ID: `PEER-COLLAB.6.6.1.3.2.3.2`
-                Status: `pending` — register and qualify the native dispatcher login job.
-                Owner: engineering, after the recurring dispatcher probe.
+                Status: `done` — verified the native dispatcher login job, private status and exact restart.
+                Owner: engineering, REASONBRAID-REPAIR-2244 after clean `c41e46436`.
                 Acceptance: render a native job for the pinned coordinator,
                   expose current health, and verify exact queue
                   and grant recovery through an isolated native restart.
@@ -57283,11 +57283,11 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.2.3.2` | `pending` | Qualify native dispatcher startup, exact grant recovery and health. |
+| 1 | `PEER-COLLAB.6.6.1.3.2.4` | `pending` | Reconcile expired uncertain grant notices before live coordinator rollout. |
+| 1ops30 | `PEER-COLLAB.6.6.1.3.2.3.2` | `done` | Verified native login startup, fresh private status and exact grant recovery under a new PID. |
 | 1ops29 | `PEER-COLLAB.6.6.1.3.2.3.1` | `done` | Verified recurring dispatch, a single queue owner, outage holds and restart continuity. |
 | 1ops28 | `PEER-COLLAB.6.6.1.3.2.2` | `done` | Verified durable inbox intake, ordered holder reports and exact ACK retry. |
 | 1ops26 | `PEER-COLLAB.6.6.1.3.2.1` | `done` | Verified monitored scheduling, an exact durable reservation and notice retry. |
-| 1ops27 | `PEER-COLLAB.6.6.1.3.2.4` | `pending` | Reconcile expired uncertain grant notices before live coordinator rollout. |
 | 1ops25 | `PEER-COLLAB.6.6.1.2.2.4` | `done` | Verified accepted intake replay after acknowledgement and a concurrent inbox change. |
 | 1ops24 | `PEER-COLLAB.6.6.1.4.4.3.3` | `done` | Verified bounded shared work without losing either protected turn, with trusted-launcher enforcement and notice terms. |
 | 1ops23 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4` | `done` | Verified exact detached departure, retained recovery replay and separate grant release. |
@@ -105508,3 +105508,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe preserved exact manual and automatic inbox effects, ordered holder reports and uncertain notice handling. The directly affected `probe_pressure_monitor` control in `deploy/probe_host_coordinator.py` passed exclusive writer ownership, pressure transitions and restart.
 - [x] **LOCKSTEP** — The coordinator chapter documents dispatcher setup, holds, diagnostic output, shutdown and restart scope.
 - Commit: REASONBRAID-REPAIR-2243 (leaf PEER-COLLAB.6.6.1.3.2.3.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.2.3.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2244 | Qualify macOS dispatcher startup and exact grant recovery
+- Behavior: The renderer validates the saved mailbox and a checkout-local executable for a separate macOS dispatcher login job. The dispatcher saves a bounded private observation for each completed cycle. Read-only `--status` reports its queue scope, PID, latest decisions, same-boot freshness and writer-lock activity.
+- Limits: Two isolated native fixture jobs used a loopback mailbox and current physical-memory samples. Both temporary login registrations were removed. Live installation, expired notice reconciliation, 14-peer use and fleet activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The recurring dispatcher previously ran only in the foreground and reported changes to its caller. The native job now uses the same pinned checkout executable for verification and delivery. Fixture-only output redirection produced launchd `EX_CONFIG` before the dispatcher started. Removing that redirection and running the exact rendered job fixed the fixture. The bounded status file supplies diagnostics inside the queue directory.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-dispatcher` exited 0. The isolated dispatcher admitted and acknowledged one exact request, delivered one notice, restarted under a new PID and showed the same grant and fresh status without another notice. The checks also refused an external executable and verified status freshness and stopped-writer detection.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py` preserved the standalone pressure job. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --compliance-contract` preserved exact reminder reconciliation and replay.
+- [x] **LOCKSTEP** — The coordinator chapter documents the distinct native job, matching queue and cap, private status, and isolated recovery evidence.
+- Commit: REASONBRAID-REPAIR-2244 (leaf PEER-COLLAB.6.6.1.3.2.3.2).

@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -10,18 +11,19 @@ import re
 import shutil
 import signal
 import sqlite3
+import stat
 import subprocess
 import sys
 import time
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION,
                              STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant,
                              coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier, last_pressure,
                              native_boot_session, native_memory, offset_timestamp, pin_queue_identity, positive_integer,
                              queue_database, request_row, require_memory_cap, submit)
-from harness_private_store import Directory, ROOT
-from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
+from harness_private_store import Directory, Refused, ROOT, validate
+from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
 from supervise_mailboxes import resolve_reminder_target, unique_fields
 
 
@@ -35,6 +37,8 @@ INBOX_PAGE_LIMIT = 50
 ACK_TIMEOUT_SECONDS = 3
 DISPATCH_POLL_SECONDS = 5
 DISPATCH_WRITER_LOCK = "mailbox-dispatcher.lock"
+DISPATCH_STATUS = "mailbox-dispatcher-status.json"
+DISPATCH_STATUS_MAX_AGE_SECONDS = 45
 OPERATION_ERRORS = (OSError, ValueError, argparse.ArgumentTypeError, sqlite3.Error, subprocess.SubprocessError)
 
 
@@ -128,33 +132,54 @@ def request_terms(message, wanted, allowed):
                               pausable=data.get("pausable", False), shared=data.get("shared", False))
 
 
+def mailbox_executable(rb_path):
+    if rb_path is None:
+        executable = shutil.which("rb")
+        if executable is None:
+            raise ValueError("Put the rebuilt rb on PATH before using the coordinator mailbox.")
+        return Path(executable).absolute()
+    path = local_path(rb_path)
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), path)
+        with worktree_directory(path.parent, (ROOT, root)) as parent:
+            descriptor = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                                 dir_fd=parent.fd)
+            try:
+                opened = os.fstat(descriptor)
+                if (not stat.S_ISREG(opened.st_mode) or opened.st_uid != os.geteuid()
+                        or opened.st_dev != parent.device or opened.st_mode & 0o022 or not opened.st_mode & 0o100
+                        or not parent.still_named_by(root)):
+                    raise ValueError("The configured rb must be an executable on the checkout volume.")
+            finally:
+                os.close(descriptor)
+    return path
+
+
 @contextmanager
 def pinned_mailbox(args, operation):
     path = local_path(args.mailbox_state_dir)
     scope = {"role": args.mailbox, "binding": args.binding,
              "state_directory": args.mailbox_state_dir, "working_directory": "."}
-    executable = shutil.which("rb")
-    if executable is None:
-        raise ValueError("Put the rebuilt rb on PATH before using the coordinator mailbox.")
+    executable = mailbox_executable(args.rb_path)
     env = dict(os.environ, REASONBRAID_CLI_STATE=str(path))
     env.pop("REASONBRAID_SERVER", None)
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path / "state.json", path / "state.lock")
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
             try:
-                authority = resolve_reminder_target(scope, (ROOT, root))
+                authority = resolve_reminder_target(scope, (ROOT, root), executable=executable)
             except ValueError as error:
                 raise ValueError("The saved coordinator mailbox does not match the pinned binding.") from error
             def recheck():
                 require_named_worktree(ROOT, root)
                 try:
-                    current = resolve_reminder_target(scope, (ROOT, root))
+                    current = resolve_reminder_target(scope, (ROOT, root), executable=executable)
                 except ValueError as error:
                     raise ValueError(f"The pinned coordinator mailbox changed during {operation}.") from error
                 if not directory.still_named_by(root) or current != authority:
                     raise ValueError(f"The pinned coordinator mailbox changed during {operation}.")
 
-            yield Path(executable).absolute(), authority, env, recheck
+            yield executable, authority, env, recheck
 
 
 def source_matches(source, authority):
@@ -491,6 +516,74 @@ def describe_dispatch(decision):
     return status
 
 
+def publish_dispatch_status(directory, require_writer, observation):
+    pending = f"mailbox-dispatcher-{uuid4().hex}.pending"
+    data = (json.dumps(observation, sort_keys=True) + "\n").encode()
+    directory.create_file(pending, data)
+    try:
+        require_writer()
+        os.replace(pending, DISPATCH_STATUS, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
+        os.fsync(directory.fd)
+    finally:
+        try:
+            os.unlink(pending, dir_fd=directory.fd)
+        except FileNotFoundError:
+            pass
+
+
+def active_dispatch_writer(directory):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    try:
+        descriptor = os.open(DISPATCH_WRITER_LOCK, flags, dir_fd=directory.fd)
+    except FileNotFoundError:
+        return False
+    try:
+        validate(descriptor, directory.device, directory=False, private=True)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        return False
+    finally:
+        os.close(descriptor)
+
+
+def dispatch_status(state_directory, read_boot, ticks):
+    path = local_path(state_directory)
+    scope = path.relative_to(ROOT).as_posix()
+    writer_active = False
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), path, path / DISPATCH_STATUS)
+        try:
+            with root.walk(scope, private=True) as directory:
+                writer_active = active_dispatch_writer(directory)
+                original = os.stat(DISPATCH_STATUS, dir_fd=directory.fd, follow_symlinks=False)
+                try:
+                    data = directory.read_file(DISPATCH_STATUS)
+                except Refused:
+                    current = os.stat(DISPATCH_STATUS, dir_fd=directory.fd, follow_symlinks=False)
+                    if os.path.samestat(original, current):
+                        raise
+                    data = directory.read_file(DISPATCH_STATUS)
+                observation = json.loads(data, object_pairs_hook=unique_fields)
+                require_named_worktree(ROOT, root)
+                if not directory.still_named_by(root):
+                    raise ValueError("The mailbox dispatcher status directory changed.")
+        except FileNotFoundError:
+            return {"writer_active": writer_active, "fresh": False, "observation": None}
+    if (not isinstance(observation, dict) or type(observation.get("pid")) is not int
+            or observation["pid"] <= 0 or type(observation.get("observed_tick")) is not int
+            or observation["observed_tick"] < 0 or observation.get("state_dir") != scope):
+        raise ValueError("Invalid mailbox dispatcher status.")
+    try:
+        boot = observation.get("boot_session")
+        fresh = (boot is not None and boot == read_boot()
+                 and 0 <= ticks() - observation["observed_tick"] <= DISPATCH_STATUS_MAX_AGE_SECONDS * 10**9)
+    except (OSError, ValueError):
+        fresh = False
+    return {"writer_active": writer_active, "fresh": fresh, "observation": observation}
+
+
 def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
     cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(cap)
@@ -499,9 +592,17 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
     previous = None
     with (coordinator_writer(scope, DISPATCH_WRITER_LOCK, "mailbox dispatcher") as (require_writer, directory),
           pin_queue_identity() as (pin, _)):
+        with Directory.root() as root:
+            require_ignored_paths((ROOT, root), local_path(scope) / DISPATCH_STATUS)
+        directory_identity = directory.check()
+        try:
+            boot = read_boot()
+        except (OSError, ValueError):
+            boot = None
+
         def verify(root_fd, directory_fd, database_fd):
             require_writer()
-            if not os.path.samestat(directory, os.fstat(directory_fd)):
+            if not os.path.samestat(directory_identity, os.fstat(directory_fd)):
                 raise ValueError("The mailbox dispatcher's coordinator directory changed.")
             pin(root_fd, directory_fd, database_fd)
 
@@ -524,8 +625,12 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                     scheduling = {"decision": "held", "reason": "scheduling_error", "error": str(error)}
             require_writer()
             result = {"state_dir": scope, "mailbox": args.mailbox, "intake": intake, "scheduling": scheduling}
+            evaluated = int(time.time())
+            evidence = {"pid": os.getpid(), "boot_session": boot, "observed_tick": ticks(),
+                        "evaluated_at": evaluated, **result}
+            publish_dispatch_status(directory, require_writer, evidence)
             if result != previous:
-                print(json.dumps({"evaluated_at": int(time.time()), **result}, sort_keys=True), flush=True)
+                print(json.dumps({"evaluated_at": evaluated, **result}, sort_keys=True), flush=True)
                 previous = result
             if not stopping():
                 time.sleep(DISPATCH_POLL_SECONDS)
@@ -556,16 +661,20 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("--schedule-once", action="store_true", help="schedule and deliver at most one exact grant")
     operation.add_argument("--intake-once", action="store_true", help="apply and acknowledge one coordinator inbox page")
     operation.add_argument("--watch", action="store_true", help="run recurring intake and scheduling as one dispatcher")
+    operation.add_argument("--status", action="store_true", help="read the latest dispatcher observation")
     parser.add_argument("--state-dir", default=state_directory, help="private coordinator directory relative to the checkout")
-    parser.add_argument("--mailbox", required=True, help="saved coordinator mailbox name")
-    parser.add_argument("--mailbox-state-dir", required=True, help="private saved state relative to the checkout")
-    parser.add_argument("--binding", required=True, type=binding_digest, help="exact verified coordinator mailbox binding")
-    parser.add_argument("--allow-role", required=True, action="append", type=enrolled_role,
+    parser.add_argument("--mailbox", help="saved coordinator mailbox name")
+    parser.add_argument("--mailbox-state-dir", help="private saved state relative to the checkout")
+    parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
+    parser.add_argument("--allow-role", action="append", type=enrolled_role,
                         help="canonical role approved for host windows, repeat for more roles")
+    parser.add_argument("--rb-path", help="executable relative to the checkout, default rb on PATH")
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")
     parser.add_argument("--after", help="resume the coordinator inbox pass after this cursor")
     args = parser.parse_args(argv)
+    if not args.status and not all((args.mailbox, args.mailbox_state_dir, args.binding, args.allow_role)):
+        parser.error("mailbox operations require --mailbox, --mailbox-state-dir, --binding and --allow-role")
     if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once or --watch")
     if not args.intake_once and args.after is not None:
@@ -575,7 +684,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         if args.watch:
             watch_dispatcher(args, args.state_dir, read_memory, read_boot, ticks)
             return 0
-        if args.schedule_once or args.intake_once:
+        if args.status:
+            result = dispatch_status(args.state_dir, read_boot, ticks)
+        elif args.schedule_once or args.intake_once:
             with pin_queue_identity() as (verify, _):
                 if args.schedule_once:
                     report = schedule_once(args, args.state_dir, read_memory, read_boot, ticks, verify)

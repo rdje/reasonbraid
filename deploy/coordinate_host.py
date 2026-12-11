@@ -474,14 +474,15 @@ def coordinator_writer(state_dir, lock_name, description):
                         raise ValueError(f"The {description}'s directory or lock changed.")
 
                 require_current_writer()
-                yield require_current_writer, directory.check()
+                yield require_current_writer, directory
             finally:
                 os.close(descriptor)
 
 
 def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock):
     previous_state = None
-    with coordinator_writer(state_dir, PRESSURE_WRITER_LOCK, "pressure writer") as (require_current_writer, scope):
+    with coordinator_writer(state_dir, PRESSURE_WRITER_LOCK, "pressure writer") as (require_current_writer, directory):
+        scope = directory.check()
         while True:
             require_current_writer()
             with queue_database(state_dir, change=True, create=True, expected_scope=scope) as db:

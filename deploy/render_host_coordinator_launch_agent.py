@@ -1,39 +1,54 @@
 #!/usr/bin/env python3
-"""Render the macOS login job for one checkout's host pressure monitor."""
+"""Render a macOS login job for the host pressure monitor or mailbox dispatcher."""
 
 import argparse
 import os
 from pathlib import Path
 import plistlib
 import re
+import subprocess
 import sys
 
 from coordinate_host import (DATABASE, DEFAULT_HOST_USED_PERCENT, PRESSURE_WRITER_LOCK, STATE_DIRECTORY,
-                             positive_integer, require_memory_cap)
+                             enrolled_role, positive_integer, require_memory_cap)
+from coordinate_host_mailbox import (DISPATCH_STATUS, DISPATCH_WRITER_LOCK, binding_digest, pinned_mailbox)
 from harness_private_store import Directory, ROOT
 from mailbox_worktree import local_path, require_ignored_paths
 
 
 LABEL = "org.reasonbraid.host-coordinator"
+DISPATCH_LABEL = f"{LABEL}.mailbox"
 
 
-def launch_agent(state_directory, max_used_percent, label):
+def launch_agent(state_directory, max_used_percent, label, *, mailbox=None):
     if os.geteuid() == 0:
         raise ValueError("Render the coordinator job as the checkout owner.")
     if not re.fullmatch(re.escape(LABEL) + r"(?:\.[A-Za-z0-9-]+)*", label):
         raise ValueError(f"The coordinator launchd label must use the {LABEL} prefix.")
     require_memory_cap(max_used_percent)
     path = local_path(state_directory)
+    state_files = (DATABASE, PRESSURE_WRITER_LOCK) if mailbox is None else (
+        DATABASE, DISPATCH_WRITER_LOCK, DISPATCH_STATUS)
     with Directory.root() as root:
-        require_ignored_paths((ROOT, root), path, path / DATABASE, path / PRESSURE_WRITER_LOCK)
+        require_ignored_paths((ROOT, root), path, *(path / name for name in state_files))
         state = path.relative_to(ROOT).as_posix()
         with root.walk(state, private=True) as directory:
             if not directory.still_named_by(root):
                 raise ValueError("The coordinator directory changed while rendering its startup job.")
+    if mailbox is None:
+        command = [str(ROOT / "deploy/coordinate_host.py"), "--state-dir", state, "pressure", "--watch"]
+    else:
+        with pinned_mailbox(mailbox, "macOS dispatcher configuration") as (executable, _, _, recheck):
+            recheck()
+        command = [str(ROOT / "deploy/coordinate_host_mailbox.py"), "--state-dir", state, "--watch",
+                   "--rb-path", executable.relative_to(ROOT).as_posix(), "--mailbox", mailbox.mailbox,
+                   "--mailbox-state-dir", mailbox.mailbox_state_dir, "--binding", mailbox.binding]
+        for role in mailbox.allow_role:
+            command.extend(("--allow-role", role))
     return {
         "Label": label,
-        "ProgramArguments": [str(Path(sys.executable).absolute()), "-B", str(ROOT / "deploy/coordinate_host.py"),
-                             "--state-dir", state, "pressure", "--watch", "--max-used-percent", str(max_used_percent)],
+        "ProgramArguments": [str(Path(sys.executable).absolute()), "-B", *command,
+                             "--max-used-percent", str(max_used_percent)],
         "WorkingDirectory": str(ROOT),
         "RunAtLoad": True,
         "KeepAlive": True,
@@ -43,15 +58,31 @@ def launch_agent(state_directory, max_used_percent, label):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dispatcher", action="store_true", help="render the mailbox dispatcher login job")
     parser.add_argument("--state-dir", default=STATE_DIRECTORY, help="private coordinator directory relative to the checkout")
     parser.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT)
-    parser.add_argument("--label", default=LABEL)
+    parser.add_argument("--label")
+    parser.add_argument("--mailbox", help="saved coordinator mailbox name")
+    parser.add_argument("--mailbox-state-dir", help="private checkout-relative saved CLI state")
+    parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
+    parser.add_argument("--allow-role", action="append", type=enrolled_role, help="canonical allowed peer role, repeatable")
+    parser.add_argument("--rb-path", help="checkout-relative rb executable, default target/debug/rb")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("The host coordinator login job requires macOS launchd.")
+    fields = (args.mailbox, args.mailbox_state_dir, args.binding, args.allow_role)
+    if args.dispatcher:
+        if not all(fields):
+            parser.error("--dispatcher requires --mailbox, --mailbox-state-dir, --binding and --allow-role")
+        if args.rb_path is None:
+            args.rb_path = "target/debug/rb"
+    elif any((*fields, args.rb_path)):
+        parser.error("mailbox options require --dispatcher")
+    label = args.label if args.label is not None else (DISPATCH_LABEL if args.dispatcher else LABEL)
     try:
-        plistlib.dump(launch_agent(args.state_dir, args.max_used_percent, args.label), sys.stdout.buffer)
-    except (OSError, ValueError, RuntimeError) as error:
+        plistlib.dump(launch_agent(args.state_dir, args.max_used_percent, label,
+                                   mailbox=args if args.dispatcher else None), sys.stdout.buffer)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.error(str(error))
 
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Verify coordinator intake, grant delivery, and exact holder reports through rb."""
 
+import argparse
 import json
 import os
 from contextlib import closing, contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import plistlib
 import sqlite3
 import subprocess
 import sys
@@ -22,6 +24,7 @@ from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, PRESSURE_MAX_GAP_
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
+from probe_mailbox_host_supervisor import native_supervisor
 from probe_pi_listener_exit import wait_for
 
 
@@ -61,7 +64,7 @@ def restore_single_grant_schema(path, version):
         db.execute(f"PRAGMA user_version = {version}")
 
 
-def probe(work):
+def probe(work, native_dispatcher=False):
     state, queue, legacy, previous = (work / name for name in ("mailbox", "queue", "legacy", "previous"))
     for path in (state, queue, legacy, previous):
         path.mkdir(mode=0o700)
@@ -628,6 +631,71 @@ def probe(work):
                                  lambda row: "store changed" in row["scheduling"].get("error", ""))
                 require(refused["scheduling"]["reason"] == "scheduling_error" and len(notices) == 7,
                         "A running dispatcher accepted a replacement queue")
+            health = invoke("--status", destination=ack_queue, observed_at=schedule_now)
+            stale = invoke("--status", destination=ack_queue, observed_at=schedule_now + 46)
+            require(not health["writer_active"] and health["fresh"] and not stale["fresh"]
+                    and health["observation"] == stale["observation"]
+                    and health["observation"]["scheduling"]["reason"] == "scheduling_error",
+                    "The saved dispatcher status lost its exact error or freshness boundary")
+
+            if native_dispatcher:
+                native_queue = work / "native-dispatch"
+                native_queue.mkdir(mode=0o700)
+                ack_queue = native_queue.relative_to(ROOT).as_posix()
+                incoming[:] = [message(allowed, terms)]
+                native_source = incoming[0]["message_id"]
+                dispatch_receipt = {**dispatch_receipt, "message_id": f"msg_{uuid4().hex}"}
+                render = [sys.executable, "-B", "deploy/render_host_coordinator_launch_agent.py",
+                          "--state-dir", ack_queue]
+                dispatch_options = ["--dispatcher", "--mailbox", alias, "--mailbox-state-dir",
+                                    state.relative_to(ROOT).as_posix(), "--binding", binding, "--allow-role", allowed]
+                render_env = dict(env, PATH="/usr/bin:/bin:/usr/sbin:/sbin")
+
+                def render_job(*options):
+                    rendered = subprocess.run([*render, *options], cwd=ROOT, env=render_env, check=True,
+                                              capture_output=True, timeout=15)
+                    return plistlib.loads(rendered.stdout)
+
+                invalid = subprocess.run([*render, *dispatch_options, "--rb-path", "../rb"], cwd=ROOT,
+                                         env=render_env, capture_output=True, text=True, timeout=10)
+                require(invalid.returncode == 2 and "relative to the repository" in invalid.stderr,
+                        "The native job accepted an executable outside the checkout")
+                pressure_job = render_job()
+                dispatcher_job = render_job(*dispatch_options)
+                require(pressure_job["Label"] != dispatcher_job["Label"]
+                        and "--watch" in dispatcher_job["ProgramArguments"]
+                        and "target/debug/rb" in dispatcher_job["ProgramArguments"]
+                        and dispatcher_job["WorkingDirectory"] == str(ROOT)
+                        and dispatcher_job["RunAtLoad"] and dispatcher_job["KeepAlive"],
+                        "The native dispatcher lost its own label, pinned executable or startup configuration")
+                pressure_work, dispatcher_work = work / "native-pressure-job", work / "native-dispatcher-job"
+                for directory in (pressure_work, dispatcher_work):
+                    directory.mkdir(mode=0o700)
+
+                def latest(predicate):
+                    status = invoke("--status", destination=ack_queue)
+                    observation = status["observation"]
+                    return observation if status["writer_active"] and status["fresh"] and predicate(observation) else None
+
+                with native_supervisor(pressure_job, pressure_work, None, True, extra_arguments=()):
+                    with native_supervisor(dispatcher_job, dispatcher_work, None, True, extra_arguments=()) as restart:
+                        settled = wait_for(lambda: latest(
+                            lambda state: state["scheduling"].get("notice_message") == dispatch_receipt["message_id"]
+                        ), "a native dispatcher to deliver one exact grant", timeout=35)
+                        native_grant = settled["scheduling"]["grant_id"]
+                        require(acknowledgements[-1] == (native_source, True) and len(notices) == 8,
+                                "Native dispatch lost its queue receipt or delivered a duplicate")
+                        restart()
+                        reopened = wait_for(lambda: latest(
+                            lambda state: state["pid"] != settled["pid"]
+                            and state["scheduling"].get("grant_id") == native_grant
+                        ), "the restarted native dispatcher to recover the exact grant", timeout=35)
+                        require(reopened["scheduling"]["decision"] == "held" and len(notices) == 8,
+                                "Native restart granted again or replaced the current lease")
+                for job in (pressure_job, dispatcher_job):
+                    registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
+                    require(not registration.exists(), "A native dispatcher fixture job remained registered")
+                print("launchd restarted the dispatcher with its exact current grant and fresh status.")
         finally:
             server.shutdown()
             thread.join(timeout=5)
@@ -635,5 +703,10 @@ def probe(work):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-dispatcher", action="store_true", help="use two isolated native login fixture jobs")
+    args = parser.parse_args()
+    if args.native_dispatcher and sys.platform != "darwin":
+        parser.error("The native dispatcher probe requires macOS.")
     os.umask(0o077)
-    probe(Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target"))))
+    probe(Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target"))), args.native_dispatcher)

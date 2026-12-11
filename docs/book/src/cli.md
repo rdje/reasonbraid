@@ -3839,12 +3839,11 @@ registration.
 python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --native-login
 ```
 
-Managed startup covers the pressure monitor. The local launcher enforces
-pre-start checks and supports scoped pressure recovery. The recovery
-command can settle verified detached claims. The coordinator can process
-an inbox page and schedule and deliver a grant through separate bounded
-passes, or repeat both from a foreground dispatcher. Native startup of
-the dispatcher remains in development.
+The pressure monitor and mailbox dispatcher have separate macOS login
+jobs. The local launcher enforces pre-start checks and supports scoped
+pressure recovery. The recovery command can settle verified detached
+claims. The dispatcher can also run in the foreground or execute either
+bounded pass from the command line.
 
 #### Admit an exact peer request from a coordinator mailbox
 
@@ -3981,7 +3980,7 @@ Acknowledge the report after the command succeeds. Repeating an accepted
 report returns the saved grant and its recorded times, even after inbox
 acknowledgement or a later grant. A second report cannot replace the first,
 and a late reply cannot act on a newer holder. Qualified check-ins for
-queue grants and service startup remain in development.
+queue grants remain in development.
 
 #### Apply and acknowledge a coordinator inbox page
 
@@ -4036,6 +4035,50 @@ and notice IDs where available, and reasons for holds. Use Ctrl-C or
 send SIGTERM to stop it. A restart uses the saved queue and active
 grants. A running dispatcher refuses a replacement database in its
 queue directory.
+
+#### Start the mailbox dispatcher at macOS login
+
+Register the pressure monitor for this queue first. Render a separate
+dispatcher login job using the verified saved mailbox and approved roles.
+The renderer checks the saved binding and the checkout-local `rb`
+executable. The default executable is `target/debug/rb`. Use `--rb-path`
+to select another executable in ignored storage inside the checkout.
+
+```bash
+label=org.reasonbraid.host-coordinator.mailbox
+job=.project-data/host-coordinator/$label.plist
+(
+  umask 077
+  python3 -B deploy/render_host_coordinator_launch_agent.py --dispatcher \
+    --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+    --binding "$binding" --allow-role "$PEER_ROLE_ID" > "$job"
+)
+/usr/bin/plutil -lint "$job"
+domain=gui/$(id -u)
+registration="$HOME/Library/LaunchAgents/$label.plist"
+install -m 600 "$job" "$registration"
+/bin/launchctl bootstrap "$domain" "$registration"
+/bin/launchctl print "$domain/$label"
+python3 -B deploy/coordinate_host_mailbox.py --status
+```
+
+The renderer supports the same `--state-dir` and `--max-used-percent`
+options as the pressure monitor. Set them to the same values for both
+jobs. Use the same state directory with `--status`. Its read-only
+result gives the last completed cycle, including the dispatcher PID,
+queue scope, intake results and scheduling decision. `writer_active`
+indicates that a dispatcher currently holds the queue's writer lock.
+`fresh` indicates an observation at most 45 seconds old from the
+current boot. Check both fields and compare the reported PID with
+`launchctl print` when diagnosing a restart.
+
+An isolated native probe verified one accepted request and notice, then
+restarted the dispatcher with the exact grant still held and a fresh
+observation from the replacement process. It removed both fixture jobs.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-dispatcher
+```
 
 ## What happens per command
 

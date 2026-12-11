@@ -144,7 +144,7 @@ def load_catalog(path, worktree=None):
     return enrollments, settings, reminder_senders(catalog.get("reminder_senders", []))
 
 
-def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None):
+def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None, executable=None):
     if worktree is not None and arguments[0] not in {
         "saved-roles", "health", "migrate-origin", "start", "reminder-target", "send-reminder",
     }:
@@ -155,7 +155,8 @@ def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None):
            if name != "REASONBRAID_SERVER"
            and not (name.startswith("REASONBRAID_") and name.endswith("_ONBOARDING_PROFILE"))}
     env["REASONBRAID_CLI_STATE"] = str(state)
-    executable = shutil.which("rb")
+    if executable is None:
+        executable = shutil.which("rb")
     if executable is None:
         raise ValueError("the host supervisor could not find rb on its PATH")
     with (worktree_directory(work, worktree),
@@ -494,9 +495,10 @@ def summarize_mailboxes(outcomes):
     return mailboxes
 
 
-def resolve_reminder_target(reservation, worktree=None):
+def resolve_reminder_target(reservation, worktree=None, *, executable=None):
+    options = {} if executable is None else {"executable": executable}
     result = run_mailbox(reservation, "reminder-target", f"--as={reservation['role']}",
-                         f"--if-binding={reservation['binding']}", worktree=worktree)
+                         f"--if-binding={reservation['binding']}", worktree=worktree, **options)
     if result.returncode != 0:
         raise ValueError("The reserved mailbox no longer resolves.")
     target = json.loads(result.stdout, object_pairs_hook=unique_fields)

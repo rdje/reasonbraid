@@ -57007,12 +57007,26 @@ silently promoted.
                           supervisor's change-only log cannot give the age
                           of an unchanged native wake observation.
                       - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2`
-                        Status: `pending` — carry authorized wake evidence through host-managed coordinator enrollment.
+                        Status: `active` — carry authorized wake evidence through host-managed coordinator enrollment.
                         Owner: engineering, after the recurring dispatcher status.
                         Acceptance: use authorized host observations for
                           enrolled recipients across project checkouts without
                           opening a foreign saved-state directory. Keep route
                           diagnostics independent of grant authority.
+                        - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1`
+                          Status: `done` — verified the exact recipient wake observation across a native dispatcher login restart.
+                          Owner: engineering, REASONBRAID-REPAIR-2263 after clean `3859986d2`.
+                          Acceptance: render the exact same-checkout scope only
+                            for an approved recipient of the pinned origin.
+                            Load and restart an isolated macOS dispatcher job
+                            and show the same exact notice and recipient status,
+                            with fixture teardown and ordinary scheduling intact.
+                        - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2`
+                          Status: `pending` — consume authorized supervisor observations across project checkouts.
+                          Owner: engineering, after configured login recovery.
+                          Acceptance: preserve the per-checkout boundary while
+                            showing fresh, role-bound wake evidence without a
+                            peer command or a foreign saved-state lookup.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57494,7 +57508,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2` | `pending` | Carry authorized recipient wake evidence through host-managed coordinator enrollment. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2` | `pending` | Consume authorized supervisor wake observations across project checkouts. |
+| 1ops48 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1` | `done` | Verified the same recipient and grant receipt after a real dispatcher login restart. |
 | 1ops47 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1` | `done` | Published the exact saved receipt and paused native route in fresh dispatcher status cycles. |
 | 1ops46 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.1` | `done` | Verified that an ended grant can wake an inbox check while the launcher holds the late workload. |
 | 1ops45 | `PEER-COLLAB.6.6.1.3.3.2.2.2.1` | `done` | Added exact read-only grant delivery and recipient wake-state diagnostics. |
@@ -105952,3 +105967,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stock probe accepted `--coordinator-wake released` with its exact late-start refusal. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with ordinary intake, delivery and dispatcher restart.
 - [x] **LOCKSTEP** — The CLI chapter describes the scope flags and recurring status including freshness. The harness chapter links to the recurring status procedure. Next, carry authorized evidence through host-managed enrollment.
 - Commit: REASONBRAID-REPAIR-2262 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2263 | Preserve the verified recipient scope in the macOS dispatcher job
+- Behavior: The dispatcher login renderer accepts the same complete recipient scope as foreground observation. It validates the saved binding, coordinator origin and tenant, and recipient role allowlist before writing the job definition. A supervised dispatcher reports the original notice and recipient wake observations across restart.
+- Limits: The operator selects one same-checkout scope. The native job probe uses one saved fixture recipient with an absent listener and verifies the absence independently of notice receipt. The stock Codex pause is covered by the separate native-harness foreground probe. Cross-checkout and fleet enrollment remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The recurring evidence flags were reachable through the foreground command but unavailable through the published macOS login renderer. The same saved recipient authorization now applies through both entry points.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-dispatcher` exited 0. The renderer refused a mismatched scope without emitting a job. Real launchd loaded both fixture jobs and replaced the dispatcher with a new PID while preserving the original grant, confirmed notice and absent listener observation. The status cleared the held-grant observation when the trusted workload finished and the dispatcher released the reservation. A separate exact-label census found both jobs and their temporary macOS login registrations removed.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` exited 0 with two fresh foreground observations, invalid-binding refusal and one wake after restoring the native route.
+- [x] **LOCKSTEP** — The CLI and harness chapters document the same verified startup scope, native test boundary and recurring diagnostics. Next, carry fresh authorized evidence across worktrees without opening foreign saved state.
+- Commit: REASONBRAID-REPAIR-2263 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.1).

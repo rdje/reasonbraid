@@ -11,7 +11,8 @@ import sys
 
 from coordinate_host import (DATABASE, DEFAULT_HOST_USED_PERCENT, PRESSURE_WRITER_LOCK, STATE_DIRECTORY,
                              enrolled_role, positive_integer, require_memory_cap)
-from coordinate_host_mailbox import (DISPATCH_STATUS, DISPATCH_WRITER_LOCK, binding_digest, pinned_mailbox)
+from coordinate_host_mailbox import (DISPATCH_STATUS, DISPATCH_WRITER_LOCK, add_recipient_scope_options, binding_digest,
+                                     pinned_mailbox, pinned_recipient)
 from harness_private_store import Directory, ROOT
 from mailbox_worktree import local_path, require_ignored_paths
 
@@ -38,13 +39,19 @@ def launch_agent(state_directory, max_used_percent, label, *, mailbox=None):
     if mailbox is None:
         command = [str(ROOT / "deploy/coordinate_host.py"), "--state-dir", state, "pressure", "--watch"]
     else:
-        with pinned_mailbox(mailbox, "macOS dispatcher configuration") as (executable, _, _, recheck):
+        with pinned_mailbox(mailbox, "macOS dispatcher configuration") as (executable, coordinator, _, recheck):
+            command = [str(ROOT / "deploy/coordinate_host_mailbox.py"), "--state-dir", state, "--watch",
+                       "--rb-path", executable.relative_to(ROOT).as_posix(), "--mailbox", mailbox.mailbox,
+                       "--mailbox-state-dir", mailbox.mailbox_state_dir, "--binding", mailbox.binding]
+            for role in mailbox.allow_role:
+                command.extend(("--allow-role", role))
+            if mailbox.recipient_mailbox is not None:
+                with pinned_recipient(mailbox, coordinator, "macOS dispatcher configuration") as (_, _, _, verify):
+                    command.extend((f"--recipient-mailbox={mailbox.recipient_mailbox}",
+                                    f"--recipient-state-dir={mailbox.recipient_state_dir}",
+                                    f"--recipient-binding={mailbox.recipient_binding}"))
+                    verify()
             recheck()
-        command = [str(ROOT / "deploy/coordinate_host_mailbox.py"), "--state-dir", state, "--watch",
-                   "--rb-path", executable.relative_to(ROOT).as_posix(), "--mailbox", mailbox.mailbox,
-                   "--mailbox-state-dir", mailbox.mailbox_state_dir, "--binding", mailbox.binding]
-        for role in mailbox.allow_role:
-            command.extend(("--allow-role", role))
     return {
         "Label": label,
         "ProgramArguments": [str(Path(sys.executable).absolute()), "-B", *command,
@@ -67,16 +74,21 @@ def main():
     parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
     parser.add_argument("--allow-role", action="append", type=enrolled_role, help="canonical allowed peer role, repeatable")
     parser.add_argument("--rb-path", help="checkout-relative rb executable, default target/debug/rb")
+    add_recipient_scope_options(parser)
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("The host coordinator login job requires macOS launchd.")
     fields = (args.mailbox, args.mailbox_state_dir, args.binding, args.allow_role)
+    recipient_fields = (args.recipient_mailbox, args.recipient_state_dir, args.recipient_binding)
+    has_recipient_options = any(field is not None for field in recipient_fields)
     if args.dispatcher:
         if not all(fields):
             parser.error("--dispatcher requires --mailbox, --mailbox-state-dir, --binding and --allow-role")
+        if has_recipient_options and not all(recipient_fields):
+            parser.error("wake inspection requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
         if args.rb_path is None:
             args.rb_path = "target/debug/rb"
-    elif any((*fields, args.rb_path)):
+    elif any((*fields, args.rb_path)) or has_recipient_options:
         parser.error("mailbox options require --dispatcher")
     label = args.label if args.label is not None else (DISPATCH_LABEL if args.dispatcher else LABEL)
     try:

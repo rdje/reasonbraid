@@ -360,17 +360,20 @@ def recipient_wake_status(executable, alias, recipient, env):
     return summary
 
 
-def inspect_grant_wake(args, state_directory, verify):
+@contextmanager
+def pinned_recipient(args, coordinator, operation):
     recipient_args = argparse.Namespace(mailbox=args.recipient_mailbox, mailbox_state_dir=args.recipient_state_dir,
                                         binding=args.recipient_binding, rb_path=args.rb_path)
-    with (pinned_mailbox(args, "grant wake inspection") as (_, coordinator, _, check_coordinator),
-          pinned_mailbox(recipient_args, "wake inspection", mailbox_kind="recipient") as (
-              executable, recipient, env, check_recipient,
-          )):
+    with pinned_mailbox(recipient_args, operation, mailbox_kind="recipient") as (executable, recipient, env, recheck):
         if (recipient["role_id"] not in args.allow_role or coordinator["server"] != recipient["server"]
                 or coordinator["tenant_id"] != recipient["tenant_id"]):
             raise ValueError("The recipient mailbox does not match the exact grant holder and origin.")
+        yield executable, recipient, env, recheck
 
+
+def inspect_grant_wake(args, state_directory, verify):
+    with (pinned_mailbox(args, "grant wake inspection") as (_, coordinator, _, check_coordinator),
+          pinned_recipient(args, coordinator, "wake inspection") as (executable, recipient, env, check_recipient)):
         def snapshot(grant_id):
             with queue_database(state_directory, change=False, check_identity=verify) as db:
                 if grant_id is None:
@@ -834,6 +837,12 @@ def watch_dispatcher(args, state_directory, read_memory, read_boot, ticks):
             signal.signal(kind, handler)
 
 
+def add_recipient_scope_options(parser):
+    parser.add_argument("--recipient-mailbox", help="saved recipient role name for the wake inspection")
+    parser.add_argument("--recipient-state-dir", help="private recipient state relative to the checkout")
+    parser.add_argument("--recipient-binding", type=binding_digest, help="verified recipient mailbox binding")
+
+
 def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory,
          read_boot=native_boot_session, ticks=time.monotonic_ns):
     parser = argparse.ArgumentParser(description=__doc__)
@@ -852,9 +861,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
     parser.add_argument("--allow-role", action="append", type=enrolled_role,
                         help="canonical role approved for host windows, repeat for more roles")
-    parser.add_argument("--recipient-mailbox", help="saved recipient role name for the wake inspection")
-    parser.add_argument("--recipient-state-dir", help="private recipient state relative to the checkout")
-    parser.add_argument("--recipient-binding", type=binding_digest, help="verified recipient mailbox binding")
+    add_recipient_scope_options(parser)
     parser.add_argument("--rb-path", help="executable relative to the checkout, default rb on PATH")
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")

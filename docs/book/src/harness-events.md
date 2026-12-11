@@ -2150,9 +2150,10 @@ notice until the same thread finished that turn.
 The host can read the original grant receipt and the verified recipient's
 local wake state together when both stores are in its checkout.
 [Inspect the granted peer's wake state](cli.md#inspect-the-granted-peers-wake-state)
-The foreground dispatcher can report the same evidence on each cycle
-for one explicitly verified recipient.
-[Recurring grant wake observation](cli.md#observe-a-grant-wake-during-recurring-dispatch)
+The dispatcher can report the same evidence on each cycle for one
+explicitly verified recipient, including when started as a macOS login job.
+[Recurring grant wake observation](cli.md#observe-a-grant-wake-during-recurring-dispatch) ·
+[Dispatcher login job](cli.md#start-the-mailbox-dispatcher-at-macos-login)
 
 On Codex a held notice can wake one inbox check after a grant has ended.
 The trusted launcher holds any late workload under that exact grant.

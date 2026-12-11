@@ -226,8 +226,10 @@ def probe(work, native_dispatcher=False):
         env = dict(os.environ, PATH=f"{rb.parent}{os.pathsep}{os.environ['PATH']}",
                    NO_PROXY="127.0.0.1,localhost", REASONBRAID_CLI_STATE=str(state))
         env.pop("REASONBRAID_SERVER", None)
-        def observed_binding(saved_alias):
-            health = subprocess.run([rb, "mailbox", "listener", "health", "--as", saved_alias], cwd=ROOT, env=env,
+        def observed_binding(saved_alias, state_dir=state):
+            binding_env = dict(env, REASONBRAID_CLI_STATE=str(state_dir))
+            binding_env.pop("REASONBRAID_SERVER", None)
+            health = subprocess.run([rb, "mailbox", "listener", "health", "--as", saved_alias], cwd=ROOT, env=binding_env,
                                     check=True, capture_output=True, text=True, timeout=10)
             return json.loads(health.stdout)["binding"]
 
@@ -989,6 +991,12 @@ def probe(work, native_dispatcher=False):
             if native_dispatcher:
                 native_queue = work / "native-dispatch"
                 native_queue.mkdir(mode=0o700)
+                recipient_state = work / "native-recipient-mailbox"
+                recipient_state.mkdir(mode=0o700)
+                recipient_snapshot = recipient_state / "state.json"
+                recipient_snapshot.write_text(saved_state(origin, allowed), encoding="utf-8")
+                recipient_snapshot.chmod(0o600)
+                recipient_binding = observed_binding(alias, recipient_state)
                 ack_queue = native_queue.relative_to(ROOT).as_posix()
                 incoming[:] = [message(allowed, terms)]
                 native_source = incoming[0]["message_id"]
@@ -998,6 +1006,8 @@ def probe(work, native_dispatcher=False):
                           "--state-dir", ack_queue]
                 dispatch_options = ["--dispatcher", "--mailbox", alias, "--mailbox-state-dir",
                                     state.relative_to(ROOT).as_posix(), "--binding", binding, "--allow-role", allowed]
+                recipient_options = ["--recipient-mailbox", alias, "--recipient-state-dir",
+                                     recipient_state.relative_to(ROOT).as_posix(), "--recipient-binding", recipient_binding]
                 render_env = dict(env, PATH="/usr/bin:/bin:/usr/sbin:/sbin")
 
                 def render_job(*options):
@@ -1009,11 +1019,18 @@ def probe(work, native_dispatcher=False):
                                          env=render_env, capture_output=True, text=True, timeout=10)
                 require(invalid.returncode == 2 and "relative to the repository" in invalid.stderr,
                         "The native job accepted an executable outside the checkout")
+                wrong = ("1" if recipient_binding[0] == "0" else "0") + recipient_binding[1:]
+                mismatch = subprocess.run([*render, *dispatch_options, *recipient_options[:-1], wrong], cwd=ROOT,
+                                          env=render_env, capture_output=True, text=True, timeout=10)
+                require(mismatch.returncode == 2 and not mismatch.stdout
+                        and "saved recipient mailbox does not match" in mismatch.stderr,
+                        "The native job renderer did not refuse a mismatched recipient scope")
                 pressure_job = render_job()
-                dispatcher_job = render_job(*dispatch_options)
+                dispatcher_job = render_job(*dispatch_options, *recipient_options)
                 require(pressure_job["Label"] != dispatcher_job["Label"]
                         and "--watch" in dispatcher_job["ProgramArguments"]
                         and "target/debug/rb" in dispatcher_job["ProgramArguments"]
+                        and f"--recipient-binding={recipient_binding}" in dispatcher_job["ProgramArguments"]
                         and dispatcher_job["WorkingDirectory"] == str(ROOT)
                         and dispatcher_job["RunAtLoad"] and dispatcher_job["KeepAlive"],
                         "The native dispatcher lost its own label, pinned executable or startup configuration")
@@ -1032,6 +1049,11 @@ def probe(work, native_dispatcher=False):
                             lambda state: state["scheduling"].get("notice_message") == dispatch_receipt["message_id"]
                         ), "a native dispatcher to deliver one exact grant", timeout=35)
                         native_grant = settled["scheduling"]["grant_id"]
+                        observed = settled["grant_wake"]
+                        require(observed["state"] == "observed" and observed["grant_id"] == native_grant
+                                and observed["delivery"] == {"state": "confirmed", "notice_message": dispatch_receipt["message_id"]}
+                                and observed["wake"]["state"] == "observed" and not observed["wake"]["owned"],
+                                "The login job did not observe the exact recipient separately from its confirmed notice")
                         require(acknowledgements[-1] == (native_source, True) and len(notices) == before_native + 1,
                                 "Native dispatch lost its queue receipt or delivered a duplicate")
                         restart()
@@ -1039,8 +1061,9 @@ def probe(work, native_dispatcher=False):
                             lambda state: state["pid"] != settled["pid"]
                             and state["scheduling"].get("grant_id") == native_grant
                         ), "the restarted native dispatcher to recover the exact grant", timeout=35)
-                        require(reopened["scheduling"]["decision"] == "held" and len(notices) == before_native + 1,
-                                "Native restart granted again or replaced the current lease")
+                        require(reopened["scheduling"]["decision"] == "held" and len(notices) == before_native + 1
+                                and reopened["grant_wake"] == observed,
+                                "Native restart changed the current grant or recipient wake observation")
                         managed = subprocess.run([sys.executable, "-B", "deploy/run_host_grant.py", "--state-dir",
                                                   ack_queue, native_grant, "--", "/usr/bin/true"],
                                                  cwd=ROOT, env=env, capture_output=True, text=True, check=True,
@@ -1056,6 +1079,7 @@ def probe(work, native_dispatcher=False):
                             and state["scheduling"].get("grant_id") == native_grant
                         ), "the native dispatcher to release a confirmed completed grant", timeout=25)
                         require(finished["scheduling"]["recovery"] == outcome["departure"]
+                                and finished["grant_wake"] == {"state": "no_held_grant"}
                                 and len(notices) == before_native + 1,
                                 "Native completion did not settle the confirmed grant exactly")
                         notice = dispatch_receipt["message_id"]

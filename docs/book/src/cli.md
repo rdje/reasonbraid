@@ -4303,7 +4303,14 @@ python3 -B deploy/coordinate_host_mailbox.py --status
 
 The renderer supports the same `--state-dir` and `--max-used-percent`
 options as the pressure monitor. Set them to the same values for both
-jobs. Use the same state directory with `--status`. Its read-only
+jobs. To include a wake observation, add `--recipient-mailbox`,
+`--recipient-state-dir` and `--recipient-binding` as in the
+[foreground example](#observe-a-grant-wake-during-recurring-dispatch).
+The renderer checks the exact recipient binding, the coordinator's origin
+and tenant, and the approved role before producing the job definition.
+The launched dispatcher reports that scope under `observation.grant_wake`.
+
+Use the same state directory with `--status`. Its read-only
 result gives the last completed cycle, including the dispatcher PID,
 queue scope, intake results and scheduling decision. `writer_active`
 indicates that a dispatcher currently holds the queue's writer lock.
@@ -4312,8 +4319,11 @@ current boot. Check both fields and compare the reported PID with
 `launchctl print` when diagnosing a restart.
 
 An isolated native probe verified one accepted request and notice, then
-restarted the dispatcher with the exact grant still held and a fresh
-observation from the replacement process. It removed both fixture jobs.
+restarted the dispatcher with the exact grant still held. The replacement
+published a fresh observation of the same receipt and saved recipient,
+whose listener was absent. The wake observation showed no held grant
+after the trusted workload finished and the dispatcher released its grant.
+The probe removed both fixture jobs and their temporary login metadata.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-dispatcher

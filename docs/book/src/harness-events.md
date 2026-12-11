@@ -978,6 +978,20 @@ hold prevented another native wake.
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled
 ```
 
+### Check recurring DSH wake after host recovery
+
+The saved-enrollment probe starts the standing host supervisor with a
+private catalog and an existing DSH role. One recovered watcher settles
+two arrivals in the original conversation. An ordinary ACP terminal
+acquires the conversation between wakes and holds the second arrival
+until it closes. The terminal can acquire the conversation again after
+the second wake. Both messages remain queued and the saved enrollment
+stays unchanged.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --retained-wake
+```
+
 ## Choosing subscriptions
 
 ### Planned event, hook and command coverage

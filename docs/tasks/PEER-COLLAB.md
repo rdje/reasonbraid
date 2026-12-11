@@ -55993,8 +55993,8 @@ silently promoted.
                       owner's launch, refuse unresolved ownership, and
                       preserve intentional exit and manual stops.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.7`
-                  Status: `pending` — verify recurring stock DeepSeek Harness wake after host recovery.
-                  Owner: engineering, native DeepSeek Harness readiness qualification.
+                  Status: `done` — verified recurring stock DeepSeek Harness wake after host recovery.
+                  Owner: engineering, REASONBRAID-REPAIR-2236 after clean `c32b3e79c`.
                   Acceptance: start the standing host supervisor from an
                     existing role and saved native profile. Verify two exact
                     settlements through the same managed worker, native lease
@@ -57216,14 +57216,14 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.7` | `pending` | Verify recurring DeepSeek Harness wake from a previously saved enrollment. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `pending` | Apply scoped pressure recovery to an exact managed workload. |
+| 1wake7 | `PEER-COLLAB.7.3.1.9.7.4.4.7` | `done` | Verified two recurring DSH wakes, original history and native owner return through one recovered watcher. |
 | 1wake6 | `PEER-COLLAB.7.3.1.9.7.4.4.6` | `done` | Verified recurring saved Kimi wakes and retained intentional exit on the recovered watcher. |
 | 1wake6a | `PEER-COLLAB.7.3.1.9.7.4.4.6.1` | `done` | Reopened the exact Kimi terminal after verified abrupt departure and rejected mismatched evidence. |
 | 1wake5 | `PEER-COLLAB.7.3.1.9.7.4.4.5` | `done` | Verified two recurring Claude Code wakes, exact receipts and retained intentional exit. |
 | 1wake4 | `PEER-COLLAB.7.3.1.9.7.4.4.4` | `done` | Verified two recurring Codex wakes and exact receipts in the same attached thread. |
 | 1wake3 | `PEER-COLLAB.7.3.1.9.7.4.4.3` | `done` | Verified unconfirmed early exit and retained exact native ownership for rapid successful wake. |
 | 1wake2 | `PEER-COLLAB.7.3.1.9.7.4.4.2` | `done` | Verified two recurring native Pi wakes through one recovered watcher. |
-| 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `pending` | Apply scoped pressure recovery to an exact managed workload. |
 | 1ops21 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2` | `done` | Verified the original managed deadline and retained exact release authority. |
 | 1ops20 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1` | `done` | Verified that replacement stores cannot start work or settle original custody. |
 | 1ops19 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1` | `done` | Verified trusted launch, fresh pressure and durable custody on interruption. |
@@ -105337,3 +105337,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same executable passed `--linked` and `--enrolled-wake` on the final build. Linked checks verified `/new`, `/quit`, exact release and resume, a partially published launch change, and manual stop preservation. First enrollment still held mail under a live terminal and then woke the original saved conversation once.
 - [x] **LOCKSTEP** — The CLI reference explains exact crash recovery and the harness chapter shows the retained-enrollment control.
 - Commit: REASONBRAID-REPAIR-2235 (leaf PEER-COLLAB.7.3.1.9.7.4.4.6.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.7
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2236 | Verify recurring stock DeepSeek Harness wake after host recovery
+- Behavior: The standing host supervisor discovers a saved DSH enrollment in its private catalog, applies the saved wake profile and starts the listener. One listener settles two eligible questions using the original conversation. An ordinary terminal holds the second arrival until it releases the same conversation. It can reacquire the conversation after the second wake.
+- Limits: The test uses stock DSH ACP, the checkout CLI and loopback mail and model fixtures. Fleet enrollment and whole-host activation remain separate work.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing stock DSH controls use first enrollment or a private native ACP supervisor. They do not prove that the standing host supervisor can restore a previously enrolled watcher and handle repeated arrivals through the same registration.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --retained-wake` exited 0 with two exact settled receipts, original history on each native turn, both questions still queued and the saved enrollment unchanged. The ordinary terminal acquired the conversation between and after the wakes.
+- [x] **NO REGRESSION** — The same probe exited 0 in `--enrolled` mode with first enrollment, operator-stop replay and a retained approval hold. `--owner-lifecycle` retained the exact ACP close, resumed the same conversation and preserved ownership on transport EOF.
+- [x] **LOCKSTEP** — The harness chapter describes the recurring DSH control and its observed release and return boundaries.
+- Commit: REASONBRAID-REPAIR-2236 (leaf PEER-COLLAB.7.3.1.9.7.4.4.7).

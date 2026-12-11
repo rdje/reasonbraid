@@ -2,7 +2,7 @@
 """Exercise arrival-triggered reopen of an exact stock DSH conversation."""
 
 import argparse
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from http.cookiejar import CookieJar
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 from urllib.error import HTTPError
@@ -27,10 +28,11 @@ from probe_dsh_mailbox_pairing import PAIRING, ROLE
 from probe_dsh_mailbox_wake import (
     APPROVAL_CALL, AcpControl, acp, approval_policy, dsh_environment, request_approval,
 )
+from probe_mailbox_host_supervisor import local_supervisor
 
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
-          owner_lifecycle, frontend_binding, web_lifecycle, desktop_app):
+          owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False):
     launcher = prepare_client(work, rb, env, mailbox, role)
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
@@ -68,7 +70,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                               timeout=8, check=True).stdout
 
     def status():
-        return json.loads(cli("status", "--stream", "--harness"))
+        return json.loads(cli("status", "--stream", "--harness", "--owner"))
 
     def connect():
         profile = work / "onboarding.json"
@@ -84,18 +86,44 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
 
     @contextmanager
     def listener():
-        if enrolled:
-            state = work / "mailbox" / "state.json"
-            state.unlink()
-            write_private(work / "onboarding.json", {
+        if enrolled or retained:
+            state_dir = work / "mailbox"
+            state = state_dir / "state.json"
+            profile = work / "onboarding.json"
+            write_private(profile, {
                 "server": mailbox, "tenant_id": tenant, "role": ROLE, "session": identity,
                 "dsh_home": str((work / "profile").relative_to(ROOT)),
                 "patch": str(supervisor_patch.relative_to(ROOT)), "grant": config["grant"],
             })
             try:
-                connect()
-                wait_for(lambda: status()["stream"] == "ready", "the enrolled mailbox listener")
-                yield
+                with ExitStack() as host:
+                    if retained:
+                        write_private(state, {"version": 3, "principals": {
+                            ROLE: {"kind": "role", "id": role, "tenant": tenant, "server": mailbox},
+                        }, "threads": {}})
+                        saved_enrollment = state.read_bytes()
+                        require(not status()["owned"], "The saved DSH enrollment already had a watcher")
+                        cli("save-wake-profile", "--harness", "dsh", "--profile", str(profile.relative_to(ROOT)))
+                        catalog = work / "mailbox-catalog.json"
+                        write_private(catalog, {"enrollments": [{
+                            "working_directory": str(workspace.relative_to(ROOT)),
+                            "state_directory": str(state_dir.relative_to(ROOT)),
+                        }]})
+                        command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+                                   "--worktree", "--catalog", str(catalog.relative_to(ROOT))]
+                        host.enter_context(local_supervisor(command, ROOT, env, work / "host-recovery.log"))
+                        wait_for(lambda: status().get("dsh_wake"), "the recovered saved DSH wake profile")
+                    else:
+                        state.unlink()
+                        connect()
+                    wait_for(lambda: status()["stream"] == "ready", "the enrolled mailbox listener")
+                    yield
+                    if retained:
+                        require(state.read_bytes() == saved_enrollment, "Host recovery rewrote the saved DSH enrollment")
+            except Exception:
+                if retained and (work / "host-recovery.log").is_file():
+                    print((work / "host-recovery.log").read_text(encoding="utf-8")[-2000:], flush=True)
+                raise
             finally:
                 if state.exists():
                     stop()
@@ -156,9 +184,11 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                 receive(queued)
                 require(status()["owned"], "The interactive binding displaced its mailbox listener")
             return
-        native_supervisor = nullcontext() if enrolled else acp(binary, work, supervisor_env,
-                                                                supervisor_patch, "supervisor")
+        native_supervisor = nullcontext() if enrolled or retained else acp(binary, work, supervisor_env,
+                                                                            supervisor_patch, "supervisor")
         with native_supervisor:
+            if retained:
+                registration = status()["owner"]["worker"]["registration"]
             first = arrive()
             no_request_during_recheck(requests)
             write_private(grant_path, dict(grant, expiresAt=timestamp(-1)))
@@ -167,6 +197,8 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
             receive(first)
             require(history.is_set(), "The host wake did not attach to the original conversation")
 
+            if retained:
+                history.clear()
             with acp(binary, work, env, terminal_patch, "interactive") as native:
                 acquire_terminal(native)
                 second = arrive()
@@ -174,6 +206,20 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                 require(not settled(second), "The supervisor displaced the native terminal owner")
                 native.call("session/close", {"sessionId": identity})
             receive(second)
+
+            if retained:
+                require(history.is_set(), "The second host wake lost the original conversation")
+                with acp(binary, work, env, terminal_patch, "after-second-wake") as native:
+                    acquire_terminal(native)
+                    native.call("session/close", {"sessionId": identity})
+                report = status()
+                require(report["stream"] == "ready" and report["owner"]["worker"]["registration"] == registration,
+                        "A new listener replaced the recovered DSH watcher")
+                messages = json.loads(cli("--json", mailbox_command="inbox"))["messages"]
+                require(sorted(item["message_id"] for item in messages) == sorted((first, second)),
+                        "The recovered DSH wake lost or duplicated queued mail")
+                no_request_during_recheck(requests)
+                return
 
             if enrolled:
                 stop()
@@ -505,6 +551,7 @@ def main():
     parser.add_argument("--rb", type=Path, default=Path("target/debug/rb"))
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--enrolled", action="store_true", help="let host enrollment start the native supervisor")
+    modes.add_argument("--retained-wake", action="store_true", help="verify recurring stock wakes after host recovery")
     modes.add_argument("--owner-lifecycle", action="store_true", help="exercise adopted ACP close and return")
     modes.add_argument("--frontend-binding", action="store_true", help="verify the stock ACP frontend's wake scope")
     modes.add_argument("--web-owner-lifecycle", action="store_true", help="exercise the stock Web owner controls")
@@ -521,11 +568,12 @@ def main():
     history = Event()
     with (TemporaryDirectory(prefix="dl-" if desktop_app else "run-", dir=parent) as scratch,
           provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL) as (port, requests, _, _),
-          mailbox_fixture(role, sender, enrollment=(ROLE, tenant) if enrolled else None) as (mailbox, arrive, _)):
+          mailbox_fixture(role, sender, enrollment=(ROLE, tenant) if enrolled or args.retained_wake else None)
+          as (mailbox, arrive, _)):
         work = Path(scratch)
         probe(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, tenant,
               requests, history, arrive, enrolled, args.owner_lifecycle, args.frontend_binding,
-              args.web_owner_lifecycle, desktop_app)
+              args.web_owner_lifecycle, desktop_app, retained=args.retained_wake)
     if desktop_app:
         print("DSH DESKTOP OWNER: menu release, manual return, and automatic exact selection passed")
         return
@@ -537,6 +585,9 @@ def main():
         return
     if args.owner_lifecycle:
         print("DSH ACP OWNER: exact close released the listener, exact resume returned queued mail, and EOF preserved ownership")
+        return
+    if args.retained_wake:
+        print("DSH HOST MAILBOX WAKE: one recovered listener settled two arrivals and returned the exact conversation")
         return
     mode = "enrolled listener and restart" if args.enrolled else "private ACP supervisor"
     print(f"DSH HOST MAILBOX WAKE: {mode} woke the saved session, yielded ownership, and held approval")

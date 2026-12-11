@@ -4448,7 +4448,9 @@ start verifies the physical queue before taking its writer lock.
 Repeat the same command to reuse the registered job. Add `--remove` to
 unregister the exact dispatcher. Removal waits for macOS to finish the
 graceful shutdown before removing the definition. A timeout keeps the
-definition available for an exact retry.
+definition available for an exact retry. After retiring the dispatcher
+mailbox route, use the original registration arguments with `--remove`.
+The command verifies the installed definition and its physical queue.
 
 To include a wake observation, add `--recipient-mailbox`,
 `--recipient-state-dir` and `--recipient-binding` as in the

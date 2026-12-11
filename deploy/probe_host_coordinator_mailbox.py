@@ -1243,6 +1243,26 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                                 and [row["grant_id"] for row in native_status["holders"]] == [successor_id]
                                 and forged_report in incoming and len(notices) == before_native + 2,
                                 "An historical report changed the grant, bypassed authority or affected the successor")
+                        if registered_dispatcher:
+                            retired = state_file.with_suffix(".retired")
+                            state_file.rename(retired)
+                            try:
+                                require("saved coordinator mailbox does not match"
+                                        in registered_command(dispatcher_job, *fixture_options, expected=2),
+                                        "Registration accepted a withdrawn mailbox route")
+                                changed = list(fixture_options)
+                                changed[changed.index("--binding") + 1] = wrong_binding
+                                before_remove = dispatcher_path.read_bytes()
+                                require("A different login definition"
+                                        in registered_command(dispatcher_job, *changed, "--remove", expected=2)
+                                        and dispatcher_path.read_bytes() == before_remove,
+                                        "Removal accepted a different dispatcher definition after route retirement")
+                                require(registered_command(dispatcher_job, *fixture_options, "--remove") == "removed"
+                                        and not dispatcher_path.exists()
+                                        and (launch_agents / f'{pressure_job["Label"]}.plist').exists(),
+                                        "Retiring the route blocked exact dispatcher removal or affected the monitor")
+                            finally:
+                                retired.replace(state_file)
                 for job in (pressure_job, dispatcher_job):
                     registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
                     require(not registration.exists(), "A native dispatcher fixture job remained registered")

@@ -18,7 +18,7 @@ from render_host_coordinator_launch_agent import DISPATCH_LABEL, LABEL, add_disp
 
 
 def registered_job(args, label, fingerprint, *, mailbox=None):
-    job = launch_agent(args.state_dir, args.max_used_percent, label, mailbox=mailbox)
+    job = launch_agent(args.state_dir, args.max_used_percent, label, mailbox=mailbox, for_removal=args.remove)
     job["ProgramArguments"].extend(("--if-queue", fingerprint))
     return job
 

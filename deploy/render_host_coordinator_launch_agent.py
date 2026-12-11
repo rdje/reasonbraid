@@ -22,7 +22,27 @@ LABEL = "org.reasonbraid.host-coordinator"
 DISPATCH_LABEL = f"{LABEL}.mailbox"
 
 
-def launch_agent(state_directory, max_used_percent, label, *, mailbox=None):
+def dispatcher_paths(mailbox, *, for_removal):
+    registry = None
+    if for_removal:
+        # Removal compares the reconstructed definition with the protected installed plist.
+        executable = local_path(mailbox.rb_path).relative_to(ROOT).as_posix()
+        if mailbox.ownership_state_dir is not None:
+            registry = local_path(mailbox.ownership_state_dir).relative_to(ROOT).as_posix()
+        return executable, registry
+
+    with pinned_mailbox(mailbox, "macOS dispatcher configuration") as (executable, coordinator, _, recheck):
+        if mailbox.recipient_mailbox is not None:
+            with pinned_recipient(mailbox, coordinator, "macOS dispatcher configuration") as (_, _, _, verify):
+                verify()
+        if mailbox.ownership_state_dir is not None:
+            with open_ownership_store(mailbox.ownership_state_dir, identify_volume=False) as store:
+                registry = store.directory.relative
+        recheck()
+        return executable.relative_to(ROOT).as_posix(), registry
+
+
+def launch_agent(state_directory, max_used_percent, label, *, mailbox=None, for_removal=False):
     if os.geteuid() == 0:
         raise ValueError("Render the coordinator job as the checkout owner.")
     if not re.fullmatch(re.escape(LABEL) + r"(?:\.[A-Za-z0-9-]+)*", label):
@@ -40,22 +60,18 @@ def launch_agent(state_directory, max_used_percent, label, *, mailbox=None):
     if mailbox is None:
         command = [str(ROOT / "deploy/coordinate_host.py"), "--state-dir", state, "pressure", "--watch"]
     else:
-        with pinned_mailbox(mailbox, "macOS dispatcher configuration") as (executable, coordinator, _, recheck):
-            command = [str(ROOT / "deploy/coordinate_host_mailbox.py"), "--state-dir", state, "--watch",
-                       "--rb-path", executable.relative_to(ROOT).as_posix(), "--mailbox", mailbox.mailbox,
-                       "--mailbox-state-dir", mailbox.mailbox_state_dir, "--binding", mailbox.binding]
-            for role in mailbox.allow_role:
-                command.extend(("--allow-role", role))
-            if mailbox.recipient_mailbox is not None:
-                with pinned_recipient(mailbox, coordinator, "macOS dispatcher configuration") as (_, _, _, verify):
-                    command.extend((f"--recipient-mailbox={mailbox.recipient_mailbox}",
-                                    f"--recipient-state-dir={mailbox.recipient_state_dir}",
-                                    f"--recipient-binding={mailbox.recipient_binding}"))
-                    verify()
-            if mailbox.ownership_state_dir is not None:
-                with open_ownership_store(mailbox.ownership_state_dir, identify_volume=False) as registry:
-                    command.append(f"--ownership-state-dir={registry.directory.relative}")
-            recheck()
+        executable, registry = dispatcher_paths(mailbox, for_removal=for_removal)
+        command = [str(ROOT / "deploy/coordinate_host_mailbox.py"), "--state-dir", state, "--watch",
+                   "--rb-path", executable, "--mailbox", mailbox.mailbox,
+                   "--mailbox-state-dir", mailbox.mailbox_state_dir, "--binding", mailbox.binding]
+        for role in mailbox.allow_role:
+            command.extend(("--allow-role", role))
+        if mailbox.recipient_mailbox is not None:
+            command.extend((f"--recipient-mailbox={mailbox.recipient_mailbox}",
+                            f"--recipient-state-dir={mailbox.recipient_state_dir}",
+                            f"--recipient-binding={mailbox.recipient_binding}"))
+        if registry is not None:
+            command.append(f"--ownership-state-dir={registry}")
     return {
         "Label": label,
         "ProgramArguments": [str(Path(sys.executable).absolute()), "-B", *command,

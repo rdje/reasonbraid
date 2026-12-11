@@ -55537,6 +55537,17 @@ silently promoted.
                         authorized launch and that a different fixture Git
                         root cannot run the saved definition. Preserve
                         ordinary scoped supervisor compatibility.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7`
+                      Status: `pending` — reconcile multiple authorized watcher worktrees from the host.
+                      Owner: engineering, mandatory fleet watcher provisioning before activation.
+                      Acceptance: use a host-owned configuration of approved
+                        physical worktree identities and their private relative
+                        enrollment stores. Resolve authorized roots at runtime
+                        and reconcile their existing login-job configuration
+                        without peer actions. Keep project configuration free
+                        of absolute persisted workspace paths. Refuse an
+                        unverified worktree and exercise pre-existing and later
+                        enrollment across isolated fixture scopes.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -57137,7 +57148,7 @@ silently promoted.
                                     sample expiration when the owning job is
                                     absent, and exact fixture cleanup.
           - ID: `PEER-COLLAB.6.6.1.3.4`
-            Status: `active` — provision the native host coordinator services.
+            Status: `done` — verified native coordinator registration, queue authority and shutdown.
             Owner: engineering, native coordinator deployment before fleet activation.
             Acceptance: reconcile exact macOS registrations for the pressure
               monitor and dispatcher on one authorized coordinator queue.
@@ -57163,8 +57174,8 @@ silently promoted.
                 ceiling as the pressure monitor. Verify exact grant continuity
                 and receipt from the registered entry point in a native fixture.
             - ID: `PEER-COLLAB.6.6.1.3.4.3`
-              Status: `pending` — preserve exact dispatcher removal after retirement of the saved mailbox route.
-              Owner: engineering, required before fleet activation.
+              Status: `done` — verified exact dispatcher removal after retiring the saved mailbox route.
+              Owner: engineering, REASONBRAID-REPAIR-2274 after clean `59421f6a9`.
               Reproduction: trace the registered dispatcher removal through
                 `registered_job` and `launch_agent`. Both paths use the
                 current saved mailbox authority before comparing the native
@@ -57659,7 +57670,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.4.3` | `pending` | Preserve exact dispatcher cleanup when the original mailbox route is retired. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7` | `pending` | Provision verified watcher jobs for an authorized host worktree set. |
+| 1ops59 | `PEER-COLLAB.6.6.1.3.4.3` | `done` | The host can remove the exact dispatcher once its original saved mailbox route is retired. |
 | 1ops58 | `PEER-COLLAB.6.6.1.3.4.2` | `done` | The paired native coordinator kept the original grant and receipt and removed both exact jobs. |
 | 1ops57 | `PEER-COLLAB.6.6.1.3.4.1` | `done` | The pressure monitor registers and reuses the native job for its exact approved coordinator queue and cap. |
 | 1ops56 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5` | `done` | The registered macOS job observes exact compliance and uses the verified reminder configuration. |
@@ -106260,3 +106272,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --reconcile-native` exited 0. The pressure-only install still enforced the host cap and reused its original queue and PID across repeat reconciliation, then removed the exact fixture job.
 - [x] **LOCKSTEP** — CLI examples, deployment and process relationships describe paired native registration and exact cleanup. Next, preserve that cleanup when the original saved mailbox route is retired.
 - Commit: REASONBRAID-REPAIR-2273 (leaf PEER-COLLAB.6.6.1.3.4.2).
+
+## Change record — PEER-COLLAB.6.6.1.3.4.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2274 | Preserve dispatcher removal after mailbox route retirement
+- Behavior: Exact dispatcher removal reconstructs the original registration from its supplied arguments and verifies the protected native definition and current physical queue. Installation and rendering continue to require live saved mailbox authority. The matching pressure monitor keeps its own lifecycle.
+- Limits: The test withdrew only the saved route of an isolated fixture. The physical coordinator queue and original registration were retained for verification. Fleet activation remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Exact removal previously rebuilt the job through the same live mailbox preflight required for installation. A retired route could therefore strand a matching native job. Removal now relies on the retained exact definition and queue identity, while the install path still performs the existing active authority checks.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --reconcile-native-dispatcher` exited 0. With the fixture saved coordinator route withdrawn, registration refused it and removal using a different binding preserved the installed definition. The original arguments removed the exact dispatcher while its matching pressure job remained registered. The fixture retained the original grant and delivery history, and both native labels and definitions were verified absent after cleanup.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py` exited 0 with a native property-list validation and exact private queue selection. The registered dispatcher fixture also exercised its normal verified start, repeat and restart before the saved route was withdrawn.
+- [x] **LOCKSTEP** — The CLI chapter describes exact removal after saved route retirement. Next, reconcile the verified watcher jobs for multiple authorized host worktrees.
+- Commit: REASONBRAID-REPAIR-2274 (leaf PEER-COLLAB.6.6.1.3.4.3).

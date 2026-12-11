@@ -3571,6 +3571,15 @@ leaves the request waiting. Database transactions serialize admission.
 Compatible shared grants can overlap within the cap. An eligible exclusive
 request waits for all held grants to release before it starts.
 
+If a ready request's declared peak exceeds the selected whole-host cap
+even with zero measured use, the coordinator leaves it queued and gives
+other eligible work a turn. `infeasible.requests` identifies the affected
+requests and `infeasible.max_peak_bytes` gives the current absolute limit.
+When every ready request exceeds that limit, the decision is
+`peak_exceeds_budget`. A later evaluation can use a changed cap within
+the 88% ceiling. A request that fits the absolute limit can still wait
+with `insufficient_headroom` because of measured use and held reservations.
+
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory
 and native pressure evidence as admission and leaves all grants intact.

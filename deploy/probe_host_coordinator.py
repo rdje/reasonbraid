@@ -223,6 +223,43 @@ def probe_peer_fairness(run, now):
     held_ids = {entry["grant_id"] for entry in snapshot["holders"]}
     require(not snapshot["queue"] and granted_ids == held_ids,
             "Fairness restricted compatible overlap or lost an exact reservation")
+    for grant in grants:
+        run("release", grant["grant_id"], now=now + 2)
+
+
+def probe_infeasible_peaks(run, now):
+    first, second, third = (f"rol_{uuid4()}" for _ in range(3))
+    impossible, above_ceiling, first_viable, second_viable = (str(uuid4()) for _ in range(4))
+    jobs = ((impossible, first, 880, ()), (above_ceiling, third, 881, ()),
+            (first_viable, first, 30, ("--shared",)), (second_viable, second, 20, ("--shared",)))
+    for request, peer, peak, options in jobs:
+        run("submit", request, "--role", peer, "--duration-seconds", "60", "--peak-bytes", str(peak), *options, now=now)
+    unavailable = run("grant", now=now, available="missing")
+    require(unavailable["decision"] == "memory_unavailable" and "infeasible" not in unavailable,
+            "The coordinator classified absolute capacity without a memory sample")
+
+    expected_refusals = {"max_peak_bytes": 860, "requests": [
+        {"request_id": impossible, "role": first, "peak_bytes": 880},
+        {"request_id": above_ceiling, "role": third, "peak_bytes": 881},
+    ]}
+    feasible = [run("grant", now=now + 1), run("grant", now=now + 2)]
+    require(all(report["infeasible"] == expected_refusals and report["decision"] == "granted" for report in feasible)
+            and [report["request"]["request_id"] for report in feasible] == [first_viable, second_viable],
+            "An impossible request blocked viable work for the same or another peer")
+    blocked = run("grant", now=now + 3)
+    require(blocked["decision"] == "peak_exceeds_budget" and blocked["infeasible"] == expected_refusals
+            and [row["grant_id"] for row in blocked["holders"]] == [item["request"]["grant_id"] for item in feasible],
+            "Absolute capacity refusal lost a reason or changed an already held grant")
+    for report in feasible:
+        run("release", report["request"]["grant_id"], now=now + 4)
+    reconsidered = run("grant", "--max-used-percent", "88", now=now + 5, available=1000)
+    require(reconsidered["request"]["request_id"] == impossible and reconsidered["decision"] == "granted"
+            and reconsidered["memory"]["projected_used_bytes"] == 880
+            and reconsidered["infeasible"] == {"max_peak_bytes": 880, "requests": [expected_refusals["requests"][1]]},
+            "The current cap did not re-evaluate queued requests or protect its hard ceiling")
+    still_queued = run("status", "--request", above_ceiling, now=now + 6)["request"]
+    require(still_queued["state"] == "ready" and still_queued["grant_id"] is None,
+            "Absolute capacity refusal cancelled or granted a queued job")
 
 
 def probe(work):
@@ -431,6 +468,7 @@ def probe(work):
             "The monitor raised a stricter cap saved with the grant")
     run("release", stricter, now=window + 71)
     probe_peer_fairness(run, window + 72)
+    probe_infeasible_peaks(run, window + 76)
     probe_pressure_monitor(work)
 
 

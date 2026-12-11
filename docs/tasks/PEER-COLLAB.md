@@ -56929,8 +56929,8 @@ silently promoted.
                 Preserve admission and reservation rules, deterministic ties,
                 and service across independent coordinator invocations.
             - ID: `PEER-COLLAB.6.6.1.4.4.2`
-              Status: `pending` — identify an absolute capacity mismatch and continue fair admission.
-              Owner: engineering, explicit per-request capacity diagnosis.
+              Status: `done` — verified explicit absolute capacity refusals with fair progress of feasible work.
+              Owner: engineering, REASONBRAID-REPAIR-2225 after clean `ce43fab88`.
               Acceptance: surface requests that exceed the configured budget
                 even on an empty host and preserve the order of feasible work.
             - ID: `PEER-COLLAB.6.6.1.4.4.3`
@@ -57089,9 +57089,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.4.2` | `pending` | Expose absolute capacity mismatches while preserving feasible work. |
+| 1 | `PEER-COLLAB.6.6.1.4.4.3` | `pending` | Protect an admissible waiting peer and bound overlapping work around its turn. |
+| 1ops16 | `PEER-COLLAB.6.6.1.4.4.2` | `done` | Verified explicit absolute capacity refusals and continued fair admission. |
 | 1ops15 | `PEER-COLLAB.6.6.1.4.4.1` | `done` | Verified durable per-peer service with compatible overlapping grants. |
-| 1ops17 | `PEER-COLLAB.6.6.1.4.4.3` | `pending` | Protect an admissible waiting peer and bound overlapping work around its turn. |
 | 1vin131 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2` | `done` | Verified exact retained listener authority, intentional stop, native restart and return across an APFS remount. |
 | 1vin130 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.1` | `done` | Verified exact owner, worktree and saved-store fingerprints across a real APFS device change. |
 | 1ops14 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1` | `done` | Verified late local and authenticated start reports preserve exact ownership and capacity. |
@@ -105065,3 +105065,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with exact grant authority, holder receipt order and replay. Prior shared memory and exclusive-drain controls passed in the local probe.
 - [x] **LOCKSTEP** — The CLI chapter describes per-peer service ordering, ties, concurrent grants and their capacity boundary.
 - Commit: REASONBRAID-REPAIR-2224 (leaf PEER-COLLAB.6.6.1.4.4.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2225 | Report infeasible peak requests and keep feasible grants moving
+- Behavior: fresh host memory evidence supplies the absolute peak cap. The coordinator reports ready requests beyond it and selects other feasible work in per-peer order. Requests that exceed the configured budget remain queued for reassessment. Temporary headroom limits and exact held reservations retain their existing handling.
+- Limits: isolated controls qualified absolute classification, compatible progress and cap changes through 88%. Protected waiting windows and the 14-peer workload remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The oldest eligible request could hold the queue indefinitely even when its declared peak exceeded the whole-host policy cap by itself.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with multiple absolute mismatches, missing native evidence, feasible work for the same and another peer, held reservation preservation and exact admission at 88% under a changed cap.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with exact grant authority, holder receipt order and replay. Existing temporary headroom and concurrent shared controls passed in the local probe.
+- [x] **LOCKSTEP** — The CLI chapter describes absolute peak limits, the continuing queue entry and how diagnostics differ from temporary headroom.
+- Commit: REASONBRAID-REPAIR-2225 (leaf PEER-COLLAB.6.6.1.4.4.2).

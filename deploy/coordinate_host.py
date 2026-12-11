@@ -435,17 +435,11 @@ def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot
             time.sleep(PRESSURE_POLL_SECONDS)
 
 
-def grant(db, max_used_percent, now, read_memory, clock):
-    require_memory_cap(max_used_percent)
-    if db is None:
-        return {"decision": "no_waiting_request"}
-    active = held_grants(db)
-    if active and not active[0]["shared"]:
-        return {"decision": "held", "request": describe(active[0], now)}
-    candidate = db.execute(f"""
+def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER):
+    return db.execute(f"""
         WITH peer_heads AS (
             SELECT min(position) AS position
-            FROM requests WHERE {QUEUED} AND earliest_at <= ? GROUP BY role
+            FROM requests WHERE {QUEUED} AND earliest_at <= ? AND peak_bytes <= ? GROUP BY role
         ), peer_service AS (
             SELECT role, max(granted_at) AS latest_grant, count(*) AS grants
             FROM requests WHERE grant_id IS NOT NULL GROUP BY role
@@ -455,9 +449,34 @@ def grant(db, max_used_percent, now, read_memory, clock):
         ORDER BY max(requests.submitted_at, coalesce(peer_service.latest_grant, 0)),
                  coalesce(peer_service.grants, 0), requests.position
         LIMIT 1
-    """, (now,)).fetchone()
+    """, (now, peak_limit)).fetchone()
+
+
+def grant(db, max_used_percent, now, read_memory, clock):
+    require_memory_cap(max_used_percent)
+    if db is None:
+        return {"decision": "no_waiting_request"}
+    active = held_grants(db)
+    if active and not active[0]["shared"]:
+        return {"decision": "held", "request": describe(active[0], now)}
+    candidate = next_candidate(db, now)
+    memory = sample_host_memory(read_memory, now, clock) if candidate is not None else None
+    capacity = {}
+    if memory is not None:
+        peak_limit = min(MAX_SQL_INTEGER, max_used_percent * memory["total_bytes"] // 100)
+        infeasible = db.execute(f"""
+            SELECT request_id, role, peak_bytes FROM requests
+            WHERE {QUEUED} AND earliest_at <= ? AND peak_bytes > ? ORDER BY position
+        """, (now, peak_limit)).fetchall()
+        if infeasible:
+            capacity = {"infeasible": {"max_peak_bytes": peak_limit, "requests": [dict(row) for row in infeasible]}}
+            previous = candidate
+            candidate = next_candidate(db, now, peak_limit)
+            if candidate is None:
+                return {**capacity, "decision": "peak_exceeds_budget", "request": describe(previous, now),
+                        "holders": [describe(row, now) for row in active]}
     if active and (candidate is None or not candidate["shared"]):
-        report = {"decision": "held", "request": describe(active[0], now),
+        report = {**capacity, "decision": "held", "request": describe(active[0], now),
                   "holders": [describe(row, now) for row in active]}
         if candidate is not None:
             report["waiting_request"] = describe(candidate, now)
@@ -467,7 +486,6 @@ def grant(db, max_used_percent, now, read_memory, clock):
         return {"decision": "no_waiting_request"} if next_time is None else {
             "decision": "waiting_for_earliest", "earliest_at": next_time,
         }
-    memory = sample_host_memory(read_memory, now, clock)
     if memory is None:
         return {"decision": "memory_unavailable", "request": describe(candidate, now)}
     sampled_at = memory["sampled_at"]
@@ -476,15 +494,15 @@ def grant(db, max_used_percent, now, read_memory, clock):
     evidence = {**memory, "projected_used_bytes": estimate, "reserved_peak_bytes": reserved_peak,
                 "max_used_percent": max_used_percent}
     if memory["pressure_level"] != 1:
-        return {"decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
+        return {**capacity, "decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
     if 100 * estimate > max_used_percent * memory["total_bytes"]:
-        return {"decision": "insufficient_headroom", "request": describe(candidate, now), "memory": evidence}
+        return {**capacity, "decision": "insufficient_headroom", "request": describe(candidate, now), "memory": evidence}
     expected_end = sampled_at + candidate["duration_seconds"]
     if expected_end > MAX_SQL_INTEGER:
         raise ValueError("The requested duration exceeds the timestamp storage range.")
     db.execute("UPDATE requests SET grant_id = ?, granted_at = ?, expected_end = ?, admission = ? WHERE request_id = ?",
                (str(uuid4()), sampled_at, expected_end, json.dumps(evidence), candidate["request_id"]))
-    return {"decision": "granted", "request": describe(request_row(db, candidate["request_id"]), sampled_at),
+    return {**capacity, "decision": "granted", "request": describe(request_row(db, candidate["request_id"]), sampled_at),
             "memory": evidence}
 
 

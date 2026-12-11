@@ -3405,8 +3405,9 @@ timer. A ReasonBraid watcher needs a designated source of confirmed reservation
 revisions in an authorized coordination conversation. Ordinary proposals and
 replies remain available for the people and agents making the decision. An
 accepted revision schedules the check-in
-for the intended session, even if the peer is idle during allocation. The
-peer opts into the harness connection once. Moving or releasing a window
+for the intended session, even if the peer is idle during allocation.
+Host-managed onboarding establishes the required harness connection and
+brings existing enrollments to the same setup. Moving or releasing a window
 updates its wake. At check-in the integration uses the harness to start a
 short turn if the current session is idle. The peer confirms that the
 window is still available and that it is ready. An expired check-in
@@ -3520,9 +3521,44 @@ has saved the receipt, repeating the command for the same current grant
 returns the saved message ID. A released grant cannot be delivered again,
 and the command refuses to initiate a send for an overdue grant.
 
-The operator and peer still coordinate actual start and release. A late
-notice by itself cannot establish a current window. Authenticated start
-and release reports and service startup remain in development.
+The operator and peer still confirm that the window is current before
+starting. A late notice by itself cannot establish a current window.
+
+#### Record actual start and release from the holder's replies
+
+The holder sends a linked reply to the exact grant notice after the job
+starts. Send a second linked reply after the job has stopped and the host
+can be handed over. Use the same `GRANT_ID` from the grant notice.
+
+```bash
+action=start  # Use release after the job has stopped.
+body=$(jq -nc --arg id "$GRANT_ID" --arg action "$action" \
+  '{type:"reasonbraid.host.report.v1", grant_id:$id, action:$action}')
+rb mailbox reply "$NOTICE_MESSAGE_ID" --as "$PEER_MAILBOX" \
+  --idempotency-key "host-report-v1-$GRANT_ID-$action" "$body"
+```
+
+The operator applies the exact reply from the coordinator inbox, first
+the start and then the release.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --apply-report "$REPORT_MESSAGE_ID" \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
+```
+
+The report must come from the approved holder and reply to the saved grant
+notice for that revision. The coordinator records the transition at its
+local time. An overdue grant can still be released after its work stops.
+For a grant whose work never started, the operator can record release
+with the local `coordinate_host.py release` command.
+
+Acknowledge the report after the command succeeds. Repeating an accepted
+report returns the saved grant and its recorded times, even after inbox
+acknowledgement or a later grant. A second report cannot replace the first,
+and a late reply cannot act on a newer holder. Automatic report intake,
+qualified check-ins for queue grants, and service startup remain in
+development.
 
 ## What happens per command
 

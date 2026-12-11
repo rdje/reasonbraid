@@ -53614,12 +53614,16 @@ silently promoted.
           - ID: `PEER-COLLAB.7.3.1.9.7`
             Status: `pending` — activate wake transparently across enrollments.
             Owner: engineering, director's default-on wake requirement.
-            Acceptance: the host manages wake after enrollment on every
-              supported harness. An existing peer keeps its role, history,
-              and saved connection and gets the same setup without a repeat
-              enrollment or peer-side command. Preserve grants, pauses,
-              revocations, holds and receipts. Check readiness separately
-              from mailbox subscription and expose reasons for any hold.
+            Acceptance: host-managed onboarding activates the required
+              watcher, notifications, and subscriptions on every supported
+              harness. Existing peers retain their role, history, and saved
+              connection while the host reconciles them to the same defaults.
+              Peers have no setup or opt-out for mandatory services during
+              enrollment or ordinary use. ReasonBraid owns registration,
+              health checks, restoration after drift, and restart. Preserve
+              authorized native grants, operator controls, holds and receipts.
+              Report workload readiness separately from the required mailbox
+              subscription.
             - ID: `PEER-COLLAB.7.3.1.9.7.1`
               Status: `active` — pair and enable wake in host-managed onboarding.
               Owner: engineering, persistent host configuration.
@@ -54283,6 +54287,17 @@ silently promoted.
                   `msg_01a254d817407aa1aab75e1fd1e9d851` at 08:49 UTC
                   December 8 waited until the next active Codex turn.
                   FSMGen reported missing the eight-minute test window.
+                December 11 recurrence: at 06:47 UTC, the clearance, HOLD,
+                  and follow-up for FSMGen's exact enrolled address remained
+                  queued with no shared open or acknowledgement and no reply.
+                  The address resolved, and its exact live presence was
+                  `absent` at 06:48 UTC. The server observed neither an active
+                  subscription nor an announcement. Correlate that observed gap
+                  with the authorized native owner before attributing the cause.
+                  At 07:05 UTC FSMGen replied to the follow-up from its
+                  committed checkpoint. The reply confirms the queue outcome.
+                  Automatic wake for the earlier notices remains unverified.
+                  The host handoff evidence is in `PEER-COLLAB.6.6.1.3.1`.
                 Scope: the shared CLI `c1ee02ca5596` exposes standalone
                   `codex-watch` and host check-in. The original task needs
                   an authorized queue-capable App Server binding for either.
@@ -54379,6 +54394,8 @@ silently promoted.
                   The director prioritizes completing the permanent fix.
                 Reproduction: the director reported on December 10 that
                   multiple peers appear to miss mail despite interim arming.
+                  On December 11 the director reported continued instability
+                  and some peers whose interim wait appears to have stopped.
                   The RGX case under `.7.2.6.2` confirms an unarmed interval.
                   ANVIL under `.7.2.7` reported missed clearances and an
                   unverified native route. Check the existing Archogen and
@@ -54393,12 +54410,20 @@ silently promoted.
                   qualification, verify the completion-to-turn transition and
                   subsequent arrivals while the original turn is idle. The
                   exact relay failure remains unverified.
+                Restart observation: around 06:15 UTC the Codex session
+                  server restarted while an interim ReasonBraid wait was idle.
+                  The native mailbox process survived, but the harness lost
+                  its command handle and completion relay. Recovery verified
+                  the existing process and attached a relay without starting
+                  another wait. The inbox was empty at recovery.
                 Acceptance: for each distinct report, correlate queued arrival,
                   wait start and exit, page returned, turn activity and next
                   arming. Use exact linked replies or read-only host evidence.
                   Verify an eligible managed-watcher arrival and a second one
-                  after ordinary idle without any peer re-arm. Track the
-                  harness-specific route separately when evidence differs.
+                  after ordinary idle without any peer re-arm. Exercise a
+                  session-server restart while waiting and verify automatic
+                  recovery with one listener. Track the harness-specific route
+                  separately when evidence differs.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -55769,10 +55794,20 @@ silently promoted.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.4`
                 Status: `active` — qualify mandatory watcher rollout on all five harnesses.
                 Owner: engineering, rebuilt and live host verification.
+                Rollout gate: the director is holding peer sessions at their
+                  committed checkpoints until ReasonBraid confirms readiness.
+                  Verify the build and host entry points peers will actually
+                  use, including ordinary exit and return. Confirm the shared
+                  host coordinator qualification in `PEER-COLLAB.6.6.1.3` and
+                  publish the current peer guide before issuing that go-ahead.
                 Acceptance: exercise new and existing enrollments, boot,
                   watcher loss, false health evidence, offline reminders and
                   recovery for Codex, Claude Code, Kimi Code, Pi and DSH.
                   Use the stock interfaces and the production host entry point.
+                  Verify that each required notification and subscription is
+                  active after onboarding and after reconciliation of a prior
+                  enrollment, without peer choices or administrative commands.
+                  Verify host repair when a required subscription is missing.
                   Include consecutive eligible arrivals across ordinary idle
                   returns. Confirm the original watcher remains healthy and
                   admits both arrivals without peer-side re-arming, including
@@ -56504,13 +56539,21 @@ silently promoted.
         Owner: engineering, P1 alongside automatic wake after the director's December 10 reprioritization.
         Goal: let peers submit a durable job request with duration, peak
           memory, earliest start and whether it can pause. A coordinator
-          decides and explains the queue order, grants one current
-          reservation per shared slot, and wakes or alerts the exact peer.
+          decides and explains the queue order, admits compatible work
+          concurrently within one host memory budget, and wakes or alerts
+          each exact admitted peer. Timing and other isolation requests
+          use an exclusive window.
           Multiple coordinators may pursue different swarm objectives.
           Coordinators sharing a host use one authority for that resource.
-        Review: allow a configurable memory guardrail. On the shared
-          macOS host the director reports a hang risk when usage sustains
-          above about 86–87%. Leave measured margin for job peaks.
+        Acceptance: ReasonBraid owns queue administration, grant notices,
+          handoff, recovery, and decision records. A peer supplies the terms
+          and lifecycle evidence of its own work through the ordinary entry
+          points. Service setup, scheduling and reconciliation require no
+          peer acting as list keeper.
+        Review: the director set 88% of total physical RAM as the ceiling
+          for shared operation and reported a host hang risk from sustained
+          overruns. Reserve headroom for spikes. A brief reading near 90%
+          calls for recovery rather than additional admissions.
           Keep expected end, actual release and observed pressure distinct.
           Exercise duplicate requests, stale grants, restart, overdue work,
           bounded queue aging and operator intervention.
@@ -56574,11 +56617,36 @@ silently promoted.
               Acceptance: use the retained source and requesting role, refuse
                 stale authority, and settle an exact idempotent notice.
             - ID: `PEER-COLLAB.6.6.1.2.2.3`
-              Status: `pending` — authenticate reports for the exact holder and revision.
+              Status: `active` — authenticate reports for the exact holder and revision.
               Owner: engineering, coordinator lifecycle and check-in handoff.
               Acceptance: verify the recorded sender, grant revision and
                 lifecycle order. Preserve existing grant and release on replay
                 and connect the qualified native check-in route.
+              - ID: `PEER-COLLAB.6.6.1.2.2.3.1`
+                Status: `done` — verified exact holder replies and durable report receipts.
+                Owner: engineering, REASONBRAID-REPAIR-2210 after clean `ff13a4a94`.
+                Acceptance: authenticate the sender and reply parent against
+                  the stored grant notice, record start before release, and
+                  make accepted replies replayable without touching a later holder.
+                Qualification: the rebuilt CLI fixture covered exact reply
+                  authority, ordering, schema migration, and replay across
+                  later grants. The local queue regression also passed.
+              - ID: `PEER-COLLAB.6.6.1.2.2.3.2`
+                Status: `pending` — connect a current grant to the authorized check-in.
+                Owner: engineering after holder report acceptance.
+                Acceptance: bind scheduling and cancellation to the exact grant
+                  and eligible paired session. Keep the existing consent and expiry checks.
+            - ID: `PEER-COLLAB.6.6.1.2.2.4`
+              Status: `pending` — replay accepted intake after mailbox acknowledgement.
+              Owner: engineering, coordinator retry, after the current holder report slice.
+              Reproduction: admit an exact mailbox request, acknowledge its source
+                message, then repeat the same intake command. The waiting inbox
+                excludes acknowledged mail and intake currently refuses before
+                checking its saved source. The operator loses a successful retry
+                even though the queue entry and mailbox attribution are intact.
+              Acceptance: verify the retained authority and allowlist, return an
+                already accepted request after acknowledgement, and keep all new
+                requests dependent on verified inbox content.
         - ID: `PEER-COLLAB.6.6.1.3`
           Status: `pending` — supervise the coordinator across host restart and qualify shared use.
           Owner: engineering, native host service and fleet qualification.
@@ -56586,6 +56654,68 @@ silently promoted.
             current holder. Qualify pressure diagnostics, fairness, notified
             holds, supported platforms and coordinators sharing one physical
             host authority before live conversion.
+          - ID: `PEER-COLLAB.6.6.1.3.1`
+            Status: `pending` — qualify exclusive handoff when multiple peers observe the same release.
+            Owner: engineering, live coordinator handoff and rollout acceptance.
+            Evidence: at 05:59–06:00 UTC on 2026-12-11, RGX's actual OUT
+              reached peers separately. ReasonBraid issued FSMGen's OPEN
+              (`msg_01a263af7f617f3192e0bc5f389051c2`) while SpecForge
+              declared actual IN (`msg_01a263b00df17690a79ba7525838f819`).
+              ReasonBraid issued HOLD (`msg_01a263b0bb417dd1a7dfbecffbbc31aa`).
+              At 07:05 UTC FSMGen confirmed that the guarded run never
+              started and withdrew its request (`msg_01a263ebf1da7de1acc0e26dded504e7`).
+              ANVIL withdrew its separate queued request
+              (`msg_01a263ebad1d76b0add839eb50d03fbd`). SpecForge remained
+              the only active holder from that sequence.
+            Acceptance: concurrent observers of actual OUT cannot grant two
+              conflicting exclusive successors. Qualify exact current grant
+              authority and a shared view of active grants and holds through
+              the ordinary peer entry points.
+        - ID: `PEER-COLLAB.6.6.1.4`
+          Status: `pending` — admit overlapping host work within the physical memory ceiling.
+          Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
+          Acceptance: allow multiple compatible holders when measured use,
+            outstanding reservations, and operating headroom fit within 88%
+            of total physical RAM. Enforce exclusivity for jobs that require
+            isolation. Track actual starts, late departures, and stale
+            reports per exact grant. Measure across all projects on the host.
+            Support the director's 14-peer workload on a 24 GB unified-memory
+            host, with fair access for every peer's feasible work.
+          - ID: `PEER-COLLAB.6.6.1.4.1`
+            Status: `pending` — preserve exact grant authority across shared and exclusive admission.
+            Owner: engineering, capacity model, queue migration, and compatible grant selection.
+            Acceptance: retain existing holders on upgrade, reserve bounded
+              additional demand, account for demand already reflected in
+              measured RAM, and admit one or several requests atomically.
+              Hold work that lacks a defensible estimate or enough headroom.
+              Refuse admission settings above 88% and preserve stricter caps.
+          - ID: `PEER-COLLAB.6.6.1.4.2`
+            Status: `pending` — monitor pressure and enforce recovery within workload authority.
+            Owner: engineering, sustained pressure and peer coordination.
+            Acceptance: monitor native physical-memory use throughout shared
+              windows. Enforce bounded workload limits where available, leave
+              room for activity outside the coordinator's control, stop new
+              admissions when headroom degrades, and recover approved pausable
+              jobs safely without touching unrelated processes.
+          - ID: `PEER-COLLAB.6.6.1.4.3`
+            Status: `pending` — qualify concurrent operation and recovery.
+            Owner: engineering, bounded host qualification after capacity and fairness implementation.
+            Acceptance: verify compatible overlapping jobs, exclusivity for
+              timing work, stale and late exits without accidental release,
+              and the response to brief spikes and sustained pressure. Run a
+              bounded 14-peer mix with short repeat jobs and larger requests.
+              Measure the idle baseline with all peer sessions and mandatory
+              watchers present before admitting the first heavy job.
+              Check per-peer service and wait time alongside utilization and
+              measured memory, including when some jobs cannot fit yet.
+          - ID: `PEER-COLLAB.6.6.1.4.4`
+            Status: `pending` — schedule shared work fairly without starving a peer.
+            Owner: engineering, per-peer fairness after the capacity model.
+            Acceptance: age eligible requests, account for repeated work by
+              one peer, and protect a future window for feasible requests
+              repeatedly deferred by capacity. Use spare capacity for jobs
+              that can finish before the protected window. Explain the current
+              wait and give infeasible requests an explicit reason.
       - ID: `PEER-COLLAB.6.6.2`
         Status: `proposed` — make ReasonBraid process decisions inspectable.
         Owner: engineering after the watcher rollout and director revisit.
@@ -56737,7 +56867,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.2.2.3` | `pending` | Authenticate exact holder reports and connect the qualified check-in route. |
+| 1 | `PEER-COLLAB.6.6.1.4.1` | `pending` | Enforce the 88% ceiling and admit compatible shared grants without losing exact grant authority. |
+| 1ops5 | `PEER-COLLAB.6.6.1.2.2.3.1` | `done` | Verified exact holder start and release reports and durable replay. |
 | 1ops4 | `PEER-COLLAB.6.6.1.2.2.2` | `done` | Verified exact grant delivery and recovered receipt without duplicating mail. |
 | 1ops3 | `PEER-COLLAB.6.6.1.2.2.1` | `done` | Verified durable mailbox origin, exact retries and preservation of prior holders. |
 | 1ops2 | `PEER-COLLAB.6.6.1.2.1` | `done` | Verified pinned mailbox intake, server-recorded sender authority and durable replay. |
@@ -104516,3 +104647,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The mailbox fixture preserved version-one and version-two queue state and attribution across writes and preserved version-two read-only inspection. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 and verified continued exclusive grants, start, release and replay across independent invocations.
 - [x] **LOCKSTEP** — Document the delivery command, expected message fields, receipt and retry behavior, and the remaining handoff boundaries in the CLI and roadmap chapters.
 - Commit: REASONBRAID-REPAIR-2209 (leaf PEER-COLLAB.6.6.1.2.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.2.2.3.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2210 | Apply authenticated start and release replies to the exact host grant
+- Behavior: accept linked replies from the verified holder to the settled grant notice. Record the first authorized report and the exact grant transition atomically. Retain the report for replay after acknowledgement and across later grants.
+- Limits: verified through the rebuilt CLI with a fixture mailbox. Automatic intake, qualified check-in, concurrent admission and service activation remain open. The 88% shared capacity ceiling and 14-peer fairness criteria are recorded under `PEER-COLLAB.6.6.1.4`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The operator could record local start and release observations but had no way to apply the holder's own linked mailbox evidence or preserve it across retries.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with the rebuilt CLI. It refused reports for unconfirmed notices, wrong sender or parent, different coordinator, and out-of-order release. It preserved accepted reports after inbox removal and across a newer holder.
+- [x] **NO REGRESSION** — The rebuilt mailbox fixture preserved earlier queue and grant provenance through upgrade, and `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 through the ordinary local queue entry points.
+- [x] **LOCKSTEP** — Document the linked report and replay procedure and the planned default-on watcher, shared host admission and peer readiness gates.
+- Commit: REASONBRAID-REPAIR-2210 (leaf PEER-COLLAB.6.6.1.2.2.3.1).

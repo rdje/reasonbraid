@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the trusted mailbox intake and exact grant delivery through rb."""
+"""Verify coordinator intake, grant delivery, and exact holder reports through rb."""
 
 import json
 import os
@@ -14,9 +14,9 @@ from threading import Event, Thread
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, SCHEMA_VERSION, TABLE, change_grant, grant,
+from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, SCHEMA_VERSION, TABLE, grant,
                              queue_database, status)
-from coordinate_host_mailbox import GRANT_TYPE, REQUEST_TYPE
+from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE
 from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 
@@ -33,14 +33,15 @@ def probe(work):
     alternate_alias = "second coordinator fixture"
     terms = {"type": REQUEST_TYPE, "duration_seconds": 180, "peak_bytes": 536870912, "pausable": True}
 
-    def message(sender, body):
-        return {"message_id": f"msg_{uuid4().hex}", "sender_id": sender, "kind": "other",
-                "body": json.dumps(body), "created_at": timestamp()}
+    def message(sender, body, *, kind="other", reply_to=None):
+        return {"message_id": f"msg_{uuid4().hex}", "sender_id": sender, "kind": kind,
+                "body": json.dumps(body), "reply_to": reply_to, "created_at": timestamp()}
 
     ordinary = message(allowed, {"type": "unrelated"})
     forged = message(outsider, {**terms, "role": allowed})
     spoofed = message(allowed, {**terms, "role": outsider})
     good = message(allowed, terms)
+    incoming = [forged, spoofed, good]
     pages = []
     notices = []
     receipt = {"message_id": f"msg_{uuid4().hex}", "sender_id": recipient, "recipient_role": allowed,
@@ -76,7 +77,7 @@ def probe(work):
             if after is None:
                 page = {"messages": [ordinary], "next": "second"}
             elif after == "second":
-                page = {"messages": [forged, spoofed, good], "next": None}
+                page = {"messages": incoming, "next": None}
                 if rebind.is_set():
                     replacement = state / "replacement.json"
                     replacement.write_text(saved_state(origin, outsider), encoding="utf-8")
@@ -136,6 +137,9 @@ def probe(work):
 
         def deliver(grant_id, **options):
             return invoke("--deliver-grant", grant_id, **options)
+
+        def apply_report(report, **options):
+            return invoke("--apply-report", report["message_id"], **options)
 
         try:
             wrong_binding = "0" * 64
@@ -234,6 +238,16 @@ def probe(work):
             with queue_database(relative_queue, change=True) as db:
                 allocation = grant(db, 86, now, lambda: memory, lambda: now)["request"]
             grant_id = allocation["grant_id"]
+
+            def report(action, sender=allowed, parent=receipt["message_id"], revision=grant_id):
+                reply = message(sender, {"type": REPORT_TYPE, "grant_id": revision, "action": action},
+                                kind="reply", reply_to=parent)
+                incoming.append(reply)
+                return reply
+
+            first_start = report("start")
+            require("settled grant notice" in apply_report(first_start, expected=2),
+                    "An unconfirmed grant notice admitted an actual start")
             require("no longer current" in deliver(str(uuid4()), expected=2)
                     and "outside" in deliver(grant_id, expected=2, allowed_role=outsider)
                     and "no verified source" in deliver(grant_id, expected=2, pinned=alternate_binding,
@@ -254,14 +268,60 @@ def probe(work):
                     "Retry altered the outbound grant authority, revision, or receipt")
             require(deliver(grant_id) == accepted_notice and len(notices) == 2,
                     "Delivery replay failed to use the settled receipt")
+
+            with closing(sqlite3.connect(queue / DATABASE)) as db, db:
+                db.execute("DROP TABLE mailbox_grant_reports")
+                db.execute("PRAGMA user_version = 3")
+            first_release = report("release")
+            mismatched_sender = report("start", sender=outsider)
+            mismatched_parent = report("start", parent=ordinary["message_id"])
+            mismatched_grant = report("release", revision=str(uuid4()))
+            require("actual start" in apply_report(first_release, expected=2)
+                    and "settled grant notice" in apply_report(mismatched_sender, expected=2)
+                    and "settled grant notice" in apply_report(mismatched_parent, expected=2)
+                    and "current host grant" in apply_report(mismatched_grant, expected=2)
+                    and "no verified source" in apply_report(first_start, expected=2, pinned=alternate_binding,
+                                                             saved_alias=alternate_alias),
+                    "An out-of-order or mismatched report acted on the holder")
+            started = apply_report(first_start)
+            require(started["action"] == "start" and started["report_message"] == first_start["message_id"]
+                    and started["request"]["started_at"] is not None and not started["replayed"],
+                    "The actual start did not persist across report schema migration")
+            repeated_start = report("start")
+            require("different mailbox report" in apply_report(repeated_start, expected=2),
+                    "A second start report replaced the original")
+            incoming.remove(first_start)
+            pages.clear()
+            require(apply_report(first_start) == {**started, "replayed": True} and not pages,
+                    "A replay of the retained start still needed the waiting inbox")
             with queue_database(relative_queue, change=True) as db:
-                change_grant(db, "release", grant_id, now)
+                require(db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION,
+                        "Applying a holder report did not upgrade the prior schema")
+            released = apply_report(first_release)
+            require(released["action"] == "release" and released["report_message"] == first_release["message_id"]
+                    and released["request"]["released_at"] is not None and not released["replayed"],
+                    "The exact holder reply did not release its grant")
+            incoming.remove(first_release)
+            later = message(allowed, terms)
+            incoming.append(later)
+            appended = intake(later)["request"]
+            with queue_database(relative_queue, change=True) as db:
+                new_holder = grant(db, 86, appended["submitted_at"], lambda: memory,
+                                   lambda: appended["submitted_at"])["request"]
+            pages.clear()
+            require(apply_report(first_release) == {**released, "replayed": True} and not pages,
+                    "A retained release could not replay after acknowledgement and a later grant")
+            require("current host grant" in apply_report(report("release"), expected=2),
+                    "A new reply for a released grant changed lifecycle state")
+            with queue_database(relative_queue, change=False) as db:
+                snapshot = status(db, None, appended["submitted_at"])
+            require(snapshot["holder"] == new_holder, "A stale report changed the newer holder")
             require("no longer current" in deliver(grant_id, expected=2) and len(notices) == 2,
                     "A released grant reached the mailbox service")
         finally:
             server.shutdown()
             thread.join(timeout=5)
-    print("The rebuilt CLI retained exact mailbox provenance and settled a retried grant to its verified holder.")
+    print("The rebuilt CLI preserved exact grant delivery, holder report order, and replay across later grants.")
 
 
 if __name__ == "__main__":

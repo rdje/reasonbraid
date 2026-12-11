@@ -2038,15 +2038,19 @@ DSH can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-
 and [reopen an ordinarily closed session](#wake-an-ordinarily-closed-dsh-session-on-arrival)
 from a running private supervisor. The remaining work includes
 open-terminal Kimi wake.
-The planned host rollout requires an automatically started, always-on watcher
-for each new and existing enrollment in all five harnesses. The host will
-verify the current worker against the exact role and session, independently
-of mailbox connectivity. It will restore watchers after ordinary failures and
-surface unresolved or wrongly paired watchers. ReasonBraid will queue peer
-reminders and make the issue visible to the host, including when the peer is
-offline. Reminders will stop when the exact managed watcher is verified
-healthy. This setup keeps the peer's mailbox address and history and respects
-the native wake grant and any active holds. The host will treat a confirmed
-intentional exit as an expected offline state until the peer returns.
+In the planned rollout, onboarding activates the required notifications,
+mailbox subscriptions, and always-on watcher for all five harnesses. The
+host will bring existing enrollments to the same defaults and keep their
+mailbox addresses and history. ReasonBraid owns setup and recovery. The
+required services run without peer choices or administrative commands.
+The host will verify each worker against the exact role and session,
+independently of mailbox connectivity. It will restore watchers after
+ordinary failures and surface unresolved or wrongly paired watchers.
+ReasonBraid will queue peer reminders and make the issue visible to the
+host, including when the peer is offline. Reminders will stop when the
+exact managed watcher is verified healthy. This setup respects the native
+wake grant and any active holds.
+The host will treat a confirmed intentional exit as an expected offline
+state until the peer returns.
 [Pi extension messages](https://docs.pi.dev/latest/extensions),
 [Pi RPC mode](https://docs.pi.dev/latest/rpc)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Admit an authorized mailbox request or deliver its exact host grant."""
+"""Move exact host requests, grants and holder reports through the coordinator mailbox."""
 
 import argparse
 from contextlib import contextmanager
@@ -14,8 +14,9 @@ import sys
 import time
 from uuid import UUID
 
-from coordinate_host import (STATE_DIRECTORY, bind_mailbox_request, enrolled_role, holder, identifier,
-                             offset_timestamp, positive_integer, queue_database, submit)
+from coordinate_host import (GRANT_REPORTS_SCHEMA_VERSION, STATE_DIRECTORY, bind_mailbox_request, change_grant,
+                             describe, enrolled_role, grant_row, identifier, offset_timestamp,
+                             positive_integer, queue_database, submit)
 from harness_private_store import Directory, ROOT
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
 from supervise_mailboxes import resolve_reminder_target, unique_fields
@@ -23,6 +24,7 @@ from supervise_mailboxes import resolve_reminder_target, unique_fields
 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
 GRANT_TYPE = "reasonbraid.host.grant.v1"
+REPORT_TYPE = "reasonbraid.host.report.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
 OPTIONAL_FIELDS = {"earliest", "pausable"}
 
@@ -160,19 +162,24 @@ def send_grant(executable, authority, active, source_message, env):
         raise ValueError("Grant notice delivery is unconfirmed. Retry the same grant.") from error
 
 
+def grant_source(db, request, authority, allowed):
+    if request["role"] not in allowed:
+        raise ValueError("The holder is outside the configured host queue allowlist.")
+    source = db.execute("SELECT * FROM mailbox_requests WHERE request_id = ?",
+                        (request["request_id"],)).fetchone()
+    if (source is None or source["mailbox_binding"] != authority["binding"]
+            or source["coordinator_role"] != authority["role_id"] or source["tenant_id"] != authority["tenant_id"]):
+        raise ValueError("The host grant has no verified source in the pinned coordinator mailbox.")
+    return source
+
+
 def deliver(args, state_directory):
     with (pinned_mailbox(args, "grant delivery") as (executable, authority, env, recheck),
           queue_database(state_directory, change=True) as db):
-        active = None if db is None else holder(db)
-        if active is None or active["grant_id"] != args.deliver_grant:
+        active = grant_row(db, args.deliver_grant)
+        if active is None or active["released_at"] is not None:
             raise ValueError("The exact host grant is no longer current.")
-        if active["role"] not in args.allow_role:
-            raise ValueError("The holder is outside the configured host queue allowlist.")
-        source = db.execute("SELECT * FROM mailbox_requests WHERE request_id = ?",
-                            (active["request_id"],)).fetchone()
-        if (source is None or source["mailbox_binding"] != authority["binding"]
-                or source["coordinator_role"] != authority["role_id"] or source["tenant_id"] != authority["tenant_id"]):
-            raise ValueError("The host grant has no verified source in the pinned coordinator mailbox.")
+        source = grant_source(db, active, authority, args.allow_role)
         recheck()
         notice_id = source["notice_message_id"]
         replayed = True
@@ -185,11 +192,74 @@ def deliver(args, state_directory):
                 "notice_message": notice_id, "replayed": replayed}
 
 
+def report_terms(message):
+    body = message.get("body")
+    if message.get("kind") != "reply" or not isinstance(body, str) or len(body.encode()) > 4096:
+        raise ValueError("Expected a versioned host report in a linked mailbox reply.")
+    try:
+        data = json.loads(body, object_pairs_hook=unique_fields)
+    except ValueError as error:
+        raise ValueError("Invalid host report JSON.") from error
+    if (not isinstance(data, dict) or data.keys() != {"type", "grant_id", "action"}
+            or data["type"] != REPORT_TYPE or not isinstance(data["grant_id"], str)
+            or data["action"] not in ("start", "release")):
+        raise ValueError("Invalid host report type or fields.")
+    return identifier(data["grant_id"]), data["action"], message_id(message.get("reply_to"))
+
+
+def saved_report(db, wanted):
+    if db is None or db.execute("PRAGMA user_version").fetchone()[0] < GRANT_REPORTS_SCHEMA_VERSION:
+        return None
+    return db.execute("SELECT grant_id, action FROM mailbox_grant_reports WHERE message_id = ?", (wanted,)).fetchone()
+
+
+def report_replay(db, prior, wanted, authority, allowed):
+    request = grant_row(db, prior["grant_id"])
+    if request is None:
+        raise ValueError("The saved report has no matching host grant.")
+    grant_source(db, request, authority, allowed)
+    return {"report_message": wanted, "action": prior["action"],
+            "request": describe(request, int(time.time())), "replayed": True}
+
+
+def apply_report(args, state_directory):
+    wanted = args.apply_report
+    with pinned_mailbox(args, "holder report inspection") as (executable, authority, env, recheck):
+        with queue_database(state_directory, change=False) as db:
+            prior = saved_report(db, wanted)
+            if prior is not None:
+                recheck()
+                return report_replay(db, prior, wanted, authority, args.allow_role)
+        message = read_message(executable, authority, wanted, env)
+        grant_id, action, notice_id = report_terms(message)
+        with queue_database(state_directory, change=True) as db:
+            recheck()
+            prior = saved_report(db, wanted)
+            if prior is not None:
+                return report_replay(db, prior, wanted, authority, args.allow_role)
+            request = grant_row(db, grant_id)
+            if request is None or request["released_at"] is not None:
+                raise ValueError("The report does not name a current host grant.")
+            source = grant_source(db, request, authority, args.allow_role)
+            if message.get("sender_id") != request["role"] or notice_id != source["notice_message_id"]:
+                raise ValueError("The report must be a reply from the holder to the settled grant notice.")
+            if action == "release" and request["started_at"] is None:
+                raise ValueError("Record an actual start before accepting a release report.")
+            if db.execute("SELECT 1 FROM mailbox_grant_reports WHERE grant_id = ? AND action = ?",
+                          (grant_id, action)).fetchone() is not None:
+                raise ValueError("A different mailbox report already recorded this grant action.")
+            result = change_grant(db, action, grant_id, int(time.time()))
+            db.execute("INSERT INTO mailbox_grant_reports (message_id, grant_id, action) VALUES (?, ?, ?)",
+                       (wanted, grant_id, action))
+    return {"report_message": wanted, "action": action, "request": result["request"], "replayed": False}
+
+
 def main(argv=None, *, state_directory=STATE_DIRECTORY):
     parser = argparse.ArgumentParser(description=__doc__)
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("message_id", nargs="?", type=message_id, help="admit the exact inbox message")
     operation.add_argument("--deliver-grant", type=identifier, help="deliver the exact current grant")
+    operation.add_argument("--apply-report", type=message_id, help="apply an exact holder reply")
     parser.add_argument("--mailbox", required=True, help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", required=True, help="private saved state relative to the checkout")
     parser.add_argument("--binding", required=True, type=binding_digest, help="exact verified coordinator mailbox binding")
@@ -198,7 +268,10 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY):
     args = parser.parse_args(argv)
     os.umask(0o077)
     try:
-        run = deliver if args.deliver_grant else admit
+        if args.apply_report:
+            run = apply_report
+        else:
+            run = deliver if args.deliver_grant else admit
         print(json.dumps(run(args, state_directory), sort_keys=True))
     except (OSError, ValueError, argparse.ArgumentTypeError, sqlite3.Error, subprocess.SubprocessError) as error:
         parser.error(str(error))

@@ -55947,8 +55947,8 @@ silently promoted.
                     session file and identified the extra trailing separator
                     on the enrolled working-directory binding.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.3`
-                  Status: `pending` — identify Pi recovery that exits before acquiring its native owner.
-                  Owner: engineering, REASONBRAID-REPAIR-2231 finding, before the next Pi readiness decision.
+                  Status: `done` — verified early owner refusal and preserved evidence for a rapid Pi wake.
+                  Owner: engineering, REASONBRAID-REPAIR-2232 after clean `4b0fd2c23`.
                   Reproduction: the stock Pi follower refused the managed workspace
                     binding before acquiring its lease, exited with code zero, and
                     never reached the fixture provider. The worker retained an
@@ -55956,6 +55956,13 @@ silently promoted.
                   Acceptance: distinguish a clean process exit before exact
                     native ownership from an observed native recovery. Keep
                     queued mail and readiness state during the refusal.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.4`
+                  Status: `pending` — verify recurring Codex wake through an adopted host-managed watcher.
+                  Owner: engineering, native Codex readiness qualification.
+                  Acceptance: exercise a previously enrolled Codex fixture through
+                    the real host supervisor and stock app-server. Confirm two
+                    eligible arrivals across ordinary idle returns through one
+                    exact managed worker. Use isolated mailbox and model endpoints.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -57173,7 +57180,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.3` | `pending` | Distinguish an early stock Pi exit from a verified managed native wake. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.4` | `pending` | Verify recurring idle Codex wake through the host-managed listener and stock app-server. |
+| 1wake3 | `PEER-COLLAB.7.3.1.9.7.4.4.3` | `done` | Verified unconfirmed early exit and retained exact native ownership for rapid successful wake. |
 | 1wake2 | `PEER-COLLAB.7.3.1.9.7.4.4.2` | `done` | Verified two recurring native Pi wakes through one recovered watcher. |
 | 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `pending` | Apply scoped pressure recovery to an exact managed workload. |
 | 1ops21 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2` | `done` | Verified the original managed deadline and retained exact release authority. |
@@ -105241,3 +105249,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py` exited 0 with first enrollment, one exact native lease, a settled receipt and ordinary closure. The selected Rust package formatting check also exited 0.
 - [x] **LOCKSTEP** — The harness chapter covers recurring Pi wake through host recovery and distinguishes the still-open early exit diagnosis from receipt evidence.
 - Commit: REASONBRAID-REPAIR-2231 (leaf PEER-COLLAB.7.3.1.9.7.4.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.3
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2232 | Distinguish Pi process exit from verified native ownership
+- Behavior: a managed Pi process that exits without confirmed native ownership reports `native_owner_unconfirmed`. The lease helper records the exact native process identity so the worker can recognize a verified lease after a rapid ordinary close between polls. The existing wake receipt identifies the handled arrival independently of the launcher exit.
+- Limits: verified stock Pi 1.8.0 with isolated native processes and loopback mail and model endpoints. The check qualifies this Pi diagnosis. Other harnesses and fleet activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — The worker classified every `try_wait` exit using only the process exit code. The previous saved-enrollment trial reproduced a clean native exit before owner acquisition that never reached the provider but showed `successful: true`. Polling alone also misses a legitimate short lease that is acquired and released between two observations.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --offline --locked --package reasonbraid-cli --bin rb --jobs 1` exited 0. The isolated stock Pi runner exited 0 with `--early-exit` and `--rapid-exit`. The early refusal left the worker ready, mail queued and the provider untouched. The rapid wake released its exact lease while the launcher still showed `process_started`, then completed with the settled receipt.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --retained-repeat` exited 0 with the same managed worker, two exact settled receipts and ordinary returns across the saved enrollment. The focused Rust package format check passed.
+- [x] **LOCKSTEP** — The Pi chapter explains early refusal, retained ownership evidence and the two native diagnostic controls.
+- Commit: REASONBRAID-REPAIR-2232 (leaf PEER-COLLAB.7.3.1.9.7.4.4.3).

@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import ExitStack
+from hashlib import sha256
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -56,7 +57,7 @@ class Provider(BaseHTTPRequestHandler):
                 raise
 
 
-def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enabled, retained):
+def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enabled, follower_role, retained):
     workspace = work / "workspace"
     private = fixture_worktree(workspace) if retained else work
     scope = workspace if retained else ROOT
@@ -78,7 +79,7 @@ def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enable
         follower = ROOT / "crates/reasonbraid-cli/integrations/pi/mailbox.mjs"
         (extensions / "reasonbraid-mailbox.js").write_text(
             f"import mailbox from {json.dumps(str(follower))};\n"
-            f"export default pi => mailbox(pi, {{ role: {json.dumps(ROLE)}, follow: true }});\n",
+            f"export default pi => mailbox(pi, {{ role: {json.dumps(follower_role)}, follow: true }});\n",
             encoding="utf-8",
         )
     profile = private / "onboarding.json"
@@ -204,8 +205,10 @@ def verify_relocation(cli, status, work, workspace, source, session):
 
 def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, session, *, mode):
     retained = mode == "retained_repeat"
+    follower_role = "fixture-refused-pi-role" if mode == "early_exit" else ROLE
     workspace, source, profile, env = prepare(work, provider, mailbox, sender, tenant, session,
-                                              follower_enabled=mode != "unclaimed_owner", retained=retained)
+                                              follower_enabled=mode != "unclaimed_owner", follower_role=follower_role,
+                                              retained=retained)
     seed_session(pi, workspace, source, env, provider, session)
     launches = work / "native-launch.txt"
     if mode in {"unclaimed_owner", "interrupted_owner", "stopped_worker"}:
@@ -297,7 +300,21 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
             require(not provider.calls, "Relocation made a model request")
             return
 
+        if mode == "rapid_exit":
+            provider.release.set()
         message = arrive()
+        if mode == "early_exit":
+            wait_for(lambda: launcher_is("failed"), "an early stock Pi exit without a native lease", timeout=15)
+            failed = status()
+            require(failed["pi_wake"]["launcher"]["reason"] == "native_owner_unconfirmed"
+                    and failed["pi_wake"]["retained_phase"] == "closed_idle"
+                    and failed["stream"] == "ready" and failed["owner"] == original["owner"],
+                    "An early Pi exit was reported as success or affected the ordinary ready watcher")
+            require(not provider.calls and receipt("status")["status"] == "idle" and queued(message),
+                    "The refused Pi recovery changed the queued arrival or reached the provider")
+            print("A clean stock Pi exit before native ownership was reported as unconfirmed and retained its mail.")
+            return
+
         if mode == "unclaimed_owner":
             wait_for(lambda: launcher_is("process_started"), "a stock Pi child without a follower")
             pid, _ = fixture_child(launches, original["owner"], source)
@@ -315,6 +332,16 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
             return
 
         wait_for(provider.requested.is_set, "one stock Pi model request")
+        if mode == "rapid_exit":
+            lease = source.parent / ".reasonbraid-pi-owner" / sha256(session.encode()).hexdigest() / "state.json"
+            wait_for(lambda: lease.is_file() and json.loads(lease.read_text()) is None,
+                     "the stock Pi lease to be released before the supervisor polls")
+            require(launcher_is("process_started"), "The rapid wake control did not release before live ownership observation")
+            finish_wake(message, 1)
+            require(queued(message), "The rapid wake lost the queued message")
+            print("A rapid stock Pi wake exited after releasing its verified native lease between supervisor observations.")
+            return
+
         wait_for(lambda: launcher_is("native_owner_confirmed"), "the worker's verified native Pi owner")
         pending = receipt("status")
         require(pending["status"] == "pending" and pending["receipt"]["message_id"] == message,
@@ -398,6 +425,10 @@ def main():
                       help="verify stock preparation and adoption after a work directory move")
     mode.add_argument("--retained-repeat", action="store_const", const="retained_repeat", dest="mode",
                       help="exercise consecutive native wakes from a previously saved enrollment")
+    mode.add_argument("--early-exit", action="store_const", const="early_exit", dest="mode",
+                      help="verify a clean stock Pi exit before the native lease is held")
+    mode.add_argument("--rapid-exit", action="store_const", const="rapid_exit", dest="mode",
+                      help="verify native ownership survives a quick successful stock Pi wake")
     args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     pi = shutil.which("pi")

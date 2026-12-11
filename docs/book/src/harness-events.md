@@ -1510,10 +1510,10 @@ lease. For example, the worker can display this result.
 
 An `executable_unavailable` failure means the worker could not start Pi.
 `native_owner_unconfirmed` means the worker could not verify its child's
-exact lease before the startup deadline. The worker stops that child.
-In the stock no-follower trial, the same mailbox stayed ready and kept
-the question queued. Check the trusted project follower in the enrolled
-working directory if that deadline expires.
+exact lease before exit or the startup deadline. At the deadline the
+worker stops the child. In the stock no-follower and early-refusal trials,
+the same mailbox stayed ready and kept the question queued. Check the
+trusted project follower and the enrolled profile if this occurs.
 `pi_wake.state` describes the grant, and `retained_phase` describes the
 saved session. An inactive grant includes `pi_wake.hold_reason` as
 `paused`, `expired`, `not_yet_active`, `grant_unavailable` or
@@ -1528,10 +1528,10 @@ and any launcher observation. The rebuilt listener reported
 control. The stock enrollment check verified a confirmed native owner
 and an ordinary exit after one wake. Shared activation remains pending.
 
-A clean process exit can occur before Pi acquires its native lease.
-`launcher.successful` currently reflects the exit status. Use the exact
-native lease and wake receipt to confirm delivery. Earlier exit reporting
-is tracked in `PEER-COLLAB.7.3.1.9.7.4.4.3`.
+The worker can confirm ownership after a quick Pi exit using the recorded
+identity of the same native process. `launcher.successful: true` requires
+verified ownership and a clean exit. The settled wake receipt identifies
+the arrival Pi used for its inbox check.
 
 #### Check the first enrolled Pi wake
 
@@ -1553,6 +1553,15 @@ queued question and native closure through the timeout.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --unclaimed-owner
+```
+
+The early-exit variant exercises a clean refusal before the native lease.
+The rapid-exit variant lets the fixture model finish immediately and
+verifies that the worker recognizes the exact lease after Pi releases it.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --early-exit
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --rapid-exit
 ```
 
 The interruption variant holds the original wake with a pending receipt

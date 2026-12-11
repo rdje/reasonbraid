@@ -1,6 +1,6 @@
 //! Reopen the exact enrolled Pi session over RPC when authorized mail is waiting.
 
-use super::{competing, recovery::LaunchTarget, retained_owner, Grant, Setup, HEALTH};
+use super::{competing, recovery::LaunchTarget, retained_owner, Grant, Setup, HEALTH, LAST_OWNER};
 use crate::{
     mailbox::{
         terminal_process::ChildIdentity,
@@ -114,13 +114,17 @@ impl Supervisor {
         };
         match process.child.try_wait() {
             Ok(Some(exit)) => {
-                self.process = None;
-                self.report(
-                    path,
+                let state = if process.startup_deadline.is_none() || process.has_owner_witness() {
                     LaunchState::Exited {
                         successful: exit.success(),
-                    },
-                );
+                    }
+                } else {
+                    LaunchState::Failed {
+                        reason: LaunchFailure::NativeOwnerUnconfirmed,
+                    }
+                };
+                self.process = None;
+                self.report(path, state);
             }
             Ok(None) => match process.check_startup() {
                 Some(StartupChange::OwnerConfirmed) => {
@@ -287,8 +291,10 @@ impl PreparedRecovery {
             .command
             .spawn()
             .map_err(|error| LaunchFailure::spawn(&error))?;
+        let child_identity = child.id().and_then(ChildIdentity::capture);
         Ok(RecoveryProcess {
             child,
+            child_identity,
             owner_path: self.owner_path,
             startup_deadline: Some(Instant::now() + STARTUP),
             _launcher: self.launcher,
@@ -298,6 +304,7 @@ impl PreparedRecovery {
 
 struct RecoveryProcess {
     child: Child,
+    child_identity: Option<ChildIdentity>,
     owner_path: PathBuf,
     startup_deadline: Option<Instant>,
     _launcher: MailboxRecord,
@@ -309,6 +316,15 @@ enum StartupChange {
 }
 
 impl RecoveryProcess {
+    fn has_owner_witness(&self) -> bool {
+        let Some(identity) = &self.child_identity else {
+            return false;
+        };
+        MailboxRecord::read_current(&self.owner_path.join(LAST_OWNER))
+            .and_then(retained_owner)
+            .is_ok_and(|owner| owner.as_ref() == Some(identity))
+    }
+
     fn check_startup(&mut self) -> Option<StartupChange> {
         let deadline = self.startup_deadline?;
         let owner = MailboxRecord::read_current(&self.owner_path)

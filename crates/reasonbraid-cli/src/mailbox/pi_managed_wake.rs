@@ -28,6 +28,7 @@ use std::{
 
 const CONFIG: &str = "pi-managed-wake";
 const HEALTH: &str = "pi-launcher";
+const LAST_OWNER: &str = "last-owner";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -388,6 +389,9 @@ pub fn hold_owner(
         .and_then(|_| output.flush())
         .map_err(owner_pipe_error)?;
     }
+    // Keep an exact witness after the lease is released, even between supervisor polls.
+    let _ =
+        MailboxRecord::open(&owner_path.join(LAST_OWNER)).and_then(|record| record.publish(&bytes));
     io::copy(&mut io::stdin().lock(), &mut io::sink()).map_err(owner_pipe_error)?;
     owner.publish(b"null")?;
     Ok(String::new())

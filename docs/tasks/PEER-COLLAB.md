@@ -55500,8 +55500,8 @@ silently promoted.
                                     macOS tooling update or when the working
                                     compatibility command becomes unavailable.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4`
-                      Status: `pending` — reconcile macOS login jobs for authorized peer worktrees.
-                      Owner: engineering, mandatory host watcher deployment.
+                      Status: `done` — verified exact worktree login registration, idempotent reconciliation and removal.
+                      Owner: engineering, REASONBRAID-REPAIR-2269 after clean `3217c26a4`.
                       Acceptance: given an operator-authorized worktree and
                         saved-store selector, reconcile its one verified login
                         job from the host without an action from the peer.
@@ -55510,6 +55510,17 @@ silently promoted.
                         removal on fixture scopes. Preserve existing jobs for
                         other scopes and retain system boot and fleet activation
                         under their existing owners.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5`
+                      Status: `pending` — configure compliance and authorized reminders in a reconciled macOS login job.
+                      Owner: engineering, mandatory watcher rollout.
+                      Acceptance: forward the existing compliance ledger,
+                        schedule and trusted catalog sender controls through
+                        the host registration command. Refuse missing sender
+                        authority before loading a job. Verify recovery and
+                        health for an exact new or existing enrollment under
+                        the native job with no peer administrative action.
+                        Keep runtime authority and live fleet activation
+                        in their existing tasks.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -57590,7 +57601,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4` | `pending` | Reconcile the login job for one operator-authorized peer worktree without a peer-side action. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5` | `pending` | Carry verified compliance and reminder settings through the native host registration. |
+| 1ops54 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4` | `done` | The host installed and reconciled exact macOS login jobs for isolated authorized worktrees. |
 | 1ops53 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2` | `done` | The native owning supervisor refreshes private wake evidence through restart and later enrollment. |
 | 1ops52 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.1` | `done` | Verified fresh private registry evidence and its original receipt across a macOS dispatcher restart. |
 | 1ops51 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.1` | `done` | The foreground dispatcher pairs exact held grants and confirmed notices with fresh registry evidence. |
@@ -106126,3 +106138,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `--linked-ownership` probe preserved manual observation, publication, competing-worktree refusal and transfer. An unsafe publication file was left intact and reported unavailable while recovery stayed successful. The `--ownership-contract` probe preserved scoped ownership and read-only health.
 - [x] **LOCKSTEP** — CLI, deployment, harness and process-map sources now describe periodic macOS publication with the configured registry. Next, reconcile login jobs for operator-authorized worktrees.
 - Commit: REASONBRAID-REPAIR-2268 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.4
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2269 | Reconcile exact mailbox supervisor login jobs on macOS
+- Behavior: The host runs a registration command from an authorized worktree and supplies its verified fingerprint and private shared registry. The command renders the scoped supervisor, publishes the exact native definition without overwriting an existing file, and loads it into the current login domain. A matching loaded job is reused. Removal checks the same definition and exact loaded path. A conflicting definition is refused.
+- Limits: This registers one authorized worktree per invocation. Tests used two isolated jobs, not production enrollments. Only necessary launchd registration metadata uses the system login directory. Reports, mailbox state and the host registry stay on the repository volume. System boot and fleet activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The launchd renderer provided exact job metadata, but the verified workspace had no ordinary host-owned registration and repeat-reconciliation command. The new entry point reuses renderer scope checks and serializes each registration in the private registry.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile` exited 0 with two real macOS login jobs and fixture-only worktrees. A wrong fingerprint installed nothing. An existing role and a role enrolled after the job started each became ready. Reconciliation retained the exact PID and plist inode. A conflicting configuration could neither replace nor remove the job. Removing the original job preserved the other scope. Independent exact-label census found both native jobs and registration files absent.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` exited 0. `plutil` validated both generated definitions and their exact commands still ran configured recovery and compliance in ordinary and separate fixture worktrees.
+- [x] **LOCKSTEP** — CLI examples, deployment and the process map describe registration authority, recurring discovery and exact removal. Next, carry the existing compliance ledger and authorized reminder configuration into the normal registration command.
+- Commit: REASONBRAID-REPAIR-2269 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.4).

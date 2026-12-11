@@ -8,7 +8,8 @@
     own journal and managed harness child. An optional rb-mcp process speaks
     stdio to its client and connects to PostgreSQL.
     On a peer host the host supervisor invokes rb, which starts a per-mailbox
-    supervisor and worker. The worker follows mail and can request an authorized
+    supervisor and worker. On macOS the host can register the supervisor as
+    a login job for an authorized worktree. The worker follows mail and can request an authorized
     turn through the harness's native integration. The agent consists of a
     harness session and its configured model and can use rb to act as the peer.
     On macOS, the pressure monitor and mailbox dispatcher share a SQLite grant
@@ -125,8 +126,8 @@
 
     <rect class="rb" x="44" y="630" width="192" height="76" rx="8"/>
     <text class="name" x="140" y="657">Host supervisor</text>
-    <text class="detail" x="140" y="679">Mailbox recovery</text>
-    <text class="detail" x="140" y="697">Ownership and health</text>
+    <text class="detail" x="140" y="679">Recovery, ownership, health</text>
+    <text class="detail" x="140" y="697">macOS login job available</text>
     <rect class="rb" x="286" y="630" width="188" height="76" rx="8"/>
     <text class="name" x="380" y="657">Listener supervisor</text>
     <text class="detail" x="380" y="679">Detached rb process</text>

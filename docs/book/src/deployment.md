@@ -46,10 +46,11 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
    service reconciles configured roles and can observe their readiness.
    On macOS, the verified owning supervisor refreshes the role's wake
    observation during each recovery pass when configured with the private
-   host registry. macOS can start the supervisor at system startup.
+   host registry. The host can register this supervisor as a macOS
+   login job for an authorized worktree.
    [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
    [Owned worktree wake observation](cli.md#observe-wake-from-the-owning-worktree) ·
-   [Host mailbox supervisor](cli.md#start-the-mailbox-supervisor-at-macos-system-startup)
+   [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login)
 3. If the role and native session are paired and the wake is authorized,
    the applicable integration can request an inbox-check turn. The harness
    invokes its configured model and lets the [agent](glossary.md#agent) use

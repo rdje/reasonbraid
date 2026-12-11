@@ -2361,6 +2361,109 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
         print("The native job refreshed wake and retained-stop samples across restart and published a new enrollment.")
 
 
+def probe_login_reconciliation(rb, work):
+    registry = work / "host-registry"
+    registry.mkdir(mode=0o700)
+    owner_directory = Path(pwd.getpwuid(os.geteuid()).pw_dir) / "Library" / "LaunchAgents"
+    supervisor = str(ROOT / "deploy/supervise_mailboxes.py")
+    installer = str(ROOT / "deploy/reconcile_mailbox_launch_agent.py")
+    domain = f"gui/{os.geteuid()}"
+
+    def setup(name):
+        scope = work / name
+        data = fixture_worktree(scope)
+        cli, env = fixture_cli(rb, scope, data / "cli")
+        args = [sys.executable, "-B", supervisor, "--worktree", "--ownership-worktree-id"]
+        result = subprocess.run(args, cwd=scope, env=env, capture_output=True, check=True, timeout=10)
+        identity = json.loads(result.stdout)["worktree_id"]
+        label = "org.reasonbraid.mailbox-host." + sha256(os.fsencode(scope)).hexdigest()[:20]
+        command = [sys.executable, "-B", installer, "--saved-state-dir", ".mailbox/cli", "--report-file",
+                   ".mailbox/host.jsonl", "--ownership-state-dir", registry.relative_to(ROOT).as_posix()]
+        definition = owner_directory / f"{label}.plist"
+        (data / "launchd-label").write_text(label + "\n", encoding="utf-8")
+
+        def run(*options, fingerprint=identity, expected=0, report=".mailbox/host.jsonl"):
+            arguments = [*command, "--if-worktree", fingerprint, *options]
+            arguments[arguments.index("--report-file") + 1] = report
+            result = subprocess.run(arguments, cwd=scope, env=env, capture_output=True, text=True, timeout=30)
+            require(result.returncode == expected, result.stderr or result.stdout)
+            if expected != 0:
+                return result.stderr
+            outcome = json.loads(result.stdout)
+            require(outcome["label"] == label, "The reconciliation targeted a different job")
+            return outcome["state"]
+
+        def loaded():
+            return subprocess.run(["/bin/launchctl", "print", f"{domain}/{label}"],
+                                  capture_output=True, text=True, timeout=5)
+
+        require(not definition.exists() and loaded().returncode != 0, "A fixture registration already exists")
+        return data, cli, run, definition, loaded
+
+    data, cli, run, definition, loaded = setup("existing-worktree")
+    later_data, later_cli, run_later, later_definition, later_loaded = setup("later-worktree")
+    require("does not match the authorized fingerprint" in run(fingerprint="0" * 64, expected=2)
+            and not definition.exists() and loaded().returncode != 0,
+            "The host registered a worktree without its exact authorization")
+    with ExitStack() as fixtures:
+        for alias, state, command, apply in (
+                ("existing", data, cli, run), ("later", later_data, later_cli, run_later)):
+            recipient, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+            base, _, _ = fixtures.enter_context(mailbox_fixture(recipient, sender, enrollment=(alias, tenant)))
+            if alias == "later":
+                fixtures.callback(apply, "--remove")
+                require(apply() == "loaded", "The host did not register a watcher before enrollment")
+                report_file = state / "host.jsonl"
+                wait_for(lambda: report_file.exists() and catalog_report(report_file, ()) is not None,
+                         "the empty authorized worktree")
+            store = state / "cli"
+            store.mkdir(mode=0o700, exist_ok=True)
+            command("connect", f"{base}/onboarding?tenant_id={tenant}", "--enroll", alias, "--save-only")
+
+            def listener(*options, mailbox=alias, request=command):
+                return json.loads(request("listener", *options, "--as", mailbox))
+
+            def stop(inspect=listener):
+                inspect("stop")
+
+                def released():
+                    observed = inspect("status", "--owner")
+                    return not observed["owned"] and observed.get("supervisor_gap") is None
+
+                wait_for(released, "fixture listener release")
+
+            fixtures.callback(stop)
+            if alias == "existing":
+                fixtures.callback(apply, "--remove")
+                require(apply() == "loaded", "The host did not register the existing watcher")
+            wait_for(lambda: listener("status", "--stream").get("stream") == "ready",
+                     f"the authorized {alias} listener", timeout=25)
+
+        original = definition.read_bytes()
+        original_file = definition.stat()
+        before = re.search(r"^\s*pid = (\d+)$", loaded().stdout, re.MULTILINE)
+        require(before is not None and run() == "present", "The second reconciliation did not retain the running job")
+        after = re.search(r"^\s*pid = (\d+)$", loaded().stdout, re.MULTILINE)
+        require(after is not None and after[1] == before[1] and definition.read_bytes() == original
+                and os.path.samestat(original_file, definition.stat()),
+                "The second reconciliation reloaded or rewrote the current job")
+        job = plistlib.loads(original)
+        require(job["WorkingDirectory"] == str(data.parent) and "UserName" not in job
+                and stat.S_IMODE(original_file.st_mode) == 0o600 and job["RunAtLoad"] and job["KeepAlive"],
+                "The installed login definition lost its verified private worktree scope")
+        for operation in ((), ("--remove",)):
+            require("A different login definition" in run(*operation, expected=2, report=".mailbox/other.jsonl")
+                    and definition.read_bytes() == original,
+                    "A different configuration replaced or removed the existing login definition")
+        require(run("--remove") == "removed" and run("--remove") == "absent"
+                and not definition.exists() and loaded().returncode != 0
+                and later_definition.exists() and later_loaded().returncode == 0,
+                "Removing one exact login job affected the other authorized worktree")
+    require(not later_definition.exists() and later_loaded().returncode != 0,
+            "A native fixture registration remained after cleanup")
+    print("The host registered both scopes, reused the running job, and removed each exact native registration.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -2380,6 +2483,7 @@ def main():
     mode.add_argument("--linked-custom-store", action="store_true", help="discover later enrollments in an explicit CLI store")
     mode.add_argument("--linked-enrolled-store", action="store_true", help="reconcile a retained profile through the rebuilt CLI")
     mode.add_argument("--linked-ownership", action="store_true", help="prove exclusive host ownership through the rebuilt CLI")
+    mode.add_argument("--launchd-reconcile", action="store_true", help="reconcile real macOS login jobs in fixture worktrees")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     mode.add_argument("--worktree-legacy-catalog", action="store_true", help="recover a legacy role in an explicit worktree")
@@ -2396,6 +2500,8 @@ def main():
         parser.error("--worktree-startup requires --launchd or --launchd-native")
     if args.discover_saved_store and not args.worktree_startup:
         parser.error("--discover-saved-store requires --worktree-startup")
+    if args.launchd_reconcile and sys.platform != "darwin":
+        parser.error("--launchd-reconcile requires macOS")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mailbox-host-supervisor.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
@@ -2434,6 +2540,8 @@ def main():
         probe_linked_enrolled_store(rb, work)
     elif args.linked_ownership:
         probe_linked_ownership(rb, work)
+    elif args.launchd_reconcile:
+        probe_login_reconciliation(rb, work)
     elif args.linked_reminder_delivery:
         probe_linked_reminder_delivery(rb, work)
     elif args.legacy_catalog or args.worktree_legacy_catalog:

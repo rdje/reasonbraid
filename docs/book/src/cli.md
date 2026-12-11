@@ -2278,6 +2278,46 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_superviso
 
 System startup and automatic host-wide registration remain to be verified.
 
+#### Reconcile a verified mailbox job at macOS login
+
+The host can register one mailbox supervisor for an authorized worktree
+in the current macOS login account. Use the worktree fingerprint approved
+by the host. To display the fingerprint, run this from the verified Git
+root.
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --ownership-worktree-id
+```
+
+Run the following from the same authorized root. The host supplies the
+approved fingerprint, the worktree-relative paths and the shared
+ownership registry. The report directory must already exist and
+the report and CLI state must be Git-ignored.
+
+```bash
+PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
+  python3 -B "$REASONBRAID_CHECKOUT/deploy/reconcile_mailbox_launch_agent.py" \
+  --if-worktree "$WORKTREE_ID" --ownership-state-dir "$OWNERSHIP_DIR" \
+  --saved-state-dir .project-data/cli --report-file .project-data/mailboxes/supervisor.jsonl
+```
+
+Omit `--saved-state-dir` to discover the default `.reasonbraid-cli`
+store, or use `--catalog` to select an existing private worktree catalog.
+A new job reports `{"state":"loaded","label":"…"}`. Repeating the same
+configuration for a loaded job reports `present` and reuses its native
+process. Add `--remove` to the same command and environment to remove that
+exact registration. The output state is `removed` or `absent`. If a
+different definition already uses the label, the command reports a
+conflict and preserves that definition.
+
+The job can discover the selected store when it first appears. Existing
+and later enrollments use the same job. macOS stores the required
+registration metadata in the login account's `Library/LaunchAgents`.
+The peer's saved state, report and shared ownership registry stay on the
+project volume. System boot and fleet activation have separate acceptance
+checks. [Apple login registration](https://developer.apple.com/documentation/servicemanagement/updating-helper-executables-from-earlier-versions-of-macos)
+
 To check discovery from a fresh worktree, use the rebuilt checkout CLI
 and run the isolated fixture. It runs the emitted macOS command on
 macOS, enrolls through the normal CLI, and checks restart and stop retention.

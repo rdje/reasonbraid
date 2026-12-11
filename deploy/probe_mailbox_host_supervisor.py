@@ -13,6 +13,7 @@ from pathlib import Path
 import plistlib
 import pwd
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -1661,9 +1662,12 @@ def probe_linked_ownership(rb, work):
         _, env = bindings[scope]
         arguments = command if startup is None else startup["ProgramArguments"]
         environment = env if startup is None else {**env, **startup["EnvironmentVariables"]}
-        result = subprocess.run([*arguments, option], cwd=scope, env=environment,
+        options = [option] if isinstance(option, str) else option
+        result = subprocess.run([*arguments, *options], cwd=scope, env=environment,
                                 capture_output=True, text=True, timeout=20)
         require(result.returncode == expected_exit, result.stderr or result.stdout)
+        if expected_exit == 2:
+            return result.stderr
         return json.loads(result.stdout if startup is None else report.read_text().splitlines()[-1])
 
     def listener(scope, *arguments):
@@ -1678,7 +1682,7 @@ def probe_linked_ownership(rb, work):
         return not owner["owned"] and owner.get("supervisor_gap") is None
 
     def stop_if_owned(scope):
-        if not released(scope):
+        if (scope / ".mailbox/cli/state.json").is_file() and not released(scope):
             listener(scope, "stop")
             wait_for(lambda: released(scope), f"the fixture listener in {scope.name} to stop")
 
@@ -1728,6 +1732,12 @@ def probe_linked_ownership(rb, work):
                     and competing["host_ownership"] == conflict and status(original)["owner"] == ready["owner"],
                     "Read-only conflict health obscured or changed live ownership")
 
+            destination = run(contender, "--ownership-worktree-id", 0)["worktree_id"]
+            prepare_transfer = ["--prepare-owner-transfer", alias, "--transfer-destination", destination]
+            accept_transfer = ["--accept-owner-transfer", alias]
+            require("exact retained native exit" in run(original, prepare_transfer, 2),
+                    "A live owner authorized transfer before its exact exit")
+
             registration = ready["owner"]["worker"]["registration"]
             stopped = listener(original, "stop", "--session-exit", "--if-registration", registration,
                                "--native-session", f"pi:{session}")
@@ -1741,7 +1751,60 @@ def probe_linked_ownership(rb, work):
             still_rejected, = run(contender, "--once", 1)["enrollments"]
             require(still_rejected["host_ownership"] == conflict and released(contender),
                     "The competing scope took over after the original session exited")
-    print("The rebuilt CLI retained exact mailbox ownership across worktrees and refused takeover after native exit.")
+
+            prepared = run(original, prepare_transfer, 0)
+            require(prepared == {"state": "prepared", "owner": held["owner"]}
+                    and run(original, prepare_transfer, 0) == prepared,
+                    "The released owner did not authorize one durable destination")
+            pending, = run(original, "--check-health", 1)["mailboxes"]
+            require(pending["compliance"]["reason"] == "ownership_transfer_pending"
+                    and "native_session" not in pending["host_ownership"]["owner"]
+                    and run(original, "--once", 1)["enrollments"][0]["host_ownership"]["state"] == "transfer_pending"
+                    and run(contender, "--once", 1)["enrollments"][0]["host_ownership"]["state"] == "transfer_pending",
+                    "Prepared transfer allowed automatic startup or published private authorization fields")
+            require("authorization does not match" in run(original, accept_transfer, 2),
+                    "The source worktree accepted its outgoing authorization")
+            unavailable_profile = profile.with_name("unavailable-profile.json")
+            profile.rename(unavailable_profile)
+            try:
+                require(run(original, ["--cancel-owner-transfer", alias], 0) == {
+                    "state": "cancelled", "owner": held["owner"],
+                } and run(contender, "--once", 1)["enrollments"][0]["host_ownership"] == conflict,
+                        "Cancelling transfer with an unavailable profile lost the original owner")
+            finally:
+                unavailable_profile.rename(profile)
+            require(run(original, prepare_transfer, 0) == prepared, "The exact release could not prepare again")
+
+            original_state = original / ".mailbox/cli"
+            destination_state = contender / ".mailbox/cli"
+            copied = contender / ".mailbox/copied"
+            shutil.copytree(original_state, copied)
+            shutil.copy2(profile, contender / ".mailbox/onboarding.json")
+            require("authorization does not match" in run(
+                contender, [*accept_transfer, "--saved-state-dir", ".mailbox/copied"], 2),
+                "A fresh physical copy of the exact stopped mailbox accepted the transfer")
+
+            retained_bytes = (original_state / "state.json").read_bytes()
+            prior_destination = contender / ".mailbox/prior-cli"
+            destination_state.rename(prior_destination)
+            original_state.rename(destination_state)
+            transferred = run(contender, accept_transfer, 0)
+            require(transferred["state"] == "transferred" and transferred["owner"]["worktree"] == contender.name
+                    and (destination_state / "state.json").read_bytes() == retained_bytes
+                    and run(contender, accept_transfer, 0) == {**transferred, "state": "owned"},
+                    "Exact transfer changed the saved mailbox or could not replay")
+            new_health, = run(contender, "--check-health", 1)["enrollments"]
+            new_stop, = run(contender, "--once", 0)["enrollments"]
+            require(new_health["lifecycle"]["state"] == "expected_session_exit"
+                    and new_health["compliance"]["state"] == "intentional_exit"
+                    and new_stop["host_ownership"] == {**transferred, "state": "owned"}
+                    and "stopped" in new_stop["detail"] and released(contender),
+                    "The new worktree lost the exact exit or restarted the transferred mailbox")
+            prior_destination.rename(original_state)
+            old_start, = run(original, "--once", 1)["enrollments"]
+            require(old_start["host_ownership"]["state"] == "conflict" and released(original),
+                    "The old worktree recovered after its ownership moved")
+    print("The rebuilt CLI refused competing worktrees and verified the explicit same-store transfer after native exit.")
 
 
 def probe_linked_reminder_delivery(rb, work):

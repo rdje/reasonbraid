@@ -15,6 +15,18 @@ from mailbox_worktree import local_path, require_ignored_paths, require_named_wo
 
 KEY = re.compile(r"[0-9a-f]{64}")
 OWNER_FIELDS = {"scope", "worktree", "state_directory"}
+TRANSFER_FIELDS = {"destination_worktree", "physical_store", "native_session"}
+
+
+def physical_fingerprint(identity):
+    return sha256(json.dumps(identity).encode()).hexdigest()
+
+
+def worktree_fingerprint(worktree):
+    path, root = worktree
+    require_named_worktree(path, root)
+    metadata = root.check()
+    return physical_fingerprint((metadata.st_dev, metadata.st_ino))
 
 
 def store_owner(worktree, state_directory, expected_identity=None):
@@ -28,19 +40,24 @@ def store_owner(worktree, state_directory, expected_identity=None):
         if (expected_identity is not None and state_identity != expected_identity) or not state.still_named_by(root):
             raise ValueError("The mailbox state directory changed during ownership inspection.")
         identity = [root_stat.st_dev, root_stat.st_ino, *state_identity]
-        return {"scope": sha256(json.dumps(identity).encode()).hexdigest(), "worktree": workspace.name,
+        return {"scope": physical_fingerprint(identity), "worktree": workspace.name,
                 "state_directory": path.relative_to(workspace).as_posix()}
 
 
 def owner_bytes(owner):
-    if (not isinstance(owner, dict) or set(owner) != OWNER_FIELDS
-            or any(not isinstance(value, str) or not value or "\0" in value for value in owner.values())
+    if (not isinstance(owner, dict) or not OWNER_FIELDS <= owner.keys() <= OWNER_FIELDS | {"transfer"}
+            or any(not isinstance(owner[key], str) or not owner[key] or "\0" in owner[key] for key in OWNER_FIELDS)
             or not KEY.fullmatch(owner["scope"]) or len(owner["worktree"].encode()) > 255
             or "/" in owner["worktree"] or len(owner["state_directory"].encode()) > 4096):
         raise ValueError("Invalid mailbox host owner.")
     path = Path(owner["state_directory"])
     if path.is_absolute() or ".." in path.parts or path.as_posix() != owner["state_directory"]:
         raise ValueError("Invalid mailbox host owner state directory.")
+    if "transfer" in owner:
+        handoff = owner["transfer"]
+        if (not isinstance(handoff, dict) or set(handoff) != TRANSFER_FIELDS
+                or any(not isinstance(value, str) or not KEY.fullmatch(value) for value in handoff.values())):
+            raise ValueError("Invalid mailbox host transfer authorization.")
     return (json.dumps(owner, sort_keys=True) + "\n").encode()
 
 
@@ -101,7 +118,19 @@ def claim_mailbox_owner(store, binding, requested):
 @contextmanager
 def hold_mailbox_claim(store, binding, requested):
     """Keep the binding lock held while the admitted operation runs."""
-    encoded = owner_bytes(requested)
+    owner_bytes(requested)
+    if "transfer" in requested:
+        raise ValueError("A recovery claim cannot authorize an ownership transfer.")
+    with locked_owner_record(store, binding) as (current, publish):
+        if current is None:
+            publish(requested)
+            current = requested
+        yield current
+
+
+@contextmanager
+def locked_owner_record(store, binding):
+    """Read and publish the exact registry decision under the binding lock."""
     root, _ = store
     with ownership_directory(store, binding) as (directory, record, lock):
         descriptor = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
@@ -117,13 +146,17 @@ def hold_mailbox_claim(store, binding, requested):
 
             require_current_lock()
             current = read_owner(directory, record)
-            if current is None:
+
+            def publish(owner):
+                encoded = owner_bytes(owner)
                 temporary = f"owner-{uuid4().hex}.pending"
                 require_ignored_paths((ROOT, root), ROOT / directory.relative / temporary)
                 directory.create_file(temporary, encoded)
                 try:
                     require_named_ownership(store)
                     require_current_lock()
+                    if read_owner(directory, record) != current:
+                        raise ValueError("The mailbox owner changed during admission.")
                     os.replace(temporary, record, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
                     os.fsync(directory.fd)
                 finally:
@@ -131,8 +164,7 @@ def hold_mailbox_claim(store, binding, requested):
                         os.unlink(temporary, dir_fd=directory.fd)
                     except FileNotFoundError:
                         pass
-                current = requested
-            yield current
+            yield current, publish
             require_current_lock()
         finally:
             os.close(descriptor)

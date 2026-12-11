@@ -19,7 +19,8 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
 from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
-from mailbox_host_ownership import hold_mailbox_claim, mailbox_owner, open_ownership_store, require_named_ownership, store_owner
+from mailbox_host_ownership import (hold_mailbox_claim, locked_owner_record, mailbox_owner, open_ownership_store,
+                                    physical_fingerprint, require_named_ownership, store_owner, worktree_fingerprint)
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory, worktree_root
 
 
@@ -172,7 +173,7 @@ def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None):
 
 
 @contextmanager
-def assess_ownership(store, enrollment, evidence, worktree, *, claim=False):
+def assess_ownership(store, enrollment, evidence, worktree, *, claim=False, hold=False):
     if "binding" not in evidence:
         yield {"state": "unavailable", "reason": "binding_unverified"}
         return
@@ -186,6 +187,8 @@ def assess_ownership(store, enrollment, evidence, worktree, *, claim=False):
         try:
             if claim:
                 owner = stack.enter_context(hold_mailbox_claim(store, binding, candidate))
+            elif hold:
+                owner, _ = stack.enter_context(locked_owner_record(store, binding))
             else:
                 owner = mailbox_owner(store, binding)
         except BlockingIOError:
@@ -196,6 +199,9 @@ def assess_ownership(store, enrollment, evidence, worktree, *, claim=False):
             return
         if owner is None:
             yield {"state": "unclaimed", "candidate": candidate}
+        elif "transfer" in owner:
+            yield {"state": "transfer_pending", "owner": {key: value for key, value in owner.items() if key != "transfer"},
+                   "candidate": candidate}
         elif owner["scope"] != candidate["scope"]:
             yield {"state": "conflict", "owner": owner, "candidate": candidate}
         else:
@@ -316,6 +322,54 @@ def enrollment_health(enrollment, native_session, worktree=None, ownership_store
             evidence["host_ownership"] = ownership
             evidence["ok"] = evidence["ok"] and ownership["state"] == "owned"
     return evidence
+
+
+def change_mailbox_owner(store, worktree, enrollment, action, destination):
+    binding = enrollment_health(enrollment, None, worktree).get("binding")
+    if binding is None:
+        raise ValueError("The selected mailbox binding could not be verified.")
+    path = local_path(enrollment["state_directory"], worktree)
+    with (locked_owner_record(store, binding) as (current, publish),
+          worktree_directory(path, worktree, private=True) as selected):
+        if current is None:
+            raise ValueError("The mailbox has no retained owner to transfer.")
+        evidence = enrollment_health(enrollment, None, worktree)
+        identity = selected.check()
+        state_identity = (identity.st_dev, identity.st_ino)
+        if evidence.get("binding") != binding or evidence.get("_state_identity") != state_identity:
+            raise ValueError("The exact mailbox or its saved store changed during transfer.")
+        owner = store_owner(worktree, enrollment["state_directory"], state_identity)
+        pending = current.get("transfer")
+        if action == "accept" and pending is None and owner == current:
+            return {"state": "owned", "owner": owner}
+        if action != "accept" and current["scope"] != owner["scope"]:
+            raise ValueError("Only the retained mailbox owner can prepare or cancel a transfer.")
+        decision = "cancelled"
+        if action != "cancel":
+            session = evidence.get("_session_key")
+            if (session is None or evidence["supervision"]["state"] != "absent"
+                    or evidence["lifecycle"]["state"] != "expected_session_exit"):
+                raise ValueError("Transfer requires the exact retained native exit and no running listener.")
+            worktree_key = worktree_fingerprint(worktree)
+            proof = {"destination_worktree": worktree_key, "physical_store": physical_fingerprint(state_identity),
+                     "native_session": session}
+            if action == "accept":
+                if pending != proof or current["scope"] == owner["scope"]:
+                    raise ValueError("The authorization does not match this worktree, physical store and native session.")
+                decision = "transferred"
+            else:
+                if destination == worktree_key:
+                    raise ValueError("Choose a different destination worktree for the transfer.")
+                handoff = {**proof, "destination_worktree": destination}
+                if pending is not None and pending != handoff:
+                    raise ValueError("Cancel the existing authorization before preparing a different transfer.")
+                owner = {**owner, "transfer": handoff}
+                decision = "prepared"
+        if owner != current:
+            if not selected.still_named_by(worktree[1]):
+                raise ValueError("The saved mailbox store moved during transfer.")
+            publish(owner)
+        return {"state": decision, "owner": {key: value for key, value in owner.items() if key != "transfer"}}
 
 
 def saved_roles(enrollment, worktree=None):
@@ -489,18 +543,19 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
                 return {**outcome, "state": state}
             if not sender_directory.still_named_by(root):
                 return {**outcome, "state": "state_unavailable"}
-            if ownership_store is not None:
-                with assess_ownership(ownership_store, enrollment, current, worktree) as ownership:
-                    if ownership["state"] != "owned":
-                        return {**outcome, "state": "stale_reservation"}
-            try:
-                message_id = send_reserved_reminder(sender, target, reservation["idempotency_key"], worktree)
-            except (OSError, ValueError, subprocess.TimeoutExpired):
-                return {**outcome, "state": "send_unconfirmed"}
-            try:
-                settle(message_id, time.time_ns())
-            except (OSError, ValueError):
-                return {**outcome, "state": "settlement_unconfirmed"}
+            ownership_context = (assess_ownership(ownership_store, enrollment, current, worktree, hold=True)
+                                 if ownership_store is not None else nullcontext())
+            with ownership_context as ownership:
+                if ownership is not None and ownership["state"] != "owned":
+                    return {**outcome, "state": "stale_reservation"}
+                try:
+                    message_id = send_reserved_reminder(sender, target, reservation["idempotency_key"], worktree)
+                except (OSError, ValueError, subprocess.TimeoutExpired):
+                    return {**outcome, "state": "send_unconfirmed"}
+                try:
+                    settle(message_id, time.time_ns())
+                except (OSError, ValueError):
+                    return {**outcome, "state": "settlement_unconfirmed"}
             return {**outcome, "state": "accepted", "message_id": message_id}
     except (OSError, ValueError):
         return {**outcome, "state": "state_unavailable"}
@@ -748,6 +803,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="make one supervisor pass and exit")
     mode.add_argument("--check-health", action="store_true", help="inspect current enrollment health once")
+    mode.add_argument("--ownership-worktree-id", action="store_true", help="print the selected worktree fingerprint")
+    mode.add_argument("--prepare-owner-transfer", metavar="ROLE", help="authorize a released mailbox to move")
+    mode.add_argument("--accept-owner-transfer", metavar="ROLE", help="accept the authorized relocated mailbox")
+    mode.add_argument("--cancel-owner-transfer", metavar="ROLE", help="revoke a pending authorization at its source")
+    parser.add_argument("--transfer-destination", help="fingerprint from the authorized destination worktree")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
     args = parser.parse_args()
@@ -755,10 +815,32 @@ def main():
         parser.error("--interval must be positive and finite")
     if args.catalog is None and args.send_reminders:
         parser.error("--send-reminders requires a catalog with a configured sender")
+    transfer = next(((action, role) for action, role in (("prepare", args.prepare_owner_transfer),
+                    ("accept", args.accept_owner_transfer), ("cancel", args.cancel_owner_transfer))
+                     if role is not None), None)
+    if args.transfer_destination is not None and args.prepare_owner_transfer is None:
+        parser.error("--transfer-destination requires --prepare-owner-transfer")
+    if args.prepare_owner_transfer is not None and not re.fullmatch(r"[0-9a-f]{64}", args.transfer_destination or ""):
+        parser.error("--prepare-owner-transfer requires the exact --transfer-destination worktree fingerprint")
+    if args.ownership_worktree_id and not args.worktree:
+        parser.error("--ownership-worktree-id requires --worktree")
+    if transfer is not None and (not args.worktree or args.ownership_state_dir is None or args.catalog is not None
+                                 or not saved_name(transfer[1])):
+        parser.error("owner transfer requires --worktree, --ownership-state-dir and one saved role")
     try:
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
+            if args.ownership_worktree_id:
+                print(json.dumps({"worktree_id": worktree_fingerprint(worktree)}))
+                return 0
             catalog = select_catalog(args.catalog, args.saved_state_dir, worktree)
+            if transfer is not None:
+                action, role = transfer
+                enrollment = {"role": role, "working_directory": ".", "state_directory": catalog.directory}
+                with ownership_configuration(args.ownership_state_dir, worktree, shutil.which("rb")) as store:
+                    outcome = change_mailbox_owner(store, worktree, enrollment, action, args.transfer_destination)
+                print(json.dumps(outcome))
+                return 0
             report_path = local_path(args.report_file, worktree) if args.report_file is not None else None
             compliance_state = local_path(args.compliance_state_dir, worktree) if args.compliance_state_dir is not None else None
             if compliance_state is not None:

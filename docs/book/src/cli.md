@@ -1843,6 +1843,7 @@ the enrollment or mailbox summary.
 | `owned` | This worktree and store match the retained owner. Supervision, pairing and lifecycle still determine health. |
 | `unclaimed` | Health found a verified binding without an owner record. |
 | `conflict` | The report includes the retained `owner` and this worktree's `candidate`. Recovery refuses a competing start and health routes it to host attention. |
+| `transfer_pending` | The released owner authorized a destination. Automatic recovery and reminders wait for acceptance or cancellation. |
 | `unavailable` | The binding, physical store or registry could not be verified, or the claim lock was busy. The row gives a reason. |
 
 Only the verified scope can qualify for a compliance reminder. Reports
@@ -1851,12 +1852,59 @@ scope fingerprint. Keep any report file in a different directory from
 the ownership records. The rebuilt CLI passed a two-worktree check
 with an isolated mailbox. The emitted macOS command started the first
 listener. The second worktree reported `ownership_conflict` and could
-not acquire the mailbox before or after the first one's recorded native
-exit. Fleet rollout remains pending.
+acquire the mailbox only after verified native exit and an explicit
+same-store transfer. Fleet rollout remains pending.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership
 ```
+
+#### Transfer a released mailbox to another worktree
+
+Use the same private host ownership registry in both worktrees. Obtain
+the destination fingerprint from the destination worktree root.
+
+```bash
+destination=$(python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --ownership-worktree-id | jq -er .worktree_id)
+```
+
+After the source has recorded the exact enrolled session's native exit
+and its listener has stopped, prepare the move from the source worktree.
+`ROLE` is its exact saved mailbox name. `OWNERSHIP_DIR` is relative to
+the ReasonBraid checkout and `MAILBOX_STATE_DIR` to the selected worktree.
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --ownership-state-dir "$OWNERSHIP_DIR" --saved-state-dir "$MAILBOX_STATE_DIR" \
+  --prepare-owner-transfer "$ROLE" --transfer-destination "$destination"
+```
+
+Relocate the existing private saved CLI directory to an unused, ignored
+destination on the same volume. Keep the referenced authorized wake
+profile available at its saved worktree-relative path. The destination
+uses the original physical directory and retained native stop evidence.
+Accept from the destination root, using the destination-relative state
+directory in `MAILBOX_STATE_DIR`.
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --ownership-state-dir "$OWNERSHIP_DIR" --saved-state-dir "$MAILBOX_STATE_DIR" \
+  --accept-owner-transfer "$ROLE"
+```
+
+Acceptance changes the registry owner and keeps the intentional stop.
+The next verified native start or resume can recover the same mailbox.
+A repeated acceptance returns the retained destination owner. The
+authorization requires the selected worktree, original physical store,
+and matching saved native session. A filesystem copy gets a different
+physical identity and cannot use the authorization.
+
+To cancel a pending transfer, use `--cancel-owner-transfer "$ROLE"`
+with the same registry from the source worktree and its original saved
+directory. Cancellation keeps the source as owner and can run while the
+wake profile is unavailable. Transfer across a host reboot or volume
+remount remains to be qualified.
 
 #### Retain host compliance observations
 

@@ -55426,14 +55426,19 @@ silently promoted.
                                 keep health observation read-only. Verify the
                                 runtime path through the scoped supervisor.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2`
-                              Status: `pending` — transfer the exact released owner under the registry lock.
-                              Owner: engineering after launch serialization.
+                              Status: `done` — verified exact released-owner transfer under the registry lock.
+                              Owner: engineering, REASONBRAID-REPAIR-2214 after clean `a261f38dc`.
                               Acceptance: use fresh source release evidence and
                                 explicit authority for the destination scope.
                                 Preserve intentional stop and saved-session
                                 evidence, and qualify the normal transfer path.
                                 Prevent the old scope from dispatching a
                                 reminder after its authority transfers.
+                                Initial transfer scope: authorize one exact
+                                destination worktree, then relocate the same
+                                private saved-state directory on the same
+                                volume. Verify the retained native exit at the
+                                destination. Reject copied or unrelated stores.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3`
                               Status: `pending` — qualify identity continuity across remount or reboot.
                               Owner: engineering, native host and volume identity proof before live rollout.
@@ -56920,7 +56925,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2` | `pending` | Transfer the exact released watcher owner and preserve lifecycle evidence. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3` | `pending` | Qualify the ownership identity across reboot or remount before live conversion. |
+| 1vin127 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2` | `done` | Verified exact authorized transfer, cancellation and continued stop across two worktrees. |
 | 1vin126 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.1` | `done` | Verified that an admitted watcher startup keeps the binding lock and health stays read-only. |
 | 1ops7 | `PEER-COLLAB.6.6.1.4.1.2` | `done` | Verified overlapping shared grants and exact releases under one memory budget. |
 | 1ops6 | `PEER-COLLAB.6.6.1.4.1.1` | `done` | Verified the 88% ceiling and stricter operator caps. |
@@ -104751,3 +104757,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` exited 0 with the rebuilt CLI. The emitted macOS definition passed validation, and the two-worktree control rejected competing startup after the exact native exit.
 - [x] **LOCKSTEP** — Document the startup lock lifetime, busy recovery, and read-only health behavior in the CLI chapter.
 - Commit: REASONBRAID-REPAIR-2213 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2214 | Transfer released watcher ownership to the exact authorized worktree
+- Behavior: prepare an explicit transfer using the original owner's verified native exit, keep automatic recovery and reminders held during the move, and accept the same physical saved store only in the selected destination with the matching native session. Retain the stop and support repeat acceptance or cancellation at the source.
+- Limits: the rebuilt CLI verified a same-volume relocation through isolated worktrees and fixture mailboxes. Native reboot or remount, full harness qualification, and fleet activation remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The first owner remained pinned after verified exit. Clearing its registry record would let an unrelated scope claim the binding and could lose local native lifecycle evidence.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` exited 0. It refused transfer from a live source and a copied store, verified cancellation with an unavailable profile, moved the same store, accepted and replayed the exact handoff, retained the native stop, and refused recovery from the former worktree.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed the private registry and in-flight startup controls. The rebuilt CLI's `--linked-reminder-delivery` probe delivered and settled an exact notice.
+- [x] **LOCKSTEP** — Document worktree identification, source preparation, same-volume move, acceptance, and cancellation in the CLI chapter.
+- Commit: REASONBRAID-REPAIR-2214 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2).

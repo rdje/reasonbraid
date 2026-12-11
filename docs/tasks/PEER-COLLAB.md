@@ -55957,12 +55957,19 @@ silently promoted.
                     native ownership from an observed native recovery. Keep
                     queued mail and readiness state during the refusal.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.4`
-                  Status: `pending` — verify recurring Codex wake through an adopted host-managed watcher.
-                  Owner: engineering, native Codex readiness qualification.
+                  Status: `done` — verified recurring stock Codex wake through an adopted host-managed watcher.
+                  Owner: engineering, REASONBRAID-REPAIR-2233 after clean `627522a9f`.
                   Acceptance: exercise a previously enrolled Codex fixture through
                     the real host supervisor and stock app-server. Confirm two
                     eligible arrivals across ordinary idle returns through one
                     exact managed worker. Use isolated mailbox and model endpoints.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.5`
+                  Status: `pending` — verify recurring Claude Code wake through an adopted host-managed watcher.
+                  Owner: engineering, native Claude Code readiness qualification.
+                  Acceptance: exercise a previously enrolled Claude Code fixture
+                    using the host supervisor and stock harness. Confirm two
+                    eligible arrivals across ordinary idle returns through one
+                    exact managed worker and its normal native route.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -57180,7 +57187,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.4` | `pending` | Verify recurring idle Codex wake through the host-managed listener and stock app-server. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.5` | `pending` | Verify recurring Claude Code wakes through a recovered watcher and the stock harness. |
+| 1wake4 | `PEER-COLLAB.7.3.1.9.7.4.4.4` | `done` | Verified two recurring Codex wakes and exact receipts in the same attached thread. |
 | 1wake3 | `PEER-COLLAB.7.3.1.9.7.4.4.3` | `done` | Verified unconfirmed early exit and retained exact native ownership for rapid successful wake. |
 | 1wake2 | `PEER-COLLAB.7.3.1.9.7.4.4.2` | `done` | Verified two recurring native Pi wakes through one recovered watcher. |
 | 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `pending` | Apply scoped pressure recovery to an exact managed workload. |
@@ -105261,3 +105269,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --retained-repeat` exited 0 with the same managed worker, two exact settled receipts and ordinary returns across the saved enrollment. The focused Rust package format check passed.
 - [x] **LOCKSTEP** — The Pi chapter explains early refusal, retained ownership evidence and the two native diagnostic controls.
 - Commit: REASONBRAID-REPAIR-2232 (leaf PEER-COLLAB.7.3.1.9.7.4.4.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.4
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2233 | Verify recurring stock Codex wake after host recovery
+- Behavior: the stock qualification fixture starts from a saved Codex role and a host-provided profile. The host supervisor recovers the managed listener. Two arrivals each start and complete one inbox-check turn in the same attached Codex thread. The listener remains ready and settles the exact message receipt after each turn.
+- Limits: verified stock Codex 0.175.0 with a saved fixture enrollment, host recovery, stock App Server and terminal, and loopback mail and model endpoints. The check qualifies this recurring Codex path. Whole-host startup and fleet readiness remain separate work.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing stock attached-thread fixture exercised first enrollment and one idle arrival. The saved-role supervisor controls did not verify repeat turn activation in a previously enrolled native Codex thread.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --retained-wake` exited 0 with two distinct completed turns in the same attached thread, exact settled receipts for both arrivals, a ready unchanged worker, unchanged saved state and both questions still queued.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --enrolled-wake` exited 0 after the shared fixture changes and verified first enrollment, one native wake and retained mail.
+- [x] **LOCKSTEP** — The harness chapter describes the repeat Codex control, its observed lifecycle and the remaining rollout scope.
+- Commit: REASONBRAID-REPAIR-2233 (leaf PEER-COLLAB.7.3.1.9.7.4.4.4).

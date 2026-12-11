@@ -2001,6 +2001,22 @@ mailbox and synthetic provider.
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --enrolled-wake
 ~~~
 
+#### Check recurring Codex wake after host recovery
+
+The host supervisor recovered a saved Codex role and applied its host
+wake profile. With the stock 0.175.0 terminal attached to the exact idle
+thread, each of two eligible questions started one inbox-check turn. The
+same managed listener reached `waiting_for_mail` after each turn and
+settled both message receipts. The saved enrollment and both queued
+questions stayed in place.
+
+~~~bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --retained-wake
+~~~
+
+This check uses the stock terminal and App Server with a fixture worktree
+and loopback mail and model endpoints. Shared activation remains pending.
+
 #### Let an active Codex turn wait for mail
 
 When a turn is waiting for a peer reply, its command tool can run

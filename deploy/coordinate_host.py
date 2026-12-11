@@ -452,13 +452,36 @@ def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER):
     """, (now, peak_limit)).fetchone()
 
 
+def describe_wait(active, now, reason, minimum_release_bytes):
+    reservations = [
+        {"grant_id": row["grant_id"], "role": row["role"], "peak_bytes": row["peak_bytes"],
+         "expected_end": row["expected_end"], "overdue": row["expected_end"] <= now}
+        for row in active
+    ]
+    forecast = None
+    if minimum_release_bytes is not None:
+        remaining = minimum_release_bytes
+        release_ids = []
+        upcoming = sorted((row for row in reservations if not row["overdue"]), key=lambda row: row["expected_end"])
+        for row in upcoming:
+            release_ids.append(row["grant_id"])
+            remaining -= row["peak_bytes"]
+            if remaining <= 0:
+                forecast = {"at": row["expected_end"], "release_grant_ids": release_ids}
+                break
+    return {"reason": reason, "reservations": reservations, "minimum_release_bytes": minimum_release_bytes,
+            "forecast": forecast}
+
+
 def grant(db, max_used_percent, now, read_memory, clock):
     require_memory_cap(max_used_percent)
     if db is None:
         return {"decision": "no_waiting_request"}
     active = held_grants(db)
+    reserved_peak = sum(row["peak_bytes"] for row in active)
     if active and not active[0]["shared"]:
-        return {"decision": "held", "request": describe(active[0], now)}
+        return {"decision": "held", "request": describe(active[0], now),
+                "wait": describe_wait(active, now, "exclusive", reserved_peak)}
     candidate = next_candidate(db, now)
     memory = sample_host_memory(read_memory, now, clock) if candidate is not None else None
     capacity = {}
@@ -480,6 +503,8 @@ def grant(db, max_used_percent, now, read_memory, clock):
                   "holders": [describe(row, now) for row in active]}
         if candidate is not None:
             report["waiting_request"] = describe(candidate, now)
+            observed_at = memory["sampled_at"] if memory is not None else now
+            report["wait"] = describe_wait(active, observed_at, "exclusive", reserved_peak)
         return report
     if candidate is None:
         next_time = db.execute(f"SELECT min(earliest_at) FROM requests WHERE {QUEUED}").fetchone()[0]
@@ -489,14 +514,19 @@ def grant(db, max_used_percent, now, read_memory, clock):
     if memory is None:
         return {"decision": "memory_unavailable", "request": describe(candidate, now)}
     sampled_at = memory["sampled_at"]
-    reserved_peak = sum(row["peak_bytes"] for row in active)
     estimate = memory["used_bytes"] + reserved_peak + candidate["peak_bytes"]
     evidence = {**memory, "projected_used_bytes": estimate, "reserved_peak_bytes": reserved_peak,
                 "max_used_percent": max_used_percent}
     if memory["pressure_level"] != 1:
         return {**capacity, "decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
     if 100 * estimate > max_used_percent * memory["total_bytes"]:
-        return {**capacity, "decision": "insufficient_headroom", "request": describe(candidate, now), "memory": evidence}
+        remaining = max_used_percent * memory["total_bytes"] // 100 - memory["used_bytes"] - candidate["peak_bytes"]
+        if remaining < 0:
+            wait = describe_wait(active, sampled_at, "measured_memory", None)
+        else:
+            wait = describe_wait(active, sampled_at, "reserved_capacity", reserved_peak - remaining)
+        return {**capacity, "decision": "insufficient_headroom", "request": describe(candidate, now),
+                "memory": evidence, "wait": wait}
     expected_end = sampled_at + candidate["duration_seconds"]
     if expected_end > MAX_SQL_INTEGER:
         raise ValueError("The requested duration exceeds the timestamp storage range.")

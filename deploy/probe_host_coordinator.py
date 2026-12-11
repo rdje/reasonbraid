@@ -260,6 +260,55 @@ def probe_infeasible_peaks(run, now):
     still_queued = run("status", "--request", above_ceiling, now=now + 6)["request"]
     require(still_queued["state"] == "ready" and still_queued["grant_id"] is None,
             "Absolute capacity refusal cancelled or granted a queued job")
+    run("release", reconsidered["request"]["grant_id"], now=now + 7)
+    run("cancel", above_ceiling, now=now + 7)
+
+
+def probe_reservation_wait(run, submission, now):
+    holders = []
+    for peak, duration in ((45, 5), (30, 20), (20, 40)):
+        run(*submission(str(uuid4()), peak, duration), "--shared", now=now)
+        granted = run("grant", now=now)
+        require(granted["decision"] == "granted", "The wait fixture could not establish its reservations")
+        holders.append(granted["request"])
+    grant_ids = [row["grant_id"] for row in holders]
+    waiting, later = str(uuid4()), str(uuid4())
+    run(*submission(waiting, 120), "--shared", now=now + 1)
+    run(*submission(later, 10), "--shared", now=now + 2)
+
+    result = run("grant", now=now + 2)
+    fields = ("grant_id", "role", "peak_bytes", "expected_end")
+    reservations = [dict(((key, row[key]) for key in fields), overdue=False) for row in holders]
+    require(result["decision"] == "insufficient_headroom" and result["request"]["request_id"] == waiting
+            and result["wait"] == {
+                "reason": "reserved_capacity", "minimum_release_bytes": 55,
+                "reservations": reservations,
+                "forecast": {"at": now + 20, "release_grant_ids": grant_ids[:2]},
+            }, "A reservation wait lost exact holders or reported the wrong release threshold")
+    measured = run("grant", now=now + 3, available=250)["wait"]
+    require(measured["reason"] == "measured_memory" and measured["minimum_release_bytes"] is None
+            and measured["forecast"] is None and measured["reservations"] == result["wait"]["reservations"],
+            "Held reservations obscured the measured memory shortfall")
+    overdue = run("grant", now=now + 5)
+    require(overdue["decision"] == "insufficient_headroom" and overdue["wait"]["forecast"] is None
+            and [row["overdue"] for row in overdue["wait"]["reservations"]] == [True, False, False],
+            "A needed overdue release produced an optimistic forecast or freed its reservation")
+    later_forecast = run("grant", now=now + 6, available=305)["wait"]
+    require(later_forecast["minimum_release_bytes"] == 50
+            and later_forecast["forecast"] == {"at": now + 40, "release_grant_ids": grant_ids[1:]},
+            "A forecast that could leave an overdue reservation active used it or was discarded")
+    run("release", grant_ids[0], now=now + 7)
+    short = run("grant", now=now + 8)
+    require(short["decision"] == "insufficient_headroom" and short["request"]["request_id"] == waiting
+            and short["wait"]["minimum_release_bytes"] == 10,
+            "A partial release bypassed a still-blocked waiting request")
+    run("release", grant_ids[1], now=now + 9)
+    freed = run("grant", now=now + 10)
+    require(freed["decision"] == "granted" and freed["request"]["request_id"] == waiting and "wait" not in freed,
+            "Releasing sufficient exact reservations did not let the next peer start early")
+    run("release", freed["request"]["grant_id"], now=now + 11)
+    run("release", grant_ids[2], now=now + 11)
+    run("cancel", later, now=now + 11)
 
 
 def probe(work):
@@ -366,7 +415,8 @@ def probe(work):
     require(actual_start["request"]["started_at"] == base + 2 and run("start", grant, now=base + 3)["replayed"],
             "An exact start replay changed the recorded start")
     overdue = run("grant", now=base + 61)
-    require(overdue["decision"] == "held" and overdue["request"]["state"] == "overdue",
+    require(overdue["decision"] == "held" and overdue["request"]["state"] == "overdue"
+            and overdue["wait"]["reason"] == "exclusive" and overdue["wait"]["forecast"] is None,
             "An expected end made the machine available while the holder was still running")
     require("not found" in run("release", str(uuid4()), now=base + 62, exit_code=2), "An unrelated revision released the host")
     require(run("release", grant, now=base + 62)["request"]["released_at"] == base + 62,
@@ -446,7 +496,10 @@ def probe(work):
     run(*submission(exclusive, 10), now=window + 6)
     run(*submission(later, 10), "--shared", now=window + 6)
     refused = run("grant", now=window + 7)
-    require(refused["decision"] == "held" and refused["waiting_request"]["request_id"] == exclusive,
+    require(refused["decision"] == "held" and refused["waiting_request"]["request_id"] == exclusive
+            and refused["wait"]["reason"] == "exclusive" and refused["wait"]["minimum_release_bytes"] == 110
+            and refused["wait"]["forecast"] == {"at": window + 64,
+                                               "release_grant_ids": [first_grant, replacement["grant_id"]]},
             "A waiting exclusive grant overlapped shared work or lost its queue position")
     run("release", first_grant, now=window + 8)
     require(run("grant", now=window + 9)["decision"] == "held",
@@ -469,6 +522,7 @@ def probe(work):
     run("release", stricter, now=window + 71)
     probe_peer_fairness(run, window + 72)
     probe_infeasible_peaks(run, window + 76)
+    probe_reservation_wait(run, submission, window + 90)
     probe_pressure_monitor(work)
 
 

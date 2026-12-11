@@ -3580,6 +3580,27 @@ When every ready request exceeds that limit, the decision is
 the 88% ceiling. A request that fits the absolute limit can still wait
 with `insufficient_headroom` because of measured use and held reservations.
 
+When a grant waits for headroom or exclusivity, `wait.reservations` identifies
+each held grant, its peer role, reserved peak, estimated finish, and
+whether the grant is overdue. `wait.reason` distinguishes exclusivity
+(`exclusive`), insufficient budget under the current reservations
+(`reserved_capacity`), and a shortfall even if every reservation released
+(`measured_memory`). For a shared grant, `wait.minimum_release_bytes`
+gives the reservation reduction needed at the current memory sample.
+Exclusive work requires the relevant holders to release in full, and the
+field gives their total reserved peak. A measured-memory shortfall has a
+`null` reduction because releasing reservations alone cannot cover it.
+
+For example, if a waiting shared job needs 2 GiB more reservation budget
+and grants of 1 GiB and 1.5 GiB are due to release at 10:05 and
+10:10, `wait.forecast.at` gives 10:10 as a Unix timestamp and
+`wait.forecast.release_grant_ids` names those exact grants. That forecast
+assumes those grants actually release and, for shared work, that measured
+use and other reservations stay as observed. An overdue grant still
+counts against the budget. The forecast is `null` when the remaining
+estimates cannot cover the release condition. Run `grant` again to make a
+fresh decision after the releases or a change in host usage.
+
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory
 and native pressure evidence as admission and leaves all grants intact.

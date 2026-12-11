@@ -56934,10 +56934,29 @@ silently promoted.
               Acceptance: surface requests that exceed the configured budget
                 even on an empty host and preserve the order of feasible work.
             - ID: `PEER-COLLAB.6.6.1.4.4.3`
-              Status: `pending` — protect a feasible request while using spare capacity safely.
+              Status: `active` — protect a feasible request while using spare capacity safely.
               Owner: engineering, protected waiting window and bounded overlap.
               Acceptance: show the exact held capacity preventing admission,
                 preserve a protected turn, and bound short work before it.
+              - ID: `PEER-COLLAB.6.6.1.4.4.3.1`
+                Status: `done` — verified exact reservation waits and conditional release windows.
+                Owner: engineering, REASONBRAID-REPAIR-2226 after clean `d4934502f`.
+                Acceptance: identify exact current grants, distinguish measured
+                  use from held peak estimates, and report a conditional release
+                  window only when known future estimates can satisfy the wait.
+                  Preserve existing admission and exact release authority.
+              - ID: `PEER-COLLAB.6.6.1.4.4.3.2`
+                Status: `pending` — retain a waiting peer's turn across decisions and restarts.
+                Owner: engineering, after reservation wait diagnostics.
+                Acceptance: keep the exact feasible request protected while
+                  capacity is held and remove protection on grant, cancellation
+                  or confirmed absolute infeasibility.
+              - ID: `PEER-COLLAB.6.6.1.4.4.3.3`
+                Status: `pending` — allow bounded overlapping work around a protected turn.
+                Owner: engineering, after protected turns and trusted launch enforcement.
+                Acceptance: admit compatible short work only within the known
+                  physical budget and when its enforced duration preserves the
+                  protected turn. Reassess after completion and pressure changes.
       - ID: `PEER-COLLAB.6.6.2`
         Status: `proposed` — make ReasonBraid process decisions inspectable.
         Owner: engineering after the watcher rollout and director revisit.
@@ -57089,7 +57108,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.4.3` | `pending` | Protect an admissible waiting peer and bound overlapping work around its turn. |
+| 1 | `PEER-COLLAB.6.6.1.4.4.3.2` | `pending` | Preserve the exact feasible waiting request across decisions and restarts. |
+| 1ops17 | `PEER-COLLAB.6.6.1.4.4.3.1` | `done` | Verified exact wait reasons, held grants and conditional release forecasts. |
 | 1ops16 | `PEER-COLLAB.6.6.1.4.4.2` | `done` | Verified explicit absolute capacity refusals and continued fair admission. |
 | 1ops15 | `PEER-COLLAB.6.6.1.4.4.1` | `done` | Verified durable per-peer service with compatible overlapping grants. |
 | 1vin131 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2` | `done` | Verified exact retained listener authority, intentional stop, native restart and return across an APFS remount. |
@@ -105077,3 +105097,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with exact grant authority, holder receipt order and replay. Existing temporary headroom and concurrent shared controls passed in the local probe.
 - [x] **LOCKSTEP** — The CLI chapter describes absolute peak limits, the continuing queue entry and how diagnostics differ from temporary headroom.
 - Commit: REASONBRAID-REPAIR-2225 (leaf PEER-COLLAB.6.6.1.4.4.2).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.3.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2226 | Explain coordinator waits with exact reservations and release forecasts
+- Behavior: `grant` reports wait reasons, exact held grants and their peak estimates, and the reservation reduction needed when measured use permits it. The conditional forecast gives the earliest expected release time and grant IDs sufficient for that decision. An overdue grant remains charged and contributes no predicted release.
+- Limits: forecasts depend on actual exact releases and the current measured memory and reservation set. The slice adds diagnosis without changing scheduling, reservations or release authority. Durable protected turns, bounded overlap and fleet qualification remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The CLI could report insufficient projected headroom or exclusivity without saying which held reservations accounted for the wait or whether release alone could help.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with exact reservation identities, measured-memory shortfall, forecast subset, overdue estimates, a partial release and a sufficient exact release before its estimate.
+- [x] **NO REGRESSION** — The same CLI probe verified exclusive drain, continued reservation ownership at the estimated finish, shared overlap, per-peer order and the physical cap.
+- [x] **LOCKSTEP** — The CLI chapter describes the wait fields and how to interpret forecast times and release IDs.
+- Commit: REASONBRAID-REPAIR-2226 (leaf PEER-COLLAB.6.6.1.4.4.3.1).

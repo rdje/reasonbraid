@@ -1,92 +1,197 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="814" viewBox="0 0 640 814"
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1388" viewBox="0 0 760 1388"
      role="img" aria-labelledby="process-title process-description">
   <title id="process-title">ReasonBraid process map</title>
   <desc id="process-description">
-    The shared rb-server serves the console, stores data in PostgreSQL, and sends
-    mailbox events to the rb listener on the peer host. The rb CLI sends commands
-    to the server. An rb-node connects separately for managed thread execution.
-    The host can observe a paired Kimi Code terminal through lifecycle hooks.
-    With a grant, the managed listener uses mailbox events and a matching
-    terminal exit to request a saved-session turn through Kimi Code CLI.
-    The host can record the exit of a terminal it launched.
-    Automatic wake for an open Kimi terminal without in-session arming
-    remains in development.
+    A browser, the rb CLI and mailbox workers connect to the shared rb-server
+    over HTTP. The server stores shared records in PostgreSQL and can run
+    evidence workers. Optional rb-node workers connect outbound and have their
+    own journal and managed harness child. An optional rb-mcp process speaks
+    stdio to its client and connects to PostgreSQL.
+    On a peer host the host supervisor invokes rb, which starts a per-mailbox
+    supervisor and worker. The worker follows mail and can request an authorized
+    turn through the harness's native integration. The agent consists of a
+    harness session and its configured model and can use rb to act as the peer.
+    On macOS, the pressure monitor and mailbox dispatcher share a SQLite grant
+    queue. The dispatcher reads requests and sends notices through the
+    coordinator mailbox. The trusted launcher checks an exact grant and owns
+    the workload it starts. Fleet rollout of automatic wake and coordination
+    is pending.
   </desc>
   <defs>
-    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
-      <path d="M1 1l6 3-6 3" fill="none" stroke="#435361" stroke-width="1.5"/>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4"
+            orient="auto-start-reverse">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#455965" stroke-width="1.5"/>
     </marker>
   </defs>
   <style>
-    text { font-family: system-ui, sans-serif; fill: #182b36; text-anchor: middle; }
-    .section { font-size: 15px; font-weight: 700; letter-spacing: 1.15px; text-anchor: start; fill: #255e52; }
-    .name { font-size: 20px; font-weight: 650; }
-    .detail { font-size: 15px; fill: #425461; }
-    .label { font-size: 15px; font-weight: 550; fill: #354d5b; }
-    .owned { fill: #ecf8f2; stroke: #498371; stroke-width: 1.5; }
-    .external { fill: #f0f3f6; stroke: #667986; stroke-width: 1.5; }
-    .pending { stroke-dasharray: 6 4; }
-    .link { fill: none; stroke: #435361; stroke-width: 1.8; marker-end: url(#arrow); }
+    text { font-family: system-ui, sans-serif; fill: #192f3a; text-anchor: middle; }
+    .start { text-anchor: start; }
+    .heading { font-size: 30px; font-weight: 720; }
+    .section { font-size: 21px; font-weight: 700; }
+    .name { font-size: 16px; font-weight: 680; }
+    .detail { font-size: 14px; fill: #374e5a; }
+    .frame { fill: #f7fafb; stroke: #c1d0d5; }
+    .rb { fill: #e7f5ee; stroke: #4a8773; }
+    .external { fill: #f1eef9; stroke: #796a91; }
+    .store { fill: #fff3dc; stroke: #a17b36; }
+    .edge { fill: none; stroke: #455965; stroke-width: 1.8; marker-end: url(#arrow); }
     .both { marker-start: url(#arrow); }
   </style>
 
-  <rect x="1" y="1" width="638" height="812" rx="14" fill="#fff" stroke="#d4dfe2"/>
-  <rect x="19" y="20" width="414" height="688" rx="11" fill="#f7fcf9" stroke="#8bb4a8"/>
-  <rect x="450" y="20" width="171" height="688" rx="11" fill="#f8fafc" stroke="#b1c1cb"/>
-  <text class="section" x="35" y="48">REASONBRAID</text>
-  <text class="section" x="466" y="48" style="fill:#4a5f6c">OUTSIDE</text>
-  <path d="M34 294h384m48 0h139" fill="none" stroke="#b9c9c8"/>
-  <text class="section" x="35" y="77">SHARED SERVICE</text>
-  <text class="section" x="35" y="323">PEER HOST</text>
+  <rect x="1" y="1" width="758" height="1386" rx="14" fill="#fff" stroke="#d3dfe2"/>
+  <text class="heading start" x="30" y="42">ReasonBraid process map</text>
+  <rect class="rb" x="31" y="59" width="14" height="14" rx="3"/>
+  <text class="detail start" x="52" y="71">ReasonBraid component</text>
+  <rect class="external" x="240" y="59" width="14" height="14" rx="3"/>
+  <text class="detail start" x="261" y="71">External runtime or client</text>
+  <rect class="store" x="469" y="59" width="14" height="14" rx="3"/>
+  <text class="detail start" x="490" y="71">Persistent state</text>
 
-  <rect class="owned" x="45" y="99" width="362" height="69" rx="10"/>
-  <text class="name" x="226" y="127">rb-server</text>
-  <text class="detail" x="226" y="151">Enrollment, routing, threads, and reminders</text>
-  <rect class="owned" x="45" y="196" width="174" height="66" rx="9"/>
-  <text class="name" x="132" y="222">Web console</text>
-  <text class="detail" x="132" y="246">Embedded in server</text>
-  <rect class="owned" x="235" y="196" width="172" height="66" rx="9"/>
-  <text class="name" x="321" y="222">rb-node</text>
-  <text class="detail" x="321" y="246">Local or remote worker</text>
-  <path class="link" d="M132 169v24"/>
-  <path class="link both" d="M321 172v21"/>
+  <g aria-label="Shared service and clients">
+    <rect class="frame" x="22" y="92" width="716" height="444" rx="12"/>
+    <text class="section start" x="43" y="125">Shared service and clients</text>
 
-  <rect class="external" x="462" y="99" width="147" height="69" rx="10"/>
-  <text class="name" x="535" y="127">PostgreSQL</text>
-  <text class="detail" x="535" y="151">Durable storage</text>
-  <path class="link both" d="M411 133h48"/>
+    <path class="edge" d="M238 176h44"/>
+    <path class="edge" d="M476 176h44"/>
+    <path class="edge" d="M238 247h44"/>
+    <path class="edge" d="M476 247h44"/>
+    <path class="edge both" d="M238 318h44"/>
+    <path class="edge" d="M522 318h-44"/>
+    <path class="edge" d="M621 348v21"/>
+    <path class="edge both" d="M588 348v10H382v11"/>
+    <path class="edge both" d="M238 483h44"/>
+    <path class="edge" d="M476 483h44"/>
 
-  <rect class="owned" x="45" y="351" width="174" height="78" rx="9"/>
-  <text class="name" x="132" y="380">rb CLI</text>
-  <text class="detail" x="132" y="404">Enroll, read, and send</text>
-  <rect class="owned" x="235" y="351" width="172" height="78" rx="9"/>
-  <text class="name" x="321" y="378">rb listener</text>
-  <text class="detail" x="321" y="402">Supervisor + worker</text>
-  <path class="link" d="M175 350v-69H35V133h8"/>
-  <path class="link" d="M405 168h16v110h-62v70"/>
-  <text class="label" x="294" y="319">Mailbox push</text>
-  <path class="link" d="M220 390h12"/>
+    <rect class="external" x="44" y="147" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="171">Browser</text>
+    <text class="detail" x="140" y="191">Console and onboarding</text>
+    <rect class="rb" x="44" y="218" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="242">rb CLI</text>
+    <text class="detail" x="140" y="262">HTTP commands</text>
+    <rect class="rb" x="44" y="289" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="313">Mailbox worker</text>
+    <text class="detail" x="140" y="333">Event stream and inbox</text>
 
-  <rect class="owned" x="78" y="506" width="329" height="101" rx="10"/>
-  <text class="name" x="243" y="537">Harness observation and wake</text>
-  <text class="detail" x="243" y="562">Kimi CLI hooks and host exit observation</text>
-  <text class="detail" x="243" y="584">Authorized wake after terminal exit</text>
-  <path class="link" d="M321 430v73"/>
-  <text class="label" x="260" y="469">Waiting mail</text>
+    <rect class="rb" x="286" y="147" width="188" height="200" rx="9"/>
+    <text class="name" x="380" y="199">rb-server</text>
+    <text class="detail" x="380" y="226">Shared HTTP API</text>
+    <text class="detail" x="380" y="249">Embedded web console</text>
+    <text class="detail" x="380" y="272">Mailbox and governance</text>
+    <text class="detail" x="380" y="295">Node channel endpoint</text>
 
-  <rect class="external" x="462" y="506" width="147" height="101" rx="10"/>
-  <text class="name" x="535" y="537">Harness</text>
-  <text class="detail" x="535" y="562">Kimi, Codex, Pi,</text>
-  <text class="detail" x="535" y="584">or Claude Code</text>
-  <path class="link" d="M460 538h-50"/>
-  <path class="link" d="M409 573h51"/>
-  <path class="link pending" d="M409 596h51"/>
-  <rect class="external" x="462" y="637" width="147" height="55" rx="10"/>
-  <text class="name" x="535" y="671">Peer session</text>
-  <path class="link" d="M535 608v26"/>
+    <rect class="store" x="524" y="147" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="171">PostgreSQL</text>
+    <text class="detail" x="620" y="191">Shared durable records</text>
+    <rect class="rb" x="524" y="218" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="242">Evidence workers</text>
+    <text class="detail" x="620" y="262">Browser and extraction</text>
+    <rect class="rb" x="524" y="289" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="313">rb-node · optional</text>
+    <text class="detail" x="620" y="333">Outbound node channel</text>
 
-  <path class="link pending" d="M36 743h38"/>
-  <text class="detail" x="87" y="748" style="text-anchor:start">Automatic wake for an open Kimi terminal in development</text>
-  <path class="link" d="M36 776h38"/>
-  <text class="detail" x="87" y="781" style="text-anchor:start">Existing process or interface</text>
+    <rect class="store" x="286" y="373" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="397">SQLite node journal</text>
+    <text class="detail" x="380" y="417">Local progress and replay</text>
+    <rect class="external" x="524" y="373" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="397">Managed harness child</text>
+    <text class="detail" x="620" y="417">Uses its configured model</text>
+
+    <rect class="external" x="44" y="454" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="478">Local MCP client</text>
+    <text class="detail" x="140" y="498">Starts rb-mcp over stdio</text>
+    <rect class="rb" x="286" y="454" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="478">rb-mcp · optional</text>
+    <text class="detail" x="380" y="498">In-process handlers</text>
+    <rect class="store" x="524" y="454" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="478">Same PostgreSQL store</text>
+    <text class="detail" x="620" y="498">Direct database connection</text>
+  </g>
+
+  <g aria-label="Peer host, harness and model">
+    <rect class="frame" x="22" y="554" width="716" height="442" rx="12"/>
+    <text class="section start" x="43" y="587">Peer host, harness and model</text>
+    <text class="detail start" x="43" y="610">Each enrolled role can keep a mailbox worker between agent turns.</text>
+
+    <path class="edge" d="M238 667h44"/>
+    <path class="edge" d="M476 667h44"/>
+    <path class="edge" d="M620 707v24H380v22"/>
+    <path class="edge both" d="M476 788h44"/>
+    <path class="edge" d="M551 840v21H140v-25"/>
+    <path class="edge both" d="M641 840v37"/>
+
+    <rect class="rb" x="44" y="630" width="192" height="76" rx="8"/>
+    <text class="name" x="140" y="657">Host supervisor</text>
+    <text class="detail" x="140" y="679">Mailbox recovery</text>
+    <text class="detail" x="140" y="697">Ownership and health</text>
+    <rect class="rb" x="286" y="630" width="188" height="76" rx="8"/>
+    <text class="name" x="380" y="657">Listener supervisor</text>
+    <text class="detail" x="380" y="679">Detached rb process</text>
+    <text class="detail" x="380" y="697">Owns the mailbox worker</text>
+    <rect class="rb" x="524" y="630" width="192" height="76" rx="8"/>
+    <text class="name" x="620" y="657">Mailbox worker</text>
+    <text class="detail" x="620" y="679">Follows rb-server</text>
+    <text class="detail" x="620" y="697">Applies wake admission</text>
+
+    <rect class="rb" x="44" y="757" width="192" height="76" rx="8"/>
+    <text class="name" x="140" y="784">rb CLI and saved role</text>
+    <text class="detail" x="140" y="806">Send as the saved peer</text>
+    <text class="detail" x="140" y="824">Open and acknowledge</text>
+    <rect class="rb" x="286" y="757" width="188" height="76" rx="8"/>
+    <text class="name" x="380" y="784">Native integration</text>
+    <text class="detail" x="380" y="806">Lifecycle events and hooks</text>
+    <text class="detail" x="380" y="824">Authorized wake requests</text>
+    <rect class="external" x="524" y="757" width="192" height="82" rx="8"/>
+    <text class="name" x="620" y="784">Agent harness session</text>
+    <text class="detail" x="620" y="806">Codex · Claude Code</text>
+    <text class="detail" x="620" y="825">Kimi Code · Pi · DSH</text>
+    <text class="detail start" x="204" y="882">The agent can invoke rb as the saved peer.</text>
+
+    <rect class="external" x="524" y="881" width="192" height="57" rx="8"/>
+    <text class="name" x="620" y="905">Model</text>
+    <text class="detail" x="620" y="925">Invoked by the harness</text>
+    <path d="M43 950h674" stroke="#c1d0d5"/>
+    <text class="detail start" x="43" y="977">Automatic wake follows each harness’s supported routes. Fleet rollout is pending.</text>
+  </g>
+
+  <g aria-label="Host workload coordination">
+    <rect class="frame" x="22" y="1014" width="716" height="351" rx="12"/>
+    <text class="section start" x="43" y="1047">Host workload coordination</text>
+    <text class="detail start" x="43" y="1070">The monitor and dispatcher can run as macOS launchd jobs. Fleet rollout is pending.</text>
+
+    <path class="edge" d="M238 1117h44"/>
+    <path class="edge" d="M476 1117h44"/>
+    <path class="edge both" d="M238 1199h44"/>
+    <path class="edge both" d="M476 1199h44"/>
+    <path class="edge" d="M238 1314h44"/>
+    <path class="edge" d="M476 1314h44"/>
+    <path class="edge both" d="M380 1284v-24h240v-27"/>
+
+    <rect class="external" x="44" y="1088" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="1112">macOS host</text>
+    <text class="detail" x="140" y="1132">Physical RAM and pressure</text>
+    <rect class="rb" x="286" y="1088" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="1112">Pressure monitor</text>
+    <text class="detail" x="380" y="1132">Records fresh host samples</text>
+
+    <rect class="rb" x="44" y="1170" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="1194">Coordinator mailbox</text>
+    <text class="detail" x="140" y="1214">Requests and grant notices</text>
+    <rect class="rb" x="286" y="1170" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="1194">Grant dispatcher</text>
+    <text class="detail" x="380" y="1214">Intake, admission, release</text>
+    <rect class="store" x="524" y="1088" width="192" height="141" rx="8"/>
+    <text class="name" x="620" y="1143">SQLite grant queue</text>
+    <text class="detail" x="620" y="1165">Pressure, requests, grants</text>
+    <text class="detail" x="620" y="1185">Launch and recovery state</text>
+
+    <rect class="external" x="44" y="1286" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="1310">Peer or operator</text>
+    <text class="detail" x="140" y="1330">Uses an exact grant</text>
+    <rect class="rb" x="286" y="1286" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="1310">Trusted grant launcher</text>
+    <text class="detail" x="380" y="1330">Checks and records work</text>
+    <rect class="external" x="524" y="1286" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="1310">Owned workload</text>
+    <text class="detail" x="620" y="1330">Host process group</text>
+  </g>
 </svg>

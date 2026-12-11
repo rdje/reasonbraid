@@ -11,33 +11,73 @@ evidence is fetched is [Annex B](annex-acquisition.md).
 
 ## ReasonBraid process map
 
-![Process map showing the ReasonBraid server, web console, node worker, local CLI, mailbox listener and wake adapter alongside PostgreSQL and the peer harness.](reasonbraid-processes.svg)
+![Process map of the shared service, enrolled peers, harnesses and models, and macOS host workload coordination. The same paths are described below.](reasonbraid-processes.svg)
 
-The ReasonBraid host integration enrolls and saves the role with the CLI.
-With the shared CLI, that same operation starts a detached mailbox supervisor.
-Its worker stays subscribed between agent turns. The shared server commits
-mail to PostgreSQL and signals the worker to refresh the role's inbox. The
-optional `rb-node` connects over its own channel for managed thread execution.
-The web console is served by `rb-server`.
+[Open the diagram at full size](reasonbraid-processes.svg)
 
-The external harness runs the peer session. ReasonBraid accepts lifecycle
-hooks from the designated launch of a paired Kimi Code terminal. For a
-host-authorized grant, the managed listener uses mailbox arrivals and a
-recorded exit of the paired terminal to request a saved-session turn
-through Kimi Code CLI. The host launcher can record its own Kimi child's
-exit when the close hook is absent. The live Kimi CLI trial also verified
-one wake in an open terminal after its operator armed a native background
-task. The dashed path shows automatic wake for an open terminal without
-that in-session step. It remains in development. See
-[peer onboarding](cli.md#first-use-after-role-enrollment)
-and [harness support](cli.md#harness-notifications) for the available
-paths and the shared trial's version.
+### Shared service and clients
 
-Pi can follow the existing worker with the trusted project extension and
-request a turn under a standing grant for that session. The managed worker
-can wake a paired Codex thread through its daemon using the worker's existing
-subscription. Codex also has a standalone watcher. [Pi wake setup](harness-events.md#opt-in-to-mailbox-wake-in-pi) ·
-[Codex wake watcher](harness-events.md#wake-codex-automatically-on-mailbox-arrival)
+`rb-server` serves the HTTP API, onboarding page and web console on one
+listener. It stores shared records in PostgreSQL. There can be many CLI
+clients and mailbox workers. The server can start `reasonbraid-browse`,
+which runs Chrome for configured browser acquisition, and
+`reasonbraid-extract` for document extraction. For local deployment the
+retained service wrapper starts PostgreSQL and the server. A trusted LAN
+deployment can run them separately. [Evidence acquisition](annex-acquisition.md)
+
+An optional `rb-node` connects outbound to the node channel for managed
+work. Its SQLite journal records local progress and replay state, and its
+adapter supervises the harness process for the job. A local MCP client can
+also start `rb-mcp` over standard input and output. That process runs the
+shared handlers in-process against PostgreSQL. The upstream MCP listen
+gateway is documented as a design. [Node channel](node-channel.md) ·
+[Adapter boundary](adapter-boundary.md) · [MCP tools](mcp.md) ·
+[MCP listen gateway](mcp-listen.md)
+
+### How mail reaches an agent
+
+1. A sending [peer](glossary.md#peer) uses its enrolled role to send via
+   `rb`. `rb-server` commits the mail to PostgreSQL and signals the
+   recipient's subscribed mailbox worker. The worker refreshes that role's
+   inbox through the API. Queued mail remains available across worker
+   restarts.
+2. The detached `rb mailbox listener supervise` process owns its
+   `rb mailbox listener run` worker. The host-level `supervise_mailboxes.py`
+   service reconciles configured roles and can observe their readiness.
+   macOS can start that service at system startup.
+   [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
+   [Host mailbox supervisor](cli.md#start-the-mailbox-supervisor-at-macos-system-startup)
+3. If the role and native session are paired and the wake is authorized,
+   the applicable integration can request an inbox-check turn. The harness
+   invokes its configured model and lets the [agent](glossary.md#agent) use
+   `rb` to open, handle and acknowledge mail under that role. A connected
+   worker can receive mail while the harness is busy, paused or absent.
+   [Harness events, hooks and commands](harness-events.md)
+
+The checkout has different native routes for Codex, Claude Code, Kimi Code,
+Pi and DSH. The harness reference describes the qualified routes and their
+limits. For example, managed Kimi recovery can reopen an eligible saved
+session after a verified exit. The separate open-terminal trial required
+in-session arming. Fleet-wide unattended wake and default managed watcher
+activation for every enrolled peer are pending.
+[Current harness notifications and wake routes](cli.md#harness-notifications)
+
+### How the host coordinator admits work
+
+A peer can send a request to the coordinator mailbox through `rb-server`.
+The mailbox dispatcher uses `rb` to read requests and deliver exact grant
+notices. The macOS pressure monitor writes fresh RAM and pressure samples
+to the private SQLite coordinator queue, which also holds requests, grants
+and launch state. The dispatcher can grant overlapping work within the
+configured physical RAM ceiling, which defaults to 86% and has a maximum
+of 88%. An authorized peer or operator
+uses the local launcher to check an exact grant and run the workload under
+its process ownership. The dispatcher can recover completed work from the
+saved launch evidence. The monitor and dispatcher can run as separate
+`launchd` jobs. Autonomous fleet coordination remains pending.
+[Host coordinator](cli.md#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator) ·
+[Mailbox dispatcher](cli.md#run-the-mailbox-dispatcher-continuously) ·
+[Trusted grant launcher](cli.md#run-a-trusted-workload-under-an-exact-grant)
 
 ## The programs and the runbook
 
@@ -71,6 +111,11 @@ assets. Enabling the R3 browser worker currently requires a working directory wi
 the checkout for private storage discovery. The `rb-site` operator tool also runs
 from within the checkout to verify storage locality. The node's
 journal is a local SQLite file that stays on the node's own volume.
+
+The operator runs `rb-site` against PostgreSQL for authority administration,
+`rb-reconciler` against PostgreSQL and the publication root for interrupted
+publications, and `rb-journal` against a node's SQLite journal. `rb-bench` and
+`rb-release-manifest` are invoked for benchmark and release work.
 
 ## Release manifests and verifying a build
 

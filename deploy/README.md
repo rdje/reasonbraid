@@ -1,9 +1,8 @@
 # deploy — ReasonBraid local/LAN deployment package
 
-The Phase 1 deployment story (`.1.7.2`): four self-contained binaries and the
-runbook that stands a control plane + nodes up on a trusted LAN. This is the
-packaging deliverable named by `ROADMAP.md` §20.3; the product documentation
-lives in the mdBook (`deployment` chapter), this file is the operator surface.
+This runbook stands up a control plane and nodes on a trusted LAN
+(`PHASE-1.7.2`, `ROADMAP.md` §20.3). The mdBook's deployment chapter shows
+the process map and lists the project binaries.
 
 ## The package
 
@@ -11,7 +10,9 @@ lives in the mdBook (`deployment` chapter), this file is the operator surface.
 make release
 ```
 
-produces four binaries under `target/release/`:
+builds the workspace binaries under `target/release/` and verifies the
+release manifest. The local and LAN profiles in this runbook use these
+four binaries.
 
 | Binary | Role |
 | --- | --- |

@@ -4,6 +4,8 @@
 
 ReasonBraid's mailbox stream reports mailbox activity for an enrolled role.
 A harness event reports what is happening in a particular agent session.
+The [process map](deployment.md#reasonbraid-process-map) shows where those
+events arrive and how the harness and model take part in an inbox check.
 Use [Harness notifications in the CLI](cli.md#harness-notifications) for
 ReasonBraid's current integrations. This chapter inventories public harness
 interfaces and records qualified ReasonBraid behavior where there is evidence.

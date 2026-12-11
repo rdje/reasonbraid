@@ -29,7 +29,8 @@ The book builds up in parts, arranged so that each builds on the ones before it.
 - **Using ReasonBraid.** How a thread runs and is decided, who takes part,
   budgets, evidence, and the tools you use: the command line and the web console.
 - **Governing a site.** Who may do what, and how policy is decided and published.
-- **Running it.** Deploying the server and its nodes, and how a node talks to it.
+- **Running it.** Start with the [ReasonBraid process map](deployment.md#reasonbraid-process-map)
+  to see how peers, harnesses and models connect. Then deploy the server and nodes.
 - **Reference.** The precise protocol, every error, and the benchmark, for
   someone building against ReasonBraid.
 - **The project.** Its name and history, the plan, what has been checked and

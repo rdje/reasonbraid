@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `BOOK`
-- Status: `active` — `BOOK.10` closed on 2026-12-05. `BOOK.11` is pending.
+- Status: `active` — `BOOK.12` closed on 2026-12-11. `BOOK.11` remains pending.
 - Roadmap lane: none — the director's requirement on the documentation surface, off the frozen v0.4.1 roadmap. It changes how the book is organised and read; it adds no product surface.
 - Created: `2026-10-02`
 - Owner: repo-local workflow
@@ -236,11 +236,23 @@ too technical for a chapter has an annex that the chapter points to.
     completed changes across prefixes. Verify the cutoff with a mixed-prefix
     fixture and keep pending-documentation records visible.
 
+- ID: `BOOK.12`
+  Status: `done` — documented and rendered the ReasonBraid process topology.
+  Owner: engineering, director's 2026-12-11 diagram and lockstep request.
+  Reproduction: the deployment diagram ends at a peer session and omits
+    models, DSH, host coordination and optional service processes.
+  Acceptance: render a readable map of the shared service, enrolled peers,
+    native harness and model boundary, managed node, and host coordinator.
+    Explain optional processes, local state and rollout limits alongside
+    the diagram. Verify the served HTML, SVG and in-book links. Resume
+    `PEER-COLLAB.6.6.1.3.3.2.2.2.2` after the documentation commit.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `BOOK.11` | `pending` | Repair the same-day change-annex ordering after publication and peer reminders. |
+| 1b | `BOOK.12` | `done` | The deployment chapter shows the runtime connections and rollout limits. |
 | 1a | `BOOK.10` | `done` | The three definitions and the idle Pi example are indexed. |
 | — | `BOOK.8` | `done` | ✅ DOC-0245 — the inline task references stay inline: the newcomer's path carries none, and moving them would rewrite 192 rule sentences. The tree is complete. |
 | 1a | `BOOK.7` | `done` | ✅ DOC-0244 — one spelling each (*enrollment*, *journaled*), 60 words on 20 pages, held by `BOOK-SPELLING`. |
@@ -281,3 +293,15 @@ too technical for a chapter has an annex that the chapter points to.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py make book` passed. The rendered index and harness example link to all three rendered glossary headings. The existing same-day ordering in the separate change annex omits this record and is owned by `BOOK.11`.
 - [x] **LOCKSTEP** — The harness example follows the currently documented peer directory, worker supervision and Pi display. It makes no claim about managed agent provisioning.
 - Commit: REASONBRAID-DOC-1859 (leaf BOOK.10).
+
+## Change record — BOOK.12
+
+- Change record: 2026-12-11 | REASONBRAID-DOC-2260 | Map ReasonBraid processes, peers, harnesses and models
+- Behavior: The deployment chapter maps the shared service, client entry points, optional node and evidence workers, per-role listener, five harnesses, model boundary and macOS workload coordination. The text traces a peer message and a host grant and identifies the state stores and operator binaries. The introduction and harness references link to the map.
+- Limits: The map describes the checkout and configured routes. Fleet-wide unattended wake, default watcher activation and autonomous coordination remain pending. The optional upstream MCP listen gateway remains a design contract.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — The previous process map reduced the topology to a Kimi-centric mailbox flow and omitted the model boundary, DSH, host coordination and optional processes. The release runbook described four profile binaries as the entire workspace build.
+- [x] **ADDRESSED** — Replaced the authored SVG and adjoining explanation. Mapped the two actual per-role `rb` listener processes from `listener_supervisor.rs`, the server and MCP database connections from their binary entry points, the node journal and child adapter, and the macOS host services from the coordinator and launchd entry points. Clarified the four profile binaries in `deploy/README.md`.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py make book` and a subsequent `mdbook build docs/book` exited 0. The HTML embeds the copied SVG and links to the full-size file. The two inbound chapter links and all referenced rendered fragments resolve. `xmllint --noout docs/book/src/reasonbraid-processes.svg` and `scripts/check_book_links.sh` passed. Chrome displayed the diagram and verified that each box label fits after shortening two labels.
+- [x] **LOCKSTEP** — Compared the process and storage connections against the current entry points. `python3 -B scripts/census_release_binaries.py --release-flags` confirmed the shipped selection. Resume late notice custody and recurring coordination under `PEER-COLLAB.6.6.1.3.3.2.2.2.2`.
+- Commit: REASONBRAID-DOC-2260 (leaf BOOK.12).

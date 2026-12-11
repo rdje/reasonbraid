@@ -56889,13 +56889,31 @@ silently promoted.
                           retain all reserved capacity, and keep the overdue
                           grant ineligible for a pre-start approval.
                       - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2`
-                        Status: `pending` — enforce pre-start checks in the trusted launcher and coordinate scoped recovery.
+                        Status: `active` — enforce pre-start checks in the trusted launcher and coordinate scoped recovery.
                         Owner: engineering, automatic launch and recovered workload authority.
                         Acceptance: check pressure at the normal launch entry
                           before spawning the exact workload. Recover only the
                           authorized scope. Track received after-release
                           observations with their provenance and preserve
                           newer grant ownership.
+                        - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1`
+                          Status: `done` — verified exact claimed dispatch and duplicate refusal for trusted local workloads.
+                          Owner: engineering, REASONBRAID-REPAIR-2228 after clean `3439de546`.
+                          Acceptance: use the coordinator's fresh exact pre-start
+                            check immediately before a trusted host subprocess.
+                            Prevent duplicate starts and release while custody
+                            is unsettled. Keep actual start and release separate.
+                        - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2`
+                          Status: `pending` — enforce workload deadlines and recover exact managed custody.
+                          Owner: engineering, after the trusted launcher.
+                          Acceptance: qualify stop, pressure recovery and
+                            observation across restart. Keep capacity held when
+                            exact workload exit cannot be confirmed.
+                        - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3`
+                          Status: `pending` — retain a late observation after an exact grant was released.
+                          Owner: engineering, grant audit provenance.
+                          Acceptance: preserve the reported observation and its
+                            authority without modifying a release or a newer grant.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -57108,7 +57126,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2` | `pending` | Enforce exact grant and fresh pressure at trusted launch before allowing bounded overlap. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2` | `pending` | Enforce the exact managed deadline and qualify pressure and custody recovery. |
+| 1ops19 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1` | `done` | Verified trusted launch, fresh pressure and durable custody on interruption. |
 | 1ops18 | `PEER-COLLAB.6.6.1.4.4.3.2` | `done` | Verified exact waiting turns, restart continuity and safe clearing. |
 | 1ops17 | `PEER-COLLAB.6.6.1.4.4.3.1` | `done` | Verified exact wait reasons, held grants and conditional release forecasts. |
 | 1ops16 | `PEER-COLLAB.6.6.1.4.4.2` | `done` | Verified explicit absolute capacity refusals and continued fair admission. |
@@ -105121,3 +105140,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with authenticated linked lifecycle, legacy queue upgrades, exact authority and replay. The queue probe also exercised compatible overlapping grants under the physical cap.
 - [x] **LOCKSTEP** — The CLI chapter describes protection in `grant` and `status`, its clearing events and the scheduling limit during a protected wait.
 - Commit: REASONBRAID-REPAIR-2227 (leaf PEER-COLLAB.6.6.1.4.4.3.2).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2228 | Gate trusted local workload launch on exact current pressure
+- Behavior: `deploy/run_host_grant.py` checks an exact unstarted grant, commits a launch claim, and repeats the check immediately before spawning the trusted command. The first observed start records its timestamp and direct-child PID. A competing start or release cannot take the held grant during claimed custody. A proven refusal or confirmed run completion clears the claim. An interrupted launcher leaves its unsettled claim and reservation intact.
+- Limits: this local host-operator path supervises a trusted process group. The reservation still requires an exact release. Deadline and retained-pressure enforcement, interrupted-claim recovery, automatic dispatch and peer readiness are separate work.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing `check-start` was a read-only assessment that left a gap before native execution and gave no single-launch custody to the operator.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with stale and lost-between-checks pressure evidence, failed spawn, real child execution, duplicate launch and concurrent release refusal, and retained exact custody after killing the isolated launcher. The synthetic workload exited on its fixture signal.
+- [x] **NATIVE CHECK** — An isolated macOS coordinator used an ordinary fresh `pressure --record` and `python3 -B deploy/run_host_grant.py --state-dir STATE GRANT -- /usr/bin/true`. It reported `completed`, exit code 0 and a recorded start. An exact release then reported `released`.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with preserved legacy upgrade, authenticated report timing, exact authority and replay.
+- [x] **LOCKSTEP** — The CLI chapter describes the launcher command, its custody and decision output, and the work that still requires separate qualification.
+- Commit: REASONBRAID-REPAIR-2228 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1).

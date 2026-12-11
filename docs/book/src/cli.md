@@ -3684,8 +3684,8 @@ python3 -B deploy/coordinate_host.py check-start "$GRANT_ID"
 `decision: ready` means the exact unstarted grant passed that check.
 `decision: held` carries the reason, such as `monitor_stale`,
 `monitor_unsafe`, `insufficient_headroom` or `overdue`. The assessment is
-read-only and applies at the time of the check. Automation that invokes
-it directly before executing the workload remains pending.
+read-only and applies at the time of the check. Use the trusted launcher
+below to apply the check directly before executing a local workload.
 
 Record actual start and actual release using the grant ID.
 `status --request` shows the stored request,
@@ -3705,6 +3705,36 @@ grant is released. If the coordinator first records a start at or after
 `started_at` is the host's observation time. `check-start` still holds an
 overdue reservation. A repeat release returns the saved result. The host
 operator and peer still coordinate actual execution and the handoff.
+
+#### Run a trusted workload under an exact grant
+
+For host-operator commands in the ReasonBraid checkout, use the local
+launcher with an exact grant ID. Run commands that keep their processes in
+the launcher's process group. The launcher waits for the command, sends its
+output to standard error, and prints the coordinator result to standard
+output. The command receives no terminal input.
+
+```bash
+python3 -B deploy/run_host_grant.py "$GRANT_ID" -- /usr/bin/true
+```
+
+The launcher checks the grant and current pressure, records a durable
+launch claim, and repeats the check immediately before executing the
+command. `check-start` returns `launch_claimed` while a launch owns the
+grant. `status --request REQUEST_ID` then shows
+`managed_launch.claimed_at` and, once the start is recorded,
+`managed_launch.observed_pid`. A second launch and an attempted grant release both
+respect that claim. If a check fails or the command cannot be spawned,
+the result says `held` with the reason. The operator can retry an
+unstarted grant once the cause clears.
+
+After the launcher confirms completion, it clears the claim. The result
+says `completed` and records `exit_code`, which the launcher also returns
+to the shell. The grant remains held until the operator records the exact
+release after checking that the work is finished. If the launcher dies
+before it can finish cleanup, the claim remains and recovery must establish
+what happened before another launch or release. Deadline enforcement,
+interrupted-workload recovery and automatic dispatch remain pending.
 
 #### Supervise coordinator pressure at macOS login
 

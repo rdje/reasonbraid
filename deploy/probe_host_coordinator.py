@@ -12,10 +12,11 @@ import sqlite3
 import subprocess
 import sys
 from tempfile import mkdtemp
+import time
 from uuid import uuid4
 
-from coordinate_host import (DATABASE, PRESSURE_SCHEMA_VERSION, ROOT, SCHEMA_VERSION, SHARED_GRANTS_SCHEMA_VERSION,
-                             grant as grant_request)
+from coordinate_host import (DATABASE, PRESSURE_SCHEMA_VERSION, PROTECTED_TURN_SCHEMA_VERSION, ROOT, SCHEMA_VERSION,
+                             SHARED_GRANTS_SCHEMA_VERSION, grant as grant_request)
 from project_env import local_directory
 
 
@@ -25,18 +26,24 @@ from coordinate_host import main
 from guard_startup_diagnostic import Memory
 
 directory, now, available, pressure, boot, tick = sys.argv[1:7]
+memory_reads = 0
 def memory():
-    if available == 'missing':
+    global memory_reads
+    memory_reads += 1
+    if available == 'missing' or (available == 'second_missing' and memory_reads > 1):
         raise RuntimeError('fixture memory is unavailable')
-    return Memory(1000, int(available), 'fixture', pressure_level=int(pressure))
+    return Memory(1000, 300 if available == 'second_missing' else int(available), 'fixture', pressure_level=int(pressure))
 
 def boot_session():
     if boot == 'missing':
         raise ValueError('fixture boot session is unavailable')
     return boot
 
-raise SystemExit(main(sys.argv[7:], state_directory=directory, read_memory=memory, clock=lambda: int(now),
-                      read_boot=boot_session, ticks=lambda: int(tick)))
+inputs = dict(read_memory=memory, clock=lambda: int(now), read_boot=boot_session, ticks=lambda: int(tick))
+if sys.argv[7] == 'fixture-launch':
+    from run_host_grant import main as launch
+    raise SystemExit(launch(['--state-dir', directory, *sys.argv[8:]], **inputs))
+raise SystemExit(main(sys.argv[7:], state_directory=directory, **inputs))
 """
 
 MONITOR = """
@@ -99,6 +106,7 @@ def probe_prestart(run, database, grant, now):
 def probe_pressure_retention(run, database, now):
     holders = run("status", now=now)["holders"]
     with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE managed_launch")
         db.execute("DROP TABLE protected_turn")
         db.execute("DROP TABLE pressure_observation")
         db.execute(f"PRAGMA user_version = {SHARED_GRANTS_SCHEMA_VERSION}")
@@ -315,6 +323,7 @@ def probe_reservation_wait(run, submission, now):
 
 def probe_protected_turn(run, submission, database, now):
     with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE managed_launch")
         db.execute("DROP TABLE protected_turn")
         db.execute(f"PRAGMA user_version = {PRESSURE_SCHEMA_VERSION}")
     previous_store = database.read_bytes()
@@ -380,6 +389,103 @@ def probe_protected_turn(run, submission, database, now):
     run("release", stricter["request"]["grant_id"], now=now + 22)
     run("release", holder, now=now + 22)
     run("cancel", too_large, now=now + 22)
+
+
+def probe_trusted_launch(run, command, submission, work, env, now):
+    with closing(sqlite3.connect(work / DATABASE)) as db, db:
+        db.execute("DROP TABLE managed_launch")
+        db.execute(f"PRAGMA user_version = {PROTECTED_TURN_SCHEMA_VERSION}")
+    request = str(uuid4())
+    run(*submission(request, 10), now=now)
+    grant = run("grant", now=now)["request"]["grant_id"]
+    started, stop = work / "trusted-started", work / "trusted-stop"
+    recipe = """
+from pathlib import Path
+import os, sys, time
+started = Path(sys.argv[1])
+pending = started.with_suffix('.pending')
+pending.write_text(str(os.getpid()))
+pending.replace(started)
+until = time.monotonic() + 15
+while not Path(sys.argv[2]).exists():
+    if time.monotonic() >= until:
+        raise SystemExit(4)
+    time.sleep(0.01)
+"""
+    launch = ["fixture-launch", grant, "--", sys.executable, "-B", "-c", recipe,
+              started.relative_to(ROOT).as_posix(), stop.relative_to(ROOT).as_posix()]
+    stale = run(*launch, now=now)
+    require(stale["decision"] == "held" and stale["reason"] == "monitor_stale" and not started.exists(),
+            "The trusted workload started with stale monitor evidence")
+    run("pressure", "--record", now=now + 1)
+    lost = run(*launch, now=now + 2, available="second_missing")
+    require(lost["reason"] == "memory_unavailable" and not started.exists()
+            and "managed_launch" not in run("status", "--request", request, now=now + 2),
+            "The workload started after losing evidence between claim and launch, or kept a refused claim")
+    failed = run("fixture-launch", grant, "--", str(work / "missing-program"), now=now + 3)
+    require(failed["reason"] == "spawn_failed" and run("check-start", grant, now=now + 3)["decision"] == "ready",
+            "A proven spawn failure stranded a claim or recorded a start")
+
+    def wait_for_launch():
+        deadline = time.monotonic() + 8
+        while not started.exists() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        require(started.exists(), "The trusted launch did not start its authorized fixture")
+
+    invocation = command(launch, now + 4, 300, 1)
+    with subprocess.Popen(invocation, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True) as launcher:
+        try:
+            wait_for_launch()
+            current = run("status", "--request", request, now=now + 5)
+            require(current["request"]["started_at"] == now + 4
+                    and current["managed_launch"]["observed_pid"] == int(started.read_text()),
+                    "The claimed workload lacked an observed start and exact process identity")
+            denied = run(*launch, now=now + 5)
+            require(denied["reason"] == "launch_claimed"
+                    and "trusted launcher still holds" in run("release", grant, now=now + 5, exit_code=2),
+                    "A second launch or release overrode the live workload claim")
+        finally:
+            stop.touch()
+            try:
+                output, error = launcher.communicate(timeout=8)
+            except subprocess.TimeoutExpired:
+                launcher.send_signal(signal.SIGINT)
+                launcher.communicate(timeout=8)
+                raise
+    require(launcher.returncode == 0 and json.loads(output)["decision"] == "completed",
+            error or "The owned process did not complete successfully")
+    completed = run("status", "--request", request, now=now + 6)
+    require("managed_launch" not in completed and completed["request"]["state"] == "started"
+            and completed["request"]["released_at"] is None
+            and run("check-start", grant, now=now + 6)["reason"] == "started",
+            "Workload completion permitted a duplicate launch or consumed release authority")
+    run("release", grant, now=now + 7)
+
+    interrupted_request = str(uuid4())
+    run(*submission(interrupted_request, 10), now=now + 8)
+    interrupted_grant = run("grant", now=now + 8)["request"]["grant_id"]
+    started.unlink()
+    stop.unlink()
+    launch[1] = interrupted_grant
+    invocation = command(launch, now + 9, 300, 1)
+    with subprocess.Popen(invocation, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True) as launcher:
+        try:
+            wait_for_launch()
+            interrupted = run("status", "--request", interrupted_request, now=now + 10)
+            require(interrupted["managed_launch"]["observed_pid"] == int(started.read_text()),
+                    "The interrupted workload was not recorded before the custody test")
+            launcher.kill()
+        finally:
+            stop.touch()
+            launcher.communicate(timeout=8)
+    retained = run("status", "--request", interrupted_request, now=now + 11)
+    require(launcher.returncode == -signal.SIGKILL
+            and retained["request"] == interrupted["request"] and retained["managed_launch"] == interrupted["managed_launch"]
+            and run(*launch, now=now + 11)["reason"] == "launch_claimed"
+            and "trusted launcher still holds" in run("release", interrupted_grant, now=now + 11, exit_code=2),
+            "Losing the launcher freed or reused a grant whose cleanup could not be established")
 
 
 def probe(work):
@@ -597,6 +703,7 @@ def probe(work):
     probe_infeasible_peaks(run, window + 76)
     probe_reservation_wait(run, submission, window + 90)
     probe_protected_turn(run, submission, work / DATABASE, window + 110)
+    probe_trusted_launch(run, command, submission, work, env, window + 140)
     probe_pressure_monitor(work)
 
 

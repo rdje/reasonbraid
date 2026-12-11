@@ -27,7 +27,8 @@ GRANT_REPORTS_SCHEMA_VERSION = 4
 SHARED_GRANTS_SCHEMA_VERSION = 5
 PRESSURE_SCHEMA_VERSION = 6
 PROTECTED_TURN_SCHEMA_VERSION = 7
-SCHEMA_VERSION = PROTECTED_TURN_SCHEMA_VERSION
+MANAGED_LAUNCH_SCHEMA_VERSION = 8
+SCHEMA_VERSION = MANAGED_LAUNCH_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -93,6 +94,14 @@ CREATE TABLE protected_turn (
     slot INTEGER PRIMARY KEY CHECK(slot = 1),
     request_id TEXT NOT NULL REFERENCES requests(request_id),
     protected_since INTEGER NOT NULL
+)
+"""
+MANAGED_LAUNCH = """
+CREATE TABLE managed_launch (
+    grant_id TEXT PRIMARY KEY NOT NULL REFERENCES requests(grant_id),
+    claim_id TEXT NOT NULL UNIQUE,
+    claimed_at INTEGER NOT NULL,
+    observed_pid INTEGER CHECK(observed_pid > 0)
 )
 """
 HELD = "grant_id IS NOT NULL AND released_at IS NULL"
@@ -229,6 +238,8 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None):
                                 db.execute(PRESSURE_OBSERVATION)
                             if version < PROTECTED_TURN_SCHEMA_VERSION:
                                 db.execute(PROTECTED_TURN)
+                            if version < MANAGED_LAUNCH_SCHEMA_VERSION:
+                                db.execute(MANAGED_LAUNCH)
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -583,11 +594,20 @@ def grant(db, max_used_percent, now, read_memory, clock):
             "memory": evidence}
 
 
-def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock):
+def managed_launch(db, grant_id):
+    if db is None or db.execute("PRAGMA user_version").fetchone()[0] < MANAGED_LAUNCH_SCHEMA_VERSION:
+        return None
+    return db.execute("SELECT * FROM managed_launch WHERE grant_id = ?", (grant_id,)).fetchone()
+
+
+def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, claim_id=None):
     request = describe(grant_row(db, grant_id), now)
     result = {"decision": "held", "grant_id": grant_id, "request": request}
     if request is None:
         return {**result, "reason": "grant_missing"}
+    launch = managed_launch(db, grant_id)
+    if launch is not None and claim_id != launch["claim_id"]:
+        return {**result, "reason": "launch_claimed"}
     if request["state"] != "granted":
         return {**result, "reason": request["state"]}
     memory = sample_host_memory(read_memory, now, clock)
@@ -626,6 +646,8 @@ def change_grant(db, action, grant_id, now):
     else:
         if row["released_at"] is not None:
             return {"request": describe(row, now), "replayed": True}
+        if managed_launch(db, grant_id) is not None:
+            raise ValueError("The trusted launcher still holds the exact grant for its workload.")
         db.execute("UPDATE requests SET released_at = ? WHERE grant_id = ?",
                    (max(now, row["started_at"] or row["granted_at"]), grant_id))
     return {"request": describe(request_row(db, row["request_id"]), now), "replayed": False}
@@ -644,7 +666,13 @@ def cancel(db, request_id, now):
 
 def status(db, request_id, now):
     if request_id is not None:
-        return {"request": describe(None if db is None else request_row(db, request_id), now)}
+        request = describe(None if db is None else request_row(db, request_id), now)
+        report = {"request": request}
+        if request is not None and request["grant_id"] is not None:
+            launch = managed_launch(db, request["grant_id"])
+            if launch is not None:
+                report["managed_launch"] = {key: launch[key] for key in ("claimed_at", "observed_pid")}
+        return report
     if db is None:
         return {"holder": None, "holders": [], "queue": []}
     active = [describe(row, now) for row in held_grants(db)]

@@ -3839,8 +3839,10 @@ registration.
 python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --native-login
 ```
 
-Managed startup covers the pressure monitor. Automatic grant delivery,
-pre-start enforcement by the launcher and workload recovery remain pending.
+Managed startup covers the pressure monitor. The local launcher enforces
+pre-start checks and supports scoped pressure recovery. The recovery
+command can settle verified detached claims. Automatic grant delivery
+and coordinator service startup remain in development.
 
 #### Admit an exact peer request from a coordinator mailbox
 
@@ -3874,8 +3876,11 @@ explicit UTC offset. Set `shared` to `true` for compatible work. The
 default requests an exclusive window.
 Intake reads the pinned mailbox, verifies its binding again, and admits
 the server-recorded sender only when approved. A repeat of the same
-message returns the original queue entry. The queue retains the message
-ID, binding, coordinator role and tenant with the accepted request. An
+message returns the accepted queue entry with its current recorded state.
+After the message is acknowledged, the same command can retrieve that
+entry from the queue. Replay verifies the same mailbox binding,
+coordinator role, tenant and current peer allowlist. The queue retains
+these identifiers alongside the message ID and accepted request. An
 older queue keeps its requests and current grant when a write upgrades
 the database. Re-import an older request through its original inbox
 message to attach the verified source. The separate `grant` command

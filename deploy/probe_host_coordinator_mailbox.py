@@ -11,12 +11,13 @@ import subprocess
 import sys
 from tempfile import mkdtemp
 from threading import Event, Thread
+from time import time
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, SCHEMA_VERSION, TABLE, grant,
-                             queue_database, status)
-from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE
+from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, SCHEMA_VERSION, TABLE, bind_mailbox_request,
+                             grant, queue_database, status, submit)
+from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 
@@ -71,6 +72,8 @@ def probe(work):
     spoofed = message(allowed, {**terms, "role": outsider})
     invalid_sharing = message(allowed, {**terms, "shared": "true"})
     good = message(allowed, terms)
+    racing = message(allowed, terms)
+    accept_during_read = Event()
     incoming = [forged, spoofed, invalid_sharing, good]
     pages = []
     notices = []
@@ -109,6 +112,13 @@ def probe(work):
                 page = {"messages": [ordinary], "next": "second"}
             elif after == "second":
                 page = {"messages": incoming, "next": None}
+                if accept_during_read.is_set():
+                    accept_during_read.clear()
+                    accepted_terms = request_terms(racing, racing["message_id"], {allowed})
+                    authority = {"binding": binding, "role_id": recipient, "tenant_id": tenant}
+                    with queue_database(relative_queue, change=True) as db:
+                        submit(db, accepted_terms, int(time()))
+                        bind_mailbox_request(db, accepted_terms.request_id, racing["message_id"], authority)
                 if rebind.is_set():
                     replacement = state / "replacement.json"
                     replacement.write_text(saved_state(origin, outsider), encoding="utf-8")
@@ -192,9 +202,15 @@ def probe(work):
                     and accepted["request"]["role"] == allowed and accepted["request"]["grant_id"] is None
                     and accepted["request"]["pausable"] and not accepted["replayed"],
                     "The accepted request lost its exact source, sender, or terms")
+            incoming.remove(good)
+            pages.clear()
+            accepted_store = (queue / DATABASE).read_bytes()
             replay = intake(good)
-            require(replay["replayed"] and replay["request"] == accepted["request"],
-                    "Retry changed the immutable host request")
+            require(replay == {**accepted, "replayed": True} and not pages
+                    and (queue / DATABASE).read_bytes() == accepted_store,
+                    "Retry after acknowledgement rescanned the inbox or changed the accepted request")
+            require("allowlist" in intake(good, expected=2, allowed_role=outsider),
+                    "An acknowledged request bypassed the current allowlist")
             require("different verified mailbox source" in intake(
                 good, expected=2, pinned=alternate_binding, saved_alias=alternate_alias),
                 "A second coordinator overwrote an accepted message's provenance")
@@ -202,6 +218,8 @@ def probe(work):
             require("different verified mailbox source" in intake(good, expected=2),
                     "A changed tenant under the same binding overwrote the accepted mailbox source")
             state_file.write_text(original, encoding="utf-8")
+            require(not pages, "A refused replay rescanned the waiting inbox")
+            incoming.append(good)
             expected_source = [(good["message_id"], binding, recipient, tenant)]
             source_query = "SELECT message_id, mailbox_binding, coordinator_role, tenant_id FROM mailbox_requests"
             with queue_database(relative_queue, change=False) as db:
@@ -380,6 +398,12 @@ def probe(work):
             settled = apply_report(late_release, observed_at=late_at + 2)
             require(settled["request"]["state"] == "released" and settled["request"]["start_observed_after_window"],
                     "The holder could not release an overdue grant with its late observation intact")
+            pages.clear()
+            accept_during_read.set()
+            concurrent = intake(racing)
+            require(concurrent["source_message"] == racing["message_id"] and concurrent["replayed"]
+                    and concurrent["request"]["role"] == allowed and pages == [None, "second"],
+                    "A committed intake was lost when acknowledgement raced the inbox read")
         finally:
             server.shutdown()
             thread.join(timeout=5)

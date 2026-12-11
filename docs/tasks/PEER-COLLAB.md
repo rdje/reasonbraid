@@ -56790,8 +56790,8 @@ silently promoted.
                 Acceptance: bind scheduling and cancellation to the exact grant
                   and eligible paired session. Keep the existing consent and expiry checks.
             - ID: `PEER-COLLAB.6.6.1.2.2.4`
-              Status: `pending` — replay accepted intake after mailbox acknowledgement.
-              Owner: engineering, coordinator retry, after the current holder report slice.
+              Status: `done` — verified accepted intake replay after mailbox acknowledgement.
+              Owner: engineering, REASONBRAID-REPAIR-2240 after clean `2d216c772`.
               Reproduction: admit an exact mailbox request, acknowledge its source
                 message, then repeat the same intake command. The waiting inbox
                 excludes acknowledged mail and intake currently refuses before
@@ -56824,6 +56824,32 @@ silently promoted.
               conflicting exclusive successors. Qualify exact current grant
               authority and a shared view of active grants and holds through
               the ordinary peer entry points.
+          - ID: `PEER-COLLAB.6.6.1.3.2`
+            Status: `pending` — run an independent coordinator service.
+            Owner: engineering, native host orchestration.
+            Acceptance: own recurring intake, scheduling, delivery and
+              lifecycle processing for the pinned coordinator mailbox. Use
+              one durable queue and preserve exact grants across restarts.
+            - ID: `PEER-COLLAB.6.6.1.3.2.1`
+              Status: `pending` — schedule the accepted queue and deliver its exact grants.
+              Owner: engineering, after verified intake replay.
+              Acceptance: run a bounded coordinator pass, require current
+                pressure evidence for new grants, and retry undelivered
+                notices without duplicating reservations or bypassing the
+                pinned mailbox authority.
+            - ID: `PEER-COLLAB.6.6.1.3.2.2`
+              Status: `pending` — apply and acknowledge exact coordinator messages automatically.
+              Owner: engineering, after the isolated scheduling pass.
+              Acceptance: accept typed authorized requests and holder
+                reports from the pinned mailbox in lifecycle order. Settle
+                acknowledgements after durable acceptance while preserving
+                ordinary peer messages and rejected requests.
+            - ID: `PEER-COLLAB.6.6.1.3.2.3`
+              Status: `pending` — supervise the coordinator service at native host startup.
+              Owner: engineering, after scheduling and intake qualification.
+              Acceptance: restart the coordinator process through the
+                supported host service entry point, preserve the current
+                queue and grant records, and expose its health and scope.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57229,7 +57255,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.2.2.4` | `pending` | Preserve accepted coordinator intake on replay after acknowledgement before service automation. |
+| 1 | `PEER-COLLAB.6.6.1.3.2.1` | `pending` | Schedule the already accepted queue and deliver exact grants from a bounded service pass. |
+| 1ops25 | `PEER-COLLAB.6.6.1.2.2.4` | `done` | Verified accepted intake replay after acknowledgement and a concurrent inbox change. |
 | 1ops24 | `PEER-COLLAB.6.6.1.4.4.3.3` | `done` | Verified bounded shared work without losing either protected turn, with trusted-launcher enforcement and notice terms. |
 | 1ops23 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4` | `done` | Verified exact detached departure, retained recovery replay and separate grant release. |
 | 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `done` | Verified recovery for an exact pausable job, the original deadline and separate release authority. |
@@ -105401,3 +105428,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` passed the authenticated notice and lifecycle controls with the managed-launcher term. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --runtime-pressure` passed the scoped recovery and original deadline controls.
 - [x] **LOCKSTEP** — The coordinator chapter explains the bounded host-managed mode, conditional forecast, required exact launcher and grant notice field.
 - Commit: REASONBRAID-REPAIR-2239 (leaf PEER-COLLAB.6.6.1.4.4.3.3).
+
+## Change record — PEER-COLLAB.6.6.1.2.2.4
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2240 | Replay accepted coordinator intake after acknowledgement
+- Behavior: Intake looks for an accepted source in the durable queue before reading the waiting inbox. It checks the current allowlist and exact mailbox binding, coordinator role and tenant. A request accepted while another invocation reads its inbox can still be replayed after acknowledgement.
+- Limits: Requests without accepted attribution still require the original authorized inbox content. The checks use the rebuilt CLI and a loopback coordinator mailbox. Recurring service dispatch and automatic acknowledgement remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — The previous intake always looked up the waiting inbox first. In the linked control, taking the already accepted message out of that view produced an absent-request error even though the queue still held the sourced request.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with the final code. Replay made no inbox request, kept the queue bytes unchanged, rejected a different binding, tenant or allowlist, and returned the concurrently accepted request when it disappeared during the inbox read.
+- [x] **NO REGRESSION** — The linked control preserved authorized new intake, saved state checks, migrations from older queues, and exact grant delivery, holder observations and release replay.
+- [x] **LOCKSTEP** — The coordinator chapter documents acknowledged intake replay and corrects the older startup paragraph to reflect the local launcher's pre-start and recovery support.
+- Commit: REASONBRAID-REPAIR-2240 (leaf PEER-COLLAB.6.6.1.2.2.4).

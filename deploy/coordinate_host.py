@@ -23,6 +23,7 @@ from mailbox_worktree import local_path, require_ignored_paths, require_named_wo
 STATE_DIRECTORY = ".project-data/host-coordinator"
 DATABASE = "windows.sqlite3"
 SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
+MAILBOX_REQUESTS_SCHEMA_VERSION = 2
 GRANT_REPORTS_SCHEMA_VERSION = 4
 SHARED_GRANTS_SCHEMA_VERSION = 5
 PRESSURE_SCHEMA_VERSION = 6
@@ -265,7 +266,7 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None, chec
                         if not 1 <= version <= SCHEMA_VERSION:
                             raise ValueError("Unrecognized host coordinator database schema.")
                         if change and version < SCHEMA_VERSION:
-                            if version == 1:
+                            if version < MAILBOX_REQUESTS_SCHEMA_VERSION:
                                 db.execute(MAILBOX_REQUESTS)
                             if version < 3:
                                 db.execute("ALTER TABLE mailbox_requests ADD COLUMN notice_message_id TEXT")

@@ -14,9 +14,9 @@ import sys
 import time
 from uuid import UUID
 
-from coordinate_host import (GRANT_REPORTS_SCHEMA_VERSION, STATE_DIRECTORY, bind_mailbox_request, change_grant,
-                             describe, enrolled_role, grant_row, identifier, offset_timestamp,
-                             positive_integer, queue_database, submit)
+from coordinate_host import (GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION, STATE_DIRECTORY,
+                             bind_mailbox_request, change_grant, describe, enrolled_role, grant_row, identifier,
+                             offset_timestamp, positive_integer, queue_database, request_row, submit)
 from harness_private_store import Directory, ROOT
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
 from supervise_mailboxes import resolve_reminder_target, unique_fields
@@ -130,15 +130,60 @@ def pinned_mailbox(args, operation):
             yield Path(executable).absolute(), authority, env, recheck
 
 
+def source_matches(source, authority):
+    return (source is not None and source["mailbox_binding"] == authority["binding"]
+            and source["coordinator_role"] == authority["role_id"] and source["tenant_id"] == authority["tenant_id"])
+
+
+def saved_intake(db, wanted, authority, allowed):
+    if db is None or db.execute("PRAGMA user_version").fetchone()[0] < MAILBOX_REQUESTS_SCHEMA_VERSION:
+        return None
+    source = db.execute("SELECT * FROM mailbox_requests WHERE message_id = ?", (wanted,)).fetchone()
+    if source is None:
+        return None
+    if not source_matches(source, authority):
+        raise ValueError("The request already belongs to a different verified mailbox source.")
+    request = request_row(db, source["request_id"])
+    if request is None:
+        raise ValueError("The saved mailbox source has no matching host request.")
+    if request["role"] not in allowed:
+        raise ValueError("The mailbox sender is outside the configured host queue allowlist.")
+    return {"source_message": wanted, "request": describe(request, int(time.time())), "replayed": True}
+
+
 def admit(args, state_directory):
+    wanted = args.message_id
+    allowed = set(args.allow_role)
     with pinned_mailbox(args, "inbox inspection") as (executable, authority, env, recheck):
-        message = read_message(executable, authority, args.message_id, env)
+        def replay():
+            with queue_database(state_directory, change=False) as db:
+                result = saved_intake(db, wanted, authority, allowed)
+                if result is not None:
+                    recheck()
+                return result
+
+        prior = replay()
+        if prior is not None:
+            return prior
+        try:
+            message = read_message(executable, authority, wanted, env)
+        except ValueError:
+            # Another intake may have committed the request before its message was acknowledged.
+            prior = replay()
+            if prior is None:
+                raise
+            return prior
+        terms = request_terms(message, wanted, allowed)
         recheck()
-    terms = request_terms(message, args.message_id, set(args.allow_role))
-    with queue_database(state_directory, change=True, create=True) as db:
-        result = submit(db, terms, int(time.time()))
-        bind_mailbox_request(db, terms.request_id, args.message_id, authority)
-    return {"source_message": args.message_id, **result}
+        with queue_database(state_directory, change=True, create=True) as db:
+            recheck()
+            prior = saved_intake(db, wanted, authority, allowed)
+            if prior is not None:
+                return prior
+            result = submit(db, terms, int(time.time()))
+            bind_mailbox_request(db, terms.request_id, wanted, authority)
+            recheck()
+    return {"source_message": wanted, **result}
 
 
 def send_grant(executable, authority, active, source_message, env):
@@ -172,8 +217,7 @@ def grant_source(db, request, authority, allowed):
         raise ValueError("The holder is outside the configured host queue allowlist.")
     source = db.execute("SELECT * FROM mailbox_requests WHERE request_id = ?",
                         (request["request_id"],)).fetchone()
-    if (source is None or source["mailbox_binding"] != authority["binding"]
-            or source["coordinator_role"] != authority["role_id"] or source["tenant_id"] != authority["tenant_id"]):
+    if not source_matches(source, authority):
         raise ValueError("The host grant has no verified source in the pinned coordinator mailbox.")
     return source
 

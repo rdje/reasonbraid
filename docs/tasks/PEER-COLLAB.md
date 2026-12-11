@@ -57145,8 +57145,8 @@ silently promoted.
               replacement. Preserve grants, shared wake evidence, the pressure
               ceiling and repeatable removal. Qualify against isolated fixtures.
             - ID: `PEER-COLLAB.6.6.1.3.4.1`
-              Status: `pending` — reconcile an exact macOS pressure monitor login job.
-              Owner: engineering, native coordinator installer.
+              Status: `done` — verified exact macOS pressure monitor registration, queue pin and removal.
+              Owner: engineering, REASONBRAID-REPAIR-2272 after clean `32209d820`.
               Acceptance: verify the authorized private queue and configured
                 physical memory cap before provisioning the monitor. Register
                 one fixture job, retain its observed pressure and writer on
@@ -57639,7 +57639,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.4.1` | `pending` | Reconcile the macOS pressure monitor login job for one approved coordinator queue. |
+| 1 | `PEER-COLLAB.6.6.1.3.4.2` | `pending` | Reconcile the native dispatcher alongside its exact authorized pressure monitor. |
+| 1ops57 | `PEER-COLLAB.6.6.1.3.4.1` | `done` | The pressure monitor registers and reuses the native job for its exact approved coordinator queue and cap. |
 | 1ops56 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5` | `done` | The registered macOS job observes exact compliance and uses the verified reminder configuration. |
 | 1ops55 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.6` | `done` | The native supervisor rechecks the approved physical worktree before opening mailbox state or its report. |
 | 1ops54 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4` | `done` | The host installed and reconciled exact macOS login jobs for isolated authorized worktrees. |
@@ -106214,3 +106215,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-reminder-delivery` exited 0. The rebuilt CLI delivered and settled one authorized reminder with the exact loopback sender, recipient and receipt.
 - [x] **LOCKSTEP** — CLI examples cover the scoped ledger and authorized reminder job. The deployment chapter describes the login supervisor's independent health and sender. Next, provision the pressure monitor through the normal native coordinator entry point.
 - Commit: REASONBRAID-REPAIR-2271 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.5).
+
+## Change record — PEER-COLLAB.6.6.1.3.4.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2272 | Reconcile the exact macOS coordinator pressure monitor
+- Behavior: The host can register, reuse and remove the native pressure monitor for one private coordinator queue using the existing protected login reconciler. The generated job carries the physical queue fingerprint. Startup validates that fingerprint before taking the writer lock and uses the selected limit within the 88 percent maximum.
+- Limits: The registration and writer checks used one isolated coordinator queue with no live peers. Dispatcher registration, combined startup and fleet activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The pressure monitor had a native definition and restart control, but deployment still required manual native registration. The new operator command provisions the exact configuration and binds the later pressure writer to the selected physical queue directory.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --reconcile-native` exited 0. A cap of 89 was refused before registration. The actual macOS job recorded fresh native pressure with the configured 84 percent cap and 88 percent maximum. Reconciliation retained the exact PID and native definition. A different private queue was refused before creating a writer lock or journal, its removal request preserved the original job, and the fixture registration was independently verified absent after exact removal.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --native-login` exited 0. The legacy rendered job restarted through launchd, preserved the exact fixture grant in fresh pressure observations, and removed the native fixture registration.
+- [x] **LOCKSTEP** — CLI examples show protected native registration, status and exact removal. The deployment chapter documents the pressure job's pinned queue and ceiling. Next, reconcile the dispatcher with its matching pressure monitor and saved authorities.
+- Commit: REASONBRAID-REPAIR-2272 (leaf PEER-COLLAB.6.6.1.3.4.1).

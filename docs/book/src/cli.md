@@ -3999,7 +3999,7 @@ this recovery check for its expired grants with unconfirmed notices.
 
 #### Supervise coordinator pressure at macOS login
 
-Run the renderer from the ReasonBraid checkout as its owner. The login
+Run the registration command from the ReasonBraid checkout as its owner. The login
 agent starts the pressure monitor and restarts it after an exit. It runs
 under the logged-in account. Queue and pressure data stay in the
 private coordinator directory on the repository volume. The property
@@ -4008,27 +4008,23 @@ list in the macOS registration directory contains the startup metadata.
 
 ```bash
 install -d -m 700 .project-data/host-coordinator
-label=org.reasonbraid.host-coordinator
-job=.project-data/host-coordinator/$label.plist
-python3 -B deploy/render_host_coordinator_launch_agent.py > "$job"
-/usr/bin/plutil -lint "$job"
-domain=gui/$(id -u)
-registration="$HOME/Library/LaunchAgents/$label.plist"
-mkdir -p "$HOME/Library/LaunchAgents"
-install -m 600 "$job" "$registration"
-/bin/launchctl bootstrap "$domain" "$registration"
-/bin/launchctl print "$domain/$label"
+python3 -B deploy/reconcile_host_coordinator_launch_agent.py
 python3 -B deploy/coordinate_host.py pressure --last
 ```
 
 Check `pressure --last` for a fresh observation after the job starts.
-If the checkout moves, remove its old registration with
-`launchctl bootout "$domain/$label"`, then render and register the
-definition from the new root. A nondefault store uses `--state-dir`
-with a private, ignored checkout-relative directory in both the
-renderer and the coordinator command. Pass that option before the
-coordinator subcommand. Use the same `--max-used-percent` when rendering
-and granting work if you select a cap other than the default.
+A repeated matching registration reports `present` and keeps the
+running monitor. Each start checks the exact private queue directory
+before opening the pressure writer. Use `--state-dir` to select an
+ignored checkout-relative directory. Pass that option before the
+coordinator subcommand when checking pressure. The default ceiling
+is 86%, and the maximum configurable ceiling is 88%.
+
+Use the same registration parameters with `--remove` to unregister the
+job. Before moving a checkout with a registered monitor, unregister it
+from its current root and register it again from the new root. The
+standalone `render_host_coordinator_launch_agent.py` command still emits
+the definition for inspection.
 
 An isolated native login job passed restart and kept its exact grant
 visible in subsequent pressure samples. The probe removed its temporary
@@ -4036,6 +4032,7 @@ registration.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --native-login
+python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --reconcile-native
 ```
 
 The pressure monitor and mailbox dispatcher have separate macOS login

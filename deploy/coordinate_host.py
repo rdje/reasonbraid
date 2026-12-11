@@ -17,6 +17,7 @@ from uuid import UUID, uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from guard_startup_diagnostic import native_memory
 from harness_private_store import Directory, ROOT, validate
+from mailbox_host_ownership import ownership_fingerprints, volume_identity
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
 
 
@@ -455,12 +456,20 @@ def describe_pressure(db, max_used_percent, now, memory):
             "remaining_budget_bytes": remaining, "holders": [describe(row, memory["sampled_at"]) for row in active]}
 
 
+def coordinator_directory_fingerprint(root, directory):
+    volume = volume_identity((ROOT, root))
+    identities = tuple((info.st_dev, info.st_ino) for info in (root.check(), directory.check()))
+    return ownership_fingerprints(volume, *identities)[0]
+
+
 @contextmanager
-def coordinator_writer(state_dir, lock_name, description):
+def coordinator_writer(state_dir, lock_name, description, *, fingerprint=None):
     path = local_path(state_dir)
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path, path / lock_name)
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
+            if fingerprint is not None and coordinator_directory_fingerprint(root, directory) != fingerprint:
+                raise ValueError(f"The {description}'s directory does not match the authorized queue fingerprint.")
             flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
             descriptor = os.open(lock_name, flags, 0o600, dir_fd=directory.fd)
             try:
@@ -482,9 +491,10 @@ def coordinator_writer(state_dir, lock_name, description):
                 os.close(descriptor)
 
 
-def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock):
+def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock, *, fingerprint=None):
     previous_state = None
-    with coordinator_writer(state_dir, PRESSURE_WRITER_LOCK, "pressure writer") as (require_current_writer, directory):
+    writer = coordinator_writer(state_dir, PRESSURE_WRITER_LOCK, "pressure writer", fingerprint=fingerprint)
+    with writer as (require_current_writer, directory):
         scope = directory.check()
         while True:
             require_current_writer()
@@ -909,6 +919,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     retention.add_argument("--record", action="store_true", help="retain this pressure observation")
     retention.add_argument("--last", action="store_true", help="read the retained pressure observation")
     retention.add_argument("--watch", action="store_true", help="record pressure continuously and report transitions")
+    pressure.add_argument("--if-queue", help="authorized physical queue fingerprint for a pressure watch")
     for command in (admit, pressure):
         command.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
                              metavar=f"1–{MAX_HOST_USED_PERCENT}")
@@ -921,12 +932,16 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     withdraw = commands.add_parser("cancel", help="withdraw a request before it receives a grant")
     withdraw.add_argument("request_id", type=identifier)
     args = parser.parse_args(argv)
+    if args.action == "pressure" and args.if_queue is not None:
+        if not args.watch or len(args.if_queue) != 64 or set(args.if_queue) - set("0123456789abcdef"):
+            parser.error("--if-queue requires --watch and the exact queue fingerprint")
     os.umask(0o077)
     try:
         if args.action in {"grant", "pressure"}:
             require_memory_cap(args.max_used_percent)
         if args.action == "pressure" and (args.record or args.watch):
-            return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock)
+            return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock,
+                                     fingerprint=args.if_queue)
         with ExitStack() as scope_guard:
             verify, scope = (scope_guard.enter_context(pin_queue_identity()) if args.action == "recover-launch"
                              else (None, None))

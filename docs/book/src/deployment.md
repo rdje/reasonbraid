@@ -81,10 +81,12 @@ of 88%. An authorized peer or operator
 uses the local launcher to check an exact grant and run the workload under
 its process ownership. The dispatcher can recover completed work from the
 saved launch evidence. The monitor and dispatcher can run as separate
-`launchd` jobs. A configured dispatcher can report fresh wake
+`launchd` jobs. The pressure monitor registration pins its private queue
+and memory ceiling. A configured dispatcher can report fresh wake
 evidence from the shared host ownership registry for the grants it holds.
 Autonomous fleet coordination remains pending.
 [Host coordinator](cli.md#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator) ·
+[Pressure monitor login job](cli.md#supervise-coordinator-pressure-at-macos-login) ·
 [Mailbox dispatcher](cli.md#run-the-mailbox-dispatcher-continuously) ·
 [Registry wake evidence](cli.md#read-owner-wake-observations-during-dispatch) ·
 [Trusted grant launcher](cli.md#run-a-trusted-workload-under-an-exact-grant)

@@ -2368,8 +2368,9 @@ def probe_login_reconciliation(rb, work):
     supervisor = str(ROOT / "deploy/supervise_mailboxes.py")
     installer = str(ROOT / "deploy/reconcile_mailbox_launch_agent.py")
     domain = f"gui/{os.geteuid()}"
+    compliance = ("--compliance-state-dir", ".mailbox/compliance", "--reserve-reminders", "60", "900", "--send-reminders")
 
-    def setup(name):
+    def setup(name, *selection):
         scope = work / name
         data = fixture_worktree(scope)
         cli, env = fixture_cli(rb, scope, data / "cli")
@@ -2377,7 +2378,7 @@ def probe_login_reconciliation(rb, work):
         result = subprocess.run(args, cwd=scope, env=env, capture_output=True, check=True, timeout=10)
         identity = json.loads(result.stdout)["worktree_id"]
         label = "org.reasonbraid.mailbox-host." + sha256(os.fsencode(scope)).hexdigest()[:20]
-        command = [sys.executable, "-B", installer, "--saved-state-dir", ".mailbox/cli", "--report-file",
+        command = [sys.executable, "-B", installer, *selection, "--report-file",
                    ".mailbox/host.jsonl", "--ownership-state-dir", registry.relative_to(ROOT).as_posix()]
         definition = owner_directory / f"{label}.plist"
         (data / "launchd-label").write_text(label + "\n", encoding="utf-8")
@@ -2400,11 +2401,14 @@ def probe_login_reconciliation(rb, work):
         require(not definition.exists() and loaded().returncode != 0, "A fixture registration already exists")
         return data, cli, run, definition, loaded
 
-    data, cli, run, definition, loaded = setup("existing-worktree")
-    later_data, later_cli, run_later, later_definition, later_loaded = setup("later-worktree")
+    data, cli, run, definition, loaded = setup("existing-worktree", "--catalog", ".mailbox/catalog.json", *compliance)
+    later_data, later_cli, run_later, later_definition, later_loaded = setup("later-worktree", "--saved-state-dir", ".mailbox/cli")
     require("does not match the authorized fingerprint" in run(fingerprint="0" * 64, expected=2)
             and not definition.exists() and loaded().returncode != 0,
             "The host registered a worktree without its exact authorization")
+    require("requires a configured reminder sender" in run_later(*compliance, expected=2)
+            and not later_definition.exists() and later_loaded().returncode != 0,
+            "The host registered a sending job without catalog sender authority")
     with ExitStack() as fixtures:
         for alias, state, command, apply in (
                 ("existing", data, cli, run), ("later", later_data, later_cli, run_later)):
@@ -2434,6 +2438,25 @@ def probe_login_reconciliation(rb, work):
 
             fixtures.callback(stop)
             if alias == "existing":
+                session = str(uuid4())
+                profile = state / "profile.json"
+                write_json(profile, {"server": base, "tenant_id": tenant, "role": alias,
+                                     "grant": {"session": session, "senders": [sender], "kinds": ["question"],
+                                               "since": timestamp(-5), "expiresAt": timestamp(300)}})
+                command("listener", "save-wake-profile", "--as", alias, "--harness", "pi", "--profile",
+                        ".mailbox/profile.json")
+                sender_state = state / "sender"
+                sender_state.mkdir(mode=0o700)
+                write_json(sender_state / "state.json", {"version": 3, "threads": {}, "principals": {
+                    "host-sender": {"kind": "role", "id": sender, "tenant": tenant, "server": base},
+                }})
+                (state / "compliance").mkdir(mode=0o700)
+                write_json(state / "catalog.json", {
+                    "enrollments": [{"working_directory": ".", "state_directory": ".mailbox/cli",
+                                     "role": alias, "native_session": f"pi:{session}"}],
+                    "reminder_senders": [{"working_directory": ".", "state_directory": ".mailbox/sender",
+                                          "role": "host-sender", "server": base, "tenant_id": tenant, "sender_id": sender}],
+                })
                 fixtures.callback(apply, "--remove")
                 require(apply() == "loaded", "The host did not register the existing watcher")
             wait_for(lambda: listener("status", "--stream").get("stream") == "ready",
@@ -2451,6 +2474,28 @@ def probe_login_reconciliation(rb, work):
         require(job["WorkingDirectory"] == str(data.parent) and "UserName" not in job
                 and stat.S_IMODE(original_file.st_mode) == 0o600 and job["RunAtLoad"] and job["KeepAlive"],
                 "The installed login definition lost its verified private worktree scope")
+        arguments = job["ProgramArguments"]
+        compliance_start = arguments.index(compliance[0])
+        require(arguments[compliance_start:compliance_start + len(compliance)] == list(compliance),
+                "The installed job lost the compliance ledger or the authorized reminder schedule")
+
+        def healthy():
+            path = data / "host.jsonl"
+            if not path.exists():
+                return None
+            for line in reversed(path.read_bytes().split(b"\n")[:-1]):
+                current = json.loads(line).get("health", {})
+                mailboxes = current.get("mailboxes", [])
+                if len(mailboxes) == 1 and mailboxes[0]["compliance"]["state"] == "healthy":
+                    return current
+            return None
+
+        observed = wait_for(healthy, "the native job's verified compliance observation", timeout=25)
+        mailbox, = observed["mailboxes"]
+        ledger = json.loads((data / "compliance" / LEDGER).read_text(encoding="utf-8"))
+        require(mailbox["role"] == "existing" and mailbox["binding"] in ledger["mailboxes"]
+                and observed["reminders"] == [] and observed["reminder_delivery"] == [],
+                "The native job lost exact health or scheduled a notice for a healthy enrollment")
         alternate_root = work / "different-worktree"
         alternate_data = fixture_worktree(alternate_root)
         refused = subprocess.run([*job["ProgramArguments"], "--once"], cwd=alternate_root,

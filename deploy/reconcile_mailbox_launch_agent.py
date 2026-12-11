@@ -20,6 +20,7 @@ from render_mailbox_launch_daemon import launch_daemon
 from harness_private_store import Directory, ROOT, validate
 from mailbox_host_ownership import open_ownership_store, require_named_ownership, worktree_fingerprints
 from mailbox_worktree import current_worktree, require_ignored_paths, require_named_worktree
+from supervise_mailboxes import add_compliance_options
 
 
 WORKTREE_ID = re.compile(r"[0-9a-f]{64}")
@@ -186,6 +187,7 @@ def main():
     parser.add_argument("--ownership-state-dir", required=True, help="private ReasonBraid host registry")
     parser.add_argument("--if-worktree", required=True, help="authorized worktree fingerprint")
     parser.add_argument("--remove", action="store_true", help="remove the exact matching login registration")
+    add_compliance_options(parser)
     args = parser.parse_args()
     if sys.platform != "darwin" or os.geteuid() == 0:
         parser.error("run in the authorized non-root macOS login account")
@@ -199,7 +201,9 @@ def main():
             if worktree_fingerprints(worktree, store.volume)[0] != args.if_worktree:
                 raise ValueError("The current worktree does not match the authorized fingerprint.")
             job = launch_daemon(args.catalog, args.report_file, worktree=worktree,
-                                saved_state_dir=args.saved_state_dir, ownership_state_dir=args.ownership_state_dir)
+                                saved_state_dir=args.saved_state_dir, ownership_state_dir=args.ownership_state_dir,
+                                compliance_state_dir=args.compliance_state_dir, reserve_reminders=args.reserve_reminders,
+                                send_reminders=args.send_reminders)
             job.pop("UserName")
             job["ProgramArguments"].extend(("--if-worktree", args.if_worktree))
             state = reconcile(job, native_directory, worktree, store, remove=args.remove)

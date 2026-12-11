@@ -2321,6 +2321,28 @@ The peer's saved state, report and shared ownership registry stay on the
 project volume. System boot and fleet activation have separate acceptance
 checks. [Apple login registration](https://developer.apple.com/documentation/servicemanagement/updating-helper-executables-from-earlier-versions-of-macos)
 
+Add `--compliance-state-dir` to retain independent watcher health in an
+existing private, Git-ignored worktree directory. For reminder delivery,
+the catalog supplies the authorized sender for the exact tenant and
+server. Use the same settings for each reconciliation.
+
+```bash
+PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
+  python3 -B "$REASONBRAID_CHECKOUT/deploy/reconcile_mailbox_launch_agent.py" \
+  --if-worktree "$WORKTREE_ID" --ownership-state-dir "$OWNERSHIP_DIR" \
+  --catalog .project-data/mailboxes/catalog.json \
+  --report-file .project-data/mailboxes/supervisor.jsonl \
+  --compliance-state-dir .project-data/mailboxes/compliance \
+  --reserve-reminders 60 900 --send-reminders
+```
+
+In this example a role's verified gap can qualify for a first reminder
+after 60 seconds and a retry after 900 seconds. The command refuses to
+register a sending job whose catalog lacks sender authority. The report
+includes recovery and health, along with reminder reservations and
+delivery results. A healthy enrollment produces no reminder.
+[Host compliance and reminder states](#retain-host-compliance-observations)
+
 To check discovery from a fresh worktree, use the rebuilt checkout CLI
 and run the isolated fixture. It runs the emitted macOS command on
 macOS, enrolls through the normal CLI, and checks restart and stop retention.

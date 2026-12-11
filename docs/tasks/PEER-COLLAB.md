@@ -55511,8 +55511,8 @@ silently promoted.
                         other scopes and retain system boot and fleet activation
                         under their existing owners.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5`
-                      Status: `pending` — configure compliance and authorized reminders in a reconciled macOS login job.
-                      Owner: engineering, mandatory watcher rollout.
+                      Status: `done` — verified compliance and authorized reminder configuration in the macOS login job.
+                      Owner: engineering, REASONBRAID-REPAIR-2271 after clean `3b7feca56`.
                       Acceptance: forward the existing compliance ledger,
                         schedule and trusted catalog sender controls through
                         the host registration command. Refuse missing sender
@@ -57136,6 +57136,28 @@ silently promoted.
                                     Confirm both restarts, unchanged receipt,
                                     sample expiration when the owning job is
                                     absent, and exact fixture cleanup.
+          - ID: `PEER-COLLAB.6.6.1.3.4`
+            Status: `active` — provision the native host coordinator services.
+            Owner: engineering, native coordinator deployment before fleet activation.
+            Acceptance: reconcile exact macOS registrations for the pressure
+              monitor and dispatcher on one authorized coordinator queue.
+              Reuse the native configuration renderer and prevent cross-queue
+              replacement. Preserve grants, shared wake evidence, the pressure
+              ceiling and repeatable removal. Qualify against isolated fixtures.
+            - ID: `PEER-COLLAB.6.6.1.3.4.1`
+              Status: `pending` — reconcile an exact macOS pressure monitor login job.
+              Owner: engineering, native coordinator installer.
+              Acceptance: verify the authorized private queue and configured
+                physical memory cap before provisioning the monitor. Register
+                one fixture job, retain its observed pressure and writer on
+                repeat, and remove only the matching native definition.
+            - ID: `PEER-COLLAB.6.6.1.3.4.2`
+              Status: `pending` — reconcile an exact macOS mailbox dispatcher login job.
+              Owner: engineering, after the pressure monitor registration.
+              Acceptance: reuse verified coordinator mailbox, allowlist and
+                optional wake registry configuration. Use the same queue and
+                ceiling as the pressure monitor. Verify exact grant continuity
+                and receipt from the registered entry point in a native fixture.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57617,7 +57639,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5` | `pending` | Carry verified compliance and reminder settings through the native host registration. |
+| 1 | `PEER-COLLAB.6.6.1.3.4.1` | `pending` | Reconcile the macOS pressure monitor login job for one approved coordinator queue. |
+| 1ops56 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5` | `done` | The registered macOS job observes exact compliance and uses the verified reminder configuration. |
 | 1ops55 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.6` | `done` | The native supervisor rechecks the approved physical worktree before opening mailbox state or its report. |
 | 1ops54 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.4` | `done` | The host installed and reconciled exact macOS login jobs for isolated authorized worktrees. |
 | 1ops53 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.2` | `done` | The native owning supervisor refreshes private wake evidence through restart and later enrollment. |
@@ -106179,3 +106202,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` exited 0. Both older generated native definitions passed `plutil` and their ordinary or scoped recovery and compliance commands still ran.
 - [x] **LOCKSTEP** — CLI and deployment describe the retained identity and supervisor startup check. Next, carry the existing compliance ledger and authorized reminder configuration into the native registration command.
 - Commit: REASONBRAID-REPAIR-2270 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.5
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2271 | Carry compliance and reminder authority into mailbox login jobs
+- Behavior: The registrar accepts the same private compliance state directory, reminder timing and authorized catalog sender as the existing supervisor renderer. A standing native job can independently record the exact mailbox's compliance and attempt a reminder through the configured role when the reported state qualifies.
+- Limits: The native login fixture uses an isolated healthy enrolled role and a configured fixture sender. The separate linked control verifies exact delivery and receipt through a loopback mailbox. Fleet activation remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing renderer could emit a scoped compliance and reminder job, but the normal host registration command did not accept those settings. It now reuses the same validation, argument selection and sender boundary.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile` exited 0. A sending request without a configured catalog sender installed nothing. The authorized macOS login job retained the exact compliance and timing arguments, recorded one healthy paired mailbox in its private ledger and reserved no reminder. Ordinary later enrollment and repeat registration still passed. Both native registrations were verified absent after fixture cleanup.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-reminder-delivery` exited 0. The rebuilt CLI delivered and settled one authorized reminder with the exact loopback sender, recipient and receipt.
+- [x] **LOCKSTEP** — CLI examples cover the scoped ledger and authorized reminder job. The deployment chapter describes the login supervisor's independent health and sender. Next, provision the pressure monitor through the normal native coordinator entry point.
+- Commit: REASONBRAID-REPAIR-2271 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.5).

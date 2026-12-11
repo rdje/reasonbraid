@@ -56542,11 +56542,25 @@ silently promoted.
             Native preflight measured 69.56% used, 7.31 GiB available
             and pressure level 1 before the shared checkpoint.
         - ID: `PEER-COLLAB.6.6.1.2`
-          Status: `pending` — accept authenticated peer requests and publish exact decisions.
+          Status: `active` — accept authenticated peer requests and publish exact decisions.
           Owner: engineering, coordinator mailbox transport and timer integration.
           Acceptance: bind requests and releases to authorized enrolled roles,
             deliver the durable decision for the current grant and arm exact
             check-in through `PEER-COLLAB.4.6.2.7.5.5` when qualified.
+          - ID: `PEER-COLLAB.6.6.1.2.1`
+            Status: `done` — verified exact mailbox request intake into the durable host queue.
+            Owner: engineering, REASONBRAID-REPAIR-2207 after clean `9197648d7`.
+            Acceptance: read an exact message through the configured mailbox
+              binding. Use its server-recorded sender and a trusted allowlist.
+              Accept only the versioned scheduling data. Retry the same
+              message without adding a second request or granting a slot.
+              Verify through a focused mailbox and SQLite fixture.
+          - ID: `PEER-COLLAB.6.6.1.2.2`
+            Status: `pending` — deliver an exact grant and authenticate lifecycle reports.
+            Owner: engineering, allocation notices and authorized start or release.
+            Acceptance: deliver the durable revision to the requesting role,
+              bind its reports to the same holder and revision, recover lost
+              delivery receipts, and exercise the authorized check-in route.
         - ID: `PEER-COLLAB.6.6.1.3`
           Status: `pending` — supervise the coordinator across host restart and qualify shared use.
           Owner: engineering, native host service and fleet qualification.
@@ -56705,7 +56719,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.2` | `pending` | Accept authenticated peer requests and publish decisions for the exact shared-host grant. |
+| 1 | `PEER-COLLAB.6.6.1.2.2` | `pending` | Deliver the durable coordinator grant and bind start and release reports to its holder. |
+| 1ops2 | `PEER-COLLAB.6.6.1.2.1` | `done` | Verified pinned mailbox intake, server-recorded sender authority and durable replay. |
 | 1vin125 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `done` | The rebuilt CLI retained exact ownership across worktrees and refused takeover after native exit. |
 | 1vin123 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2` | `done` | Connected the shared owner to exact recovery, read-only health and the macOS renderer. |
 | 1vin122 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1` | `done` | Verified private atomic records, lock contention, physical scope identity and replacement refusal. |
@@ -104445,3 +104460,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same fixture confirmed that read-only health left an unclaimed registry empty, the exact recorded exit stopped the worker, the owner did not restart a stopped listener, no contender acquired it, and both fixture sessions released.
 - [x] **LOCKSTEP** — Document the proved two-worktree result and link the focused reproduction in the CLI guide. System activation remains pending.
 - Commit: REASONBRAID-REPAIR-2206 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2207 | Admit a host queue request from its verified mailbox sender
+- Behavior: import one exact coordinator message through the verified saved mailbox and approved sender list. Only scheduling terms come from the versioned message body. The recorded sender and message UUID establish the local queue identity, and replay retains the same entry.
+- Limits: local operator invocation with the rebuilt CLI and a fixture loopback service. Automatic intake, live deployment, allocation notices, and authenticated lifecycle are owned by `PEER-COLLAB.6.6.1.2.2` and `PEER-COLLAB.6.6.1.3`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing local `submit` command accepted an operator-supplied role and had no way to ingest an exact ReasonBraid message with independent sender evidence.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with the rebuilt `rb`. Intake reached the second inbox page under the pinned role, admitted the approved sender, and preserved the original request on replay.
+- [x] **NO REGRESSION** — The same fixture rejected an incorrect binding before network I/O, an unapproved sender claiming a permitted role, a caller-supplied body role, an ordinary message, and a mailbox rebound during the inbox read. The query fixture observed one queued entry and no holder.
+- [x] **LOCKSTEP** — Document the versioned message, protected saved state, exact binding, allowlist, and the admission boundary in the CLI and roadmap chapters.
+- Commit: REASONBRAID-REPAIR-2207 (leaf PEER-COLLAB.6.6.1.2.1).

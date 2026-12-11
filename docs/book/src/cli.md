@@ -3459,8 +3459,41 @@ An overdue grant remains the current holder until that exact grant is
 released. A repeat release returns the saved result and preserves any
 newer holder. The process records the operator's observations. The
 operator and peer still coordinate actual execution and the handoff.
-Authenticated peer submission, automatic delivery, durable wake and
-system-service startup are tracked as later integration work.
+
+#### Admit an exact peer request from a coordinator mailbox
+
+A peer can send a versioned work request to the coordinator's enrolled
+mailbox. The body carries scheduling terms. The server records the
+sender independently.
+
+```bash
+rb mailbox send "$COORDINATOR_MAILBOX" --kind other \
+  '{"type":"reasonbraid.host.request.v1","duration_seconds":240,"peak_bytes":1073741824,"pausable":true}'
+```
+
+The host operator prepares the same owner-only host queue and a private
+saved CLI directory inside the checkout. Obtain the binding for the
+verified coordinator mailbox. Use the exact message ID from its inbox
+and the canonical roles approved to request time on this host.
+
+```bash
+export PATH="$PWD/target/debug:$PATH"
+binding=$(REASONBRAID_CLI_STATE="$MAILBOX_STATE_DIR" \
+  rb mailbox listener health --as "$COORDINATOR_MAILBOX" | jq -er .binding)
+python3 -B deploy/coordinate_host_mailbox.py "$MESSAGE_ID" \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
+```
+
+`MAILBOX_STATE_DIR` is relative to the checkout. Repeat `--allow-role`
+for additional authorized peers. Optional request fields are `pausable`
+and `earliest`, an ISO 8601 timestamp with an explicit UTC offset.
+Intake reads the pinned mailbox, verifies its binding again, and admits
+the server-recorded sender only when approved. A repeat of the same
+message returns the original queue entry. The separate `grant` command
+authorizes a host window after its native preflight. Grant delivery,
+automatic start and release reports, durable wake and service startup
+remain later integration work.
 
 ## What happens per command
 

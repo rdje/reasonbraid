@@ -57122,13 +57122,29 @@ silently promoted.
                 peer's progress, protected turns and the physical cap.
                 Record whether memory and workload timing are controlled.
             - ID: `PEER-COLLAB.6.6.1.4.3.2`
-              Status: `pending` — measure native capacity and recovery with the supported watchers.
+              Status: `active` — measure native capacity and recovery with the supported watchers.
               Owner: engineering, after bounded queue qualification and harness fixture readiness.
               Acceptance: measure native idle cost before admitting
                 representative work. Observe total physical RAM during
                 overlapping jobs, verify compatible recovery and preserve
                 host availability. Record exactly which peer sessions and
                 watcher configurations the measurement exercised.
+              - ID: `PEER-COLLAB.6.6.1.4.3.2.1`
+                Status: `done` — measured native capacity with 14 fixture listeners and two overlapping trusted workloads.
+                Owner: engineering, REASONBRAID-REPAIR-2253 after clean `542d9a30a`.
+                Acceptance: measure whole-host RAM before and after
+                  supervised startup for 14 fixture mailboxes and during
+                  two bounded local commands under exact shared grants.
+                  Verify native pressure, exact release and original
+                  listener ownership across supervisor recovery. Account
+                  for which services and harnesses were present.
+              - ID: `PEER-COLLAB.6.6.1.4.3.2.2`
+                Status: `pending` — measure native idle sessions alongside their exact wake profiles.
+                Owner: engineering, after native mailbox capacity and isolated harness fixture readiness.
+                Acceptance: measure the native session and wake-profile
+                  configurations actually exercised across Codex, Claude
+                  Code, Kimi Code, Pi and DSH. Keep unsupported live modes
+                  explicit and verify compatible work and recovery.
           - ID: `PEER-COLLAB.6.6.1.4.4`
             Status: `done` — verified per-peer ordering, protected turns and bounded shared work.
             Owner: engineering, per-peer fairness after the capacity model.
@@ -57362,7 +57378,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.3.2` | `pending` | Measure native capacity and recovery with supported watchers. |
+| 1 | `PEER-COLLAB.6.6.1.4.3.2.2` | `pending` | Measure native harness sessions and exact wake profiles alongside work. |
+| 1ops39 | `PEER-COLLAB.6.6.1.4.3.2.1` | `done` | Measured 14 native fixture listeners and two trusted jobs through supervisor recovery. |
 | 1ops38 | `PEER-COLLAB.6.6.1.4.3.1` | `done` | Qualified 14 peer roles under controlled pressure, including per-peer waits and protected progress. |
 | 1ops37 | `PEER-COLLAB.6.6.1.4.4.3.6` | `done` | Verified launcher custody for first starts from direct commands and linked holder reports. |
 | 1ops36 | `PEER-COLLAB.6.6.1.4.4.3.5` | `done` | Verified recurring bounded overlap, exact cutoff, native completion release and the protected turn. |
@@ -105703,3 +105720,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe preserved ordering within roles, held the impossible request, enforced exclusive service and kept the exact protected turn. Both elevated native pressure and measured use at 90% held new grants and preserved reservations. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` exited 0 and verified the trusted first start and exact protected release dependencies.
 - [x] **LOCKSTEP** — The coordinator chapter documents the reproduction command, observed counts, modeled scope and pressure decisions. The task index and resume pointer advance to native watcher and workload measurements.
 - Commit: REASONBRAID-REPAIR-2252 (leaf PEER-COLLAB.6.6.1.4.3.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.3.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2253 | Measure native capacity with 14 fixture mailbox listeners and trusted work
+- Behavior: The macOS control runs the checkout mailbox supervisor, 14 enrolled loopback listeners and the native pressure monitor. It admits two shared 128 MiB reservations and runs a separate 96 MiB allocation under each exact trusted grant. It measures the original listener owners, admitted workloads and whole-host memory across supervisor restart and exact release.
+- Limits: The runs used real macOS memory reads, the linked CLI and fixture mailboxes. The measurements cover whole-host physical use and a sum of per-listener resident sizes that can count shared pages more than once. The harness sessions and their exact wake profiles remain under the adjacent native qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The 14-peer queue proof used controlled memory and modeled completion. An isolated native run adds actual listener costs, concurrent trusted processes and their recovery while preserving headroom on the shared machine.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_capacity.py` exited 0 twice. The final run on a 25,769,803,776-byte host sampled 18,923,651,072 bytes before listener startup, 19,106,316,288 bytes with 14 idle listeners and the pressure monitor, and at most 19,382,190,080 bytes while both workloads ran. Those readings were 73.43%, 74.14% and 75.21%. The exact 14 idle workers summed to 173,621,248 resident bytes.
+- [x] **NO REGRESSION** — The focused check confirmed normal native pressure, exact continued ownership of all 14 listener workers through supervisor restart, concurrent original grants and independent release. All fixture listeners released ownership on teardown. A native process census returned no pressure monitor, launcher or workload for either fixture directory.
+- [x] **LOCKSTEP** — The coordinator chapter includes the reproduction command, measured scope, peak sampled use, resident memory and exclusions. The task index and resume pointer advance to exact native harness session profiles.
+- Commit: REASONBRAID-REPAIR-2253 (leaf PEER-COLLAB.6.6.1.4.3.2.1).

@@ -3657,6 +3657,23 @@ releases. It reports the longest wait for each role in fixture order.
 python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --fourteen-peers
 ```
 
+The macOS capacity check runs the linked mailbox supervisor and native
+pressure monitor with 14 enrolled loopback mailbox listeners. It starts
+two trusted shared workloads, each with a 96 MiB allocation and a 128 MiB
+reservation. On a 24 GiB host, the check recorded 73.43% physical use
+before listener startup, 74.14% with the listeners and monitor idle, and
+75.21% at the highest sampled overlap. The idle listener processes summed
+to 165.58 MiB of resident memory. Resident memory can count shared pages
+in more than one process. The supervisor restarted while both grants
+were active, retained all 14 listener owners, and let each exact grant
+release independently. The test uses loopback mailboxes and measures the
+listener and coordinator workload. Native harness sessions and their wake
+profiles have their own qualification.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_capacity.py
+```
+
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory
 and native pressure evidence as admission and leaves all grants intact.

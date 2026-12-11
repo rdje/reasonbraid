@@ -2398,6 +2398,22 @@ scope is unavailable or fails. Jobs discover later enrollments in their
 verified stores. Peers use ordinary enrollment after the host provisions
 their worktree.
 
+Add `--watch` to keep the host reconciler running. It reloads the approval
+catalog between passes and provisions a newly reachable approved worktree.
+The default interval is 30 seconds. Set `--interval` to change it.
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/reconcile_mailbox_fleet.py \
+  --fleet-file .project-data/mailboxes/authorized-worktrees.json \
+  --ownership-state-dir "$OWNERSHIP_DIR" --watch
+```
+
+In watch mode, the command emits a JSON line when the result changes.
+A malformed catalog reports `{"state":"error","detail":"…"}` and the
+next pass can use a corrected file. Installed mailbox supervisors
+continue independently when the fleet reconciler stops.
+
 To check discovery from a fresh worktree, use the rebuilt checkout CLI
 and run the isolated fixture. It runs the emitted macOS command on
 macOS, enrolls through the normal CLI, and checks restart and stop retention.

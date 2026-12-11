@@ -3,11 +3,14 @@
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
+import signal
 import stat
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import ROOT
@@ -24,6 +27,7 @@ PATH_OPTIONS = {
     "compliance_state_dir": "--compliance-state-dir",
 }
 FIELDS = {"worktree_id", "reserve_reminders", "send_reminders"} | PATH_OPTIONS.keys()
+DEFAULT_INTERVAL = 30
 
 
 def load_fleet(path, worktree):
@@ -104,30 +108,75 @@ def register_worktree(worktree, fingerprint, options, store):
         return {**outcome, "state": "error", "detail": str(error)}
 
 
+def reconcile_pass(args, worktree, stopping=lambda: False):
+    approved = load_fleet(local_path(args.fleet_file), worktree)
+    with open_ownership_store(args.ownership_state_dir) as store:
+        matches = available_worktrees(args.workspace_parent or [ROOT.parent], approved, store)
+        outcomes = []
+        for fingerprint, options in approved.items():
+            if stopping():
+                break
+            if fingerprint in matches:
+                outcome = register_worktree(matches[fingerprint], fingerprint, options, store)
+            else:
+                outcome = {"worktree_id": fingerprint, "state": "worktree_unavailable"}
+            outcomes.append(outcome)
+    return {"worktrees": outcomes}
+
+
+def watch_fleet(args, worktree):
+    stopping = False
+    previous = None
+    interval = DEFAULT_INTERVAL if args.interval is None else args.interval
+
+    def request_stop(_signal, _frame):
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGINT, request_stop)
+    signal.signal(signal.SIGTERM, request_stop)
+    while not stopping:
+        try:
+            frame = reconcile_pass(args, worktree, lambda: stopping)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            frame = {"state": "error", "detail": str(error)}
+        if stopping:
+            break
+        if frame != previous:
+            print(json.dumps(frame), flush=True)
+            previous = frame
+        deadline = time.monotonic() + interval
+        while not stopping:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            time.sleep(min(remaining, 1))
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fleet-file", required=True, help="private checkout-relative catalog of approved worktree fingerprints")
     parser.add_argument("--ownership-state-dir", required=True, help="private checkout-relative ownership registry")
     parser.add_argument("--workspace-parent", action="append", type=Path,
                         help="runtime parent to check for approved worktrees, repeat to select several")
+    parser.add_argument("--watch", action="store_true", help="reconcile approvals continuously and report changes")
+    parser.add_argument("--interval", type=float, help="seconds between fleet watch passes (default 30)")
     args = parser.parse_args()
     if sys.platform != "darwin" or os.geteuid() == 0:
         parser.error("run in the authorized non-root macOS login account")
+    if args.interval is not None and (not args.watch or not math.isfinite(args.interval) or args.interval <= 0):
+        parser.error("--interval requires --watch and a positive finite number of seconds")
     os.umask(0o077)
     try:
         with current_worktree() as worktree:
             if worktree[0] != ROOT:
                 raise ValueError("Start fleet reconciliation from the ReasonBraid checkout.")
-            approved = load_fleet(local_path(args.fleet_file), worktree)
-            with open_ownership_store(args.ownership_state_dir) as store:
-                matches = available_worktrees(args.workspace_parent or [ROOT.parent], approved, store)
-                outcomes = [
-                    register_worktree(matches[fingerprint], fingerprint, options, store)
-                    if fingerprint in matches else {"worktree_id": fingerprint, "state": "worktree_unavailable"}
-                    for fingerprint, options in approved.items()
-                ]
-        print(json.dumps({"worktrees": outcomes}))
-        return 0 if all(row["state"] in ("loaded", "present") for row in outcomes) else 1
+            if args.watch:
+                return watch_fleet(args, worktree)
+            frame = reconcile_pass(args, worktree)
+        print(json.dumps(frame))
+        return 0 if all(row["state"] in ("loaded", "present") for row in frame["worktrees"]) else 1
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 

@@ -51,7 +51,8 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
    recorded worktree identity before accessing the peer's saved state.
    The job can retain independent watcher health and send reminders
    using a sender authorized in the host catalog.
-   One host command can provision jobs for several approved worktrees.
+   The fleet reconciler reads the private approval catalog and provisions
+   the authorized worktree jobs. It can recheck approvals continuously.
    [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
    [Owned worktree wake observation](cli.md#observe-wake-from-the-owning-worktree) ·
    [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login) ·

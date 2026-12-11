@@ -55549,8 +55549,8 @@ silently promoted.
                         unverified worktree and exercise pre-existing and later
                         enrollment across isolated fixture scopes.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8`
-                      Status: `pending` — reconcile the approved watcher fleet continuously from the host.
-                      Owner: engineering, standing fleet recovery and diagnostics.
+                      Status: `done` — verified continuous approval recovery and native watcher provisioning.
+                      Owner: engineering, REASONBRAID-REPAIR-2276 after clean `e459439a9`.
                       Acceptance: reload the host-private approval catalog,
                         provision newly reachable approved worktree jobs, and
                         report unavailable scopes while existing jobs keep
@@ -55560,6 +55560,16 @@ silently promoted.
                         graceful shutdown against isolated native login jobs.
                         Keep launch registration of the fleet process and live
                         activation under their own tasks.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9`
+                      Status: `pending` — register the standing fleet reconciler at macOS login.
+                      Owner: engineering, native fleet activation prerequisite.
+                      Acceptance: qualify an exact macOS login definition for
+                        the authorized fleet catalog and worktree search scope.
+                        Keep the reconciler report in protected ignored storage
+                        on the checkout volume. Verify repeat registration,
+                        launchd restart and late approved enrollment with the
+                        real registered job. Preserve exact removal and system
+                        startup and live rollout boundaries.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -57682,7 +57692,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8` | `pending` | Reconcile the approved watcher fleet across catalog and worktree changes. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9` | `pending` | Register the standing fleet reconciler as a verified macOS login job. |
+| 1ops61 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8` | `done` | The continuous fleet process recovered its approval catalog and provisioned the newly reachable native watcher. |
 | 1ops60 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7` | `done` | One native host operation provisioned available approved worktrees and reported unavailable scope separately. |
 | 1ops59 | `PEER-COLLAB.6.6.1.3.4.3` | `done` | The host can remove the exact dispatcher once its original saved mailbox route is retired. |
 | 1ops58 | `PEER-COLLAB.6.6.1.3.4.2` | `done` | The paired native coordinator kept the original grant and receipt and removed both exact jobs. |
@@ -106309,3 +106320,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile` exited 0. Individual native enrollment, positive compliance, exact reuse, mismatch refusal and removal still passed.
 - [x] **LOCKSTEP** — CLI examples describe the private approval catalog, runtime discovery, one-pass result states and the host's scope choices. The deployment chapter links to the fleet entry point. Next, run that reconciliation continuously across catalog changes.
 - Commit: REASONBRAID-REPAIR-2275 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.7).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.8
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2276 | Reconcile the approved mailbox fleet continuously
+- Behavior: Fleet watch mode reloads its protected approval catalog on every pass and emits a result when the observed state changes. It retries an invalid or unavailable catalog, finds newly reachable authorized worktrees and completes its current scoped operation on graceful shutdown.
+- Limits: The test runs the fleet watch in a fixture process and provisions isolated native mailbox jobs. Automatic startup of the fleet reconciler itself and fleet activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Fleet provisioning previously ran once. A standing host process can follow changes to approved worktrees and recover temporary catalog errors while using the existing exact worker registration.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-watch-fleet` exited 0. The watcher registered the first approved scope, reported a malformed catalog with the original job still active, then waited for the physically approved second worktree to return. It registered that job without a new fleet command, discovered its later ordinary enrollment, reused both jobs, and stopped cleanly while both native jobs continued. Both fixture jobs and registrations were then verified absent.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile-fleet` exited 0. One-pass provisioning retained independent outcomes, exact reuse, compliance and verified teardown.
+- [x] **LOCKSTEP** — CLI examples document the standing command and changing outcomes. Deployment and the authored process map show the approval catalog, reconciler and mailbox supervisor connection. Chrome rendered the diagram and all node labels fit. Next, register the reconciler itself as a supported native login job.
+- Commit: REASONBRAID-REPAIR-2276 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.8).

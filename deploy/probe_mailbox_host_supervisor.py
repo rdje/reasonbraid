@@ -1298,13 +1298,14 @@ def probe_startup_compliance(work):
     print("Ordinary and distinct worktree macOS definitions ran the configured recovery and compliance fixture.")
 
 
-def launchd_definition(selection, work, env, log, *, scope=ROOT):
+def launchd_definition(selection, work, env, log, *, scope=ROOT, ownership=None):
     log_path = str(log.relative_to(scope))
     command = [sys.executable, "-B", str(ROOT / "deploy/render_mailbox_launch_daemon.py"),
                *selection, "--report-file", log_path]
     scoped = ["--worktree"] if scope != ROOT else []
+    shared = ["--ownership-state-dir", ownership] if ownership is not None else []
     result = subprocess.run(
-        [*command, *scoped], cwd=scope, env=env, capture_output=True, timeout=10, check=True,
+        [*command, *scoped, *shared], cwd=scope, env=env, capture_output=True, timeout=10, check=True,
     )
     plist = work / "mailbox-host.plist"
     plist.write_bytes(result.stdout)
@@ -1312,7 +1313,7 @@ def launchd_definition(selection, work, env, log, *, scope=ROOT):
     job = plistlib.loads(result.stdout)
     require(job["UserName"] == pwd.getpwuid(os.geteuid()).pw_name and job["RunAtLoad"] and job["KeepAlive"],
             "The startup job did not retain the non-root owner and supervisor lifetime")
-    trailing = ["--report-file", log_path, *scoped]
+    trailing = ["--report-file", log_path, *scoped, *shared]
     require(job["ProgramArguments"][3:] == [*selection, *trailing]
             and job["WorkingDirectory"] == str(scope)
             and not {"StandardOutPath", "StandardErrorPath"} & job.keys()
@@ -1615,6 +1616,108 @@ def probe_linked_enrolled_store(rb, work):
             if not released():
                 stop()
     print("The rebuilt CLI reconciled a retained Pi enrollment and preserved its saved alias and explicit stop.")
+
+
+def probe_linked_ownership(rb, work):
+    authority = work / "shared-authority"
+    authority.mkdir(mode=0o700)
+    registry = authority.relative_to(ROOT).as_posix()
+    original, contender = (work / name for name in ("enrolled-peer", "duplicate-peer"))
+    role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+    alias, canonical = "existing alias", "existing-peer"
+    selector = f"--as={alias}"
+    session = str(uuid4())
+    selection = ["--saved-state-dir", ".mailbox/cli"]
+    command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree",
+               *selection, "--ownership-state-dir", registry]
+    report = original / ".mailbox/host.jsonl"
+    bindings = {}
+
+    def run(scope, option, expected_exit, *, startup=None):
+        _, env = bindings[scope]
+        arguments = command if startup is None else startup["ProgramArguments"]
+        environment = env if startup is None else {**env, **startup["EnvironmentVariables"]}
+        result = subprocess.run([*arguments, option], cwd=scope, env=environment,
+                                capture_output=True, text=True, timeout=20)
+        require(result.returncode == expected_exit, result.stderr or result.stdout)
+        return json.loads(result.stdout if startup is None else report.read_text().splitlines()[-1])
+
+    def listener(scope, *arguments):
+        cli, _ = bindings[scope]
+        return json.loads(cli("listener", *arguments, selector))
+
+    def status(scope):
+        return listener(scope, "status", "--owner", "--stream")
+
+    def released(scope):
+        owner = status(scope)
+        return not owner["owned"] and owner.get("supervisor_gap") is None
+
+    def stop_if_owned(scope):
+        if not released(scope):
+            listener(scope, "stop")
+            wait_for(lambda: released(scope), f"the fixture listener in {scope.name} to stop")
+
+    with mailbox_fixture(role, sender, enrollment=(canonical, tenant)) as (origin, _, _):
+        for scope in (original, contender):
+            state = fixture_worktree(scope) / "cli"
+            state.mkdir(mode=0o700)
+            write_json(state / "state.json", {"version": 3, "principals": {
+                alias: {"kind": "role", "id": role, "tenant": tenant, "server": origin},
+            }, "threads": {}})
+            bindings[scope] = fixture_cli(rb, scope, state)
+
+        profile = original / ".mailbox/onboarding.json"
+        write_json(profile, {"server": origin, "tenant_id": tenant, "role": canonical,
+                             "grant": {"session": session, "senders": [sender], "kinds": ["question"],
+                                       "since": timestamp(-5), "expiresAt": timestamp(300)}})
+        original_cli, owner_env = bindings[original]
+        original_cli("listener", "save-wake-profile", selector, "--harness", "pi", "--profile",
+                     str(profile.relative_to(original)))
+        startup = None
+        if sys.platform == "darwin":
+            startup = launchd_definition(selection, work, owner_env, report, scope=original, ownership=registry)
+
+        with ExitStack() as cleanup:
+            for scope in bindings:
+                cleanup.callback(stop_if_owned, scope)
+            unclaimed, = run(contender, "--check-health", 1)["mailboxes"]
+            require(unclaimed["compliance"]["reason"] == "ownership_unclaimed" and not any(authority.iterdir()),
+                    "Health acquired ownership before the first recovery")
+            first, = run(original, "--once", 0, startup=startup)["enrollments"]
+            held = first["host_ownership"]
+            require(held["state"] == "owned" and held["owner"]["worktree"] == original.name,
+                    "The emitted recovery command did not reserve the original scope")
+            wait_for(lambda: listener(original, "health", "--expect-enrolled-session").get("native_pairing")
+                     == {"harness": "pi", "state": "matching"}, "the original fixture to reconcile its pairing")
+            ready = status(original)
+            require(ready["owned"] and ready["stream"] == "ready", "The original listener did not become ready")
+
+            rejected, = run(contender, "--once", 1)["enrollments"]
+            conflict = rejected["host_ownership"]
+            require(conflict["state"] == "conflict" and conflict["owner"] == held["owner"]
+                    and conflict["candidate"]["worktree"] == contender.name and released(contender),
+                    "The second worktree acquired the same mailbox or hid the current owner")
+            competing, = run(contender, "--check-health", 1)["mailboxes"]
+            require(competing["binding"] == unclaimed["binding"]
+                    and competing["compliance"]["reason"] == "ownership_conflict"
+                    and competing["host_ownership"] == conflict and status(original)["owner"] == ready["owner"],
+                    "Read-only conflict health obscured or changed live ownership")
+
+            registration = ready["owner"]["worker"]["registration"]
+            stopped = listener(original, "stop", "--session-exit", "--if-registration", registration,
+                               "--native-session", f"pi:{session}")
+            require(stopped == {"stop_requested": True}, "The exact session exit did not stop the original listener")
+            wait_for(lambda: released(original), "the original listener and supervisor to stop")
+            retained, = run(original, "--once", 0, startup=startup)["enrollments"]
+            exited, = run(original, "--check-health", 1)["mailboxes"]
+            require(retained["host_ownership"] == held and "stopped" in retained["detail"]
+                    and exited["binding"] == competing["binding"] and exited["compliance"]["state"] == "intentional_exit"
+                    and released(original), "Recovery lost the retained exact stop or its authority")
+            still_rejected, = run(contender, "--once", 1)["enrollments"]
+            require(still_rejected["host_ownership"] == conflict and released(contender),
+                    "The competing scope took over after the original session exited")
+    print("The rebuilt CLI retained exact mailbox ownership across worktrees and refused takeover after native exit.")
 
 
 def probe_linked_reminder_delivery(rb, work):
@@ -1972,6 +2075,7 @@ def main():
     mode.add_argument("--linked-default-store", action="store_true", help="discover ordinary CLI enrollments after host startup")
     mode.add_argument("--linked-custom-store", action="store_true", help="discover later enrollments in an explicit CLI store")
     mode.add_argument("--linked-enrolled-store", action="store_true", help="reconcile a retained profile through the rebuilt CLI")
+    mode.add_argument("--linked-ownership", action="store_true", help="prove exclusive host ownership through the rebuilt CLI")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     mode.add_argument("--worktree-legacy-catalog", action="store_true", help="recover a legacy role in an explicit worktree")
@@ -2024,6 +2128,8 @@ def main():
         probe_linked_late_store(rb, work, custom=args.linked_custom_store)
     elif args.linked_enrolled_store:
         probe_linked_enrolled_store(rb, work)
+    elif args.linked_ownership:
+        probe_linked_ownership(rb, work)
     elif args.linked_reminder_delivery:
         probe_linked_reminder_delivery(rb, work)
     elif args.legacy_catalog or args.worktree_legacy_catalog:

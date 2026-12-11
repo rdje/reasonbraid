@@ -1844,9 +1844,15 @@ the enrollment or mailbox summary.
 Only the verified scope can qualify for a compliance reminder. Reports
 use a worktree label, a worktree-relative state directory and an opaque
 scope fingerprint. Keep any report file in a different directory from
-the ownership records. The focused fixture passed conflict, stop
-retention, read-only health and the emitted macOS command. The linked
-two-worktree check and fleet rollout remain pending.
+the ownership records. The rebuilt CLI passed a two-worktree check
+with an isolated mailbox. The emitted macOS command started the first
+listener. The second worktree reported `ownership_conflict` and could
+not acquire the mailbox before or after the first one's recorded native
+exit. Fleet rollout remains pending.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership
+```
 
 #### Retain host compliance observations
 

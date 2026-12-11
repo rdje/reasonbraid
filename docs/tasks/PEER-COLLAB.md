@@ -55360,8 +55360,11 @@ silently promoted.
                               rendered startup. Verify normal entry points
                               with fixture CLI responses.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1`
-                              Status: `pending` — qualify the shared registry with the rebuilt CLI.
-                              Owner: engineering, two-worktree mailbox recovery fixture.
+                              Status: `done` — verified the shared registry with two worktrees and the rebuilt CLI.
+                              Owner: engineering, REASONBRAID-REPAIR-2206 after clean `c68c426f7`.
+                              Window: RGX permitted one light loopback check or
+                                documentation gate at a time with fresh headroom
+                                in `msg_01a2637db50173629456d7ae78050968`.
                               Acceptance: start the first recovered
                                 listener through the emitted supervisor
                                 command. Confirm the second worktree sees
@@ -56702,7 +56705,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `pending` | Prove two-worktree admission, stop retention and conflict through the rebuilt CLI. |
+| 1 | `PEER-COLLAB.6.6.1.2` | `pending` | Accept authenticated peer requests and publish decisions for the exact shared-host grant. |
+| 1vin125 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `done` | The rebuilt CLI retained exact ownership across worktrees and refused takeover after native exit. |
 | 1vin123 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2` | `done` | Connected the shared owner to exact recovery, read-only health and the macOS renderer. |
 | 1vin122 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.1` | `done` | Verified private atomic records, lock contention, physical scope identity and replacement refusal. |
 | 1vin124 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1` | `done` | The rebuilt CLI passed the exact recovery binding, stale lease, worker replacement, retained stop and native resume checks. |
@@ -104429,3 +104433,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same two tests confirmed unexpected worker replacement, current and stale session-exit evidence, refusal of an unrelated native return, and successful return of the matching session. The rebuilt `target/debug/rb` advertised both recovery options.
 - [x] **LOCKSTEP** — The CLI guide records the linked verification and retains the limit on the combined two-worktree proof.
 - Commit: REASONBRAID-REPAIR-2205 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2206 | Verify shared mailbox ownership with two real CLI worktrees
+- Behavior: exercise one verified mailbox from two fixture worktrees using the rebuilt CLI and a loopback service. The emitted macOS supervisor command claimed the original worktree, and read-only health reported the other scope's conflict. Ownership and the native exit stop survived the successor's recovery attempt.
+- Limits: generated command and local loopback mailbox fixture. Host-wide rollout, transfer with exact release, and reboot or remount identity continuity remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The existing `--ownership-contract` fixture used a CLI shim for health and recovery. It established the registry contract but could not establish the rebuilt CLI's startup and exact exit together.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` exited 0 with the final cleanup code. `plutil` accepted the emitted definition. The owner started through its emitted command, reconciled the retained Pi enrollment, and kept the same worker while the other worktree reported a conflict.
+- [x] **NO REGRESSION** — The same fixture confirmed that read-only health left an unclaimed registry empty, the exact recorded exit stopped the worker, the owner did not restart a stopped listener, no contender acquired it, and both fixture sessions released.
+- [x] **LOCKSTEP** — Document the proved two-worktree result and link the focused reproduction in the CLI guide. System activation remains pending.
+- Commit: REASONBRAID-REPAIR-2206 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1).

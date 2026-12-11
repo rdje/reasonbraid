@@ -2138,6 +2138,10 @@ All the fixtures completed their existing wake or lifecycle checks after
 the shared workloads released.
 [Mixed macOS capacity check](cli.md#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator)
 
+A stock Codex fixture also completed one exact wake from a coordinator
+grant after the coordinator retried a lost send receipt.
+[Coordinator grant wake check](cli.md#deliver-a-grant-to-the-recorded-requester)
+
 In the planned rollout, onboarding activates the required notifications,
 mailbox subscriptions, and always-on watcher for all five harnesses. The
 host will bring existing enrollments to the same defaults and keep their

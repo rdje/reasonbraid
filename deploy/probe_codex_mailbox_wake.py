@@ -47,19 +47,19 @@ def timestamp(shift=0):
 
 
 @contextmanager
-def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None):
+def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None, on_request=None):
     subscribers = set()
     messages = []
     lock = Lock()
     stopping = Event()
     one_shot_ready = Event()
 
-    def arrive():
-        message_id = f"msg_{uuid4()}"
+    def arrive(*, kind="question", body=PRIVATE_MAIL):
+        message_id = f"msg_{uuid4().hex}"
         with lock:
             messages.insert(0, {
-                "message_id": message_id, "sender_id": sender, "kind": "question",
-                "created_at": timestamp(), "body": PRIVATE_MAIL,
+                "message_id": message_id, "sender_id": sender,
+                "kind": kind, "created_at": timestamp(), "body": body,
             })
             publish_change()
         return message_id
@@ -74,6 +74,8 @@ def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None):
             pass
 
         def do_GET(self):
+            if on_request is not None and on_request(self, arrive):
+                return
             if self.headers.get("x-reasonbraid-principal") != role:
                 self.send_error(403)
                 return
@@ -128,6 +130,8 @@ def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None):
                     subscribers.remove(notices)
 
         def do_POST(self):
+            if on_request is not None and on_request(self, arrive):
+                return
             if self.path == "/v1/enrollments" and enrollment is not None:
                 name, tenant = enrollment
                 request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -150,9 +154,9 @@ def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None):
                         return
             self.send_error(404)
 
-        def write_json(self, payload):
+        def write_json(self, payload, status=200):
             body = json.dumps(payload).encode()
-            self.send_response(200)
+            self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()

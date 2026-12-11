@@ -3990,6 +3990,19 @@ and the command refuses to initiate a send for an overdue grant.
 The operator and peer still confirm that the window is current before
 starting. A late notice by itself cannot establish a current window.
 
+A native wake profile for a coordinator assignment includes the exact
+authorized coordinator sender and the notice kind `other`. An isolated
+stock Codex check submitted a peer request, accepted it through the
+coordinator, and delivered the resulting grant to the intended idle thread.
+The mailbox accepted the first send while its response was lost. A new
+coordinator invocation recovered the original receipt, and the same
+attached thread completed one inbox-check turn for the exact notice.
+The grant still goes through the normal pre-start checks before execution.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake
+```
+
 #### Schedule and deliver one grant
 
 Run a scheduling pass after the pressure monitor starts. Use the same

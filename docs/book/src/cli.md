@@ -3771,11 +3771,12 @@ and the fresh sample. A brief spike, stale evidence, or an unavailable
 sample leaves the workload running under its original deadline. The
 pressure check runs independently of that deadline.
 
-The grant remains held until the operator records the exact release
-after checking that the work is finished. If the launcher dies
-before it can finish cleanup, the claim remains. The launcher checks the
-original checkout, state directory and database at each step. A store
-change leaves the original claim held for recovery.
+For an operator allocation, record its exact release after checking that
+the work is finished. The dispatcher releases its own grant when its
+next pass verifies the saved completion. If the launcher dies before
+finishing cleanup, the claim remains. The launcher checks the original
+checkout, state directory and database at each step. A store change
+leaves the original claim held for recovery.
 
 #### Recover a detached workload claim
 
@@ -3954,7 +3955,17 @@ eligible peer advances when the successor releases.
 The pass commits the reservation before sending its notice. If delivery
 is uncertain, run the same pass again. It retries the held grant with
 the same idempotency key before considering another request. A confirmed
-notice is recorded once. At the deadline the pass can release a grant
+notice is recorded once.
+
+A saved completion lets the pass release a dispatcher grant before
+the deadline, even when the previous notice was unconfirmed. It
+reports `released_completed` with reason `verified_completion`,
+keeps the original departure and exit result, and can schedule the next
+request on its next pass. It checks the original queue and the mailbox
+source before releasing. If the completion record cannot be verified,
+it reports `completion_unverified` and keeps the reservation.
+
+At the deadline the pass can release a grant
 issued by the recurring dispatcher when there is neither a recorded
 start nor a launch claim. It returns `released_expired` with reason
 `verified_unstarted` and sends no new notice for that grant. This release
@@ -3975,9 +3986,9 @@ release path.
 
 #### Record actual start and release from the holder's replies
 
-The holder sends a linked reply to the exact grant notice after the job
-starts. Send a second linked reply after the job has stopped and the host
-can be handed over. Use the same `GRANT_ID` from the grant notice.
+The holder can report start and release as linked replies to the exact
+grant notice. Send start after the job begins and release after the job
+stops. Use the same `GRANT_ID` from the grant notice.
 
 ```bash
 action=start  # Use release after the job has stopped.
@@ -4010,8 +4021,10 @@ with the local `coordinate_host.py release` command.
 Acknowledge the report after the command succeeds. Repeating an accepted
 report returns the saved grant and its recorded times, even after inbox
 acknowledgement or a later grant. A second report cannot replace the first,
-and a late reply cannot act on a newer holder. Qualified check-ins for
-queue grants remain in development.
+and a late reply cannot act on a newer holder. If the dispatcher already
+released the grant after verified completion, it records a valid linked
+reply against the original released grant and preserves its timestamps.
+Qualified check-ins for queue grants remain in development.
 
 #### Apply and acknowledge a coordinator inbox page
 

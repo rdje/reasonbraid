@@ -20,8 +20,8 @@ from uuid import UUID, uuid4
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION,
                              STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant,
                              coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier,
-                             last_pressure, managed_launch, native_boot_session, native_memory, offset_timestamp,
-                             pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
+                             last_pressure, launch_recovery, managed_launch, native_boot_session, native_memory,
+                             offset_timestamp, pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
                              require_memory_cap, requires_managed_custody, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
@@ -307,22 +307,39 @@ def deliver(args, state_directory):
         return deliver_bound(db, args.deliver_grant, args.allow_role, executable, authority, env, recheck)
 
 
-def reconcile_expired_grant(db, holder, source, now, store_scope, read_boot):
-    if now < holder["expected_end"] or not requires_managed_custody(json.loads(holder["admission"])):
+def saved_completion(db, grant_id):
+    recovery = launch_recovery(db, grant_id)
+    if recovery is None or recovery["recovered_at"] is None or recovery["exit_code"] is None:
         return None
+    return recovery
+
+
+def reconcile_managed_grant(db, holder, source, now, store_scope, read_boot):
+    if not requires_managed_custody(json.loads(holder["admission"])):
+        return None
+    expired = now >= holder["expected_end"]
     grant_id = holder["grant_id"]
     if holder["started_at"] is None:
+        if not expired:
+            return None
         if managed_launch(db, grant_id) is not None:
             return {"decision": "held", "recovery_reason": "launch_claimed"}
         released = change_grant(db, "release", grant_id, now)
         return {"decision": "released_expired", "reason": "verified_unstarted", "request": released["request"]}
-    if source["notice_message_id"] is not None:
+    completion = saved_completion(db, grant_id)
+    if completion is None and (not expired or source["notice_message_id"] is not None):
         return None
     recovery = recover_launch(db, grant_id, store_scope, read_boot, time.time)
     if recovery["decision"] != "recovered":
-        return {"decision": "held", "recovery_reason": recovery["reason"]}
-    released = change_grant(db, "release", grant_id, now)
-    return {"decision": "released_expired", "reason": "verified_departure", "request": released["request"],
+        hold = {"decision": "held", "recovery_reason": recovery["reason"]}
+        if completion is not None:
+            hold.update(reason="completion_unverified", request=describe(holder, now))
+        return hold
+    release_at = max(now, recovery["recovery"]["recovered_at"])
+    released = change_grant(db, "release", grant_id, release_at)
+    decision = "released_expired" if expired else "released_completed"
+    reason = "verified_departure" if expired else "verified_completion"
+    return {"decision": decision, "reason": reason, "request": released["request"],
             "recovery": recovery["recovery"]}
 
 
@@ -344,8 +361,9 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                 source = request_source(db, holder)
                 if not source_matches(source, authority):
                     continue
-                reconciliation = reconcile_expired_grant(db, holder, source, now, store_scope, read_boot)
-                if reconciliation is not None and reconciliation["decision"] == "released_expired":
+                reconciliation = reconcile_managed_grant(db, holder, source, now, store_scope, read_boot)
+                if reconciliation is not None and (reconciliation["decision"] in {"released_expired", "released_completed"}
+                                                   or reconciliation.get("reason") == "completion_unverified"):
                     recheck()
                     return reconciliation
                 if pending is None and source["notice_message_id"] is None:
@@ -418,8 +436,14 @@ def apply_report_bound(db, wanted, sender, terms, authority, allowed):
         return report_replay(db, prior, wanted, authority, allowed)
     grant_id, action, notice_id = terms
     request = grant_row(db, grant_id)
-    if request is None or request["released_at"] is not None:
+    if request is None:
         raise ValueError("The report does not name a current host grant.")
+    released_at = request["released_at"]
+    if released_at is not None:
+        completion = saved_completion(db, grant_id)
+        if (completion is None or released_at < completion["recovered_at"]
+                or not requires_managed_custody(json.loads(request["admission"]))):
+            raise ValueError("The report does not name a current host grant.")
     source = grant_source(db, request, authority, allowed)
     if sender != request["role"] or notice_id != source["notice_message_id"]:
         raise ValueError("The report must be a reply from the holder to the settled grant notice.")
@@ -428,10 +452,14 @@ def apply_report_bound(db, wanted, sender, terms, authority, allowed):
     if db.execute("SELECT 1 FROM mailbox_grant_reports WHERE grant_id = ? AND action = ?",
                   (grant_id, action)).fetchone() is not None:
         raise ValueError("A different mailbox report already recorded this grant action.")
-    result = change_grant(db, action, grant_id, int(time.time()))
+    now = int(time.time())
+    if released_at is None:
+        recorded = change_grant(db, action, grant_id, now)["request"]
+    else:
+        recorded = describe(request, now)
     db.execute("INSERT INTO mailbox_grant_reports (message_id, grant_id, action) VALUES (?, ?, ?)",
                (wanted, grant_id, action))
-    return {"report_message": wanted, "action": action, "request": result["request"], "replayed": False}
+    return {"report_message": wanted, "action": action, "request": recorded, "replayed": False}
 
 
 def apply_report(args, state_directory):

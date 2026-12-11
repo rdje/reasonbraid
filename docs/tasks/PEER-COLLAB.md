@@ -57161,13 +57161,13 @@ silently promoted.
                   overlap grant and keep the protected request selected across
                   coordinator restarts. Preserve FIFO within each peer.
               - ID: `PEER-COLLAB.6.6.1.4.4.3.4`
-                Status: `pending` — release dispatcher reservations on verified normal completion.
-                Owner: engineering, next capacity improvement before recurring bounded overlap.
+                Status: `done` — verified prompt capacity release and exact historical reporting after normal completion.
+                Owner: engineering, REASONBRAID-REPAIR-2249 after clean `1050c7b74`.
                 Reproduction: complete a dispatcher-issued grant with
                   retained native departure and run another scheduling
-                  pass before expiry. The current recovery path only
-                  releases after expiry and still holds a confirmed,
-                  completed allocation for the holder's report.
+                  pass before expiry. Before this fix, recovery released
+                  expired reservations and held a confirmed, completed
+                  allocation for the holder's report.
                 Impact: RAM budget remains reserved after the workload
                   has departed, delaying protected and other eligible turns.
                 Acceptance: verify the exact saved completion against
@@ -57333,7 +57333,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.4.3.4` | `pending` | Reclaim capacity promptly using the verified native completion receipt. |
+| 1 | `PEER-COLLAB.6.6.1.4.4.3.5` | `pending` | Use trusted bounded overlap directly in recurring scheduling. |
+| 1ops35 | `PEER-COLLAB.6.6.1.4.4.3.4` | `done` | Verified prompt completion release, progress for the next eligible request and exact later reports. |
 | 1ops34 | `PEER-COLLAB.6.6.1.3.1` | `done` | Verified three concurrent observers, one successor notice and intact release history. |
 | 1ops33 | `PEER-COLLAB.6.6.1.3.2.4.2.2` | `done` | Verified normal workload departure, known exit code, migration and exact expired grant release. |
 | 1ops32 | `PEER-COLLAB.6.6.1.3.2.4.2.1` | `done` | Verified exact detached recovery, retained active holds and no stale notice. |
@@ -105622,3 +105623,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe confirmed prior release replay, exact later-holder authority, progress for the remaining peer, and unchanged intake, restart and expiry-recovery paths.
 - [x] **LOCKSTEP** — The coordinator chapter documents shared exclusive handoff and original-release replay with the isolated qualification limit.
 - Commit: REASONBRAID-REPAIR-2248 (leaf PEER-COLLAB.6.6.1.3.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.3.4
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2249 | Release dispatcher capacity on verified completion
+- Behavior: The scheduling pass validates recorded normal completion against exact grant, queue and mailbox authority and promptly releases the reservation. It handles confirmed and unconfirmed notices. A later exact linked holder report is recorded against the original released grant and preserves its times and evidence.
+- Limits: The checks used isolated queues and a loopback mailbox, including native macOS dispatcher jobs and a real lightweight workload. Recurring bounded overlap, 14-peer qualification and fleet rollout remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — On clean `1050c7b74`, the focused test retained known completion but a pass before expiry returned `retry_notice` and sent again for work already completed. With confirmed delivery the same expiry-only guard could reserve unused capacity until a peer report.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-dispatcher` exited 0 after the fix. The early unconfirmed release reused the exact exit receipt and sent no additional notice. The native job released a confirmed grant after completion, admitted a successor, and then durably acknowledged the original holder's later reports.
+- [x] **NO REGRESSION** — The linked probe preserved exact scope, detached and unstarted expiry recovery, concurrent exclusive handoff and original release replay. It retained an outsider's historical reply and kept the later holder active.
+- [x] **LOCKSTEP** — The coordinator chapter documents prompt completion release, exact evidence, and later authenticated reports.
+- Commit: REASONBRAID-REPAIR-2249 (leaf PEER-COLLAB.6.6.1.4.4.3.4).

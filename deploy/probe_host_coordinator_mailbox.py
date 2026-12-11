@@ -836,11 +836,20 @@ def probe(work, native_dispatcher=False):
                 booked = status(db, completed_grant["request_id"], schedule_now)
                 require(booked["request"]["state"] == "started" and booked["launch_recovery"] == completion
                         and "managed_launch" not in booked, "Normal completion changed the exact release authority")
-            settled = invoke("--schedule-once", destination=ack_queue, observed_at=completed_grant["expected_end"])
-            require(settled["decision"] == "released_expired" and settled["reason"] == "verified_departure"
+            next_after_completion = message(allowed, terms)
+            incoming.append(next_after_completion)
+            queued_after_completion = intake(next_after_completion, observed_at=schedule_now,
+                                             destination=ack_queue)["request"]
+            settled = invoke("--schedule-once", destination=ack_queue, observed_at=schedule_now)
+            require(settled["decision"] == "released_completed" and settled["reason"] == "verified_completion"
                     and settled["request"]["grant_id"] == completed_id and settled["recovery"] == completion
                     and len(notices) == notice_count,
-                    "Expiry failed to use the retained completion or sent a stale notice")
+                    f"Verified completion retained the reservation or sent another notice ({settled['decision']})")
+            next_grant = invoke("--schedule-once", destination=ack_queue, observed_at=schedule_now)
+            require(next_grant["decision"] == "granted"
+                    and next_grant["request"]["request_id"] == queued_after_completion["request_id"]
+                    and next_grant["request"]["grant_id"] != completed_id and len(notices) == notice_count + 1,
+                    "The next eligible request did not use the reclaimed capacity before expiry")
 
             handoff_queue = work / "exclusive-handoff"
             handoff_queue.mkdir(mode=0o700)
@@ -977,6 +986,42 @@ def probe(work, native_dispatcher=False):
                                 and outcome["request"]["started_at"] is not None
                                 and outcome["departure"]["exit_code"] == 0,
                                 "The exact native launcher could not start the approved grant")
+                        finished = wait_for(lambda: latest(
+                            lambda state: state["scheduling"]["decision"] == "released_completed"
+                            and state["scheduling"].get("grant_id") == native_grant
+                        ), "the native dispatcher to release a confirmed completed grant", timeout=25)
+                        require(finished["scheduling"]["recovery"] == outcome["departure"]
+                                and len(notices) == before_native + 1,
+                                "Native completion did not settle the confirmed grant exactly")
+                        notice = dispatch_receipt["message_id"]
+                        dispatch_receipt = {**dispatch_receipt, "message_id": f"msg_{uuid4().hex}"}
+                        incoming.append(message(allowed, terms))
+                        successor = wait_for(lambda: latest(
+                            lambda state: state["scheduling"].get("notice_message") == dispatch_receipt["message_id"]
+                        ), "a later exclusive grant using the released capacity", timeout=30)
+                        successor_id = successor["scheduling"]["grant_id"]
+                        reports = [
+                            message(allowed, {"type": REPORT_TYPE, "grant_id": native_grant, "action": action},
+                                    kind="reply", reply_to=notice)
+                            for action in ("start", "release")
+                        ]
+                        forged_report = message(outsider, {"type": REPORT_TYPE, "grant_id": native_grant,
+                                                           "action": "release"}, kind="reply", reply_to=notice)
+                        incoming.extend([*reports, forged_report])
+                        wait_for(lambda: all((entry["message_id"], True) in acknowledgements for entry in reports),
+                                 "authenticated historical reports to settle", timeout=30)
+                        with queue_database(ack_queue, change=False) as db:
+                            native_status = status(db, None, int(time()))
+                            previous = status(db, outcome["request"]["request_id"], int(time()))
+                            recorded = db.execute("SELECT message_id, action FROM mailbox_grant_reports WHERE grant_id = ?",
+                                                  (native_grant,)).fetchall()
+                        require({tuple(row) for row in recorded}
+                                == {(entry["message_id"], action) for entry, action in zip(reports, ("start", "release"))}
+                                and previous["request"]["state"] == "released"
+                                and previous["launch_recovery"] == outcome["departure"]
+                                and [row["grant_id"] for row in native_status["holders"]] == [successor_id]
+                                and forged_report in incoming and len(notices) == before_native + 2,
+                                "An historical report changed the grant, bypassed authority or affected the successor")
                 for job in (pressure_job, dispatcher_job):
                     registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
                     require(not registration.exists(), "A native dispatcher fixture job remained registered")

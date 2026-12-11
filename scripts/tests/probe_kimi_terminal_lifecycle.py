@@ -22,6 +22,7 @@ from probe_claude_cli_mailbox_wake import write_private
 from probe_claude_mailbox_wake import require
 from probe_codex_mailbox_wake import mailbox_fixture, timestamp
 from probe_mailbox_host_supervisor import local_supervisor
+from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
 
 ROLE = "fixture-kimi-lifecycle"
@@ -242,6 +243,8 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                                          and event["launch_id"] == launch for event in events()[begin:]),
                              "the enrolled terminal's ordinary turn", pty)
                     wait_for(lambda: status()["harness"]["state"] == "idle", "the enrolled idle observation", pty)
+                    if retained:
+                        pause_at_idle("kimi")
                     request_count = len(enrolled_model.calls)
                     message = arrive()
                     sleep(2.1)

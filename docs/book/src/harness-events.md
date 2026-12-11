@@ -2131,6 +2131,12 @@ DSH can [follow arrivals in an authorized live profile](#route-mailbox-arrivals-
 and [reopen an ordinarily closed session](#wake-an-ordinarily-closed-dsh-session-on-arrival)
 from a running private supervisor. The remaining work includes
 open-terminal Kimi wake.
+
+One stock fixture for each harness reached its verified idle point during
+the same native capacity test. The five fixtures completed their existing
+wake or lifecycle checks after the shared workloads released.
+[Mixed macOS capacity check](cli.md#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator)
+
 In the planned rollout, onboarding activates the required notifications,
 mailbox subscriptions, and always-on watcher for all five harnesses. The
 host will bring existing enrollments to the same defaults and keep their

@@ -18,6 +18,7 @@ from probe_claude_cli_mailbox_wake import MOD, no_request_during_recheck, write_
 from probe_claude_mailbox_wake import ROOT, provider_fixture, provider_request, require
 from probe_codex_mailbox_wake import mailbox_fixture, timestamp
 from probe_mailbox_host_supervisor import local_supervisor
+from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
 
 ROLE = "fixture-claude"
@@ -161,6 +162,8 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             provider_request(requests, "ordinary")
             wait_for(lambda: status()["claude_wake"]["admission"] == "idle", "ordinary admission settling", pty)
             require(status()["claude_terminal"]["session_id"] == session, "the launcher changed the enrolled session")
+            if retained:
+                pause_at_idle("claude")
             if enrolled_history is not None:
                 count = 2 if retained else 1
                 messages = set()

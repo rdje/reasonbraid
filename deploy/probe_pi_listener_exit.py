@@ -22,6 +22,8 @@ import threading
 import time
 import uuid
 
+from probe_native_capacity_gate import pause_at_idle
+
 ROOT = Path(__file__).resolve().parents[1]
 ROLE_NAME = "pi-listener-terminal-trial"
 ROLE_ID = f"rol_{uuid.uuid4()}"
@@ -266,6 +268,9 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False):
             assert inspect_catalog() == running_health and ready() == first
         with terminal(args, env, directory / "first.tty") as first_pi:
             wait_for(lambda: observed("session_start", "startup"), "the original Pi startup", first_pi)
+            if check_catalog:
+                assert inspect_catalog() == running_health and ready() == first
+                pause_at_idle("pi")
             first_pi.send("/quit")
             wait_for(lambda: first_pi.process.poll() is not None, "Pi /quit", first_pi)
             assert first_pi.process.returncode == 0

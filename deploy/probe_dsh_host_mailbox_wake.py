@@ -29,6 +29,7 @@ from probe_dsh_mailbox_wake import (
     APPROVAL_CALL, AcpControl, acp, approval_policy, dsh_environment, request_approval,
 )
 from probe_mailbox_host_supervisor import local_supervisor
+from probe_native_capacity_gate import pause_at_idle
 
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
@@ -201,6 +202,8 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                 history.clear()
             with acp(binary, work, env, terminal_patch, "interactive") as native:
                 acquire_terminal(native)
+                if retained:
+                    pause_at_idle("dsh")
                 second = arrive()
                 no_request_during_recheck(requests)
                 require(not settled(second), "The supervisor displaced the native terminal owner")

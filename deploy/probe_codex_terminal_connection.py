@@ -25,6 +25,7 @@ from probe_codex_mailbox_wake import (
 )
 from probe_codex_terminal_lifecycle import seed, type_line, wait_for_history
 from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
+from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
 
 
@@ -419,6 +420,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False):
                     return None
 
                 ready = wait_for(watching, "the ready enrolled Codex watcher", tui)
+                if retained:
+                    pause_at_idle("codex")
                 messages, turns = set(), set()
                 for _ in range(2 if retained else 1):
                     received_from = len(records)

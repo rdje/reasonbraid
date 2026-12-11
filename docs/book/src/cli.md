@@ -3674,6 +3674,20 @@ profiles have their own qualification.
 python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_capacity.py
 ```
 
+The mixed macOS check holds five stock harness fixtures at verified idle
+points. It keeps their paired mailbox workers active while it runs the
+14 additional fixture listeners and the same two trusted workloads.
+On the 24 GiB host, the five-harness checkpoint sampled 74.91% physical
+use, and the highest sample during workload overlap was 75.22%.
+The supervisor kept all 14 additional listener owners through recovery.
+After the workload, all five fixtures passed their native lifecycle
+checks. The Kimi Code watcher deferred the arrival while the terminal was
+open and processed it after verified departure.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_native_harness_capacity.py
+```
+
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory
 and native pressure evidence as admission and leaves all grants intact.

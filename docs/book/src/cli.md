@@ -3550,10 +3550,19 @@ The `--pausable` flag records whether the peer can pause the requested
 job. `cancel REQUEST_ID` withdraws a request that has yet to receive a
 grant.
 
-The coordinator selects the oldest eligible request. It checks physical
-memory use and macOS memory pressure immediately before admission. The
-default cap is 86% of physical RAM. It adds the full reserved peak of each
-unreleased grant and the candidate's peak to the measured host use.
+The coordinator considers each peer's oldest eligible request. It ranks
+those requests by the later of submission time and the peer's most recent
+grant time. The earlier of those ranking times gets the next turn. When
+times match, the peer with fewer prior grants goes first, followed by queue
+order. A peer can queue several jobs and receive overlapping compatible
+grants. If one peer queues three jobs and another peer queues one before
+the first grant, the second peer gets the next turn once both are eligible
+and memory permits it.
+
+The coordinator checks physical memory use and macOS memory pressure
+immediately before admission. The default cap is 86% of physical RAM.
+It adds the full reserved peak of each unreleased grant and the
+candidate's peak to the measured host use.
 `grant --max-used-percent PERCENT` accepts a whole percentage from
 1 through 88. The host ceiling is 88%, and the projection may equal the
 selected cap when memory pressure is normal.

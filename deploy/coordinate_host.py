@@ -443,7 +443,18 @@ def grant(db, max_used_percent, now, read_memory, clock):
     if active and not active[0]["shared"]:
         return {"decision": "held", "request": describe(active[0], now)}
     candidate = db.execute(f"""
-        SELECT * FROM requests WHERE {QUEUED} AND earliest_at <= ? ORDER BY position LIMIT 1
+        WITH peer_heads AS (
+            SELECT min(position) AS position
+            FROM requests WHERE {QUEUED} AND earliest_at <= ? GROUP BY role
+        ), peer_service AS (
+            SELECT role, max(granted_at) AS latest_grant, count(*) AS grants
+            FROM requests WHERE grant_id IS NOT NULL GROUP BY role
+        )
+        SELECT requests.* FROM peer_heads JOIN requests USING (position)
+        LEFT JOIN peer_service ON peer_service.role = requests.role
+        ORDER BY max(requests.submitted_at, coalesce(peer_service.latest_grant, 0)),
+                 coalesce(peer_service.grants, 0), requests.position
+        LIMIT 1
     """, (now,)).fetchone()
     if active and (candidate is None or not candidate["shared"]):
         report = {"decision": "held", "request": describe(active[0], now),
@@ -560,7 +571,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     request.add_argument("--shared", action="store_true", help="allow overlap with other compatible shared work")
     inspect = commands.add_parser("status", help="read the current holders and queue without acquiring a grant")
     inspect.add_argument("--request", type=identifier, help="look up one request, including its released grant")
-    admit = commands.add_parser("grant", help="admit the oldest eligible request using fresh host memory evidence")
+    admit = commands.add_parser("grant", help="admit the next eligible peer using fresh host memory evidence")
     pressure = commands.add_parser("pressure", help="read fresh host pressure and the exact held budgets")
     retention = pressure.add_mutually_exclusive_group()
     retention.add_argument("--record", action="store_true", help="retain this pressure observation")

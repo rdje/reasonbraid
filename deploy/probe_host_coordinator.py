@@ -207,6 +207,24 @@ def probe_pressure_monitor(work):
             child.communicate(timeout=5)
 
 
+def probe_peer_fairness(run, now):
+    first, second, third = (f"rol_{uuid4()}" for _ in range(3))
+    jobs = [(str(uuid4()), role) for role in (first, first, first, second, second, third)]
+    for request, role in jobs:
+        run("submit", request, "--role", role, "--duration-seconds", "60", "--peak-bytes", "10", "--shared", now=now)
+
+    # Keep one timestamp so grant count resolves ties even during a burst.
+    expected_order = (0, 3, 5, 1, 4, 2)
+    grants = [run("grant", now=now + 1)["request"] for _ in jobs]
+    require([entry["request_id"] for entry in grants] == [jobs[i][0] for i in expected_order],
+            "An earlier backlog bypassed another eligible peer or broke the same-peer queue order")
+    snapshot = run("status", now=now + 1)
+    granted_ids = {entry["grant_id"] for entry in grants}
+    held_ids = {entry["grant_id"] for entry in snapshot["holders"]}
+    require(not snapshot["queue"] and granted_ids == held_ids,
+            "Fairness restricted compatible overlap or lost an exact reservation")
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
@@ -411,6 +429,8 @@ def probe(work):
     run("pressure", "--record", "--max-used-percent", "88", now=window + 69)
     require(run("check-start", stricter, now=window + 70, available=149)["reason"] == "insufficient_headroom",
             "The monitor raised a stricter cap saved with the grant")
+    run("release", stricter, now=window + 71)
+    probe_peer_fairness(run, window + 72)
     probe_pressure_monitor(work)
 
 

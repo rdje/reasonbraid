@@ -56914,13 +56914,30 @@ silently promoted.
               with a clean observed worktree and no reported running job
               (`msg_01a264a01e6e74829734997507ee9bf5`).
           - ID: `PEER-COLLAB.6.6.1.4.4`
-            Status: `pending` — schedule shared work fairly without starving a peer.
+            Status: `active` — schedule shared work fairly without starving a peer.
             Owner: engineering, per-peer fairness after the capacity model.
             Acceptance: age eligible requests, account for repeated work by
               one peer, and protect a future window for feasible requests
               repeatedly deferred by capacity. Use spare capacity for jobs
               that can finish before the protected window. Explain the current
               wait and give infeasible requests an explicit reason.
+            - ID: `PEER-COLLAB.6.6.1.4.4.1`
+              Status: `done` — verified per-peer service order and deterministic ties with overlapping grants.
+              Owner: engineering, REASONBRAID-REPAIR-2224 after clean `c4c5ec6d0`.
+              Acceptance: keep the oldest eligible request for each peer in
+                consideration. Reset priority when that peer receives a grant.
+                Preserve admission and reservation rules, deterministic ties,
+                and service across independent coordinator invocations.
+            - ID: `PEER-COLLAB.6.6.1.4.4.2`
+              Status: `pending` — identify an absolute capacity mismatch and continue fair admission.
+              Owner: engineering, explicit per-request capacity diagnosis.
+              Acceptance: surface requests that exceed the configured budget
+                even on an empty host and preserve the order of feasible work.
+            - ID: `PEER-COLLAB.6.6.1.4.4.3`
+              Status: `pending` — protect a feasible request while using spare capacity safely.
+              Owner: engineering, protected waiting window and bounded overlap.
+              Acceptance: show the exact held capacity preventing admission,
+                preserve a protected turn, and bound short work before it.
       - ID: `PEER-COLLAB.6.6.2`
         Status: `proposed` — make ReasonBraid process decisions inspectable.
         Owner: engineering after the watcher rollout and director revisit.
@@ -57072,7 +57089,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.4` | `pending` | Make shared admission fair among peers and protect feasible waiting work. |
+| 1 | `PEER-COLLAB.6.6.1.4.4.2` | `pending` | Expose absolute capacity mismatches while preserving feasible work. |
+| 1ops15 | `PEER-COLLAB.6.6.1.4.4.1` | `done` | Verified durable per-peer service with compatible overlapping grants. |
+| 1ops17 | `PEER-COLLAB.6.6.1.4.4.3` | `pending` | Protect an admissible waiting peer and bound overlapping work around its turn. |
 | 1vin131 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2` | `done` | Verified exact retained listener authority, intentional stop, native restart and return across an APFS remount. |
 | 1vin130 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.1` | `done` | Verified exact owner, worktree and saved-store fingerprints across a real APFS device change. |
 | 1ops14 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1` | `done` | Verified late local and authenticated start reports preserve exact ownership and capacity. |
@@ -105034,3 +105053,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` passed same-store transfer, competing scope rejection and retained stop.
 - [x] **LOCKSTEP** — The CLI chapter describes the linked native replay, fixture cleanup and remaining live qualification.
 - Commit: REASONBRAID-REPAIR-2223 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2224 | Schedule the next eligible host grant by peer service
+- Behavior: the coordinator considers the oldest eligible request from each peer. It ranks the peer's turn by the later of request submission and the latest grant to that peer. Grant counts and queue position resolve ties. Compatible requests can still overlap within the projected cap.
+- Limits: isolated controls qualified peer ordering across CLI invocations and the existing shared budget and exact lifecycle. Absolute capacity diagnostics, protected waiting windows and the 14-peer workload qualification remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — Global submission order let one peer's earlier backlog occupy multiple turns before other eligible peers received a grant.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with three peers, same-second tie resolution, exact same-peer order and six compatible held grants.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with exact grant authority, holder receipt order and replay. Prior shared memory and exclusive-drain controls passed in the local probe.
+- [x] **LOCKSTEP** — The CLI chapter describes per-peer service ordering, ties, concurrent grants and their capacity boundary.
+- Commit: REASONBRAID-REPAIR-2224 (leaf PEER-COLLAB.6.6.1.4.4.1).

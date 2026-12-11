@@ -56761,7 +56761,7 @@ silently promoted.
                 pressure work can credit demand already measured only when
                 exact workload attribution proves it is safe.
           - ID: `PEER-COLLAB.6.6.1.4.2`
-            Status: `pending` — monitor pressure and enforce recovery within workload authority.
+            Status: `active` — monitor pressure and enforce recovery within workload authority.
             Owner: engineering, sustained pressure and peer coordination.
             Acceptance: monitor native physical-memory use throughout shared
               windows. Enforce bounded workload limits where available, leave
@@ -56770,6 +56770,21 @@ silently promoted.
               jobs safely without touching unrelated processes. Credit use
               already reflected in native memory only with exact ownership
               and verified demand for that grant.
+            - ID: `PEER-COLLAB.6.6.1.4.2.1`
+              Status: `done` — verified a fresh read-only pressure decision and exact held budgets.
+              Owner: engineering, REASONBRAID-REPAIR-2216 after clean `1b2b1c0ae`.
+              Acceptance: sample throughout held windows on demand, distinguish
+                physical ceiling breaches from native pressure and exhausted
+                reservations, and retain every grant under incomplete evidence.
+                Reuse the admission evidence and keep the query read-only.
+            - ID: `PEER-COLLAB.6.6.1.4.2.2`
+              Status: `pending` — retain pressure and recovery transitions in the coordinator service.
+              Owner: engineering, recurring monitoring and safe recovery.
+              Acceptance: monitor while the queue is empty or held, handle
+                brief spikes and sustained pressure, and hold admissions on
+                missing or unsafe evidence. Preserve exact active grants and
+                coordinate a pause only with the verified holder and scope.
+                Keep pre-start authorization distinct from reported actual starts.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -56940,7 +56955,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2` | `pending` | Observe live host pressure and hold admission or recover exact authorized workloads. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2` | `pending` | Retain pressure observations across passes and recover only within exact workload authority. |
+| 1ops8 | `PEER-COLLAB.6.6.1.4.2.1` | `done` | Verified measured pressure, held reservations and guarded read-only inspection. |
 | 1vin129 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1` | `done` | Verified the volume-backed scope, read-only legacy observation, migration and exact transfer compatibility. |
 | 1vin128 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2` | `pending` | Qualify native remount and launchd recovery before live conversion. |
 | 1vin127 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2` | `done` | Verified exact authorized transfer, cancellation and continued stop across two worktrees. |
@@ -104798,3 +104814,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` passed the rebuilt CLI, stable transfer, older prepared transfer replay and acceptance, competing worktree and preserved native stop controls.
 - [x] **LOCKSTEP** — The CLI chapter describes the volume-backed ownership, upgrade procedure, refusal and current verification limits.
 - Commit: REASONBRAID-REPAIR-2215 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2216 | Expose fresh host pressure and each held reservation
+- Behavior: the coordinator's read-only `pressure` command reports a fresh native-memory observation, the 88% measured ceiling, the selected admission cap, the held estimates and remaining budget. It observes while a grant is held or no request is queued. A failed sample retains the exact holders and reports unavailable evidence.
+- Limits: controlled memory inputs qualified the pressure decisions. A native macOS check obtained a fresh normal-pressure sample. Continuous monitoring, exact workload recovery and the 14-peer workload remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The coordinator sampled memory only during admission. An operator could see retained budgets but could not read current pressure once jobs were running without attempting another grant.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with independent pressure invocations, exact 88% and over-ceiling evidence, active budget exhaustion, native pressure, unavailable evidence and a byte-identical read-only queue.
+- [x] **NO REGRESSION** — The same probe passed ordinary concurrent grant and exact release controls using the shared memory observer. A native macOS run used an isolated state directory and returned `within_budget` with normal pressure.
+- [x] **LOCKSTEP** — The CLI chapter describes the pressure command, decision fields and verification limits.
+- Commit: REASONBRAID-REPAIR-2216 (leaf PEER-COLLAB.6.6.1.4.2.1).

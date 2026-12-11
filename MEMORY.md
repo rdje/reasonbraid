@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2215` — verify volume-backed macOS watcher ownership, exact legacy migration and retained transfer compatibility. Focused registry and rebuilt CLI checks passed.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.6.6.1.4.2` (`pending`).
-- next_action: Implement coordinator pressure monitoring and bounded recovery above the shared admission core. Keep per-peer fairness and native macOS remount qualification queued. Qualify both mandatory services before the peers return. Keep ARCHOGEN visibility investigation postponed. Guide 35 remains live on `d8661d5d988e`.
+- latest_commit: `REASONBRAID-REPAIR-2216` — expose measured host pressure, exact reserved peaks and the admission budget through a read-only coordinator command. Focused pressure and independent grant checks passed.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.6.6.1.4.2.2` (`pending`).
+- next_action: Retain coordinator pressure transitions across periodic passes and implement bounded recovery. Keep per-peer fairness and native macOS remount qualification queued. Qualify both mandatory services before the peers return. Keep ARCHOGEN visibility investigation postponed. Guide 35 remains live on `d8661d5d988e`.

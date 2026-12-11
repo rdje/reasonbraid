@@ -3537,6 +3537,32 @@ leaves the request waiting. Database transactions serialize admission.
 Compatible shared grants can overlap within the cap. An eligible exclusive
 request waits for all held grants to release before it starts.
 
+Run `pressure` to inspect a fresh macOS memory sample while jobs hold
+grants, or when the queue is empty. It reads the same physical-memory
+and native pressure evidence as admission and leaves all grants intact.
+
+```bash
+python3 -B deploy/coordinate_host.py pressure
+python3 -B deploy/coordinate_host.py pressure --max-used-percent 84
+```
+
+`memory.used_bytes` is measured physical use. `reserved_peak_bytes`
+is the sum of unreleased grant estimates. `projected_used_bytes` adds
+those estimates to measured use. `remaining_budget_bytes` shows how
+much of the selected cap remains under that projection. `holders`
+identifies every exact outstanding grant, including overdue grants.
+
+| Pressure state | Meaning |
+| --- | --- |
+| `within_budget` | Normal macOS pressure and some projected budget remains. Each new job still needs fresh admission. |
+| `no_admission_headroom` | The current projection leaves no budget for a new job at the selected cap. |
+| `native_pressure` | macOS reports elevated or critical memory pressure. Any remaining projected budget is unusable for admission. |
+| `ceiling_exceeded` | Measured physical use is above 88%. |
+| `memory_unavailable` | The current sample could not be verified. The report still identifies held grants and their reserved peaks. |
+
+This command reports one observation per invocation. Continuous pressure
+monitoring and exact workload recovery remain pending.
+
 Copy `grant_id` from the grant. Record actual start and actual release
 using that revision. `status --request` shows the stored request,
 admission evidence and recorded times. Times are Unix epoch seconds.

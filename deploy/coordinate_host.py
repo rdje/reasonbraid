@@ -271,6 +271,39 @@ def bind_mailbox_request(db, request_id, message_id, authority):
     """, (request_id, *source))
 
 
+def sample_host_memory(read_memory, now, clock):
+    try:
+        memory = read_memory()
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return {"metric": memory.metric, "used_bytes": memory.used_bytes, "total_bytes": memory.total_bytes,
+            "pressure_level": memory.pressure_level, "sampled_at": max(now, int(clock()))}
+
+
+def pressure_snapshot(db, max_used_percent, now, read_memory, clock):
+    require_memory_cap(max_used_percent)
+    active = [] if db is None else held_grants(db)
+    memory = sample_host_memory(read_memory, now, clock)
+    report = {"max_used_percent": max_used_percent, "host_ceiling_percent": MAX_HOST_USED_PERCENT,
+              "reserved_peak_bytes": sum(row["peak_bytes"] for row in active)}
+    if memory is None:
+        return {**report, "state": "memory_unavailable", "holders": [describe(row, now) for row in active]}
+    measured = memory["used_bytes"]
+    total = memory["total_bytes"]
+    projected = measured + report["reserved_peak_bytes"]
+    remaining = max(0, max_used_percent * total // 100 - projected)
+    if 100 * measured > MAX_HOST_USED_PERCENT * total:
+        state = "ceiling_exceeded"
+    elif memory["pressure_level"] != 1:
+        state = "native_pressure"
+    elif remaining == 0:
+        state = "no_admission_headroom"
+    else:
+        state = "within_budget"
+    return {**report, "state": state, "memory": memory, "projected_used_bytes": projected,
+            "remaining_budget_bytes": remaining, "holders": [describe(row, memory["sampled_at"]) for row in active]}
+
+
 def grant(db, max_used_percent, now, read_memory, clock):
     require_memory_cap(max_used_percent)
     if db is None:
@@ -292,20 +325,17 @@ def grant(db, max_used_percent, now, read_memory, clock):
         return {"decision": "no_waiting_request"} if next_time is None else {
             "decision": "waiting_for_earliest", "earliest_at": next_time,
         }
-    try:
-        memory = read_memory()
-    except (OSError, RuntimeError, ValueError):
+    memory = sample_host_memory(read_memory, now, clock)
+    if memory is None:
         return {"decision": "memory_unavailable", "request": describe(candidate, now)}
-    sampled_at = max(now, int(clock()))
+    sampled_at = memory["sampled_at"]
     reserved_peak = sum(row["peak_bytes"] for row in active)
-    estimate = memory.used_bytes + reserved_peak + candidate["peak_bytes"]
-    evidence = {"metric": memory.metric, "used_bytes": memory.used_bytes, "total_bytes": memory.total_bytes,
-                "pressure_level": memory.pressure_level, "projected_used_bytes": estimate,
-                "reserved_peak_bytes": reserved_peak,
-                "max_used_percent": max_used_percent, "sampled_at": sampled_at}
-    if memory.pressure_level != 1:
+    estimate = memory["used_bytes"] + reserved_peak + candidate["peak_bytes"]
+    evidence = {**memory, "projected_used_bytes": estimate, "reserved_peak_bytes": reserved_peak,
+                "max_used_percent": max_used_percent}
+    if memory["pressure_level"] != 1:
         return {"decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
-    if 100 * estimate > max_used_percent * memory.total_bytes:
+    if 100 * estimate > max_used_percent * memory["total_bytes"]:
         return {"decision": "insufficient_headroom", "request": describe(candidate, now), "memory": evidence}
     expected_end = sampled_at + candidate["duration_seconds"]
     if expected_end > MAX_SQL_INTEGER:
@@ -370,8 +400,10 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     inspect = commands.add_parser("status", help="read the current holders and queue without acquiring a grant")
     inspect.add_argument("--request", type=identifier, help="look up one request, including its released grant")
     admit = commands.add_parser("grant", help="admit the oldest eligible request using fresh host memory evidence")
-    admit.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
-                       metavar=f"1–{MAX_HOST_USED_PERCENT}")
+    pressure = commands.add_parser("pressure", help="read fresh host pressure and the exact held budgets")
+    for command in (admit, pressure):
+        command.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
+                             metavar=f"1–{MAX_HOST_USED_PERCENT}")
     for action, help_text in (("start", "record the observed start of the exact host grant"),
                               ("release", "release the exact host grant when the work has stopped")):
         command = commands.add_parser(action, help=help_text)
@@ -381,9 +413,10 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     args = parser.parse_args(argv)
     os.umask(0o077)
     try:
-        if args.action == "grant":
+        if args.action in {"grant", "pressure"}:
             require_memory_cap(args.max_used_percent)
-        with queue_database(state_directory, change=args.action != "status", create=args.action == "submit") as db:
+        read_only = args.action in {"status", "pressure"}
+        with queue_database(state_directory, change=not read_only, create=args.action == "submit") as db:
             now = int(clock())
             if args.action == "status":
                 report = status(db, args.request, now)
@@ -391,6 +424,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                 report = submit(db, args, now)
             elif args.action == "grant":
                 report = grant(db, args.max_used_percent, now, read_memory, clock)
+            elif args.action == "pressure":
+                report = pressure_snapshot(db, args.max_used_percent, now, read_memory, clock)
             elif args.action == "cancel":
                 report = cancel(db, args.request_id, now)
             else:

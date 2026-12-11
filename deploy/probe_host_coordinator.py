@@ -80,6 +80,12 @@ def probe(work):
     else:
         raise RuntimeError("The internal grant path accepted an excessive cap")
     require(run("status")["queue"] == [] and not any(work.iterdir()), "Uninitialized status created state")
+    empty = run("pressure")
+    require(empty["state"] == "within_budget" and empty["memory"]["sampled_at"] == base
+            and empty["remaining_budget_bytes"] == 160 and empty["holders"] == [] and not any(work.iterdir()),
+            "Pressure without a queue lost native evidence or created state")
+    require("between 1 and 88" in run("pressure", "--max-used-percent", "89", exit_code=2),
+            "Pressure allowed a cap above the host ceiling")
     (work / DATABASE).touch(mode=0o600)
     require(run("status")["holder"] is None and (work / DATABASE).stat().st_size == 0,
             "An interrupted initial creation could not be inspected read-only")
@@ -174,6 +180,25 @@ def probe(work):
             "Admission overcommitted the selected cap against held peak reservations")
     run("start", first_grant, now=window + 1)
     run("start", second_grant, now=window + 2)
+    snapshot_time = window + 2
+    before = (work / DATABASE).read_bytes()
+    observations = (("within_budget", 300, 1, 30), ("no_admission_headroom", 270, 1, 0),
+                    ("native_pressure", 300, 2, 30), ("no_admission_headroom", 120, 1, 0),
+                    ("ceiling_exceeded", 119, 4, 0), ("memory_unavailable", "missing", 1, None))
+    for expected, available, native_level, remaining in observations:
+        observed = run("pressure", now=snapshot_time, available=available, pressure=native_level)
+        require(observed["state"] == expected and observed["max_used_percent"] == 86
+                and observed["host_ceiling_percent"] == 88 and observed["reserved_peak_bytes"] == 130
+                and observed.get("remaining_budget_bytes") == remaining
+                and [row["grant_id"] for row in observed["holders"]] == [first_grant, second_grant],
+                f"Pressure {expected} lost a reservation, misreported the cap or used stale evidence")
+        if remaining is not None:
+            require(observed["memory"]["used_bytes"] == 1000 - available
+                    and observed["projected_used_bytes"] == 1130 - available,
+                    "Pressure conflated measured use with reserved demand")
+        else:
+            require("memory" not in observed, "Unavailable pressure fabricated a measurement")
+    require((work / DATABASE).read_bytes() == before, "Observing pressure changed the queue or a held grant")
     run("release", second_grant, now=window + 3)
     replacement = run("grant", now=window + 4)["request"]
     require(replacement["request_id"] == waiting, "Releasing one shared grant did not free its capacity")

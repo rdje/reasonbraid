@@ -3585,9 +3585,8 @@ A normal or unavailable reading ends that sequence. A gap longer than
 15 seconds, a clock rollback or a different boot starts a new sequence.
 `--last` returns `fresh: false` when the saved observation cannot be
 treated as current. A fresh record of `memory_unavailable` still means
-the physical-memory reading is missing. Starting the monitor as part of
-coordinator startup and acting on pressure for exact held workloads
-remain pending.
+the physical-memory reading is missing. Workload recovery from retained
+pressure remains pending.
 
 Copy `grant_id` from the grant. Record actual start and actual release
 using that revision. `status --request` shows the stored request,
@@ -3605,6 +3604,50 @@ An overdue grant remains active and retains its budget until that exact
 grant is released. A repeat release returns the saved result and preserves
 the other holders. The process records the operator's observations. The
 operator and peer still coordinate actual execution and the handoff.
+
+#### Supervise coordinator pressure at macOS login
+
+Run the renderer from the ReasonBraid checkout as its owner. The login
+agent starts the pressure monitor and restarts it after an exit. It runs
+under the logged-in account. Queue and pressure data stay in the
+private coordinator directory on the repository volume. The property
+list in the macOS registration directory contains the startup metadata.
+[Apple launch agents and launch daemons](https://developer.apple.com/documentation/servicemanagement)
+
+```bash
+install -d -m 700 .project-data/host-coordinator
+label=org.reasonbraid.host-coordinator
+job=.project-data/host-coordinator/$label.plist
+python3 -B deploy/render_host_coordinator_launch_agent.py > "$job"
+/usr/bin/plutil -lint "$job"
+domain=gui/$(id -u)
+registration="$HOME/Library/LaunchAgents/$label.plist"
+mkdir -p "$HOME/Library/LaunchAgents"
+install -m 600 "$job" "$registration"
+/bin/launchctl bootstrap "$domain" "$registration"
+/bin/launchctl print "$domain/$label"
+python3 -B deploy/coordinate_host.py pressure --last
+```
+
+Check `pressure --last` for a fresh observation after the job starts.
+If the checkout moves, remove its old registration with
+`launchctl bootout "$domain/$label"`, then render and register the
+definition from the new root. A nondefault store uses `--state-dir`
+with a private, ignored checkout-relative directory in both the
+renderer and the coordinator command. Pass that option before the
+coordinator subcommand. Use the same `--max-used-percent` when rendering
+and granting work if you select a cap other than the default.
+
+An isolated native login job passed restart and kept its exact grant
+visible in subsequent pressure samples. The probe removed its temporary
+registration.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --native-login
+```
+
+Managed startup covers the pressure monitor. Automatic grant delivery,
+pre-start authorization and workload recovery remain pending.
 
 #### Admit an exact peer request from a coordinator mailbox
 

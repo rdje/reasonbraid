@@ -1404,12 +1404,13 @@ def local_supervisor(command, cwd, env, log):
 
 
 @contextmanager
-def native_supervisor(job, work, log, login_registration):
+def native_supervisor(job, work, log, login_registration, *, extra_arguments=("--interval", "0.1")):
     job["Label"] = f'{job["Label"]}.probe.{uuid4().hex}'
-    job.pop("UserName")  # The login domain already supplies the fixture user.
-    job["ProgramArguments"].extend(("--interval", "0.1"))
-    log.touch(mode=0o600)
-    plist = work / "mailbox-host-probe.plist"
+    job.pop("UserName", None)  # The login domain already supplies the fixture user.
+    job["ProgramArguments"].extend(extra_arguments)
+    if log is not None:
+        log.touch(mode=0o600)
+    plist = work / f'{job["Label"]}.plist'
     plist.write_bytes(plistlib.dumps(job))
     subprocess.run(["/usr/bin/plutil", "-lint", str(plist)], check=True, timeout=5)
 
@@ -1445,7 +1446,14 @@ def native_supervisor(job, work, log, login_registration):
                     and not directory.st_mode & 0o022, "The login registration directory is not owned and protected")
             registration = agents / f'{job["Label"]}.plist'
             with registration.open("xb") as metadata:
-                cleanup.callback(registration.unlink)
+                original = os.fstat(metadata.fileno())
+
+                def remove_registration():
+                    require(os.path.samestat(original, registration.lstat()),
+                            "The fixture login registration changed during the probe")
+                    registration.unlink()
+
+                cleanup.callback(remove_registration)
                 metadata.write(plist.read_bytes())
         try:
             result = control("bootstrap", domain, str(registration))

@@ -56806,11 +56806,26 @@ silently promoted.
                     and release writer ownership when the monitor stops.
                     Refuse competing writers and directory replacement.
                 - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2`
-                  Status: `pending` — start the sampler with coordinator supervision and apply exact workload controls.
+                  Status: `active` — start the sampler with coordinator supervision and apply exact workload controls.
                   Owner: engineering, service startup and authorized admission recovery.
                   Acceptance: restore and expose monitor health after restart,
                     hold new work with unsafe or unavailable evidence, and
                     preserve the actual start and release of exact grants.
+                  - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.1`
+                    Status: `done` — verified native login startup, restart and exact retained coordinator grant.
+                    Owner: engineering, REASONBRAID-REPAIR-2219 after clean `ce651a9ae`.
+                    Acceptance: derive startup paths from the checkout, keep
+                      observation and reservation data on its volume, verify
+                      native restart from an isolated login job, and remove
+                      only the job registration created by the test. The native
+                      registration directory is needed because launchd rejected
+                      direct registration on the external `noowners` volume.
+                  - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2`
+                    Status: `pending` — gate exact new work and coordinate safe recovery using fresh monitoring.
+                    Owner: engineering, authenticated held workload lifecycle.
+                    Acceptance: preserve observed actual starts independently of
+                      admission, hold new work on stale or unsafe evidence, and
+                      send a scoped recovery decision to the exact holder.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -56987,7 +57002,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2` | `pending` | Connect recurring monitoring and exact workload authority to coordinator startup. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2` | `pending` | Enforce fresh evidence before work starts and coordinate exact recovery. |
+| 1ops11 | `PEER-COLLAB.6.6.1.4.2.2.2.2.1` | `done` | Verified native login supervision, restart and continued observation of the exact reservation. |
 | 1ops10 | `PEER-COLLAB.6.6.1.4.2.2.2.1` | `done` | Verified recurring pressure sampling, single writer ownership and safe release. |
 | 1ops9 | `PEER-COLLAB.6.6.1.4.2.2.1` | `done` | Verified retained pressure and measured unsafe sample continuity across coordinator invocations. |
 | 1ops8 | `PEER-COLLAB.6.6.1.4.2.1` | `done` | Verified measured pressure, held reservations and guarded read-only inspection. |
@@ -104884,3 +104900,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe exercised manual recording, read-only status, migration, independent grants and exact releases. The native isolated monitor recorded a second normal sample and exited on Ctrl-C.
 - [x] **LOCKSTEP** — The CLI chapter describes polling, the observable transitions, writer scope, retained status and the managed startup limit.
 - Commit: REASONBRAID-REPAIR-2218 (leaf PEER-COLLAB.6.6.1.4.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2219 | Supervise coordinator pressure in the macOS login domain
+- Behavior: render an unprivileged launchd login job anchored to the checkout and its configured private state directory. It starts the recurring monitor and recovers it after exit. The coordinator accepts a checkout-relative state directory for isolated or separate queues.
+- Limits: isolated native login-domain startup and process replacement passed. The native registration file was removed. Actual reboot, fleet rollout and automatic workload controls remain open. Project data stayed on the repository volume. The probe used the macOS native registration directory for startup metadata because launchd previously refused a definition from the external `noowners` volume.
+- Documentation: current
+- [x] **ROOT CAUSE** — The recurring sampler required an active shell. Quitting that shell left pressure observations stale until another process started it.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --native-login` validated the generated definition, refused invalid inputs, obtained fresh native samples, restarted the unique login job, retained the exact fixture grant and removed the registration.
+- [x] **NO REGRESSION** — The local coordinator queue probe passed. The existing `--launchd-native --worktree-startup --launchd-login-registration` mailbox startup probe checked the shared fixture and exact cleanup.
+- [x] **LOCKSTEP** — The CLI chapter describes render, register, inspect, relocate and verify, with the current workload-control limit.
+- Commit: REASONBRAID-REPAIR-2219 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.1).

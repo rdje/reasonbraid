@@ -518,6 +518,7 @@ def status(db, request_id, now):
 def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory, clock=time.time,
          read_boot=native_boot_session, ticks=time.monotonic_ns):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state-dir", default=state_directory, help="private coordinator directory relative to the checkout")
     commands = parser.add_subparsers(dest="action", required=True)
     request = commands.add_parser("submit", help="record an authorized peer's request")
     request.add_argument("request_id", type=identifier, help="stable request UUID for retries")
@@ -550,8 +551,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         if args.action in {"grant", "pressure"}:
             require_memory_cap(args.max_used_percent)
         if args.action == "pressure" and (args.record or args.watch):
-            return maintain_pressure(state_directory, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock)
-        with queue_database(state_directory, change=args.action not in {"status", "pressure"},
+            return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock)
+        with queue_database(args.state_dir, change=args.action not in {"status", "pressure"},
                             create=args.action == "submit") as db:
             now = int(clock())
             if args.action == "status":

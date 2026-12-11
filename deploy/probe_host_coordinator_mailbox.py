@@ -3,8 +3,10 @@
 
 import json
 import os
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 from tempfile import mkdtemp
@@ -12,19 +14,21 @@ from threading import Event, Thread
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from coordinate_host import DATABASE, queue_database, status
+from coordinate_host import DATABASE, HELD, TABLE, queue_database, status
 from coordinate_host_mailbox import REQUEST_TYPE
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 
 
 def probe(work):
-    state, queue = work / "mailbox", work / "queue"
-    for path in (state, queue):
+    state, queue, legacy = work / "mailbox", work / "queue", work / "legacy"
+    for path in (state, queue, legacy):
         path.mkdir(mode=0o700)
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
-    recipient, allowed, outsider, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "rol", "ten"))
+    recipient, alternate, allowed, outsider, tenant = (
+        f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "rol", "rol", "ten"))
     alias = "coordinator fixture"
+    alternate_alias = "second coordinator fixture"
     terms = {"type": REQUEST_TYPE, "duration_seconds": 180, "peak_bytes": 536870912, "pausable": True}
 
     def message(sender, body):
@@ -39,9 +43,10 @@ def probe(work):
     rebind = Event()
     state_file = state / "state.json"
 
-    def saved_state(origin, principal):
+    def saved_state(origin, principal, *, coordinator_tenant=tenant):
         return json.dumps({"version": 3, "principals": {
-            alias: {"kind": "role", "id": principal, "tenant": tenant, "server": origin},
+            alias: {"kind": "role", "id": principal, "tenant": coordinator_tenant, "server": origin},
+            alternate_alias: {"kind": "role", "id": alternate, "tenant": tenant, "server": origin},
         }, "threads": {}})
 
     class Mailbox(BaseHTTPRequestHandler):
@@ -50,7 +55,7 @@ def probe(work):
 
         def do_GET(self):
             url = urlsplit(self.path)
-            if url.path != "/v1/messages" or self.headers.get("x-reasonbraid-principal") != recipient:
+            if url.path != "/v1/messages" or self.headers.get("x-reasonbraid-principal") not in (recipient, alternate):
                 self.send_error(403)
                 return
             after = parse_qs(url.query).get("after", [None])[0]
@@ -81,19 +86,23 @@ def probe(work):
         env = dict(os.environ, PATH=f"{rb.parent}{os.pathsep}{os.environ['PATH']}",
                    NO_PROXY="127.0.0.1,localhost", REASONBRAID_CLI_STATE=str(state))
         env.pop("REASONBRAID_SERVER", None)
-        health = subprocess.run([rb, "mailbox", "listener", "health", "--as", alias], cwd=ROOT, env=env,
-                                check=True, capture_output=True, text=True, timeout=10)
-        binding = json.loads(health.stdout)["binding"]
+        def observed_binding(saved_alias):
+            health = subprocess.run([rb, "mailbox", "listener", "health", "--as", saved_alias], cwd=ROOT, env=env,
+                                    check=True, capture_output=True, text=True, timeout=10)
+            return json.loads(health.stdout)["binding"]
+
+        binding = observed_binding(alias)
+        alternate_binding = observed_binding(alternate_alias)
         relative_queue = queue.relative_to(ROOT).as_posix()
         command = [sys.executable, "-B", "-c",
                    "import sys; from coordinate_host_mailbox import main; "
-                   "raise SystemExit(main(sys.argv[2:], state_directory=sys.argv[1]))", relative_queue]
+                   "raise SystemExit(main(sys.argv[2:], state_directory=sys.argv[1]))"]
         env.update(PYTHONPATH=str(ROOT / "deploy"), REASONBRAID_SERVER="http://127.0.0.1:9")
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
 
-        def intake(wanted, *, expected=0, pinned=binding):
-            result = subprocess.run([*command, wanted["message_id"], "--mailbox", alias,
+        def intake(wanted, *, expected=0, pinned=binding, saved_alias=alias, destination=relative_queue):
+            result = subprocess.run([*command, destination, wanted["message_id"], "--mailbox", saved_alias,
                                      "--mailbox-state-dir", state.relative_to(ROOT).as_posix(),
                                      "--binding", pinned, "--allow-role", allowed], cwd=ROOT, env=env,
                                     capture_output=True, text=True, timeout=20)
@@ -122,14 +131,54 @@ def probe(work):
             replay = intake(good)
             require(replay["replayed"] and replay["request"] == accepted["request"],
                     "Retry changed the immutable host request")
+            require("different verified mailbox source" in intake(
+                good, expected=2, pinned=alternate_binding, saved_alias=alternate_alias),
+                "A second coordinator overwrote an accepted message's provenance")
+            state_file.write_text(saved_state(origin, recipient, coordinator_tenant=f"ten_{uuid4()}"), encoding="utf-8")
+            require("different verified mailbox source" in intake(good, expected=2),
+                    "A changed tenant under the same binding overwrote the accepted mailbox source")
+            state_file.write_text(original, encoding="utf-8")
+            expected_source = [(good["message_id"], binding, recipient, tenant)]
+            source_query = "SELECT message_id, mailbox_binding, coordinator_role, tenant_id FROM mailbox_requests"
             with queue_database(relative_queue, change=False) as db:
                 retained = status(db, None, accepted["request"]["submitted_at"])
+                source = db.execute(source_query).fetchall()
             require(retained == {"holder": None, "queue": [accepted["request"]]},
                     "Intake granted work or changed the number of queued requests")
+            require([tuple(row) for row in source] == expected_source,
+                    "Durable replay or conflicting intake changed the accepted mailbox source")
+
+            request_id = accepted["request"]["request_id"]
+            grant_id = str(uuid4())
+            now = accepted["request"]["submitted_at"]
+            with closing(sqlite3.connect(legacy / DATABASE)) as db, db:
+                db.execute(TABLE)
+                db.execute(f"CREATE UNIQUE INDEX one_held_grant ON requests((1)) WHERE {HELD}")
+                db.execute("PRAGMA user_version = 1")
+                db.execute("""
+                    INSERT INTO requests (request_id, role, duration_seconds, peak_bytes, earliest_at, pausable,
+                                          submitted_at, grant_id, granted_at, expected_end, admission)
+                    VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?, '{}')
+                """, (request_id, allowed, terms["duration_seconds"], terms["peak_bytes"], now,
+                      grant_id, now, now + terms["duration_seconds"]))
+            relative_legacy = legacy.relative_to(ROOT).as_posix()
+            with queue_database(relative_legacy, change=False) as db:
+                before_upgrade = status(db, None, now)
+                require(db.execute("PRAGMA user_version").fetchone()[0] == 1,
+                        "Read-only status migrated the older coordinator queue")
+            backfill = intake(good, destination=relative_legacy)
+            with queue_database(relative_legacy, change=False) as db:
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                upgraded = status(db, None, now)
+                source = db.execute(source_query).fetchall()
+            require(backfill["replayed"] and version == 2 and upgraded == before_upgrade
+                    and upgraded["holder"]["grant_id"] == grant_id
+                    and [tuple(row) for row in source] == expected_source,
+                    "Migration or sourced replay changed the existing holder")
         finally:
             server.shutdown()
             thread.join(timeout=5)
-    print("The rebuilt CLI admitted one server-attributed request through the pinned mailbox; replay preserved the queue.")
+    print("The rebuilt CLI retained exact mailbox provenance across conflicting intake, replay, and queue migration.")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ import sys
 import time
 from uuid import UUID
 
-from coordinate_host import (STATE_DIRECTORY, enrolled_role, offset_timestamp,
+from coordinate_host import (STATE_DIRECTORY, bind_mailbox_request, enrolled_role, offset_timestamp,
                              positive_integer, queue_database, submit)
 from harness_private_store import Directory, ROOT
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
@@ -123,6 +123,7 @@ def admit(args, state_directory):
     terms = request_terms(message, args.message_id, set(args.allow_role))
     with queue_database(state_directory, change=True, create=True) as db:
         result = submit(db, terms, int(time.time()))
+        bind_mailbox_request(db, terms.request_id, args.message_id, authority)
     return {"source_message": args.message_id, **result}
 
 

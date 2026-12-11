@@ -3490,7 +3490,11 @@ for additional authorized peers. Optional request fields are `pausable`
 and `earliest`, an ISO 8601 timestamp with an explicit UTC offset.
 Intake reads the pinned mailbox, verifies its binding again, and admits
 the server-recorded sender only when approved. A repeat of the same
-message returns the original queue entry. The separate `grant` command
+message returns the original queue entry. The queue retains the message
+ID, binding, coordinator role and tenant with the accepted request. An
+older queue keeps its requests and current grant when a write upgrades
+the database. Re-import an older request through its original inbox
+message to attach the verified source. The separate `grant` command
 authorizes a host window after its native preflight. Grant delivery,
 automatic start and release reports, durable wake and service startup
 remain later integration work.

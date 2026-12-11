@@ -21,7 +21,7 @@ from mailbox_worktree import local_path, require_ignored_paths, require_named_wo
 STATE_DIRECTORY = ".project-data/host-coordinator"
 DATABASE = "windows.sqlite3"
 SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MAX_SQL_INTEGER = (1 << 63) - 1
 TABLE = """
 CREATE TABLE requests (
@@ -47,6 +47,15 @@ CREATE TABLE requests (
     CHECK(cancelled_at IS NULL OR cancelled_at >= submitted_at),
     CHECK(started_at IS NULL OR started_at >= granted_at),
     CHECK(released_at IS NULL OR released_at >= coalesce(started_at, granted_at))
+)
+"""
+MAILBOX_REQUESTS = """
+CREATE TABLE mailbox_requests (
+    request_id TEXT NOT NULL PRIMARY KEY REFERENCES requests(request_id),
+    message_id TEXT NOT NULL UNIQUE,
+    mailbox_binding TEXT NOT NULL,
+    coordinator_role TEXT NOT NULL,
+    tenant_id TEXT NOT NULL
 )
 """
 HELD = "grant_id IS NOT NULL AND released_at IS NULL"
@@ -127,6 +136,7 @@ def queue_database(state_dir, *, change, create=False):
                 with closing(sqlite3.connect(uri, uri=True, isolation_level=None, timeout=2)) as db:
                     db.row_factory = sqlite3.Row
                     db.execute("PRAGMA temp_store = MEMORY")
+                    db.execute("PRAGMA foreign_keys = ON")
                     if change:
                         db.execute("PRAGMA synchronous = FULL")
                     db.execute("BEGIN IMMEDIATE" if change else "BEGIN")
@@ -136,12 +146,15 @@ def queue_database(state_dir, *, change, create=False):
                             if create:
                                 db.execute(TABLE)
                                 db.execute(f"CREATE UNIQUE INDEX one_held_grant ON requests((1)) WHERE {HELD}")
-                                db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                                version = 1
                             else:
                                 yield None
                                 require_current_database()
                                 return
-                        elif version != SCHEMA_VERSION:
+                        if version == 1 and change:
+                            db.execute(MAILBOX_REQUESTS)
+                            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                        elif version not in (1, SCHEMA_VERSION):
                             raise ValueError("Unrecognized host coordinator database schema.")
                         yield db
                         require_current_database()
@@ -193,6 +206,21 @@ def submit(db, args, now):
         VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (args.request_id, *fields, now))
     return {"request": describe(request_row(db, args.request_id), now), "replayed": False}
+
+
+def bind_mailbox_request(db, request_id, message_id, authority):
+    source = (message_id, authority["binding"], authority["role_id"], authority["tenant_id"])
+    prior = db.execute("""
+        SELECT message_id, mailbox_binding, coordinator_role, tenant_id FROM mailbox_requests WHERE request_id = ?
+    """, (request_id,)).fetchone()
+    if prior is not None:
+        if tuple(prior) != source:
+            raise ValueError("The request already belongs to a different verified mailbox source.")
+        return
+    db.execute("""
+        INSERT INTO mailbox_requests (request_id, message_id, mailbox_binding, coordinator_role, tenant_id)
+        VALUES (?, ?, ?, ?, ?)
+    """, (request_id, *source))
 
 
 def grant(db, max_used_percent, now, read_memory, clock):

@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
 from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
 from mailbox_host_ownership import (hold_mailbox_claim, locked_owner_record, mailbox_owner, open_ownership_store,
-                                    physical_fingerprint, require_named_ownership, store_owner, worktree_fingerprint)
+                                    ownership_fingerprints, require_named_ownership, store_owners, volume_identity,
+                                    worktree_fingerprints)
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory, worktree_root
 
 
@@ -179,14 +180,15 @@ def assess_ownership(store, enrollment, evidence, worktree, *, claim=False, hold
         return
     binding = evidence["binding"]
     try:
-        candidate = store_owner(worktree, enrollment["state_directory"], evidence["_state_identity"])
+        candidate, legacy = store_owners(worktree, enrollment["state_directory"], store.volume,
+                                        evidence["_state_identity"])
     except (OSError, ValueError):
         yield {"state": "unavailable", "reason": "store_unverified"}
         return
     with ExitStack() as stack:
         try:
             if claim:
-                owner = stack.enter_context(hold_mailbox_claim(store, binding, candidate))
+                owner = stack.enter_context(hold_mailbox_claim(store, binding, candidate, legacy))
             elif hold:
                 owner, _ = stack.enter_context(locked_owner_record(store, binding))
             else:
@@ -202,7 +204,7 @@ def assess_ownership(store, enrollment, evidence, worktree, *, claim=False, hold
         elif "transfer" in owner:
             yield {"state": "transfer_pending", "owner": {key: value for key, value in owner.items() if key != "transfer"},
                    "candidate": candidate}
-        elif owner["scope"] != candidate["scope"]:
+        elif owner["scope"] not in (candidate["scope"], legacy["scope"]):
             yield {"state": "conflict", "owner": owner, "candidate": candidate}
         else:
             yield {"state": "owned", "owner": owner}
@@ -338,11 +340,12 @@ def change_mailbox_owner(store, worktree, enrollment, action, destination):
         state_identity = (identity.st_dev, identity.st_ino)
         if evidence.get("binding") != binding or evidence.get("_state_identity") != state_identity:
             raise ValueError("The exact mailbox or its saved store changed during transfer.")
-        owner = store_owner(worktree, enrollment["state_directory"], state_identity)
+        owner, legacy = store_owners(worktree, enrollment["state_directory"], store.volume, state_identity)
+        from_owner = current["scope"] in (owner["scope"], legacy["scope"])
         pending = current.get("transfer")
-        if action == "accept" and pending is None and owner == current:
-            return {"state": "owned", "owner": owner}
-        if action != "accept" and current["scope"] != owner["scope"]:
+        if action == "accept" and pending is None and from_owner:
+            return {"state": "owned", "owner": current}
+        if action != "accept" and not from_owner:
             raise ValueError("Only the retained mailbox owner can prepare or cancel a transfer.")
         decision = "cancelled"
         if action != "cancel":
@@ -350,20 +353,24 @@ def change_mailbox_owner(store, worktree, enrollment, action, destination):
             if (session is None or evidence["supervision"]["state"] != "absent"
                     or evidence["lifecycle"]["state"] != "expected_session_exit"):
                 raise ValueError("Transfer requires the exact retained native exit and no running listener.")
-            worktree_key = worktree_fingerprint(worktree)
-            proof = {"destination_worktree": worktree_key, "physical_store": physical_fingerprint(state_identity),
-                     "native_session": session}
+            worktree_keys = worktree_fingerprints(worktree, store.volume)
+            physical_keys = ownership_fingerprints(store.volume, state_identity)
             if action == "accept":
-                if pending != proof or current["scope"] == owner["scope"]:
+                if (from_owner or pending is None or pending["destination_worktree"] not in worktree_keys
+                        or pending["physical_store"] not in physical_keys or pending["native_session"] != session):
                     raise ValueError("The authorization does not match this worktree, physical store and native session.")
                 decision = "transferred"
             else:
-                if destination == worktree_key:
+                if destination in worktree_keys:
                     raise ValueError("Choose a different destination worktree for the transfer.")
-                handoff = {**proof, "destination_worktree": destination}
-                if pending is not None and pending != handoff:
-                    raise ValueError("Cancel the existing authorization before preparing a different transfer.")
-                owner = {**owner, "transfer": handoff}
+                if pending is None:
+                    owner = {**owner, "transfer": {"destination_worktree": destination,
+                                                   "physical_store": physical_keys[0], "native_session": session}}
+                else:
+                    if (pending["destination_worktree"] != destination or pending["physical_store"] not in physical_keys
+                            or pending["native_session"] != session):
+                        raise ValueError("Cancel the existing authorization before preparing a different transfer.")
+                    owner = current
                 decision = "prepared"
         if owner != current:
             if not selected.still_named_by(worktree[1]):
@@ -657,7 +664,7 @@ def require_separate_report(catalog, path, directory, worktree, descriptor=None,
     require_ignored_paths(worktree, path)
     if ownership_store is not None:
         require_named_ownership(ownership_store)
-        if os.path.samestat(directory.check(), ownership_store[1].check()):
+        if os.path.samestat(directory.check(), ownership_store.directory.check()):
             raise ValueError("The supervisor report must be separate from mailbox ownership records.")
     opened = None
     if descriptor is not None:
@@ -831,7 +838,8 @@ def main():
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
             if args.ownership_worktree_id:
-                print(json.dumps({"worktree_id": worktree_fingerprint(worktree)}))
+                preferred, _ = worktree_fingerprints(worktree, volume_identity(worktree))
+                print(json.dumps({"worktree_id": preferred}))
                 return 0
             catalog = select_catalog(args.catalog, args.saved_state_dir, worktree)
             if transfer is not None:

@@ -1,13 +1,17 @@
 """Persist one host recovery owner for each verified mailbox binding."""
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 import fcntl
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import plistlib
 import re
-from uuid import uuid4
+import subprocess
+import sys
+from uuid import UUID, uuid4
 
 from harness_private_store import Directory, ROOT, validate
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
@@ -18,18 +22,57 @@ OWNER_FIELDS = {"scope", "worktree", "state_directory"}
 TRANSFER_FIELDS = {"destination_worktree", "physical_store", "native_session"}
 
 
+@dataclass(frozen=True)
+class OwnershipStore:
+    root: Directory
+    directory: Directory
+    volume: str | None
+
+
+def volume_identity(worktree):
+    if sys.platform != "darwin":
+        return None
+    path, root = worktree
+    require_named_worktree(path, root)
+    device = root.check().st_dev
+    mount = path
+    while mount.parent != mount and mount.parent.stat().st_dev == device:
+        mount = mount.parent
+    try:
+        result = subprocess.run(["/usr/sbin/diskutil", "info", "-plist", str(mount)], check=True,
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+        info = plistlib.loads(result.stdout)
+        if not isinstance(info, dict) or not all(isinstance(info.get(key), str) for key in ("MountPoint", "VolumeUUID")):
+            raise ValueError("Missing mounted volume identity.")
+        volume = UUID(info["VolumeUUID"])
+        reported_mount = Path(info["MountPoint"])
+        if not reported_mount.is_absolute() or reported_mount.stat().st_dev != device or not volume.int:
+            raise ValueError("Invalid mounted volume identity.")
+    except (OSError, ValueError, plistlib.InvalidFileException, subprocess.SubprocessError) as error:
+        raise ValueError("The macOS mailbox ownership volume UUID could not be verified.") from error
+    require_named_worktree(path, root)
+    return str(volume)
+
+
 def physical_fingerprint(identity):
     return sha256(json.dumps(identity).encode()).hexdigest()
 
 
-def worktree_fingerprint(worktree):
+def ownership_fingerprints(volume, *directories):
+    legacy = physical_fingerprint([value for directory in directories for value in directory])
+    stable = (physical_fingerprint(["volume-uuid-v1", volume, *(inode for _, inode in directories)])
+              if volume is not None else legacy)
+    return stable, legacy
+
+
+def worktree_fingerprints(worktree, volume):
     path, root = worktree
     require_named_worktree(path, root)
     metadata = root.check()
-    return physical_fingerprint((metadata.st_dev, metadata.st_ino))
+    return ownership_fingerprints(volume, (metadata.st_dev, metadata.st_ino))
 
 
-def store_owner(worktree, state_directory, expected_identity=None):
+def store_owners(worktree, state_directory, volume, expected_identity=None):
     """Describe the selected physical store without retaining a host path."""
     workspace, root = worktree
     path = local_path(state_directory, worktree)
@@ -39,9 +82,9 @@ def store_owner(worktree, state_directory, expected_identity=None):
         state_identity = (state_stat.st_dev, state_stat.st_ino)
         if (expected_identity is not None and state_identity != expected_identity) or not state.still_named_by(root):
             raise ValueError("The mailbox state directory changed during ownership inspection.")
-        identity = [root_stat.st_dev, root_stat.st_ino, *state_identity]
-        return {"scope": physical_fingerprint(identity), "worktree": workspace.name,
-                "state_directory": path.relative_to(workspace).as_posix()}
+        stable, legacy = ownership_fingerprints(volume, (root_stat.st_dev, root_stat.st_ino), state_identity)
+        label = {"worktree": workspace.name, "state_directory": path.relative_to(workspace).as_posix()}
+        return {**label, "scope": stable}, {**label, "scope": legacy}
 
 
 def owner_bytes(owner):
@@ -67,15 +110,14 @@ def open_ownership_store(state_dir):
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path)
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
-            store = root, directory
+            store = OwnershipStore(root, directory, volume_identity((ROOT, root)))
             require_named_ownership(store)
             yield store
 
 
 def require_named_ownership(store):
-    root, directory = store
-    require_named_worktree(ROOT, root)
-    if not directory.still_named_by(root):
+    require_named_worktree(ROOT, store.root)
+    if not store.directory.still_named_by(store.root):
         raise ValueError("The mailbox ownership directory changed during inspection.")
 
 
@@ -83,12 +125,11 @@ def require_named_ownership(store):
 def ownership_directory(store, binding):
     if not isinstance(binding, str) or not KEY.fullmatch(binding):
         raise ValueError("Invalid verified mailbox binding.")
-    root, directory = store
-    path = ROOT / directory.relative
+    path = ROOT / store.directory.relative
     record, lock = f"owner-{binding}.json", f"owner-{binding}.lock"
     require_named_ownership(store)
-    require_ignored_paths((ROOT, root), path / record, path / lock)
-    yield directory, record, lock
+    require_ignored_paths((ROOT, store.root), path / record, path / lock)
+    yield store.directory, record, lock
     require_named_ownership(store)
 
 
@@ -116,13 +157,14 @@ def claim_mailbox_owner(store, binding, requested):
 
 
 @contextmanager
-def hold_mailbox_claim(store, binding, requested):
+def hold_mailbox_claim(store, binding, requested, legacy=None):
     """Keep the binding lock held while the admitted operation runs."""
     owner_bytes(requested)
     if "transfer" in requested:
         raise ValueError("A recovery claim cannot authorize an ownership transfer.")
     with locked_owner_record(store, binding) as (current, publish):
-        if current is None:
+        if current is None or (legacy is not None and "transfer" not in current
+                               and current["scope"] == legacy["scope"] != requested["scope"]):
             publish(requested)
             current = requested
         yield current
@@ -131,7 +173,6 @@ def hold_mailbox_claim(store, binding, requested):
 @contextmanager
 def locked_owner_record(store, binding):
     """Read and publish the exact registry decision under the binding lock."""
-    root, _ = store
     with ownership_directory(store, binding) as (directory, record, lock):
         descriptor = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                              0o600, dir_fd=directory.fd)
@@ -150,7 +191,7 @@ def locked_owner_record(store, binding):
             def publish(owner):
                 encoded = owner_bytes(owner)
                 temporary = f"owner-{uuid4().hex}.pending"
-                require_ignored_paths((ROOT, root), ROOT / directory.relative / temporary)
+                require_ignored_paths((ROOT, store.root), ROOT / directory.relative / temporary)
                 directory.create_file(temporary, encoded)
                 try:
                     require_named_ownership(store)

@@ -1903,8 +1903,31 @@ physical identity and cannot use the authorization.
 To cancel a pending transfer, use `--cancel-owner-transfer "$ROLE"`
 with the same registry from the source worktree and its original saved
 directory. Cancellation keeps the source as owner and can run while the
-wake profile is unavailable. Transfer across a host reboot or volume
-remount remains to be qualified.
+wake profile is unavailable.
+
+On macOS, the supervisor derives its opaque scope from the filesystem
+volume UUID and the worktree and saved-state directory IDs. It verifies
+the mounted volume at startup. The registry and transfer authorization
+contain fingerprints, worktree labels and relative state paths. The current
+volume device number is used to check local paths while they are open.
+
+When upgrading an older registry, run the usual recovery command from
+each owning worktree before its current mount changes. The recovery pass
+updates a matching older scope under the binding lock and keeps any
+intentional stop. A `--check-health` pass observes the old scope without
+changing it. An already prepared transfer can be completed or cancelled
+on the original mount. If the mount changes before recovery converts an
+older scope, health reports `ownership_conflict` and the supervisor leaves
+the listener as it found it. If macOS cannot verify the volume UUID,
+supervision with the ownership registry exits with a volume identity
+diagnostic. Linux continues to use the device and directory IDs from
+the current mount. Native macOS remount and launchd recovery qualification
+is pending.
+
+```bash
+python3 -B "$REASONBRAID_CHECKOUT/deploy/supervise_mailboxes.py" \
+  --worktree --ownership-state-dir "$OWNERSHIP_DIR" --saved-state-dir "$MAILBOX_STATE_DIR" --once
+```
 
 #### Retain host compliance observations
 

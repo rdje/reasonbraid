@@ -55440,11 +55440,26 @@ silently promoted.
                                 volume. Verify the retained native exit at the
                                 destination. Reject copied or unrelated stores.
                             - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3`
-                              Status: `pending` — qualify identity continuity across remount or reboot.
+                              Status: `active` — qualify identity continuity across remount or reboot.
                               Owner: engineering, native host and volume identity proof before live rollout.
                               Acceptance: verify the authorized registry and
                                 listener survive relocation and changed mount
                                 identifiers while refusing a competing scope.
+                              - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1`
+                                Status: `done` — verified volume-backed macOS scope, same-mount migration and legacy transfer compatibility.
+                                Owner: engineering, REASONBRAID-REPAIR-2215 after clean `0da3a7f16`.
+                                Acceptance: upgrade a matching legacy owner during
+                                  recovery on the same mount. Keep health read-only.
+                                  Preserve prepared transfers, reject competing
+                                  scopes, and verify changed device numbers with
+                                  controlled inputs and the native volume lookup.
+                              - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2`
+                                Status: `pending` — qualify native APFS remount and launchd recovery before rollout.
+                                Owner: engineering, exact retained listener and isolated remount acceptance.
+                                Acceptance: preserve the same on-disk binding and
+                                  intentional stop across a supported native remount
+                                  or boot, refuse another scope, and recover the same
+                                  listener after verified native return.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.2`
                 Status: `done` — verified enrollment health independently of the watcher.
                 Owner: engineering, host and control-plane health evidence.
@@ -56925,7 +56940,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3` | `pending` | Qualify the ownership identity across reboot or remount before live conversion. |
+| 1 | `PEER-COLLAB.6.6.1.4.2` | `pending` | Observe live host pressure and hold admission or recover exact authorized workloads. |
+| 1vin129 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1` | `done` | Verified the volume-backed scope, read-only legacy observation, migration and exact transfer compatibility. |
+| 1vin128 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2` | `pending` | Qualify native remount and launchd recovery before live conversion. |
 | 1vin127 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2` | `done` | Verified exact authorized transfer, cancellation and continued stop across two worktrees. |
 | 1vin126 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.1` | `done` | Verified that an admitted watcher startup keeps the binding lock and health stays read-only. |
 | 1ops7 | `PEER-COLLAB.6.6.1.4.1.2` | `done` | Verified overlapping shared grants and exact releases under one memory budget. |
@@ -104769,3 +104786,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed the private registry and in-flight startup controls. The rebuilt CLI's `--linked-reminder-delivery` probe delivered and settled an exact notice.
 - [x] **LOCKSTEP** — Document worktree identification, source preparation, same-volume move, acceptance, and cancellation in the CLI chapter.
 - Commit: REASONBRAID-REPAIR-2214 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2215 | Bind macOS watcher ownership to the same filesystem across mount device changes
+- Behavior: the macOS supervisor verifies the mounted volume UUID at startup, derives opaque ownership and transfer IDs from the volume and directory IDs, and upgrades an exact legacy owner during recovery under the binding lock. Health remains read-only. Pending legacy transfers retain their exact authority on the original mount.
+- Limits: controlled device numbers proved fingerprint continuity. The actual checkout volume UUID and rebuilt CLI were verified. Native remount and launchd recovery remain separately owned under `.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2`. Linux retains current-mount ownership.
+- Documentation: current
+- [x] **ROOT CAUSE** — The previous ownership and transfer fingerprints used the current mount device number, which can change independently of the on-disk directories.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed with a verified native volume ID, controlled mount device changes, distinct volume and inode controls, and read-only legacy observation plus migration under the exact binding lock.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` passed the rebuilt CLI, stable transfer, older prepared transfer replay and acceptance, competing worktree and preserved native stop controls.
+- [x] **LOCKSTEP** — The CLI chapter describes the volume-backed ownership, upgrade procedure, refusal and current verification limits.
+- Commit: REASONBRAID-REPAIR-2215 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1).

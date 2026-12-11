@@ -27,7 +27,8 @@ from probe_pi_listener_exit import wait_for, write_json
 from supervise_mailboxes import main as supervisor_main, read_catalog_report, report_destination, supervise
 from harness_private_store import Directory
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
-from mailbox_host_ownership import claim_mailbox_owner, mailbox_owner, open_ownership_store, store_owner
+from mailbox_host_ownership import (claim_mailbox_owner, mailbox_owner, open_ownership_store, owner_bytes,
+                                    ownership_fingerprints, store_owners)
 from mailbox_worktree import current_worktree, require_ignored_paths
 
 
@@ -770,6 +771,20 @@ def probe_host_ownership(work):
     authority.mkdir(mode=0o700)
     relative = authority.relative_to(ROOT).as_posix()
 
+    volume = str(uuid4())
+    original = ownership_fingerprints(volume, (5, 11), (5, 22))
+    remounted = ownership_fingerprints(volume, (8, 11), (8, 22))
+    require(original[0] == remounted[0] and original[1] != remounted[1],
+            "A mount device change altered the stable scope or preserved the legacy scope")
+    for different in (ownership_fingerprints(str(uuid4()), (5, 11), (5, 22)),
+                      ownership_fingerprints(volume, (5, 12), (5, 22)),
+                      ownership_fingerprints(volume, (5, 11), (5, 23))):
+        require(different[0] != original[0], "A different volume or directory could reuse the stable scope")
+    with open_ownership_store(relative) as store:
+        native_volume = store.volume
+        require((native_volume is not None) == (sys.platform == "darwin"),
+                "The registry lost the native mount identity or changed the legacy platform behavior")
+
     def observe(binding):
         with open_ownership_store(relative) as store:
             return mailbox_owner(store, binding)
@@ -787,8 +802,9 @@ def probe_host_ownership(work):
             (data / "cli").mkdir(mode=0o700)
             os.chdir(workspace)
             with current_worktree() as worktree:
-                scopes.append(store_owner(worktree, ".mailbox/cli"))
-                require(store_owner(worktree, ".mailbox/cli/.") == scopes[-1],
+                owner, legacy = store_owners(worktree, ".mailbox/cli", native_volume)
+                scopes.append(owner)
+                require(store_owners(worktree, ".mailbox/cli/.", native_volume) == (owner, legacy),
                         "Another spelling changed the exact physical store")
     finally:
         os.chdir(original_directory)
@@ -885,7 +901,7 @@ except BlockingIOError:
                     "A replaced lock did not prevent publication")
         else:
             raise RuntimeError("Ownership was published without the live registry lock")
-    print("The private host registry retains one exact store owner per binding and refuses competing or invalid state.")
+    print("The private registry keeps exact ownership and uses a stable macOS scope across mount device changes.")
 
 
 def probe_scoped_ownership(work):
@@ -961,6 +977,20 @@ esac
         require(busy["host_ownership"] == {"state": "unavailable", "reason": "registry_busy"}
                 and not report_alias.exists(), "A busy registry could authorize recovery")
 
+    device = peer.stat().st_dev
+    _, legacy_scope = ownership_fingerprints(None, (device, peer.stat().st_ino),
+                                              (device, (peer / ".mailbox/cli").stat().st_ino))
+    legacy_owner = {"scope": legacy_scope, "worktree": peer.name, "state_directory": ".mailbox/cli"}
+    with open_ownership_store(registry) as store:
+        require(claim_mailbox_owner(store, binding, legacy_owner) == legacy_owner,
+                "The probe could not retain a pre-upgrade owner")
+    original_record = report_alias.stat()
+    observed = json.loads(run(peer, ["--check-health"]).stdout)["mailboxes"][0]["host_ownership"]
+    rejected = json.loads(run(contender, ["--once"], code=1).stdout)["enrollments"][0]["host_ownership"]
+    require(observed == {"state": "owned", "owner": legacy_owner} and rejected["state"] == "conflict"
+            and os.path.samestat(original_record, report_alias.stat()),
+            "Health or a competing scope rewrote the legacy owner")
+
     if sys.platform == "darwin":
         report_file = ".mailbox/supervision.jsonl"
         renderer = [sys.executable, "-B", str(ROOT / "deploy/render_mailbox_launch_daemon.py"), *selection]
@@ -978,6 +1008,8 @@ esac
     original_start = peer / ".mailbox/cli/start.log"
     duplicate_start = contender / ".mailbox/cli/start.log"
     owner = recovered["enrollments"][0]["host_ownership"]
+    require(owner["owner"]["scope"] != legacy_scope if sys.platform == "darwin" else owner["owner"] == legacy_owner,
+            "Exact recovery failed to upgrade macOS ownership or rewrote the legacy platform scope")
     require(owner["state"] == "owned" and original_start.read_text().splitlines() == [f"--if-binding={binding}"],
             "The admitted scope did not recover through the exact-binding operation")
     conflict = json.loads(run(contender, ["--once"], code=1).stdout)["enrollments"][0]["host_ownership"]
@@ -1804,6 +1836,31 @@ def probe_linked_ownership(rb, work):
             old_start, = run(original, "--once", 1)["enrollments"]
             require(old_start["host_ownership"]["state"] == "conflict" and released(original),
                     "The old worktree recovered after its ownership moved")
+            if sys.platform == "darwin":
+                # Retain an authorization prepared by the prior supervisor on this mount.
+                record, = authority.glob("owner-*.json")
+                previous = transferred["owner"]
+                native_digest = sha256(f"pi:{session}".encode()).hexdigest()
+                device = original.stat().st_dev
+                source_root = (device, contender.stat().st_ino)
+                destination_root = (device, original.stat().st_ino)
+                physical_store = (device, destination_state.stat().st_ino)
+                prior_scope = ownership_fingerprints(None, source_root, physical_store)[0]
+                prior_destination_id = ownership_fingerprints(None, destination_root)[0]
+                prior_store = ownership_fingerprints(None, physical_store)[0]
+                prior_owner = {**previous, "scope": prior_scope, "transfer": {
+                    "destination_worktree": prior_destination_id, "physical_store": prior_store,
+                    "native_session": native_digest,
+                }}
+                record.write_bytes(owner_bytes(prior_owner))
+                retry = ["--prepare-owner-transfer", alias, "--transfer-destination", prior_destination_id]
+                require(run(contender, retry, 0)["state"] == "prepared" and record.read_bytes() == owner_bytes(prior_owner),
+                        "An exact legacy transfer retry rewrote its pending authority")
+                original_state.rename(prior_destination)
+                destination_state.rename(original_state)
+                returned = run(original, accept_transfer, 0)
+                require(returned == {"state": "transferred", "owner": held["owner"]} and released(original),
+                        "The original physical store could not complete its legacy authorization")
     print("The rebuilt CLI refused competing worktrees and verified the explicit same-store transfer after native exit.")
 
 

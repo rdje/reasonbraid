@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -65,7 +66,7 @@ class CoordinatorExchange:
             handler.send_error(409)
         return True
 
-    def issue(self, work, rb, origin, env, peer_cli, recipient_alias):
+    def issue(self, work, rb, origin, env, peer_cli, recipient_alias, *, end_state=None):
         private, queue = work / "coordinator", work / "coordinator-queue"
         private.mkdir(mode=0o700)
         queue.mkdir(mode=0o700)
@@ -85,8 +86,9 @@ class CoordinatorExchange:
             require(child.returncode == expected, child.stderr or child.stdout)
             return json.loads(child.stdout) if expected == 0 else child.stderr
 
+        duration = 20 if end_state == "overdue" else 90
         receipt = json.loads(peer_cli("send", self.coordinator, json.dumps({
-            "type": REQUEST_TYPE, "duration_seconds": 90, "peak_bytes": 64 * 1024**2,
+            "type": REQUEST_TYPE, "duration_seconds": duration, "peak_bytes": 64 * 1024**2,
         }), "--json"))
         binding = run(rb, "mailbox", "listener", "health", "--as", alias)["binding"]
         invoke = [sys.executable, "-B", "deploy/coordinate_host_mailbox.py", "--state-dir", queue_name,
@@ -95,7 +97,8 @@ class CoordinatorExchange:
         accepted = run(*invoke, "--intake-once")
         require(accepted["accepted"] == [{"message_id": receipt["message_id"], "acknowledged": True, "replayed": False}],
                 "The coordinator did not durably accept and acknowledge the exact peer request")
-        run(sys.executable, "-B", "deploy/coordinate_host.py", "--state-dir", queue_name, "pressure", "--record")
+        host = [sys.executable, "-B", "deploy/coordinate_host.py", "--state-dir", queue_name]
+        run(*host, "pressure", "--record")
         require("unconfirmed" in run(*invoke, "--schedule-once", expected=2) and self.notice_attempts == 1,
                 "The first coordinator invocation did not retain the lost notice receipt")
         retried = run(*invoke, "--schedule-once")
@@ -108,6 +111,12 @@ class CoordinatorExchange:
                 and self.notice_attempts == 2, "The restarted coordinator did not settle the same exact notice")
         require(run(*invoke, "--schedule-once")["decision"] == "held" and self.notice_attempts == 2,
                 "The settled grant was sent again")
+        if end_state == "released":
+            released = run(*host, "release", grant["grant_id"])
+            require(released["request"]["state"] == "released" and not released["replayed"],
+                    "The paused recipient's grant was not freshly released")
+        elif end_state == "overdue":
+            time.sleep(max(0, grant["expected_end"] - time.time()) + 0.1)
         recipient_state = Path(env["REASONBRAID_CLI_STATE"]).relative_to(ROOT).as_posix()
         recipient_binding = json.loads(peer_cli("listener", "health"))["binding"]
         before = (queue / DATABASE).read_bytes()
@@ -130,9 +139,25 @@ class CoordinatorExchange:
                              "--recipient-state-dir", other_origin.relative_to(ROOT).as_posix(),
                              "--recipient-binding", other_binding, expected=2)
         require(observed["grant_id"] == grant["grant_id"] and observed["request_id"] == grant["request_id"]
-                and observed["grant_state"] == "granted" and observed["delivery"] == {
+                and observed["grant_state"] == (end_state or "granted") and observed["delivery"] == {
                     "state": "confirmed", "notice_message": self.notice["message_id"],
                 } and all("does not match the exact grant holder" in error for error in (refused, refused_origin))
                 and (queue / DATABASE).read_bytes() == before and self.notice_attempts == 2,
                 "The grant wake diagnostic changed the queue or lost exact recipient and delivery scope")
-        return self.notice["message_id"], observed["wake"]
+        return observed
+
+
+def verify_ended_launch(work, env, grant):
+    queue = work / "coordinator-queue"
+    marker = work / "late-workload-started"
+    before = (queue / DATABASE).read_bytes()
+    launcher = [sys.executable, "-B", "deploy/run_host_grant.py", "--state-dir",
+                queue.relative_to(ROOT).as_posix(), grant["grant_id"], "--", "/usr/bin/touch",
+                marker.relative_to(ROOT).as_posix()]
+    result = subprocess.run(launcher, cwd=ROOT, env=env, capture_output=True, text=True, timeout=15)
+    require(result.returncode == 0, f"The exact late launch check failed: {result.stderr}")
+    held = json.loads(result.stdout)
+    require(held["decision"] == "held" and held["reason"] == grant["grant_state"]
+            and held["grant_id"] == grant["grant_id"] and held["request"]["request_id"] == grant["request_id"]
+            and held["request"]["started_at"] is None and not marker.exists() and (queue / DATABASE).read_bytes() == before,
+            f"The late launch did not preserve the exact {grant['grant_state']} grant: {held['decision']}")

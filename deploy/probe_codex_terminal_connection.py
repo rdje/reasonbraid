@@ -25,7 +25,7 @@ from probe_codex_mailbox_wake import (
     provider_posts, require, response_stream, terminal_provider_fixture, timestamp,
 )
 from probe_codex_terminal_lifecycle import seed, type_line, wait_for_history
-from probe_coordinator_grant_wake import CoordinatorExchange
+from probe_coordinator_grant_wake import CoordinatorExchange, verify_ended_launch
 from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
 from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
@@ -337,6 +337,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
     role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
     coordinated = coordinator_wake is not None
     missing_profile = coordinator_wake == "missing-profile"
+    end_state = coordinator_wake if coordinator_wake in {"released", "overdue"} else None
+    held_for_pause = coordinator_wake == "paused" or end_state is not None
     exchange = CoordinatorExchange(role, sender, tenant) if coordinated else None
     workspace = work / "workspace"
     if retained and not coordinated:
@@ -451,7 +453,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     ready = wait_for(route_missing, "a ready Codex mailbox with no wake profile", tui)
                 else:
                     ready = wait_for(watching, "the ready enrolled Codex watcher", tui)
-                if coordinator_wake == "paused":
+                if held_for_pause:
                     configure_pause(True)
                     wait_for(paused, "the exact active listener to report its wake pause", tui)
                 if retained and not coordinated:
@@ -485,13 +487,14 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     if exchange is None:
                         notice = arrive()
                     else:
-                        notice, wake = exchange.issue(work, rb, mailbox, env, run, name)
+                        grant = exchange.issue(work, rb, mailbox, env, run, name, end_state=end_state)
+                        notice, wake = grant["delivery"]["notice_message"], grant["wake"]
                         require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
                                 "The grant diagnostic did not observe the live recipient listener")
                         if missing_profile:
                             require(wake.get("automatic_wake") == "profile_required",
                                     "The grant diagnostic lost the missing wake profile state")
-                        elif coordinator_wake == "paused":
+                        elif held_for_pause:
                             require(wake["codex_wake"]["hold_reason"] == "paused",
                                     "The grant diagnostic lost the separate wake pause")
                     messages.add(notice)
@@ -512,7 +515,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                                 "The grant wake interrupted the original turn or displaced its listener")
                         finish_busy.set()
 
-                    if missing_profile or coordinator_wake == "paused":
+                    if missing_profile or held_for_pause:
                         held = route_missing() if missing_profile else paused()
                         queued = json.loads(run("inbox", "--as", name, "--json"))["messages"]
                         tui.drain()
@@ -543,6 +546,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                             and started[0]["turnId"] == completed[0]["turnId"] and completed[0]["state"] == "completed",
                             "The attached Codex thread did not complete exactly one wake turn per arrival")
                     turns.add(completed[0]["turnId"])
+                    if end_state is not None:
+                        verify_ended_launch(work, env, grant)
                     if busy_turn is not None:
                         finished_turns = paired_events("turn/completed", busy_from)
                         require([event["turnId"] for event in finished_turns] == [busy_turn, completed[0]["turnId"]]
@@ -572,6 +577,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     wait_for(drained, "the enrolled fixture listener and supervisor to stop")
     if busy_responses is not None:
         print("The retried coordinator grant held during the original turn and settled one wake after it completed.")
+    elif end_state is not None:
+        print(f"The exact {end_state} grant settled one inbox-check wake and held the late workload start.")
     elif coordinated:
         outcome = " after the host restored the wake route" if coordinator_wake != "ready" else ""
         print(f"The retried coordinator grant settled one wake in the exact attached Codex thread{outcome}.")
@@ -588,8 +595,9 @@ def main():
     mode.add_argument("--linked", action="store_true", help="exercise the rebuilt host-owned Codex terminal")
     mode.add_argument("--enrolled-wake", action="store_true", help="verify first host enrollment wakes stock Codex")
     mode.add_argument("--retained-wake", action="store_true", help="verify two stock Codex wakes after host recovery")
-    mode.add_argument("--coordinator-wake", nargs="?", const="ready", choices=("ready", "paused", "missing-profile", "busy"),
-                      help="verify one native wake from a coordinator grant with the selected starting route")
+    mode.add_argument("--coordinator-wake", nargs="?", const="ready",
+                      choices=("ready", "paused", "missing-profile", "busy", "released", "overdue"),
+                      help="verify one native wake from a coordinator grant with the selected starting route and grant state")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     work = Path(mkdtemp(prefix="cx-", dir=local_directory(ROOT, "target")))

@@ -3987,8 +3987,9 @@ has saved the receipt, repeating the command for the same current grant
 returns the saved message ID. A released grant cannot be delivered again,
 and the command refuses to initiate a send for an overdue grant.
 
-The operator and peer still confirm that the window is current before
-starting. A late notice by itself cannot establish a current window.
+The operator and peer confirm that the window is current before starting.
+The trusted launcher checks the grant's current state even when a previously
+delivered notice is opened late.
 
 A native wake profile for a coordinator assignment includes the exact
 authorized coordinator sender and the notice kind `other`. An isolated
@@ -4026,6 +4027,27 @@ exact notice in the same thread.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake busy
+```
+
+#### Verify a wake after the grant ends
+
+A confirmed grant notice stays in the recipient's inbox while an authorized
+wake is paused. If the host restores the route after the grant has ended,
+the wake can still start an inbox-check turn. The trusted launcher checks
+the exact grant and returns `held` with reason `released` or `overdue`.
+The inspection keeps the original confirmed delivery receipt alongside the
+grant's current state.
+
+Two isolated stock Codex checks released one grant and let another reach
+its original deadline while the wake route remained paused. Each held the
+same queued notice and kept the same listener. After the host removed the
+pause, the original thread completed one inbox check. The trusted launcher
+refused the late workload, left the grant unstarted and kept the queue
+unchanged.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake released
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake overdue
 ```
 
 #### Inspect the granted peer's wake state

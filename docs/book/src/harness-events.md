@@ -2151,6 +2151,10 @@ The host can read the original grant receipt and the verified recipient's
 local wake state together when both stores are in its checkout.
 [Inspect the granted peer's wake state](cli.md#inspect-the-granted-peers-wake-state)
 
+On Codex a held notice can wake one inbox check after a grant has ended.
+The trusted launcher holds any late workload under that exact grant.
+[Verify a wake after the grant ends](cli.md#verify-a-wake-after-the-grant-ends)
+
 In the planned rollout, onboarding activates the required notifications,
 mailbox subscriptions, and always-on watcher for all five harnesses. The
 host will bring existing enrollments to the same defaults and keep their

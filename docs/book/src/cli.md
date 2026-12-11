@@ -3723,8 +3723,8 @@ launch claim, and repeats the check immediately before executing the
 command. `check-start` returns `launch_claimed` while a launch owns the
 grant. `status --request REQUEST_ID` then shows
 `managed_launch.claimed_at` and, once the start is recorded,
-`managed_launch.observed_pid`. A second launch and an attempted grant release both
-respect that claim. If a check fails or the command cannot be spawned,
+`managed_launch.observed_pid`. A second launch and an attempted release
+both respect that claim. If a check fails or the command cannot be spawned,
 the result says `held` with the reason. The operator can retry an
 unstarted grant once the cause clears.
 
@@ -3733,8 +3733,11 @@ says `completed` and records `exit_code`, which the launcher also returns
 to the shell. The grant remains held until the operator records the exact
 release after checking that the work is finished. If the launcher dies
 before it can finish cleanup, the claim remains and recovery must establish
-what happened before another launch or release. Deadline enforcement,
-interrupted-workload recovery and automatic dispatch remain pending.
+what happened before another launch or release. The launcher checks the
+original checkout, state directory and database at each step. If one has
+changed, it refuses the next step and leaves the original claim for
+recovery. Deadline enforcement, interrupted-workload recovery and automatic
+dispatch remain pending.
 
 #### Supervise coordinator pressure at macOS login
 

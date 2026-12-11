@@ -2,7 +2,7 @@
 """Maintain a durable work queue and memory reservations for one host."""
 
 import argparse
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from datetime import datetime
 import fcntl
 import json
@@ -176,7 +176,26 @@ def add_shared_grants(db):
 
 
 @contextmanager
-def queue_database(state_dir, *, change, create=False, expected_scope=None):
+def pin_queue_identity():
+    with ExitStack() as ownership:
+        pinned = []
+
+        def verify(root_fd, directory_fd, database_fd):
+            current = (root_fd, directory_fd, database_fd)
+            if not pinned:
+                for descriptor in current:
+                    reference = os.dup(descriptor)
+                    ownership.callback(os.close, reference)
+                    pinned.append(reference)
+            elif any(not os.path.samestat(os.fstat(reference), os.fstat(descriptor))
+                     for reference, descriptor in zip(pinned, current)):
+                raise ValueError("The pinned host coordinator store changed.")
+
+        yield verify
+
+
+@contextmanager
+def queue_database(state_dir, *, change, create=False, expected_scope=None, check_identity=None):
     path = local_path(state_dir)
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path, path / DATABASE, *(path / name for name in SIDECARS))
@@ -200,6 +219,8 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None):
                         raise ValueError("The host coordinator store changed during the operation.")
 
                 require_current_database()
+                if check_identity is not None:
+                    check_identity(root.fd, directory.fd, descriptor)
                 check_sidecars(directory)
                 uri = (path / DATABASE).as_uri() + ("?mode=rw" if change else "?mode=ro")
                 with closing(sqlite3.connect(uri, uri=True, isolation_level=None, timeout=2)) as db:
@@ -210,6 +231,8 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None):
                         db.execute("PRAGMA synchronous = FULL")
                     db.execute("BEGIN IMMEDIATE" if change else "BEGIN")
                     with db:
+                        if check_identity is not None:
+                            require_current_database()
                         version = db.execute("PRAGMA user_version").fetchone()[0]
                         original_version = version
                         if version == 0 and not db.execute("SELECT 1 FROM sqlite_schema").fetchone():

@@ -56904,11 +56904,35 @@ silently promoted.
                             Prevent duplicate starts and release while custody
                             is unsettled. Keep actual start and release separate.
                         - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2`
-                          Status: `pending` — enforce workload deadlines and recover exact managed custody.
+                          Status: `active` — enforce workload deadlines and recover exact managed custody.
                           Owner: engineering, after the trusted launcher.
                           Acceptance: qualify stop, pressure recovery and
                             observation across restart. Keep capacity held when
                             exact workload exit cannot be confirmed.
+                          - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1`
+                            Status: `done` — verified exact coordinator scope through launch and cleanup.
+                            Owner: engineering, REASONBRAID-REPAIR-2229 after clean `27d5b0579`.
+                            Acceptance: test a copied local queue between the
+                              launcher's transactions. Only the original checkout,
+                              state directory and database may admit the workload
+                              or clear its exact claim after completion.
+                          - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2`
+                            Status: `pending` — enforce the managed grant deadline for the exact child.
+                            Owner: engineering, after queue identity continuity.
+                            Acceptance: stop only the owned workload group at
+                              its original admitted deadline. Keep the reservation
+                              until exact release and preserve uncertainty.
+                          - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3`
+                            Status: `pending` — respond to unsafe host pressure within held custody.
+                            Owner: engineering, after exact deadline enforcement.
+                            Acceptance: use retained pressure to take scoped
+                              recovery action without signalling peers' unrelated work.
+                          - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4`
+                            Status: `pending` — recover interrupted launch claims with exact host evidence.
+                            Owner: engineering, after managed runtime enforcement.
+                            Acceptance: inspect exact lifecycle evidence and
+                              resolve a detached claim only when the host can
+                              confirm its original workload and outcome.
                         - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3`
                           Status: `pending` — retain a late observation after an exact grant was released.
                           Owner: engineering, grant audit provenance.
@@ -57126,7 +57150,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2` | `pending` | Enforce the exact managed deadline and qualify pressure and custody recovery. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2` | `pending` | Enforce the original managed deadline on the exact owned child. |
+| 1ops20 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1` | `done` | Verified that replacement stores cannot start work or settle original custody. |
 | 1ops19 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1` | `done` | Verified trusted launch, fresh pressure and durable custody on interruption. |
 | 1ops18 | `PEER-COLLAB.6.6.1.4.4.3.2` | `done` | Verified exact waiting turns, restart continuity and safe clearing. |
 | 1ops17 | `PEER-COLLAB.6.6.1.4.4.3.1` | `done` | Verified exact wait reasons, held grants and conditional release forecasts. |
@@ -105153,3 +105178,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 with preserved legacy upgrade, authenticated report timing, exact authority and replay.
 - [x] **LOCKSTEP** — The CLI chapter describes the launcher command, its custody and decision output, and the work that still requires separate qualification.
 - Commit: REASONBRAID-REPAIR-2228 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2229 | Bind trusted launch custody to one exact coordinator store
+- Behavior: the trusted launcher holds references to its original checkout, state directory and database through each transaction. It refuses to spawn or settle a claim through a replacement, preserving the original claim and reservation for recovery. The named database is rechecked after opening each pinned transaction.
+- Limits: the fixture covered replacements between transactions. The result qualifies exact local launch scope. Deadline enforcement, pressure recovery and interrupted-claim recovery remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — On clean `27d5b0579`, a controlled copy of the isolated database after claim commit was accepted by the next launcher transaction. The new copy recorded the native command while the original queue retained an unstarted claim. Separate transactions verified each currently named file, and the copied claim identifier did not establish file continuity.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B -` invoked `probe_launch_store_identity` from `deploy/probe_host_coordinator.py` on a fresh directory under `target/` and exited 0. It replaced the database before spawn, moved the same database into a different state directory, and replaced the database before claim cleanup. A wrong scope neither started work nor settled custody. Original claims and the correct lifecycle records survived, and replacement bytes stayed unchanged.
+- [x] **NO REGRESSION** — Isolated native macOS `pressure --record`, trusted launch with `/usr/bin/true`, and exact release all passed against the original queue.
+- [x] **LOCKSTEP** — The CLI chapter describes the checkout, directory and database identity checks and how a refused scope change leaves custody.
+- Commit: REASONBRAID-REPAIR-2229 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1).

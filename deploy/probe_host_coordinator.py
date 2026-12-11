@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
 """Check durable host queue admission without running peer jobs."""
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import select
+import shutil
 import signal
 import sqlite3
 import subprocess
 import sys
 from tempfile import mkdtemp
 import time
+from types import SimpleNamespace
+from unittest.mock import patch
 from uuid import uuid4
 
+import coordinate_host as coordinator
+import run_host_grant as launcher
 from coordinate_host import (DATABASE, PRESSURE_SCHEMA_VERSION, PROTECTED_TURN_SCHEMA_VERSION, ROOT, SCHEMA_VERSION,
                              SHARED_GRANTS_SCHEMA_VERSION, grant as grant_request)
+from guard_startup_diagnostic import Memory
 from project_env import local_directory
 
 
@@ -488,6 +494,76 @@ while not Path(sys.argv[2]).exists():
             "Losing the launcher freed or reused a grant whose cleanup could not be established")
 
 
+def probe_launch_store_identity(work):
+    now = 1_798_000_000
+
+    def clock():
+        return now
+
+    def ticks():
+        return now * 10**9
+
+    def boot():
+        return "identity fixture boot"
+
+    def read_memory():
+        return Memory(1000, 300, "fixture")
+
+    for boundary, replace_directory in ((2, False), (2, True), (3, False)):
+        label = f"scope-{boundary}-{'directory' if replace_directory else 'database'}"
+        state = work / label
+        state.mkdir(mode=0o700)
+        relative = state.relative_to(ROOT).as_posix()
+        request = SimpleNamespace(request_id=str(uuid4()), role=f"rol_{uuid4()}", duration_seconds=60,
+                                  earliest=0, peak_bytes=10, pausable=False, shared=False)
+        with coordinator.queue_database(relative, change=True, create=True) as db:
+            coordinator.submit(db, request, now)
+            grant = coordinator.grant(db, 86, now, read_memory, clock)["request"]["grant_id"]
+            pressure = coordinator.describe_pressure(db, 86, now, coordinator.sample_host_memory(read_memory, now, clock))
+            coordinator.record_pressure(db, pressure, now, boot, ticks, clock)
+
+        database = state / DATABASE
+        previous = state / "original.sqlite3" if not replace_directory else database
+        marker = work / f"{label}.started"
+        command = [sys.executable, "-B", "-c", "import pathlib, sys; pathlib.Path(sys.argv[1]).touch()",
+                   marker.relative_to(ROOT).as_posix()]
+        before_replacement = None
+        attempts = 0
+
+        @contextmanager
+        def replace_at_boundary(*args, **kwargs):
+            nonlocal attempts, before_replacement
+            attempts += 1
+            if attempts == boundary:
+                if replace_directory:
+                    retired = work / f"{label}.retired"
+                    state.rename(retired)
+                    state.mkdir(mode=0o700)
+                    (retired / DATABASE).rename(database)
+                else:
+                    database.rename(previous)
+                    shutil.copy2(previous, database)
+                before_replacement = database.read_bytes()
+            with coordinator.queue_database(*args, **kwargs) as db:
+                yield db
+
+        with patch.object(launcher, "queue_database", replace_at_boundary):
+            try:
+                launcher.run(relative, grant, command, read_memory, boot, ticks, clock)
+            except ValueError as error:
+                require("pinned host coordinator store changed" in str(error), f"Launch {label} failed unexpectedly: {error}")
+            else:
+                raise RuntimeError(f"Launch {label} accepted a different coordinator scope")
+        require(before_replacement is not None and database.read_bytes() == before_replacement
+                and marker.exists() == (boundary == 3),
+                "A replacement acquired execution or changed custody in the copied queue")
+        with closing(sqlite3.connect(previous.as_uri() + "?mode=ro", uri=True)) as db:
+            claim = db.execute("SELECT grant_id FROM managed_launch").fetchall()
+            lifecycle = db.execute("SELECT started_at, released_at FROM requests WHERE grant_id = ?", (grant,)).fetchone()
+        require(claim == [(grant,)] and lifecycle == (now if boundary == 3 else None, None),
+                "A scope change erased the original claim or recorded a false start or release")
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
@@ -704,6 +780,7 @@ def probe(work):
     probe_reservation_wait(run, submission, window + 90)
     probe_protected_turn(run, submission, work / DATABASE, window + 110)
     probe_trusted_launch(run, command, submission, work, env, window + 140)
+    probe_launch_store_identity(work)
     probe_pressure_monitor(work)
 
 

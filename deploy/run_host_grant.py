@@ -11,7 +11,7 @@ import time
 from uuid import uuid4
 
 from coordinate_host import (ROOT, STATE_DIRECTORY, change_grant, check_start, identifier, managed_launch,
-                             native_boot_session, native_memory, queue_database)
+                             native_boot_session, native_memory, pin_queue_identity, queue_database)
 from harness_owned_child import available, exited_unreaped, kill_and_reap
 from project_env import STORES, local_directory, python_cache_directory
 
@@ -23,13 +23,18 @@ def clear_claim(db, grant_id, claim_id):
 
 
 def run(state_dir, grant_id, command, read_memory, read_boot, ticks, clock):
+    with pin_queue_identity() as check_identity:
+        return run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, clock, check_identity)
+
+
+def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, clock, check_identity):
     available()
     names = ("TMPDIR", "TMP", "TEMP", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME")
     env = dict(os.environ)
     env.update({name: str(local_directory(ROOT, STORES[name])) for name in names})
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=str(python_cache_directory(ROOT)))
     claim_id = str(uuid4())
-    with queue_database(state_dir, change=True) as db:
+    with queue_database(state_dir, change=True, check_identity=check_identity) as db:
         gate = check_start(db, grant_id, int(clock()), read_memory, read_boot, ticks, clock)
         if gate["decision"] != "ready":
             return gate
@@ -39,7 +44,7 @@ def run(state_dir, grant_id, command, read_memory, read_boot, ticks, clock):
     child = None
     recorded = False
     try:
-        with queue_database(state_dir, change=True) as db:
+        with queue_database(state_dir, change=True, check_identity=check_identity) as db:
             claim = managed_launch(db, grant_id)
             if claim is None or claim["claim_id"] != claim_id:
                 raise ValueError("The trusted launch claim changed before execution.")
@@ -63,7 +68,7 @@ def run(state_dir, grant_id, command, read_memory, read_boot, ticks, clock):
         if child is not None:
             kill_and_reap(child)
             if recorded:
-                with queue_database(state_dir, change=True) as db:
+                with queue_database(state_dir, change=True, check_identity=check_identity) as db:
                     clear_claim(db, grant_id, claim_id)
     return {"decision": "completed", "grant_id": grant_id, "request": started, "exit_code": child.returncode}
 

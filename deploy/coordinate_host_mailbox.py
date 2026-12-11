@@ -21,8 +21,8 @@ from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VER
                              STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant,
                              coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier,
                              last_pressure, managed_launch, native_boot_session, native_memory, offset_timestamp,
-                             pin_queue_identity, positive_integer, queue_database, request_row, require_memory_cap,
-                             requires_managed_custody, submit)
+                             pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
+                             require_memory_cap, requires_managed_custody, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
 from supervise_mailboxes import resolve_reminder_target, unique_fields
@@ -307,7 +307,27 @@ def deliver(args, state_directory):
         return deliver_bound(db, args.deliver_grant, args.allow_role, executable, authority, env, recheck)
 
 
-def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, *, managed_execution=False):
+def reconcile_expired_grant(db, holder, source, now, store_scope, read_boot):
+    if now < holder["expected_end"] or not requires_managed_custody(json.loads(holder["admission"])):
+        return None
+    grant_id = holder["grant_id"]
+    if holder["started_at"] is None:
+        if managed_launch(db, grant_id) is not None:
+            return {"decision": "held", "recovery_reason": "launch_claimed"}
+        released = change_grant(db, "release", grant_id, now)
+        return {"decision": "released_expired", "reason": "verified_unstarted", "request": released["request"]}
+    if source["notice_message_id"] is not None:
+        return None
+    recovery = recover_launch(db, grant_id, store_scope, read_boot, time.time)
+    if recovery["decision"] != "recovered":
+        return {"decision": "held", "recovery_reason": recovery["reason"]}
+    released = change_grant(db, "release", grant_id, now)
+    return {"decision": "released_expired", "reason": "verified_departure", "request": released["request"],
+            "recovery": recovery["recovery"]}
+
+
+def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, store_scope, *,
+                  managed_execution=False):
     requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(requested_cap)
     allowed = set(args.allow_role)
@@ -316,6 +336,7 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
             recheck()
             now = int(time.time())
             pending = None
+            pending_recovery = None
             holders = held_grants(db) if db is not None else ()
             for holder in holders:
                 if holder["role"] not in allowed:
@@ -323,15 +344,13 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                 source = request_source(db, holder)
                 if not source_matches(source, authority):
                     continue
-                if (now >= holder["expected_end"] and holder["started_at"] is None
-                        and requires_managed_custody(json.loads(holder["admission"]))
-                        and managed_launch(db, holder["grant_id"]) is None):
-                    released = change_grant(db, "release", holder["grant_id"], now)
+                reconciliation = reconcile_expired_grant(db, holder, source, now, store_scope, read_boot)
+                if reconciliation is not None and reconciliation["decision"] == "released_expired":
                     recheck()
-                    return {"decision": "released_expired", "reason": "verified_unstarted",
-                            "request": released["request"]}
+                    return reconciliation
                 if pending is None and source["notice_message_id"] is None:
                     pending = holder
+                    pending_recovery = reconciliation
             recorded = last_pressure(db, read_boot, ticks, time.time)
             observation = recorded["observation"]
             if observation is None:
@@ -351,6 +370,8 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
             elif pending["expected_end"] <= now:
                 report = {"decision": "held", "reason": "notice_expired_unconfirmed",
                           "request": describe(pending, now)}
+                if pending_recovery is not None:
+                    report["recovery_reason"] = pending_recovery["recovery_reason"]
             else:
                 report = {"decision": "retry_notice", "request": describe(pending, now)}
             recheck()
@@ -515,7 +536,8 @@ def intake_once(args, state_directory, after, verify):
 
 
 def describe_dispatch(decision):
-    status = {field: decision[field] for field in ("decision", "reason") if field in decision}
+    fields = ("decision", "reason", "recovery_reason", "recovery")
+    status = {field: decision[field] for field in fields if field in decision}
     request = decision.get("request")
     if request is not None:
         status.update(request_id=request["request_id"], grant_id=request["grant_id"])
@@ -603,7 +625,7 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
     cursor = None
     previous = None
     with (coordinator_writer(scope, DISPATCH_WRITER_LOCK, "mailbox dispatcher") as (require_writer, directory),
-          pin_queue_identity() as (pin, _)):
+          pin_queue_identity() as (pin, store_scope)):
         with Directory.root() as root:
             require_ignored_paths((ROOT, root), local_path(scope) / DISPATCH_STATUS)
         directory_identity = directory.check()
@@ -633,7 +655,7 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                     break
                 try:
                     scheduling = describe_dispatch(schedule_once(
-                        args, scope, read_memory, read_boot, ticks, verify, managed_execution=True))
+                        args, scope, read_memory, read_boot, ticks, verify, store_scope, managed_execution=True))
                 except OPERATION_ERRORS as error:
                     scheduling = {"decision": "held", "reason": "scheduling_error", "error": str(error)}
             require_writer()
@@ -700,9 +722,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         if args.status:
             result = dispatch_status(args.state_dir, read_boot, ticks)
         elif args.schedule_once or args.intake_once:
-            with pin_queue_identity() as (verify, _):
+            with pin_queue_identity() as (verify, store_scope):
                 if args.schedule_once:
-                    report = schedule_once(args, args.state_dir, read_memory, read_boot, ticks, verify)
+                    report = schedule_once(args, args.state_dir, read_memory, read_boot, ticks, verify, store_scope)
                     result = {"evaluated_at": int(time.time()), **report}
                 else:
                     result = intake_once(args, args.state_dir, args.after, verify)

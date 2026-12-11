@@ -19,8 +19,8 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE,
-                             bind_mailbox_request, cancel, clear_claim, describe_pressure, grant, queue_database,
-                             record_pressure, sample_host_memory, status, submit)
+                             bind_mailbox_request, cancel, change_grant, clear_claim, describe_pressure, grant,
+                             pin_queue_identity, queue_database, record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
@@ -704,6 +704,70 @@ def probe(work, native_dispatcher=False):
                 require(followup["scheduling"]["request_id"] == next_accepted["request_id"]
                         and followup["scheduling"]["grant_id"] != unused_id and len(notices) == before_expiry + 1,
                         "The verified release did not advance to the next eligible request")
+
+            departure_queue = work / "dispatch-departure"
+            departure_queue.mkdir(mode=0o700)
+            ack_queue = departure_queue.relative_to(ROOT).as_posix()
+            pressure(schedule_now, destination=ack_queue)
+            incoming[:] = [message(allowed, terms)]
+            notice_outage.set()
+            departure_log = work / "dispatcher-departure.log"
+            with watch(departure_log):
+                report(departure_log, lambda row: "unconfirmed" in row["scheduling"].get("error", ""))
+            notice_outage.clear()
+            before_departure = len(notices)
+
+            sleep = [sys.executable, "-B", "-c", "import time; time.sleep(20)"]
+            with (subprocess.Popen(sleep, cwd=ROOT, env=env, start_new_session=True) as launcher,
+                  subprocess.Popen(sleep, cwd=ROOT, env=env, start_new_session=True) as workload):
+                try:
+                    claim = str(uuid4())
+                    with (pin_queue_identity() as (verify, store_scope),
+                          queue_database(ack_queue, change=True, check_identity=verify) as db):
+                        running = status(db, None, schedule_now)["holder"]
+                        departure_id = running["grant_id"]
+                        db.execute("INSERT INTO managed_launch (grant_id, claim_id, claimed_at, observed_pid) "
+                                   "VALUES (?, ?, ?, ?)", (departure_id, claim, schedule_now, workload.pid))
+                        db.execute("INSERT INTO launch_recovery (grant_id, claim_id, boot_session, store_scope, launcher_pid) "
+                                   "VALUES (?, ?, ?, ?, ?)",
+                                   (departure_id, claim, "scheduler fixture boot", store_scope(), launcher.pid))
+                        change_grant(db, "start", departure_id, schedule_now, claim_id=claim)
+                    departure_at = running["expected_end"]
+                    pressure(departure_at, destination=ack_queue)
+
+                    def check_departure():
+                        return invoke("--schedule-once", destination=ack_queue, observed_at=departure_at)
+
+                    held = check_departure()
+                    require(held["reason"] == "notice_expired_unconfirmed"
+                            and held["recovery_reason"] == "launcher_pid_present"
+                            and held["request"]["grant_id"] == departure_id,
+                            "An expired notice displaced the living launcher")
+                    launcher.terminate()
+                    launcher.wait(timeout=5)
+                    held = check_departure()
+                    require(held["recovery_reason"] == "workload_group_present" and len(notices) == before_departure,
+                            "The dispatcher reclaimed an expired grant with an active detached workload")
+                    workload.terminate()
+                    workload.wait(timeout=5)
+                    pressure(departure_at - PRESSURE_MAX_GAP_SECONDS - 1, destination=ack_queue)
+                    recovered = check_departure()
+                    evidence = {"launcher_pid": launcher.pid, "workload_pgid": workload.pid,
+                                "recovered_at": departure_at, "exit_code": None}
+                    require(recovered["decision"] == "released_expired" and recovered["reason"] == "verified_departure"
+                            and recovered["request"]["state"] == "released"
+                            and recovered["request"]["grant_id"] == departure_id and recovered["recovery"] == evidence
+                            and len(notices) == before_departure,
+                            "Verified departure did not settle the exact expired grant without a stale notice")
+                    with queue_database(ack_queue, change=False) as db:
+                        settled = status(db, running["request_id"], departure_at)
+                        require(settled["launch_recovery"] == evidence and "managed_launch" not in settled,
+                                "The dispatcher did not retain the verified departure and release")
+                finally:
+                    for child in (workload, launcher):
+                        if child.poll() is None:
+                            child.terminate()
+                            child.wait(timeout=5)
 
             if native_dispatcher:
                 native_queue = work / "native-dispatch"

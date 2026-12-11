@@ -3791,12 +3791,13 @@ with `exit_code: null` and clears the launch claim. `status` shows the
 saved `launch_recovery` record. Repeating recovery returns that same
 record, including after release.
 
-The grant still needs its separate exact release. A live PID or group, a
-boot or store mismatch, or incomplete launch evidence leaves the claim
-held. For example, a launcher may die before recording its child's
-start. Schema 8 claims remain readable after the upgrade, with recovery
-held when they lack the required evidence. Automatic dispatch remains
-pending.
+The `recover-launch` command settles the claim. Use `release` separately
+when operating the local queue directly. A live PID or group, a boot or
+store mismatch, or incomplete launch evidence leaves the claim held.
+For example, a launcher may die before recording its child's start.
+Schema 8 claims remain readable after the upgrade, with recovery held
+when they lack the required evidence. The mailbox dispatcher reuses
+this recovery check for its expired grants with unconfirmed notices.
 
 #### Supervise coordinator pressure at macOS login
 
@@ -3948,11 +3949,17 @@ start nor a launch claim. It returns `released_expired` with reason
 uses the recorded launch evidence and can proceed with stale pressure.
 The next grant still requires fresh pressure and sufficient headroom.
 
-An unconfirmed grant with a recorded start, an unresolved launch claim
-or older operator authority remains reserved. The pass reports
-`notice_expired_unconfirmed` and retains the exact grant for
-reconciliation. Automatic reconciliation using verified native
-departure remains in development.
+When a dispatcher-issued grant has a recorded start and an unconfirmed
+notice, the pass checks for [exact native departure](#recover-a-detached-workload-claim).
+Once the launcher and workload group are both verified departed, the
+pass returns `released_expired` with reason `verified_departure`, keeps
+the recovery record, and releases the exact reservation. While launch
+evidence is incomplete or a process is still present, the pass reports
+`notice_expired_unconfirmed`. Its `recovery_reason` can identify a
+retained claim, a live launcher or workload group, or unavailable
+departure evidence. Older operator allocations retain their existing
+release path. Retaining departure after normal launcher completion
+remains in development.
 
 #### Record actual start and release from the holder's replies
 

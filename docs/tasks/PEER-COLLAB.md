@@ -56821,11 +56821,27 @@ silently promoted.
                       registration directory is needed because launchd rejected
                       direct registration on the external `noowners` volume.
                   - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2`
-                    Status: `pending` — gate exact new work and coordinate safe recovery using fresh monitoring.
+                    Status: `active` — gate exact new work and coordinate safe recovery using fresh monitoring.
                     Owner: engineering, authenticated held workload lifecycle.
                     Acceptance: preserve observed actual starts independently of
                       admission, hold new work on stale or unsafe evidence, and
                       send a scoped recovery decision to the exact holder.
+                    - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.1`
+                      Status: `done` — verified read-only pre-start checks for exact grants, fresh memory and effective caps.
+                      Owner: engineering, REASONBRAID-REPAIR-2220 after clean `f1feaffa6`.
+                      Acceptance: qualify an exact held grant using recent
+                        same-boot evidence and a fresh sample. Apply the stricter
+                        monitor or granted cap to all held reservations. Keep
+                        pressure checks independent of actual start reporting.
+                    - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2`
+                      Status: `pending` — apply pre-start decisions in the trusted launch path and handle actual pressure recovery.
+                      Owner: engineering, exact launch mediation and pressure recovery.
+                      Acceptance: check safety immediately before native
+                        execution, keep the exact grant through recovery, and
+                        record out-of-window starts as observed exceptions
+                        independently of start authority. The current actual
+                        start command rejects an overdue first report, leaving
+                        an observed late workload invisible to coordination.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -57002,7 +57018,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2` | `pending` | Enforce fresh evidence before work starts and coordinate exact recovery. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2` | `pending` | Gate the native launch path and preserve exact observations during recovery. |
+| 1ops12 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.1` | `done` | Verified exact pre-start grant and current pressure checks, including the 88% boundary. |
 | 1ops11 | `PEER-COLLAB.6.6.1.4.2.2.2.2.1` | `done` | Verified native login supervision, restart and continued observation of the exact reservation. |
 | 1ops10 | `PEER-COLLAB.6.6.1.4.2.2.2.1` | `done` | Verified recurring pressure sampling, single writer ownership and safe release. |
 | 1ops9 | `PEER-COLLAB.6.6.1.4.2.2.1` | `done` | Verified retained pressure and measured unsafe sample continuity across coordinator invocations. |
@@ -104912,3 +104929,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The local coordinator queue probe passed. The existing `--launchd-native --worktree-startup --launchd-login-registration` mailbox startup probe checked the shared fixture and exact cleanup.
 - [x] **LOCKSTEP** — The CLI chapter describes render, register, inspect, relocate and verify, with the current workload-control limit.
 - Commit: REASONBRAID-REPAIR-2219 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2220 | Check exact held grants immediately before startup
+- Behavior: `check-start GRANT_ID` observes an exact unstarted grant, recent same-boot pressure and fresh memory. It applies the stricter grant or monitor cap and charges each held peak once. It reports whether the grant can start at the moment of the check.
+- Limits: controlled independent invocations and a native macOS sample qualified the read-only CLI path. The workload launcher and automatic recovery remain open. The pending sibling owns validation of actual starts reported outside the granted window.
+- Documentation: current
+- [x] **ROOT CAUSE** — The initial admission sample could become stale while a granted workload was waiting to start.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with stale and unavailable evidence, both tighter-cap directions, exact 88%, above-ceiling pressure, unknown, started, overdue and released grants, and byte-identical read-only decisions.
+- [x] **NO REGRESSION** — The local queue probe passed actual start reporting independently of the pre-start assessment. A native macOS check approved an isolated reservation and its stored start remained unset.
+- [x] **LOCKSTEP** — The CLI chapter describes the pre-start assessment, hold reasons and pending enforcement in the launcher.
+- Commit: REASONBRAID-REPAIR-2220 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.1).

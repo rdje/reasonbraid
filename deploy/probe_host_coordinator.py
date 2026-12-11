@@ -58,6 +58,43 @@ def require(condition, detail):
         raise RuntimeError(detail)
 
 
+def probe_prestart(run, database, grant, now):
+    def check(elapsed=0, **reading):
+        return run("check-start", grant, now=now + elapsed, **reading)
+
+    require(run("check-start", str(uuid4()), now=now)["reason"] == "grant_missing"
+            and check()["reason"] == "monitor_missing", "The start check accepted missing grant or pressure evidence")
+    run("pressure", "--record", now=now)
+    before = database.read_bytes()
+    capped = check(1, available=150)
+    require(capped["decision"] == "ready" and capped["pressure"]["max_used_percent"] == 86
+            and capped["pressure"]["projected_used_bytes"] == 860
+            and check(1, available=149)["reason"] == "insufficient_headroom",
+            "The exact held grant used more than the monitor's tighter cap")
+    require(check(1, boot="next")["reason"] == "monitor_stale"
+            and check(16)["reason"] == "monitor_stale", "A stale or prior-boot monitor observation admitted a start")
+    require(check(1, pressure=2)["reason"] == "native_pressure"
+            and check(1, available="missing")["reason"] == "memory_unavailable"
+            and check(1, available=119)["reason"] == "ceiling_exceeded",
+            "Fresh unsafe or unavailable memory permitted the start")
+    require(database.read_bytes() == before, "A pre-start decision modified the held grant or its pressure record")
+
+    run("pressure", "--record", "--max-used-percent", "88", now=now + 17)
+    exact = check(18, available=130)
+    require(exact["decision"] == "ready" and exact["pressure"]["projected_used_bytes"] == 880
+            and check(18, available=129)["reason"] == "insufficient_headroom",
+            "The pre-start check changed the exact 88% comparison or counted the grant twice")
+    run("pressure", "--record", now=now + 19, pressure=2)
+    require(check(20)["reason"] == "monitor_unsafe", "A prior observed pressure event was ignored")
+    run("pressure", "--record", now=now + 21, available="missing")
+    require(check(22)["reason"] == "monitor_unsafe", "Missing retained memory was accepted as current evidence")
+    require(run("check-start", grant, now=exact["request"]["expected_end"])["reason"] == "overdue",
+            "The check admitted an expired grant")
+    result = run("start", grant, now=now + 23)
+    require(result["request"]["state"] == "started" and check(24)["reason"] == "started",
+            "The check changed the ability to record an observed start")
+
+
 def probe_pressure_retention(run, database, now):
     holders = run("status", now=now)["holders"]
     with closing(sqlite3.connect(database)) as db, db:
@@ -353,11 +390,20 @@ def probe(work):
     require(run("grant", now=window + 9)["decision"] == "held",
             "An exclusive grant overlapped the remaining shared grant")
     run("release", replacement["grant_id"], now=window + 10)
-    exclusive_grant = run("grant", now=window + 11)["request"]
+    exclusive_grant = run("grant", "--max-used-percent", "88", now=window + 11)["request"]
     require(exclusive_grant["request_id"] == exclusive and not exclusive_grant["shared"]
             and run("grant", now=window + 12)["decision"] == "held",
             "An exclusive grant did not block later shared admission")
-    probe_pressure_retention(run, work / DATABASE, window + 13)
+    grant_id = exclusive_grant["grant_id"]
+    probe_prestart(run, work / DATABASE, grant_id, window + 13)
+    probe_pressure_retention(run, work / DATABASE, window + 38)
+    run("release", grant_id, now=window + 66)
+    require(run("check-start", grant_id, now=window + 67)["reason"] == "released",
+            "A released grant passed the pre-start check")
+    stricter = run("grant", now=window + 68)["request"]["grant_id"]
+    run("pressure", "--record", "--max-used-percent", "88", now=window + 69)
+    require(run("check-start", stricter, now=window + 70, available=149)["reason"] == "insufficient_headroom",
+            "The monitor raised a stricter cap saved with the grant")
     probe_pressure_monitor(work)
 
 

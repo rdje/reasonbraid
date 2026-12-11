@@ -3588,8 +3588,25 @@ treated as current. A fresh record of `memory_unavailable` still means
 the physical-memory reading is missing. Workload recovery from retained
 pressure remains pending.
 
-Copy `grant_id` from the grant. Record actual start and actual release
-using that revision. `status --request` shows the stored request,
+Copy `grant_id` from the grant. The host can run `check-start` before
+launching work under that exact reservation. It checks a recent same-boot
+monitor observation and takes a fresh physical-memory sample. The
+projection charges every held reservation once. It uses the lower of
+the saved grant cap and the monitor cap. A projection equal to that cap
+can pass with normal memory pressure.
+
+```bash
+python3 -B deploy/coordinate_host.py check-start "$GRANT_ID"
+```
+
+`decision: ready` means the exact unstarted grant passed that check.
+`decision: held` carries the reason, such as `monitor_stale`,
+`monitor_unsafe`, `insufficient_headroom` or `overdue`. The assessment is
+read-only and applies at the time of the check. Automation that invokes
+it directly before executing the workload remains pending.
+
+Record actual start and actual release using the grant ID.
+`status --request` shows the stored request,
 admission evidence and recorded times. Times are Unix epoch seconds.
 The general status output lists all active grants in `holders`. The
 compatibility field `holder` contains the first active grant when present.
@@ -3647,7 +3664,7 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launc
 ```
 
 Managed startup covers the pressure monitor. Automatic grant delivery,
-pre-start authorization and workload recovery remain pending.
+pre-start enforcement by the launcher and workload recovery remain pending.
 
 #### Admit an exact peer request from a coordinator mailbox
 

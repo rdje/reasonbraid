@@ -362,10 +362,9 @@ def last_pressure(db, read_boot, ticks, clock):
     return {"fresh": fresh, "observation": observation}
 
 
-def pressure_snapshot(db, max_used_percent, now, read_memory, clock):
+def describe_pressure(db, max_used_percent, now, memory):
     require_memory_cap(max_used_percent)
     active = [] if db is None else held_grants(db)
-    memory = sample_host_memory(read_memory, now, clock)
     report = {"max_used_percent": max_used_percent, "host_ceiling_percent": MAX_HOST_USED_PERCENT,
               "reserved_peak_bytes": sum(row["peak_bytes"] for row in active)}
     if memory is None:
@@ -421,7 +420,8 @@ def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot
             with queue_database(state_dir, change=True, create=True, expected_scope=scope) as db:
                 require_current_writer()
                 now = int(clock())
-                report = pressure_snapshot(db, max_used_percent, now, read_memory, clock)
+                memory = sample_host_memory(read_memory, now, clock)
+                report = describe_pressure(db, max_used_percent, now, memory)
                 observation = record_pressure(db, report, now, read_boot, ticks, clock)
                 require_current_writer()
             state = observation["state"]
@@ -473,6 +473,36 @@ def grant(db, max_used_percent, now, read_memory, clock):
                (str(uuid4()), sampled_at, expected_end, json.dumps(evidence), candidate["request_id"]))
     return {"decision": "granted", "request": describe(request_row(db, candidate["request_id"]), sampled_at),
             "memory": evidence}
+
+
+def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock):
+    request = describe(grant_row(db, grant_id), now)
+    result = {"decision": "held", "grant_id": grant_id, "request": request}
+    if request is None:
+        return {**result, "reason": "grant_missing"}
+    if request["state"] != "granted":
+        return {**result, "reason": request["state"]}
+    memory = sample_host_memory(read_memory, now, clock)
+    recorded = last_pressure(db, read_boot, ticks, clock)
+    observation = recorded["observation"]
+    if observation is None:
+        return {**result, "reason": "monitor_missing"}
+    result["monitor"] = {key: observation[key] for key in ("state", "observed_at")}
+    if not recorded["fresh"]:
+        return {**result, "reason": "monitor_stale"}
+    if observation["state"] == "memory_unavailable" or observation["state"] in UNSAFE_PRESSURE:
+        return {**result, "reason": "monitor_unsafe"}
+    granted_cap = request["admission"].get("max_used_percent", DEFAULT_HOST_USED_PERCENT)
+    cap = min(granted_cap, observation["max_used_percent"])
+    pressure = describe_pressure(db, cap, now, memory)
+    result["pressure"] = pressure
+    if memory is None or pressure["state"] in UNSAFE_PRESSURE:
+        return {**result, "reason": pressure["state"]}
+    if max(memory["sampled_at"], int(clock())) >= request["expected_end"]:
+        return {**result, "reason": "overdue"}
+    if 100 * pressure["projected_used_bytes"] > cap * memory["total_bytes"]:
+        return {**result, "reason": "insufficient_headroom"}
+    return {**result, "decision": "ready"}
 
 
 def change_grant(db, action, grant_id, now):
@@ -539,7 +569,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     for command in (admit, pressure):
         command.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
                              metavar=f"1–{MAX_HOST_USED_PERCENT}")
-    for action, help_text in (("start", "record the observed start of the exact host grant"),
+    for action, help_text in (("check-start", "check current host pressure for an exact unstarted grant"),
+                              ("start", "record the observed start of the exact host grant"),
                               ("release", "release the exact host grant when the work has stopped")):
         command = commands.add_parser(action, help=help_text)
         command.add_argument("grant_id", type=identifier)
@@ -552,7 +583,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
             require_memory_cap(args.max_used_percent)
         if args.action == "pressure" and (args.record or args.watch):
             return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock)
-        with queue_database(args.state_dir, change=args.action not in {"status", "pressure"},
+        with queue_database(args.state_dir, change=args.action not in {"status", "pressure", "check-start"},
                             create=args.action == "submit") as db:
             now = int(clock())
             if args.action == "status":
@@ -561,11 +592,14 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                 report = submit(db, args, now)
             elif args.action == "grant":
                 report = grant(db, args.max_used_percent, now, read_memory, clock)
+            elif args.action == "check-start":
+                report = check_start(db, args.grant_id, now, read_memory, read_boot, ticks, clock)
             elif args.action == "pressure":
                 if args.last:
                     report = last_pressure(db, read_boot, ticks, clock)
                 else:
-                    report = pressure_snapshot(db, args.max_used_percent, now, read_memory, clock)
+                    memory = sample_host_memory(read_memory, now, clock)
+                    report = describe_pressure(db, args.max_used_percent, now, memory)
             elif args.action == "cancel":
                 report = cancel(db, args.request_id, now)
             else:

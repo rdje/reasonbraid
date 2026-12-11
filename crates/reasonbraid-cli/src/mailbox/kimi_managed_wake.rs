@@ -118,6 +118,23 @@ struct TerminalChild {
     identity: ChildIdentity,
 }
 
+impl TerminalChild {
+    fn departed(
+        path: &Path,
+        session: &str,
+        launch: &str,
+    ) -> Result<Option<ChildIdentity>, CliError> {
+        let Some(bytes) = MailboxRecord::read_current(&path.join(TERMINAL_CHILD))? else {
+            return Ok(None);
+        };
+        let child: Self = serde_json::from_slice(&bytes)
+            .map_err(|_| CliError::state("Invalid managed Kimi child identity.".into()))?;
+        let exact_departure =
+            child.session_id == session && child.launch_id == launch && child.identity.departed();
+        Ok(exact_departure.then_some(child.identity))
+    }
+}
+
 #[derive(Deserialize, Serialize)]
 struct TerminalDeparture {
     launch_id: String,
@@ -182,28 +199,34 @@ impl ManagedGrant {
         let fresh = || {
             CliError::usage("Pair and configure a fresh host launch UUID for this terminal.".into())
         };
-        let bytes =
-            MailboxRecord::read_current(&path.join(TERMINAL_DEPARTURE))?.ok_or_else(fresh)?;
-        let departed: TerminalDeparture = serde_json::from_slice(&bytes)
-            .map_err(|_| CliError::state("Invalid managed Kimi terminal departure.".into()))?;
-        if previous != Some(departed.launch_id.as_bytes())
-            || departed.session_id != session
-            || kimi_cli::paired_launch(path, session)?.as_deref()
-                != Some(departed.launch_id.as_str())
-        {
+        // The caller holds the terminal owner lock through selection and rebinding.
+        let paired = kimi_cli::paired_launch(path, session)?.ok_or_else(fresh)?;
+        if previous != Some(paired.as_bytes()) {
             return Err(fresh());
         }
-        if self.launch_id == departed.launch_id {
-            self.replaces_launch_id = Some(departed.launch_id.clone());
+        let recorded = MailboxRecord::read_current(&path.join(TERMINAL_DEPARTURE))?
+            .map(|bytes| {
+                serde_json::from_slice::<TerminalDeparture>(&bytes)
+                    .map_err(|_| CliError::state("Invalid managed Kimi terminal departure.".into()))
+            })
+            .transpose()?
+            .is_some_and(|departure| {
+                departure.session_id == session && departure.launch_id == paired
+            });
+        if !recorded && TerminalChild::departed(path, session, &paired)?.is_none() {
+            return Err(fresh());
+        }
+        if self.launch_id == paired {
+            self.replaces_launch_id = Some(paired.clone());
             self.launch_id = Uuid::now_v7().to_string();
             self.generation = Uuid::now_v7().to_string();
             // Publish the replacement epoch before rebinding. A failed rebind can
             // retry only against the same recorded departure and former pairing.
             self.publish(path)?;
-        } else if self.replaces_launch_id.as_deref() != Some(departed.launch_id.as_str()) {
+        } else if self.replaces_launch_id.as_deref() != Some(paired.as_str()) {
             return Err(fresh());
         }
-        kimi_cli::rebind_terminal(path, session, &departed.launch_id, &self.launch_id)
+        kimi_cli::rebind_terminal(path, session, &paired, &self.launch_id)
     }
 
     fn close_evidence(&self, path: &Path) -> Result<Option<CloseEvidence>, CliError> {
@@ -214,22 +237,19 @@ impl ManagedGrant {
         if let Some(at) = kimi_cli::closed_at(path, &self.grant.session_id, &self.launch_id)? {
             return Ok(Some(CloseEvidence::Recorded(at)));
         }
-        let Some(bytes) = MailboxRecord::read_current(&path.join(TERMINAL_CHILD))? else {
+        let Some(identity) =
+            TerminalChild::departed(path, &self.grant.session_id, &self.launch_id)?
+        else {
             return Ok(None);
         };
-        let child: TerminalChild = serde_json::from_slice(&bytes)
-            .map_err(|_| CliError::state("Invalid managed Kimi child identity.".into()))?;
-        if child.session_id != self.grant.session_id
-            || child.launch_id != self.launch_id
-            || !child.identity.departed()
-            || MailboxRecord::read_current(&owner)?.as_deref() != Some(self.launch_id.as_bytes())
+        if MailboxRecord::read_current(&owner)?.as_deref() != Some(self.launch_id.as_bytes())
             || MailboxRecord::is_owned(&owner)?
             || kimi_cli::paired_launch(path, &self.grant.session_id)?.as_deref()
                 != Some(self.launch_id.as_str())
         {
             return Ok(None);
         }
-        Ok(Some(CloseEvidence::ProcessDeparture(child.identity)))
+        Ok(Some(CloseEvidence::ProcessDeparture(identity)))
     }
 
     fn workspace(&self) -> Result<PathBuf, CliError> {
@@ -427,14 +447,14 @@ pub async fn run_terminal(
         CliError::state(format!("Could not observe the Kimi Code CLI exit: {error}"))
     })?;
     kimi_cli::record_process_exit(&path, session, launch)?;
+    let departed = TerminalDeparture {
+        session_id: session.clone(),
+        launch_id: launch.clone(),
+    };
+    MailboxRecord::open(&path.join(TERMINAL_DEPARTURE))?
+        .publish(json!(departed).to_string().as_bytes())?;
     if exit.success() {
         if kimi_cli::confirmed_terminal_exit(&path, session, launch)? {
-            let departed = TerminalDeparture {
-                session_id: session.clone(),
-                launch_id: launch.clone(),
-            };
-            MailboxRecord::open(&path.join(TERMINAL_DEPARTURE))?
-                .publish(json!(departed).to_string().as_bytes())?;
             let native = ListenerNativeSession::new(HostWakeHarness::Kimi, session.clone())?;
             stop_after_native_exit(&path, native)?;
         }

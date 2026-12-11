@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Verify the stock Kimi terminal's exit, resume, session switch and enrolled wake."""
+"""Verify stock Kimi terminal lifecycle and wake before and after host recovery."""
 
+from contextlib import ExitStack
 import json
 import os
 from http.server import ThreadingHTTPServer
@@ -20,9 +21,11 @@ sys.path.insert(0, str(ROOT / "deploy"))
 from probe_claude_cli_mailbox_wake import write_private
 from probe_claude_mailbox_wake import require
 from probe_codex_mailbox_wake import mailbox_fixture, timestamp
+from probe_mailbox_host_supervisor import local_supervisor
 from probe_pi_listener_exit import terminal, wait_for
 
 ROLE = "fixture-kimi-lifecycle"
+TERMINAL_TURN = "Complete the enrolled terminal control."
 
 
 def observe(path):
@@ -42,7 +45,13 @@ def send(pty, line):
     os.write(pty.master, b"\r")
 
 
-def probe(binary, work, model, linked, enrolled_wake):
+def wait_for_input(pty):
+    # The resume hook can fire while Kimi is still restoring its terminal.
+    transcript = Path(pty.transcript.name)
+    wait_for(lambda: b" > \x1b[7m" in transcript.read_bytes(), "the resumed Kimi input prompt", pty)
+
+
+def probe(binary, work, model, mode):
     env = prepare(work, model, "default")
     env.update(
         TMP=env["TMPDIR"], TEMP=env["TMPDIR"], XDG_CACHE_HOME=str(work / "cache"),
@@ -86,18 +95,21 @@ def probe(binary, work, model, linked, enrolled_wake):
         session = saved["session_id"]
         leave(pty, "/exit", session)
 
-    if enrolled_wake:
-        probe_listener_exit(work, env, session, events, leave, enrolled_model=model)
+    if mode in ("--enrolled-wake", "--retained-wake"):
+        probe_listener_exit(work, env, session, events, leave, enrolled_model=model,
+                            retained=mode == "--retained-wake")
         return
 
     command = [binary, "--session", session]
     with terminal(command, env, work / "quit.tty") as pty:
         wait_for(lambda: resumed(1, session), "the exact Kimi resume", pty)
+        wait_for_input(pty)
         leave(pty, "/quit", session)
     print("Kimi Code /exit and /quit emitted SessionEnd(exit). The exact session emitted SessionStart(resume).")
 
     with terminal(command, env, work / "switch.tty") as pty:
         wait_for(lambda: resumed(2, session), "the second Kimi resume", pty)
+        wait_for_input(pty)
         begin = len(events())
         send(pty, "/new")
 
@@ -118,15 +130,17 @@ def probe(binary, work, model, linked, enrolled_wake):
     require(all(event.get("client_type") == "kimi_code_cli" for event in events()),
             "Kimi Code changed the hook's native client identity")
     print("Kimi Code /new emitted the same exit reason for the old session and kept its terminal process alive.")
-    if linked:
+    if mode == "--linked":
         probe_listener_exit(work, env, session, events, leave)
 
 
-def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=None):
+def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=None, retained=False):
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb for the linked listener probe")
     role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
-    env["REASONBRAID_CLI_STATE"] = str((work / "cli").relative_to(ROOT))
+    state = work / "cli"
+    snapshot = state / "state.json"
+    env["REASONBRAID_CLI_STATE"] = str(state.relative_to(ROOT))
     config = work / "kimi/config.toml"
     observer = shlex.join([str(rb), "mailbox", "listener", "kimi-hook", "--as", ROLE])
     lifecycle = ("SessionStart", "SessionEnd", "Stop") if enrolled_model is not None else ("SessionStart", "SessionEnd")
@@ -142,7 +156,8 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
 
     def configure(mailbox):
         launch = str(uuid4())
-        env["REASONBRAID_KIMI_LAUNCH_ID"] = launch
+        if not retained:
+            env["REASONBRAID_KIMI_LAUNCH_ID"] = launch
         args = ("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE)
         grant = {"session_id": session, "kimi_home": str((work / "kimi").relative_to(ROOT)),
                  "senders": [sender], "kinds": ["question"], "since": timestamp(-60),
@@ -151,9 +166,18 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
             profile = work / "onboarding.json"
             write_private(profile, {"server": mailbox, "tenant_id": tenant, "role": ROLE,
                                     "launch_id": launch, "grant": grant})
-            env["REASONBRAID_KIMI_ONBOARDING_PROFILE"] = str(profile.relative_to(ROOT))
-            require("Saved the host Kimi Code wake grant" in cli(*args),
-                    "Enrollment did not install the first host grant")
+            if retained:
+                state.mkdir(mode=0o700)
+                write_private(snapshot, {"version": 3, "principals": {
+                    ROLE: {"kind": "role", "id": role, "tenant": tenant, "server": mailbox},
+                }, "threads": {}})
+                require(not status()["owned"], "The saved Kimi enrollment already had a watcher")
+                cli("listener", "save-wake-profile", "--as", ROLE, "--harness", "kimi", "--profile",
+                    str(profile.relative_to(ROOT)))
+            else:
+                env["REASONBRAID_KIMI_ONBOARDING_PROFILE"] = str(profile.relative_to(ROOT))
+                require("Saved the host Kimi Code wake grant" in cli(*args),
+                        "Enrollment did not install the first host grant")
         else:
             cli(*args, "--kimi-session", session)
             cli("wake", "kimi-configure", "--as", ROLE, payload=json.dumps(dict(grant, role_id=role, paused=True)))
@@ -175,6 +199,7 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                          "the enrolled Kimi session reopening through its launcher", pty)
         wait_for(lambda: status()["harness"]["state"] == "starting",
                  "the ReasonBraid lifecycle callback for that resume", pty)
+        wait_for_input(pty)
         return event["launch_id"]
 
     def released(registration):
@@ -183,17 +208,36 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
             "registration": registration, "native": {"harness": "kimi", "session": session},
         }
 
+    def completed(message):
+        report = status()
+        wake = report["harness"]["wake"]
+        attempt = wake.get("last_attempt") or {}
+        if attempt.get("status") != "completed":
+            return None
+        binding = report["owner"]["binding"]
+        settlements = state / "listeners" / binding / "kimi-wake-receipts" / session / "settled-index/state.json"
+        entries = json.loads(settlements.read_text(encoding="utf-8"))["entries"]
+        return report if message in entries else None
+
     terminal_args = [rb, "mailbox", "listener", "kimi-terminal", "--as", ROLE]
-    with mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _):
+    with (mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _),
+          ExitStack() as supervisor):
         env["REASONBRAID_SERVER"] = mailbox
         try:
             configure(mailbox)
+            if retained:
+                saved_enrollment = snapshot.read_bytes()
+                host_command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+                                "--worktree", "--saved-state-dir", str(state.relative_to(ROOT))]
+                host_env = env | {"PATH": os.pathsep.join((str(rb.parent), env["PATH"]))}
+                supervisor.enter_context(local_supervisor(host_command, ROOT, host_env, work / "host-recovery.log"))
+                wait_for(lambda: (status().get("harness") or {}).get("wake"), "the recovered saved Kimi wake grant")
             registration = wait_for(ready, "the initial managed Kimi listener")
             if enrolled_model is not None:
                 begin = len(events())
                 with terminal(terminal_args, env, work / "enrolled-wake.tty") as pty:
                     launch = native_resume(pty, begin)
-                    send(pty, BASELINE)
+                    send(pty, TERMINAL_TURN)
                     wait_for(lambda: any(event["hook_event_name"] == "Stop" and event["session_id"] == session
                                          and event["launch_id"] == launch for event in events()[begin:]),
                              "the enrolled terminal's ordinary turn", pty)
@@ -207,22 +251,53 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                     pty.kill_group()
                     pty.process.wait(timeout=5)
 
-                def completed():
-                    wake = status()["harness"]["wake"]
-                    attempt = wake.get("last_attempt") or {}
-                    return wake if attempt.get("status") == "completed" else None
-
-                wake = wait_for(completed, "the enrolled saved-session wake completing")
-                require(wake.get("close_source") == "host_process_departure" and ready() == registration,
-                        "The wake lacked exact departure evidence or replaced the listener")
-                require(status().get("session_exit") is None, "Abrupt departure was reported as an intentional exit")
-                calls = enrolled_model.calls[request_count:]
-                require(len(calls) == 1 and BASELINE in json.dumps(calls[0])
-                        and "ReasonBraid mail is waiting. Check your enrolled inbox." in json.dumps(calls[0]),
-                        "The wake did not run once in the saved conversation")
+                arrivals = [message]
+                for turn in range(2 if retained else 1):
+                    if turn:
+                        request_count = len(enrolled_model.calls)
+                        message = arrive()
+                        arrivals.append(message)
+                    report = wait_for(lambda: completed(message), f"exact settlement of enrolled wake {turn + 1}")
+                    require(report["harness"]["wake"].get("close_source") == "host_process_departure"
+                            and report["owner"]["worker"]["registration"] == registration
+                            and report["stream"] == "ready", "The wake lost its departure evidence or listener")
+                    require(report.get("session_exit") is None, "Abrupt departure was reported as intentional exit")
+                    calls = enrolled_model.calls[request_count:]
+                    require(len(calls) == 1 and BASELINE in json.dumps(calls[0])
+                            and TERMINAL_TURN in json.dumps(calls[0])
+                            and "ReasonBraid mail is waiting. Check your enrolled inbox." in json.dumps(calls[0]),
+                            "The wake did not run once in the saved conversation")
                 messages = json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"]
-                require(any(item["message_id"] == message for item in messages), "The enrolled wake lost its queued mail")
-                print("Stock Kimi Code first enrollment held mail while its terminal lived, then woke the saved session once.")
+                require(sorted(item["message_id"] for item in messages) == sorted(arrivals),
+                        "The enrolled wake lost or duplicated its queued mail")
+                if retained:
+                    binding = state / "listeners" / report["owner"]["binding"]
+                    child = binding / "kimi-terminal-child/state.json"
+                    departure = json.loads(child.read_text(encoding="utf-8"))
+                    grant = binding / "kimi-managed-wake/state.json"
+                    saved_grant = json.loads(grant.read_text(encoding="utf-8"))["grant"]
+                    try:
+                        write_private(child, departure | {"session_id": f"session_{uuid4()}"})
+                        refused = subprocess.run(terminal_args, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                                 capture_output=True, text=True, timeout=10)
+                        require(refused.returncode != 0 and "fresh host launch UUID" in refused.stderr,
+                                "The terminal accepted departure evidence for a different session")
+                    finally:
+                        write_private(child, departure)
+                    begin = len(events())
+                    with terminal(terminal_args, env, work / "retained-exit.tty") as pty:
+                        replacement = native_resume(pty, begin)
+                        require(replacement != launch, "Kimi reused the departed launch UUID")
+                        require(json.loads(grant.read_text(encoding="utf-8"))["grant"] == saved_grant,
+                                "The recovered Kimi launch changed the saved grant")
+                        leave(pty, "/exit", session)
+                    wait_for(lambda: released(registration), "the recovered listener releasing on an intentional exit")
+                    sleep(0.35)
+                    require(released(registration), "Host recovery restarted an intentionally exited listener")
+                    require(snapshot.read_bytes() == saved_enrollment, "Host recovery rewrote the saved Kimi enrollment")
+                    print("Stock Kimi Code settled two saved-session wakes on one recovered listener and retained /exit.")
+                else:
+                    print("Stock Kimi Code first enrollment held mail while its terminal lived, then woke the saved session once.")
                 return
 
             binding = status()["owner"]["binding"]
@@ -294,8 +369,9 @@ def main():
         return
     binary = shutil.which("kimi")
     require(binary, "Install the stock Kimi CLI")
-    require(sys.argv[1:] in ([], ["--linked"], ["--enrolled-wake"]),
-            "Use --linked to verify the checkout listener or --enrolled-wake for first enrollment")
+    require(sys.argv[1:] in ([], ["--linked"], ["--enrolled-wake"], ["--retained-wake"]),
+            "Use --linked for lifecycle, --enrolled-wake for first enrollment, or --retained-wake for host recovery")
+    mode = sys.argv[1] if len(sys.argv) == 2 else None
     os.umask(0o077)
     work = Path(mkdtemp(prefix="kimi-terminal-lifecycle.", dir=ROOT / "target"))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
@@ -304,7 +380,7 @@ def main():
         thread = Thread(target=model.serve_forever)
         thread.start()
         try:
-            probe(binary, work, model, linked="--linked" in sys.argv[1:], enrolled_wake="--enrolled-wake" in sys.argv[1:])
+            probe(binary, work, model, mode)
         finally:
             model.shutdown()
             thread.join()

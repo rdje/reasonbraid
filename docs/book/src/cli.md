@@ -3154,19 +3154,21 @@ The command runs Kimi in the terminal, using the bound session and Kimi
 home. If the Kimi child exits abruptly and the launcher observes its
 exit, `status --harness` shows `closed` with source `host_process_exit`.
 The managed listener can use that evidence even without a Kimi close
-callback. Configure a fresh launch pairing and grant for first use or
-after an abrupt or unresolved departure. After a verified orderly exit,
-reuse the same command to reopen the exact enrolled session. The launcher
-assigns a fresh launch UUID, keeps the saved grant and restores the
+callback. Reuse the same command after a verified orderly or abrupt exit
+to reopen the exact enrolled session. The launcher assigns a fresh launch
+UUID and keeps the saved grant. After an orderly exit, it restores the
 listener when the native resume matches the retained exit. A manual
 listener stop still allows the terminal to reopen and keeps its listener
-stopped. Wake requires the managed listener and an active grant.
-An open stock terminal stays under Kimi's exclusive ownership.
+stopped. Configure a pairing and grant for first use or when the host
+cannot verify the prior launch's departure. Wake requires the managed
+listener and an active grant. An open stock terminal stays under Kimi's
+exclusive ownership.
 
 If the launcher stops first, the listener can check the terminal identity
 the launcher saved at startup. When it verifies that the exact child has
 departed, `status --harness` shows `wake.state: "session_closed"` with
-`wake.close_source: "host_process_departure"`. While the child remains
+`wake.close_source: "host_process_departure"`. The terminal launcher can
+use the same exact child evidence to reopen. While the child remains
 alive or the host lacks a reliable observation, wake stays
 `awaiting_close`. Kimi still verifies exclusive session ownership when
 ReasonBraid requests a saved-session turn.

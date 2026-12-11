@@ -478,6 +478,20 @@ exit control covers deliberate cleanup and exact interactive return.
 python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --enrolled-wake
 ```
 
+### Check recurring Kimi Code wake after host recovery
+
+The saved-enrollment probe runs the standing host supervisor and a stock
+Kimi Code terminal. It checks that the watcher waits for verified departure,
+settles two arrivals in the same saved session, and keeps both messages
+queued. It also checks that a mismatched child record cannot authorize a
+terminal reopen. With the verified matching record, the terminal reopens
+under a fresh launch UUID. Its subsequent `/exit` releases the exact
+listener and stays stopped under the host supervisor.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --retained-wake
+```
+
 ## Pi
 
 ### JSON and RPC modes

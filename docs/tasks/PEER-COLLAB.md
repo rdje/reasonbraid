@@ -55971,12 +55971,34 @@ silently promoted.
                     eligible arrivals across ordinary idle returns through one
                     exact managed worker and its normal native route.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.6`
-                  Status: `pending` — verify recurring Kimi Code wake through an adopted host-managed watcher.
-                  Owner: engineering, native Kimi Code readiness qualification.
+                  Status: `done` — verified recurring Kimi Code wake through an adopted host-managed watcher.
+                  Owner: engineering, REASONBRAID-REPAIR-2235 after clean `31d5b48ec`.
                   Acceptance: exercise a previously enrolled Kimi Code fixture
                     using the host supervisor and stock harness. Confirm two
                     eligible arrivals across ordinary idle returns through one
                     exact managed worker and its authorized native recovery route.
+                  Probe finding: the resume hook precedes the fresh terminal
+                    input prompt. Gate the synthetic baseline on both signals
+                    so an input during restoration cannot masquerade as a wake failure.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.4.6.1`
+                    Status: `done` — verified exact Kimi terminal reopen after abrupt departure.
+                    Owner: engineering, REASONBRAID-REPAIR-2235 after clean `31d5b48ec`.
+                    Reproduction: after the retained wake probe terminates the
+                      fixture terminal and its launcher together, the host
+                      settles two arrivals. The same `kimi-terminal` command
+                      then refuses to reopen the saved session and requests
+                      manual pairing despite the verified child departure.
+                    Acceptance: reuse the existing scope and preserve the
+                      grant and queued mail. Rotate only the exact departed
+                      owner's launch, refuse unresolved ownership, and
+                      preserve intentional exit and manual stops.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.7`
+                  Status: `pending` — verify recurring stock DeepSeek Harness wake after host recovery.
+                  Owner: engineering, native DeepSeek Harness readiness qualification.
+                  Acceptance: start the standing host supervisor from an
+                    existing role and saved native profile. Verify two exact
+                    settlements through the same managed worker, native lease
+                    return between wakes, and unchanged saved enrollment.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -57194,7 +57216,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.6` | `pending` | Verify recurring Kimi Code wake from a previously saved enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.7` | `pending` | Verify recurring DeepSeek Harness wake from a previously saved enrollment. |
+| 1wake6 | `PEER-COLLAB.7.3.1.9.7.4.4.6` | `done` | Verified recurring saved Kimi wakes and retained intentional exit on the recovered watcher. |
+| 1wake6a | `PEER-COLLAB.7.3.1.9.7.4.4.6.1` | `done` | Reopened the exact Kimi terminal after verified abrupt departure and rejected mismatched evidence. |
 | 1wake5 | `PEER-COLLAB.7.3.1.9.7.4.4.5` | `done` | Verified two recurring Claude Code wakes, exact receipts and retained intentional exit. |
 | 1wake4 | `PEER-COLLAB.7.3.1.9.7.4.4.4` | `done` | Verified two recurring Codex wakes and exact receipts in the same attached thread. |
 | 1wake3 | `PEER-COLLAB.7.3.1.9.7.4.4.3` | `done` | Verified unconfirmed early exit and retained exact native ownership for rapid successful wake. |
@@ -105301,3 +105325,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --enrolled-wake` exited 0 with first host enrollment, one native wake and retained mail.
 - [x] **LOCKSTEP** — The harness chapter describes the recurring Claude Code control and the retained exit outcome.
 - Commit: REASONBRAID-REPAIR-2234 (leaf PEER-COLLAB.7.3.1.9.7.4.4.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.6.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2235 | Recover an exact Kimi terminal after a verified crash
+- Behavior: The launcher can rotate the exact Kimi launch using its recorded child exit or verified native child departure. The same saved grant and role remain active. The standing host supervisor settles two distinct arrivals through one worker in the original conversation, and a later deliberate exit releases the worker.
+- Limits: Verified stock Kimi Code CLI 2.9.0 with isolated native terminals and loopback fixtures. An already-open stock terminal still holds its own session. The upstream idle prompt interface is tracked at [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232) and `PEER-COLLAB.7.3.1.9.5`.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — The previous CLI rotated a launch only after the orderly-exit marker existed. The retained probe stopped the launcher and terminal together, verified two exact wake settlements, then reproduced a rejected terminal reopen requiring manual pairing. The native resume hook can also precede terminal input readiness, so the fixture waits for both.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --offline --locked --package reasonbraid-cli --bin rb --jobs 1` completed. `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --retained-wake` exited 0 with two exact settled receipts, both questions still queued and the same ready worker. It rejected a mismatched child session, reopened under a fresh launch UUID with the same grant, and observed an intentional exit that remained stopped.
+- [x] **NO REGRESSION** — The same executable passed `--linked` and `--enrolled-wake` on the final build. Linked checks verified `/new`, `/quit`, exact release and resume, a partially published launch change, and manual stop preservation. First enrollment still held mail under a live terminal and then woke the original saved conversation once.
+- [x] **LOCKSTEP** — The CLI reference explains exact crash recovery and the harness chapter shows the retained-enrollment control.
+- Commit: REASONBRAID-REPAIR-2235 (leaf PEER-COLLAB.7.3.1.9.7.4.4.6.1).

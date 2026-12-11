@@ -919,6 +919,10 @@ case "$3 $4 $5" in
   'health --as=fixture-peer --expect-enrolled-session') cat "$REASONBRAID_CLI_STATE/fixture-health.json";;
   'start --as=fixture-peer --preserve-stop')
     test "$6" = "--if-binding=$FIXTURE_BINDING" || exit 93
+    if [ "$FIXTURE_HOLD_START" = 1 ]; then
+      : > "$REASONBRAID_CLI_STATE/start-entered"
+      while [ ! -f "$REASONBRAID_CLI_STATE/start-release" ]; do sleep 0.05; done
+    fi
     printf '%s\\n' "$6" >> "$REASONBRAID_CLI_STATE/start.log"
     if [ -f "$REASONBRAID_CLI_STATE/stopped" ]; then
       printf '%s\\n' 'Mailbox listener is stopped.'
@@ -985,6 +989,25 @@ esac
     require(json.loads(run(peer, ["--check-health"]).stdout)["mailboxes"][0]["compliance"]["state"] == "healthy",
             "The verified owner failed the shared-registry health check")
 
+    entered = original_start.parent / "start-entered"
+    release = original_start.parent / "start-release"
+    with subprocess.Popen([*command, "--once"], cwd=peer, env=dict(env, FIXTURE_HOLD_START="1"),
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as starting:
+        try:
+            wait_for(entered.is_file, "the admitted owner to enter its startup command")
+            expected_busy = {"state": "unavailable", "reason": "registry_busy"}
+            for scope in (peer, contender):
+                busy = json.loads(run(scope, ["--once"], code=1).stdout)["enrollments"][0]["host_ownership"]
+                require(busy == expected_busy, "Another recovery passed a pending startup")
+            observed = json.loads(run(peer, ["--check-health"]).stdout)["mailboxes"][0]["host_ownership"]
+            require(observed == owner and len(original_start.read_text().splitlines()) == 1,
+                    "Health acquired a lock or another startup ran while the first was pending")
+        finally:
+            release.touch(mode=0o600)
+        output, error = starting.communicate(timeout=10)
+        require(starting.returncode == 0 and json.loads(output)["enrollments"][0]["host_ownership"] == owner,
+                error or "The admitted startup lost its verified owner before returning")
+
     (original_start.parent / "stopped").touch(mode=0o600)
     evidence.update(lifecycle={"state": "expected_session_exit"}, supervision={"state": "absent"})
     write_json(original_start.parent / "fixture-health.json", evidence)
@@ -997,13 +1020,14 @@ esac
             and not duplicate_start.exists(), "Another worktree took over after the owner stopped")
 
     saved = report_alias.read_bytes()
+    expected_starts = original_start.read_bytes()
     report_alias.write_text("{}\n", encoding="utf-8")
     invalid = json.loads(run(peer, ["--once"], code=1).stdout)["enrollments"][0]
     require(invalid["host_ownership"] == {"state": "unavailable", "reason": "registry_unverified"}
-            and report_alias.read_text() == "{}\n" and len(original_start.read_text().splitlines()) == 2,
+            and report_alias.read_text() == "{}\n" and original_start.read_bytes() == expected_starts,
             "Invalid ownership evidence permitted a start or was overwritten")
     report_alias.write_bytes(saved)
-    print("Scoped recovery admits one verified owner and health reports the competing worktree without claiming it.")
+    print("Scoped recovery holds exact ownership through startup while health remains read-only.")
 
 
 def probe_worktree_health(work):

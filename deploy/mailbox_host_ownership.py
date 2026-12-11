@@ -94,6 +94,13 @@ def mailbox_owner(store, binding):
 
 def claim_mailbox_owner(store, binding, requested):
     """Return the durable owner, keeping an existing decision on conflict."""
+    with hold_mailbox_claim(store, binding, requested) as owner:
+        return owner
+
+
+@contextmanager
+def hold_mailbox_claim(store, binding, requested):
+    """Keep the binding lock held while the admitted operation runs."""
     encoded = owner_bytes(requested)
     root, _ = store
     with ownership_directory(store, binding) as (directory, record, lock):
@@ -110,22 +117,22 @@ def claim_mailbox_owner(store, binding, requested):
 
             require_current_lock()
             current = read_owner(directory, record)
-            if current is not None:
-                return current
-
-            temporary = f"owner-{uuid4().hex}.pending"
-            require_ignored_paths((ROOT, root), ROOT / directory.relative / temporary)
-            directory.create_file(temporary, encoded)
-            try:
-                require_named_ownership(store)
-                require_current_lock()
-                os.replace(temporary, record, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
-                os.fsync(directory.fd)
-            finally:
+            if current is None:
+                temporary = f"owner-{uuid4().hex}.pending"
+                require_ignored_paths((ROOT, root), ROOT / directory.relative / temporary)
+                directory.create_file(temporary, encoded)
                 try:
-                    os.unlink(temporary, dir_fd=directory.fd)
-                except FileNotFoundError:
-                    pass
-            return requested
+                    require_named_ownership(store)
+                    require_current_lock()
+                    os.replace(temporary, record, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
+                    os.fsync(directory.fd)
+                finally:
+                    try:
+                        os.unlink(temporary, dir_fd=directory.fd)
+                    except FileNotFoundError:
+                        pass
+                current = requested
+            yield current
+            require_current_lock()
         finally:
             os.close(descriptor)

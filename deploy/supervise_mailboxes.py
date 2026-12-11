@@ -2,7 +2,7 @@
 """Recover managed listeners and inspect enrolled mailbox health on the host."""
 
 import argparse
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import Directory, ROOT, validate
 from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
-from mailbox_host_ownership import claim_mailbox_owner, mailbox_owner, open_ownership_store, require_named_ownership, store_owner
+from mailbox_host_ownership import hold_mailbox_claim, mailbox_owner, open_ownership_store, require_named_ownership, store_owner
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory, worktree_root
 
 
@@ -171,25 +171,35 @@ def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None):
         return result
 
 
+@contextmanager
 def assess_ownership(store, enrollment, evidence, worktree, *, claim=False):
     if "binding" not in evidence:
-        return {"state": "unavailable", "reason": "binding_unverified"}
+        yield {"state": "unavailable", "reason": "binding_unverified"}
+        return
     binding = evidence["binding"]
     try:
         candidate = store_owner(worktree, enrollment["state_directory"], evidence["_state_identity"])
     except (OSError, ValueError):
-        return {"state": "unavailable", "reason": "store_unverified"}
-    try:
-        owner = claim_mailbox_owner(store, binding, candidate) if claim else mailbox_owner(store, binding)
-    except BlockingIOError:
-        return {"state": "unavailable", "reason": "registry_busy"}
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return {"state": "unavailable", "reason": "registry_unverified"}
-    if owner is None:
-        return {"state": "unclaimed", "candidate": candidate}
-    if owner["scope"] != candidate["scope"]:
-        return {"state": "conflict", "owner": owner, "candidate": candidate}
-    return {"state": "owned", "owner": owner}
+        yield {"state": "unavailable", "reason": "store_unverified"}
+        return
+    with ExitStack() as stack:
+        try:
+            if claim:
+                owner = stack.enter_context(hold_mailbox_claim(store, binding, candidate))
+            else:
+                owner = mailbox_owner(store, binding)
+        except BlockingIOError:
+            yield {"state": "unavailable", "reason": "registry_busy"}
+            return
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            yield {"state": "unavailable", "reason": "registry_unverified"}
+            return
+        if owner is None:
+            yield {"state": "unclaimed", "candidate": candidate}
+        elif owner["scope"] != candidate["scope"]:
+            yield {"state": "conflict", "owner": owner, "candidate": candidate}
+        else:
+            yield {"state": "owned", "owner": owner}
 
 
 def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None):
@@ -203,16 +213,19 @@ def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None):
                 return {**enrollment, "ok": False, "detail": f"Origin verification failed. {reason}"}
         arguments = ["start", selector, "--preserve-stop"]
         scope = {"worktree": worktree}
+        reservation = nullcontext()
         if ownership_store is not None:
             evidence = enrollment_health(enrollment, None, worktree)
-            ownership = assess_ownership(ownership_store, enrollment, evidence, worktree, claim=True)
-            report["host_ownership"] = ownership
-            if ownership["state"] != "owned":
-                return {**report, "ok": False, "detail": "The mailbox does not have a verified owner in this scope."}
-            require_named_ownership(ownership_store)
-            arguments.append(f"--if-binding={evidence['binding']}")
-            scope["state_identity"] = evidence["_state_identity"]
-        result = run_mailbox(enrollment, *arguments, **scope)
+            reservation = assess_ownership(ownership_store, enrollment, evidence, worktree, claim=True)
+        with reservation as ownership:
+            if ownership is not None:
+                report["host_ownership"] = ownership
+                if ownership["state"] != "owned":
+                    return {**report, "ok": False, "detail": "The mailbox does not have a verified owner in this scope."}
+                require_named_ownership(ownership_store)
+                arguments.append(f"--if-binding={evidence['binding']}")
+                scope["state_identity"] = evidence["_state_identity"]
+            result = run_mailbox(enrollment, *arguments, **scope)
     except subprocess.TimeoutExpired:
         return {**report, "ok": False, "detail": "The mailbox recovery command timed out."}
     except (OSError, ValueError) as error:
@@ -299,9 +312,9 @@ def enrollment_health(enrollment, native_session, worktree=None, ownership_store
         "_state_identity": (state_identity.st_dev, state_identity.st_ino),
     }
     if ownership_store is not None:
-        ownership = assess_ownership(ownership_store, enrollment, evidence, worktree)
-        evidence["host_ownership"] = ownership
-        evidence["ok"] = evidence["ok"] and ownership["state"] == "owned"
+        with assess_ownership(ownership_store, enrollment, evidence, worktree) as ownership:
+            evidence["host_ownership"] = ownership
+            evidence["ok"] = evidence["ok"] and ownership["state"] == "owned"
     return evidence
 
 
@@ -476,9 +489,10 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
                 return {**outcome, "state": state}
             if not sender_directory.still_named_by(root):
                 return {**outcome, "state": "state_unavailable"}
-            if (ownership_store is not None
-                    and assess_ownership(ownership_store, enrollment, current, worktree)["state"] != "owned"):
-                return {**outcome, "state": "stale_reservation"}
+            if ownership_store is not None:
+                with assess_ownership(ownership_store, enrollment, current, worktree) as ownership:
+                    if ownership["state"] != "owned":
+                        return {**outcome, "state": "stale_reservation"}
             try:
                 message_id = send_reserved_reminder(sender, target, reservation["idempotency_key"], worktree)
             except (OSError, ValueError, subprocess.TimeoutExpired):

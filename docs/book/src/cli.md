@@ -1826,6 +1826,10 @@ PATH="$REASONBRAID_CHECKOUT/target/debug:$PATH" \
 Automatic recovery verifies the saved mailbox binding before recording
 the first physical worktree and store that claims it. Subsequent passes
 require that owner and use `--if-binding` when starting the listener.
+The supervisor holds the binding lock until the admitted startup command
+finishes. A competing recovery reports `registry_busy` while the command
+is in progress and can retry on its next pass. Health inspection can
+still read the retained owner during startup.
 The recorded owner survives retries, supervisor restarts and explicit stops.
 Using the registry leaves an existing manually started worker under its
 current operator control.

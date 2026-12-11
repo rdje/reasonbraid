@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Admit an authorized mailbox request into the durable host queue."""
+"""Admit an authorized mailbox request or deliver its exact host grant."""
 
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -13,20 +14,21 @@ import sys
 import time
 from uuid import UUID
 
-from coordinate_host import (STATE_DIRECTORY, bind_mailbox_request, enrolled_role, offset_timestamp,
-                             positive_integer, queue_database, submit)
+from coordinate_host import (STATE_DIRECTORY, bind_mailbox_request, enrolled_role, holder, identifier,
+                             offset_timestamp, positive_integer, queue_database, submit)
 from harness_private_store import Directory, ROOT
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
 from supervise_mailboxes import resolve_reminder_target, unique_fields
 
 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
+GRANT_TYPE = "reasonbraid.host.grant.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
 OPTIONAL_FIELDS = {"earliest", "pausable"}
 
 
 def message_id(value):
-    if not re.fullmatch(r"msg_[0-9a-f]{32}", value):
+    if not isinstance(value, str) or not re.fullmatch(r"msg_[0-9a-f]{32}", value):
         raise argparse.ArgumentTypeError("expected a canonical mailbox message ID")
     return value
 
@@ -96,13 +98,14 @@ def request_terms(message, wanted, allowed):
                               pausable=data.get("pausable", False))
 
 
-def admit(args, state_directory):
+@contextmanager
+def pinned_mailbox(args, operation):
     path = local_path(args.mailbox_state_dir)
     scope = {"role": args.mailbox, "binding": args.binding,
              "state_directory": args.mailbox_state_dir, "working_directory": "."}
     executable = shutil.which("rb")
     if executable is None:
-        raise ValueError("Put the rebuilt rb on PATH before admitting a mailbox request.")
+        raise ValueError("Put the rebuilt rb on PATH before using the coordinator mailbox.")
     env = dict(os.environ, REASONBRAID_CLI_STATE=str(path))
     env.pop("REASONBRAID_SERVER", None)
     with Directory.root() as root:
@@ -112,14 +115,22 @@ def admit(args, state_directory):
                 authority = resolve_reminder_target(scope, (ROOT, root))
             except ValueError as error:
                 raise ValueError("The saved coordinator mailbox does not match the pinned binding.") from error
-            message = read_message(Path(executable).absolute(), authority, args.message_id, env)
-            require_named_worktree(ROOT, root)
-            try:
-                current = resolve_reminder_target(scope, (ROOT, root))
-            except ValueError as error:
-                raise ValueError("The pinned coordinator mailbox changed during inbox inspection.") from error
-            if not directory.still_named_by(root) or current != authority:
-                raise ValueError("The pinned coordinator mailbox changed during inbox inspection.")
+            def recheck():
+                require_named_worktree(ROOT, root)
+                try:
+                    current = resolve_reminder_target(scope, (ROOT, root))
+                except ValueError as error:
+                    raise ValueError(f"The pinned coordinator mailbox changed during {operation}.") from error
+                if not directory.still_named_by(root) or current != authority:
+                    raise ValueError(f"The pinned coordinator mailbox changed during {operation}.")
+
+            yield Path(executable).absolute(), authority, env, recheck
+
+
+def admit(args, state_directory):
+    with pinned_mailbox(args, "inbox inspection") as (executable, authority, env, recheck):
+        message = read_message(executable, authority, args.message_id, env)
+        recheck()
     terms = request_terms(message, args.message_id, set(args.allow_role))
     with queue_database(state_directory, change=True, create=True) as db:
         result = submit(db, terms, int(time.time()))
@@ -127,18 +138,68 @@ def admit(args, state_directory):
     return {"source_message": args.message_id, **result}
 
 
+def send_grant(executable, authority, active, source_message, env):
+    remaining = active["expected_end"] - time.time()
+    if remaining <= 0:
+        raise ValueError("The host grant is overdue and cannot be sent.")
+    grant_id = active["grant_id"]
+    body = {"type": GRANT_TYPE, "source_message": source_message,
+            **{field: active[field] for field in ("request_id", "grant_id", "granted_at", "expected_end")}}
+    command = [str(executable), "mailbox", "send", active["role"], f"--as={authority['role_id']}",
+               f"--server={authority['server']}", "--kind=other", f"--idempotency-key=host-grant-v1-{grant_id}", "--json"]
+    try:
+        result = subprocess.run(command, cwd=ROOT, env=env, input=json.dumps(body, sort_keys=True),
+                                capture_output=True, text=True, timeout=min(remaining, 10))
+        receipt = json.loads(result.stdout, object_pairs_hook=unique_fields) if result.returncode == 0 else None
+        if (not isinstance(receipt, dict) or receipt.get("sender_id") != authority["role_id"]
+                or receipt.get("recipient_role") != active["role"] or receipt.get("kind") != "other"
+                or "reply_to" not in receipt or receipt["reply_to"] is not None):
+            raise ValueError("The receipt did not match the grant notice.")
+        return message_id(receipt.get("message_id")), receipt.get("replayed") is True
+    except (OSError, ValueError, argparse.ArgumentTypeError, subprocess.SubprocessError) as error:
+        raise ValueError("Grant notice delivery is unconfirmed. Retry the same grant.") from error
+
+
+def deliver(args, state_directory):
+    with (pinned_mailbox(args, "grant delivery") as (executable, authority, env, recheck),
+          queue_database(state_directory, change=True) as db):
+        active = None if db is None else holder(db)
+        if active is None or active["grant_id"] != args.deliver_grant:
+            raise ValueError("The exact host grant is no longer current.")
+        if active["role"] not in args.allow_role:
+            raise ValueError("The holder is outside the configured host queue allowlist.")
+        source = db.execute("SELECT * FROM mailbox_requests WHERE request_id = ?",
+                            (active["request_id"],)).fetchone()
+        if (source is None or source["mailbox_binding"] != authority["binding"]
+                or source["coordinator_role"] != authority["role_id"] or source["tenant_id"] != authority["tenant_id"]):
+            raise ValueError("The host grant has no verified source in the pinned coordinator mailbox.")
+        recheck()
+        notice_id = source["notice_message_id"]
+        replayed = True
+        if notice_id is None:
+            notice_id, replayed = send_grant(executable, authority, active, source["message_id"], env)
+            recheck()
+            db.execute("UPDATE mailbox_requests SET notice_message_id = ? WHERE request_id = ?",
+                       (notice_id, active["request_id"]))
+        return {"grant_id": active["grant_id"], "source_message": source["message_id"],
+                "notice_message": notice_id, "replayed": replayed}
+
+
 def main(argv=None, *, state_directory=STATE_DIRECTORY):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("message_id", type=message_id)
+    operation = parser.add_mutually_exclusive_group(required=True)
+    operation.add_argument("message_id", nargs="?", type=message_id, help="admit the exact inbox message")
+    operation.add_argument("--deliver-grant", type=identifier, help="deliver the exact current grant")
     parser.add_argument("--mailbox", required=True, help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", required=True, help="private saved state relative to the checkout")
     parser.add_argument("--binding", required=True, type=binding_digest, help="exact verified coordinator mailbox binding")
     parser.add_argument("--allow-role", required=True, action="append", type=enrolled_role,
-                        help="canonical role allowed to submit, repeat for additional approved roles")
+                        help="canonical role approved for host windows, repeat for more roles")
     args = parser.parse_args(argv)
     os.umask(0o077)
     try:
-        print(json.dumps(admit(args, state_directory), sort_keys=True))
+        run = deliver if args.deliver_grant else admit
+        print(json.dumps(run(args, state_directory), sort_keys=True))
     except (OSError, ValueError, argparse.ArgumentTypeError, sqlite3.Error, subprocess.SubprocessError) as error:
         parser.error(str(error))
     return 0

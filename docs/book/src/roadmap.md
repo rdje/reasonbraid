@@ -57,8 +57,9 @@ The host supervisor and harness integrations are moving through scoped
 verification before fleet activation. The local coordinator provides a
 durable request queue and exclusive grants for one shared macOS host.
 The host can admit an exact request from a verified coordinator mailbox
-and an approved sender. Automatic handoffs and service startup are
-still in development. See [harness support](cli.md#harness-notifications)
+and an approved sender. The operator can deliver the current grant and
+recover its mailbox receipt after an interrupted response. Automatic
+handoffs and service startup are still in development. See [harness support](cli.md#harness-notifications)
 and [host work windows](cli.md#host-work-windows) for current behavior.
 
 ## What the director asked for on 2026-09-25

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that mailbox intake trusts the saved binding and the recorded sender."""
+"""Verify the trusted mailbox intake and exact grant delivery through rb."""
 
 import json
 import os
@@ -14,14 +14,16 @@ from threading import Event, Thread
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from coordinate_host import DATABASE, HELD, TABLE, queue_database, status
-from coordinate_host_mailbox import REQUEST_TYPE
+from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, SCHEMA_VERSION, TABLE, change_grant, grant,
+                             queue_database, status)
+from coordinate_host_mailbox import GRANT_TYPE, REQUEST_TYPE
+from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 
 
 def probe(work):
-    state, queue, legacy = work / "mailbox", work / "queue", work / "legacy"
-    for path in (state, queue, legacy):
+    state, queue, legacy, previous = (work / name for name in ("mailbox", "queue", "legacy", "previous"))
+    for path in (state, queue, legacy, previous):
         path.mkdir(mode=0o700)
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running this probe")
@@ -40,6 +42,9 @@ def probe(work):
     spoofed = message(allowed, {**terms, "role": outsider})
     good = message(allowed, terms)
     pages = []
+    notices = []
+    receipt = {"message_id": f"msg_{uuid4().hex}", "sender_id": recipient, "recipient_role": allowed,
+               "kind": "other", "reply_to": None, "replayed": True}
     rebind = Event()
     state_file = state / "state.json"
 
@@ -52,6 +57,14 @@ def probe(work):
     class Mailbox(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
+
+        def send_json(self, status_code, body):
+            encoded = json.dumps(body).encode()
+            self.send_response(status_code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.end_headers()
+            self.wfile.write(encoded)
 
         def do_GET(self):
             url = urlsplit(self.path)
@@ -72,12 +85,20 @@ def probe(work):
             else:
                 self.send_error(400)
                 return
-            encoded = json.dumps(page).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(encoded)))
-            self.end_headers()
-            self.wfile.write(encoded)
+            self.send_json(200, page)
+
+        def do_POST(self):
+            if self.path != "/v1/messages" or self.headers.get("x-reasonbraid-principal") != recipient:
+                self.send_error(403)
+                return
+            data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            notices.append(data)
+            if len(notices) == 1:
+                self.send_error(503)
+            elif data == notices[0]:
+                self.send_json(200, receipt)
+            else:
+                self.send_error(409)
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Mailbox) as server:
         origin = f"http://127.0.0.1:{server.server_port}"
@@ -101,13 +122,20 @@ def probe(work):
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
 
-        def intake(wanted, *, expected=0, pinned=binding, saved_alias=alias, destination=relative_queue):
-            result = subprocess.run([*command, destination, wanted["message_id"], "--mailbox", saved_alias,
+        def invoke(*operation, expected=0, pinned=binding, saved_alias=alias, destination=relative_queue,
+                   allowed_role=allowed):
+            result = subprocess.run([*command, destination, *operation, "--mailbox", saved_alias,
                                      "--mailbox-state-dir", state.relative_to(ROOT).as_posix(),
-                                     "--binding", pinned, "--allow-role", allowed], cwd=ROOT, env=env,
+                                     "--binding", pinned, "--allow-role", allowed_role], cwd=ROOT, env=env,
                                     capture_output=True, text=True, timeout=20)
             require(result.returncode == expected, result.stderr or result.stdout)
             return json.loads(result.stdout) if expected == 0 else result.stderr
+
+        def intake(wanted, **options):
+            return invoke(wanted["message_id"], **options)
+
+        def deliver(grant_id, **options):
+            return invoke("--deliver-grant", grant_id, **options)
 
         try:
             wrong_binding = "0" * 64
@@ -171,14 +199,69 @@ def probe(work):
                 version = db.execute("PRAGMA user_version").fetchone()[0]
                 upgraded = status(db, None, now)
                 source = db.execute(source_query).fetchall()
-            require(backfill["replayed"] and version == 2 and upgraded == before_upgrade
+            require(backfill["replayed"] and version == SCHEMA_VERSION and upgraded == before_upgrade
                     and upgraded["holder"]["grant_id"] == grant_id
                     and [tuple(row) for row in source] == expected_source,
                     "Migration or sourced replay changed the existing holder")
+
+            prior_grant = str(uuid4())
+            with closing(sqlite3.connect(previous / DATABASE)) as db, db:
+                db.execute(TABLE)
+                db.execute(f"CREATE UNIQUE INDEX one_held_grant ON requests((1)) WHERE {HELD}")
+                db.execute(MAILBOX_REQUESTS)
+                db.execute("PRAGMA user_version = 2")
+                db.execute("""
+                    INSERT INTO requests (request_id, role, duration_seconds, peak_bytes, earliest_at, pausable,
+                                          submitted_at, grant_id, granted_at, expected_end, admission)
+                    VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?, '{}')
+                """, (request_id, allowed, terms["duration_seconds"], terms["peak_bytes"],
+                      now - 240, prior_grant, now - 240, now - 60))
+                db.execute("INSERT INTO mailbox_requests VALUES (?, ?, ?, ?, ?)", (request_id, *expected_source[0]))
+            relative_previous = previous.relative_to(ROOT).as_posix()
+            with queue_database(relative_previous, change=False) as db:
+                previous_status = status(db, None, now)
+                require(db.execute("PRAGMA user_version").fetchone()[0] == 2,
+                        "Read-only status migrated the version-two database")
+            require("overdue" in deliver(prior_grant, expected=2, destination=relative_previous) and not notices,
+                    "An expired grant reached the mailbox service")
+            with queue_database(relative_previous, change=True) as db:
+                require(db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+                        and status(db, None, now) == previous_status
+                        and [tuple(row) for row in db.execute(source_query)] == expected_source,
+                        "Delivery schema migration changed the recorded holder or mailbox provenance")
+
+            memory = Memory(16 * 1024**3, 12 * 1024**3, "fixture")
+            with queue_database(relative_queue, change=True) as db:
+                allocation = grant(db, 86, now, lambda: memory, lambda: now)["request"]
+            grant_id = allocation["grant_id"]
+            require("no longer current" in deliver(str(uuid4()), expected=2)
+                    and "outside" in deliver(grant_id, expected=2, allowed_role=outsider)
+                    and "no verified source" in deliver(grant_id, expected=2, pinned=alternate_binding,
+                                                        saved_alias=alternate_alias) and not notices,
+                    "A mismatched grant, holder or coordinator reached the mailbox service")
+            require("unconfirmed" in deliver(grant_id, expected=2) and len(notices) == 1,
+                    "A lost server response was incorrectly settled")
+            accepted_notice = deliver(grant_id)
+            require(len(notices) == 2 and notices[0] == notices[1]
+                    and notices[0]["idempotency_key"] == f"host-grant-v1-{grant_id}"
+                    and notices[0]["recipient_role"] == allowed and notices[0]["kind"] == "other"
+                    and json.loads(notices[0]["body"]) == {
+                        "type": GRANT_TYPE, "source_message": good["message_id"], "request_id": request_id,
+                        "grant_id": grant_id, "granted_at": now, "expected_end": allocation["expected_end"],
+                    }
+                    and accepted_notice == {"grant_id": grant_id, "source_message": good["message_id"],
+                                            "notice_message": receipt["message_id"], "replayed": True},
+                    "Retry altered the outbound grant authority, revision, or receipt")
+            require(deliver(grant_id) == accepted_notice and len(notices) == 2,
+                    "Delivery replay failed to use the settled receipt")
+            with queue_database(relative_queue, change=True) as db:
+                change_grant(db, "release", grant_id, now)
+            require("no longer current" in deliver(grant_id, expected=2) and len(notices) == 2,
+                    "A released grant reached the mailbox service")
         finally:
             server.shutdown()
             thread.join(timeout=5)
-    print("The rebuilt CLI retained exact mailbox provenance across conflicting intake, replay, and queue migration.")
+    print("The rebuilt CLI retained exact mailbox provenance and settled a retried grant to its verified holder.")
 
 
 if __name__ == "__main__":

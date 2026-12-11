@@ -21,7 +21,7 @@ from mailbox_worktree import local_path, require_ignored_paths, require_named_wo
 STATE_DIRECTORY = ".project-data/host-coordinator"
 DATABASE = "windows.sqlite3"
 SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MAX_SQL_INTEGER = (1 << 63) - 1
 TABLE = """
 CREATE TABLE requests (
@@ -142,6 +142,7 @@ def queue_database(state_dir, *, change, create=False):
                     db.execute("BEGIN IMMEDIATE" if change else "BEGIN")
                     with db:
                         version = db.execute("PRAGMA user_version").fetchone()[0]
+                        original_version = version
                         if version == 0 and not db.execute("SELECT 1 FROM sqlite_schema").fetchone():
                             if create:
                                 db.execute(TABLE)
@@ -151,11 +152,17 @@ def queue_database(state_dir, *, change, create=False):
                                 yield None
                                 require_current_database()
                                 return
-                        if version == 1 and change:
-                            db.execute(MAILBOX_REQUESTS)
-                            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-                        elif version not in (1, SCHEMA_VERSION):
+                        if version not in (1, 2, SCHEMA_VERSION):
                             raise ValueError("Unrecognized host coordinator database schema.")
+                        if change and version < SCHEMA_VERSION:
+                            if version == 1:
+                                db.execute(MAILBOX_REQUESTS)
+                            db.execute("ALTER TABLE mailbox_requests ADD COLUMN notice_message_id TEXT")
+                            db.execute("CREATE UNIQUE INDEX one_grant_notice ON mailbox_requests(notice_message_id) "
+                                       "WHERE notice_message_id IS NOT NULL")
+                            version = SCHEMA_VERSION
+                        if version != original_version:
+                            db.execute(f"PRAGMA user_version = {version}")
                         yield db
                         require_current_database()
                     if create:

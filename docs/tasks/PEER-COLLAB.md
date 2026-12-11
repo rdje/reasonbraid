@@ -56569,8 +56569,8 @@ silently promoted.
                 Preserve previous queues and holders. Admit a sourced replay
                 of a prior request while refusing conflicting attribution.
             - ID: `PEER-COLLAB.6.6.1.2.2.2`
-              Status: `pending` — deliver an exact grant and settle its receipt.
-              Owner: engineering, queued notice and durable delivery evidence.
+              Status: `done` — verified exact grant delivery and durable receipt settlement.
+              Owner: engineering, REASONBRAID-REPAIR-2209 after clean `ee81b78bf`.
               Acceptance: use the retained source and requesting role, refuse
                 stale authority, and settle an exact idempotent notice.
             - ID: `PEER-COLLAB.6.6.1.2.2.3`
@@ -56737,7 +56737,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.2.2.2` | `pending` | Deliver the exact grant using the durable source and settle its receipt. |
+| 1 | `PEER-COLLAB.6.6.1.2.2.3` | `pending` | Authenticate exact holder reports and connect the qualified check-in route. |
+| 1ops4 | `PEER-COLLAB.6.6.1.2.2.2` | `done` | Verified exact grant delivery and recovered receipt without duplicating mail. |
 | 1ops3 | `PEER-COLLAB.6.6.1.2.2.1` | `done` | Verified durable mailbox origin, exact retries and preservation of prior holders. |
 | 1ops2 | `PEER-COLLAB.6.6.1.2.1` | `done` | Verified pinned mailbox intake, server-recorded sender authority and durable replay. |
 | 1vin125 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.2.1` | `done` | The rebuilt CLI retained exact ownership across worktrees and refused takeover after native exit. |
@@ -104503,3 +104504,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0. Read-only inspection preserves existing queues and migration still permits one exact grant and release across independent invocations.
 - [x] **LOCKSTEP** — Document retained mailbox origin, the compatible database upgrade, and the original-message replay path.
 - Commit: REASONBRAID-REPAIR-2208 (leaf PEER-COLLAB.6.6.1.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.2.2.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2209 | Deliver and settle the exact host grant in the requester mailbox
+- Behavior: the trusted operator can publish the current grant to its retained canonical requester through the original coordinator binding. Retry uses the same server idempotency key and stores the verified receipt in SQLite. A saved receipt is returned without sending again.
+- Limits: exercised with the rebuilt CLI and a fixture mailbox. Authenticated start and release reports, the qualified check-in route, and service startup remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The durable queue could hold a grant but lacked a way to send it to the verified requester and recover an accepted response without duplicate mail.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. The rebuilt CLI recovered a receipt after the fixture lost its first response, used the same outbound body and key, and returned the saved notice on later replay. Wrong grant, sender authority, and coordinator binding, overdue grants and released grants caused no sends.
+- [x] **NO REGRESSION** — The mailbox fixture preserved version-one and version-two queue state and attribution across writes and preserved version-two read-only inspection. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 and verified continued exclusive grants, start, release and replay across independent invocations.
+- [x] **LOCKSTEP** — Document the delivery command, expected message fields, receipt and retry behavior, and the remaining handoff boundaries in the CLI and roadmap chapters.
+- Commit: REASONBRAID-REPAIR-2209 (leaf PEER-COLLAB.6.6.1.2.2.2).

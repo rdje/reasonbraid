@@ -3495,9 +3495,34 @@ ID, binding, coordinator role and tenant with the accepted request. An
 older queue keeps its requests and current grant when a write upgrades
 the database. Re-import an older request through its original inbox
 message to attach the verified source. The separate `grant` command
-authorizes a host window after its native preflight. Grant delivery,
-automatic start and release reports, durable wake and service startup
-remain later integration work.
+authorizes a host window after its native preflight.
+
+#### Deliver a grant to the recorded requester
+
+Use the `grant_id` from the exact current allocation and the same verified
+coordinator mailbox and approved roles used for intake.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --deliver-grant "$GRANT_ID" \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
+```
+
+The operator command sends a `reasonbraid.host.grant.v1` message of kind
+`other` to the recorded requester. Its body contains the original
+`source_message`, `request_id`, `grant_id`, `granted_at` and `expected_end`.
+Both times are Unix epoch seconds. The command records the mailbox's
+accepted message ID and returns it as `notice_message`.
+
+If the delivery result is unconfirmed, retry with the same `GRANT_ID`.
+The mailbox idempotency key comes from that grant. Once the coordinator
+has saved the receipt, repeating the command for the same current grant
+returns the saved message ID. A released grant cannot be delivered again,
+and the command refuses to initiate a send for an overdue grant.
+
+The operator and peer still coordinate actual start and release. A late
+notice by itself cannot establish a current window. Authenticated start
+and release reports and service startup remain in development.
 
 ## What happens per command
 

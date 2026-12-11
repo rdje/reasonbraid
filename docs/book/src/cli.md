@@ -3618,8 +3618,10 @@ python3 -B deploy/coordinate_host.py release "$GRANT_ID"
 ```
 
 An overdue grant remains active and retains its budget until that exact
-grant is released. A repeat release returns the saved result and preserves
-the other holders. The process records the operator's observations. The
+grant is released. If the coordinator first records a start at or after
+`expected_end`, the request shows `start_observed_after_window: true`.
+`started_at` is the host's observation time. `check-start` still holds an
+overdue reservation. A repeat release returns the saved result. The host
 operator and peer still coordinate actual execution and the handoff.
 
 #### Supervise coordinator pressure at macOS login
@@ -3757,7 +3759,9 @@ python3 -B deploy/coordinate_host_mailbox.py --apply-report "$REPORT_MESSAGE_ID"
 
 The report must come from the approved holder and reply to the saved grant
 notice for that revision. The coordinator records the transition at its
-local time. An overdue grant can still be released after its work stops.
+local time. An authenticated first start report received at or after the
+deadline adds `start_observed_after_window: true` to the exact grant.
+That observation stays in its history when the holder reports release.
 For a grant whose work never started, the operator can record release
 with the local `coordinate_host.py release` command.
 

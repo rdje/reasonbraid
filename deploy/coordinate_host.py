@@ -247,6 +247,8 @@ def describe(row, now):
         state = "overdue"
     else:
         state = "started" if row["started_at"] is not None else "granted"
+    if row["started_at"] is not None and row["started_at"] >= row["expected_end"]:
+        result["start_observed_after_window"] = True
     return {**result, "state": state}
 
 
@@ -514,8 +516,6 @@ def change_grant(db, action, grant_id, now):
             raise ValueError("The host grant has already been released.")
         if row["started_at"] is not None:
             return {"request": describe(row, now), "replayed": True}
-        if now >= row["expected_end"]:
-            raise ValueError("This unstarted grant is overdue. The coordinator must release it explicitly.")
         db.execute("UPDATE requests SET started_at = ? WHERE grant_id = ?", (max(now, row["granted_at"]), grant_id))
     else:
         if row["released_at"] is not None:

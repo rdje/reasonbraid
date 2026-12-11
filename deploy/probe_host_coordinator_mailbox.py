@@ -21,6 +21,19 @@ from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 
 
+WORKER = """
+import sys
+from time import monotonic
+from types import SimpleNamespace
+import coordinate_host_mailbox as adapter
+
+directory, observed_at, *arguments = sys.argv[1:]
+if observed_at:
+    adapter.time = SimpleNamespace(time=lambda: int(observed_at), monotonic=monotonic)
+raise SystemExit(adapter.main(arguments, state_directory=directory))
+"""
+
+
 def restore_single_grant_schema(path, version):
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("DROP TABLE pressure_observation")
@@ -133,16 +146,14 @@ def probe(work):
         binding = observed_binding(alias)
         alternate_binding = observed_binding(alternate_alias)
         relative_queue = queue.relative_to(ROOT).as_posix()
-        command = [sys.executable, "-B", "-c",
-                   "import sys; from coordinate_host_mailbox import main; "
-                   "raise SystemExit(main(sys.argv[2:], state_directory=sys.argv[1]))"]
+        command = [sys.executable, "-B", "-c", WORKER]
         env.update(PYTHONPATH=str(ROOT / "deploy"), REASONBRAID_SERVER="http://127.0.0.1:9")
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
 
         def invoke(*operation, expected=0, pinned=binding, saved_alias=alias, destination=relative_queue,
-                   allowed_role=allowed):
-            result = subprocess.run([*command, destination, *operation, "--mailbox", saved_alias,
+                   allowed_role=allowed, observed_at=""):
+            result = subprocess.run([*command, destination, str(observed_at), *operation, "--mailbox", saved_alias,
                                      "--mailbox-state-dir", state.relative_to(ROOT).as_posix(),
                                      "--binding", pinned, "--allow-role", allowed_role], cwd=ROOT, env=env,
                                     capture_output=True, text=True, timeout=20)
@@ -340,6 +351,24 @@ def probe(work):
             require(snapshot["holder"] == new_holder, "A stale report changed the newer holder")
             require("no longer current" in deliver(grant_id, expected=2) and len(notices) == 3,
                     "A released grant reached the mailbox service")
+
+            late_id = new_holder["grant_id"]
+            late_at = new_holder["expected_end"]
+            notice_id = shared_notice["notice_message"]
+            delayed = report("start", parent=notice_id, revision=late_id)
+            observed = apply_report(delayed, observed_at=late_at)
+            require(observed["request"]["grant_id"] == late_id and observed["request"]["state"] == "overdue"
+                    and observed["request"]["started_at"] == late_at
+                    and observed["request"]["start_observed_after_window"] and not observed["replayed"],
+                    "An authenticated start observed at the deadline disappeared or acquired a fresh grant")
+            incoming.remove(delayed)
+            pages.clear()
+            require(apply_report(delayed, observed_at=late_at + 1) == {**observed, "replayed": True} and not pages,
+                    "A late observation did not retain its exact authenticated receipt")
+            late_release = report("release", parent=notice_id, revision=late_id)
+            settled = apply_report(late_release, observed_at=late_at + 2)
+            require(settled["request"]["state"] == "released" and settled["request"]["start_observed_after_window"],
+                    "The holder could not release an overdue grant with its late observation intact")
         finally:
             server.shutdown()
             thread.join(timeout=5)

@@ -321,8 +321,15 @@ def probe(work):
     require(run("release", grant, now=base + 64)["replayed"]
             and run("status", now=base + 64)["holder"]["grant_id"] == next_request["grant_id"],
             "Releasing the old grant displaced the new holder")
-    require("overdue" in run("start", next_request["grant_id"], now=base + 124, exit_code=2),
-            "The coordinator accepted a late start on an overdue unstarted grant")
+    late_id = next_request["grant_id"]
+    require(run("check-start", late_id, now=base + 124)["reason"] == "overdue",
+            "The coordinator cleared an overdue grant for a new start")
+    late = run("start", late_id, now=base + 124)
+    replayed = run("start", late_id, now=base + 125)
+    require(late["request"]["started_at"] == base + 124 and late["request"]["start_observed_after_window"]
+            and late["request"]["state"] == "overdue" and replayed["request"] == late["request"] and replayed["replayed"]
+            and run("grant", now=base + 125)["request"]["grant_id"] == late_id,
+            "The late observation disappeared, replaced the reservation or changed on replay")
     cancelled = run("cancel", last, now=base + 125)
     require(cancelled["request"]["state"] == "cancelled" and run("cancel", last, now=base + 126)["replayed"],
             "Withdrawal did not survive a retry")

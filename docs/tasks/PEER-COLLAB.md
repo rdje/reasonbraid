@@ -56834,14 +56834,29 @@ silently promoted.
                         monitor or granted cap to all held reservations. Keep
                         pressure checks independent of actual start reporting.
                     - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2`
-                      Status: `pending` — apply pre-start decisions in the trusted launch path and handle actual pressure recovery.
+                      Status: `active` — apply pre-start decisions in the trusted launch path and handle actual pressure recovery.
                       Owner: engineering, exact launch mediation and pressure recovery.
                       Acceptance: check safety immediately before native
                         execution, keep the exact grant through recovery, and
                         record out-of-window starts as observed exceptions
-                        independently of start authority. The current actual
-                        start command rejects an overdue first report, leaving
-                        an observed late workload invisible to coordination.
+                        independently of start authority. An exact first start
+                        observation now survives the deadline and retains the
+                        grant for release or recovery.
+                      - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1`
+                        Status: `done` — verified exact local and authenticated mailbox start observations after the deadline.
+                        Owner: engineering, REASONBRAID-REPAIR-2221 after clean `6f471902b`.
+                        Acceptance: record the host observation timestamp
+                          through local and authenticated mailbox reporting,
+                          retain all reserved capacity, and keep the overdue
+                          grant ineligible for a pre-start approval.
+                      - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2`
+                        Status: `pending` — enforce pre-start checks in the trusted launcher and coordinate scoped recovery.
+                        Owner: engineering, automatic launch and recovered workload authority.
+                        Acceptance: check pressure at the normal launch entry
+                          before spawning the exact workload. Recover only the
+                          authorized scope. Track received after-release
+                          observations with their provenance and preserve
+                          newer grant ownership.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -57018,14 +57033,15 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2` | `pending` | Gate the native launch path and preserve exact observations during recovery. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2` | `pending` | Qualify native remount identity and no competing owner before live conversion. |
+| 1ops14 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1` | `done` | Verified late local and authenticated start reports preserve exact ownership and capacity. |
+| 1ops13 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2` | `pending` | Gate trusted launches and recover only within exact authority. |
 | 1ops12 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.1` | `done` | Verified exact pre-start grant and current pressure checks, including the 88% boundary. |
 | 1ops11 | `PEER-COLLAB.6.6.1.4.2.2.2.2.1` | `done` | Verified native login supervision, restart and continued observation of the exact reservation. |
 | 1ops10 | `PEER-COLLAB.6.6.1.4.2.2.2.1` | `done` | Verified recurring pressure sampling, single writer ownership and safe release. |
 | 1ops9 | `PEER-COLLAB.6.6.1.4.2.2.1` | `done` | Verified retained pressure and measured unsafe sample continuity across coordinator invocations. |
 | 1ops8 | `PEER-COLLAB.6.6.1.4.2.1` | `done` | Verified measured pressure, held reservations and guarded read-only inspection. |
 | 1vin129 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.1` | `done` | Verified the volume-backed scope, read-only legacy observation, migration and exact transfer compatibility. |
-| 1vin128 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.3.2` | `pending` | Qualify native remount and launchd recovery before live conversion. |
 | 1vin127 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.2` | `done` | Verified exact authorized transfer, cancellation and continued stop across two worktrees. |
 | 1vin126 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3.1` | `done` | Verified that an admitted watcher startup keeps the binding lock and health stays read-only. |
 | 1ops7 | `PEER-COLLAB.6.6.1.4.1.2` | `done` | Verified overlapping shared grants and exact releases under one memory budget. |
@@ -104941,3 +104957,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The local queue probe passed actual start reporting independently of the pre-start assessment. A native macOS check approved an isolated reservation and its stored start remained unset.
 - [x] **LOCKSTEP** — The CLI chapter describes the pre-start assessment, hold reasons and pending enforcement in the launcher.
 - Commit: REASONBRAID-REPAIR-2220 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2221 | Preserve actual starts observed after the exact grant window
+- Behavior: the coordinator records the first local or authenticated mailbox start observation for the exact still-held revision. Observation at or after the deadline retains the original grant and exposes `start_observed_after_window`. The overdue grant remains ineligible for a pre-start approval and holds its budget through exact release.
+- Limits: host observation time comes from the coordinator. Workload launch mediation, observations received after release, and automatic recovery remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The actual start transition refused an overdue first observation, leaving the coordinator with no recorded start for work that was already running.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0 with a held overdue pre-start check, late local observation, replay, preserved reservation and exact release.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. The exact authenticated request passed receipt-time expiry, stable replay after inbox removal, release and preservation of the observation. The probe retained its prior sender, notice and competing grant controls.
+- [x] **LOCKSTEP** — The CLI chapter describes the observation time, overdue flag and continued exact release through both routes.
+- Commit: REASONBRAID-REPAIR-2221 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.1).

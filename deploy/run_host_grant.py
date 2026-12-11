@@ -15,7 +15,7 @@ from uuid import uuid4
 from coordinate_host import (PRESSURE_POLL_SECONDS, ROOT, STATE_DIRECTORY, UNSAFE_PRESSURE, change_grant,
                              check_start, clear_claim, describe_pressure, identifier, last_pressure, managed_launch,
                              native_boot_session, native_memory, pin_queue_identity, queue_database,
-                             sample_host_memory)
+                             record_completed_launch, requires_managed_custody, sample_host_memory)
 from harness_owned_child import available, exited_unreaped, kill_and_reap
 from project_env import STORES, local_directory, python_cache_directory
 
@@ -92,6 +92,7 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
     expired = False
     pressure_stop = None
     observer = None
+    departure = None
     try:
         with queue_database(state_dir, change=True, check_identity=check_identity) as db:
             claim = managed_launch(db, grant_id)
@@ -162,8 +163,16 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
                 observer.join()
         if recorded:
             with queue_database(state_dir, change=True, check_identity=check_identity) as db:
-                clear_claim(db, grant_id, claim_id)
+                if requires_managed_custody(started["admission"]):
+                    departure = record_completed_launch(
+                        db, grant_id, claim_id, child.pid, child.returncode, store_scope, clock)
+                else:
+                    clear_claim(db, grant_id, claim_id)
     result = {"decision": "completed", "grant_id": grant_id, "request": started, "exit_code": child.returncode}
+    if requires_managed_custody(started["admission"]):
+        if departure is None:
+            return {**result, "decision": "held", "reason": "workload_group_unconfirmed"}
+        result["departure"] = departure
     if expired:
         result.update(decision="stopped", reason="window_elapsed")
     elif pressure_stop is not None:

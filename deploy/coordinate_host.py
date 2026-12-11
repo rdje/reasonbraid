@@ -30,7 +30,8 @@ PRESSURE_SCHEMA_VERSION = 6
 PROTECTED_TURN_SCHEMA_VERSION = 7
 MANAGED_LAUNCH_SCHEMA_VERSION = 8
 LAUNCH_RECOVERY_SCHEMA_VERSION = 9
-SCHEMA_VERSION = LAUNCH_RECOVERY_SCHEMA_VERSION
+LAUNCH_COMPLETION_SCHEMA_VERSION = 10
+SCHEMA_VERSION = LAUNCH_COMPLETION_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -284,6 +285,8 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None, chec
                                 db.execute(MANAGED_LAUNCH)
                             if version < LAUNCH_RECOVERY_SCHEMA_VERSION:
                                 db.execute(LAUNCH_RECOVERY)
+                            if version < LAUNCH_COMPLETION_SCHEMA_VERSION:
+                                db.execute("ALTER TABLE launch_recovery ADD COLUMN exit_code INTEGER")
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -717,7 +720,29 @@ def process_absent(probe, process_id):
 
 
 def describe_recovery(row):
-    return {key: row[key] for key in ("launcher_pid", "workload_pgid", "recovered_at")} | {"exit_code": None}
+    return {key: row[key] for key in ("launcher_pid", "workload_pgid", "recovered_at")} | {
+        "exit_code": row["exit_code"] if "exit_code" in row.keys() else None}
+
+
+def record_completed_launch(db, grant_id, claim_id, group, exit_code, scope, clock):
+    claim = managed_launch(db, grant_id)
+    evidence = launch_recovery(db, grant_id)
+    request = grant_row(db, grant_id)
+    if (claim is None or claim["claim_id"] != claim_id or claim["observed_pid"] != group
+            or evidence is None or evidence["claim_id"] != claim_id or evidence["launcher_pid"] != os.getpid()
+            or evidence["store_scope"] != scope() or evidence["recovered_at"] is not None
+            or request is None or request["started_at"] is None):
+        raise ValueError("The completed workload does not match the retained launch claim.")
+    try:
+        if not process_absent(os.killpg, group):
+            return None
+    except (OSError, OverflowError):
+        return None
+    completed_at = max(int(clock()), request["started_at"], claim["claimed_at"])
+    db.execute("UPDATE launch_recovery SET workload_pgid = ?, recovered_at = ?, exit_code = ? WHERE claim_id = ?",
+               (group, completed_at, exit_code, claim_id))
+    clear_claim(db, grant_id, claim_id)
+    return describe_recovery(launch_recovery(db, grant_id))
 
 
 def recover_launch(db, grant_id, scope, read_boot, clock):

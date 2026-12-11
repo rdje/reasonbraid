@@ -3749,7 +3749,12 @@ unstarted grant once the cause clears.
 
 After the launcher confirms completion, it clears the claim. The result
 says `completed` and records `exit_code`, which the launcher also returns
-to the shell. The launcher stops a workload still running at the grant's
+to the shell. For a dispatcher grant, the launcher checks that the
+workload process group has departed and saves its observation and exit
+code in `launch_recovery` before clearing the claim. If group absence
+is unconfirmed, it reports `held` with reason
+`workload_group_unconfirmed` and leaves the claim available for recovery.
+The launcher stops a workload still running at the grant's
 original `expected_end` and reports `decision: stopped` with reason
 `window_elapsed`. For example, a 60-second grant started 45 seconds into
 its window has up to 15 seconds left. The launcher measures elapsed time
@@ -3789,7 +3794,8 @@ for the recorded launcher PID and workload process group. If both have
 departed and the grant has an observed start, it records the departure
 with `exit_code: null` and clears the launch claim. `status` shows the
 saved `launch_recovery` record. Repeating recovery returns that same
-record, including after release.
+record, including after release. For a normal completion recorded by
+the trusted launcher, the saved record includes the original exit code.
 
 The `recover-launch` command settles the claim. Use `release` separately
 when operating the local queue directly. A live PID or group, a boot or
@@ -3949,17 +3955,17 @@ start nor a launch claim. It returns `released_expired` with reason
 uses the recorded launch evidence and can proceed with stale pressure.
 The next grant still requires fresh pressure and sufficient headroom.
 
-When a dispatcher-issued grant has a recorded start and an unconfirmed
-notice, the pass checks for [exact native departure](#recover-a-detached-workload-claim).
-Once the launcher and workload group are both verified departed, the
-pass returns `released_expired` with reason `verified_departure`, keeps
-the recovery record, and releases the exact reservation. While launch
-evidence is incomplete or a process is still present, the pass reports
+When an expired dispatcher grant has a recorded start and an
+unconfirmed notice, the pass uses the trusted launcher's saved
+completion observation or verifies
+[detached native departure](#recover-a-detached-workload-claim).
+It returns `released_expired` with reason `verified_departure` and keeps
+the recovery record when releasing the exact reservation. While
+departure evidence is incomplete, the pass reports
 `notice_expired_unconfirmed`. Its `recovery_reason` can identify a
 retained claim, a live launcher or workload group, or unavailable
 departure evidence. Older operator allocations retain their existing
-release path. Retaining departure after normal launcher completion
-remains in development.
+release path.
 
 #### Record actual start and release from the holder's replies
 

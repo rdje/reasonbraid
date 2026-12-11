@@ -18,9 +18,10 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE,
-                             bind_mailbox_request, cancel, change_grant, clear_claim, describe_pressure, grant,
-                             pin_queue_identity, queue_database, record_pressure, sample_host_memory, status, submit)
+from coordinate_host import (DATABASE, HELD, LAUNCH_RECOVERY_SCHEMA_VERSION, MAILBOX_REQUESTS,
+                             PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE, bind_mailbox_request, cancel,
+                             change_grant, clear_claim, describe_pressure, grant, pin_queue_identity,
+                             queue_database, record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
@@ -45,6 +46,18 @@ if observed_at:
 if "--watch" in arguments:
     adapter.DISPATCH_POLL_SECONDS = 0.1
 raise SystemExit(adapter.main(arguments, state_directory=directory, **options))
+"""
+
+WORKLOAD_RUNNER = """
+import sys
+import run_host_grant as launcher
+from guard_startup_diagnostic import Memory
+
+observed_at, *arguments = sys.argv[1:]
+now = int(observed_at)
+raise SystemExit(launcher.main(arguments,
+    read_memory=lambda: Memory(16 * 1024**3, 8 * 1024**3, "scheduler fixture"),
+    read_boot=lambda: "scheduler fixture boot", ticks=lambda: now * 10**9, clock=lambda: now))
 """
 
 
@@ -769,6 +782,53 @@ def probe(work, native_dispatcher=False):
                             child.terminate()
                             child.wait(timeout=5)
 
+            with closing(sqlite3.connect(departure_queue / DATABASE)) as db, db:
+                db.execute("ALTER TABLE launch_recovery DROP COLUMN exit_code")
+                db.execute(f"PRAGMA user_version = {LAUNCH_RECOVERY_SCHEMA_VERSION}")
+            with queue_database(ack_queue, change=False) as db:
+                prior = status(db, running["request_id"], departure_at)
+                require(db.execute("PRAGMA user_version").fetchone()[0] == LAUNCH_RECOVERY_SCHEMA_VERSION
+                        and prior["launch_recovery"] == evidence, "Reading old departure evidence changed its format")
+            invoke("--schedule-once", destination=ack_queue, observed_at=departure_at)
+            with queue_database(ack_queue, change=False) as db:
+                require(db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+                        and status(db, running["request_id"], departure_at) == prior,
+                        "The queue upgrade lost a detached departure or its unknown exit code")
+
+            completed_queue = work / "dispatch-completion"
+            completed_queue.mkdir(mode=0o700)
+            ack_queue = completed_queue.relative_to(ROOT).as_posix()
+            pressure(schedule_now, destination=ack_queue)
+            incoming[:] = [message(allowed, terms)]
+            notice_outage.set()
+            completion_log = work / "dispatcher-completion.log"
+            with watch(completion_log):
+                report(completion_log, lambda row: "unconfirmed" in row["scheduling"].get("error", ""))
+            notice_outage.clear()
+            with queue_database(ack_queue, change=False) as db:
+                completed_grant = status(db, None, schedule_now)["holder"]
+            notice_count = len(notices)
+            completed_id = completed_grant["grant_id"]
+            completed = subprocess.run([sys.executable, "-B", "-c", WORKLOAD_RUNNER, str(schedule_now),
+                                        "--state-dir", ack_queue, completed_id, "--", "/bin/sh", "-c", "exit 7"],
+                                       cwd=ROOT, env=env, capture_output=True, text=True, timeout=15)
+            require(completed.returncode == 7, completed.stderr or completed.stdout)
+            outcome = json.loads(completed.stdout)
+            completion = outcome.get("departure")
+            require(outcome["decision"] == "completed" and outcome["exit_code"] == 7
+                    and completion is not None and completion["exit_code"] == 7
+                    and completion["launcher_pid"] > 0 and completion["workload_pgid"] > 0,
+                    "The launcher did not retain the verified group departure and exact exit code")
+            with queue_database(ack_queue, change=False) as db:
+                booked = status(db, completed_grant["request_id"], schedule_now)
+                require(booked["request"]["state"] == "started" and booked["launch_recovery"] == completion
+                        and "managed_launch" not in booked, "Normal completion changed the exact release authority")
+            settled = invoke("--schedule-once", destination=ack_queue, observed_at=completed_grant["expected_end"])
+            require(settled["decision"] == "released_expired" and settled["reason"] == "verified_departure"
+                    and settled["request"]["grant_id"] == completed_id and settled["recovery"] == completion
+                    and len(notices) == notice_count,
+                    "Expiry failed to use the retained completion or sent a stale notice")
+
             if native_dispatcher:
                 native_queue = work / "native-dispatch"
                 native_queue.mkdir(mode=0o700)
@@ -831,7 +891,8 @@ def probe(work, native_dispatcher=False):
                         outcome = json.loads(managed.stdout)
                         require(outcome["decision"] == "completed" and outcome["exit_code"] == 0
                                 and outcome["request"]["grant_id"] == native_grant
-                                and outcome["request"]["started_at"] is not None,
+                                and outcome["request"]["started_at"] is not None
+                                and outcome["departure"]["exit_code"] == 0,
                                 "The exact native launcher could not start the approved grant")
                 for job in (pressure_job, dispatcher_job):
                     registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'

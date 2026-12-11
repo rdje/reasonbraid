@@ -2,7 +2,7 @@
 """Reconcile the mailbox supervisor in the authorized macOS login domain."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import ctypes
 import fcntl
 import json
@@ -14,6 +14,7 @@ import re
 import stat
 import subprocess
 import sys
+import time
 from uuid import uuid4
 
 from render_mailbox_launch_daemon import launch_daemon
@@ -104,13 +105,17 @@ def registration_path(target):
     return Path(paths[0])
 
 
-def reconcile(job, native_directory, worktree, store, *, remove=False):
+def reconcile(job, native_directory, worktree, store, *, remove=False, require_job=None):
     label = job["Label"]
     name = f"{label}.plist"
     domain = f"gui/{os.geteuid()}"
     target = f"{domain}/{label}"
     registration = native_directory / name
     definition = plistlib.dumps(job)
+    required_label = require_job["Label"] if require_job is not None else None
+    if required_label == label:
+        raise ValueError("The dispatcher and pressure monitor must use different labels.")
+    prerequisite = locked_registration(store, required_label) if required_label is not None else nullcontext()
     if len(definition) > 65536:
         raise ValueError("The mailbox login definition exceeds its bounded registration size.")
     if launchctl("print", domain).returncode != 0:
@@ -130,6 +135,7 @@ def reconcile(job, native_directory, worktree, store, *, remove=False):
         raise
     fd = os.open(native_directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
     with (Directory(fd, native_metadata.st_dev, "", private=False) as directory,
+          prerequisite as check_required,
           locked_registration(store, label) as check_lock):
 
         def recheck():
@@ -137,6 +143,16 @@ def reconcile(job, native_directory, worktree, store, *, remove=False):
             require_named_worktree(*worktree)
             if not os.path.samestat(directory.check(), native_directory.stat(follow_symlinks=False)):
                 raise ValueError("The native LaunchAgents directory changed during reconciliation.")
+            if check_required is not None:
+                check_required()
+                required_name = f"{required_label}.plist"
+                try:
+                    same_definition = directory.read_file(required_name) == plistlib.dumps(require_job)
+                except FileNotFoundError:
+                    same_definition = False
+                if (not same_definition
+                        or registration_path(f"{domain}/{required_label}") != native_directory / required_name):
+                    raise ValueError("The dispatcher requires its matching registered pressure monitor.")
 
         def require_definition():
             if directory.read_file(name) != definition:
@@ -159,8 +175,11 @@ def reconcile(job, native_directory, worktree, store, *, remove=False):
             require_definition()
             if loaded is not None:
                 result = launchctl("bootout", target)
-                if registration_path(target) is not None:
-                    raise ValueError(f"macOS retained the login job (launchctl exit {result.returncode}).")
+                deadline = time.monotonic() + 15
+                while registration_path(target) is not None:
+                    if time.monotonic() >= deadline:
+                        raise ValueError(f"macOS retained the login job (launchctl exit {result.returncode}).")
+                    time.sleep(0.1)
             recheck()
             require_definition()
             os.unlink(name, dir_fd=directory.fd)

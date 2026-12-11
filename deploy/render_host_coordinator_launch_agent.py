@@ -67,12 +67,8 @@ def launch_agent(state_directory, max_used_percent, label, *, mailbox=None):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dispatcher", action="store_true", help="render the mailbox dispatcher login job")
-    parser.add_argument("--state-dir", default=STATE_DIRECTORY, help="private coordinator directory relative to the checkout")
-    parser.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT)
-    parser.add_argument("--label")
+def add_dispatcher_options(parser):
+    parser.add_argument("--dispatcher", action="store_true", help="select the mailbox dispatcher login job")
     parser.add_argument("--mailbox", help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", help="private checkout-relative saved CLI state")
     parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
@@ -80,9 +76,9 @@ def main():
     parser.add_argument("--rb-path", help="checkout-relative rb executable, default target/debug/rb")
     add_recipient_scope_options(parser)
     parser.add_argument("--ownership-state-dir", help="private host ownership registry relative to the checkout")
-    args = parser.parse_args()
-    if sys.platform != "darwin":
-        parser.error("The host coordinator login job requires macOS launchd.")
+
+
+def select_mailbox(parser, args):
     fields = (args.mailbox, args.mailbox_state_dir, args.binding, args.allow_role)
     recipient_fields = (args.recipient_mailbox, args.recipient_state_dir, args.recipient_binding)
     has_recipient_options = any(field is not None for field in recipient_fields)
@@ -95,10 +91,22 @@ def main():
             args.rb_path = "target/debug/rb"
     elif any((*fields, args.rb_path)) or has_recipient_options or args.ownership_state_dir is not None:
         parser.error("mailbox options require --dispatcher")
+    return args if args.dispatcher else None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state-dir", default=STATE_DIRECTORY, help="private coordinator directory relative to the checkout")
+    parser.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT)
+    parser.add_argument("--label")
+    add_dispatcher_options(parser)
+    args = parser.parse_args()
+    if sys.platform != "darwin":
+        parser.error("The host coordinator login job requires macOS launchd.")
+    mailbox = select_mailbox(parser, args)
     label = args.label if args.label is not None else (DISPATCH_LABEL if args.dispatcher else LABEL)
     try:
-        plistlib.dump(launch_agent(args.state_dir, args.max_used_percent, label,
-                                   mailbox=args if args.dispatcher else None), sys.stdout.buffer)
+        plistlib.dump(launch_agent(args.state_dir, args.max_used_percent, label, mailbox=mailbox), sys.stdout.buffer)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.error(str(error))
 

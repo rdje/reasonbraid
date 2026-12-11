@@ -775,7 +775,8 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
     scope = local_path(state_directory).relative_to(ROOT).as_posix()
     cursor = None
     previous = None
-    with (coordinator_writer(scope, DISPATCH_WRITER_LOCK, "mailbox dispatcher") as (require_writer, directory),
+    writer = coordinator_writer(scope, DISPATCH_WRITER_LOCK, "mailbox dispatcher", fingerprint=args.if_queue)
+    with (writer as (require_writer, directory),
           pin_queue_identity() as (pin, store_scope)):
         with Directory.root() as root:
             require_ignored_paths((ROOT, root), local_path(scope) / DISPATCH_STATUS)
@@ -860,6 +861,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("--watch", action="store_true", help="run recurring intake and scheduling as one dispatcher")
     operation.add_argument("--status", action="store_true", help="read the latest dispatcher observation")
     parser.add_argument("--state-dir", default=state_directory, help="private coordinator directory relative to the checkout")
+    parser.add_argument("--if-queue", help="authorized physical queue fingerprint for a dispatcher watch")
     parser.add_argument("--mailbox", help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", help="private saved state relative to the checkout")
     parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
@@ -882,6 +884,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         parser.error("recipient mailbox options require --inspect-grant-wake or --watch")
     if args.ownership_state_dir is not None and not args.watch:
         parser.error("--ownership-state-dir requires --watch")
+    if args.if_queue is not None and (not args.watch or not re.fullmatch(r"[0-9a-f]{64}", args.if_queue)):
+        parser.error("--if-queue requires --watch and the exact queue fingerprint")
     if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once or --watch")
     if not args.intake_once and args.after is not None:

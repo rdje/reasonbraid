@@ -4427,42 +4427,42 @@ supervisor's last sample ages out.
 
 #### Start the mailbox dispatcher at macOS login
 
-Register the pressure monitor for this queue first. Render a separate
+Register the pressure monitor for this queue first. Reconcile a separate
 dispatcher login job using the verified saved mailbox and approved roles.
-The renderer checks the saved binding and the checkout-local `rb`
+The registration checks the saved binding and the checkout-local `rb`
 executable. The default executable is `target/debug/rb`. Use `--rb-path`
 to select another executable in ignored storage inside the checkout.
 
 ```bash
-label=org.reasonbraid.host-coordinator.mailbox
-job=.project-data/host-coordinator/$label.plist
-(
-  umask 077
-  python3 -B deploy/render_host_coordinator_launch_agent.py --dispatcher \
-    --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
-    --binding "$binding" --allow-role "$PEER_ROLE_ID" > "$job"
-)
-/usr/bin/plutil -lint "$job"
-domain=gui/$(id -u)
-registration="$HOME/Library/LaunchAgents/$label.plist"
-install -m 600 "$job" "$registration"
-/bin/launchctl bootstrap "$domain" "$registration"
-/bin/launchctl print "$domain/$label"
+python3 -B deploy/reconcile_host_coordinator_launch_agent.py --dispatcher \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
 python3 -B deploy/coordinate_host_mailbox.py --status
 ```
 
-The renderer supports the same `--state-dir` and `--max-used-percent`
-options as the pressure monitor. Set them to the same values for both
-jobs. To include a wake observation, add `--recipient-mailbox`,
+Use the same `--state-dir` and `--max-used-percent` values for both jobs.
+Registration requires a loaded pressure monitor with the matching
+configuration. If the monitor uses a custom `--label`, pass that label
+as `--pressure-label` when registering the dispatcher. Each dispatcher
+start verifies the physical queue before taking its writer lock.
+Repeat the same command to reuse the registered job. Add `--remove` to
+unregister the exact dispatcher. Removal waits for macOS to finish the
+graceful shutdown before removing the definition. A timeout keeps the
+definition available for an exact retry.
+
+To include a wake observation, add `--recipient-mailbox`,
 `--recipient-state-dir` and `--recipient-binding` as in the
 [foreground example](#observe-a-grant-wake-during-recurring-dispatch).
 The renderer checks the exact recipient binding, the coordinator's origin
 and tenant, and the approved role before producing the job definition.
 The launched dispatcher reports that scope under `observation.grant_wake`.
 To read owner wake observations as well, pass `--ownership-state-dir "$OWNERSHIP_DIR"`
-when rendering the dispatcher job. It verifies the private registry path
+when registering the dispatcher job. It verifies the private registry path
 inside the ReasonBraid checkout and includes it in the launchd arguments.
 [Read owner wake observations during dispatch](#read-owner-wake-observations-during-dispatch)
+
+The standalone `render_host_coordinator_launch_agent.py --dispatcher`
+command can emit the definition for inspection.
 
 Use the same state directory with `--status`. Its read-only
 result gives the last completed cycle, including the dispatcher PID,

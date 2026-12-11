@@ -10,6 +10,7 @@ from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import plistlib
+import re
 import sqlite3
 import subprocess
 import sys
@@ -80,7 +81,7 @@ def restore_single_grant_schema(path, version):
         db.execute(f"PRAGMA user_version = {version}")
 
 
-def probe(work, native_dispatcher=False):
+def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
     state, queue, legacy, previous = (work / name for name in ("mailbox", "queue", "legacy", "previous"))
     for path in (state, queue, legacy, previous):
         path.mkdir(mode=0o700)
@@ -1084,6 +1085,55 @@ def probe(work, native_dispatcher=False):
                 for directory in (pressure_work, dispatcher_work):
                     directory.mkdir(mode=0o700)
 
+                if registered_dispatcher:
+                    for job in (pressure_job, dispatcher_job):
+                        job["Label"] += f".probe.{uuid4().hex}"
+                domain = f"gui/{os.geteuid()}"
+                launch_agents = Path.home() / "Library" / "LaunchAgents"
+                fixture_options = [*dispatch_options, *recipient_options, "--ownership-state-dir", registry,
+                                   "--pressure-label", pressure_job["Label"]]
+
+                def registered_command(job, *options, expected=0):
+                    command = [sys.executable, "-B", "deploy/reconcile_host_coordinator_launch_agent.py",
+                               "--state-dir", ack_queue, "--label", job["Label"], *options]
+                    result = subprocess.run(command, cwd=ROOT, env=render_env, capture_output=True,
+                                            text=True, timeout=30)
+                    require(result.returncode == expected, result.stderr or result.stdout)
+                    if expected != 0:
+                        return result.stderr
+                    body = json.loads(result.stdout)
+                    require(body["label"] == job["Label"], "The registration targeted another native job")
+                    return body["state"]
+
+                @contextmanager
+                def registered_job(job, options, directory):
+                    label = job["Label"]
+                    target = f"{domain}/{label}"
+                    definition = launch_agents / f"{label}.plist"
+                    (directory / "launchd-label").write_text(label + "\n", encoding="utf-8")
+
+                    def pid():
+                        result = subprocess.run(["/bin/launchctl", "print", target],
+                                                capture_output=True, text=True, timeout=5)
+                        owner = re.search(r"^\s*pid = (\d+)$", result.stdout, re.MULTILINE)
+                        return owner[1] if owner is not None else None
+
+                    def restart():
+                        original = wait_for(pid, "the running registered native job")
+                        subprocess.run(["/bin/launchctl", "kill", "SIGTERM", target],
+                                       capture_output=True, check=True, timeout=10)
+                        wait_for(lambda: (current := pid()) is not None and current != original,
+                                 "the replacement registered native job", timeout=30)
+
+                    require(not definition.exists(), "A native fixture label already had an installed definition")
+                    try:
+                        require(registered_command(job, *options) == "loaded", "The host did not load the native job")
+                        yield restart
+                    finally:
+                        if definition.exists():
+                            require(registered_command(job, *options, "--remove") == "removed",
+                                    "The exact native registration was not removed")
+
                 def latest(predicate):
                     status = invoke("--status", destination=ack_queue)
                     observation = status["observation"]
@@ -1092,8 +1142,22 @@ def probe(work, native_dispatcher=False):
                 boot = native_boot_session()
                 native_wake = {"state": "observed", "managed": False, "owned": False, "stream": None}
                 publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
-                with native_supervisor(pressure_job, pressure_work, None, True, extra_arguments=()):
-                    with native_supervisor(dispatcher_job, dispatcher_work, None, True, extra_arguments=()) as restart:
+                if registered_dispatcher:
+                    dispatcher_path = launch_agents / f'{dispatcher_job["Label"]}.plist'
+                    require("requires its matching registered pressure monitor"
+                            in registered_command(dispatcher_job, *fixture_options, expected=2)
+                            and not dispatcher_path.exists(), "The dispatcher registered without its pressure monitor")
+                    pressure_context = registered_job(pressure_job, (), pressure_work)
+                    dispatcher_context = registered_job(dispatcher_job, fixture_options, dispatcher_work)
+                else:
+                    pressure_context = native_supervisor(pressure_job, pressure_work, None, True, extra_arguments=())
+                    dispatcher_context = native_supervisor(dispatcher_job, dispatcher_work, None, True, extra_arguments=())
+                with pressure_context:
+                    if registered_dispatcher:
+                        require("requires its matching registered pressure monitor"
+                                in registered_command(dispatcher_job, *fixture_options, "--max-used-percent", "85", expected=2)
+                                and not dispatcher_path.exists(), "The dispatcher registered with a different pressure cap")
+                    with dispatcher_context as restart:
                         settled = wait_for(lambda: latest(
                             lambda state: state["scheduling"].get("notice_message") == dispatch_receipt["message_id"]
                         ), "a native dispatcher to deliver one exact grant", timeout=35)
@@ -1110,6 +1174,18 @@ def probe(work, native_dispatcher=False):
                                 "The login job lost the fresh registry sample or its exact grant and notice receipt")
                         require(acknowledgements[-1] == (native_source, True) and len(notices) == before_native + 1,
                                 "Native dispatch lost its queue receipt or delivered a duplicate")
+                        if registered_dispatcher:
+                            require(registered_command(dispatcher_job, *fixture_options) == "present",
+                                    "Reconciliation replaced a dispatcher with an existing grant")
+                            old_command = plistlib.loads(dispatcher_path.read_bytes())["ProgramArguments"]
+                            other = dispatcher_work / "different-queue"
+                            other.mkdir(mode=0o700)
+                            old_command[old_command.index("--state-dir") + 1] = other.relative_to(ROOT).as_posix()
+                            rejected = subprocess.run(old_command, cwd=ROOT, env=render_env,
+                                                      capture_output=True, text=True, timeout=10)
+                            require(rejected.returncode == 2 and "does not match the authorized queue fingerprint"
+                                    in rejected.stderr and not any(other.iterdir()),
+                                    "The registered dispatcher touched a different queue")
                         publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
                         restart()
                         reopened = wait_for(lambda: latest(
@@ -1171,6 +1247,8 @@ def probe(work, native_dispatcher=False):
                     registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
                     require(not registration.exists(), "A native dispatcher fixture job remained registered")
                 print("launchd restarted the dispatcher with its exact current grant and fresh status.")
+                if registered_dispatcher:
+                    print("The installer required the matching pressure monitor and preserved the native grant and receipt.")
         finally:
             server.shutdown()
             thread.join(timeout=5)
@@ -1179,9 +1257,12 @@ def probe(work, native_dispatcher=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native-dispatcher", action="store_true", help="use two isolated native login fixture jobs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--native-dispatcher", action="store_true", help="use two isolated native login fixture jobs")
+    mode.add_argument("--reconcile-native-dispatcher", action="store_true", help="qualify the normal registration of both fixture jobs")
     args = parser.parse_args()
-    if args.native_dispatcher and sys.platform != "darwin":
+    if (args.native_dispatcher or args.reconcile_native_dispatcher) and sys.platform != "darwin":
         parser.error("The native dispatcher probe requires macOS.")
     os.umask(0o077)
-    probe(Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target"))), args.native_dispatcher)
+    probe(Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target"))),
+          args.native_dispatcher or args.reconcile_native_dispatcher, registered_dispatcher=args.reconcile_native_dispatcher)

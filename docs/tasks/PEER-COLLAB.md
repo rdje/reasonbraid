@@ -57152,12 +57152,32 @@ silently promoted.
                 one fixture job, retain its observed pressure and writer on
                 repeat, and remove only the matching native definition.
             - ID: `PEER-COLLAB.6.6.1.3.4.2`
-              Status: `pending` — reconcile an exact macOS mailbox dispatcher login job.
-              Owner: engineering, after the pressure monitor registration.
+              Status: `done` — verified installed dispatcher, exact pressure authority, grant continuity and shutdown.
+              Owner: engineering, REASONBRAID-REPAIR-2273 after clean `fa37eea6b`.
+              Shutdown finding: the exact dispatcher fixture retained private
+                login metadata when launchctl acknowledged bootout before
+                the application finished its graceful shutdown. Wait for
+                confirmed job absence before removing that definition.
               Acceptance: reuse verified coordinator mailbox, allowlist and
                 optional wake registry configuration. Use the same queue and
                 ceiling as the pressure monitor. Verify exact grant continuity
                 and receipt from the registered entry point in a native fixture.
+            - ID: `PEER-COLLAB.6.6.1.3.4.3`
+              Status: `pending` — preserve exact dispatcher removal after retirement of the saved mailbox route.
+              Owner: engineering, required before fleet activation.
+              Reproduction: trace the registered dispatcher removal through
+                `registered_job` and `launch_agent`. Both paths use the
+                current saved mailbox authority before comparing the native
+                definition. Qualify removal after withdrawing the fixture
+                mailbox's saved route while the physical queue still exists.
+              Impact: a retired or replaced mailbox route can prevent the
+                native dispatcher from being unregistered through the
+                normal host command.
+              Acceptance: verify the original configured definition and
+                physical queue during removal independently of the current
+                mailbox route. Preserve authority checks on registration
+                and refuse a different job or queue. Test exact native
+                shutdown after a fixture mailbox's route becomes unavailable.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57639,7 +57659,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.4.2` | `pending` | Reconcile the native dispatcher alongside its exact authorized pressure monitor. |
+| 1 | `PEER-COLLAB.6.6.1.3.4.3` | `pending` | Preserve exact dispatcher cleanup when the original mailbox route is retired. |
+| 1ops58 | `PEER-COLLAB.6.6.1.3.4.2` | `done` | The paired native coordinator kept the original grant and receipt and removed both exact jobs. |
 | 1ops57 | `PEER-COLLAB.6.6.1.3.4.1` | `done` | The pressure monitor registers and reuses the native job for its exact approved coordinator queue and cap. |
 | 1ops56 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.5` | `done` | The registered macOS job observes exact compliance and uses the verified reminder configuration. |
 | 1ops55 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.6` | `done` | The native supervisor rechecks the approved physical worktree before opening mailbox state or its report. |
@@ -106227,3 +106248,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --native-login` exited 0. The legacy rendered job restarted through launchd, preserved the exact fixture grant in fresh pressure observations, and removed the native fixture registration.
 - [x] **LOCKSTEP** — CLI examples show protected native registration, status and exact removal. The deployment chapter documents the pressure job's pinned queue and ceiling. Next, reconcile the dispatcher with its matching pressure monitor and saved authorities.
 - Commit: REASONBRAID-REPAIR-2272 (leaf PEER-COLLAB.6.6.1.3.4.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.4.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2273 | Reconcile the macOS dispatcher with its matching pressure monitor
+- Behavior: The registered dispatcher requires an exact loaded pressure monitor with the same private queue and configured cap. It retains the existing pinned mailbox, allowed peer roles and optional wake registry. Each process startup rechecks the physical queue. Exact removal allows the native job time to stop before releasing its registration metadata.
+- Limits: The paired native check uses isolated login jobs, a loopback mailbox and fixture grants. Fleet activation and the combined producer-to-dispatcher qualification remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Native dispatcher definitions previously required manual registration. The new operator entry point verifies the matching monitor and pins the same queue. Its first registered fixture exposed asynchronous bootout: launchctl returned success while the graceful dispatcher shutdown was still in progress. The old fixture's leftover metadata was removed through its original exact arguments, and the reconciler now waits for confirmed absence before discarding the definition.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --reconcile-native-dispatcher` exited 0 on the rerun. Missing monitor and mismatched cap both refused installation. The installed dispatcher refused a different physical queue before writing. Native restart preserved the exact current grant, original confirmed receipt, same-checkout observation and fresh shared registry evidence. Exact completion released the holder and preserved successor authority. Both jobs and registration files were independently verified absent after graceful cleanup.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py --reconcile-native` exited 0. The pressure-only install still enforced the host cap and reused its original queue and PID across repeat reconciliation, then removed the exact fixture job.
+- [x] **LOCKSTEP** — CLI examples, deployment and process relationships describe paired native registration and exact cleanup. Next, preserve that cleanup when the original saved mailbox route is retired.
+- Commit: REASONBRAID-REPAIR-2273 (leaf PEER-COLLAB.6.6.1.3.4.2).

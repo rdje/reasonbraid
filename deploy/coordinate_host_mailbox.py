@@ -150,6 +150,8 @@ def send_grant(executable, authority, active, source_message, env):
             **{field: active[field] for field in ("request_id", "grant_id", "granted_at", "expected_end")}}
     if active["shared"]:
         body["shared"] = True
+    if json.loads(active["admission"]).get("managed_overlap") is not None:
+        body["trusted_launcher_required"] = True
     command = [str(executable), "mailbox", "send", active["role"], f"--as={authority['role_id']}",
                f"--server={authority['server']}", "--kind=other", f"--idempotency-key=host-grant-v1-{grant_id}", "--json"]
     try:

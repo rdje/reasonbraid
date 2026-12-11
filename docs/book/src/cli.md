@@ -3619,8 +3619,24 @@ Granting or cancelling the request clears its protection. If a changed
 absolute budget puts the request beyond the cap, the coordinator leaves it
 queued, clears its protection, and considers other eligible work. Every
 actual grant still requires a fresh sample and enough headroom. During a
-protected wait, shorter requests wait their turn even if one of them
-would fit the available headroom.
+protected wait, ordinary `grant` preserves the waiting order.
+
+Host-managed scheduling can use spare capacity with `grant --managed-overlap`.
+It considers each peer's oldest eligible request and admits shared work
+that fits the current physical budget and can finish strictly before the
+protected request's forecast. The short grant leaves the protected turn
+in place. `protected_wait` shows the forecast, and the short grant's
+`admission.managed_overlap` records the protected request, cutoff and
+exact release estimates used. A missing forecast or unsafe memory
+reading leaves the requests waiting.
+
+For example, if the protected turn depends on a release at 10:10, a
+five-minute job granted at 10:04 can use the spare budget. A six-minute
+job would reach the cutoff. The admitted job must run through the
+[trusted launcher](#run-a-trusted-workload-under-an-exact-grant), which
+enforces its own deadline. Ordinary `check-start` returns
+`trusted_launcher_required` for that grant. The short grant still
+requires exact release when the workload finishes.
 
 Run `pressure` to inspect a fresh macOS memory sample while jobs hold
 grants, or when the queue is empty. It reads the same physical-memory
@@ -3879,8 +3895,10 @@ python3 -B deploy/coordinate_host_mailbox.py --deliver-grant "$GRANT_ID" \
 The operator command sends a `reasonbraid.host.grant.v1` message of kind
 `other` to the recorded requester. Its body contains the original
 `source_message`, `request_id`, `grant_id`, `granted_at` and `expected_end`.
-For a shared window it also carries `shared: true`. Both times are Unix
-epoch seconds. The command records the mailbox's
+For a shared window it also carries `shared: true`. A bounded overlap
+notice adds `trusted_launcher_required: true`, so the requester can
+identify a grant that requires host-managed execution. Both times are
+Unix epoch seconds. The command records the mailbox's
 accepted message ID and returns it as `notice_message`.
 
 If the delivery result is unconfirmed, retry with the same `GRANT_ID`.

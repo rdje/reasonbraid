@@ -340,10 +340,18 @@ def probe(work):
             with queue_database(relative_queue, change=True) as db:
                 new_holder = grant(db, 86, appended["submitted_at"], lambda: memory,
                                    lambda: appended["submitted_at"])["request"]
+                # The queue probe verifies admission. This fixture checks the notice's managed terms.
+                new_holder["admission"]["managed_overlap"] = {
+                    "protected_request_id": str(uuid4()), "finish_before": new_holder["expected_end"] + 1,
+                    "release_grant_ids": [grant_id],
+                }
+                db.execute("UPDATE requests SET admission = ? WHERE grant_id = ?",
+                           (json.dumps(new_holder["admission"]), new_holder["grant_id"]))
             shared_notice = deliver(new_holder["grant_id"])
             require(shared_notice["notice_message"] == shared_receipt["message_id"] and not shared_notice["replayed"]
-                    and json.loads(notices[2]["body"])["shared"] is True,
-                    "The coordinator lost the authenticated shared grant notice")
+                    and json.loads(notices[2]["body"])["shared"] is True
+                    and json.loads(notices[2]["body"])["trusted_launcher_required"] is True,
+                    "The authenticated grant notice lost its sharing or trusted launcher terms")
             pages.clear()
             require(apply_report(first_release) == {**released, "replayed": True} and not pages,
                     "A retained release could not replay after acknowledgement and a later grant")

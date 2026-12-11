@@ -865,6 +865,92 @@ while not finish.exists() and time.monotonic() - started_at < 20:
                     running.wait(timeout=8)
 
 
+def probe_bounded_overlap(work):
+    now = 1_798_000_000
+    state = work.relative_to(ROOT).as_posix()
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "deploy"))
+
+    def run(*args, offset=0, available=300, pressure=1):
+        at = now + offset
+        command = [sys.executable, "-B", "-c", WORKER, state, str(at), str(available), str(pressure),
+                   "fixture boot", str(at * 10**9), *args]
+        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=8)
+        require(result.returncode == 0, result.stderr or result.stdout)
+        return json.loads(result.stdout)
+
+    def submit(peak, duration, offset, *, role=None, shared=True):
+        request = str(uuid4())
+        options = ("--shared",) if shared else ()
+        role = role or f"rol_{uuid4()}"
+        run("submit", request, "--role", role, "--duration-seconds", str(duration),
+            "--peak-bytes", str(peak), *options, offset=offset)
+        return request
+
+    submit(80, 60, 0)
+    holder = run("grant")["request"]["grant_id"]
+    protected = submit(90, 60, 1)
+    other_role = f"rol_{uuid4()}"
+    long = submit(20, 58, 2, role=other_role)
+    younger = submit(15, 2, 2, role=other_role)
+    exclusive = submit(10, 4, 2, shared=False)
+    too_large = submit(81, 3, 2)
+    short = submit(80, 4, 2)
+
+    ordinary = run("grant", offset=2)
+    turn = ordinary["protection"]
+    require(ordinary["decision"] == "insufficient_headroom" and turn["request_id"] == protected,
+            "The ordinary entry point did not retain the protected turn")
+    granted = run("grant", "--managed-overlap", offset=2)
+    request = granted["request"]
+    require(granted["decision"] == "granted" and request["request_id"] == short
+            and granted["protection"] == turn and granted["protected_wait"]["forecast"]["at"] == now + 60
+            and request["expected_end"] == now + 6
+            and granted["memory"]["projected_used_bytes"] == 860
+            and request["admission"]["managed_overlap"] == {
+                "protected_request_id": protected, "finish_before": now + 60, "release_grant_ids": [holder],
+            }, "Bounded overlap ignored the cap, deadline, share mode or a peer's oldest request")
+    overlap = request["grant_id"]
+    require(run("check-start", overlap, offset=2)["reason"] == "trusted_launcher_required",
+            "An ordinary start check authorized a managed overlap grant")
+    run("pressure", "--record", offset=3)
+    launched = run("fixture-launch", overlap, "--", "/usr/bin/true", offset=3)
+    require(launched["decision"] == "completed" and launched["exit_code"] == 0,
+            "The trusted launcher could not execute the bounded grant")
+    require(run("status", offset=4)["protection"] == turn, "The short job displaced the saved turn")
+    run("release", overlap, offset=4)
+    blocked = run("grant", "--managed-overlap", offset=4)
+    require(blocked["decision"] == "insufficient_headroom" and blocked["protection"] == turn,
+            "An overlong or incompatible job bypassed the protected request")
+    overdue = run("grant", "--managed-overlap", offset=60)
+    require(overdue["decision"] == "insufficient_headroom" and overdue["wait"]["forecast"] is None,
+            "A needed overdue reservation authorized bounded overlap")
+    run("release", holder, offset=61)
+    result = run("grant", "--managed-overlap", offset=62)
+    require(result["request"]["request_id"] == protected and "protection" not in result,
+            "The protected request lost its turn when its reservation was released")
+    run("release", result["request"]["grant_id"], offset=63)
+    for request_id in (long, younger, exclusive, too_large):
+        run("cancel", request_id, offset=63)
+
+    submit(20, 10, 64)
+    shared = run("grant", offset=64)["request"]["grant_id"]
+    exclusive_turn = submit(100, 10, 65, shared=False)
+    compatible = submit(20, 2, 65)
+    unsafe = run("grant", "--managed-overlap", offset=65, pressure=2)
+    require(unsafe["decision"] == "held" and unsafe["protection"]["request_id"] == exclusive_turn,
+            "Unsafe native pressure allowed work around an exclusive protected turn")
+    bounded = run("grant", "--managed-overlap", offset=66)
+    require(bounded["request"]["request_id"] == compatible
+            and bounded["request"]["admission"]["managed_overlap"]["finish_before"] == now + 74
+            and bounded["protection"]["request_id"] == exclusive_turn,
+            "A short shared request failed to preserve the upcoming exclusive turn")
+    run("release", bounded["request"]["grant_id"], offset=68)
+    run("release", shared, offset=74)
+    arrived = run("grant", "--managed-overlap", offset=74)
+    require(arrived["request"]["request_id"] == exclusive_turn and not arrived["request"]["shared"],
+            "The original exclusive turn did not receive its reservation")
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
@@ -1094,7 +1180,10 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--launch-recovery"]:
         probe_launch_recovery(work)
         print("The coordinator recovered only the original departed launch and retained exact release authority.")
+    elif sys.argv[1:] == ["--managed-overlap"]:
+        probe_bounded_overlap(work)
+        print("The coordinator used compatible spare capacity without displacing either protected turn.")
     else:
-        require(not sys.argv[1:], "Use --runtime-pressure or --launch-recovery for a focused control")
+        require(not sys.argv[1:], "Use --runtime-pressure, --launch-recovery or --managed-overlap")
         probe(work)
         print("The durable host queue preserved request, grant and release authority across independent invocations.")

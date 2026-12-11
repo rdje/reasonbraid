@@ -57070,11 +57070,14 @@ silently promoted.
                   capacity is held and remove protection on grant, cancellation
                   or confirmed absolute infeasibility.
               - ID: `PEER-COLLAB.6.6.1.4.4.3.3`
-                Status: `pending` — allow bounded overlapping work around a protected turn.
-                Owner: engineering, after protected turns and trusted launch enforcement.
+                Status: `done` — verified bounded compatible overlap around a protected turn.
+                Owner: engineering, REASONBRAID-REPAIR-2239 after clean `b94455a77`.
                 Acceptance: admit compatible short work only within the known
                   physical budget and when its enforced duration preserves the
                   protected turn. Reassess after completion and pressure changes.
+                  Require the trusted deadline launcher for each bounded
+                  overlap grant and keep the protected request selected across
+                  coordinator restarts. Preserve FIFO within each peer.
       - ID: `PEER-COLLAB.6.6.2`
         Status: `proposed` — make ReasonBraid process decisions inspectable.
         Owner: engineering after the watcher rollout and director revisit.
@@ -57226,7 +57229,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.4.3.3` | `pending` | Admit bounded compatible work around a protected queue turn. |
+| 1 | `PEER-COLLAB.6.6.1.2.2.4` | `pending` | Preserve accepted coordinator intake on replay after acknowledgement before service automation. |
+| 1ops24 | `PEER-COLLAB.6.6.1.4.4.3.3` | `done` | Verified bounded shared work without losing either protected turn, with trusted-launcher enforcement and notice terms. |
 | 1ops23 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4` | `done` | Verified exact detached departure, retained recovery replay and separate grant release. |
 | 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `done` | Verified recovery for an exact pausable job, the original deadline and separate release authority. |
 | 1wake7 | `PEER-COLLAB.7.3.1.9.7.4.4.7` | `done` | Verified two recurring DSH wakes, original history and native owner return through one recovered watcher. |
@@ -105385,3 +105389,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same scope passed `--runtime-pressure`, and `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` passed its queue migrations and exact mailbox grant delivery, start, release and replay controls.
 - [x] **LOCKSTEP** — The coordinator chapter documents `recover-launch`, the retained outcome and its explicit release boundary.
 - Commit: REASONBRAID-REPAIR-2238 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4).
+
+## Change record — PEER-COLLAB.6.6.1.4.4.3.3
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2239 | Admit bounded shared work around a protected queue turn
+- Behavior: `grant --managed-overlap` can grant a peer's oldest compatible shared request within measured budget when the job ends strictly before the protected request's conditional release forecast. The short grant pins its terms to the protected request and trusted deadline launcher. The saved protected turn remains in place and the notice marks the execution requirement.
+- Limits: Verified with injected physical-memory values and one lightweight trusted workload. Actual reservation releases still determine the protected request's admission. The native coordinator service and 14-peer shared workload remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The protected-turn rule held every other request even with usable capacity and a known conditional release horizon. Host-managed execution now admits a bounded compatible request without weakening ordinary grant ordering or bypassing the trusted launcher.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` exited 0. It verified the exact cap, refused equal-to-cutoff durations and same-peer bypass, observed a real trusted launch, rejected an absent release forecast or unsafe pressure, and granted the original protected shared and exclusive requests after release.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` passed the authenticated notice and lifecycle controls with the managed-launcher term. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --runtime-pressure` passed the scoped recovery and original deadline controls.
+- [x] **LOCKSTEP** — The coordinator chapter explains the bounded host-managed mode, conditional forecast, required exact launcher and grant notice field.
+- Commit: REASONBRAID-REPAIR-2239 (leaf PEER-COLLAB.6.6.1.4.4.3.3).

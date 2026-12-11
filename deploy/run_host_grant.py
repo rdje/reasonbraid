@@ -75,7 +75,7 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=str(python_cache_directory(ROOT)))
     claim_id = str(uuid4())
     with queue_database(state_dir, change=True, check_identity=check_identity) as db:
-        gate = check_start(db, grant_id, int(clock()), read_memory, read_boot, ticks, clock)
+        gate = check_start(db, grant_id, int(clock()), read_memory, read_boot, ticks, clock, trusted_launcher=True)
         if gate["decision"] != "ready":
             return gate
         try:
@@ -97,7 +97,8 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
             claim = managed_launch(db, grant_id)
             if claim is None or claim["claim_id"] != claim_id:
                 raise ValueError("The trusted launch claim changed before execution.")
-            gate = check_start(db, grant_id, int(clock()), read_memory, read_boot, ticks, clock, claim_id=claim_id)
+            gate = check_start(db, grant_id, int(clock()), read_memory, read_boot, ticks, clock,
+                               claim_id=claim_id, trusted_launcher=True)
             if gate["decision"] != "ready":
                 clear_claim(db, grant_id, claim_id)
                 return gate

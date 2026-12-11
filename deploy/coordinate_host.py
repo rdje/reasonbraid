@@ -499,7 +499,7 @@ def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot
             time.sleep(PRESSURE_POLL_SECONDS)
 
 
-def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER):
+def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER, *, spare_peak=None, duration_limit=None):
     return db.execute(f"""
         WITH peer_heads AS (
             SELECT min(position) AS position
@@ -510,10 +510,11 @@ def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER):
         )
         SELECT requests.* FROM peer_heads JOIN requests USING (position)
         LEFT JOIN peer_service ON peer_service.role = requests.role
+        WHERE (? IS NULL OR (requests.shared = 1 AND requests.peak_bytes <= ? AND requests.duration_seconds <= ?))
         ORDER BY max(requests.submitted_at, coalesce(peer_service.latest_grant, 0)),
                  coalesce(peer_service.grants, 0), requests.position
         LIMIT 1
-    """, (now, peak_limit)).fetchone()
+    """, (now, peak_limit, spare_peak, spare_peak, duration_limit)).fetchone()
 
 
 def saved_turn(db):
@@ -556,7 +557,46 @@ def describe_wait(active, now, reason, minimum_release_bytes):
             "forecast": forecast}
 
 
-def grant(db, max_used_percent, now, read_memory, clock):
+def grant_memory(memory, reserved_peak, peak, max_used_percent):
+    return {**memory, "projected_used_bytes": memory["used_bytes"] + reserved_peak + peak,
+            "reserved_peak_bytes": reserved_peak, "max_used_percent": max_used_percent}
+
+
+def record_grant(db, candidate, sampled_at, evidence):
+    expected_end = sampled_at + candidate["duration_seconds"]
+    if expected_end > MAX_SQL_INTEGER:
+        raise ValueError("The requested duration exceeds the timestamp storage range.")
+    db.execute("UPDATE requests SET grant_id = ?, granted_at = ?, expected_end = ?, admission = ? WHERE request_id = ?",
+               (str(uuid4()), sampled_at, expected_end, json.dumps(evidence), candidate["request_id"]))
+    return describe(request_row(db, candidate["request_id"]), sampled_at)
+
+
+def bounded_overlap(db, report, memory, max_used_percent, reserved_peak):
+    forecast = report["wait"]["forecast"]
+    if forecast is None or memory is None or memory["pressure_level"] != 1 or "protection" not in report:
+        return report
+    sampled_at = memory["sampled_at"]
+    peak_limit = max_used_percent * memory["total_bytes"] // 100
+    spare_peak = peak_limit - memory["used_bytes"] - reserved_peak
+    duration_limit = forecast["at"] - sampled_at - 1
+    if spare_peak <= 0 or duration_limit <= 0:
+        return report
+    candidate = next_candidate(db, sampled_at, min(peak_limit, MAX_SQL_INTEGER),
+                               spare_peak=min(spare_peak, MAX_SQL_INTEGER), duration_limit=duration_limit)
+    if candidate is None:
+        return report
+    overlap = {"protected_request_id": report["protection"]["request_id"],
+               "finish_before": forecast["at"], "release_grant_ids": forecast["release_grant_ids"]}
+    evidence = {**grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent),
+                "managed_overlap": overlap}
+    result = {"decision": "granted", "request": record_grant(db, candidate, sampled_at, evidence),
+              "memory": evidence, "protection": report["protection"], "protected_wait": report["wait"]}
+    if "infeasible" in report:
+        result["infeasible"] = report["infeasible"]
+    return result
+
+
+def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=False):
     require_memory_cap(max_used_percent)
     if db is None:
         return {"decision": "no_waiting_request"}
@@ -602,6 +642,8 @@ def grant(db, max_used_percent, now, read_memory, clock):
                 report["protection"] = retain_turn(db, protected, candidate, observed_at)
         if held_exclusive or candidate is not None:
             report["wait"] = describe_wait(active, observed_at, "exclusive", reserved_peak)
+        if managed_overlap and not held_exclusive and candidate is not None:
+            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak)
         return report
     if candidate is None:
         next_time = db.execute(f"SELECT min(earliest_at) FROM requests WHERE {QUEUED}").fetchone()[0]
@@ -611,30 +653,24 @@ def grant(db, max_used_percent, now, read_memory, clock):
     if memory is None:
         return {**details, "decision": "memory_unavailable", "request": describe(candidate, now)}
     sampled_at = memory["sampled_at"]
-    estimate = memory["used_bytes"] + reserved_peak + candidate["peak_bytes"]
-    evidence = {**memory, "projected_used_bytes": estimate, "reserved_peak_bytes": reserved_peak,
-                "max_used_percent": max_used_percent}
+    evidence = grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent)
     if memory["pressure_level"] != 1:
         return {**details, "decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
-    if 100 * estimate > max_used_percent * memory["total_bytes"]:
+    if 100 * evidence["projected_used_bytes"] > max_used_percent * memory["total_bytes"]:
         remaining = max_used_percent * memory["total_bytes"] // 100 - memory["used_bytes"] - candidate["peak_bytes"]
         if remaining < 0:
             wait = describe_wait(active, sampled_at, "measured_memory", None)
         else:
             wait = describe_wait(active, sampled_at, "reserved_capacity", reserved_peak - remaining)
         details["protection"] = retain_turn(db, protected, candidate, sampled_at)
-        return {**details, "decision": "insufficient_headroom", "request": describe(candidate, now),
-                "memory": evidence, "wait": wait}
-    expected_end = sampled_at + candidate["duration_seconds"]
-    if expected_end > MAX_SQL_INTEGER:
-        raise ValueError("The requested duration exceeds the timestamp storage range.")
-    db.execute("UPDATE requests SET grant_id = ?, granted_at = ?, expected_end = ?, admission = ? WHERE request_id = ?",
-               (str(uuid4()), sampled_at, expected_end, json.dumps(evidence), candidate["request_id"]))
+        report = {**details, "decision": "insufficient_headroom", "request": describe(candidate, now),
+                  "memory": evidence, "wait": wait}
+        return bounded_overlap(db, report, memory, max_used_percent, reserved_peak) if managed_overlap else report
+    admitted = record_grant(db, candidate, sampled_at, evidence)
     if protected is not None:
         clear_turn(db, protected["request_id"])
         del details["protection"]
-    return {**details, "decision": "granted", "request": describe(request_row(db, candidate["request_id"]), sampled_at),
-            "memory": evidence}
+    return {**details, "decision": "granted", "request": admitted, "memory": evidence}
 
 
 def managed_launch(db, grant_id):
@@ -709,7 +745,7 @@ def recover_launch(db, grant_id, scope, read_boot, clock):
     return {**result, "replayed": False, "recovery": describe_recovery(launch_recovery(db, grant_id))}
 
 
-def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, claim_id=None):
+def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, claim_id=None, trusted_launcher=False):
     request = describe(grant_row(db, grant_id), now)
     result = {"decision": "held", "grant_id": grant_id, "request": request}
     if request is None:
@@ -719,6 +755,8 @@ def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, clai
         return {**result, "reason": "launch_claimed"}
     if request["state"] != "granted":
         return {**result, "reason": request["state"]}
+    if request["admission"].get("managed_overlap") is not None and not trusted_launcher:
+        return {**result, "reason": "trusted_launcher_required"}
     memory = sample_host_memory(read_memory, now, clock)
     recorded = last_pressure(db, read_boot, ticks, clock)
     observation = recorded["observation"]
@@ -814,6 +852,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     inspect = commands.add_parser("status", help="read the current holders and queue without acquiring a grant")
     inspect.add_argument("--request", type=identifier, help="look up one request, including its released grant")
     admit = commands.add_parser("grant", help="admit the next eligible peer using fresh host memory evidence")
+    admit.add_argument("--managed-overlap", action="store_true", help="allow short work bound to the trusted launcher")
     pressure = commands.add_parser("pressure", help="read fresh host pressure and the exact held budgets")
     retention = pressure.add_mutually_exclusive_group()
     retention.add_argument("--record", action="store_true", help="retain this pressure observation")
@@ -849,7 +888,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
             elif args.action == "submit":
                 report = submit(db, args, now)
             elif args.action == "grant":
-                report = grant(db, args.max_used_percent, now, read_memory, clock)
+                report = grant(db, args.max_used_percent, now, read_memory, clock, managed_overlap=args.managed_overlap)
             elif args.action == "check-start":
                 report = check_start(db, args.grant_id, now, read_memory, read_boot, ticks, clock)
             elif args.action == "recover-launch":

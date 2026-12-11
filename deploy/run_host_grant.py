@@ -13,7 +13,7 @@ import time
 from uuid import uuid4
 
 from coordinate_host import (PRESSURE_POLL_SECONDS, ROOT, STATE_DIRECTORY, UNSAFE_PRESSURE, change_grant,
-                             check_start, describe_pressure, identifier, last_pressure, managed_launch,
+                             check_start, clear_claim, describe_pressure, identifier, last_pressure, managed_launch,
                              native_boot_session, native_memory, pin_queue_identity, queue_database,
                              sample_host_memory)
 from harness_owned_child import available, exited_unreaped, kill_and_reap
@@ -22,12 +22,6 @@ from project_env import STORES, local_directory, python_cache_directory
 
 SUSTAINED_PRESSURE_SECONDS = PRESSURE_POLL_SECONDS * 2
 PRESSURE_STOP_GRACE_SECONDS = 3
-
-
-def clear_claim(db, grant_id, claim_id):
-    if db is None or db.execute("DELETE FROM managed_launch WHERE grant_id = ? AND claim_id = ?",
-                                (grant_id, claim_id)).rowcount != 1:
-        raise ValueError("The trusted launch claim is no longer current.")
 
 
 def sustained_pressure(db, grant_id, claim_id, pid, read_memory, read_boot, ticks, clock):
@@ -68,11 +62,12 @@ def watch_pressure(read_pressure, stopped, observations):
 
 
 def run(state_dir, grant_id, command, read_memory, read_boot, ticks, clock):
-    with pin_queue_identity() as check_identity:
-        return run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, clock, check_identity)
+    with pin_queue_identity() as (check_identity, store_scope):
+        return run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, clock,
+                          check_identity, store_scope)
 
 
-def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, clock, check_identity):
+def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, clock, check_identity, store_scope):
     available()
     names = ("TMPDIR", "TMP", "TEMP", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME")
     env = dict(os.environ)
@@ -83,8 +78,14 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
         gate = check_start(db, grant_id, int(clock()), read_memory, read_boot, ticks, clock)
         if gate["decision"] != "ready":
             return gate
+        try:
+            boot = read_boot()
+        except (OSError, ValueError):
+            boot = None
         db.execute("INSERT INTO managed_launch (grant_id, claim_id, claimed_at) VALUES (?, ?, ?)",
                    (grant_id, claim_id, gate["pressure"]["memory"]["sampled_at"]))
+        db.execute("INSERT INTO launch_recovery (grant_id, claim_id, boot_session, store_scope, launcher_pid) "
+                   "VALUES (?, ?, ?, ?, ?)", (grant_id, claim_id, boot, store_scope(), os.getpid()))
 
     child = None
     recorded = False

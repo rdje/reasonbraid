@@ -56998,11 +56998,17 @@ silently promoted.
                               pausable grant still claimed by its own launcher.
                               Keep release authority separate from cleanup.
                           - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4`
-                            Status: `pending` — recover interrupted launch claims with exact host evidence.
-                            Owner: engineering, after managed runtime enforcement.
+                            Status: `done` — verified recovery of interrupted launch claims with exact host evidence.
+                            Owner: engineering, REASONBRAID-REPAIR-2238 after clean `64b8b80c3`.
                             Acceptance: inspect exact lifecycle evidence and
                               resolve a detached claim only when the host can
                               confirm its original workload and outcome.
+                              Require a matching boot and original store,
+                              and verify that both the launcher and workload
+                              group have departed. Retain the recovery record
+                              while keeping grant release separate. Keep older
+                              or partially published claims held if their
+                              native ownership cannot be established.
                         - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3`
                           Status: `pending` — retain a late observation after an exact grant was released.
                           Owner: engineering, grant audit provenance.
@@ -57220,7 +57226,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4` | `pending` | Recover detached coordinator launch claims from exact host evidence. |
+| 1 | `PEER-COLLAB.6.6.1.4.4.3.3` | `pending` | Admit bounded compatible work around a protected queue turn. |
+| 1ops23 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4` | `done` | Verified exact detached departure, retained recovery replay and separate grant release. |
 | 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `done` | Verified recovery for an exact pausable job, the original deadline and separate release authority. |
 | 1wake7 | `PEER-COLLAB.7.3.1.9.7.4.4.7` | `done` | Verified two recurring DSH wakes, original history and native owner return through one recovered watcher. |
 | 1wake6 | `PEER-COLLAB.7.3.1.9.7.4.4.6` | `done` | Verified recurring saved Kimi wakes and retained intentional exit on the recovered watcher. |
@@ -105366,3 +105373,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same scope completed the fixed job normally. While a pressure read was blocked, the pausable deadline fixture still stopped its exact child and retained custody until the in-flight observation ended.
 - [x] **LOCKSTEP** — The coordinator chapter documents pausable recovery, the sustained interval, current sampling, process scope and separate exact release.
 - Commit: REASONBRAID-REPAIR-2237 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2238 | Recover a detached coordinator claim after verified departure
+- Behavior: SQLite schema 9 retains the original checkout and database identity, launcher's PID and native boot with a trusted claim. `recover-launch` settles the claim once the same store and boot can establish an observed workload start and the verified absence of the launcher and workload group. The departure record remains replayable and the exact grant still requires separate release.
+- Limits: A detached launch's exit code is unknown. A copied store, changed boot, legacy claim or incomplete launch record keeps an unresolved claim held. The focused run used an isolated native launcher and its lightweight workload.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — An unexpected launcher exit left the exact claim held after the workload departed. Clearing by PID alone would also accept copied state or an earlier boot. The recovered claim now binds both process-absence checks to the saved scope before settling.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --launch-recovery` exited 0. Failed spawn cleaned its metadata. A live launcher, an orphaned live group, incomplete custody, legacy state, copied scope and unavailable or changed boot all kept release blocked. Verified departure retained the exact recovery record, unknown exit code and separate release, including replay after release.
+- [x] **NO REGRESSION** — The same scope passed `--runtime-pressure`, and `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` passed its queue migrations and exact mailbox grant delivery, start, release and replay controls.
+- [x] **LOCKSTEP** — The coordinator chapter documents `recover-launch`, the retained outcome and its explicit release boundary.
+- Commit: REASONBRAID-REPAIR-2238 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4).

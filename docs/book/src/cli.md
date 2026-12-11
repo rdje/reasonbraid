@@ -3752,11 +3752,34 @@ pressure check runs independently of that deadline.
 
 The grant remains held until the operator records the exact release
 after checking that the work is finished. If the launcher dies
-before it can finish cleanup, the claim remains and recovery must establish
-what happened before another launch or release. The launcher checks the
-original checkout, state directory and database at each step. If one has
-changed, it refuses the next step and leaves the original claim for
-recovery. Interrupted-workload recovery and automatic dispatch remain
+before it can finish cleanup, the claim remains. The launcher checks the
+original checkout, state directory and database at each step. A store
+change leaves the original claim held for recovery.
+
+#### Recover a detached workload claim
+
+Use the exact grant ID from `status --request` to settle a detached claim
+after its workload has departed.
+
+```bash
+python3 -B deploy/coordinate_host.py recover-launch "$GRANT_ID"
+python3 -B deploy/coordinate_host.py status --request "$REQUEST_ID"
+python3 -B deploy/coordinate_host.py release "$GRANT_ID"
+```
+
+`recover-launch` checks the original checkout, state directory and
+SQLite file on the same recorded boot. It uses native presence checks
+for the recorded launcher PID and workload process group. If both have
+departed and the grant has an observed start, it records the departure
+with `exit_code: null` and clears the launch claim. `status` shows the
+saved `launch_recovery` record. Repeating recovery returns that same
+record, including after release.
+
+The grant still needs its separate exact release. A live PID or group, a
+boot or store mismatch, or incomplete launch evidence leaves the claim
+held. For example, a launcher may die before recording its child's
+start. Schema 8 claims remain readable after the upgrade, with recovery
+held when they lack the required evidence. Automatic dispatch remains
 pending.
 
 #### Supervise coordinator pressure at macOS login

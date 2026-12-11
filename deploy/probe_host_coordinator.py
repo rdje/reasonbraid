@@ -115,6 +115,7 @@ def probe_prestart(run, database, grant, now):
 def probe_pressure_retention(run, database, now):
     holders = run("status", now=now)["holders"]
     with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE launch_recovery")
         db.execute("DROP TABLE managed_launch")
         db.execute("DROP TABLE protected_turn")
         db.execute("DROP TABLE pressure_observation")
@@ -332,6 +333,7 @@ def probe_reservation_wait(run, submission, now):
 
 def probe_protected_turn(run, submission, database, now):
     with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE launch_recovery")
         db.execute("DROP TABLE managed_launch")
         db.execute("DROP TABLE protected_turn")
         db.execute(f"PRAGMA user_version = {PRESSURE_SCHEMA_VERSION}")
@@ -402,6 +404,7 @@ def probe_protected_turn(run, submission, database, now):
 
 def probe_trusted_launch(run, command, submission, work, env, now):
     with closing(sqlite3.connect(work / DATABASE)) as db, db:
+        db.execute("DROP TABLE launch_recovery")
         db.execute("DROP TABLE managed_launch")
         db.execute(f"PRAGMA user_version = {PROTECTED_TURN_SCHEMA_VERSION}")
     request = str(uuid4())
@@ -756,6 +759,112 @@ while not finish.exists():
                 "A blocked pressure read changed the original deadline outcome")
 
 
+def probe_launch_recovery(work):
+    now = 1_798_000_000
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "deploy"))
+
+    def command(args, *, store=work, boot="fixture boot"):
+        return [sys.executable, "-B", "-c", WORKER, store.relative_to(ROOT).as_posix(), str(now), "300", "1",
+                boot, str(now * 10**9), *args]
+
+    def call(*args, store=work, boot="fixture boot", exit_code=0):
+        result = subprocess.run(command(args, store=store, boot=boot), cwd=ROOT, env=env,
+                                capture_output=True, text=True, timeout=8)
+        require(result.returncode == exit_code, result.stderr or result.stdout)
+        return json.loads(result.stdout) if exit_code == 0 else result.stderr
+
+    request = str(uuid4())
+    call("submit", request, "--role", f"rol_{uuid4()}", "--duration-seconds", "60", "--peak-bytes", "20")
+    grant = call("grant")["request"]["grant_id"]
+    call("pressure", "--record")
+    recover = ("recover-launch", grant)
+    refused = call("fixture-launch", grant, "--", str(work / "missing-program"))
+    require(refused["reason"] == "spawn_failed" and call(*recover)["reason"] == "claim_missing",
+            "A proven spawn failure stranded recovery metadata")
+    started, finish = work / "started", work / "finish"
+    recipe = """
+from pathlib import Path
+import os, sys, time
+started, finish = map(Path, sys.argv[1:])
+started_at = time.monotonic()
+marker = started.with_suffix('.next')
+marker.write_text(str(os.getpid()))
+marker.replace(started)
+while not finish.exists() and time.monotonic() - started_at < 20:
+    time.sleep(0.01)
+"""
+    invocation = command(["fixture-launch", grant, "--", sys.executable, "-B", "-c", recipe,
+                          str(started), str(finish)])
+    with (work / "launcher.log").open("w") as log:
+        with subprocess.Popen(invocation, cwd=ROOT, env=env, stdout=log, stderr=log) as running:
+            try:
+                deadline = time.monotonic() + 8
+                while time.monotonic() < deadline:
+                    state = call("status", "--request", request).get("managed_launch", {})
+                    if started.exists() and state.get("observed_pid") == int(started.read_text()):
+                        break
+                    time.sleep(0.02)
+                else:
+                    raise RuntimeError("The trusted workload did not publish its group leader")
+                group = int(started.read_text())
+                require(call(*recover)["reason"] == "launcher_pid_present", "Recovery displaced a living launcher")
+                running.kill()
+                require(running.wait(timeout=5) == -signal.SIGKILL, "The fixture launcher did not stop")
+                state = call("status", "--request", request)["managed_launch"]
+                require(state["observed_pid"] == group and state["launcher_pid"] == running.pid,
+                        "The coordinator lost the original launcher or workload group")
+                require(call(*recover)["reason"] == "workload_group_present"
+                        and "trusted launcher still holds" in call("release", grant, exit_code=2),
+                        "Recovery or release ignored the live orphaned group")
+                require(call(*recover, boot="different boot")["reason"] == "boot_changed",
+                        "A different boot authorized recovery")
+                require(call(*recover, boot="missing")["reason"] == "boot_unavailable",
+                        "Unverified boot evidence authorized recovery")
+
+                copied = work / "copied"
+                copied.mkdir(mode=0o700)
+                shutil.copyfile(work / DATABASE, copied / DATABASE)
+                require(call(*recover, store=copied)["reason"] == "store_scope_changed",
+                        "A copied queue inherited the original launch authority")
+                with closing(sqlite3.connect(copied / DATABASE)) as db, db:
+                    db.execute("DROP TABLE launch_recovery")
+                    db.execute("PRAGMA user_version = 8")
+                require(call("status", "--request", request, store=copied)["managed_launch"]["observed_pid"] == group
+                        and call(*recover, store=copied)["reason"] == "launch_evidence_missing",
+                        "A legacy claim lost its read-only view or gained guessed recovery evidence")
+
+                with coordinator.queue_database(work.relative_to(ROOT).as_posix(), change=True) as db:
+                    db.execute("UPDATE managed_launch SET observed_pid = NULL WHERE grant_id = ?", (grant,))
+                require(call(*recover)["reason"] == "launch_evidence_missing", "Recovery accepted partial custody")
+                with coordinator.queue_database(work.relative_to(ROOT).as_posix(), change=True) as db:
+                    db.execute("UPDATE managed_launch SET observed_pid = ? WHERE grant_id = ?", (group, grant))
+
+                finish.touch()
+                deadline = time.monotonic() + 8
+                while time.monotonic() < deadline:
+                    settlement = call(*recover)
+                    if settlement["decision"] == "recovered":
+                        break
+                    require(settlement["reason"] == "workload_group_present", "Recovery changed its process evidence")
+                    time.sleep(0.05)
+                else:
+                    raise RuntimeError("The departed workload did not settle")
+                observation = settlement["recovery"]
+                report = call("status", "--request", request)
+                require(observation == {"launcher_pid": running.pid, "workload_pgid": group,
+                                        "recovered_at": now, "exit_code": None}
+                        and not settlement["replayed"] and report["request"]["released_at"] is None
+                        and "managed_launch" not in report and report["launch_recovery"] == observation,
+                        "Detached recovery invented an exit result or freed the held reservation")
+                require(call("release", grant)["request"]["state"] == "released"
+                        and call(*recover) == {**settlement, "replayed": True},
+                        "The exact release or recovery replay lost its durable authority")
+            finally:
+                finish.touch()
+                if running.poll() is None:
+                    running.wait(timeout=8)
+
+
 def probe(work):
     base = 1_798_000_000
     state = work.relative_to(ROOT).as_posix()
@@ -982,7 +1091,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--runtime-pressure"]:
         probe_runtime_pressure(work)
         print("The trusted launcher stopped only its pausable workload under verified sustained pressure.")
+    elif sys.argv[1:] == ["--launch-recovery"]:
+        probe_launch_recovery(work)
+        print("The coordinator recovered only the original departed launch and retained exact release authority.")
     else:
-        require(not sys.argv[1:], "Use --runtime-pressure for the scoped runtime pressure control")
+        require(not sys.argv[1:], "Use --runtime-pressure or --launch-recovery for a focused control")
         probe(work)
         print("The durable host queue preserved request, grant and release authority across independent invocations.")

@@ -28,7 +28,8 @@ SHARED_GRANTS_SCHEMA_VERSION = 5
 PRESSURE_SCHEMA_VERSION = 6
 PROTECTED_TURN_SCHEMA_VERSION = 7
 MANAGED_LAUNCH_SCHEMA_VERSION = 8
-SCHEMA_VERSION = MANAGED_LAUNCH_SCHEMA_VERSION
+LAUNCH_RECOVERY_SCHEMA_VERSION = 9
+SCHEMA_VERSION = LAUNCH_RECOVERY_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -102,6 +103,18 @@ CREATE TABLE managed_launch (
     claim_id TEXT NOT NULL UNIQUE,
     claimed_at INTEGER NOT NULL,
     observed_pid INTEGER CHECK(observed_pid > 0)
+)
+"""
+LAUNCH_RECOVERY = """
+CREATE TABLE launch_recovery (
+    grant_id TEXT PRIMARY KEY NOT NULL REFERENCES requests(grant_id),
+    claim_id TEXT NOT NULL UNIQUE,
+    boot_session TEXT,
+    store_scope TEXT NOT NULL,
+    launcher_pid INTEGER NOT NULL CHECK(launcher_pid > 0),
+    workload_pgid INTEGER CHECK(workload_pgid > 0),
+    recovered_at INTEGER,
+    CHECK((recovered_at IS NULL) = (workload_pgid IS NULL))
 )
 """
 HELD = "grant_id IS NOT NULL AND released_at IS NULL"
@@ -191,7 +204,12 @@ def pin_queue_identity():
                      for reference, descriptor in zip(pinned, current)):
                 raise ValueError("The pinned host coordinator store changed.")
 
-        yield verify
+        def scope():
+            if not pinned:
+                raise ValueError("The host coordinator store was not pinned.")
+            return json.dumps([(info.st_dev, info.st_ino) for info in map(os.fstat, pinned)])
+
+        yield verify, scope
 
 
 @contextmanager
@@ -263,6 +281,8 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None, chec
                                 db.execute(PROTECTED_TURN)
                             if version < MANAGED_LAUNCH_SCHEMA_VERSION:
                                 db.execute(MANAGED_LAUNCH)
+                            if version < LAUNCH_RECOVERY_SCHEMA_VERSION:
+                                db.execute(LAUNCH_RECOVERY)
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -623,6 +643,72 @@ def managed_launch(db, grant_id):
     return db.execute("SELECT * FROM managed_launch WHERE grant_id = ?", (grant_id,)).fetchone()
 
 
+def launch_recovery(db, grant_id):
+    if db is None or db.execute("PRAGMA user_version").fetchone()[0] < LAUNCH_RECOVERY_SCHEMA_VERSION:
+        return None
+    return db.execute("SELECT * FROM launch_recovery WHERE grant_id = ?", (grant_id,)).fetchone()
+
+
+def clear_claim(db, grant_id, claim_id):
+    if db is None or db.execute("DELETE FROM managed_launch WHERE grant_id = ? AND claim_id = ?",
+                                (grant_id, claim_id)).rowcount != 1:
+        raise ValueError("The trusted launch claim is no longer current.")
+    db.execute("DELETE FROM launch_recovery WHERE grant_id = ? AND claim_id = ? AND recovered_at IS NULL",
+               (grant_id, claim_id))
+
+
+def process_absent(probe, process_id):
+    try:
+        probe(process_id, 0)
+    except ProcessLookupError:
+        return True
+    except PermissionError:
+        return False
+    return False
+
+
+def describe_recovery(row):
+    return {key: row[key] for key in ("launcher_pid", "workload_pgid", "recovered_at")} | {"exit_code": None}
+
+
+def recover_launch(db, grant_id, scope, read_boot, clock):
+    held = {"decision": "held", "grant_id": grant_id}
+    request = grant_row(db, grant_id)
+    if request is None:
+        return {**held, "reason": "grant_missing"}
+    claim = managed_launch(db, grant_id)
+    recovery = launch_recovery(db, grant_id)
+    if recovery is None:
+        return {**held, "reason": "launch_evidence_missing" if claim is not None else "claim_missing"}
+    if recovery["store_scope"] != scope():
+        return {**held, "reason": "store_scope_changed"}
+    result = {"decision": "recovered", "grant_id": grant_id}
+    if claim is None and recovery["recovered_at"] is not None:
+        return {**result, "replayed": True, "recovery": describe_recovery(recovery)}
+    if (claim is None or claim["claim_id"] != recovery["claim_id"] or claim["observed_pid"] is None
+            or request["started_at"] is None or recovery["boot_session"] is None or recovery["recovered_at"] is not None):
+        return {**held, "reason": "launch_evidence_missing"}
+    try:
+        boot = read_boot()
+    except (OSError, ValueError):
+        return {**held, "reason": "boot_unavailable"}
+    if recovery["boot_session"] != boot:
+        return {**held, "reason": "boot_changed"}
+    group = claim["observed_pid"]  # The trusted launcher starts a new session with this group leader.
+    try:
+        if not process_absent(os.kill, recovery["launcher_pid"]):
+            return {**held, "reason": "launcher_pid_present"}
+        if not process_absent(os.killpg, group):
+            return {**held, "reason": "workload_group_present"}
+    except (OSError, OverflowError):
+        return {**held, "reason": "process_evidence_unavailable"}
+    recovered_at = max(int(clock()), request["started_at"], claim["claimed_at"])
+    db.execute("UPDATE launch_recovery SET workload_pgid = ?, recovered_at = ? WHERE claim_id = ?",
+               (group, recovered_at, claim["claim_id"]))
+    clear_claim(db, grant_id, claim["claim_id"])
+    return {**result, "replayed": False, "recovery": describe_recovery(launch_recovery(db, grant_id))}
+
+
 def check_start(db, grant_id, now, read_memory, read_boot, ticks, clock, *, claim_id=None):
     request = describe(grant_row(db, grant_id), now)
     result = {"decision": "held", "grant_id": grant_id, "request": request}
@@ -693,8 +779,13 @@ def status(db, request_id, now):
         report = {"request": request}
         if request is not None and request["grant_id"] is not None:
             launch = managed_launch(db, request["grant_id"])
+            recovery = launch_recovery(db, request["grant_id"])
             if launch is not None:
                 report["managed_launch"] = {key: launch[key] for key in ("claimed_at", "observed_pid")}
+                if recovery is not None:
+                    report["managed_launch"]["launcher_pid"] = recovery["launcher_pid"]
+            if recovery is not None and recovery["recovered_at"] is not None:
+                report["launch_recovery"] = describe_recovery(recovery)
         return report
     if db is None:
         return {"holder": None, "holders": [], "queue": []}
@@ -733,6 +824,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                              metavar=f"1–{MAX_HOST_USED_PERCENT}")
     for action, help_text in (("check-start", "check current host pressure for an exact unstarted grant"),
                               ("start", "record the observed start of the exact host grant"),
+                              ("recover-launch", "settle a detached launcher claim using exact process absence"),
                               ("release", "release the exact host grant when the work has stopped")):
         command = commands.add_parser(action, help=help_text)
         command.add_argument("grant_id", type=identifier)
@@ -745,8 +837,12 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
             require_memory_cap(args.max_used_percent)
         if args.action == "pressure" and (args.record or args.watch):
             return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock)
-        with queue_database(args.state_dir, change=args.action not in {"status", "pressure", "check-start"},
-                            create=args.action == "submit") as db:
+        with ExitStack() as scope_guard:
+            verify, scope = (scope_guard.enter_context(pin_queue_identity()) if args.action == "recover-launch"
+                             else (None, None))
+            db = scope_guard.enter_context(queue_database(args.state_dir,
+                                           change=args.action not in {"status", "pressure", "check-start"},
+                                           create=args.action == "submit", check_identity=verify))
             now = int(clock())
             if args.action == "status":
                 report = status(db, args.request, now)
@@ -756,6 +852,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                 report = grant(db, args.max_used_percent, now, read_memory, clock)
             elif args.action == "check-start":
                 report = check_start(db, args.grant_id, now, read_memory, read_boot, ticks, clock)
+            elif args.action == "recover-launch":
+                report = recover_launch(db, args.grant_id, scope, read_boot, clock)
             elif args.action == "pressure":
                 if args.last:
                     report = last_pressure(db, read_boot, ticks, clock)

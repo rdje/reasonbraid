@@ -55934,13 +55934,28 @@ silently promoted.
                       episode on intentional exit. This used only fixture
                       mailboxes and controlled native health observations.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.2`
-                  Status: `pending` — verify recurring idle delivery through the mandatory host watcher.
-                  Owner: engineering, native host and exact harness qualification.
+                  Status: `done` — verified recurring stock Pi wake after host recovery of a saved enrollment.
+                  Owner: engineering, REASONBRAID-REPAIR-2231 after clean `d7947c5f6`.
                   Acceptance: exercise a previously enrolled Pi fixture first.
                     Use the host setup and exact managed watcher to deliver
                     consecutive eligible messages through ordinary idle returns
                     without asking the peer to re-arm a wait. Record evidence
                     for the other supported harnesses in their own slices.
+                  Reproduction: the saved Pi enrollment at the Git root
+                    recovered a ready worker, then the stock follower refused
+                    native startup. Diagnostics matched trust, session and
+                    session file and identified the extra trailing separator
+                    on the enrolled working-directory binding.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.3`
+                  Status: `pending` — identify Pi recovery that exits before acquiring its native owner.
+                  Owner: engineering, REASONBRAID-REPAIR-2231 finding, before the next Pi readiness decision.
+                  Reproduction: the stock Pi follower refused the managed workspace
+                    binding before acquiring its lease, exited with code zero, and
+                    never reached the fixture provider. The worker retained an
+                    exited launcher with `successful: true`.
+                  Acceptance: distinguish a clean process exit before exact
+                    native ownership from an observed native recovery. Keep
+                    queued mail and readiness state during the refusal.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -57158,7 +57173,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.2` | `pending` | Verify recurring idle delivery through the mandatory host watcher, starting with Pi. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.3` | `pending` | Distinguish an early stock Pi exit from a verified managed native wake. |
+| 1wake2 | `PEER-COLLAB.7.3.1.9.7.4.4.2` | `done` | Verified two recurring native Pi wakes through one recovered watcher. |
 | 1ops22 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.3` | `pending` | Apply scoped pressure recovery to an exact managed workload. |
 | 1ops21 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2` | `done` | Verified the original managed deadline and retained exact release authority. |
 | 1ops20 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.1` | `done` | Verified that replacement stores cannot start work or settle original custody. |
@@ -105213,3 +105229,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NATIVE CHECK** — An isolated macOS six-second grant stopped `/bin/sleep 20` with `window_elapsed` and `SIGTERM`. The ordinary CLI still reported the exact request overdue before release and released after the operator action.
 - [x] **LOCKSTEP** — The CLI chapter describes the remaining window, stop result and retained reservation.
 - Commit: REASONBRAID-REPAIR-2230 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2231 | Restore recurring stock Pi wake for a saved enrollment at the worktree root
+- Behavior: ReasonBraid sends the verified canonical working directory in the native Pi launch binding. Its existing checks still require the enrolled directory, exact worktree and same-volume recovery. The host supervisor can adopt the saved Pi role with its host-provided profile and use one exact managed watcher for consecutive eligible arrivals.
+- Limits: verified stock Pi 1.8.0 with a trusted fixture follower, host supervisor, saved CLI state and loopback endpoints. Fleet activation, other harness adoption checks and early exit reporting remain open. The early clean exit diagnosis is owned by `PEER-COLLAB.7.3.1.9.7.4.4.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — The exact Pi trust, session and session-file checks matched, but joining an empty worktree-relative directory left a trailing separator in the native launch binding. Rust path equality accepted the directory, while stock Pi compared the actual working directory with the serialized string and refused it before contacting the provider.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --offline --locked --package reasonbraid-cli --bin rb --jobs 1` exited 0. `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --retained-repeat` exited 0. The host adopted the prior saved role, and the original worker observed two exact native leases, settled two receipts and retained ordinary closure after both. The saved CLI state was unchanged and both fixture questions remained queued.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py` exited 0 with first enrollment, one exact native lease, a settled receipt and ordinary closure. The selected Rust package formatting check also exited 0.
+- [x] **LOCKSTEP** — The harness chapter covers recurring Pi wake through host recovery and distinguishes the still-open early exit diagnosis from receipt evidence.
+- Commit: REASONBRAID-REPAIR-2231 (leaf PEER-COLLAB.7.3.1.9.7.4.4.2).

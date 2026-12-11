@@ -55,15 +55,24 @@ impl Recovery {
             return Ok(None);
         };
         let root = mailbox_workspace_root()?;
-        let cwd = root.join(workspace);
-        let device = root.metadata().map_err(read_error)?.dev();
-        let valid = workspace
+        let moved = || CliError::state("The enrolled Pi work directory moved.".into());
+        if !workspace
             .components()
             .all(|part| matches!(part, Component::Normal(name) if name != ".git"))
-            && cwd.canonicalize().is_ok_and(|canonical| canonical == cwd)
-            && cwd
-                .metadata()
-                .is_ok_and(|metadata| metadata.is_dir() && metadata.dev() == device)
+        {
+            return Err(moved());
+        }
+        let enrolled_cwd = root.join(workspace);
+        // Pi compares the workspace as a string, including at the repository root.
+        let cwd = enrolled_cwd
+            .canonicalize()
+            .ok()
+            .filter(|canonical| canonical == &enrolled_cwd)
+            .ok_or_else(moved)?;
+        let device = root.metadata().map_err(read_error)?.dev();
+        let valid = cwd
+            .metadata()
+            .is_ok_and(|metadata| metadata.is_dir() && metadata.dev() == device)
             && git_at(&cwd)
                 .args(["rev-parse", "--show-toplevel"])
                 .output()
@@ -73,9 +82,7 @@ impl Recovery {
                         && result.stdout.strip_suffix(b"\n") == Some(root.as_os_str().as_bytes())
                 });
         if !valid {
-            return Err(CliError::state(
-                "The enrolled Pi work directory moved.".into(),
-            ));
+            return Err(moved());
         }
         Ok(Some(LaunchTarget {
             cwd,

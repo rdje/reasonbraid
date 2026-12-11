@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Verify first host enrollment wakes stock Pi through the rebuilt managed listener."""
+"""Verify stock Pi wake through the managed mailbox and host supervisor."""
 
 import argparse
+from contextlib import ExitStack
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,11 +11,13 @@ import shlex
 import shutil
 import signal
 import subprocess
+import sys
 from tempfile import mkdtemp
 from threading import Event, Thread
 from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, WAKE, local_directory, mailbox_fixture, require, timestamp
+from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
 from probe_pi_listener_exit import wait_for, write_json
 
 
@@ -53,8 +56,11 @@ class Provider(BaseHTTPRequestHandler):
                 raise
 
 
-def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enabled):
-    workspace, agent = work / "workspace", work / "agent"
+def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enabled, retained):
+    workspace = work / "workspace"
+    private = fixture_worktree(workspace) if retained else work
+    scope = workspace if retained else ROOT
+    agent = private / "agent"
     extensions = workspace / ".pi/extensions"
     sessions = agent / "sessions"
     extensions.mkdir(parents=True)
@@ -75,22 +81,22 @@ def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enable
             f"export default pi => mailbox(pi, {{ role: {json.dumps(ROLE)}, follow: true }});\n",
             encoding="utf-8",
         )
-    profile = work / "onboarding.json"
+    profile = private / "onboarding.json"
     write_json(profile, {
         "server": mailbox, "tenant_id": tenant, "role": ROLE,
         "grant": {"session": session, "senders": [sender], "kinds": ["question"],
                   "since": timestamp(-60), "expiresAt": timestamp(300)},
-        "recovery": {"agent_directory": str(agent.relative_to(ROOT)), "session_file": str(source.relative_to(ROOT))},
+        "recovery": {"agent_directory": str(agent.relative_to(scope)), "session_file": str(source.relative_to(scope))},
     })
     env = {
         "PATH": os.environ["PATH"], "NO_PROXY": "localhost,127.0.0.1",
         "TMPDIR": str(work), "TMP": str(work), "TEMP": str(work),
         "BUN_INSTALL_CACHE_DIR": str(work / "bun"), "XDG_CACHE_HOME": str(work / "cache"),
         "PI_CODING_AGENT_DIR": str(agent),
-        "REASONBRAID_CLI_STATE": str((work / "cli").relative_to(ROOT)),
-        "REASONBRAID_PI_ONBOARDING_PROFILE": str(profile.relative_to(ROOT)),
+        "REASONBRAID_CLI_STATE": str((private / "cli").relative_to(scope)),
+        "REASONBRAID_PI_ONBOARDING_PROFILE": str(profile.relative_to(scope)),
     }
-    return workspace, source, env
+    return workspace, source, profile, env
 
 
 def seed_session(pi, workspace, source, env, provider, session):
@@ -196,12 +202,13 @@ def verify_relocation(cli, status, work, workspace, source, session):
     print("Stock Pi prepared and adopted the same conversation with its complete history and original listener.")
 
 
-def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, mode):
-    workspace, source, env = prepare(work, provider, mailbox, sender, tenant, session,
-                                     follower_enabled=mode != "unclaimed_owner")
+def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, session, *, mode):
+    retained = mode == "retained_repeat"
+    workspace, source, profile, env = prepare(work, provider, mailbox, sender, tenant, session,
+                                              follower_enabled=mode != "unclaimed_owner", retained=retained)
     seed_session(pi, workspace, source, env, provider, session)
     launches = work / "native-launch.txt"
-    if mode is not None and mode != "relocation":
+    if mode in {"unclaimed_owner", "interrupted_owner", "stopped_worker"}:
         commands = work / "bin"
         commands.mkdir()
         launcher = commands / "pi"
@@ -235,12 +242,54 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, m
     def queued(message):
         return any(row["message_id"] == message for row in json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"])
 
+    def finish_wake(message, count):
+        provider.release.set()
+        wait_for(lambda: launcher_is("exited"), "ordinary exit of the launched Pi process")
+        finished = status()
+        require(finished["pi_wake"]["launcher"]["successful"] and finished["pi_wake"]["retained_phase"] == "closed_idle",
+                "The temporary Pi owner did not restore ordinary closure")
+        require(finished["stream"] == "ready" and finished["owner"] == original["owner"],
+                "The mailbox worker changed during the stock wake")
+        require(receipt("status")["status"] == "idle", "The stock Pi wake left a pending reservation")
+        require(receipt("reserve", message)["status"] == "settled", "The exact arrival's receipt did not settle")
+        require(len(provider.calls) == count, "The stock Pi owner made an unexpected number of requests")
+        request = provider.calls[-1]
+        prompt = next((entry["content"] for entry in reversed(request["messages"]) if entry["role"] == "user"), None)
+        require(WAKE in json.dumps(prompt) and BASELINE in json.dumps(request),
+                "Stock Pi did not run the fixed inbox check in the saved conversation")
+        records = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines()]
+        require(records[0]["id"] == session and records[-1]["data"]["phase"] == "closed_idle",
+                "Pi did not finish in the exact enrolled session file")
+
+    state = profile.parent / "cli" / "state.json"
+    supervisor = ExitStack()
     try:
-        connected = cli("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE)
-        require("Saved the host Pi wake grant" in connected, "Enrollment did not install the first host grant")
-        original = status()
+        if retained:
+            state.parent.mkdir(mode=0o700)
+            write_json(state, {"version": 3, "principals": {
+                ROLE: {"kind": "role", "id": role_id, "tenant": tenant, "server": mailbox},
+            }, "threads": {}})
+            saved_enrollment = state.read_bytes()
+            require(listener_stopped(), "The prior enrollment already had a watcher")
+            cli("listener", "save-wake-profile", "--as", ROLE, "--harness", "pi", "--profile",
+                str(profile.relative_to(workspace)))
+            del env["REASONBRAID_PI_ONBOARDING_PROFILE"]
+            host_env = dict(env, PATH=f"{rb.parent}{os.pathsep}{env['PATH']}")
+            command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+                       "--worktree", "--saved-state-dir", str(state.parent.relative_to(workspace))]
+            supervisor.enter_context(local_supervisor(command, workspace, host_env, work / "host-recovery.log"))
+
+            def adopted():
+                observed = status()
+                return observed if observed["stream"] == "ready" and observed["owner"] is not None else None
+
+            original = wait_for(adopted, "host recovery of the saved Pi enrollment")
+        else:
+            connected = cli("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE)
+            require("Saved the host Pi wake grant" in connected, "Enrollment did not install the first host grant")
+            original = status()
         require(original["stream"] == "ready" and original["pi_wake"]["retained_phase"] == "closed_idle",
-                "The first enrollment did not expose a ready listener and the enrolled ordinary close")
+                "The enrolled role did not expose a ready listener and its ordinary close")
         require(not provider.requested.is_set(), "The worker started Pi before an eligible arrival")
 
         if mode == "relocation":
@@ -308,28 +357,32 @@ def probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, session, *, m
             print("Stock Pi refused a contender and preserved the pending arrival after abrupt native departure.")
             return
 
-        provider.release.set()
-        wait_for(lambda: launcher_is("exited"), "ordinary exit of the launched Pi process")
-        finished = status()
-        require(finished["pi_wake"]["launcher"]["successful"] and finished["pi_wake"]["retained_phase"] == "closed_idle",
-                "The temporary Pi owner did not restore ordinary closure")
-        require(finished["stream"] == "ready" and finished["owner"] == original["owner"],
-                "The mailbox worker changed during the stock wake")
-        require(receipt("status")["status"] == "idle", "The stock Pi wake left a pending reservation")
-        require(receipt("reserve", message)["status"] == "settled", "The exact arrival's receipt did not settle")
-        require(len(provider.calls) == 1 and WAKE in json.dumps(provider.calls[0])
-                and BASELINE in json.dumps(provider.calls[0]),
-                "The stock Pi owner did not execute exactly one fixed inbox check")
-        records = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines()]
-        require(records[0]["id"] == session and records[-1]["data"]["phase"] == "closed_idle",
-                "Pi did not finish in the exact enrolled session file")
-        require(queued(message), "Pi wake lost the queued message")
+        finish_wake(message, 1)
+        if retained:
+            provider.release.clear()
+            provider.requested.clear()
+            later = arrive()
+            wait_for(provider.requested.is_set, "the second stock Pi model request from idle")
+            wait_for(lambda: launcher_is("native_owner_confirmed"), "the worker's second verified native Pi owner")
+            second = receipt("status")
+            require(later != message and second["status"] == "pending" and second["receipt"]["message_id"] == later,
+                    "The standing watcher did not reserve the exact second arrival")
+            finish_wake(later, 2)
+            require(queued(later) and state.read_bytes() == saved_enrollment,
+                    "Recurring stock Pi wake lost mail or changed the saved enrollment")
+        require(queued(message), "Pi wake lost the original queued message")
     finally:
         provider.release.set()
-        if (work / "cli/state.json").is_file():
-            cli("listener", "stop", "--as", ROLE)
-            wait_for(listener_stopped, "the fixture listener and supervisor to stop")
-    print("Stock Pi first enrollment launched and settled one wake with an exact native lease and ordinary close.")
+        try:
+            supervisor.close()
+        finally:
+            if state.is_file():
+                cli("listener", "stop", "--as", ROLE)
+                wait_for(listener_stopped, "the fixture listener and supervisor to stop")
+    if retained:
+        print("The host adopted the saved Pi enrollment and the same watcher settled two stock Pi wakes across ordinary closes.")
+    else:
+        print("Stock Pi first enrollment launched and settled one wake with an exact native lease and ordinary close.")
 
 
 def main():
@@ -343,6 +396,8 @@ def main():
                       help="verify explicit listener stop during a pending stock wake")
     mode.add_argument("--relocation", action="store_const", const="relocation", dest="mode",
                       help="verify stock preparation and adoption after a work directory move")
+    mode.add_argument("--retained-repeat", action="store_const", const="retained_repeat", dest="mode",
+                      help="exercise consecutive native wakes from a previously saved enrollment")
     args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     pi = shutil.which("pi")
@@ -360,7 +415,7 @@ def main():
         thread = Thread(target=provider.serve_forever)
         thread.start()
         try:
-            probe(rb, pi, work, provider, mailbox, arrive, sender, tenant, str(uuid4()), mode=args.mode)
+            probe(rb, pi, work, provider, mailbox, arrive, role, sender, tenant, str(uuid4()), mode=args.mode)
         finally:
             provider.release.set()
             provider.shutdown()

@@ -1528,6 +1528,11 @@ and any launcher observation. The rebuilt listener reported
 control. The stock enrollment check verified a confirmed native owner
 and an ordinary exit after one wake. Shared activation remains pending.
 
+A clean process exit can occur before Pi acquires its native lease.
+`launcher.successful` currently reflects the exit status. Use the exact
+native lease and wake receipt to confirm delivery. Earlier exit reporting
+is tracked in `PEER-COLLAB.7.3.1.9.7.4.4.3`.
+
 #### Check the first enrolled Pi wake
 
 The checkout probe enrolls a stock Pi session with a completed
@@ -1571,6 +1576,25 @@ queued. Profile reconciliation leaves the listener stopped.
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker
 ```
+
+#### Check recurring Pi wake after host recovery
+
+The host supervisor recovered a previously enrolled Pi role from its
+saved CLI state and applied the host-provided wake profile. The enrolled
+working directory matched Pi's canonical path at the root of the
+worktree. After the first eligible arrival, stock Pi ran the fixed inbox
+check and returned to ordinary closure. The same managed watcher admitted
+the second arrival, and each wake settled its exact receipt. The saved
+enrollment and both queued messages stayed in place.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --retained-repeat
+```
+
+This check uses stock Pi 1.8.0, a fixture worktree and a host
+supervisor pointed at loopback mail and model endpoints. The probe
+starts from a retained ordinary-close fixture and observes the two later
+returns through Pi. Fleet activation remains pending.
 
 #### Configure the trusted Pi extension with an inline grant
 

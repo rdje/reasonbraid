@@ -3414,7 +3414,7 @@ window is still available and that it is ready. An expired check-in
 returns the reservation to the allocator for review against the current
 holder and actual release evidence.
 
-#### Record exclusive work windows with the local host coordinator
+#### Record shared or exclusive work windows with the local host coordinator
 
 On macOS, the trusted host operator can use the checkout coordinator for
 one shared host queue. Prepare its owner-only directory in the same
@@ -3431,6 +3431,18 @@ python3 -B deploy/coordinate_host.py status
 python3 -B deploy/coordinate_host.py grant
 ```
 
+The example requests an exclusive window. Use `--shared` for work that
+can overlap with other jobs on the host. Previously saved requests and
+grants retain their exclusive terms after an upgrade.
+
+```bash
+request_id=$(uuidgen)
+python3 -B deploy/coordinate_host.py submit "$request_id" \
+  --role "$PEER_ROLE_ID" --duration-seconds 240 --peak-bytes 536870912 --shared
+python3 -B deploy/coordinate_host.py grant
+python3 -B deploy/coordinate_host.py status
+```
+
 Keep the request UUID when retrying a submission. Reusing the UUID with
 the same terms retrieves the existing request. Use `--earliest` with an
 explicit UTC offset to defer eligibility, such as `2026-12-11T00:15:00Z`.
@@ -3440,17 +3452,21 @@ grant.
 
 The coordinator selects the oldest eligible request. It checks physical
 memory use and macOS memory pressure immediately before admission. The
-default cap is 86% of physical RAM, including the requested additional
-peak. `grant --max-used-percent PERCENT` accepts a whole percentage from
+default cap is 86% of physical RAM. It adds the full reserved peak of each
+unreleased grant and the candidate's peak to the measured host use.
+`grant --max-used-percent PERCENT` accepts a whole percentage from
 1 through 88. The host ceiling is 88%, and the projection may equal the
 selected cap when memory pressure is normal.
 Missing memory evidence, elevated pressure or insufficient headroom
-leaves the request waiting. A single database transaction admits one
-holder across coordinator processes using this checkout.
+leaves the request waiting. Database transactions serialize admission.
+Compatible shared grants can overlap within the cap. An eligible exclusive
+request waits for all held grants to release before it starts.
 
 Copy `grant_id` from the grant. Record actual start and actual release
 using that revision. `status --request` shows the stored request,
 admission evidence and recorded times. Times are Unix epoch seconds.
+The general status output lists all active grants in `holders`. The
+compatibility field `holder` contains the first active grant when present.
 
 ```bash
 python3 -B deploy/coordinate_host.py start "$GRANT_ID"
@@ -3458,9 +3474,9 @@ python3 -B deploy/coordinate_host.py status --request "$request_id"
 python3 -B deploy/coordinate_host.py release "$GRANT_ID"
 ```
 
-An overdue grant remains the current holder until that exact grant is
-released. A repeat release returns the saved result and preserves any
-newer holder. The process records the operator's observations. The
+An overdue grant remains active and retains its budget until that exact
+grant is released. A repeat release returns the saved result and preserves
+the other holders. The process records the operator's observations. The
 operator and peer still coordinate actual execution and the handoff.
 
 #### Admit an exact peer request from a coordinator mailbox
@@ -3471,7 +3487,7 @@ sender independently.
 
 ```bash
 rb mailbox send "$COORDINATOR_MAILBOX" --kind other \
-  '{"type":"reasonbraid.host.request.v1","duration_seconds":240,"peak_bytes":1073741824,"pausable":true}'
+  '{"type":"reasonbraid.host.request.v1","duration_seconds":240,"peak_bytes":1073741824,"pausable":true,"shared":true}'
 ```
 
 The host operator prepares the same owner-only host queue and a private
@@ -3489,8 +3505,10 @@ python3 -B deploy/coordinate_host_mailbox.py "$MESSAGE_ID" \
 ```
 
 `MAILBOX_STATE_DIR` is relative to the checkout. Repeat `--allow-role`
-for additional authorized peers. Optional request fields are `pausable`
-and `earliest`, an ISO 8601 timestamp with an explicit UTC offset.
+for additional authorized peers. Optional request fields are the Booleans
+`pausable` and `shared`, and `earliest`, an ISO 8601 timestamp with an
+explicit UTC offset. Set `shared` to `true` for compatible work. The
+default requests an exclusive window.
 Intake reads the pinned mailbox, verifies its binding again, and admits
 the server-recorded sender only when approved. A repeat of the same
 message returns the original queue entry. The queue retains the message
@@ -3514,7 +3532,8 @@ python3 -B deploy/coordinate_host_mailbox.py --deliver-grant "$GRANT_ID" \
 The operator command sends a `reasonbraid.host.grant.v1` message of kind
 `other` to the recorded requester. Its body contains the original
 `source_message`, `request_id`, `grant_id`, `granted_at` and `expected_end`.
-Both times are Unix epoch seconds. The command records the mailbox's
+For a shared window it also carries `shared: true`. Both times are Unix
+epoch seconds. The command records the mailbox's
 accepted message ID and returns it as `notice_message`.
 
 If the delivery result is unconfirmed, retry with the same `GRANT_ID`.

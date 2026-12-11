@@ -21,6 +21,18 @@ from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
 
 
+def restore_single_grant_schema(path, version):
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("DROP TRIGGER compatible_grant_insert")
+        db.execute("DROP TRIGGER compatible_grant_update")
+        db.execute("DROP INDEX held_grants")
+        db.execute("ALTER TABLE requests DROP COLUMN shared")
+        db.execute(f"CREATE UNIQUE INDEX one_held_grant ON requests((1)) WHERE {HELD}")
+        if version < 4:
+            db.execute("DROP TABLE mailbox_grant_reports")
+        db.execute(f"PRAGMA user_version = {version}")
+
+
 def probe(work):
     state, queue, legacy, previous = (work / name for name in ("mailbox", "queue", "legacy", "previous"))
     for path in (state, queue, legacy, previous):
@@ -40,12 +52,14 @@ def probe(work):
     ordinary = message(allowed, {"type": "unrelated"})
     forged = message(outsider, {**terms, "role": allowed})
     spoofed = message(allowed, {**terms, "role": outsider})
+    invalid_sharing = message(allowed, {**terms, "shared": "true"})
     good = message(allowed, terms)
-    incoming = [forged, spoofed, good]
+    incoming = [forged, spoofed, invalid_sharing, good]
     pages = []
     notices = []
     receipt = {"message_id": f"msg_{uuid4().hex}", "sender_id": recipient, "recipient_role": allowed,
                "kind": "other", "reply_to": None, "replayed": True}
+    shared_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
     rebind = Event()
     state_file = state / "state.json"
 
@@ -98,6 +112,8 @@ def probe(work):
                 self.send_error(503)
             elif data == notices[0]:
                 self.send_json(200, receipt)
+            elif len(notices) == 3:
+                self.send_json(201, shared_receipt)
             else:
                 self.send_error(409)
 
@@ -148,6 +164,7 @@ def probe(work):
                     "An unverified binding reached the network")
             require("outside" in intake(forged, expected=2), "A claimed identity replaced the recorded sender")
             require("scheduling fields" in intake(spoofed, expected=2), "A body was allowed to supply a role")
+            require("scheduling fields" in intake(invalid_sharing, expected=2), "A string was accepted as a sharing mode")
             require("scheduling fields" in intake(ordinary, expected=2) and not (queue / DATABASE).exists(),
                     "An ordinary or refused message reached the queue")
             rebind.set()
@@ -175,7 +192,7 @@ def probe(work):
             with queue_database(relative_queue, change=False) as db:
                 retained = status(db, None, accepted["request"]["submitted_at"])
                 source = db.execute(source_query).fetchall()
-            require(retained == {"holder": None, "queue": [accepted["request"]]},
+            require(retained == {"holder": None, "holders": [], "queue": [accepted["request"]]},
                     "Intake granted work or changed the number of queued requests")
             require([tuple(row) for row in source] == expected_source,
                     "Durable replay or conflicting intake changed the accepted mailbox source")
@@ -269,9 +286,7 @@ def probe(work):
             require(deliver(grant_id) == accepted_notice and len(notices) == 2,
                     "Delivery replay failed to use the settled receipt")
 
-            with closing(sqlite3.connect(queue / DATABASE)) as db, db:
-                db.execute("DROP TABLE mailbox_grant_reports")
-                db.execute("PRAGMA user_version = 3")
+            restore_single_grant_schema(queue / DATABASE, 3)
             first_release = report("release")
             mismatched_sender = report("start", sender=outsider)
             mismatched_parent = report("start", parent=ordinary["message_id"])
@@ -302,12 +317,18 @@ def probe(work):
                     and released["request"]["released_at"] is not None and not released["replayed"],
                     "The exact holder reply did not release its grant")
             incoming.remove(first_release)
-            later = message(allowed, terms)
+            restore_single_grant_schema(queue / DATABASE, 4)
+            later = message(allowed, {**terms, "shared": True})
             incoming.append(later)
             appended = intake(later)["request"]
+            require(appended["shared"], "Mailbox intake discarded the request's explicit sharing mode")
             with queue_database(relative_queue, change=True) as db:
                 new_holder = grant(db, 86, appended["submitted_at"], lambda: memory,
                                    lambda: appended["submitted_at"])["request"]
+            shared_notice = deliver(new_holder["grant_id"])
+            require(shared_notice["notice_message"] == shared_receipt["message_id"] and not shared_notice["replayed"]
+                    and json.loads(notices[2]["body"])["shared"] is True,
+                    "The coordinator lost the authenticated shared grant notice")
             pages.clear()
             require(apply_report(first_release) == {**released, "replayed": True} and not pages,
                     "A retained release could not replay after acknowledgement and a later grant")
@@ -316,7 +337,7 @@ def probe(work):
             with queue_database(relative_queue, change=False) as db:
                 snapshot = status(db, None, appended["submitted_at"])
             require(snapshot["holder"] == new_holder, "A stale report changed the newer holder")
-            require("no longer current" in deliver(grant_id, expected=2) and len(notices) == 2,
+            require("no longer current" in deliver(grant_id, expected=2) and len(notices) == 3,
                     "A released grant reached the mailbox service")
         finally:
             server.shutdown()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maintain the trusted host operator's durable, exclusive work queue."""
+"""Maintain a durable work queue and memory reservations for one host."""
 
 import argparse
 from contextlib import closing, contextmanager
@@ -22,7 +22,7 @@ STATE_DIRECTORY = ".project-data/host-coordinator"
 DATABASE = "windows.sqlite3"
 SIDECARS = tuple(DATABASE + suffix for suffix in ("-journal", "-wal", "-shm"))
 GRANT_REPORTS_SCHEMA_VERSION = 4
-SCHEMA_VERSION = GRANT_REPORTS_SCHEMA_VERSION
+SCHEMA_VERSION = 5
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -124,6 +124,22 @@ def check_sidecars(directory):
             os.close(descriptor)
 
 
+def add_shared_grants(db):
+    db.execute("ALTER TABLE requests ADD COLUMN shared INTEGER NOT NULL DEFAULT 0 CHECK(shared IN (0, 1))")
+    db.execute("DROP INDEX one_held_grant")
+    db.execute(f"CREATE INDEX held_grants ON requests(position) WHERE {HELD}")
+    for event, operation in (("INSERT", "insert"), ("UPDATE OF grant_id, released_at, shared", "update")):
+        db.execute(f"""
+            CREATE TRIGGER compatible_grant_{operation} BEFORE {event} ON requests
+            WHEN NEW.grant_id IS NOT NULL AND NEW.released_at IS NULL
+                 AND EXISTS (SELECT 1 FROM requests WHERE {HELD} AND position IS NOT NEW.position
+                             AND (shared = 0 OR NEW.shared = 0))
+            BEGIN
+                SELECT RAISE(ABORT, 'Exclusive host grant conflicts with an active grant.');
+            END
+        """)
+
+
 @contextmanager
 def queue_database(state_dir, *, change, create=False):
     path = local_path(state_dir)
@@ -177,7 +193,9 @@ def queue_database(state_dir, *, change, create=False):
                                 db.execute("ALTER TABLE mailbox_requests ADD COLUMN notice_message_id TEXT")
                                 db.execute("CREATE UNIQUE INDEX one_grant_notice ON mailbox_requests(notice_message_id) "
                                            "WHERE notice_message_id IS NOT NULL")
-                            db.execute(MAILBOX_GRANT_REPORTS)
+                            if version < GRANT_REPORTS_SCHEMA_VERSION:
+                                db.execute(MAILBOX_GRANT_REPORTS)
+                            add_shared_grants(db)
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -194,6 +212,7 @@ def describe(row, now):
         return None
     result = dict(row)
     result["pausable"] = bool(row["pausable"])
+    result["shared"] = bool(result.get("shared", False))
     result["admission"] = None if row["admission"] is None else json.loads(row["admission"])
     if row["released_at"] is not None:
         state = "released"
@@ -208,8 +227,8 @@ def describe(row, now):
     return {**result, "state": state}
 
 
-def holder(db):
-    return db.execute(f"SELECT * FROM requests WHERE {HELD}").fetchone()
+def held_grants(db):
+    return db.execute(f"SELECT * FROM requests WHERE {HELD} ORDER BY position").fetchall()
 
 
 def request_row(db, request_id):
@@ -221,18 +240,18 @@ def grant_row(db, grant_id):
 
 
 def submit(db, args, now):
-    fields = (args.role, args.duration_seconds, args.peak_bytes, args.earliest, args.pausable)
+    fields = (args.role, args.duration_seconds, args.peak_bytes, args.earliest, args.pausable, args.shared)
     prior = request_row(db, args.request_id)
     if prior is not None:
-        saved = tuple(prior[key] for key in ("role", "duration_seconds", "peak_bytes", "earliest_at", "pausable"))
+        saved = tuple(prior[key] for key in ("role", "duration_seconds", "peak_bytes", "earliest_at", "pausable", "shared"))
         if saved != fields:
             raise ValueError("The request ID is already bound to different terms.")
         return {"request": describe(prior, now), "replayed": True}
     if max(now, args.earliest) + args.duration_seconds > MAX_SQL_INTEGER:
         raise ValueError("The requested duration exceeds the timestamp storage range.")
     db.execute("""
-        INSERT INTO requests (request_id, role, duration_seconds, peak_bytes, earliest_at, pausable, submitted_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO requests (request_id, role, duration_seconds, peak_bytes, earliest_at, pausable, shared, submitted_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     """, (args.request_id, *fields, now))
     return {"request": describe(request_row(db, args.request_id), now), "replayed": False}
 
@@ -256,12 +275,18 @@ def grant(db, max_used_percent, now, read_memory, clock):
     require_memory_cap(max_used_percent)
     if db is None:
         return {"decision": "no_waiting_request"}
-    active = holder(db)
-    if active is not None:
-        return {"decision": "held", "request": describe(active, now)}
+    active = held_grants(db)
+    if active and not active[0]["shared"]:
+        return {"decision": "held", "request": describe(active[0], now)}
     candidate = db.execute(f"""
         SELECT * FROM requests WHERE {QUEUED} AND earliest_at <= ? ORDER BY position LIMIT 1
     """, (now,)).fetchone()
+    if active and (candidate is None or not candidate["shared"]):
+        report = {"decision": "held", "request": describe(active[0], now),
+                  "holders": [describe(row, now) for row in active]}
+        if candidate is not None:
+            report["waiting_request"] = describe(candidate, now)
+        return report
     if candidate is None:
         next_time = db.execute(f"SELECT min(earliest_at) FROM requests WHERE {QUEUED}").fetchone()[0]
         return {"decision": "no_waiting_request"} if next_time is None else {
@@ -272,9 +297,11 @@ def grant(db, max_used_percent, now, read_memory, clock):
     except (OSError, RuntimeError, ValueError):
         return {"decision": "memory_unavailable", "request": describe(candidate, now)}
     sampled_at = max(now, int(clock()))
-    estimate = memory.used_bytes + candidate["peak_bytes"]
+    reserved_peak = sum(row["peak_bytes"] for row in active)
+    estimate = memory.used_bytes + reserved_peak + candidate["peak_bytes"]
     evidence = {"metric": memory.metric, "used_bytes": memory.used_bytes, "total_bytes": memory.total_bytes,
                 "pressure_level": memory.pressure_level, "projected_used_bytes": estimate,
+                "reserved_peak_bytes": reserved_peak,
                 "max_used_percent": max_used_percent, "sampled_at": sampled_at}
     if memory.pressure_level != 1:
         return {"decision": "memory_pressure", "request": describe(candidate, now), "memory": evidence}
@@ -323,9 +350,10 @@ def status(db, request_id, now):
     if request_id is not None:
         return {"request": describe(None if db is None else request_row(db, request_id), now)}
     if db is None:
-        return {"holder": None, "queue": []}
+        return {"holder": None, "holders": [], "queue": []}
+    active = [describe(row, now) for row in held_grants(db)]
     rows = db.execute(f"SELECT * FROM requests WHERE {QUEUED} ORDER BY position")
-    return {"holder": describe(holder(db), now), "queue": [describe(row, now) for row in rows]}
+    return {"holder": active[0] if active else None, "holders": active, "queue": [describe(row, now) for row in rows]}
 
 
 def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory, clock=time.time):
@@ -338,7 +366,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     request.add_argument("--peak-bytes", required=True, type=positive_integer, help="estimated additional physical RAM")
     request.add_argument("--earliest", default=0, type=offset_timestamp, help="earliest start with an explicit UTC offset")
     request.add_argument("--pausable", action="store_true", help="record that the peer can pause the requested job")
-    inspect = commands.add_parser("status", help="read the current holder and queue without acquiring a grant")
+    request.add_argument("--shared", action="store_true", help="allow overlap with other compatible shared work")
+    inspect = commands.add_parser("status", help="read the current holders and queue without acquiring a grant")
     inspect.add_argument("--request", type=identifier, help="look up one request, including its released grant")
     admit = commands.add_parser("grant", help="admit the oldest eligible request using fresh host memory evidence")
     admit.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,

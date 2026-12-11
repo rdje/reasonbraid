@@ -52,6 +52,24 @@ def probe(work):
         return ["submit", request_id, "--role", f"rol_{uuid4()}", "--duration-seconds", str(duration),
                 "--peak-bytes", str(peak)]
 
+    def competing_grants(*arguments, now=base, available=300):
+        invocation = command(["grant", *arguments], now, available, 1)
+        with (subprocess.Popen(invocation, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True) as one,
+              subprocess.Popen(invocation, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True) as two):
+            decisions = []
+            for child in (one, two):
+                try:
+                    output, error = child.communicate(timeout=8)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.communicate()
+                    raise
+                require(child.returncode == 0, error)
+                decisions.append(json.loads(output))
+        return decisions
+
     refused = run("grant", "--max-used-percent", "89", exit_code=2)
     require("between 1 and 88" in refused and not any(work.iterdir()),
             "An excessive cap reached the queue database")
@@ -94,19 +112,7 @@ def probe(work):
             and over_ceiling["memory"]["projected_used_bytes"] == 881,
             "A grant exceeded the hard physical-memory ceiling")
 
-    arguments = command(["grant", "--max-used-percent", "88"], base, 280, 1)
-    with (subprocess.Popen(arguments, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as one,
-          subprocess.Popen(arguments, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as two):
-        decisions = []
-        for child in (one, two):
-            try:
-                output, error = child.communicate(timeout=8)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.communicate()
-                raise
-            require(child.returncode == 0, error)
-            decisions.append(json.loads(output))
+    decisions = competing_grants("--max-used-percent", "88", available=280)
     granted, held = sorted(decisions, key=lambda report: report["decision"])
     grant = granted["request"]["grant_id"]
     require(granted["decision"] == "granted" and held["decision"] == "held"
@@ -143,6 +149,51 @@ def probe(work):
             and not run("status", now=base + 127)["queue"], "Status lost release history or retained a withdrawn request")
     run("release", next_request["grant_id"], now=base + 128)
     require(run("status", now=base + 129)["holder"] is None, "The final exact release did not clear the holder")
+
+    shared_one, shared_two, waiting, exclusive, later = (str(uuid4()) for _ in range(5))
+    window = base + 150
+    first_shared_args = submission(shared_one, 60)
+    run(*first_shared_args, "--shared", now=window)
+    run(*submission(shared_two, 70), "--shared", now=window)
+    run(*submission(waiting, 50), "--shared", now=window)
+    require("different terms" in run(*first_shared_args, now=window, exit_code=2),
+            "A replay changed the request's sharing mode")
+    reports = sorted(competing_grants(now=window), key=lambda report: report["request"]["position"])
+    first_grant, second_grant = (report["request"]["grant_id"] for report in reports)
+    require([report["decision"] for report in reports] == ["granted", "granted"]
+            and [report["request"]["request_id"] for report in reports] == [shared_one, shared_two]
+            and reports[1]["memory"]["reserved_peak_bytes"] == 60,
+            "Concurrent operators did not retain both shared grants and their reservation evidence")
+    snapshot = run("status", now=window)
+    require([row["grant_id"] for row in snapshot["holders"]] == [first_grant, second_grant]
+            and snapshot["holder"] == snapshot["holders"][0], "Status lost one of the active grants")
+    refusal = run("grant", now=window)
+    require(refusal["decision"] == "insufficient_headroom"
+            and refusal["memory"]["reserved_peak_bytes"] == 130
+            and refusal["memory"]["projected_used_bytes"] == 880,
+            "Admission overcommitted the selected cap against held peak reservations")
+    run("start", first_grant, now=window + 1)
+    run("start", second_grant, now=window + 2)
+    run("release", second_grant, now=window + 3)
+    replacement = run("grant", now=window + 4)["request"]
+    require(replacement["request_id"] == waiting, "Releasing one shared grant did not free its capacity")
+    require(run("release", second_grant, now=window + 5)["replayed"]
+            and [row["grant_id"] for row in run("status", now=window + 5)["holders"]]
+                == [first_grant, replacement["grant_id"]], "A release replay displaced a different shared grant")
+
+    run(*submission(exclusive, 10), now=window + 6)
+    run(*submission(later, 10), "--shared", now=window + 6)
+    refused = run("grant", now=window + 7)
+    require(refused["decision"] == "held" and refused["waiting_request"]["request_id"] == exclusive,
+            "A waiting exclusive grant overlapped shared work or lost its queue position")
+    run("release", first_grant, now=window + 8)
+    require(run("grant", now=window + 9)["decision"] == "held",
+            "An exclusive grant overlapped the remaining shared grant")
+    run("release", replacement["grant_id"], now=window + 10)
+    exclusive_grant = run("grant", now=window + 11)["request"]
+    require(exclusive_grant["request_id"] == exclusive and not exclusive_grant["shared"]
+            and run("grant", now=window + 12)["decision"] == "held",
+            "An exclusive grant did not block later shared admission")
 
 
 if __name__ == "__main__":

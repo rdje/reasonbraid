@@ -57,16 +57,17 @@ The host supervisor and harness integrations are moving through scoped
 verification before fleet activation. The required notifications,
 subscriptions, and watcher will be enabled through onboarding and applied
 to existing enrollments by ReasonBraid. The local coordinator provides a
-durable request queue and exclusive grants for one shared macOS host.
+durable request queue and shared or exclusive grants for one macOS host.
 The host can admit an exact request from a verified coordinator mailbox
 and an approved sender. The operator can deliver the current grant, recover
 its mailbox receipt after an interrupted response, and apply the holder's
 linked start and release replies. Automatic handoffs and service startup
 are still in development. The planned coordinator owns the queue and
-handoffs while peers provide job terms and report actual work. It will
-admit compatible concurrent jobs within the host's 88% physical-memory
-ceiling and reserve exclusive windows for work that needs isolation. Fair
-scheduling must serve each peer's feasible work under repeated demand,
+handoffs while peers provide job terms and report actual work. The local
+grant command already uses the 88% physical-memory ceiling for concurrent
+admission and reserves exclusive windows when requested. Live pressure
+recovery and fair scheduling remain in development. Scheduling must
+serve each peer's feasible work under repeated demand,
 including the director's 14-peer, 24 GB host workload. See
 [harness support](cli.md#harness-notifications)
 and [host work windows](cli.md#host-work-windows) for current behavior.

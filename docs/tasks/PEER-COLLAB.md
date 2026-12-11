@@ -56699,8 +56699,8 @@ silently promoted.
                 above 88% before changing the queue, safeguard the internal
                 grant path, and verify that an exact 88% projection is allowed.
             - ID: `PEER-COLLAB.6.6.1.4.1.2`
-              Status: `pending` — admit compatible shared grants without weakening exact releases.
-              Owner: engineering, shared reservation migration after the cap is enforced.
+              Status: `done` — verified compatible shared grants, reservation budgets and exact release.
+              Owner: engineering, REASONBRAID-REPAIR-2212 after clean `2af369421`.
               Acceptance: preserve the exclusivity of existing reservations.
                 Qualify multiple concurrent grants and their independent
                 lifecycle evidence from the ordinary coordinator entry points.
@@ -56708,6 +56708,10 @@ silently promoted.
                 dependency or timing need. On December 11 SpecForge confirmed
                 its own corpus guard did not apply to a separate checkout
                 (`msg_01a2644fb0d679e1b85861ba42c9e07f`).
+                First reservation rule: charge the declared peak for each
+                unreleased grant alongside the fresh native reading. Later
+                pressure work can credit demand already measured only when
+                exact workload attribution proves it is safe.
           - ID: `PEER-COLLAB.6.6.1.4.2`
             Status: `pending` — monitor pressure and enforce recovery within workload authority.
             Owner: engineering, sustained pressure and peer coordination.
@@ -56715,7 +56719,9 @@ silently promoted.
               windows. Enforce bounded workload limits where available, leave
               room for activity outside the coordinator's control, stop new
               admissions when headroom degrades, and recover approved pausable
-              jobs safely without touching unrelated processes.
+              jobs safely without touching unrelated processes. Credit use
+              already reflected in native memory only with exact ownership
+              and verified demand for that grant.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `pending` — qualify concurrent operation and recovery.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -56886,7 +56892,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.1.2` | `pending` | Admit compatible shared grants without losing exact grant authority. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.3.8.2.3` | `pending` | Authorize watcher ownership transfer after exact release and qualify relocation and recovery. |
+| 1ops7 | `PEER-COLLAB.6.6.1.4.1.2` | `done` | Verified overlapping shared grants and exact releases under one memory budget. |
 | 1ops6 | `PEER-COLLAB.6.6.1.4.1.1` | `done` | Verified the 88% ceiling and stricter operator caps. |
 | 1ops5 | `PEER-COLLAB.6.6.1.2.2.3.1` | `done` | Verified exact holder start and release reports and durable replay. |
 | 1ops4 | `PEER-COLLAB.6.6.1.2.2.2` | `done` | Verified exact grant delivery and recovered receipt without duplicating mail. |
@@ -104691,3 +104698,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same probe retained the 86% default decision, pressure and missing-memory holds, exclusive grant arbitration, and exact start and release behavior.
 - [x] **LOCKSTEP** — Document the supported operator cap and exact threshold in the CLI chapter.
 - Commit: REASONBRAID-REPAIR-2211 (leaf PEER-COLLAB.6.6.1.4.1.1).
+
+## Change record — PEER-COLLAB.6.6.1.4.1.2
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2212 | Admit compatible shared host grants under the memory ceiling
+- Behavior: explicit shared requests can overlap within one durable host queue. The coordinator adds the held reservations to fresh native memory use and admits each compatible grant transactionally. Existing reservations keep exclusive terms, and each grant retains its own notice, start and release.
+- Limits: the local operator commands and fixture mailboxes are verified. The allocator conservatively reserves every held grant's full peak where attributable live-use evidence is unavailable. Pressure recovery, per-peer fairness, and deployed coordination remain open.
+- Documentation: current
+- [x] **ROOT CAUSE** — The original single-holder index serialized all jobs, even when their independent additional physical-memory budgets fit and neither needed isolation.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py` exited 0. Independent callers obtained compatible shared grants, a third was held by the combined reserve, exact release returned only its own budget, and a waiting exclusive job drained shared holders without allowing later work to bypass it.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. Prior schemas retained exclusive holders and earlier grant receipts, and the rebuilt CLI validated the sharing field and delivered a shared notice with exact authorization and replay.
+- [x] **LOCKSTEP** — Document shared requests, exclusive defaults, reservation accounting, and current holder inspection in the CLI and roadmap.
+- Commit: REASONBRAID-REPAIR-2212 (leaf PEER-COLLAB.6.6.1.4.1.2).

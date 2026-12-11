@@ -26,7 +26,7 @@ REQUEST_TYPE = "reasonbraid.host.request.v1"
 GRANT_TYPE = "reasonbraid.host.grant.v1"
 REPORT_TYPE = "reasonbraid.host.report.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
-OPTIONAL_FIELDS = {"earliest", "pausable"}
+OPTIONAL_FIELDS = {"earliest", "pausable", "shared"}
 
 
 def message_id(value):
@@ -91,13 +91,14 @@ def request_terms(message, wanted, allowed):
     if (not isinstance(data, dict) or not REQUIRED_FIELDS <= data.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS
             or data["type"] != REQUEST_TYPE or type(data["duration_seconds"]) is not int
             or type(data["peak_bytes"]) is not int or type(data.get("pausable", False)) is not bool
+            or type(data.get("shared", False)) is not bool
             or ("earliest" in data and not isinstance(data["earliest"], str))):
         raise ValueError("Invalid host request type or scheduling fields.")
     return argparse.Namespace(request_id=str(UUID(wanted[4:])), role=sender,
                               duration_seconds=positive_integer(data["duration_seconds"]),
                               peak_bytes=positive_integer(data["peak_bytes"]),
                               earliest=offset_timestamp(data["earliest"]) if "earliest" in data else 0,
-                              pausable=data.get("pausable", False))
+                              pausable=data.get("pausable", False), shared=data.get("shared", False))
 
 
 @contextmanager
@@ -147,6 +148,8 @@ def send_grant(executable, authority, active, source_message, env):
     grant_id = active["grant_id"]
     body = {"type": GRANT_TYPE, "source_message": source_message,
             **{field: active[field] for field in ("request_id", "grant_id", "granted_at", "expected_end")}}
+    if active["shared"]:
+        body["shared"] = True
     command = [str(executable), "mailbox", "send", active["role"], f"--as={authority['role_id']}",
                f"--server={authority['server']}", "--kind=other", f"--idempotency-key=host-grant-v1-{grant_id}", "--json"]
     try:

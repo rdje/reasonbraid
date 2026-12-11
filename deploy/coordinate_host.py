@@ -572,7 +572,7 @@ def record_grant(db, candidate, sampled_at, evidence):
     return describe(request_row(db, candidate["request_id"]), sampled_at)
 
 
-def bounded_overlap(db, report, memory, max_used_percent, reserved_peak):
+def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign):
     forecast = report["wait"]["forecast"]
     if forecast is None or memory is None or memory["pressure_level"] != 1 or "protection" not in report:
         return report
@@ -584,7 +584,7 @@ def bounded_overlap(db, report, memory, max_used_percent, reserved_peak):
         return report
     candidate = next_candidate(db, sampled_at, min(peak_limit, MAX_SQL_INTEGER),
                                spare_peak=min(spare_peak, MAX_SQL_INTEGER), duration_limit=duration_limit)
-    if candidate is None:
+    if candidate is None or (can_assign is not None and not can_assign(candidate)):
         return report
     overlap = {"protected_request_id": report["protection"]["request_id"],
                "finish_before": forecast["at"], "release_grant_ids": forecast["release_grant_ids"]}
@@ -597,7 +597,7 @@ def bounded_overlap(db, report, memory, max_used_percent, reserved_peak):
     return result
 
 
-def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=False):
+def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=False, can_assign=None):
     require_memory_cap(max_used_percent)
     if db is None:
         return {"decision": "no_waiting_request"}
@@ -612,6 +612,8 @@ def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=Fals
         if candidate["earliest_at"] > now:
             return {"decision": "waiting_for_earliest", "earliest_at": candidate["earliest_at"],
                     "protection": protected}
+    if candidate is not None and can_assign is not None and not can_assign(candidate):
+        return {"decision": "queue_scope_hold"}
     memory = sample_host_memory(read_memory, now, clock) if candidate is not None else None
     details = {}
     if memory is not None:
@@ -623,11 +625,14 @@ def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=Fals
         if infeasible:
             details["infeasible"] = {"max_peak_bytes": peak_limit, "requests": [dict(row) for row in infeasible]}
             previous = candidate
-            if protected is not None and candidate["peak_bytes"] > peak_limit:
+            infeasible_turn = protected is not None and candidate["peak_bytes"] > peak_limit
+            if protected is None or infeasible_turn:
+                candidate = next_candidate(db, now, peak_limit)
+                if candidate is not None and can_assign is not None and not can_assign(candidate):
+                    return {"decision": "queue_scope_hold"}
+            if infeasible_turn:
                 clear_turn(db, protected["request_id"])
                 protected = None
-            if protected is None:
-                candidate = next_candidate(db, now, peak_limit)
             if candidate is None and not held_exclusive:
                 return {**details, "decision": "peak_exceeds_budget", "request": describe(previous, now),
                         "holders": [describe(row, now) for row in active]}
@@ -644,7 +649,7 @@ def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=Fals
         if held_exclusive or candidate is not None:
             report["wait"] = describe_wait(active, observed_at, "exclusive", reserved_peak)
         if managed_overlap and not held_exclusive and candidate is not None:
-            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak)
+            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign)
         return report
     if candidate is None:
         next_time = db.execute(f"SELECT min(earliest_at) FROM requests WHERE {QUEUED}").fetchone()[0]
@@ -666,7 +671,9 @@ def grant(db, max_used_percent, now, read_memory, clock, *, managed_overlap=Fals
         details["protection"] = retain_turn(db, protected, candidate, sampled_at)
         report = {**details, "decision": "insufficient_headroom", "request": describe(candidate, now),
                   "memory": evidence, "wait": wait}
-        return bounded_overlap(db, report, memory, max_used_percent, reserved_peak) if managed_overlap else report
+        if managed_overlap:
+            return bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign)
+        return report
     admitted = record_grant(db, candidate, sampled_at, evidence)
     if protected is not None:
         clear_turn(db, protected["request_id"])

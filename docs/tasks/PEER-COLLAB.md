@@ -56825,14 +56825,14 @@ silently promoted.
               authority and a shared view of active grants and holds through
               the ordinary peer entry points.
           - ID: `PEER-COLLAB.6.6.1.3.2`
-            Status: `pending` — run an independent coordinator service.
+            Status: `active` — run an independent coordinator service.
             Owner: engineering, native host orchestration.
             Acceptance: own recurring intake, scheduling, delivery and
               lifecycle processing for the pinned coordinator mailbox. Use
               one durable queue and preserve exact grants across restarts.
             - ID: `PEER-COLLAB.6.6.1.3.2.1`
-              Status: `pending` — schedule the accepted queue and deliver its exact grants.
-              Owner: engineering, after verified intake replay.
+              Status: `done` — verified an accepted-queue pass and exact notice retry.
+              Owner: engineering, REASONBRAID-REPAIR-2241 after clean `2a23ba475`.
               Acceptance: run a bounded coordinator pass, require current
                 pressure evidence for new grants, and retry undelivered
                 notices without duplicating reservations or bypassing the
@@ -56850,6 +56850,21 @@ silently promoted.
               Acceptance: restart the coordinator process through the
                 supported host service entry point, preserve the current
                 queue and grant records, and expose its health and scope.
+            - ID: `PEER-COLLAB.6.6.1.3.2.4`
+              Status: `pending` — reconcile expired grants whose notices were unconfirmed.
+              Owner: engineering, coordinator availability blocker before live rollout, after automatic intake.
+              Reproduction: run the mailbox coordinator probe. Make the
+                notice response uncertain and advance through the grant
+                deadline. The pass reports `notice_expired_unconfirmed`,
+                sends no additional notice, and leaves its RAM reserved.
+              Impact: a lost receipt can hold future allocations
+                indefinitely even when the recipient never began work.
+              Acceptance: retain exact delivery, start and custody evidence
+                across downtime. Clear an expired reservation only with
+                positive evidence that its workload could not start or has
+                departed. Preserve ambiguous and active reservations,
+                report what evidence is missing, and verify that the next
+                eligible request proceeds after exact reconciliation.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -57255,7 +57270,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.2.1` | `pending` | Schedule the already accepted queue and deliver exact grants from a bounded service pass. |
+| 1 | `PEER-COLLAB.6.6.1.3.2.2` | `pending` | Apply authenticated inbox requests and exact holder reports before acknowledging their messages. |
+| 1ops26 | `PEER-COLLAB.6.6.1.3.2.1` | `done` | Verified monitored scheduling, an exact durable reservation and notice retry. |
+| 1ops27 | `PEER-COLLAB.6.6.1.3.2.4` | `pending` | Reconcile expired uncertain grant notices before live coordinator rollout. |
 | 1ops25 | `PEER-COLLAB.6.6.1.2.2.4` | `done` | Verified accepted intake replay after acknowledgement and a concurrent inbox change. |
 | 1ops24 | `PEER-COLLAB.6.6.1.4.4.3.3` | `done` | Verified bounded shared work without losing either protected turn, with trusted-launcher enforcement and notice terms. |
 | 1ops23 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.2.4` | `done` | Verified exact detached departure, retained recovery replay and separate grant release. |
@@ -105440,3 +105457,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The linked control preserved authorized new intake, saved state checks, migrations from older queues, and exact grant delivery, holder observations and release replay.
 - [x] **LOCKSTEP** — The coordinator chapter documents acknowledged intake replay and corrects the older startup paragraph to reflect the local launcher's pre-start and recovery support.
 - Commit: REASONBRAID-REPAIR-2240 (leaf PEER-COLLAB.6.6.1.2.2.4).
+
+## Change record — PEER-COLLAB.6.6.1.3.2.1
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2241 | Schedule one accepted host grant and deliver its exact notice
+- Behavior: `--schedule-once` checks current same-boot pressure, takes the lower configured cap, samples physical memory for admission and schedules the next verified mailbox request. It commits the reservation before sending and uses its exact idempotency key on retry. An expired uncertain notice reports its exact held reservation.
+- Limits: The checks used isolated pressure values and the rebuilt CLI with a loopback mailbox. Automatic inbox processing, expired notice reconciliation, native service startup and fleet qualification remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The operator previously had to issue separate grant and delivery commands. The pass combines these steps and preserves the grant across an uncertain delivery. Missing, stale or unsafe observations and an unattributed queue head hold scheduling.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. No grants were made without pressure evidence or past an unattributed head. The pass respected the lower monitor cap, retained one reservation after a lost response, replayed the same key and receipt, and identified the exact held grant after an unconfirmed notice expired.
+- [x] **NO REGRESSION** — The same probe preserved exact manual intake, delivery and holder lifecycle. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` exited 0 and preserved both protected turns while using compatible spare capacity.
+- [x] **LOCKSTEP** — The coordinator chapter documents each pass, scoped authority, pressure caps and notice retry, with the remaining native and reconciliation work identified.
+- Commit: REASONBRAID-REPAIR-2241 (leaf PEER-COLLAB.6.6.1.3.2.1).

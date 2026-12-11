@@ -12,11 +12,13 @@ import sys
 from tempfile import mkdtemp
 from threading import Event, Thread
 from time import time
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, SCHEMA_VERSION, TABLE, bind_mailbox_request,
-                             grant, queue_database, status, submit)
+from coordinate_host import (DATABASE, HELD, MAILBOX_REQUESTS, PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE,
+                             bind_mailbox_request, cancel, change_grant, describe_pressure, grant, queue_database,
+                             record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
@@ -27,11 +29,16 @@ import sys
 from time import monotonic
 from types import SimpleNamespace
 import coordinate_host_mailbox as adapter
+from guard_startup_diagnostic import Memory
 
 directory, observed_at, *arguments = sys.argv[1:]
+options = {}
 if observed_at:
-    adapter.time = SimpleNamespace(time=lambda: int(observed_at), monotonic=monotonic)
-raise SystemExit(adapter.main(arguments, state_directory=directory))
+    now = int(observed_at)
+    adapter.time = SimpleNamespace(time=lambda: now, monotonic=monotonic)
+    options = dict(read_memory=lambda: Memory(16 * 1024**3, 8 * 1024**3, "scheduler fixture"),
+                   read_boot=lambda: "scheduler fixture boot", ticks=lambda: now * 10**9)
+raise SystemExit(adapter.main(arguments, state_directory=directory, **options))
 """
 
 
@@ -80,6 +87,7 @@ def probe(work):
     receipt = {"message_id": f"msg_{uuid4().hex}", "sender_id": recipient, "recipient_role": allowed,
                "kind": "other", "reply_to": None, "replayed": True}
     shared_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
+    scheduled_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}"}
     rebind = Event()
     state_file = state / "state.json"
 
@@ -141,6 +149,10 @@ def probe(work):
                 self.send_json(200, receipt)
             elif len(notices) == 3:
                 self.send_json(201, shared_receipt)
+            elif len(notices) == 4:
+                self.send_error(503)
+            elif len(notices) == 5 and data == notices[3]:
+                self.send_json(200, scheduled_receipt)
             else:
                 self.send_error(409)
 
@@ -398,16 +410,81 @@ def probe(work):
             settled = apply_report(late_release, observed_at=late_at + 2)
             require(settled["request"]["state"] == "released" and settled["request"]["start_observed_after_window"],
                     "The holder could not release an overdue grant with its late observation intact")
+            manual = SimpleNamespace(request_id=str(uuid4()), role=allowed, duration_seconds=180,
+                                     peak_bytes=536870912, earliest=0, pausable=True, shared=False)
+            with queue_database(relative_queue, change=True) as db:
+                submit(db, manual, int(time()))
             pages.clear()
             accept_during_read.set()
             concurrent = intake(racing)
             require(concurrent["source_message"] == racing["message_id"] and concurrent["replayed"]
                     and concurrent["request"]["role"] == allowed and pages == [None, "second"],
                     "A committed intake was lost when acknowledgement raced the inbox read")
+            schedule_now = int(time())
+
+            def schedule(*options, expected=0):
+                return invoke("--schedule-once", *options, observed_at=schedule_now, expected=expected)
+
+            def pressure(observed_at, *, level=1):
+                with queue_database(relative_queue, change=True) as db:
+                    clock = lambda: observed_at
+                    memory = sample_host_memory(
+                        lambda: Memory(16 * 1024**3, 8 * 1024**3, "scheduler fixture", pressure_level=level),
+                        observed_at, clock)
+                    record_pressure(db, describe_pressure(db, 82, observed_at, memory), observed_at,
+                                    lambda: "scheduler fixture boot", lambda: observed_at * 10**9, clock)
+
+            require(schedule()["reason"] == "monitor_missing", "Scheduling ran before pressure monitoring")
+            pressure(schedule_now - PRESSURE_MAX_GAP_SECONDS - 1)
+            require(schedule()["reason"] == "monitor_stale", "Scheduling trusted a stale pressure observation")
+            pressure(schedule_now, level=2)
+            require(schedule()["reason"] == "monitor_unsafe", "Scheduling ignored native memory pressure")
+            pressure(schedule_now)
+            require(schedule()["decision"] == "queue_scope_hold" and len(notices) == 3,
+                    "Scheduling sent a grant past an unattributed queue head")
+            with queue_database(relative_queue, change=True) as db:
+                snapshot = status(db, None, schedule_now)
+                require(snapshot["holders"] == [] and len(snapshot["queue"]) == 2,
+                        "A refused service pass changed the held grants or waiting queue")
+                cancel(db, manual.request_id, schedule_now)
+            require("unconfirmed" in schedule(expected=2) and len(notices) == 4,
+                    "The first scheduled delivery did not expose unconfirmed transport")
+            with queue_database(relative_queue, change=False) as db:
+                booked = status(db, None, schedule_now)
+                require(len(booked["holders"]) == 1 and not booked["queue"], "The grant was lost on send failure")
+                reserved = booked["holder"]
+                source = db.execute("SELECT * FROM mailbox_requests WHERE request_id = ?",
+                                    (reserved["request_id"],)).fetchone()
+                require(source["message_id"] == racing["message_id"] and source["notice_message_id"] is None
+                        and reserved["admission"]["max_used_percent"] == 82,
+                        "The retained reservation failed to preserve the monitored cap or exact source")
+            retried = schedule()
+            require(retried["decision"] == "retry_notice" and retried["request"] == reserved
+                    and retried["notice"]["notice_message"] == scheduled_receipt["message_id"]
+                    and len(notices) == 5 and notices[3] == notices[4]
+                    and notices[3]["idempotency_key"] == f"host-grant-v1-{reserved['grant_id']}",
+                    "The scheduled retry did not reuse the exact held grant and notice")
+            require(schedule()["decision"] == "held" and len(notices) == 5,
+                    "A subsequent pass repeated an accepted scheduled notice")
+
+            next_request = message(allowed, terms)
+            incoming.append(next_request)
+            intake(next_request, observed_at=schedule_now)
+            with queue_database(relative_queue, change=True) as db:
+                change_grant(db, "release", reserved["grant_id"], schedule_now)
+            require("unconfirmed" in schedule(expected=2) and len(notices) == 6,
+                    "The expiry control did not retain an uncertain grant")
+            schedule_now += terms["duration_seconds"]
+            pressure(schedule_now)
+            expired = schedule()
+            require(expired["reason"] == "notice_expired_unconfirmed"
+                    and expired["request"]["state"] == "overdue" and len(notices) == 6
+                    and json.loads(notices[5]["body"])["grant_id"] == expired["request"]["grant_id"],
+                    "An expired uncertain grant was resent or lost its exact recovery identity")
         finally:
             server.shutdown()
             thread.join(timeout=5)
-    print("The rebuilt CLI preserved exact grant delivery, holder report order, and replay across later grants.")
+    print("The rebuilt CLI preserved exact host grant scheduling, delivery, holder report order, and replay.")
 
 
 if __name__ == "__main__":

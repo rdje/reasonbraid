@@ -3841,8 +3841,9 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launc
 
 Managed startup covers the pressure monitor. The local launcher enforces
 pre-start checks and supports scoped pressure recovery. The recovery
-command can settle verified detached claims. Automatic grant delivery
-and coordinator service startup remain in development.
+command can settle verified detached claims. An operator can schedule and
+deliver one exact grant in a single pass. Automatic inbox processing and
+native startup of the coordinator service remain in development.
 
 #### Admit an exact peer request from a coordinator mailbox
 
@@ -3914,6 +3915,34 @@ and the command refuses to initiate a send for an overdue grant.
 
 The operator and peer still confirm that the window is current before
 starting. A late notice by itself cannot establish a current window.
+
+#### Schedule and deliver one grant
+
+Run a scheduling pass against the default host queue at
+`.project-data/host-coordinator` after the pressure monitor starts. Use
+the same saved mailbox, binding and approved roles as for intake.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --schedule-once \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
+```
+
+The pass holds if the pressure observation is missing, stale, from an
+earlier boot, or unsafe. For a new grant it also reads current physical
+memory and takes the lower of the monitor's cap and the pass's cap.
+The pass defaults to 86%, and accepts `--max-used-percent` up to 88%.
+If the next eligible request has no verified source in the configured
+mailbox and allowlist, the pass reports `queue_scope_hold` and leaves
+that request in place.
+
+The pass commits the reservation before sending its notice. If delivery
+is uncertain, run the same pass again. It retries the held grant with
+the same idempotency key before considering another request. A confirmed
+notice is recorded once. If an unsettled notice reaches the grant's
+deadline, the pass reports `notice_expired_unconfirmed` and retains
+the exact reservation for reconciliation. Automatic reconciliation of
+that state remains in development.
 
 #### Record actual start and release from the holder's replies
 

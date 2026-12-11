@@ -14,9 +14,11 @@ import sys
 import time
 from uuid import UUID
 
-from coordinate_host import (GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION, STATE_DIRECTORY,
-                             bind_mailbox_request, change_grant, describe, enrolled_role, grant_row, identifier,
-                             offset_timestamp, positive_integer, queue_database, request_row, submit)
+from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION,
+                             STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant, describe,
+                             enrolled_role, grant, grant_row, held_grants, identifier, last_pressure,
+                             native_boot_session, native_memory, offset_timestamp, pin_queue_identity, positive_integer,
+                             queue_database, request_row, require_memory_cap, submit)
 from harness_private_store import Directory, ROOT
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
 from supervise_mailboxes import resolve_reminder_target, unique_fields
@@ -212,33 +214,85 @@ def send_grant(executable, authority, active, source_message, env):
         raise ValueError("Grant notice delivery is unconfirmed. Retry the same grant.") from error
 
 
+def request_source(db, request):
+    return db.execute("SELECT * FROM mailbox_requests WHERE request_id = ?", (request["request_id"],)).fetchone()
+
+
 def grant_source(db, request, authority, allowed):
     if request["role"] not in allowed:
         raise ValueError("The holder is outside the configured host queue allowlist.")
-    source = db.execute("SELECT * FROM mailbox_requests WHERE request_id = ?",
-                        (request["request_id"],)).fetchone()
+    source = request_source(db, request)
     if not source_matches(source, authority):
         raise ValueError("The host grant has no verified source in the pinned coordinator mailbox.")
     return source
 
 
+def deliver_bound(db, grant_id, allowed, executable, authority, env, recheck):
+    active = grant_row(db, grant_id)
+    if active is None or active["released_at"] is not None:
+        raise ValueError("The exact host grant is no longer current.")
+    source = grant_source(db, active, authority, allowed)
+    recheck()
+    notice_id = source["notice_message_id"]
+    replayed = True
+    if notice_id is None:
+        notice_id, replayed = send_grant(executable, authority, active, source["message_id"], env)
+        recheck()
+        db.execute("UPDATE mailbox_requests SET notice_message_id = ? WHERE request_id = ?",
+                   (notice_id, active["request_id"]))
+    return {"grant_id": active["grant_id"], "source_message": source["message_id"],
+            "notice_message": notice_id, "replayed": replayed}
+
+
 def deliver(args, state_directory):
     with (pinned_mailbox(args, "grant delivery") as (executable, authority, env, recheck),
           queue_database(state_directory, change=True) as db):
-        active = grant_row(db, args.deliver_grant)
-        if active is None or active["released_at"] is not None:
-            raise ValueError("The exact host grant is no longer current.")
-        source = grant_source(db, active, authority, args.allow_role)
-        recheck()
-        notice_id = source["notice_message_id"]
-        replayed = True
-        if notice_id is None:
-            notice_id, replayed = send_grant(executable, authority, active, source["message_id"], env)
+        return deliver_bound(db, args.deliver_grant, args.allow_role, executable, authority, env, recheck)
+
+
+def schedule_once(args, state_directory, read_memory, read_boot, ticks):
+    requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
+    require_memory_cap(requested_cap)
+    allowed = set(args.allow_role)
+    with (pinned_mailbox(args, "coordinator scheduling") as (executable, authority, env, recheck),
+          pin_queue_identity() as (verify, _)):
+        with queue_database(state_directory, change=True, check_identity=verify) as db:
             recheck()
-            db.execute("UPDATE mailbox_requests SET notice_message_id = ? WHERE request_id = ?",
-                       (notice_id, active["request_id"]))
-        return {"grant_id": active["grant_id"], "source_message": source["message_id"],
-                "notice_message": notice_id, "replayed": replayed}
+            recorded = last_pressure(db, read_boot, ticks, time.time)
+            observation = recorded["observation"]
+            if observation is None:
+                return {"decision": "held", "reason": "monitor_missing"}
+            if not recorded["fresh"]:
+                return {"decision": "held", "reason": "monitor_stale"}
+            if observation["state"] in UNSAFE_PRESSURE or observation["state"] == "memory_unavailable":
+                return {"decision": "held", "reason": "monitor_unsafe"}
+
+            def can_assign(request):
+                return request["role"] in allowed and source_matches(request_source(db, request), authority)
+
+            now = int(time.time())
+            pending = None
+            for holder in held_grants(db):
+                if holder["role"] not in allowed:
+                    continue
+                source = request_source(db, holder)
+                if source_matches(source, authority) and source["notice_message_id"] is None:
+                    pending = holder
+                    break
+            if pending is None:
+                cap = min(requested_cap, observation["max_used_percent"])
+                report = grant(db, cap, now, read_memory, time.time, can_assign=can_assign)
+            elif pending["expected_end"] <= now:
+                report = {"decision": "held", "reason": "notice_expired_unconfirmed",
+                          "request": describe(pending, now)}
+            else:
+                report = {"decision": "retry_notice", "request": describe(pending, now)}
+            recheck()
+        if report["decision"] in {"granted", "retry_notice"}:
+            grant_id = report["request"]["grant_id"]
+            with queue_database(state_directory, change=True, check_identity=verify) as db:
+                report["notice"] = deliver_bound(db, grant_id, allowed, executable, authority, env, recheck)
+        return report
 
 
 def report_terms(message):
@@ -303,20 +357,30 @@ def apply_report(args, state_directory):
     return {"report_message": wanted, "action": action, "request": result["request"], "replayed": False}
 
 
-def main(argv=None, *, state_directory=STATE_DIRECTORY):
+def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory,
+         read_boot=native_boot_session, ticks=time.monotonic_ns):
     parser = argparse.ArgumentParser(description=__doc__)
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("message_id", nargs="?", type=message_id, help="admit the exact inbox message")
     operation.add_argument("--deliver-grant", type=identifier, help="deliver the exact current grant")
     operation.add_argument("--apply-report", type=message_id, help="apply an exact holder reply")
+    operation.add_argument("--schedule-once", action="store_true", help="schedule and deliver at most one exact grant")
     parser.add_argument("--mailbox", required=True, help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", required=True, help="private saved state relative to the checkout")
     parser.add_argument("--binding", required=True, type=binding_digest, help="exact verified coordinator mailbox binding")
     parser.add_argument("--allow-role", required=True, action="append", type=enrolled_role,
                         help="canonical role approved for host windows, repeat for more roles")
+    parser.add_argument("--max-used-percent", type=positive_integer,
+                        help="memory cap for the scheduling pass")
     args = parser.parse_args(argv)
+    if not args.schedule_once and args.max_used_percent is not None:
+        parser.error("--max-used-percent requires --schedule-once")
     os.umask(0o077)
     try:
+        if args.schedule_once:
+            report = schedule_once(args, state_directory, read_memory, read_boot, ticks)
+            print(json.dumps({"evaluated_at": int(time.time()), **report}, sort_keys=True))
+            return 0
         if args.apply_report:
             run = apply_report
         else:

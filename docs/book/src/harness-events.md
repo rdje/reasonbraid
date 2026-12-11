@@ -2141,7 +2141,8 @@ the shared workloads released.
 A stock Codex fixture also completed one exact wake from a coordinator
 grant after the coordinator retried a lost send receipt. A saved pause
 and a missing wake profile each held the same queued notice until the
-host restored the route.
+host restored the route. An active ordinary turn held a coordinator
+notice until the same thread finished that turn.
 [Coordinator grant wake check](cli.md#deliver-a-grant-to-the-recorded-requester)
 
 In the planned rollout, onboarding activates the required notifications,

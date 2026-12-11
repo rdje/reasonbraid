@@ -4017,6 +4017,17 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connect
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake missing-profile
 ```
 
+While the paired Codex thread is running a turn, the watcher can report
+`codex_wake.last_attempt.status: thread_held`. The current grant notice
+stays queued. In the linked check, the coordinator recovered the notice
+receipt while the original turn was active. The original turn completed
+first, and the same listener then settled one inbox-check turn for the
+exact notice in the same thread.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake busy
+```
+
 #### Schedule and deliver one grant
 
 Run a scheduling pass after the pressure monitor starts. Use the same

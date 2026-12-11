@@ -9,6 +9,7 @@ from itertools import count
 import json
 import os
 from pathlib import Path
+from queue import Queue
 import shutil
 import signal
 import socket
@@ -16,12 +17,12 @@ from socketserver import BaseRequestHandler, ThreadingUnixStreamServer
 import subprocess
 import sys
 from tempfile import mkdtemp
-from threading import Thread
+from threading import Event, Thread
 from uuid import uuid4
 
 from probe_codex_mailbox_wake import (
     ROOT, WAKE, app_server, isolate_codex, local_directory, mailbox_fixture, prepare_probe, process, provider_fixture,
-    provider_posts, require, timestamp,
+    provider_posts, require, response_stream, terminal_provider_fixture, timestamp,
 )
 from probe_codex_terminal_lifecycle import seed, type_line, wait_for_history
 from probe_coordinator_grant_wake import CoordinatorExchange
@@ -331,7 +332,7 @@ def linked_probe(codex, rb, work, port, requests):
     print("The linked Codex terminal stopped the exact supervisor gap, restored queued mail, and preserved abrupt loss.")
 
 
-def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coordinator_wake=None):
+def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coordinator_wake=None, busy_responses=None):
     name = "wake-probe"
     role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
     coordinated = coordinator_wake is not None
@@ -397,6 +398,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
         records = []
         args = [codex, "resume", "--remote", f"unix://{endpoint}", "--no-alt-screen", session]
         supervisor = ExitStack()
+        finish_busy = Event() if busy_responses is not None else None
         try:
             with terminal_connection(endpoint, backend, records), terminal(args, env, trace, cwd=workspace) as tui:
                 wait_for_history(tui, trace)
@@ -454,6 +456,27 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     wait_for(paused, "the exact active listener to report its wake pause", tui)
                 if retained and not coordinated:
                     pause_at_idle("codex", session, ready["owner"]["worker"]["registration"])
+
+                def paired_events(method, first):
+                    return [event for event in records[first:] if event.get("method") == method
+                            and event.get("threadId") == session and event["connection"] == paired["connection"]]
+
+                busy_turn = None
+                if finish_busy is not None:
+                    busy_started = Event()
+                    busy_from = len(records)
+
+                    def respond_when_released():
+                        busy_started.set()
+                        require(finish_busy.wait(timeout=15), "The fixture never released its original busy turn")
+                        return 200, "text/event-stream", response_stream(answer="The original fixture task is complete.")
+
+                    busy_responses.put(respond_when_released)
+                    type_line(tui, "Complete the ordinary fixture task when the provider responds.")
+                    initial = wait_for(lambda: busy_started.is_set() and paired_events("turn/started", busy_from),
+                                       "the original busy Codex turn", tui)
+                    require(len(initial) == 1 and initial[0].get("turnId"), "Expected one original busy Codex turn")
+                    busy_turn = initial[0]["turnId"]
                 messages, turns = set(), set()
                 arrival_count = 2 if retained and not coordinated else 1
                 for _ in range(arrival_count):
@@ -463,9 +486,20 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     messages.add(notice)
 
                     def turn_events(method):
-                        return [event for event in records[received_from:]
-                                if event.get("method") == method and event.get("threadId") == session
-                                and event["connection"] == paired["connection"]]
+                        return [event for event in paired_events(method, received_from)
+                                if busy_turn is None or event.get("turnId") != busy_turn]
+
+                    if busy_turn is not None:
+                        def thread_held():
+                            report = status()
+                            attempt = (report.get("codex_wake") or {}).get("last_attempt") or {}
+                            return report if attempt.get("status") == "thread_held" else None
+
+                        held = wait_for(thread_held, "the current grant wake waiting for the busy thread", tui)
+                        require(held["stream"] == "ready" and held["owner"] == ready["owner"]
+                                and not turn_events("turn/started") and not paired_events("turn/completed", busy_from),
+                                "The grant wake interrupted the original turn or displaced its listener")
+                        finish_busy.set()
 
                     if missing_profile or coordinator_wake == "paused":
                         held = route_missing() if missing_profile else paused()
@@ -498,6 +532,11 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                             and started[0]["turnId"] == completed[0]["turnId"] and completed[0]["state"] == "completed",
                             "The attached Codex thread did not complete exactly one wake turn per arrival")
                     turns.add(completed[0]["turnId"])
+                    if busy_turn is not None:
+                        finished_turns = paired_events("turn/completed", busy_from)
+                        require([event["turnId"] for event in finished_turns] == [busy_turn, completed[0]["turnId"]]
+                                and records.index(finished_turns[0]) < records.index(started[0]),
+                                "The wake did not follow completion of the original turn")
                 require(any(WAKE in row["body"] for row in provider_posts(requests)),
                         "The stock thread did not execute the fixed inbox check")
                 inbox = json.loads(run("inbox", "--as", name, "--json"))
@@ -512,13 +551,17 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                             and snapshot.read_bytes() == saved_enrollment,
                             "Recurring Codex wake lost an exact receipt, turn or saved enrollment")
         finally:
+            if finish_busy is not None:
+                finish_busy.set()
             try:
                 supervisor.close()
             finally:
                 if snapshot.is_file():
                     run("listener", "stop", "--as", name)
                     wait_for(drained, "the enrolled fixture listener and supervisor to stop")
-    if coordinated:
+    if busy_responses is not None:
+        print("The retried coordinator grant held during the original turn and settled one wake after it completed.")
+    elif coordinated:
         outcome = " after the host restored the wake route" if coordinator_wake != "ready" else ""
         print(f"The retried coordinator grant settled one wake in the exact attached Codex thread{outcome}.")
     elif retained:
@@ -534,14 +577,16 @@ def main():
     mode.add_argument("--linked", action="store_true", help="exercise the rebuilt host-owned Codex terminal")
     mode.add_argument("--enrolled-wake", action="store_true", help="verify first host enrollment wakes stock Codex")
     mode.add_argument("--retained-wake", action="store_true", help="verify two stock Codex wakes after host recovery")
-    mode.add_argument("--coordinator-wake", nargs="?", const="ready", choices=("ready", "paused", "missing-profile"),
+    mode.add_argument("--coordinator-wake", nargs="?", const="ready", choices=("ready", "paused", "missing-profile", "busy"),
                       help="verify one native wake from a coordinator grant with the selected starting route")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     work = Path(mkdtemp(prefix="cx-", dir=local_directory(ROOT, "target")))
     print(f"Isolated diagnostics: {work.relative_to(ROOT)}", flush=True)
     codex = Path(args.codex).resolve()
-    with provider_fixture() as (port, requests):
+    busy_responses = Queue() if args.coordinator_wake == "busy" else None
+    provider = terminal_provider_fixture(busy_responses) if busy_responses is not None else provider_fixture()
+    with provider as (port, requests):
         if args.linked or args.enrolled_wake or args.retained_wake or args.coordinator_wake:
             rb = ROOT / "target/debug/rb"
             require(os.access(rb, os.X_OK), "Build the checkout rb binary before the linked probe")
@@ -550,7 +595,7 @@ def main():
             else:
                 enrolled_wake_probe(codex, rb, work, port, requests,
                                     retained=args.retained_wake or args.coordinator_wake is not None,
-                                    coordinator_wake=args.coordinator_wake)
+                                    coordinator_wake=args.coordinator_wake, busy_responses=busy_responses)
         else:
             probe(codex, work, port, requests)
 

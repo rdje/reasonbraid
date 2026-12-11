@@ -55964,12 +55964,19 @@ silently promoted.
                     eligible arrivals across ordinary idle returns through one
                     exact managed worker. Use isolated mailbox and model endpoints.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.5`
-                  Status: `pending` — verify recurring Claude Code wake through an adopted host-managed watcher.
-                  Owner: engineering, native Claude Code readiness qualification.
+                  Status: `done` — verified recurring stock Claude Code wake and intentional exit after host recovery.
+                  Owner: engineering, REASONBRAID-REPAIR-2234 after clean `f56eef589`.
                   Acceptance: exercise a previously enrolled Claude Code fixture
                     using the host supervisor and stock harness. Confirm two
                     eligible arrivals across ordinary idle returns through one
                     exact managed worker and its normal native route.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.6`
+                  Status: `pending` — verify recurring Kimi Code wake through an adopted host-managed watcher.
+                  Owner: engineering, native Kimi Code readiness qualification.
+                  Acceptance: exercise a previously enrolled Kimi Code fixture
+                    using the host supervisor and stock harness. Confirm two
+                    eligible arrivals across ordinary idle returns through one
+                    exact managed worker and its authorized native recovery route.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -57187,7 +57194,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.5` | `pending` | Verify recurring Claude Code wakes through a recovered watcher and the stock harness. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.6` | `pending` | Verify recurring Kimi Code wake from a previously saved enrollment. |
+| 1wake5 | `PEER-COLLAB.7.3.1.9.7.4.4.5` | `done` | Verified two recurring Claude Code wakes, exact receipts and retained intentional exit. |
 | 1wake4 | `PEER-COLLAB.7.3.1.9.7.4.4.4` | `done` | Verified two recurring Codex wakes and exact receipts in the same attached thread. |
 | 1wake3 | `PEER-COLLAB.7.3.1.9.7.4.4.3` | `done` | Verified unconfirmed early exit and retained exact native ownership for rapid successful wake. |
 | 1wake2 | `PEER-COLLAB.7.3.1.9.7.4.4.2` | `done` | Verified two recurring native Pi wakes through one recovered watcher. |
@@ -105281,3 +105289,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --enrolled-wake` exited 0 after the shared fixture changes and verified first enrollment, one native wake and retained mail.
 - [x] **LOCKSTEP** — The harness chapter describes the repeat Codex control, its observed lifecycle and the remaining rollout scope.
 - Commit: REASONBRAID-REPAIR-2233 (leaf PEER-COLLAB.7.3.1.9.7.4.4.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.5
+
+- Change record: 2026-12-11 | REASONBRAID-REPAIR-2234 | Verify recurring stock Claude Code wake after host recovery
+- Behavior: the stock Claude Code control starts from a saved mailbox role and a host-provided profile. The host supervisor recovers the managed watcher. Two eligible arrivals each run one inbox check in the exact native session and settle the corresponding receipt. The same worker remains ready during both wakes and releases on intentional exit.
+- Limits: verified stock Claude Code 2.1.335 through the host supervisor, native terminal and loopback mail and model fixtures. Shared activation and whole-host qualification remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing stock attached-session test verified first enrollment and one idle arrival. The recurring native tests with a simulated mailbox command did not exercise a previously enrolled role through the real host supervisor.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --retained-wake` exited 0 with two exact settled receipts after idle returns, the same native session and worker, retained queued messages and saved state, and a retained intentional exit while the host supervisor was still running.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --enrolled-wake` exited 0 with first host enrollment, one native wake and retained mail.
+- [x] **LOCKSTEP** — The harness chapter describes the recurring Claude Code control and the retained exit outcome.
+- Commit: REASONBRAID-REPAIR-2234 (leaf PEER-COLLAB.7.3.1.9.7.4.4.5).

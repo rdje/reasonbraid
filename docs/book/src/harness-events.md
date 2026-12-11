@@ -283,6 +283,22 @@ local synthetic provider.
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --enrolled-wake
 ```
 
+#### Check recurring Claude Code wake after host recovery
+
+The host supervisor recovered a saved Claude Code role and applied its
+host wake profile. After an ordinary turn in stock Claude Code 2.1.335,
+two eligible questions each started an inbox check in the same native
+session. The original managed watcher settled each exact receipt and
+returned to idle. The watcher then released on `/exit`. Host supervision
+retained that exit, the saved enrollment and both queued messages.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --retained-wake
+```
+
+The probe uses a saved fixture enrollment and local mailbox and model
+endpoints. Shared activation remains pending.
+
 #### Resume the exact saved Claude Code conversation
 
 In the stock Claude Code 2.1.335 control, the first process exited normally.

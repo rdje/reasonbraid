@@ -55800,6 +55800,17 @@ silently promoted.
                               fresh pressure, fleet custody, dispatch intake,
                               independent recovery of all three processes,
                               and exact removal.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3`
+                          Status: `done` — synchronized both named fleet summaries with the scoped native test.
+                          Owner: engineering, REASONBRAID-REPAIR-2334 after clean `258ceec2a`.
+                          Reproduction: the named fleet summaries in the
+                            CLI and deployment chapters still describe
+                            native activation as pending after the isolated
+                            combined native test passed.
+                          Acceptance: both summaries identify the actual
+                            fixture launch, restart and removal, link to
+                            the verified scope, and keep production
+                            activation pending.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12`
                         Status: `active` — attribute the residual Python background advisory and finish the responsible migration.
                         Owner: engineering, residual macOS background advisory diagnosis and repair.
@@ -58692,6 +58703,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.3.1.9.8.4` | `pending` | Verify recurring receipt migration, partial publication, supported depth and native continuation on the linked checkout. |
+| 1ops90 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3` | `done` | The CLI and deployment summaries now record the native fleet fixture pass and pending production rollout. |
 | 1ops89 | `PEER-COLLAB.7.3.1.9.8.6` | `done` | The stock Claude Code and DSH probes verified completed indexed receipts and preserved the pending hold. |
 | 1ops88 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `done` | Verified all three native jobs and independent recovery on the original signed app, with exact teardown. |
 | 1ops86 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1` | `done` | Verified the named advisory posting and absence of the exact native jobs. |
@@ -108063,3 +108075,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed seven exact wakes and preserved the uncertain dispatch hold through restart.
 - [x] **LOCKSTEP** — The Claude Code harness chapter describes the exact index and pending-slot observation alongside the existing native probe command.
 - Commit: REASONBRAID-REPAIR-2333 (leaf PEER-COLLAB.7.3.1.9.8.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2334 | Align named macOS fleet summaries with the native fixture
+- Behavior: The CLI and deployment chapters record native fleet launch, independent recovery and removal with one isolated worktree. The deployment summary links to the combined fixture and keeps the separate two-worktree foreground result.
+- Limits: Production fleet activation and machine reboot remain separate checks.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The combined native fixture section recorded the pass while two higher-level summaries still described native launch as pending.
+- [x] **ADDRESSED / FOCUSED CHECK** — Checked both summaries against the recorded native fixture result in `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2`, including one synthetic worktree, restart and removal. Checked the rendered summaries and their anchor.
+- [x] **NO REGRESSION** — Both summaries retain pending production rollout. The documentation preserves the separate native watcher, foreground fleet and reboot scopes.
+- [x] **LOCKSTEP** — The rendered CLI and deployment chapters agree with each other and the exact native fixture result.
+- Commit: REASONBRAID-REPAIR-2334 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3).

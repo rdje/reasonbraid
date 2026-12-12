@@ -394,8 +394,9 @@ Use the original app's `register fleet` and `unregister fleet` to reconcile
 its own login item. Registration validates the prepared scope before
 asking macOS to launch. Removal can still use the original app after the
 approval catalog has been retired. The named bundle passed the foreground
-test with two isolated worktrees. Native fleet launch and live rollout
-remain pending.
+test with two isolated worktrees. It also passed native launch, restart
+and removal with one isolated worktree in the combined app. Production
+rollout remains pending. [Combined native fixture](#verify-the-named-host-services-together)
 
 #### Verify the named host services together
 

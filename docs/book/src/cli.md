@@ -3670,8 +3670,8 @@ If the deadline passes without a definitive result, the receipt says
 `watch_expired`. Either of those outcomes leaves the ledger unchanged.
 Failed metadata reads report an error. Re-run observation with the same
 binding to recover any still-visible stop. Codex supplies at most the latest
-20 turns for each read. A trusted source of turn-to-task bindings and
-automatic operator alert delivery remain planned.
+20 turns for each read. A trusted source of turn-to-task bindings remains
+planned.
 
 ##### Find a typed Codex stop before a task is associated
 
@@ -3737,8 +3737,7 @@ window or while the grant is paused. The field is absent without a
 managed Codex grant. When available, `retained` is the count in the
 private record and `observed_at_ms` is the sample time for the latest
 published observation or change in availability. A null count means that
-the record could not be read. Fleet-wide activation and automatic
-operator alert delivery remain pending.
+the record could not be read. Fleet-wide activation remains pending.
 
 ##### Read and acknowledge retained Codex alerts
 
@@ -3778,8 +3777,33 @@ The fixed message names the affected mailbox role and opaque stop ID.
 It omits raw diagnostics, thread contents, and local paths. The returned
 `message_id` is the queued mailbox message. Retry the same delivery after
 a lost response to recover the original receipt. The operator's local
-seen receipt remains a separate action. Automatic dispatch from a host
-binding and association with a project review case are still planned.
+seen receipt remains a separate action. Association with a project
+review case is still planned.
+
+##### Configure automatic delivery to the operator
+
+The host can assign an operator mailbox to a saved Codex peer. Use the
+operator's exact enrolled name in that peer's ReasonBraid tenant. The host
+resolves and saves the exact role ID. The managed worker discovers the
+change while running. This setup uses the existing listener.
+
+```bash
+rb mailbox listener policy-operator "$OPERATOR_NAME" --as "$PEER"
+rb mailbox listener status --stream --harness --as "$PEER"
+```
+
+While the host's Codex grant is current, the worker checks its retained
+alerts even when the inbox is empty or the Codex daemon is unavailable.
+It delivers one unseen and unsent alert per pass, starting with the oldest
+observation. A replacement worker retries the same message identity and
+recovers its receipt. It skips alerts already acknowledged locally or
+already delivered to the configured mailbox.
+
+The `codex_policy.operator_delivery` value is `queued` when delivery was
+confirmed, `caught_up` when no alert is due, and `retrying` when the
+configured route or delivery needs another pass. A running worker without
+an operator has no delivery field. The mailbox stream and observation
+state remain visible beside delivery health.
 
 ##### Alert the operator when Codex stops
 
@@ -3789,13 +3813,12 @@ work window waiting on an update. A mailbox subscription shows that a
 listener is connected. Codex turn metadata supplies evidence about the
 agent's execution.
 
-The host retains typed stops independently of the affected agent. A
-host operator can send an exact retained stop to a designated mailbox
-and recover the original delivery receipt. The planned automatic route
-will use an approved destination and add the project, task, and review
-case when the association is verified. An unmatched report stays pending
-verification. The operator reviews the evidence and decides the next
-permitted action when available.
+The host retains typed stops independently of the affected agent.
+The managed worker can deliver pending alerts to a host-approved mailbox.
+The operator can also send one exact alert on request and recover its
+original delivery receipt. Adding the project, task, and review case
+requires a verified association and remains planned. The operator reviews
+the evidence and decides the next permitted action when available.
 
 ### Host work windows
 

@@ -1669,6 +1669,7 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     let own_role = observer.clone();
     let delivery_sender = observer.clone();
     let operator = AgentRoleId::new();
+    let automatic_operator = AgentRoleId::new();
     let deliveries = Arc::new(Mutex::new(Vec::<Value>::new()));
     let delivery_requests = deliveries.clone();
     let router = Router::new().route(
@@ -1678,8 +1679,12 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
                 let observer = observer.clone();
                 async move {
                     assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], observer);
-                    assert_eq!(query["name"], "enrolled-peer");
-                    Json(json!({"role_id":peer}))
+                    let destination = match query["name"].as_str() {
+                        "enrolled-peer" => peer,
+                        "duty-operator" => automatic_operator,
+                        other => panic!("unexpected peer lookup {other}"),
+                    };
+                    Json(json!({"role_id":destination}))
                 }
             },
         ),
@@ -1699,23 +1704,34 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
                 let requests = delivery_requests.clone();
                 async move {
                     assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], delivery_sender);
-                    assert_eq!(request["recipient_role"], json!(operator));
+                    let recipient = &request["recipient_role"];
+                    let message_id = if *recipient == json!(operator) {
+                        "msg_policy_alert_once"
+                    } else {
+                        assert_eq!(*recipient, json!(automatic_operator));
+                        "msg_policy_automatic_once"
+                    };
                     assert_eq!(request["kind"], "other");
                     let mut requests = requests.lock().await;
-                    if requests.is_empty() {
+                    if let Some(first) = requests
+                        .iter()
+                        .find(|other| other["idempotency_key"] == request["idempotency_key"])
+                    {
+                        assert_eq!(first, &request);
+                    } else {
                         requests.push(request);
                         return (
                             StatusCode::SERVICE_UNAVAILABLE,
                             Json(json!({"code":"temporarily_unavailable","message":"lost receipt"})),
                         );
                     }
-                    assert_eq!(requests.first().unwrap(), &request);
+                    let recipient = recipient.clone();
                     requests.push(request);
                     (
                         StatusCode::OK,
                         Json(json!({
-                            "message_id":"msg_policy_alert_once","sender_id":delivery_sender,
-                            "recipient_role":operator,"kind":"other","reply_to":null,"replayed":true,
+                            "message_id":message_id,"sender_id":delivery_sender,
+                            "recipient_role":recipient,"kind":"other","reply_to":null,"replayed":true,
                         })),
                     )
                 }
@@ -2061,8 +2077,8 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     });
     let mut later_stop = typed_stop.clone();
     later_stop["id"] = json!(uuid::Uuid::now_v7().to_string());
-    for restarting in [false, true] {
-        let mut worker = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+    let spawn_worker = || {
+        tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
             .args(["mailbox", "listener", "run"])
             .env("REASONBRAID_SERVER", &base)
             .env("REASONBRAID_CLI_STATE", &state_dir)
@@ -2071,7 +2087,19 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             .stdout(Stdio::null())
             .kill_on_drop(true)
             .spawn()
-            .unwrap();
+            .unwrap()
+    };
+    let stop_worker = async |worker: &mut tokio::process::Child| {
+        let (ok, _, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
+        assert!(ok, "{err}");
+        assert!(tokio::time::timeout(Duration::from_secs(8), worker.wait())
+            .await
+            .unwrap()
+            .unwrap()
+            .success());
+    };
+    for restarting in [false, true] {
+        let mut worker = spawn_worker();
         if !restarting {
             tokio::time::timeout(Duration::from_secs(8), async {
                 loop {
@@ -2107,13 +2135,7 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
                     .is_err()
             );
         }
-        let (ok, _, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
-        assert!(ok, "{err}");
-        assert!(tokio::time::timeout(Duration::from_secs(8), worker.wait())
-            .await
-            .unwrap()
-            .unwrap()
-            .success());
+        stop_worker(&mut worker).await;
     }
     drop(daemon);
     let alerts = async |peer_name: &str, pairing_input: &str, id: Option<&str>| {
@@ -2202,6 +2224,53 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None).await;
     assert!(ok, "{err}");
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), remaining);
+    grant["paused"] = json!(false);
+    grant["expires_at"] = json!(UtcTimestamp::now().checked_add_millis(45_000).unwrap());
+    configure(&grant).await;
+    let mut worker = spawn_worker();
+    let status = wait_status("unavailable").await;
+    assert!(status["codex_policy"].get("operator_delivery").is_none());
+    let (ok, _, err) = rb(
+        &fixture,
+        &base,
+        &["mailbox", "listener", "policy-operator", "duty-operator"],
+    )
+    .await;
+    assert!(ok, "{err}");
+    let wait_delivery = async |delivery: &str| {
+        tokio::time::timeout(Duration::from_secs(8), async {
+            loop {
+                let status = listener_status().await;
+                if status["stream"] == "ready"
+                    && status["codex_policy"]["state"] == "unavailable"
+                    && status["codex_policy"]["operator_delivery"] == delivery
+                {
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        })
+        .await
+        .unwrap();
+    };
+    wait_delivery("retrying").await;
+    assert_eq!(deliveries.lock().await.len(), 3);
+    stop_worker(&mut worker).await;
+    let mut worker = spawn_worker();
+    wait_delivery("queued").await;
+    wait_delivery("caught_up").await;
+    stop_worker(&mut worker).await;
+    {
+        let requests = deliveries.lock().await;
+        assert_eq!(requests.len(), 4);
+        assert_eq!(requests[2], requests[3]);
+        assert_ne!(
+            requests[0]["idempotency_key"],
+            requests[2]["idempotency_key"]
+        );
+        assert_eq!(requests[2]["recipient_role"], json!(automatic_operator));
+        assert!(requests[2]["body"].as_str().unwrap().contains(pending_id));
+    }
 
     let status: Vec<_> = prefix.into_iter().chain(["status"]).collect();
     let (ok, out, err) = rb(&fixture, &base, &status).await;

@@ -57,6 +57,8 @@ pub use claude_terminal::{
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use claude_wake::configure as configure_claude_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use codex_wake::managed::policy::configure_operator as run_listener_policy_operator;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::managed::{
     configure as configure_codex_wake, configure_with_daemon as configure_codex_wake_with_daemon,
     run_codex_terminal,

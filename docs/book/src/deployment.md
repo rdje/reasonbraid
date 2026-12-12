@@ -88,12 +88,14 @@ Codex App Server, retains each exact typed stop in private local state
 and recovers that record after worker replacement. The operator can
 check the last observation through listener status or start a separate
 paired reader. The local alert list and its exact seen receipts remain
-available when the Codex daemon is unavailable. The host can deliver an
-exact retained alert to a designated operator mailbox on request.
-Fleet-wide activation and automatic dispatch remain pending.
+available when the Codex daemon is unavailable. With an approved operator
+mailbox, the same managed worker delivers pending alerts through
+`rb-server` and recovers receipts after replacement. The operator can
+also deliver an exact alert on request. Fleet-wide activation remains
+pending.
 [Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer) ·
 [Retained Codex alerts](cli.md#read-and-acknowledge-retained-codex-alerts) ·
-[Operator delivery](cli.md#deliver-a-retained-codex-alert-to-the-operator)
+[Automatic operator delivery](cli.md#configure-automatic-delivery-to-the-operator)
 
 ### How the host coordinator admits work
 

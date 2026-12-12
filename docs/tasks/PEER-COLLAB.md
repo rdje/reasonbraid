@@ -52299,11 +52299,20 @@ silently promoted.
                             read the durable local receipt without
                             another send. The alert remained unseen.
                         - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2`
-                          Status: `pending` — dispatch retained policy alerts from the approved host configuration.
-                          Owner: engineering, supervised delivery routing.
+                          Status: `done` — verified managed dispatch to a host-selected operator after source and worker loss.
+                          Owner: engineering, REASONBRAID-REPAIR-2306 after clean `136132607`.
                           Acceptance: apply the exact dispatch through
                             an approved host binding and retry pending
                             alerts across source loss and worker restart.
+                            Verify the saved sender, use an exact operator
+                            mailbox, and report delivery health independently
+                            of mailbox stream and observation status.
+                          Evidence: the linked CLI recovered pending
+                            work with Codex offline and the stream
+                            ready. The running worker picked up the
+                            later operator route. Its replacement
+                            recovered the same delivery receipt and
+                            reported that no delivery remained due.
                         - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3`
                           Status: `pending` — link a delivered alert to its authoritative review case.
                           Owner: engineering, exact stop and task association.
@@ -58164,7 +58173,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` | `pending` | Dispatch retained stops from a host-approved operator binding after restart and loss. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3` | `pending` | Link the retained stop and delivery to an authoritative exact-turn review case. |
+| 1policy6 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` | `done` | Verified automatic operator dispatch after worker restart with Codex offline. |
 | 1policy5 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1` | `done` | Verified exact operator delivery, lost-response recovery and separate seen receipts. |
 | 1policy4 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1` | `done` | Verified the local operator list, exact acknowledgments and the real pending ReasonBraid incident. |
 | 1policy3 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2` | `done` | The managed worker observed an approved pairing with an empty inbox and kept the record after restart. |
@@ -107171,3 +107181,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Operator delivery kept the same retained observations and left the selected alert pending in the local list. The original task review and role state remained intact.
 - [x] **LOCKSTEP** — The CLI reference gives the one-alert delivery command and explains both receipt types. Deployment and harness coverage and the process diagram show the operator route.
 - Commit: REASONBRAID-REPAIR-2305 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2306 | Dispatch retained Codex alerts from a managed mailbox worker
+- Behavior: `rb mailbox listener policy-operator OPERATOR_NAME --as PEER` saves the verified same-tenant operator destination for the managed worker. The worker retries pending alerts using the retained record and the exact message identity while its grant is current. The worker runs without requiring a Codex connection and exposes separate delivery health through listener status.
+- Limits: The host must designate the operator mailbox. The managed path was qualified through the linked CLI and isolated origin. The live ReasonBraid incident remains pending and fleet activation is outstanding.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Exact manual delivery worked while the harness was absent. The interrupted agent could still leave its operator waiting when no one invoked the command.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed. A worker with an empty inbox and Codex offline discovered the later route and recorded a retry after the simulated lost acceptance. A replacement recovered the original message ID for the exact operator and became caught up without another send. The acknowledged alert was skipped.
+- [x] **NO REGRESSION** — The stream stayed ready while the Codex source was unavailable. The same fixture verified manual receipt recovery, local acknowledgments, case review, and unchanged saved role state.
+- [x] **LOCKSTEP** — The CLI reference gives authorized setup and explains delivery states. The operational chapters and process map show delivery through the managed mailbox worker.
+- Commit: REASONBRAID-REPAIR-2306 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2).

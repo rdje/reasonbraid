@@ -60,7 +60,7 @@ async fn deliver(
     role: &PrincipalRef,
     affected: AgentRoleId,
     operator: AgentRoleId,
-    notice: &RetainedStop,
+    stop_id: &str,
 ) -> Result<MailboxMessageRef, CliError> {
     let operator_id = operator.to_string();
     if operator == affected || operator_id == role.id {
@@ -68,9 +68,7 @@ async fn deliver(
             "Choose a separate operator mailbox for the alert.".into(),
         ));
     }
-    let stop_id = notice.stop.stop_id.as_str();
-    let source = json!([role.id, operator, stop_id]);
-    let digest = format!("{:x}", Sha256::digest(source.to_string()));
+    let digest = delivery_digest(role, operator, stop_id);
     let path = observer.path.join("operator-deliveries").join(&digest);
     if let Some(bytes) = MailboxRecord::read_current(&path)? {
         return serde_json::from_slice(&bytes)
@@ -114,6 +112,55 @@ async fn deliver(
     Ok(message_id)
 }
 
+fn delivery_digest(role: &PrincipalRef, operator: AgentRoleId, stop_id: &str) -> String {
+    let source = json!([role.id, operator, stop_id]);
+    format!("{:x}", Sha256::digest(source.to_string()))
+}
+
+impl Observer {
+    pub(in crate::mailbox) async fn deliver_pending(
+        &self,
+        api: &ApiClient,
+        role: &PrincipalRef,
+        affected: AgentRoleId,
+        operator: AgentRoleId,
+        admitted: impl FnOnce() -> Result<bool, CliError>,
+    ) -> Result<bool, CliError> {
+        let receipts = Receipts::read(MailboxRecord::read_current(
+            &self.path.join("operator-receipts"),
+        )?)?;
+        let ledger = Ledger::read(MailboxRecord::read_current(&self.path)?)?;
+        let mut oldest: Option<&RetainedStop> = None;
+        let deliveries = self.path.join("operator-deliveries");
+        for (id, stop) in &ledger.stops {
+            if receipts.0.contains_key(id)
+                || oldest
+                    .is_some_and(|prior| prior.first_observed_at_ms <= stop.first_observed_at_ms)
+            {
+                continue;
+            }
+            let path = deliveries.join(delivery_digest(role, operator, id));
+            if let Some(bytes) = MailboxRecord::read_current(&path)? {
+                serde_json::from_slice::<MailboxMessageRef>(&bytes).map_err(|_| {
+                    CliError::state("Invalid policy alert delivery receipt.".into())
+                })?;
+            } else {
+                oldest = Some(stop);
+            }
+        }
+        let Some(notice) = oldest else {
+            return Ok(false);
+        };
+        if !admitted()? {
+            return Err(CliError::state(
+                "The authorized policy alert route changed.".into(),
+            ));
+        }
+        deliver(self, api, role, affected, operator, &notice.stop.stop_id).await?;
+        Ok(true)
+    }
+}
+
 /// Read, acknowledge or deliver a retained alert from the authorized pairing.
 pub async fn run_session_policy_alerts(
     cfg: &Config,
@@ -139,12 +186,13 @@ pub async fn run_session_policy_alerts(
     let receipts_path = observer.path.join("operator-receipts");
     if let Some(id) = stop {
         let ledger = Ledger::read(MailboxRecord::read_current(&observer.path)?)?;
-        let notice = ledger.stops.get(id).ok_or_else(|| {
-            CliError::usage("That stop is absent from the authorized pairing's record.".into())
-        })?;
+        if !ledger.stops.contains_key(id) {
+            return Err(CliError::usage(
+                "That stop is absent from the authorized pairing's record.".into(),
+            ));
+        }
         if let PolicyAlertAction::Deliver { operator, .. } = action {
-            let message_id =
-                deliver(&observer, &api, &role, pairing.role_id, operator, notice).await?;
+            let message_id = deliver(&observer, &api, &role, pairing.role_id, operator, id).await?;
             return crate::or_json(
                 &json!({"harness":"codex","stop_id":id,"message_id":message_id}),
                 json_out,

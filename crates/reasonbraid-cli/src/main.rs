@@ -586,6 +586,11 @@ enum MailboxListenerCommand {
         #[arg(long)]
         idempotency_key: String,
     },
+    /// Save a tenant operator mailbox for automatic retained Codex alerts.
+    PolicyOperator {
+        /// Exact enrolled operator name.
+        operator: String,
+    },
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2516,6 +2521,20 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 sender_id,
                 recipient,
                 &idempotency_key,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::PolicyOperator { operator },
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_policy_operator(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                &operator,
             )
             .await
         }

@@ -54955,8 +54955,8 @@ silently promoted.
                           monitor in foreground through the packaged bridge
                           with its physical queue pin intact.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2`
-                        Status: `pending` — reconcile the named pressure service through explicit macOS approval.
-                        Owner: engineering, native registration and retirement.
+                        Status: `done` — implemented approval-preserving reconciliation and verified the no-op and refusal paths.
+                        Owner: engineering, REASONBRAID-REPAIR-2282 after clean `389f04c28`.
                         Acceptance: implement bounded register, status and
                           unregister for the exact prepared service, with
                           explicit approval-required results. Refuse a
@@ -54965,6 +54965,16 @@ silently promoted.
                           Keep signoff of live native registration, the
                           displayed macOS advisory and coordinator and
                           watcher services as separate qualification.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3`
+                        Status: `pending` — qualify one named Service Management registration.
+                        Owner: engineering, native acceptance with host approval controls.
+                        Acceptance: use a single isolated bundle and private
+                          queue to verify native approval status, display
+                          identity, monitor startup when eligible, repeat
+                          behavior and exact removal. Preserve the operator's
+                          choices and the existing production processes.
+                          Record what macOS actually displays. Defer any
+                          unavailable signing or approval explicitly.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57751,7 +57761,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2` | `pending` | Reconcile the exact named macOS pressure service and report approval state. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3` | `pending` | Qualify one named macOS service through native approval and exact retirement. |
+| 1ops66 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2` | `done` | Approval commands refused modification of the bundle and queue and safely handled the absent service. |
 | 1ops65 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1` | `done` | A local named bundle ran the pressure writer against a pinned fixture queue without registration. |
 | 1ops64 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.1` | `done` | The real cross-worktree fixture verified the runtime path without native jobs or background advisories. |
 | 1ops63 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` | `done` | The native dispatcher retained one exact grant and receipt when the real owning supervisor restarted and its last observation expired. |
@@ -106444,3 +106455,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The packaged foreground watcher sampled actual memory at cap 84 and ceiling 88, refused cap 89 at build time, rejected a replaced queue without writing and rejected an alternate checkout before invoking Python. The existing `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py` renderer probe also exited 0.
 - [x] **LOCKSTEP** — The deployment chapter documents the preparation, status, foreground monitor and outstanding native proof. The bundle format follows [Apple Service Management](https://developer.apple.com/documentation/servicemanagement).
 - Commit: REASONBRAID-REPAIR-2281 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2282 | Add explicit approval-preserving registration for the named pressure service
+- Behavior: The named helper exposes `register` and `unregister` with the native authorization state and a changed flag. Before requesting a change, it verifies the signature, exact checkout and configured queue. The coordinator exposes the read-only queue check through `pressure --verify-queue`.
+- Limits: Controls used unregistered local bundles. A successful native register-to-approved transition, display attribution, and retirement of an enabled service remain open under `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The initial bundle had a read-only status command. A change to native approval needs an explicit operation, integrity and physical scope checks, and independently observed native status.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py --state-dir "$COORDINATOR_DIR" --max-used-percent 84` exited 0 for an isolated queue. Fixture checks exited 0. Unregistering the absent service reported the original absence and `changed: false`, with no queue files created. Registration rejected a signed bundle with a modified resource. Both commands refused the replacement queue and the native service remained absent.
+- [x] **NO REGRESSION** — The rebuilt bundle's foreground writer retained the configured 84% cap and 88% ceiling. Its normal pressure watch still starts through the pinned coordinator path.
+- [x] **LOCKSTEP** — Deployment documents the approval result and current verification boundary. The CLI chapter records the non-writing queue check. Live registration will exercise the actual approval and retirement path.
+- Commit: REASONBRAID-REPAIR-2282 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2).

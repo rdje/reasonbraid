@@ -4120,6 +4120,19 @@ from its current root and register it again from the new root. The
 standalone `render_host_coordinator_launch_agent.py` command still emits
 the definition for inspection.
 
+The [named ReasonBraid Host bundle](deployment.md#prepare-a-named-macos-pressure-service)
+can use Apple's Service Management interface. Before a registration command,
+its helper runs the read-only queue verification below with the fingerprint
+recorded when the bundle was prepared.
+
+```bash
+python3 -B deploy/coordinate_host.py --state-dir "$COORDINATOR_DIR" \
+  pressure --verify-queue --if-queue "$QUEUE_FINGERPRINT"
+```
+
+Verification returns `{"state":"verified"}` for the expected private
+directory. It creates neither a pressure writer lock nor a queue database.
+
 An isolated native login job passed restart and kept its exact grant
 visible in subsequent pressure samples. The probe removed its temporary
 registration.

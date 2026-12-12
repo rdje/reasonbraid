@@ -128,9 +128,18 @@ stop it with Control-C. Queue, source and build paths remain checkout
 relative. The package uses the build's Python interpreter as a read-only
 toolchain dependency when it is installed outside the checkout.
 
-The named bundle currently covers the pressure writer. Named login
+The same helper accepts `register` and `unregister` for explicitly managing
+that prepared pressure service. Both commands verify the bundle signature and
+the exact checkout and queue before asking macOS to change registration.
+Their JSON also reports `changed`. A `requires_approval` result means the
+operator needs to approve the service in System Settings before it can run.
+An already absent service returns `changed: false` on removal. Keep the
+original bundle and queue available while removing its registration.
+[Apple Service Management states](https://developer.apple.com/documentation/servicemanagement/smappservice/status-swift.enum)
+
+The named bundle currently covers the pressure writer. Live login
 registration, the displayed advisory and the coordinator and watcher
-rollout are pending.
+rollout are pending qualification.
 
 ## The programs and the runbook
 

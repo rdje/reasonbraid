@@ -463,32 +463,41 @@ def coordinator_directory_fingerprint(root, directory):
 
 
 @contextmanager
-def coordinator_writer(state_dir, lock_name, description, *, fingerprint=None):
+def coordinator_scope(state_dir, *files, description="coordinator", fingerprint=None):
     path = local_path(state_dir)
     with Directory.root() as root:
-        require_ignored_paths((ROOT, root), path, path / lock_name)
+        require_ignored_paths((ROOT, root), path, *(path / name for name in files))
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
             if fingerprint is not None and coordinator_directory_fingerprint(root, directory) != fingerprint:
                 raise ValueError(f"The {description}'s directory does not match the authorized queue fingerprint.")
-            flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
-            descriptor = os.open(lock_name, flags, 0o600, dir_fd=directory.fd)
+            require_named_worktree(ROOT, root)
+            if not directory.still_named_by(root):
+                raise ValueError(f"The {description}'s directory changed.")
+            yield root, directory
+
+
+@contextmanager
+def coordinator_writer(state_dir, lock_name, description, *, fingerprint=None):
+    with coordinator_scope(state_dir, lock_name, description=description, fingerprint=fingerprint) as (root, directory):
+        flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+        descriptor = os.open(lock_name, flags, 0o600, dir_fd=directory.fd)
+        try:
+            original = validate(descriptor, directory.device, directory=False, private=True)
             try:
-                original = validate(descriptor, directory.device, directory=False, private=True)
-                try:
-                    fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError as error:
-                    raise ValueError(f"A {description} already owns this coordinator store.") from error
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise ValueError(f"A {description} already owns this coordinator store.") from error
 
-                def require_current_writer():
-                    require_named_worktree(ROOT, root)
-                    current = os.stat(lock_name, dir_fd=directory.fd, follow_symlinks=False)
-                    if not directory.still_named_by(root) or not os.path.samestat(original, current):
-                        raise ValueError(f"The {description}'s directory or lock changed.")
+            def require_current_writer():
+                require_named_worktree(ROOT, root)
+                current = os.stat(lock_name, dir_fd=directory.fd, follow_symlinks=False)
+                if not directory.still_named_by(root) or not os.path.samestat(original, current):
+                    raise ValueError(f"The {description}'s directory or lock changed.")
 
-                require_current_writer()
-                yield require_current_writer, directory
-            finally:
-                os.close(descriptor)
+            require_current_writer()
+            yield require_current_writer, directory
+        finally:
+            os.close(descriptor)
 
 
 def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock, *, fingerprint=None):
@@ -919,7 +928,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     retention.add_argument("--record", action="store_true", help="retain this pressure observation")
     retention.add_argument("--last", action="store_true", help="read the retained pressure observation")
     retention.add_argument("--watch", action="store_true", help="record pressure continuously and report transitions")
-    pressure.add_argument("--if-queue", help="authorized physical queue fingerprint for a pressure watch")
+    retention.add_argument("--verify-queue", action="store_true", help="verify the exact queue without opening the writer")
+    pressure.add_argument("--if-queue", help="authorized physical queue fingerprint for a watch or verification")
     for command in (admit, pressure):
         command.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
                              metavar=f"1–{MAX_HOST_USED_PERCENT}")
@@ -932,13 +942,20 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     withdraw = commands.add_parser("cancel", help="withdraw a request before it receives a grant")
     withdraw.add_argument("request_id", type=identifier)
     args = parser.parse_args(argv)
-    if args.action == "pressure" and args.if_queue is not None:
-        if not args.watch or len(args.if_queue) != 64 or set(args.if_queue) - set("0123456789abcdef"):
-            parser.error("--if-queue requires --watch and the exact queue fingerprint")
+    if args.action == "pressure":
+        if args.verify_queue and args.if_queue is None:
+            parser.error("--verify-queue requires --if-queue with the exact queue fingerprint")
+        if args.if_queue is not None:
+            if not (args.watch or args.verify_queue) or len(args.if_queue) != 64 or set(args.if_queue) - set("0123456789abcdef"):
+                parser.error("--if-queue requires --watch or --verify-queue and the exact queue fingerprint")
     os.umask(0o077)
     try:
         if args.action in {"grant", "pressure"}:
             require_memory_cap(args.max_used_percent)
+        if args.action == "pressure" and args.verify_queue:
+            with coordinator_scope(args.state_dir, DATABASE, PRESSURE_WRITER_LOCK, fingerprint=args.if_queue):
+                print(json.dumps({"state": "verified"}))
+            return 0
         if args.action == "pressure" and (args.record or args.watch):
             return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock,
                                      fingerprint=args.if_queue)

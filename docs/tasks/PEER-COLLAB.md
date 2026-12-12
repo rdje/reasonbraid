@@ -55109,7 +55109,7 @@ silently promoted.
                           reproducible fixture for later native registration,
                           restart, privacy approval and retirement.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11`
-                        Status: `pending` — equip the integrated fixture for exact native startup and recovery.
+                        Status: `active` — equip the integrated fixture for exact native startup and recovery.
                         Owner: engineering, named host runtime and approval qualification.
                         Acceptance: extend the private three-service fixture
                           to prepare and retain its exact native identities.
@@ -55117,6 +55117,21 @@ silently promoted.
                           readiness, independent restart and exact rollback
                           when approval is available. Preserve normal macOS
                           approval and leave production peers untouched.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.1`
+                          Status: `done` — retained and reopened the same signed app and scoped loopback identities.
+                          Owner: engineering, REASONBRAID-REPAIR-2295 after clean `6cd6c0c00`.
+                          Acceptance: prepare without registering, preserve
+                            the original app and exact synthetic mailbox ports
+                            and bindings, and reopen their private scope in a
+                            new invocation. Confirm that verification leaves
+                            the native labels absent.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2`
+                          Status: `pending` — verify the three exact native services after approval.
+                          Owner: engineering, combined native host service fixture.
+                          Acceptance: start the original prepared fixture
+                            through Service Management, verify three live
+                            states and independent restart, and confirm exact
+                            ordered removal without touching the live fleet.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12`
                         Status: `pending` — attribute the residual Python background advisory and finish the responsible migration.
                         Owner: engineering, residual macOS background advisory diagnosis and repair.
@@ -57935,7 +57950,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11` | `pending` | Prepare the integrated fixture for exact native startup, restart and cleanup. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2` | `pending` | Verify exact native startup, restart and removal from the retained three-service app. |
+| 1ops81 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.1` | `done` | The retained fixture reopened its original app and saved mailbox scopes without native registration. |
 | 1ops80 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3` | `done` | The removal command waits for exact launchd departure and preserves dispatcher-before-pressure ordering. |
 | 1ops79 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `done` | After volume approval, both named jobs started, restarted independently and fully departed. |
 | 1ops78 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12` | `pending` | Identify the source of the residual Python advisory reported during the named fixture. |
@@ -106798,3 +106814,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The combined foreground fixture continued to start its three services, recover the dispatcher and release its exact worker and registry. Both test paths left the native registration state absent.
 - [x] **LOCKSTEP** — Deployment records bounded shutdown confirmation, retry and dependency ordering alongside the observed native teardown delay.
 - Commit: REASONBRAID-REPAIR-2294 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2295 | Retain and verify the exact prepared native host fixture
+- Behavior: The integrated probe can prepare a signed app without launching it and reuse the exact original generated fixture in another invocation. It verifies the signature and labels, reopens the two recorded loopback ports, and checks their saved bindings and inbox reads. A busy port stops the check without replacing the app or saved binding.
+- Limits: The retained mode checks the app and mailboxes with all three launchd labels absent. Native startup and process replacement remain under `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — A fresh probe would produce a different signed app and new loopback mailbox origins, which could require another macOS privacy decision. The individual native test established that normal approval applies to the exact original app.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py --prepare-only` exited 0, and a separate `--check-prepared target/named-macos-host.4rcw22kg` invocation exited 0. Both original inboxes returned empty pages and the native labels stayed absent. An isolated socket occupying the original coordinator port caused a refusal. After releasing it the same check passed, with an unchanged helper SHA-256.
+- [x] **NO REGRESSION** — The normal integrated foreground mode ran the rebuilt app and checked dispatcher restart, the existing listener owner and cleanup as before.
+- [x] **LOCKSTEP** — Deployment records the retained preparation and check commands and how to identify their original fixture directory.
+- Commit: REASONBRAID-REPAIR-2295 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.1).

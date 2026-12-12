@@ -314,6 +314,21 @@ pressure sample. It stops the fixture processes and verifies the absence
 of all three native registrations. The diagnostic directory stays under
 `target/`. Native login startup and restart have separate checks.
 
+Use `--prepare-only` to retain a fixture app before testing macOS login
+startup. The diagnostic directory records the service identifiers and
+both synthetic mailbox ports and bindings. The original signed app stays
+in its prepared directory. Set `FIXTURE_DIR` to the repository-relative
+diagnostic directory printed by preparation.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py --prepare-only
+python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py --check-prepared "$FIXTURE_DIR"
+```
+
+The second invocation verifies the same app, reopens both original
+loopback ports and confirms that the saved bindings and inbox reads still
+work. This preparation and check leave the native registrations absent.
+
 ## The programs and the runbook
 
 ReasonBraid ships as a set of self-contained programs, listed below, and a

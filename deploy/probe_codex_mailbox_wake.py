@@ -47,7 +47,7 @@ def timestamp(shift=0):
 
 
 @contextmanager
-def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None, on_request=None):
+def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None, on_request=None, port=0):
     subscribers = set()
     messages = []
     lock = Lock()
@@ -162,7 +162,7 @@ def mailbox_fixture(role, sender, *, enrollment=None, on_identity=None, on_reque
             self.end_headers()
             self.wfile.write(body)
 
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         thread = Thread(target=server.serve_forever)
         thread.start()
         try:

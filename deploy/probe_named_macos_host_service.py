@@ -1,20 +1,31 @@
 #!/usr/bin/env python3
-"""Exercise the named macOS coordinator and fleet together in the foreground."""
+"""Prepare or exercise the isolated named macOS coordinator and fleet."""
 
+import argparse
 from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
 import plistlib
+import re
 import subprocess
 import sys
 from tempfile import mkdtemp
-from uuid import uuid4
+from urllib.parse import urlsplit
+from uuid import UUID, uuid4
 
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
+from harness_private_store import Directory, validate
 from mailbox_host_ownership import mailbox_owner, open_ownership_store
 from probe_mailbox_host_supervisor import fixture_cli, fixture_worktree, local_supervisor
 from probe_pi_listener_exit import wait_for, write_json
+
+
+COORDINATOR_NAME = "coordinator fixture"
+PEER_NAME = "fleet peer fixture"
+LABEL_PREFIXES = {"pressure": "org.reasonbraid.host-coordinator.pressure",
+                  "dispatcher": "org.reasonbraid.host-coordinator.mailbox.named",
+                  "fleet": "org.reasonbraid.mailbox-fleet"}
 
 
 def run_json(command, *, cwd=ROOT, timeout=16):
@@ -28,13 +39,30 @@ def enroll(fixtures, rb, worktree, state, alias, tenant, principal, sender):
     cli, env = fixture_cli(rb, worktree, state)
     cli("connect", f"{origin}/onboarding?tenant_id={tenant}", "--enroll", alias, "--save-only")
     binding = json.loads(cli("listener", "health", "--as", alias))["binding"]
-    return cli, env, binding
+    records = {"principal": principal, "sender": sender, "tenant": tenant, "binding": binding, "port": urlsplit(origin).port}
+    return cli, env, records
 
 
 def verify_definition(prepared):
-    app = ROOT / prepared["bundle"]
+    relative = Path(prepared["bundle"])
+    require(relative.parent.parent == Path("target") and relative.parent.name.startswith("reasonbraid-host-service.")
+            and relative.name == "ReasonBraid Host.app", "The fixture app is outside its prepared checkout directory.")
+    app = ROOT / relative
+    instance = re.fullmatch(r"org\.reasonbraid\.host-service\.([0-9a-f]{32})", prepared["bundle_id"])
+    require(instance is not None, "The fixture app identifier is invalid.")
     labels = prepared["labels"]
-    require(set(labels) == {"pressure", "dispatcher", "fleet"}, "The bundle did not prepare the three requested services.")
+    require(labels == {service: f"{prefix}.{instance[1]}" for service, prefix in LABEL_PREFIXES.items()},
+            "The bundle did not prepare the three requested services.")
+    with Directory.root() as root, root.walk(relative.parent.as_posix(), private=True) as parent:
+        fd = os.open(relative.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent.fd)
+        try:
+            original = validate(fd, parent.device, directory=True, private=True)
+            subprocess.run(["/usr/bin/codesign", "--verify", "--strict", app], check=True, timeout=15)
+            current = os.stat(relative.name, dir_fd=parent.fd, follow_symlinks=False)
+            require(parent.still_named_by(root) and os.path.samestat(original, current),
+                    "The prepared fixture app changed during verification.")
+        finally:
+            os.close(fd)
     for service, label in labels.items():
         path = app / "Contents/Library/LaunchAgents" / f"{label}.plist"
         definition = plistlib.loads(path.read_bytes())
@@ -116,7 +144,7 @@ def exercise(helper, work, queue, registry, approved_peer, peer_cli, binding, en
             "A foreground writer or fleet controller retained its lease after cleanup.")
 
 
-def probe(work):
+def probe(work, *, prepare_only=False):
     queue, registry, coordinator_state = (work / name for name in ("queue", "registry", "mailbox"))
     for directory in (queue, registry, coordinator_state):
         directory.mkdir(mode=0o700)
@@ -130,30 +158,77 @@ def probe(work):
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb before running the integrated host fixture.")
     coordinator, recipient, sender, tenant = (f"{kind}_{uuid4()}" for kind in ("rol", "rol", "rol", "ten"))
-    coordinator_name, peer_name = "coordinator fixture", "fleet peer fixture"
     state, owner_store = (path.relative_to(ROOT).as_posix() for path in (queue, registry))
     with ExitStack() as fixtures:
-        _, env, pinned = enroll(fixtures, rb, ROOT, coordinator_state, coordinator_name, tenant, coordinator, sender)
-        peer_cli, _, peer_binding = enroll(fixtures, rb, peer, peer_data / "cli", peer_name, tenant, recipient, sender)
+        _, env, coordinator_box = enroll(fixtures, rb, ROOT, coordinator_state, COORDINATOR_NAME, tenant, coordinator, sender)
+        peer_cli, _, peer_box = enroll(fixtures, rb, peer, peer_data / "cli", PEER_NAME, tenant, recipient, sender)
         prepared = run_json([sys.executable, "-B", "deploy/build_macos_host_service.py", "--state-dir", state,
-                             "--max-used-percent", "84", "--dispatcher", "--mailbox", coordinator_name,
+                             "--max-used-percent", "84", "--dispatcher", "--mailbox", COORDINATOR_NAME,
                              "--mailbox-state-dir", coordinator_state.relative_to(ROOT).as_posix(),
-                             "--binding", pinned, "--allow-role", recipient, "--ownership-state-dir", owner_store,
+                             "--binding", coordinator_box["binding"], "--allow-role", recipient, "--ownership-state-dir", owner_store,
                              "--fleet-file", approvals.relative_to(ROOT).as_posix(), "--fleet-ownership-state-dir", owner_store,
                              "--fleet-report-file", (work / "fleet.jsonl").relative_to(ROOT).as_posix(),
                              "--fleet-workspace-parent", work.relative_to(ROOT).as_posix(), "--fleet-interval", "0.5"], timeout=95)
         write_json(work / "app.json", prepared)
         helper = verify_definition(prepared)
         require_unregistered(helper, prepared["labels"])
-        exercise(helper, work, state, owner_store, peer_name, peer_cli, peer_binding, env)
+        write_json(work / "fixture.json", {"coordinator": coordinator_box, "peer": peer_box})
+        if prepare_only:
+            print("The prepared app and both loopback identities are ready for a later invocation.")
+            return
+        exercise(helper, work, state, owner_store, PEER_NAME, peer_cli, peer_box["binding"], env)
         require_unregistered(helper, prepared["labels"])
     print("The named pressure, dispatcher and fleet shared the fixture scope and retired without native registration.")
 
 
-if __name__ == "__main__":
+def restore_mailbox(fixtures, rb, worktree, state, alias, box):
+    require(type(box["port"]) is int and 0 < box["port"] <= 65535, "The fixture mailbox port is invalid.")
+    for field, kind in (("principal", "rol"), ("sender", "rol"), ("tenant", "ten")):
+        prefix, _, identity = box[field].partition("_")
+        require(prefix == kind and str(UUID(identity)) == identity, "A fixture mailbox identity is invalid.")
+    origin, _, _ = fixtures.enter_context(mailbox_fixture(box["principal"], box["sender"], enrollment=(alias, box["tenant"]),
+                                                         port=box["port"]))
+    cli, _ = fixture_cli(rb, worktree, state)
+    health = json.loads(cli("listener", "health", "--as", alias, "--server", origin))
+    require(health["binding"] == box["binding"], "A saved fixture mailbox binding changed.")
+    inbox = json.loads(cli("inbox", "--as", alias, "--server", origin, "--json"))
+    require(inbox["messages"] == [], "A restored fixture mailbox must start with an empty inbox.")
+
+
+def check_prepared(relative):
+    require(relative.parent == Path("target") and relative.name.startswith("named-macos-host."),
+            "Select the repository-relative diagnostic directory from the original fixture.")
+    with Directory.root() as root, root.walk(relative.as_posix(), private=True) as fixture:
+        prepared = json.loads(fixture.read_file("app.json", maximum=8192))
+        records = json.loads(fixture.read_file("fixture.json", maximum=8192))
+    work = ROOT / relative
+    peer = work / "peer"
+    rb = ROOT / "target/debug/rb"
+    helper = verify_definition(prepared)
+    require_unregistered(helper, prepared["labels"])
+    with ExitStack() as fixtures:
+        restore_mailbox(fixtures, rb, ROOT, work / "mailbox", COORDINATOR_NAME, records["coordinator"])
+        restore_mailbox(fixtures, rb, peer, peer / ".mailbox/cli", PEER_NAME, records["peer"])
+        require_unregistered(helper, prepared["labels"])
+    print("The original app and both saved loopback mailboxes verified without native registration.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare-only", action="store_true", help="retain a fixture without starting services")
+    mode.add_argument("--check-prepared", type=Path, help="verify the original checkout-relative fixture")
+    args = parser.parse_args()
     require(sys.platform == "darwin" and os.geteuid() != 0, "Run the named host fixture in the non-root macOS account.")
     os.umask(0o077)
+    if args.check_prepared is not None:
+        check_prepared(args.check_prepared)
+        return
     work = local_directory(ROOT, "target")
     fixture = Path(mkdtemp(prefix="named-macos-host.", dir=work))
     print(f"Probe diagnostics: {fixture.relative_to(ROOT)}", flush=True)
-    probe(fixture)
+    probe(fixture, prepare_only=args.prepare_only)
+
+
+if __name__ == "__main__":
+    main()

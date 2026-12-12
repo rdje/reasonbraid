@@ -55751,7 +55751,7 @@ silently promoted.
                           reproducible fixture for later native registration,
                           restart, privacy approval and retirement.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11`
-                        Status: `active` — equip the integrated fixture for exact native startup and recovery.
+                        Status: `done` — qualified the integrated fixture for exact native startup and recovery.
                         Owner: engineering, named host runtime and approval qualification.
                         Acceptance: extend the private three-service fixture
                           to prepare and retain its exact native identities.
@@ -55768,7 +55768,7 @@ silently promoted.
                             new invocation. Confirm that verification leaves
                             the native labels absent.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2`
-                          Status: `active` — verify the three exact native services after approval.
+                          Status: `done` — verified the three exact native services using the original signed fixture.
                           Owner: engineering, combined native host service fixture.
                           Acceptance: start the original prepared fixture
                             through Service Management, verify three live
@@ -55783,17 +55783,18 @@ silently promoted.
                               with bounded startup and confirmed ordered
                               removal. Preserve the foreground diagnostic.
                           - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2`
-                            Status: `blocked` — macOS Removable Volumes consent for the exact combined fixture is pending.
-                            Owner: engineering, native combined startup after operator approval.
-                            Evidence: the first launchd pressure PID was
-                              attributed to the retained app's exact
-                              signature identity. macOS requested volume
-                              access before the queue received a sample.
-                              The 90-second sample check timed out, and
-                              the exact pressure label was removed before
-                              fleet or dispatcher registration. The original
-                              app and both loopback bindings passed the
-                              absence check again.
+                            Status: `done` — verified all three native login jobs, independent restart and exact teardown.
+                            Owner: engineering, REASONBRAID-REPAIR-2332 after clean `10f507e3a`.
+                            Evidence: at 21:08 UTC on December 12 the
+                              original signed app obtained a fresh pressure
+                              sample at the fixture cap of 84% under the
+                              host ceiling of 88%. The fleet took custody of
+                              one ready listener and the dispatcher read
+                              its exact loopback mailbox. Each restart
+                              changed only its own process ID and preserved
+                              the exact listener owner. The dispatcher,
+                              fleet and pressure jobs then departed in that
+                              order without leaving a registered label.
                             Acceptance: retry the exact retained app and both
                               saved loopback mailboxes after consent. Confirm
                               fresh pressure, fleet custody, dispatch intake,
@@ -58686,7 +58687,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Use the original signed fixture to check the exact Removable Volumes permission and qualify native recovery. |
+| 1 | `PEER-COLLAB.7.3.1.9.8.6` | `pending` | Repair the stock Claude Code probe's exact settlement lookup before the recurring wake receipt checks. |
+| 1ops88 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `done` | Verified all three native jobs and independent recovery on the original signed app, with exact teardown. |
 | 1ops86 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1` | `done` | Verified the named advisory posting and absence of the exact native jobs. |
 | 1ops87 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.2` | `blocked` | Correlate a reproducible generic Python advisory with an exact owned source. |
 | 1policy30 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4` | `done` | Verified pending DSH alert delivery across host restarts while preserving the peer listener stop. |
@@ -108032,3 +108034,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The read-only check found no ReasonBraid plist in the standard launch directories and no running ReasonBraid Python supervisor. The independent mailbox wait and observer remained running as `rb`. The two signed bundles verified with `codesign --verify --strict`. System reads were limited to necessary macOS diagnostic sources.
 - [x] **LOCKSTEP** — The deployment chapter documents the read-only diagnostic commands, exactly what the observed results establish and the remaining historical gap.
 - Commit: REASONBRAID-REPAIR-2331 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2332 | Verify combined macOS service recovery after volume access
+- Behavior: The original named host fixture can start, restart and retire its pressure writer, fleet and coordinator dispatcher independently from the macOS login domain. The original isolated queue, mailbox bindings and listener custody stay in force through the restarts.
+- Limits: This exercised the actual launchd jobs with one approved synthetic worktree and two loopback mailboxes. Production fleet activation, machine reboot and stock open-idle Kimi wake retain their separate qualifications.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first native launch held the pressure writer for access to the project volume. The original signed app and exact synthetic enrollments were retained for the approval retry.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py --check-prepared target/named-macos-host.4rcw22kg` reopened the two saved bindings and found the three jobs absent. The same command with `--native-prepared` found a fresh sample at the 84% fixture cap, one approved ready listener and a complete coordinator inbox read. It replaced each native process separately without replacing its siblings or the listener owner, then removed all three exact jobs in reverse startup order.
+- [x] **NO REGRESSION** — Native pressure stayed fresh and the coordinator and fleet kept their exact scope during separate sibling restarts. The fixture retired its listener after the three native labels were confirmed absent. No live peer enrollment was changed.
+- [x] **LOCKSTEP** — The deployment guide records the exit from the consent blocker and the verified scope of the successful login-domain recovery.
+- Commit: REASONBRAID-REPAIR-2332 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2).

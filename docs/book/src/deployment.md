@@ -449,10 +449,14 @@ app. If startup ends before the fixture listener starts, retry with the same
 directory to retain that app's approval. After a run has started and stopped
 the fixture listener, prepare a fresh fixture for a new startup test.
 
-On the current test host, the exact pressure job registered and macOS held
-its first queue write for Removable Volumes consent. The fixture confirmed
-the pressure label was removed after the startup timeout. The foreground
-check has passed and the three-service native recovery check awaits consent.
+On macOS 27, the first run timed out while waiting for Removable Volumes
+access and removed the pressure job. A retry with the original signed app
+and mailbox bindings passed. Each of the three services recovered with a
+new process ID while its siblings kept theirs. The fleet kept the same
+mailbox listener owner throughout, and all three labels were absent after
+teardown. This verifies login-domain recovery with the isolated fixture.
+Production enrollment and recovery after a machine reboot are separate
+checks.
 
 ## The programs and the runbook
 

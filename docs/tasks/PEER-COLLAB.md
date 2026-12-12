@@ -54936,7 +54936,7 @@ silently promoted.
                         original receipt, evidence expiry and exact teardown.
                         Retain the distinct native qualification mode.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2`
-                      Status: `pending` — prepare a named ReasonBraid login service with the supported macOS framework.
+                      Status: `active` — prepare a named ReasonBraid login service with the supported macOS framework.
                       Owner: engineering, native service attribution and approval.
                       Acceptance: qualify the service identity and portable
                         bundle and launch definitions without registering a
@@ -54945,6 +54945,26 @@ silently promoted.
                         queue validation at runtime. Track native activation
                         separately and record the actual item name and
                         advisory behavior when it runs.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1`
+                        Status: `done` — verified the packaged host-pressure service and exact checkout and queue pins.
+                        Owner: engineering, REASONBRAID-REPAIR-2281 after clean `5c161b213`.
+                        Acceptance: prepare an ignored same-volume app bundle
+                          with a named native service and its relative
+                          executable. Read the Service Management status
+                          without registering. Run the existing pressure
+                          monitor in foreground through the packaged bridge
+                          with its physical queue pin intact.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2`
+                        Status: `pending` — reconcile the named pressure service through explicit macOS approval.
+                        Owner: engineering, native registration and retirement.
+                        Acceptance: implement bounded register, status and
+                          unregister for the exact prepared service, with
+                          explicit approval-required results. Refuse a
+                          replaced bundle or physical queue before mutation.
+                          Verify state transitions in isolated controls.
+                          Keep signoff of live native registration, the
+                          displayed macOS advisory and coordinator and
+                          watcher services as separate qualification.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57731,7 +57751,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2` | `pending` | Prepare a named ReasonBraid login service before the next native rollout qualification. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2` | `pending` | Reconcile the exact named macOS pressure service and report approval state. |
+| 1ops65 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1` | `done` | A local named bundle ran the pressure writer against a pinned fixture queue without registration. |
 | 1ops64 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.1` | `done` | The real cross-worktree fixture verified the runtime path without native jobs or background advisories. |
 | 1ops63 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` | `done` | The native dispatcher retained one exact grant and receipt when the real owning supervisor restarted and its last observation expired. |
 | 1ops62 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9` | `done` | The registered fleet process resumed watcher provisioning after native restart and kept a protected report. |
@@ -106411,3 +106432,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd --worktree-startup --discover-saved-store` exited 0. The emitted definition passed plist validation and its foreground run retained the ready listener and operator stop across restart and discovered the later enrollment.
 - [x] **LOCKSTEP** — The qualification chapter names both paths, the foreground command and its limits. Next, prepare a named native service using Apple's documented approval path.
 - Commit: REASONBRAID-REPAIR-2280 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2281 | Prepare a named macOS service bundle for the pressure monitor
+- Behavior: The builder produces a local ad-hoc-signed ReasonBraid Host app in ignored checkout storage. Its embedded pressure launch definition uses the app-relative helper and exposes the native approval status. Foreground execution checks the checkout device identity before starting the existing pressure writer, which separately verifies the physical queue.
+- Limits: The pressure service was prepared and run in the foreground on macOS 27. The compiled deployment target is macOS 13.0. Named registration and advisory presentation are unverified, and the dispatcher and watcher still use their existing paths. The current keychain reported zero valid code-signing identities for distribution signing.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Legacy launch registration was attributed to the Python interpreter. Apple's Service Management uses an app's identity for bundled launch definitions. This slice establishes the named pressure bundle and the same exact runtime authority before testing installation.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py --state-dir "$COORDINATOR_DIR" --max-used-percent 84` exited 0 on a private fixture queue. Strict signature verification and `plutil -lint` passed. `vtool -show-build` originally exposed minos 27.2 from the compiler default. The corrected build reported minos 13.0. Apple's status returned `not_found` and its log showed the exact app and pressure definition parsed with no registered record.
+- [x] **NO REGRESSION** — The packaged foreground watcher sampled actual memory at cap 84 and ceiling 88, refused cap 89 at build time, rejected a replaced queue without writing and rejected an alternate checkout before invoking Python. The existing `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_launch_agent.py` renderer probe also exited 0.
+- [x] **LOCKSTEP** — The deployment chapter documents the preparation, status, foreground monitor and outstanding native proof. The bundle format follows [Apple Service Management](https://developer.apple.com/documentation/servicemanagement).
+- Commit: REASONBRAID-REPAIR-2281 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1).

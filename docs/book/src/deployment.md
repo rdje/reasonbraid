@@ -102,6 +102,36 @@ Autonomous fleet coordination remains pending.
 [Registry wake evidence](cli.md#read-owner-wake-observations-during-dispatch) ·
 [Trusted grant launcher](cli.md#run-a-trusted-workload-under-an-exact-grant)
 
+### Prepare a named macOS pressure service
+
+On macOS, the checkout can build a local **ReasonBraid Host** app bundle for
+the pressure monitor. The app contains a service definition with a
+bundle-relative executable. The preparation command signs the result
+ad hoc for local checks and returns its repository-relative path. It leaves
+Login Items untouched. Use an existing private coordinator queue to prepare
+the bundle. [Apple Service Management](https://developer.apple.com/documentation/servicemanagement)
+
+```bash
+bundle_json=$(python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py \
+  --state-dir "$COORDINATOR_DIR")
+app=$(jq -er '.bundle' <<< "$bundle_json")
+"$app/Contents/MacOS/ReasonBraidHost" status
+```
+
+`status` reports macOS's service state as JSON. The isolated unregistered
+bundle reported `not_found`. The app's `run-pressure` command starts the
+existing pressure writer in the foreground. It verifies the checkout's
+volume and directory identity before starting the configured Python
+runtime. The writer then checks the exact queue and applies the configured
+cap under the global 88% ceiling. Use a fixture queue for this check and
+stop it with Control-C. Queue, source and build paths remain checkout
+relative. The package uses the build's Python interpreter as a read-only
+toolchain dependency when it is installed outside the checkout.
+
+The named bundle currently covers the pressure writer. Named login
+registration, the displayed advisory and the coordinator and watcher
+rollout are pending.
+
 ## The programs and the runbook
 
 ReasonBraid ships as a set of self-contained programs, listed below, and a

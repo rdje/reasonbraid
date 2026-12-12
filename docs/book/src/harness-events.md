@@ -2089,8 +2089,33 @@ while the Codex turn was active. Once the thread became idle, the worker
 submitted the fixed inbox check and settled the exact self-addressed
 message on the same thread. A native history query confirmed the completed
 turn, and the message was acknowledged. The observation process ended at
-settlement. An independent follow-up for unfinished work after that point
-is still being qualified.
+settlement. The director brought the session back to complete verification.
+
+For the repeat test, a separate host process checks the saved role, exact
+active grant and predecessor receipt before the current turn yields. It
+waits for ordinary idle, sends one self-addressed test and watches its
+settlement. It then queues a separate follow-up so the thread can verify
+the result. Each message has a stable retry key and a distinct receipt.
+The host sets a deadline within fifteen minutes and can inspect the
+private journal for the queue, pending receipt, recovery and settlement
+events. If a dispatch stalls and there is no pending receipt, the
+watchdog can make one exact recovery attempt after fifteen seconds. It
+uses the original grant and leaves an existing pending or quota-held
+receipt with its original owner. The recovery command checks lifecycle
+and native idle admission before submitting the standard inbox check.
+Live repeat and follow-up settlement are still being verified.
+[Recover a specific Codex wake](cli.md#recover-a-specific-codex-wake)
+
+The checkout live test uses ignored, private worktree storage. Check
+the current authorization and predecessor without sending mail first.
+Use the same arguments without `--check` when starting the independent
+process before the running turn yields.
+
+```bash
+python3 -B deploy/run_live_codex_wake_watchdog.py \
+  --state "${LOCAL_CLI_STATE}" --profile "${LOCAL_WAKE_PROFILE}" \
+  --settled-message "${SETTLED_MESSAGE_ID}" --expires-at "${RECOVERY_DEADLINE}" --check
+```
 
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant

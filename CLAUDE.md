@@ -52,6 +52,11 @@ human is working. Follow it exactly.
   harness-agnostic.
 - **Keep the roadmap, the code, and the docs (README + mdBook) aligned** — locked
   together, no drift, for past, present, and future changes.
+- **Watch every wait with uncertain completion.** Before yielding for an event
+  that may never arrive, arm an independent watchdog with an observable
+  completion condition, a deadline, and an authorized recovery action. On expiry,
+  check the actual state before recovering. Record the outcome or the specific
+  hold. Keep an unresolved watchdog in the active task's resume record.
 - **No background job at a handoff point.** Before you end a session (`/exit`, a pause, a
   handover), run `bash scripts/check_no_background_jobs.sh` and make it print `handoff: OK`:
   a job that outlives its session rewrites tracked files under the next one, with its log

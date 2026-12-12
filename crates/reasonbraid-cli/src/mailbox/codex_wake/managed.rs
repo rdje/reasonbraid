@@ -10,12 +10,13 @@ use super::{
 use crate::{
     bootstrap_state::canonical_server,
     mailbox::{
-        kimi_managed_wake, listener_path, listener_status, role_mailbox, ListenerStreamState,
+        kimi_managed_wake, listener_exit::ListenerStopObservation, listener_path, listener_status,
+        role_mailbox, ListenerStreamState,
     },
     state_store::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord},
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
-use reasonbraid_core::{TenantId, UtcTimestamp};
+use reasonbraid_core::{MailboxMessageRef, TenantId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -547,6 +548,59 @@ pub(in crate::mailbox) fn open_outcome(path: &Path) -> Result<MailboxRecord, Cli
     Ok(record)
 }
 
+fn same_authority(path: &Path, revision: &str) -> Result<bool, CliError> {
+    Ok(!kimi_managed_wake::reserves_binding(path)?
+        && !crate::mailbox::claude_wake::reserves_binding(path)?
+        && !crate::mailbox::pi_managed_wake::reserves_binding(path)?
+        && !crate::mailbox::dsh_managed_wake::reserves_binding(path)?
+        && ManagedGrant::read(path)?.is_some_and(|saved| saved.revision == revision))
+}
+
+/// Let an independent watchdog try one exact message under the existing managed grant.
+pub async fn recover_once(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    revision: Uuid,
+    message: MailboxMessageRef,
+    until: UtcTimestamp,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let revision = revision.to_string();
+    let Some(mut managed) = ManagedGrant::read(&path)?.filter(|saved| saved.revision == revision)
+    else {
+        return Ok(Status::InactiveGrant.json());
+    };
+    let listener = path.join("managed");
+    let control = listener.join("control");
+    let admitted = || {
+        Ok(UtcTimestamp::now() < until
+            && ListenerStopObservation::observe(&listener, None) == ListenerStopObservation::Clear
+            && MailboxRecord::read_current(&control)?.is_some_and(|value| value == b"running")
+            && same_authority(&path, &revision)?)
+    };
+    let grant = &mut managed.grant;
+    if !grant.active() || !admitted()? {
+        return Ok(Status::InactiveGrant.json());
+    }
+    grant.validate_role(&role.id)?;
+    resolve_pairing(&mailbox_workspace_root()?, &mut grant.pairing)?;
+    let receipts = ReceiptStore::open(&receipt_path(&path, grant))?;
+    attempt(
+        &api,
+        &role.id,
+        grant,
+        &receipts,
+        Some((&message, until)),
+        admitted,
+    )
+    .await
+    .map(Status::json)
+    .map_err(|error| error.into_cli(&api))
+}
+
 pub(in crate::mailbox) async fn watch(
     api: &ApiClient,
     role: &str,
@@ -584,15 +638,7 @@ pub(in crate::mailbox) async fn watch(
         {
             continue;
         }
-        let admitted = || {
-            Ok(*inbox.borrow()
-                && running()?
-                && !kimi_managed_wake::reserves_binding(path)?
-                && !crate::mailbox::claude_wake::reserves_binding(path)?
-                && !crate::mailbox::pi_managed_wake::reserves_binding(path)?
-                && !crate::mailbox::dsh_managed_wake::reserves_binding(path)?
-                && ManagedGrant::read(path)?.is_some_and(|saved| saved.revision == revision))
-        };
+        let admitted = || Ok(*inbox.borrow() && running()? && same_authority(path, &revision)?);
         let configured_socket = managed.grant.pairing.socket.clone();
         let mut result = check(api, role, path, &root, &mut managed, &admitted).await;
         if let (Status::DaemonUnavailable, Some(state)) = (result, &managed.daemon_state) {
@@ -650,7 +696,7 @@ async fn check(
         grant.validate_role(role)?;
         resolve_pairing(root, &mut grant.pairing)?;
         let receipts = ReceiptStore::open(&receipt_path(path, grant))?;
-        attempt(api, role, grant, &receipts, admitted).await
+        attempt(api, role, grant, &receipts, None, admitted).await
     }
     .await;
     match result {

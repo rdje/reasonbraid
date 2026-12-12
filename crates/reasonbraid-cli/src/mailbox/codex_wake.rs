@@ -450,12 +450,18 @@ async fn attempt(
     role: &str,
     grant: &Grant,
     receipts: &ReceiptStore,
+    exact: Option<(&MailboxMessageRef, UtcTimestamp)>,
     admitted: impl Fn() -> Result<bool, CliError>,
 ) -> Result<Status, CheckError> {
     if !grant.active() {
         return Ok(Status::InactiveGrant);
     }
     let mut ledger = receipts.load()?;
+    // The managed worker can reconcile its original in-flight receipt. A
+    // watchdog has authority for a single new submission only.
+    if exact.is_some() && ledger.pending.is_some() {
+        return Ok(Status::Pending);
+    }
     let scope = grant.retry_scope();
     let mut retry = None;
     if let Some(mut pending) = ledger.pending.take() {
@@ -521,7 +527,10 @@ async fn attempt(
         }
     }
 
-    let wanted = retry.as_ref().map(|(pending, _)| &pending.message_id);
+    let wanted = retry
+        .as_ref()
+        .map(|(pending, _)| &pending.message_id)
+        .or(exact.map(|(message, _)| message));
     let mut message_id = candidate(api, role, grant, receipts, wanted).await?;
     if !grant.active() {
         return Ok(Status::InactiveGrant);
@@ -559,8 +568,9 @@ async fn attempt(
         quota_observation: None,
     });
     receipts.save(&ledger)?;
+    let expires_at = exact.map_or(grant.expires_at, |(_, until)| grant.expires_at.min(until));
     match prepared
-        .enqueue(&grant.pairing, grant.expires_at, &client_id)
+        .enqueue(&grant.pairing, expires_at, &client_id)
         .await
     {
         Ok(wake::Submission::Submitted) => {
@@ -593,9 +603,14 @@ pub async fn run_codex_wake(
         return Ok(Status::InactiveGrant.json());
     }
     let receipts = ReceiptStore::open(&target.receipt)?;
-    attempt(&target.api, &target.role, &target.grant, &receipts, || {
-        Ok(true)
-    })
+    attempt(
+        &target.api,
+        &target.role,
+        &target.grant,
+        &receipts,
+        None,
+        || Ok(true),
+    )
     .await
     .map(Status::json)
     .map_err(|error| error.into_cli(&target.api))
@@ -658,9 +673,14 @@ async fn watch_wakes(
         if time::timeout(remaining, next_check).await.is_err() {
             break;
         }
-        let status = match attempt(&target.api, &target.role, &target.grant, receipts, || {
-            Ok(true)
-        })
+        let status = match attempt(
+            &target.api,
+            &target.role,
+            &target.grant,
+            receipts,
+            None,
+            || Ok(true),
+        )
         .await
         {
             Ok(status) => status,

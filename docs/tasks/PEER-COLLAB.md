@@ -55218,7 +55218,7 @@ silently promoted.
                         confirmed the completed native turn, acknowledged
                         the exact test and re-armed one interim wait.
                   - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4`
-                    Status: `pending` — provide a bounded independent follow-up for the live Codex wake test.
+                    Status: `active` — provide a bounded independent follow-up for the live Codex wake test.
                     Owner: engineering, idle continuation and stall diagnosis for the current ReasonBraid thread.
                     Reproduction: after the first live wake settled at
                       22:50:36 UTC, the read-only observer exited and no
@@ -55236,6 +55236,29 @@ silently promoted.
                       existing pause, pending, stop and quota holds. Keep
                       the interim wait and policy observer until the live
                       repeat is verified.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.1`
+                      Status: `done` — armed the independently running watchdog with exact bounded recovery.
+                      Owner: engineering, REASONBRAID-REPAIR-2343 after clean `e1dd44685`.
+                      Acceptance: record the expected receipt, deadline,
+                        and approved recovery independently of the active
+                        turn. Use the same saved grant revision and receipt
+                        path for a bounded fallback, and reject another
+                        message or an existing pending receipt. Arm a
+                        live watchdog and document the rule for future waits.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2`
+                      Status: `active` — verify the independent watchdog completes the live repeat and continuation.
+                      Owner: engineering, exact hosted Codex application evidence.
+                      Acceptance: consume the watchdog journal and match
+                        the exact native turns and managed receipts.
+                        Process the live messages and record any hold.
+                        Keep the interim route until repeat delivery is
+                        verified.
+                      Resume: watchdog PID `8883` armed at 23:43:06 UTC
+                        on December 12. It runs until 23:57:05 UTC and
+                        records progress in
+                        `target/reasonbraid-live-codex._57tv08n/follow-up-watchdog.jsonl`.
+                        The next native idle transition permits the
+                        watchdog to queue the scoped repeat.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58876,7 +58899,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4` | `pending` | Arm a bounded independent follow-up and verify repeat delivery without relying on a human prompt. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2` | `active` | Verify exact repeat and continuation settlement through the armed watchdog after the native turn yields. |
+| 1ops99 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.1` | `done` | Verified recovery holds and armed the independent exact watchdog. |
 | 1ops98 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.2` | `done` | The original worker settled the exact live wake, and the message was acknowledged after checking native completion. |
 | 1ops97 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.1` | `done` | The exact self-addressed live test is queued, its narrow grant is active and the worker observed an active-thread hold. |
 | 1ops96 | `PEER-COLLAB.7.3.1.9.7.2.8.4.2` | `done` | The existing ready worker accepted the paused live profile and verified the exact native pairing. |
@@ -108365,3 +108389,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The first interim wait returned only the test. The original managed worker stayed ready and reported `waiting_for_mail`. One interim wait was re-armed after acknowledgment.
 - [x] **LOCKSTEP** — The harness chapter records the first verified managed wake and the separate follow-up gap.
 - Commit: REASONBRAID-REPAIR-2342 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.4.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2343 | Arm independent recovery for the live Codex wait
+- Behavior: The watchdog runs independently of the Codex turn. It verifies the predecessor settlement and current authorization, queues one self-addressed repeat on idle, and schedules the continuation after its receipt settles. An eligible stall can trigger one exact fallback using the original grant and receipt store.
+- Limits: The watchdog expires at 23:57:05 UTC on December 12. Existing pending receipts, quota holds, listener stop and grant changes keep their original authority. The native repeat and continuation require an idle transition and their own verification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first receipt observer stopped after settlement, leaving the next idle event unowned. The bootstrap now requires independent watchdog ownership and an authorized recovery action for waits with uncertain completion.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -j 1 -p reasonbraid-cli --bin rb` and `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control` passed. The fixture refused paused and replaced grants, an expired deadline and a settled receipt. The live `--check` matched the active binding and completed predecessor. PID `8883` reported `armed` at 23:43:06 UTC.
+- [x] **NO REGRESSION** — The native fixture kept one original worker and thread through three managed wakes, normal daemon departure and abrupt daemon loss. The original live worker, supervisor, interim wait and policy observer were running at arm time.
+- [x] **LOCKSTEP** — The CLI and harness chapters document the bounded fallback, its receipt statuses and the pending live result.
+- Commit: REASONBRAID-REPAIR-2343 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.1).

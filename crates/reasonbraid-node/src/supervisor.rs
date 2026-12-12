@@ -35,7 +35,7 @@ use std::time::Duration;
 
 use reasonbraid_adapter::{
     Adapter, AttemptEvent, AttemptResult, InvokeOutcome, NormalizedUsage, RunRequest,
-    StatusLookupOutcome,
+    StatusLookupOutcome, UsageConfidence,
 };
 use reasonbraid_core::{
     BudgetDimensions, BudgetError, ProviderAttemptId, ProviderAttemptState, ReservationReference,
@@ -340,7 +340,7 @@ impl LocalBudget {
 /// The receipt's missing counts remain unknown until the accounting boundary
 /// substitutes its own hold. A count cast `as u64` used to
 /// wrap a negative one to about 1.8 × 10¹⁹, and a missing one charged nothing.
-/// The SDK's known failure carries no receipt, so usage remains unknown.
+/// A known failure may supply its observed token dimensions.
 fn ordinary_measured_usage(
     usage: Option<&NormalizedUsage>,
     wall_clock_seconds: u64,
@@ -351,6 +351,14 @@ fn ordinary_measured_usage(
         count(usage.and_then(|u| u.output_tokens)),
         Some(wall_clock_seconds),
     )
+}
+
+fn known_failure_measured_usage(
+    usage: Option<&NormalizedUsage>,
+    wall_clock_seconds: u64,
+) -> BudgetDimensions {
+    let measured = usage.filter(|usage| usage.confidence == UsageConfidence::Exact);
+    ordinary_measured_usage(measured, wall_clock_seconds)
 }
 
 /// What one supervised attempt produced.
@@ -569,7 +577,10 @@ async fn land_failed_known(
     failure_event: Option<FailureEventBuilder<'_>>,
     now: UtcTimestamp,
 ) -> Result<(), JournalError> {
-    let evidence = json!({ "reason": reason });
+    let mut evidence = json!({ "reason": reason });
+    if let Some(usage) = &report.usage {
+        evidence["usage"] = json!(usage);
+    }
     match failure_event {
         Some(build) => {
             let event = build(report, reason);
@@ -749,18 +760,21 @@ async fn supervise(
                         collected = collected.saturating_add(chunk.len());
                         if collected > MAX_OUTPUT_BYTES {
                             let cancellation = cancel_within_grace(adapter, operation_id).await;
-                            break Terminal::FailedKnown(format!(
-                                "the output exceeded the {MAX_OUTPUT_BYTES}-byte bound; \
-                                 cancellation: {cancellation}"
-                            ));
+                            break Terminal::FailedKnown {
+                                reason: format!(
+                                    "the output exceeded the {MAX_OUTPUT_BYTES}-byte bound; \
+                                     cancellation: {cancellation}"
+                                ),
+                                usage: None,
+                            };
                         }
                         chunks.push(chunk);
                     }
                     // A terminal event ENDS the attempt: never keep pulling the
                     // stream past a result.
                     Some(AttemptEvent::Completed { usage }) => break Terminal::Completed(usage),
-                    Some(AttemptEvent::FailedKnown { reason }) => {
-                        break Terminal::FailedKnown(reason)
+                    Some(AttemptEvent::FailedKnown { reason, usage }) => {
+                        break Terminal::FailedKnown { reason, usage }
                     }
                 }
             };
@@ -795,14 +809,16 @@ async fn supervise(
                         .await;
                     Ok(report)
                 }
-                Terminal::FailedKnown(reason) => {
+                Terminal::FailedKnown { reason, usage } => {
                     let wall_clock_seconds = seconds_since(dispatched_at);
+                    let measured_usage =
+                        known_failure_measured_usage(usage.as_ref(), wall_clock_seconds);
                     let mut report = ExecutionReport {
                         attempt_id,
                         final_state: ProviderAttemptState::FailedKnown,
                         chunks,
-                        usage: None,
-                        measured_usage: ordinary_measured_usage(None, wall_clock_seconds),
+                        usage,
+                        measured_usage,
                         reservation_id: reservation.reservation_id.clone(),
                         result_event: None,
                         wall_clock_seconds: Some(wall_clock_seconds),
@@ -839,7 +855,10 @@ async fn supervise(
 
 enum Terminal {
     Completed(Option<serde_json::Value>),
-    FailedKnown(String),
+    FailedKnown {
+        reason: String,
+        usage: Option<NormalizedUsage>,
+    },
     /// No result, and none can be claimed: the stream ended without one, or the
     /// deadline passed. The reason goes into the `outcome_unknown` evidence.
     Lost(String),
@@ -902,14 +921,15 @@ async fn settle_unknown<A: Adapter>(
             local.settle(&reservation.dimensions, &actual).await;
             Ok(report)
         }
-        StatusLookupOutcome::Supported(AttemptResult::FailedKnown { reason }) => {
+        StatusLookupOutcome::Supported(AttemptResult::FailedKnown { reason, usage }) => {
             let wall_clock_seconds = seconds_since(dispatched_at);
+            let measured_usage = known_failure_measured_usage(usage.as_ref(), wall_clock_seconds);
             let mut report = ExecutionReport {
                 attempt_id,
                 final_state: ProviderAttemptState::FailedKnown,
                 chunks,
-                usage: None,
-                measured_usage: ordinary_measured_usage(None, wall_clock_seconds),
+                usage,
+                measured_usage,
                 reservation_id: reservation.reservation_id.clone(),
                 result_event: None,
                 wall_clock_seconds: Some(wall_clock_seconds),

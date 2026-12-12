@@ -1137,6 +1137,13 @@ in one commit. A restart can resend `evt_A`; it does not have to run the provide
 again to reconstruct a receipt. The older `execute_attempt` and completion-only
 `execute_attempt_emitting` APIs keep their previous behavior.
 
+When a definitive failure supplies usage, the journal retains the normalized
+receipt alongside its reason. Exact measured dimensions feed the terminal
+callback and local settlement. For example, if the receipt proves 24 input
+tokens and leaves output unknown, the ledger charges 24 input tokens and
+the reserved output amount. An estimate can be inspected with the failure
+evidence. The ledger charges the reserved token amount for an estimated count.
+
 R0773 adds the journal/supervisor API; R0774 wires the Rust worker at channel7
 with both terminal callbacks and the existing acknowledged delivery path.
 R0795 advances the current Rust worker to8 with independent measured calls;

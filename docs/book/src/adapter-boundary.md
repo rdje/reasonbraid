@@ -60,11 +60,15 @@ Four properties make the boundary safe:
 
 The node supervisor can pair a definitive failure with an outgoing receipt in
 one journal transaction through `execute_attempt_reporting`. A separate failure
-callback receives the original reason and measured elapsed time while unmeasured
-tokens stay unknown. The completion-only API and the SDK request fields remain
-available. Retrying an unknown outcome requires its own authorization. The
-ordinary Rust worker uses this path for counted version8 success and known-failure
-reports. The [node journal](node-journal.md#terminal-reports-in-one-transaction)
+callback receives the original reason, measured elapsed time, and available
+token measurements. `FailedKnown` accepts an optional normalized usage receipt
+in the stream or a definitive status result. The failed-attempt settlement uses
+exact token counts and holds the reserved amount for each unknown dimension.
+An estimate can stay in the local journal for inspection. Receipts without
+usage keep their original representation. Retrying an unknown outcome requires
+its own authorization. The ordinary Rust worker uses this path for counted
+version8 success and known-failure reports. The
+[node journal](node-journal.md#terminal-reports-in-one-transaction)
 explains the atomic boundary. Original host-turn fixture integration and its
 remaining native qualification limits are described later in this chapter.
 
@@ -868,7 +872,7 @@ as a child process — the `.4.2` mirror, qualified against Claude Code 2.1.263
 | --- | --- |
 | `system/init` (`session_id`) | `ProviderRequestId` (the session id — the proof handle, arriving before the first chunk) |
 | `assistant` message text blocks | `OutputChunk` per text block (thinking blocks are skipped — the reply is the text) |
-| `result` (`stop_reason: refusal`) | `FailedKnown` with a fixed refusal reason, including when `is_error` is false and the CLI exits normally. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Agent SDK result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) |
+| `result` (`stop_reason: refusal`) | `FailedKnown` with a fixed refusal reason and available verified counts, including when `is_error` is false and the CLI exits normally. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Agent SDK result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) |
 | Ordinary successful `result` (`usage`, `total_cost_usd`) | `Completed { usage }` with reported token counts and the harness's estimated cost when available |
 | Other `result` with `is_error:true` | `FailedKnown` (the provider's own message) |
 | non-zero exit CODE | `FailedKnown` (with the stderr tail) |
@@ -888,6 +892,16 @@ counters, the input total stays unknown. The same applies if the total
 overflows the normalized counter. Each valid output count remains usable.
 The optional `total_cost_usd` is Claude Code's cost estimate.
 [Claude Code cost tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking#get-the-total-cost-of-a-query)
+
+A terminal refusal carries a usage receipt when `success` or
+`error_during_execution` provides at least one positive validated token count.
+For example, a refusal reporting 7 uncached, 2 cache-read and 1 cache-write
+input tokens with zero output settles 10 input and zero output tokens.
+A zeroed or missing receipt leaves the reserved token amount in place. The
+`error_max_budget_usd` result can omit the request that crossed the threshold
+from its main usage fields, so that result also retains the token hold. Other
+API failures currently settle conservatively.
+[Claude SDK failure accounting](https://code.claude.com/docs/en/agent-sdk/cost-tracking#track-costs-on-failed-conversations)
 
 `--restricted` removes the code-running tools and WebFetch, and `--tools ''`
 disables all tools — the boundary is content-only. `--verbose` is not optional:
@@ -1207,6 +1221,11 @@ missing sources or shallow history refuse rather than assuming current inputs
 were reviewed. No automatic review/bless CLI exists. Exact comparisons include
 comments and formatting. `--export` only writes an ignored diagnostic inventory
 under `target/source-reviews/`; it changes no review and grants no permission.
+
+A product slice with an oversized task file can link a supporting review in
+a bounded task file. For example, the failed-attempt usage change links its
+product evidence to `GENERATED-ARTIFACTS.6.38`. The gate verifies that review's
+new staged record and the exact source index in the product commit.
 
 A green result is a source review alarm's pass, not runtime confinement,
 authenticated evidence or admission authority. The visitor is not full Python

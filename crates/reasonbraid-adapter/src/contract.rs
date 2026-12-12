@@ -110,10 +110,21 @@ pub struct DispatchAck {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum AttemptEvent {
-    ProviderRequestId { request_id: String },
-    OutputChunk { chunk: String },
-    Completed { usage: Option<Value> },
-    FailedKnown { reason: String },
+    ProviderRequestId {
+        request_id: String,
+    },
+    OutputChunk {
+        chunk: String,
+    },
+    Completed {
+        usage: Option<Value>,
+    },
+    FailedKnown {
+        reason: String,
+        /// Independently observed usage for this failed attempt, when available.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        usage: Option<NormalizedUsage>,
+    },
 }
 
 impl AttemptEvent {
@@ -158,8 +169,14 @@ pub enum StatusLookupOutcome {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum AttemptResult {
-    Completed { usage: Option<Value> },
-    FailedKnown { reason: String },
+    Completed {
+        usage: Option<Value>,
+    },
+    FailedKnown {
+        reason: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        usage: Option<NormalizedUsage>,
+    },
 }
 
 /// The outcome of [`Adapter::cancel`] for one operation.

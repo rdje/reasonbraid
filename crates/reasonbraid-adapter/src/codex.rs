@@ -302,6 +302,7 @@ impl CodexHandle {
                                 "codex exited with {s}; stderr tail: {}",
                                 stderr_tail.trim()
                             ),
+                            usage: None,
                         }),
                         // An exit status that could not be read is evidence of
                         // nothing either (`SIGNOFF-REPAIR.10.1.4`).
@@ -323,6 +324,7 @@ impl CodexHandle {
                             "a codex event line exceeded the {}-byte bound; the child was stopped",
                             crate::subprocess::MAX_LINE_BYTES
                         ),
+                        usage: None,
                     });
                 }
                 Ok(crate::subprocess::Line::Text(line)) => {

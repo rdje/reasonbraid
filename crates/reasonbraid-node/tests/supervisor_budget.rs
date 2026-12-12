@@ -104,7 +104,10 @@ async fn seed_operation(journal: &Journal, tag: &str) -> String {
 /// independent measured dimensions before conservative settlement.
 #[tokio::test]
 async fn metered_terminal_report_keeps_local_hold_when_journal_commit_fails() {
-    use reasonbraid_node::{execute_attempt_emitting, ExecutionReport, ResultEvent};
+    use reasonbraid_node::{
+        execute_attempt_emitting, execute_attempt_reporting, ExecutionReport, ResultEvent,
+        TerminalEventBuilders,
+    };
     let fixture = journal_fixture("metered-terminal-collision");
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let operation = seed_operation(&journal, "metered-terminal-collision").await;
@@ -169,6 +172,39 @@ async fn metered_terminal_report_keeps_local_hold_when_journal_commit_fails() {
             "metered-failed",
             vec![ScriptStep::FailKnown {
                 reason: "failed".into(),
+                usage: None,
+            }],
+            StatusLookupSpec::Unsupported,
+            "failed_known",
+            None,
+            None,
+        ),
+        (
+            "metered-failed-with-partial-usage",
+            vec![ScriptStep::FailKnown {
+                reason: "failed with a usage receipt".into(),
+                usage: Some(NormalizedUsage {
+                    input_tokens: Some(24),
+                    output_tokens: None,
+                    cost: None,
+                    confidence: UsageConfidence::Exact,
+                }),
+            }],
+            StatusLookupSpec::Unsupported,
+            "failed_known",
+            Some(24),
+            None,
+        ),
+        (
+            "metered-failed-estimate-keeps-reservation",
+            vec![ScriptStep::FailKnown {
+                reason: "failed with an estimate".into(),
+                usage: Some(NormalizedUsage {
+                    input_tokens: Some(5),
+                    output_tokens: Some(1),
+                    cost: None,
+                    confidence: UsageConfidence::Estimated,
+                }),
             }],
             StatusLookupSpec::Unsupported,
             "failed_known",
@@ -190,10 +226,27 @@ async fn metered_terminal_report_keeps_local_hold_when_journal_commit_fails() {
             vec![ScriptStep::LoseResponse],
             StatusLookupSpec::FailedKnown {
                 reason: "proven failed".into(),
+                usage: None,
             },
             "failed_known",
             None,
             None,
+        ),
+        (
+            "metered-proven-failed-with-zero-output",
+            vec![ScriptStep::LoseResponse],
+            StatusLookupSpec::FailedKnown {
+                reason: "proven failed with a usage receipt".into(),
+                usage: Some(NormalizedUsage {
+                    input_tokens: Some(6),
+                    output_tokens: Some(0),
+                    cost: None,
+                    confidence: UsageConfidence::Exact,
+                }),
+            },
+            "failed_known",
+            Some(6),
+            Some(0),
         ),
     ] {
         let fixture = journal_fixture(tag);
@@ -213,17 +266,51 @@ async fn metered_terminal_report_keeps_local_hold_when_journal_commit_fails() {
                 policy_injection: PolicyInjectionMode::None,
             },
         );
-        let report = execute_attempt(
+        let failure = |report: &ExecutionReport, reason: &str| ResultEvent {
+            event_id: format!("failure-{tag}"),
+            payload: json!({"reason": reason, "measured_usage": report.measured_usage}),
+        };
+        let report = execute_attempt_reporting(
             &journal,
             &adapter,
             &operation,
             &run_request(),
             &reference,
             &budget,
+            TerminalEventBuilders {
+                completed: None,
+                failed: Some(&failure),
+            },
         )
         .await
         .unwrap();
         assert_eq!(report.final_state.as_str(), state, "{tag}");
+        if state == "failed_known" {
+            let attempts = journal.attempts_for_operation(&operation).await.unwrap();
+            let evidence: Value =
+                serde_json::from_str(attempts[0].evidence.as_deref().unwrap()).unwrap();
+            assert_eq!(attempts[0].status, "failed_known", "{tag}");
+            assert_eq!(
+                evidence.get("usage").cloned(),
+                report.usage.as_ref().map(|usage| json!(usage)),
+                "{tag}"
+            );
+            if input.is_some()
+                || output.is_some()
+                || tag == "metered-failed-estimate-keeps-reservation"
+            {
+                assert!(evidence.get("usage").is_some(), "{tag}");
+            }
+            let pending = journal.pending_events().await.unwrap();
+            assert_eq!(pending.len(), 1, "{tag}");
+            let payload = serde_json::from_str::<Value>(&pending[0].payload).unwrap();
+            assert_eq!(payload["reason"], evidence["reason"], "{tag}");
+            assert_eq!(
+                payload["measured_usage"],
+                json!(report.measured_usage),
+                "{tag}"
+            );
+        }
         assert_eq!(
             report.measured_usage,
             BudgetDimensions {
@@ -719,6 +806,7 @@ async fn a_known_failure_charges_unmeasured_tokens_at_the_hold() {
             },
             ScriptStep::FailKnown {
                 reason: "the provider failed after producing output".into(),
+                usage: None,
             },
         ],
         StatusLookupSpec::Unsupported,
@@ -733,6 +821,7 @@ async fn a_proven_failed_lookup_charges_unmeasured_tokens_at_the_hold() {
         vec![ScriptStep::LoseResponse],
         StatusLookupSpec::FailedKnown {
             reason: "the lookup proves failure but reports no usage".into(),
+            usage: None,
         },
     )
     .await;

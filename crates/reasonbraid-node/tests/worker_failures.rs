@@ -249,11 +249,13 @@ async fn known_failure_delivers_one_strict_receipt_without_retrying_the_provider
             } else {
                 vec![ScriptStep::FailKnown {
                     reason: reason.into(),
+                    usage: None,
                 }]
             },
             if proven {
                 StatusLookupSpec::FailedKnown {
                     reason: reason.into(),
+                    usage: None,
                 }
             } else {
                 StatusLookupSpec::Unsupported

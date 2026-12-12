@@ -257,7 +257,7 @@ async fn malformed_output_passes_through_verbatim() {
             AttemptEvent::OutputChunk { chunk } => chunks.push(chunk),
             AttemptEvent::Completed { .. } => {}
             AttemptEvent::ProviderRequestId { .. } => {}
-            AttemptEvent::FailedKnown { reason } => panic!("unexpected failure: {reason}"),
+            AttemptEvent::FailedKnown { reason, .. } => panic!("unexpected failure: {reason}"),
         }
     }
     assert_eq!(chunks.len(), 2);

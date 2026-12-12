@@ -20,8 +20,8 @@ mod lifetime;
 use std::time::Duration;
 
 use reasonbraid_adapter::{
-    Adapter, AttemptEvent, CancellationOutcome, ClaudeCliAdapter, InvokeOutcome, RunRequest,
-    UsageConfidence,
+    Adapter, AttemptEvent, AttemptResult, CancellationOutcome, ClaudeCliAdapter, InvokeOutcome,
+    NormalizedUsage, RunRequest, UsageConfidence,
 };
 use serde_json::{json, Value};
 
@@ -219,7 +219,7 @@ async fn a_multibyte_stderr_tail_is_a_failure_not_a_panic() {
     while let Some(event) = handle.next().await {
         last = Some(event);
     }
-    let Some(AttemptEvent::FailedKnown { reason }) = last else {
+    let Some(AttemptEvent::FailedKnown { reason, .. }) = last else {
         panic!("a failing exit is a known failure");
     };
     assert!(
@@ -249,7 +249,7 @@ async fn an_over_long_stdout_line_is_refused_by_name() {
     })
     .await;
     assert!(drained.is_ok(), "the attempt ends");
-    let Some(AttemptEvent::FailedKnown { reason }) = last else {
+    let Some(AttemptEvent::FailedKnown { reason, .. }) = last else {
         panic!("an over-long line is a known failure: {last:?}");
     };
     assert!(
@@ -333,7 +333,7 @@ async fn nonzero_exit_produces_failed_known_with_the_stderr_tail() {
     };
     let mut terminal = None;
     while let Some(event) = handle.next().await {
-        if let AttemptEvent::FailedKnown { reason } = event {
+        if let AttemptEvent::FailedKnown { reason, .. } = event {
             terminal = Some(reason);
         }
     }
@@ -354,7 +354,7 @@ async fn is_error_result_is_a_definitive_failure_with_the_provider_message() {
     };
     let mut terminal = None;
     while let Some(event) = handle.next().await {
-        if let AttemptEvent::FailedKnown { reason } = event {
+        if let AttemptEvent::FailedKnown { reason, .. } = event {
             terminal = Some(reason);
         }
     }
@@ -368,7 +368,19 @@ async fn is_error_result_is_a_definitive_failure_with_the_provider_message() {
 #[tokio::test]
 async fn typed_terminal_refusal_is_a_definitive_failure() {
     let adapter = adapter_with_stub("typed_terminal_result");
-    for (prompt, refused) in [("typed-refusal", true), ("ordinary-completion", false)] {
+    let legacy = json!({"kind":"failed_known","reason":"legacy failure"});
+    let event: AttemptEvent = serde_json::from_value(legacy.clone()).unwrap();
+    let result: AttemptResult = serde_json::from_value(legacy.clone()).unwrap();
+    assert_eq!(serde_json::to_value(event).unwrap(), legacy);
+    assert_eq!(serde_json::to_value(result).unwrap(), legacy);
+
+    for (prompt, refused, metered) in [
+        ("typed-refusal", true, false),
+        ("typed-refusal-metered", true, true),
+        ("typed-refusal-zeroed", true, false),
+        ("typed-refusal-budget-partial", true, false),
+        ("ordinary-completion", false, false),
+    ] {
         let InvokeOutcome::Accepted(_, mut handle) =
             adapter.invoke(&request_with(prompt), prompt).await
         else {
@@ -384,7 +396,14 @@ async fn typed_terminal_refusal_is_a_definitive_failure() {
                 terminal,
                 Some(AttemptEvent::FailedKnown {
                     reason: "Claude stopped because the model refused to continue.".into(),
-                })
+                    usage: metered.then(|| NormalizedUsage {
+                        input_tokens: Some(10),
+                        output_tokens: Some(0),
+                        cost: Some(json!(0.01)),
+                        confidence: UsageConfidence::Exact,
+                    }),
+                }),
+                "{prompt}"
             );
         } else {
             assert!(matches!(terminal, Some(AttemptEvent::Completed { .. })));

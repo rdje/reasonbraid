@@ -4677,6 +4677,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Preserve detection on returned values and actual formatting arguments or
     captured identifiers. Verify the affected census and reviewed baseline.
 
+- ID: `GENERATED-ARTIFACTS.6.38`
+  Status: `done` — verified the bounded source review required by the failed-attempt usage change.
+  Owner: engineering, the scoped guest-action review for `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2`.
+  Acceptance: inspect the changed indexed source inputs, link the product
+    checks and record a new authored baseline in this bounded task file.
+    Keep the product slice as the commit owner and retain existing runtime
+    qualification scope. General task-file capacity remains in `PEER-COLLAB.8`.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -9635,3 +9643,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **DISPOSITION** — The census did not establish deletion safety for any file. Nothing was moved or deleted. Keep the active mailbox wait, independent policy observer, and prepared macOS fixtures available.
 - [x] **LOCKSTEP** — Update the dated record and building annex. Return to `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` for approved operator dispatch.
 - Commit: REASONBRAID-CLEANUP-0039 (leaf GENERATED-ARTIFACTS.5.8.12).
+
+## Change record — GENERATED-ARTIFACTS.6.38
+
+- Change record: 2026-12-12 | REASONBRAID-REVIEW-2313 | Verify the indexed guest action source inputs for failed-attempt usage
+- Behavior: The authored guest-action source baseline covers the six changed indexed inputs used by the failure accounting slice in `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2`. The review uses this bounded task owner because the product task file exceeds the task reader limit.
+- Limits: This is a supporting static review in the product commit. Native guest action qualification and protected admission keep their recorded scope. The recurring task-file capacity repair remains in `PEER-COLLAB.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The gate identified the adapter result contract, ordinary node supervisor and four node test files. The reviewed diff adds optional known-failure usage and verifies its conservative durable settlement.
+- [x] **ADDRESSED / FOCUSED CHECK** — The owning slice records the passing `cargo test` adapter terminal result and node SQLite failure journal controls. `python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py` verified the exact index against this authored review across 663 source inputs.
+- [x] **LOCKSTEP** — Keep the full product evidence in the owning leaf and the static review here. The adapter book distinguishes the source baseline from actual guest qualification.
+- Commit: supporting static review for REASONBRAID-REPAIR-2313 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2).

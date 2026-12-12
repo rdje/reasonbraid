@@ -242,6 +242,20 @@ case "$last" in
     ;;
   *typed-refusal*)
     echo '{"type":"system","subtype":"init","session_id":"stub_refusal","model":"stub"}'
+    case "$*" in
+      *typed-refusal-metered*)
+        echo '{"type":"result","subtype":"error_during_execution","is_error":true,"stop_reason":"refusal","result":"private diagnostic","session_id":"stub_refusal","usage":{"input_tokens":7,"cache_read_input_tokens":2,"cache_creation_input_tokens":1,"output_tokens":0},"total_cost_usd":0.01}'
+        exit 1
+        ;;
+      *typed-refusal-zeroed*)
+        echo '{"type":"result","subtype":"error_during_execution","is_error":true,"stop_reason":"refusal","session_id":"stub_refusal","usage":{"input_tokens":0,"output_tokens":0},"total_cost_usd":0}'
+        exit 1
+        ;;
+      *typed-refusal-budget-partial*)
+        echo '{"type":"result","subtype":"error_max_budget_usd","is_error":true,"stop_reason":"refusal","session_id":"stub_refusal","usage":{"input_tokens":7,"output_tokens":1}}'
+        exit 1
+        ;;
+    esac
     echo '{"type":"result","subtype":"success","is_error":false,"stop_reason":"refusal","result":"private diagnostic","session_id":"stub_refusal"}'
     exit 0
     ;;

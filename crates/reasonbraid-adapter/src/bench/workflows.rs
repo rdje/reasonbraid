@@ -168,7 +168,7 @@ async fn call(
                         terminal = true;
                         break;
                     }
-                    AttemptEvent::FailedKnown { reason } => {
+                    AttemptEvent::FailedKnown { reason, .. } => {
                         return Err(BenchError::AgentFailed(format!("known failure: {reason}")))
                     }
                     AttemptEvent::ProviderRequestId { .. } => {}

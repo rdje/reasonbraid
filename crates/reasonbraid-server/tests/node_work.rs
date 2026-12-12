@@ -4292,6 +4292,7 @@ async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
             },
             reasonbraid_adapter::ScriptStep::FailKnown {
                 reason: "the result failed; token usage is unmeasured".into(),
+                usage: None,
             },
         ],
         reasonbraid_adapter::StatusLookupSpec::Unsupported,

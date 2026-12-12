@@ -52482,8 +52482,8 @@ silently promoted.
                                 returned 170 and preserved legacy and
                                 unknown counts.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2`
-                              Status: `pending` — carry known-failure measurement through the ordinary supervisor.
-                              Owner: engineering, the adapter result and terminal settlement boundary.
+                              Status: `done` — verified known-failure measurement through the ordinary supervisor.
+                              Owner: engineering, REASONBRAID-REPAIR-2313 after clean `185f96ae8`.
                               Acceptance: preserve trustworthy usage
                                 from the definitive result and keep
                                 uncertain dimensions charged at the
@@ -52493,6 +52493,27 @@ silently promoted.
                                 releasing headroom. Keep the failed
                                 verdict and durable settlement.
                               Source: [Claude SDK failure accounting](https://code.claude.com/docs/en/agent-sdk/cost-tracking#track-costs-on-failed-conversations).
+                              Evidence: the terminal envelope carried
+                                the validated Claude refusal receipt.
+                                The node settled measured overruns and
+                                known zero output. Unknown and estimated
+                                counts kept their reserved charge. The
+                                failed result and outgoing event were
+                                recorded by the terminal transaction.
+                              Scoped review: `GENERATED-ARTIFACTS.6.38`
+                                holds the bounded static review required
+                                by this slice's normal commit gate.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3`
+                              Status: `pending` — qualify complete measurements on other Claude API failures.
+                              Owner: engineering, independent failure-side receipt qualification.
+                              Acceptance: qualify trustworthy usage on
+                                non-refusal API error results. Test
+                                per-model totals across budget stops
+                                and process loss, including cases with
+                                default zeros. Keep each unproven
+                                dimension charged at the reservation.
+                              Timing: after paired failure reporting
+                                across the supported harnesses.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4`
                             Status: `pending` — project exact failure evidence for Kimi Code, Pi and DSH.
                             Owner: engineering, host lifecycle and reporting adapters.
@@ -52500,6 +52521,15 @@ silently promoted.
                               refused outcomes under their exact session.
                               Preserve unknown provider causes and
                               validate each harness separately.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1`
+                              Status: `pending` — project the exact paired Kimi terminal failure.
+                              Owner: engineering, Kimi Code lifecycle hook and protected listener status.
+                              Acceptance: qualify the documented
+                                Kimi Code failure event and retain its
+                                safe observation after later lifecycle
+                                states. Reject events from a different
+                                paired session. Keep an unproved
+                                provider cause unknown.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58342,8 +58372,9 @@ silently promoted.
       R2121 reproduced the refusal with a 9,093,164-byte task file
       and a new indexed guest-action review for a one-edge lock change.
       The product uses its existing canonical UUID codec and needs no lock
-      change. Prioritize a bounded review-owner capacity repair before the
-      next unavoidable new review and retain this reproduction for it.
+      change. R2313's current task file is 9,767,649 bytes. Its supporting
+      review uses `GENERATED-ARTIFACTS.6.38` as the bounded review owner.
+      General task-file containment remains here.
     Acceptance: keep new reviewed task records within the bounded reader
       contract. Preserve open ownership, all dated change records, exact
       retrieval of retired prose and derived mdBook navigation. Account
@@ -58354,7 +58385,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2` | `pending` | Carry trustworthy usage with a definitive failed attempt and preserve conservative settlement for unknown counts. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1` | `pending` | Retain and report the exact paired Kimi Code terminal failure. |
+| 1policy13 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2` | `done` | Verified failed-attempt usage and settlement through both direct and proven outcomes. |
 | 1policy12 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1` | `done` | Verified Claude cache-inclusive input counts and conservative treatment of invalid receipts. |
 | 1policy11 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2` | `done` | Verified that the owned Claude terminal reports a settled refusal and retains the exact turn after exit. |
 | 1policy10 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1` | `done` | Verified exact Claude terminal API failure projection and ownership across launches. |
@@ -107452,3 +107484,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same fixture preserved single-counter receipts and known zero output. It rejected a negative component, overflow, unparseable value, incomplete or null cache counter, and incomplete cache totals accompanied by cache detail. An invalid cost remains unavailable.
 - [x] **LOCKSTEP** — The adapter chapter gives the numeric example and describes unknown counts and estimated cost. [Claude SDK cost tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking#get-the-total-cost-of-a-query)
 - Commit: REASONBRAID-REPAIR-2312 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2313 | Settle known adapter failures with measured usage
+- Behavior: Definitive failures can carry normalized usage in the adapter stream or an exact status result. The ordinary supervisor retains that receipt with the failure reason and sends measured dimensions through its normal failure callback. Exact token counts settle at their measured values. Unknown or estimated dimensions settle at the held amounts. Structured Claude refusals carry validated usage when an eligible result reports measured activity.
+- Limits: The checks used deterministic subprocess and SQLite fixtures. Usage eligibility covers typed Claude refusals with a positive validated counter from the supported final result categories. Zeroed results and unqualified API failure measurements keep the conservative token charge. Broader Claude API failure receipt qualification is owned by `.7.3.1.2.6.6.3.2.5.3.3.2.3.3`. This change observes attempt receipts. External allowance visibility remains postponed.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The stream and lookup known-failure records carried only a reason. The ordinary supervisor therefore discarded validated token usage even when a definitive Claude refusal included it. Some other error results carry placeholders or partial counts, so the presence of a usage object alone cannot establish complete measurement. [Claude SDK failure accounting](https://code.claude.com/docs/en/agent-sdk/cost-tracking#track-costs-on-failed-conversations)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-adapter --test claude_adapter typed_terminal_refusal_is_a_definitive_failure -- --exact --test-threads=1` passed. The fixture retained 10 measured input tokens and zero output from a typed refusal, suppressed zeroed and incomplete budget results, and read and wrote the older reason-only shape exactly.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-node --test supervisor_budget metered_terminal_report_keeps_local_hold_when_journal_commit_fails -- --exact --test-threads=1` passed. It verified a partial measured overrun, proven zero output, legacy failures, and retention of the reserved charge for unknown or estimated counts. The normal failure callback received the measured dimensions and its outgoing receipt matched the durable failure evidence. The existing journal collision control preserved its hold.
+- [x] **SCOPED SOURCE REVIEW** — The new review in `GENERATED-ARTIFACTS.6.38` is the bounded companion record for this slice. `python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py` passed across 663 indexed source inputs.
+- [x] **LOCKSTEP** — The adapter and journal chapters explain the eligible receipt, conservative accounting and transaction behavior with examples.
+- Commit: REASONBRAID-REPAIR-2313 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2).

@@ -156,6 +156,7 @@ impl Adapter for FailingAdapter {
             AttemptHandle::new(Box::new(OneShotStream {
                 state: Some(AttemptEvent::FailedKnown {
                     reason: "the provider rejected the request".to_string(),
+                    usage: None,
                 }),
             })),
         )

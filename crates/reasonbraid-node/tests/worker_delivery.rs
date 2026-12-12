@@ -510,6 +510,7 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
             } else if failed {
                 StatusLookupSpec::FailedKnown {
                     reason: reason.into(),
+                    usage: None,
                 }
             } else {
                 StatusLookupSpec::Completed {
@@ -521,6 +522,7 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
             } else if failed {
                 vec![ScriptStep::FailKnown {
                     reason: reason.into(),
+                    usage: None,
                 }]
             } else {
                 vec![

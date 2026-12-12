@@ -113,6 +113,7 @@ async fn atomic_known_failure_reports_direct_and_proven_failure_without_changing
             "failure-direct-report",
             vec![ScriptStep::FailKnown {
                 reason: "direct reason".into(),
+                usage: None,
             }],
             StatusLookupSpec::Unsupported,
             true,
@@ -123,6 +124,7 @@ async fn atomic_known_failure_reports_direct_and_proven_failure_without_changing
             vec![ScriptStep::LoseResponse],
             StatusLookupSpec::FailedKnown {
                 reason: "lookup reason".into(),
+                usage: None,
             },
             true,
             "lookup reason",
@@ -131,6 +133,7 @@ async fn atomic_known_failure_reports_direct_and_proven_failure_without_changing
             "failure-legacy-report",
             vec![ScriptStep::FailKnown {
                 reason: "legacy reason".into(),
+                usage: None,
             }],
             StatusLookupSpec::Unsupported,
             false,

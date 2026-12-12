@@ -44,7 +44,11 @@ pub enum ScriptStep {
         usage: Option<Value>,
     },
     /// Terminal: a definitive, PROVEN failure (never a guess).
-    FailKnown { reason: String },
+    FailKnown {
+        reason: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        usage: Option<NormalizedUsage>,
+    },
     /// The adapter refuses BEFORE any dispatch: `invoke` returns
     /// [`InvokeOutcome::FailedBeforeDispatch`] and no attempt handle exists.
     FailBeforeDispatch { reason: String },
@@ -86,6 +90,8 @@ pub enum StatusLookupSpec {
     },
     FailedKnown {
         reason: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        usage: Option<NormalizedUsage>,
     },
 }
 
@@ -150,9 +156,10 @@ impl FakeOpState {
                         st.event_log.push(event.clone());
                         Action::Emit(event)
                     }
-                    Some(ScriptStep::FailKnown { reason }) => {
+                    Some(ScriptStep::FailKnown { reason, usage }) => {
                         let event = AttemptEvent::FailedKnown {
                             reason: reason.clone(),
+                            usage: usage.clone(),
                         };
                         st.pos += 1;
                         st.event_log.push(event.clone());
@@ -347,9 +354,10 @@ impl Adapter for FakeAdapter {
                     usage: usage.clone(),
                 })
             }
-            StatusLookupSpec::FailedKnown { reason } => {
+            StatusLookupSpec::FailedKnown { reason, usage } => {
                 StatusLookupOutcome::Supported(AttemptResult::FailedKnown {
                     reason: reason.clone(),
+                    usage: usage.clone(),
                 })
             }
         }

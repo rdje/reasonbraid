@@ -349,7 +349,7 @@ fn terminal_check(events: &[AttemptEvent]) -> CheckResult {
             ),
         );
     }
-    if let AttemptEvent::FailedKnown { reason } = &events[terminal_at] {
+    if let AttemptEvent::FailedKnown { reason, .. } = &events[terminal_at] {
         return CheckResult::refused(
             "terminal_completion",
             format!("the complete trigger's run failed: {reason}"),

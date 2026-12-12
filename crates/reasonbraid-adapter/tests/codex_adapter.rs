@@ -182,7 +182,7 @@ async fn a_multibyte_stderr_tail_is_a_failure_not_a_panic() {
     let events = run_to_end("stderr-utf8", std::time::Duration::from_secs(20))
         .await
         .expect("the attempt ends");
-    let Some(AttemptEvent::FailedKnown { reason }) = events.last() else {
+    let Some(AttemptEvent::FailedKnown { reason, .. }) = events.last() else {
         panic!("a failing exit is a known failure: {events:?}");
     };
     assert!(
@@ -199,7 +199,7 @@ async fn an_over_long_stdout_line_is_refused_by_name() {
     let events = run_to_end("long-line", std::time::Duration::from_secs(30))
         .await
         .expect("the attempt ends");
-    let Some(AttemptEvent::FailedKnown { reason }) = events.last() else {
+    let Some(AttemptEvent::FailedKnown { reason, .. }) = events.last() else {
         panic!("an over-long line is a known failure: {events:?}");
     };
     assert!(
@@ -216,7 +216,7 @@ async fn the_stderr_tail_is_the_end_of_the_stream() {
     let events = run_to_end("stderr-tail", std::time::Duration::from_secs(30))
         .await
         .expect("the attempt ends");
-    let Some(AttemptEvent::FailedKnown { reason }) = events.last() else {
+    let Some(AttemptEvent::FailedKnown { reason, .. }) = events.last() else {
         panic!("a failing exit is a known failure: {events:?}");
     };
     assert!(
@@ -533,7 +533,7 @@ async fn nonzero_exit_produces_failed_known_with_the_stderr_tail() {
     };
     let mut terminal = None;
     while let Some(event) = handle.next().await {
-        if let AttemptEvent::FailedKnown { reason } = event {
+        if let AttemptEvent::FailedKnown { reason, .. } = event {
             terminal = Some(reason);
         }
     }

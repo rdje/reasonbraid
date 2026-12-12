@@ -7,8 +7,8 @@
     evidence workers. Optional rb-node workers connect outbound and have their
     own journal and managed harness child. An optional rb-mcp process speaks
     stdio to its client and connects to PostgreSQL.
-    On macOS the fleet reconciler reads the private approval catalog and
-    provisions host supervisor login jobs for authorized worktrees. A host
+    The macOS fleet reconciler can run at login. It reads the private approval
+    catalog and provisions host supervisor jobs for authorized worktrees. A host
     supervisor invokes rb, which starts a per-mailbox supervisor and worker.
     The worker follows mail and can request an authorized
     turn through the harness's native integration. The agent consists of a

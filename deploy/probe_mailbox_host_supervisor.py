@@ -2361,7 +2361,7 @@ def probe(rb, work, launchd_mode, login_registration, *, scoped=False, discover_
         print("The native job refreshed wake and retained-stop samples across restart and published a new enrollment.")
 
 
-def probe_login_reconciliation(rb, work, *, fleet=False, watch=False):
+def probe_login_reconciliation(rb, work, *, fleet=False, watch=False, native_fleet=False):
     registry = work / "host-registry"
     registry.mkdir(mode=0o700)
     owner_directory = Path(pwd.getpwuid(os.geteuid()).pw_dir) / "Library" / "LaunchAgents"
@@ -2430,8 +2430,10 @@ def probe_login_reconciliation(rb, work, *, fleet=False, watch=False):
         write_json(pending, {"worktrees": entries})
         pending.replace(fleet_file)
 
-    def observed_fleet(predicate):
-        return any(predicate(json.loads(line)) for line in fleet_log.read_bytes().split(b"\n")[:-1])
+    def observed_fleet(predicate, *, after=0):
+        if not fleet_log.exists():
+            return False
+        return any(predicate(json.loads(line)) for line in fleet_log.read_bytes()[after:].split(b"\n")[:-1])
 
     def fleet_states(frame, states):
         return [row["state"] for row in frame.get("worktrees", [])] == states
@@ -2447,7 +2449,66 @@ def probe_login_reconciliation(rb, work, *, fleet=False, watch=False):
         return [outcome["state"] for outcome in outcomes]
 
     with ExitStack() as fixtures:
+        def watch_fleet_at_login():
+            label = f"org.reasonbraid.mailbox-fleet.probe.{uuid4().hex}"
+            target = f"{domain}/{label}"
+            native_definition = owner_directory / f"{label}.plist"
+            command = [*fleet_command[:2], "deploy/reconcile_mailbox_fleet_launch_agent.py", *fleet_command[3:],
+                       "--interval", "0.1", "--label", label, "--report-file", fleet_log.relative_to(ROOT).as_posix()]
+            (work / "fleet-launchd-label").write_text(label + "\n", encoding="utf-8")
+
+            def register(*options, expected=0):
+                result = subprocess.run([*command, *options], cwd=ROOT, env=fleet_env, capture_output=True,
+                                        text=True, timeout=30)
+                require(result.returncode == expected, result.stderr or result.stdout)
+                if expected != 0:
+                    return result.stderr
+                outcome = json.loads(result.stdout)
+                require(outcome["label"] == label, "The fleet reconciler registered a different label")
+                return outcome["state"]
+
+            def pid():
+                result = subprocess.run(["/bin/launchctl", "print", target],
+                                        capture_output=True, text=True, timeout=5)
+                owner = re.search(r"^\s*pid = (\d+)$", result.stdout, re.MULTILINE)
+                return owner[1] if owner is not None else None
+
+            def stop_watch():
+                if not native_definition.exists():
+                    return
+                parked_catalog = fleet_file.with_suffix(".retired")
+                fleet_file.rename(parked_catalog)
+                try:
+                    require(register("--remove") == "removed" and pid() is None and not native_definition.exists(),
+                            "Exact fleet removal failed after withdrawing its catalog")
+                finally:
+                    parked_catalog.replace(fleet_file)
+
+            snapshot = fleet_file.read_bytes()
+            require(not native_definition.exists() and pid() is None, "A fleet fixture registration already exists")
+            require("must use different files"
+                    in register("--report-file", fleet_file.relative_to(ROOT).as_posix(), expected=2)
+                    and fleet_file.read_bytes() == snapshot and not native_definition.exists(),
+                    "Fleet registration used its approval catalog as the runtime report")
+            fixtures.callback(stop_watch)
+            require(register() == "loaded", "The host did not register the fleet reconciler")
+            original = wait_for(pid, "the running registered fleet reconciler")
+            wait_for(lambda: observed_fleet(lambda frame: fleet_states(frame, ["present", "worktree_unavailable"])),
+                     "the retained native fleet job after its first pass")
+            require(stat.S_IMODE(fleet_log.stat().st_mode) == 0o600 and register() == "present" and pid() == original,
+                    "The running fleet job did not retain its private report or PID")
+            offset = fleet_log.stat().st_size
+            subprocess.run(["/bin/launchctl", "kill", "SIGTERM", target], capture_output=True, check=True, timeout=10)
+            wait_for(lambda: (current := pid()) is not None and current != original,
+                     "the replacement registered fleet process", timeout=30)
+            wait_for(lambda: observed_fleet(
+                lambda frame: fleet_states(frame, ["present", "worktree_unavailable"]), after=offset),
+                "a fresh approved fleet report after native restart", timeout=20)
+            return stop_watch
+
         def watch_fleet():
+            if native_fleet:
+                return watch_fleet_at_login()
             with fleet_log.open("ab") as output:
                 process = subprocess.Popen([*fleet_command, "--watch", "--interval", "0.1"],
                                            cwd=ROOT, env=fleet_env, stdin=subprocess.DEVNULL, stdout=output)
@@ -2612,7 +2673,9 @@ def probe_login_reconciliation(rb, work, *, fleet=False, watch=False):
     require(not later_definition.exists() and later_loaded().returncode != 0,
             "A native fixture registration remained after cleanup")
     print("The host registered both scopes, reused the running job, and removed each exact native registration.")
-    if watch:
+    if native_fleet:
+        print("The registered fleet watch recovered after native restart and kept a private report.")
+    elif watch:
         print("The fleet watch recovered from a malformed catalog and provisioned the newly reachable approved worktree.")
     elif fleet:
         print("One host operation reconciled the available approved worktrees and reported the unavailable scope.")
@@ -2640,6 +2703,7 @@ def main():
     mode.add_argument("--launchd-reconcile", action="store_true", help="reconcile real macOS login jobs in fixture worktrees")
     mode.add_argument("--launchd-reconcile-fleet", action="store_true", help="reconcile several approved fixture worktrees together")
     mode.add_argument("--launchd-watch-fleet", action="store_true", help="watch fleet approvals against native mailbox jobs")
+    mode.add_argument("--launchd-register-fleet", action="store_true", help="register and restart the native fleet procedure")
     mode.add_argument("--linked-reminder-delivery", action="store_true", help="check host delivery through the rebuilt CLI")
     mode.add_argument("--legacy-catalog", action="store_true", help="migrate an isolated legacy role through the linked CLI")
     mode.add_argument("--worktree-legacy-catalog", action="store_true", help="recover a legacy role in an explicit worktree")
@@ -2656,7 +2720,8 @@ def main():
         parser.error("--worktree-startup requires --launchd or --launchd-native")
     if args.discover_saved_store and not args.worktree_startup:
         parser.error("--discover-saved-store requires --worktree-startup")
-    if (args.launchd_reconcile or args.launchd_reconcile_fleet or args.launchd_watch_fleet) and sys.platform != "darwin":
+    if (args.launchd_reconcile or args.launchd_reconcile_fleet or args.launchd_watch_fleet
+            or args.launchd_register_fleet) and sys.platform != "darwin":
         parser.error("Native login reconciliation requires macOS")
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mailbox-host-supervisor.", dir=local_directory(ROOT, "target")))
@@ -2696,9 +2761,10 @@ def main():
         probe_linked_enrolled_store(rb, work)
     elif args.linked_ownership:
         probe_linked_ownership(rb, work)
-    elif args.launchd_reconcile or args.launchd_reconcile_fleet or args.launchd_watch_fleet:
-        probe_login_reconciliation(rb, work, fleet=args.launchd_reconcile_fleet or args.launchd_watch_fleet,
-                                   watch=args.launchd_watch_fleet)
+    elif args.launchd_reconcile or args.launchd_reconcile_fleet or args.launchd_watch_fleet or args.launchd_register_fleet:
+        watch = args.launchd_watch_fleet or args.launchd_register_fleet
+        probe_login_reconciliation(rb, work, fleet=args.launchd_reconcile_fleet or watch, watch=watch,
+                                   native_fleet=args.launchd_register_fleet)
     elif args.linked_reminder_delivery:
         probe_linked_reminder_delivery(rb, work)
     elif args.legacy_catalog or args.worktree_legacy_catalog:

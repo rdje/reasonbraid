@@ -14,10 +14,11 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness_private_store import ROOT
-from mailbox_host_ownership import open_ownership_store, ownership_fingerprints, require_named_ownership
+from mailbox_host_ownership import (open_ownership_store, ownership_fingerprints, require_named_ownership,
+                                    volume_identity, worktree_fingerprints)
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, worktree_directory
 from reconcile_mailbox_launch_agent import WORKTREE_ID
-from supervise_mailboxes import reminder_schedule, unique_fields
+from supervise_mailboxes import reminder_schedule, report_destination, require_separate_report, unique_fields
 
 
 PATH_OPTIONS = {
@@ -124,6 +125,31 @@ def reconcile_pass(args, worktree, stopping=lambda: False):
     return {"worktrees": outcomes}
 
 
+def validate_fleet_report(args, worktree, store):
+    catalog, path = local_path(args.fleet_file), local_path(args.report_file)
+    with worktree_directory(path.parent, worktree) as directory:
+        require_separate_report(catalog, path, directory, worktree, ownership_store=store)
+        try:
+            descriptor = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                                 dir_fd=directory.fd)
+        except FileNotFoundError:
+            return
+        try:
+            require_separate_report(catalog, path, directory, worktree, descriptor, ownership_store=store)
+        finally:
+            os.close(descriptor)
+
+
+def publish_frame(args, worktree, frame):
+    if args.report_file is None:
+        print(json.dumps(frame), flush=True)
+        return
+    with (open_ownership_store(args.ownership_state_dir, identify_volume=False) as store,
+          report_destination(local_path(args.report_file), local_path(args.fleet_file),
+                             worktree, ownership_store=store) as report):
+        print(json.dumps(frame), file=report, flush=True)
+
+
 def watch_fleet(args, worktree):
     stopping = False
     previous = None
@@ -143,7 +169,7 @@ def watch_fleet(args, worktree):
         if stopping:
             break
         if frame != previous:
-            print(json.dumps(frame), flush=True)
+            publish_frame(args, worktree, frame)
             previous = frame
         deadline = time.monotonic() + interval
         while not stopping:
@@ -154,25 +180,46 @@ def watch_fleet(args, worktree):
     return 0
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_fleet_options(parser, *, report_required=False):
     parser.add_argument("--fleet-file", required=True, help="private checkout-relative catalog of approved worktree fingerprints")
     parser.add_argument("--ownership-state-dir", required=True, help="private checkout-relative ownership registry")
     parser.add_argument("--workspace-parent", action="append", type=Path,
                         help="runtime parent to check for approved worktrees, repeat to select several")
-    parser.add_argument("--watch", action="store_true", help="reconcile approvals continuously and report changes")
     parser.add_argument("--interval", type=float, help="seconds between fleet watch passes (default 30)")
+    parser.add_argument("--report-file", required=report_required, help="append watch results in private checkout-relative storage")
+
+
+def valid_interval(seconds):
+    return seconds is None or (math.isfinite(seconds) and seconds > 0)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_fleet_options(parser)
+    parser.add_argument("--watch", action="store_true", help="reconcile approvals continuously and report changes")
+    parser.add_argument("--if-worktree", help="authorized ReasonBraid checkout fingerprint")
     args = parser.parse_args()
     if sys.platform != "darwin" or os.geteuid() == 0:
         parser.error("run in the authorized non-root macOS login account")
-    if args.interval is not None and (not args.watch or not math.isfinite(args.interval) or args.interval <= 0):
+    if not valid_interval(args.interval) or (args.interval is not None and not args.watch):
         parser.error("--interval requires --watch and a positive finite number of seconds")
+    if args.report_file is not None and not args.watch:
+        parser.error("--report-file requires --watch")
+    if args.if_worktree is not None and not WORKTREE_ID.fullmatch(args.if_worktree):
+        parser.error("--if-worktree requires the exact worktree fingerprint")
     os.umask(0o077)
     try:
         with current_worktree() as worktree:
             if worktree[0] != ROOT:
                 raise ValueError("Start fleet reconciliation from the ReasonBraid checkout.")
+            if args.if_worktree is not None:
+                preferred, _ = worktree_fingerprints(worktree, volume_identity(worktree))
+                if args.if_worktree != preferred:
+                    raise ValueError("The fleet checkout does not match the authorized fingerprint.")
             if args.watch:
+                if args.report_file is not None:
+                    with open_ownership_store(args.ownership_state_dir, identify_volume=False) as store:
+                        validate_fleet_report(args, worktree, store)
                 return watch_fleet(args, worktree)
             frame = reconcile_pass(args, worktree)
         print(json.dumps(frame))

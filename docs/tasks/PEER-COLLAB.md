@@ -55561,8 +55561,8 @@ silently promoted.
                         Keep launch registration of the fleet process and live
                         activation under their own tasks.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9`
-                      Status: `pending` — register the standing fleet reconciler at macOS login.
-                      Owner: engineering, native fleet activation prerequisite.
+                      Status: `done` — verified exact fleet login registration, report and native restart.
+                      Owner: engineering, REASONBRAID-REPAIR-2277 after clean `2e0dd1016`.
                       Acceptance: qualify an exact macOS login definition for
                         the authorized fleet catalog and worktree search scope.
                         Keep the reconciler report in protected ignored storage
@@ -57160,9 +57160,9 @@ silently promoted.
                                     without a peer command. Bound observer
                                     failures and keep exact lifecycle cleanup.
                                 - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3`
-                                  Status: `deferred` — verify the complete owner-to-dispatcher path at the macOS activation milestone.
-                                  Owner: engineering, deferred integrated verification before fleet activation.
-                                  Trigger: activate after the agreed host feature set is implemented.
+                                  Status: `pending` — verify the complete owner-to-dispatcher path before macOS fleet activation.
+                                  Owner: engineering, integrated verification before fleet activation.
+                                  Trigger met: native registration is implemented for the owner, fleet reconciler and dispatcher.
                                   Acceptance: run both real login jobs in
                                     separate verified worktrees against one
                                     private registry and exact grant receipt.
@@ -57692,7 +57692,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9` | `pending` | Register the standing fleet reconciler as a verified macOS login job. |
+| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` | `pending` | Qualify the live registry handoff from the owning supervisor to the registered dispatcher. |
+| 1ops62 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9` | `done` | The registered fleet process resumed watcher provisioning after native restart and kept a protected report. |
 | 1ops61 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8` | `done` | The continuous fleet process recovered its approval catalog and provisioned the newly reachable native watcher. |
 | 1ops60 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7` | `done` | One native host operation provisioned available approved worktrees and reported unavailable scope separately. |
 | 1ops59 | `PEER-COLLAB.6.6.1.3.4.3` | `done` | The host can remove the exact dispatcher once its original saved mailbox route is retired. |
@@ -106332,3 +106333,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-reconcile-fleet` exited 0. One-pass provisioning retained independent outcomes, exact reuse, compliance and verified teardown.
 - [x] **LOCKSTEP** — CLI examples document the standing command and changing outcomes. Deployment and the authored process map show the approval catalog, reconciler and mailbox supervisor connection. Chrome rendered the diagram and all node labels fit. Next, register the reconciler itself as a supported native login job.
 - Commit: REASONBRAID-REPAIR-2276 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.8).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.13.3.9
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2277 | Register the standing mailbox fleet at macOS login
+- Behavior: The fleet reconciler can register as a native macOS login job with a private report, authorized catalog, shared ownership registry and exact ReasonBraid checkout identity. The running process opens its report after launch and rechecks approvals. Reconciliation retains a matching job, and exact removal uses the original definition even after the fleet catalog is retired.
+- Limits: Qualification used isolated macOS login jobs and fixture-only worktrees. System boot and production fleet activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Fleet watch mode could follow approvals and provision worktree jobs, but the fleet process itself required foreground startup. The existing native registrar now provisions its exact login definition and the process owns its protected same-volume report.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-register-fleet` exited 0. A catalog/report collision refused native registration without changing the catalog. The exact fleet job wrote a private mode-0600 report, reused its PID on repeat, recovered after launchd replaced its PID, and registered the newly reachable approved worktree. Two independent watcher jobs kept running when the manager was removed after retiring the fixture catalog. All three native registrations and jobs were independently verified absent after fixture cleanup.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-watch-fleet` exited 0. Foreground watch still recovered from invalid catalog data, provisioned late authorized scope, retained the existing jobs and stopped cleanly.
+- [x] **LOCKSTEP** — CLI examples, deployment and the process map describe registration and the local diagnostics. The local host provisioning and registry features are implemented. The combined owner-to-dispatcher native check is next before fleet activation.
+- Commit: REASONBRAID-REPAIR-2277 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.9).

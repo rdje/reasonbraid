@@ -2414,6 +2414,29 @@ A malformed catalog reports `{"state":"error","detail":"…"}` and the
 next pass can use a corrected file. Installed mailbox supervisors
 continue independently when the fleet reconciler stops.
 
+#### Start the fleet reconciler at macOS login
+
+The host can register the standing reconciler as a macOS login job.
+Supply the private approval catalog, shared ownership registry and a
+private, Git-ignored report path in the ReasonBraid checkout. The
+report directory must exist. The reconciler opens its report after
+launch and checks the same checkout identity on every startup.
+
+```bash
+PATH="$PWD/target/debug:$PATH" \
+  python3 -B deploy/reconcile_mailbox_fleet_launch_agent.py \
+  --fleet-file .project-data/mailboxes/authorized-worktrees.json \
+  --ownership-state-dir "$OWNERSHIP_DIR" \
+  --report-file .project-data/mailboxes/fleet.jsonl
+```
+
+The job keeps the same scope as the foreground watch command, including
+any runtime `--workspace-parent` values and interval. A matching
+registration reports `present` and reuses the existing job. Read the
+report for changed outcomes after startup and restart. Use the original
+registration arguments with `--remove` to unregister the exact fleet job.
+Installed worktree supervisors have their own lifecycles.
+
 To check discovery from a fresh worktree, use the rebuilt checkout CLI
 and run the isolated fixture. It runs the emitted macOS command on
 macOS, enrolls through the normal CLI, and checks restart and stop retention.

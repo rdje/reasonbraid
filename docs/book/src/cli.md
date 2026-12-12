@@ -1405,6 +1405,14 @@ evidence no longer matches an active supervisor. `unverified` means
 current ownership lacks usable evidence, which includes older workers.
 `absent` means the check found no current managed worker.
 
+A ready stream can still report `supervision.state: "unverified"`. The
+live ReasonBraid preflight identified an existing worker started by the
+older installed CLI whose state lacked the current supervision record.
+`status --stream --owner --harness` showed its exact worker and reported
+`automatic_wake: "profile_required"`. Keep the current delivery path in
+service until the replacement establishes verified ownership and an
+authorized wake profile for the exact native session.
+
 A host can take the binding from an inspection and require it when
 requesting stop-preserving recovery:
 

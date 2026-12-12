@@ -55081,8 +55081,8 @@ silently promoted.
                     departure. The separate attached-thread receipt control
                     also passed through two ordinary idle returns.
                 - ID: `PEER-COLLAB.7.3.1.9.7.2.8.2`
-                  Status: `pending` — verify the live ReasonBraid Codex enrollment can transition to managed wake.
-                  Owner: engineering, first scoped live transition for the interim wait.
+                  Status: `done` — confirmed the live ReasonBraid enrollment and the managed wake prerequisites.
+                  Owner: engineering, REASONBRAID-REPAIR-2337 after clean `4326eab73`.
                   Acceptance: check the currently enrolled ReasonBraid
                     role, exact App Server thread, approved worktree and
                     existing wake authority. Keep the interim wait and
@@ -55091,6 +55091,41 @@ silently promoted.
                     Preserve any recorded stop and verify the inbox before
                     changing its delivery path. Record the precise blocker
                     if the existing admission lacks a required scope.
+                  Qualification: the saved binding and canonical identity
+                    are verified. The ready worker and its parent use the
+                    installed CLI, and the worker lacks a current
+                    supervision record. The retained stop is clear and
+                    no managed wake profile or installed native pairing
+                    exists. The exact self policy query read 20 recent
+                    native turns, including one typed stop. The stock
+                    daemon advertises an alias outside this worktree.
+                    Current mailbox metadata was empty, with the older
+                    worker, interim wait and observer still running.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.8.3`
+                  Status: `pending` — let an enrolled Codex role read its own exact current state.
+                  Owner: engineering, ordinary self observation required for live transition verification.
+                  Reproduction: the plain `session-state` query for
+                    `reasonbraid-codex-main` under its own saved role
+                    returns a typed 404. The policy-stop mode accepts the
+                    identical pairing. The plain command routes through
+                    the peer directory, whose server query excludes the
+                    observing role.
+                  Acceptance: reuse the existing verified self identity
+                    comparison. Verify exact self state and preserve the
+                    other-peer resolution, canonical names, workspace and
+                    thread checks. Reject mismatched role or tenant and
+                    confirm the live self observation without a native turn.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4`
+                  Status: `pending` — qualify the managed listener transition for the exact ReasonBraid role.
+                  Owner: engineering, first scope on the current live host.
+                  Acceptance: use a verified native endpoint admitted to
+                    the current worktree and an authorized exact wake
+                    profile. Preserve the existing mailbox identity and
+                    any stops. Replace only the exact old worker and
+                    verify the new one and its supervisor. Protect the
+                    interim wait and policy observer until the new route
+                    proves consecutive arrivals in the exact session.
+                    Keep other peer worktrees outside the transition.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58731,7 +58766,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.2` | `pending` | Verify the exact live ReasonBraid mailbox and native scope before changing off the interim wait. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.3` | `pending` | Verify current Codex state for the role's own canonical enrollment without entering the peer directory. |
+| 1ops93 | `PEER-COLLAB.7.3.1.9.7.2.8.2` | `done` | The live exact role and thread were verified, with its older ready worker and missing wake profile identified. |
 | 1ops92 | `PEER-COLLAB.7.3.1.9.7.2.8.1` | `done` | The exact original Codex worker settled three distinct wakes across normal and abrupt native daemon departure. |
 | 1ops91 | `PEER-COLLAB.7.3.1.9.8.4` | `done` | Linked receipt migration and interrupted recovery passed, with native settlement through all five fixture routes. |
 | 1ops90 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3` | `done` | The CLI and deployment summaries now record the native fleet fixture pass and pending production rollout. |
@@ -108142,3 +108178,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --retained-wake` verified two exact arrivals and the original worker through ordinary idle returns using the same read-only index helper.
 - [x] **LOCKSTEP** — The harness chapter records the managed recovery behavior and the scope of the stock Codex fixture.
 - Commit: REASONBRAID-REPAIR-2336 (leaf PEER-COLLAB.7.3.1.9.7.2.8.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2337 | Verify the live ReasonBraid Codex transition prerequisites
+- Behavior: The live preflight ties the saved mailbox, ready worker and exact native thread to their own evidence. It identifies the missing wake profile, current supervision record and worktree-local admission of the stock daemon endpoint.
+- Limits: The read-only self policy query can inspect the live thread. The plain state query returns a typed 404 for the same role because the peer directory excludes self. Repair and scoped activation are owned by `.7.3.1.9.7.2.8.3` and `.7.3.1.9.7.2.8.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The observed worker image matches the installed CLI and differs from the checkout image. Its native parent is the existing listener supervisor. The protected worker scope has no supervision witness. The verified mailbox has no host wake profile, the explicit native expectation is missing and the stop lifecycle is clear.
+- [x] **ADDRESSED / FOCUSED CHECK** — `rb mailbox listener health` with the enrollment and explicit native expectations, `listener status --stream --owner --harness`, and the protected role identity lookup agreed. The owned stock daemon socket resolved through the runtime directory from an alias outside the worktree. `session-state --policy-stops --json` checked 20 recent turns of the exact native thread and returned one typed stop. Plain `session-state` returned the typed 404 for the same exact pairing.
+- [x] **NO REGRESSION** — The verified local service returned an empty `/v1/messages/metadata` page with no next cursor. The exact installed worker and supervisor, interim wait and policy observer remained running.
+- [x] **LOCKSTEP** — The CLI and harness chapters document the observed ready-but-unverified shape, its missing profile and the scope of the current native query.
+- Commit: REASONBRAID-REPAIR-2337 (leaf PEER-COLLAB.7.3.1.9.7.2.8.2).

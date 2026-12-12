@@ -2065,6 +2065,14 @@ enrollment and reconciliation on an existing role. The stock enrollment
 check below exercised the first idle wake.
 [Reconcile wake for a saved mailbox role](cli.md#reconcile-wake-for-a-saved-mailbox-role)
 
+For the currently running ReasonBraid session, the typed policy-stop
+query verified the exact saved role and read the native thread history.
+The role still needs an authorized managed wake profile. Its advertised
+App Server socket alias is outside the ReasonBraid worktree. Managed wake
+requires a worktree-local admission for that endpoint. The plain
+`session-state` query currently uses the peer directory, whose resolution
+excludes the observing role's own name.
+
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant
 above and a socket in that worktree.

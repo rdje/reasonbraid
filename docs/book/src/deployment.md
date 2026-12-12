@@ -80,6 +80,11 @@ in-session arming. Fleet-wide unattended wake and default managed watcher
 activation for every enrolled peer are pending.
 [Current harness notifications and wake routes](cli.md#harness-notifications)
 
+The host-owned Claude Code terminal can report its most recent native API
+failure through the same status command. The plugin binds that observation
+to the current terminal launch.
+[Host-owned Claude Code terminal](cli.md#run-a-host-owned-claude-code-terminal)
+
 ### How the host observes policy stops
 
 The managed mailbox worker observes an approved Codex pairing

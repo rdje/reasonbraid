@@ -52380,13 +52380,39 @@ silently promoted.
                               a known failure, and both ordinary
                               completion and API failure passed.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2`
-                            Status: `pending` — qualify independent Claude refusal diagnostics for a paired session.
+                            Status: `active` — qualify independent Claude refusal diagnostics for a paired session.
                             Owner: engineering, public SDK and Claude Code lifecycle surfaces.
                             Acceptance: observe a terminal refusal only
                               from the authorized session source.
                               Preserve the possibility that an
                               intermediate event settles differently and
                               route alerts without submitting a turn.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1`
+                              Status: `done` — verified exact API failure reporting from the owned Claude terminal.
+                              Owner: engineering, REASONBRAID-REPAIR-2310 after clean `828cd7fd9`.
+                              Acceptance: receive the public `StopFailure`
+                                callback for the exact saved role,
+                                worktree, session and launch. Project
+                                its known error category and observation
+                                time to listener status, retain unknown
+                                causes and leave the terminal alive.
+                              Evidence: the linked CLI accepted the
+                                current launch's native callback,
+                                exposed only the category and time,
+                                and ignored mismatched ownership. An
+                                unreadable report preserved the
+                                owner state. A later launch hid
+                                the prior observation.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2`
+                              Status: `pending` — qualify the public source for an existing Claude refusal.
+                              Owner: engineering, paired Claude refusal evidence and reporting.
+                              Acceptance: qualify structured result
+                                evidence for the existing session and
+                                its exact turn. The documented session
+                                message reader returns a raw message
+                                payload. Verify whether terminal refusal
+                                evidence is preserved before treating it
+                                as a host-readable cause.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
                             Status: `pending` — preserve measured usage from definitive adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
@@ -58264,7 +58290,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2` | `pending` | Qualify the exact independent Claude refusal source and reporting path. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2` | `pending` | Check whether the documented public session source preserves an existing Claude refusal. |
+| 1policy10 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1` | `done` | Verified exact Claude terminal API failure projection and ownership across launches. |
 | 1policy9 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1` | `done` | Verified the managed Claude refusal verdict and documented the five-harness evidence levels. |
 | 1policy8 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1` | `done` | Verified all three published Codex policy codes in alerts and review cases. |
 | 1policy7 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3` | `done` | Verified exact review context in the retained list and receipt replay while Codex was offline. |
@@ -107323,3 +107350,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The focused tests preserved completion when normal result text mentions refusal and preserved the existing known API failure diagnostic. Known failures retain the normal terminal settlement.
 - [x] **LOCKSTEP** — The adapter chapter documents result precedence. The harness chapter records the public failure and refusal evidence and current ReasonBraid coverage for all five harnesses.
 - Commit: REASONBRAID-REPAIR-2309 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2310 | Report the owned Claude terminal's native API failure
+- Behavior: The checkout plugin forwards `StopFailure` under the exact terminal launcher. Listener status exposes the latest accepted API error category and observation time for that launch. The operator can distinguish the API failure from the status of the terminal process. Unknown causes stay unknown and the report omits native diagnostic text.
+- Limits: The linked CLI and checkout hook registration were verified in the owned-terminal fixture. Live qualification against the installed Claude Code provider path and detecting a typed refusal in an existing session remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The owned terminal callback projected release and resume only. An API error could leave the terminal running with no explanation in ReasonBraid status.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed. The linked CLI accepted a registered current launch callback above the former lifecycle payload bound. It ignored mismatched session, workspace and launch, normalized unknown types, and emitted no hook output.
+- [x] **NO REGRESSION** — The fixture retained the terminal state when the separate failure record was unreadable, preserved ordinary exit and exact resume, and suppressed the earlier observation under the new launch.
+- [x] **LOCKSTEP** — The CLI reference gives the status command and explains the field, failure and resume behavior. The deployment chapter, harness table and process description include the projected callback.
+- Commit: REASONBRAID-REPAIR-2310 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1).

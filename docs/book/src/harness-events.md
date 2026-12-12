@@ -222,6 +222,15 @@ report different terminal paths. `Notification` has a notification subtype,
 such as `idle_prompt` or `permission_prompt`. Use the source event and its
 scope when interpreting state. [Hook event payloads](https://code.claude.com/docs/en/hooks#hook-events)
 
+For an [owned Claude Code terminal](cli.md#run-a-host-owned-claude-code-terminal),
+the checkout plugin forwards `StopFailure` to the protected listener host.
+The host verifies the exact role, worktree, session, and launch before
+recording the API error category. The listener status exposes the latest
+category and its observation time under `claude_terminal.last_api_failure`.
+An unrecognized category appears as `unknown`. Error details and assistant
+text stay out of the report. An exact resume begins a new launch.
+[Claude Code StopFailure input](https://code.claude.com/docs/en/hooks#stopfailure)
+
 A Claude Code mod can register `on(eventName, handler)` inside the owning
 process and relay observations. This interface includes the `classic.*`
 settings hook family, native mod events such as `session.start` and
@@ -1300,7 +1309,7 @@ outcomes. Keep an unreported cause unknown.
 | Harness | Published evidence | ReasonBraid support |
 | --- | --- | --- |
 | Codex | Paired itemless turn history provides the exact typed error for a failed turn. [Codex App Server](https://learn.chatgpt.com/docs/app-server#list-thread-turns) · [Published turn schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json) | The host can retain and deliver the three supported typed policy stops and show an exact review case. |
-| Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. The SDK also reports whether a refusal led to a native fallback. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Agent SDK messages](https://code.claude.com/docs/en/agent-sdk/typescript#sdkmessage) | The supervised adapter treats a final typed refusal as a known failure. Existing-session refusal alerts and detailed category capture remain pending. |
+| Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. The SDK also reports whether a refusal led to a native fallback. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Agent SDK messages](https://code.claude.com/docs/en/agent-sdk/typescript#sdkmessage) | The supervised adapter treats a final typed refusal as a known failure. The owned terminal callback reports the exact API failure category when available. Existing-session refusal alerts remain pending. |
 | Kimi Code | The `StopFailure` hook marks a failed turn. An owned ACP call also returns the stop reason for that prompt. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html) · [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp) | The paired terminal callback reports a failed turn. Policy-specific classification and operator delivery remain pending. |
 | Pi | `agent_settled` reports final settlement. Model messages distinguish a generation error from an abort. [Pi extension events](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled) · [Pi model stop reasons](https://github.com/earendil-works/pi/blob/main/packages/ai/README.md#stop-reasons) | The paired mailbox watcher tracks readiness. A projected refusal or failure outcome for the operator remains pending. |
 | DSH | The owned ACP prompt response reports settlement. The ACP refusal reason indicates that the agent declined to continue. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [ACP stop reasons](https://agentclientprotocol.com/protocol/v1/prompt-turn#stop-reasons) | The paired integration tracks lifecycle and wake outcomes. An operator refusal alert and provider-specific classification remain pending. |

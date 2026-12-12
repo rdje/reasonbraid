@@ -6,6 +6,7 @@ use super::{
     ListenerNativeSession, ListenerSessionExit, ListenerStartCondition,
 };
 use crate::{state_store, state_store::MailboxRecord, CliError, Config, StateFile};
+use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -19,10 +20,11 @@ use uuid::Uuid;
 
 const OWNER: &str = "claude-terminal-owner";
 const ADMISSION: &str = "claude-terminal-admission";
+const FAILURE: &str = "claude-terminal-api-failure";
 const LAUNCH_ID: &str = "REASONBRAID_CLAUDE_LAUNCH_ID";
 const TERMINAL_ROLE: &str = "REASONBRAID_CLAUDE_TERMINAL_ROLE";
 const TERMINAL_CLI: &str = "REASONBRAID_CLAUDE_TERMINAL_RB";
-const HOOK_LIMIT: u64 = 16 * 1024;
+const HOOK_LIMIT: u64 = 1024 * 1024;
 const INITIALIZE: &[u8] = concat!(
     r#"{"type":"control_request","request_id":"reasonbraid-initialize","request":{"subtype":"initialize"}}"#,
     "\n"
@@ -163,9 +165,44 @@ struct SessionHook {
     cwd: PathBuf,
     reason: Option<String>,
     source: Option<String>,
+    error: Option<ApiFailure>,
 }
 
-/// Act on Claude Code's native settings hook while the original launcher still owns the session.
+#[derive(Clone, Copy, Default, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum ApiFailure {
+    RateLimit,
+    AuthenticationFailed,
+    OauthOrgNotAllowed,
+    AccountOnHold,
+    BillingError,
+    InvalidRequest,
+    ModelNotFound,
+    ServerError,
+    MaxOutputTokens,
+    CloudCredentialError,
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct FailureObservation {
+    session_id: String,
+    #[serde(with = "super::canonical_uuid")]
+    launch_id: Uuid,
+    error: ApiFailure,
+    observed_at: UtcTimestamp,
+}
+
+enum HookAction {
+    Exit,
+    Resume,
+    ReportFailure(ApiFailure),
+}
+
+/// Observe Claude Code's native settings hook under the exact terminal owner.
 pub async fn session_hook(
     cfg: &Config,
     state: &StateFile,
@@ -182,13 +219,14 @@ pub async fn session_hook(
     };
     let hook: SessionHook = serde_json::from_reader(std::io::stdin().lock().take(HOOK_LIMIT))
         .map_err(|_| CliError::usage("Invalid Claude Code session hook input.".into()))?;
-    let closing = match (
+    let action = match (
         hook.hook_event_name.as_str(),
         hook.reason.as_deref(),
         hook.source.as_deref(),
     ) {
-        ("SessionEnd", Some("prompt_input_exit"), _) => true,
-        ("SessionStart", _, Some("resume")) => false,
+        ("SessionEnd", Some("prompt_input_exit"), _) => HookAction::Exit,
+        ("SessionStart", _, Some("resume")) => HookAction::Resume,
+        ("StopFailure", _, _) => HookAction::ReportFailure(hook.error.unwrap_or_default()),
         _ => return Ok(String::new()),
     };
     let (api, role) = role_mailbox(cfg, state, Some(&name), explicit_server)?;
@@ -204,23 +242,39 @@ pub async fn session_hook(
         return Ok(String::new());
     }
 
-    let native = ListenerNativeSession::new(HostWakeHarness::Claude, hook.session_id)?;
-    if closing {
-        stop_after_native_exit(&path, native)?;
-    } else {
-        let exit = ListenerSessionExit::for_native(&managed, &native)?;
-        // The mod also needs admission when this same native session opens.
-        // The detached supervisor rechecks the captured exit under its control lock.
-        drop(admission);
-        if let Some(exit) = exit {
-            run_listener_start_when(
-                cfg,
-                state,
-                Some(&name),
-                explicit_server,
-                ListenerStartCondition::AfterSessionExit(exit),
-            )
-            .await?;
+    match action {
+        HookAction::ReportFailure(error) => {
+            let observation = FailureObservation {
+                session_id: binding.session_id,
+                launch_id,
+                error,
+                observed_at: UtcTimestamp::now(),
+            };
+            let bytes = serde_json::to_vec(&observation).map_err(|_| {
+                CliError::state("Could not encode the Claude Code failure observation.".into())
+            })?;
+            MailboxRecord::open_with_observers(&path.join(FAILURE))?.publish(&bytes)?;
+        }
+        HookAction::Exit => {
+            let native = ListenerNativeSession::new(HostWakeHarness::Claude, hook.session_id)?;
+            stop_after_native_exit(&path, native)?;
+        }
+        HookAction::Resume => {
+            let native = ListenerNativeSession::new(HostWakeHarness::Claude, hook.session_id)?;
+            let exit = ListenerSessionExit::for_native(&managed, &native)?;
+            // The mod also needs admission when this same native session opens.
+            // The detached supervisor rechecks the captured exit under its control lock.
+            drop(admission);
+            if let Some(exit) = exit {
+                run_listener_start_when(
+                    cfg,
+                    state,
+                    Some(&name),
+                    explicit_server,
+                    ListenerStartCondition::AfterSessionExit(exit),
+                )
+                .await?;
+            }
         }
     }
     // SessionStart hook stdout would become model context.
@@ -563,7 +617,7 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         return Ok(None);
     };
     let owned = record.is_owned()?;
-    let phase = match binding.process {
+    let phase = match &binding.process {
         Process::Launching if owned => "launching",
         Process::Running { .. } if owned => "running",
         Process::Running { child } if child.departed() => "departed",
@@ -571,7 +625,27 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         Process::Exited { successful: false } => "failed",
         _ => "owner_unverified",
     };
-    Ok(Some(
-        json!({"session_id": binding.session_id, "state": phase}),
-    ))
+    let mut status = json!({"session_id": binding.session_id, "state": phase});
+    let failure = MailboxRecord::read_current(&path.join(FAILURE)).and_then(|bytes| {
+        bytes
+            .map(|bytes| {
+                serde_json::from_slice::<FailureObservation>(&bytes)
+                    .map_err(|_| CliError::state("Invalid Claude Code failure observation.".into()))
+            })
+            .transpose()
+    });
+    match failure {
+        Ok(Some(failure))
+            if failure.session_id == binding.session_id
+                && binding
+                    .admission_owner
+                    .is_some_and(|owner| owner.id == failure.launch_id) =>
+        {
+            status["last_api_failure"] =
+                json!({"error":failure.error,"observed_at":failure.observed_at});
+        }
+        Err(_) => status["last_api_failure"] = json!({"state":"unavailable"}),
+        Ok(_) => {}
+    }
+    Ok(Some(status))
 }

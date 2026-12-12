@@ -540,6 +540,54 @@ fi
         !ok && out.is_empty() && error.contains("owner changed"),
         "{error}"
     );
+    let hooks: Value = serde_json::from_str(include_str!(
+        "../integrations/claude-mailbox/hooks/hooks.json"
+    ))
+    .unwrap();
+    assert!(hooks["hooks"]["StopFailure"][0]["hooks"][0]["command"]
+        .as_str()
+        .unwrap()
+        .contains("mailbox listener claude-session-hook"));
+    let report_failure = async |session: &str, owner: &str, cwd: &std::path::Path, code: &str| {
+        let mut process = command();
+        process
+            .env("REASONBRAID_CLAUDE_TERMINAL_ROLE", "worker")
+            .env("REASONBRAID_CLAUDE_LAUNCH_ID", owner);
+        let payload = json!({
+            "hook_event_name":"StopFailure","session_id":session,"cwd":cwd,"error":code,
+            "error_details":"private native diagnostic",
+            "last_assistant_message":"private native content".repeat(900),
+        });
+        let (ok, out, err) = run_rb(
+            process,
+            &["mailbox", "listener", "claude-session-hook"],
+            Some(&payload.to_string()),
+        )
+        .await;
+        assert!(ok && out.is_empty(), "{out}: {err}");
+    };
+    for (session, owner, cwd) in [
+        (opened.as_str(), wrong_launch.as_str(), root),
+        (wrong_launch.as_str(), launch_id.as_str(), root),
+        (opened.as_str(), launch_id.as_str(), config.as_path()),
+    ] {
+        report_failure(session, owner, cwd, "rate_limit").await;
+        assert!(terminal_status(command())
+            .await
+            .get("last_api_failure")
+            .is_none());
+    }
+    report_failure(&opened, &launch_id, root, "provider_extension_private_tag").await;
+    assert_eq!(
+        terminal_status(command()).await["last_api_failure"]["error"],
+        "unknown"
+    );
+    report_failure(&opened, &launch_id, root, "rate_limit").await;
+    let failure = terminal_status(command()).await;
+    assert_eq!(failure["state"], "running");
+    assert_eq!(failure["last_api_failure"]["error"], "rate_limit");
+    assert!(failure["last_api_failure"]["observed_at"].is_string());
+    assert!(!failure.to_string().contains("private native"));
     first
         .stdin
         .take()
@@ -554,8 +602,24 @@ fi
         .success());
     assert_eq!(
         terminal_status(command()).await,
-        json!({"session_id": opened, "state": "exited"})
+        json!({
+            "session_id": opened, "state": "exited", "last_api_failure":failure["last_api_failure"]
+        })
     );
+    let binding = std::fs::read_dir(directory.join("listeners"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let record = binding.join("claude-terminal-api-failure/state.json");
+    let saved_failure = std::fs::read(&record).unwrap();
+    std::fs::write(&record, b"invalid").unwrap();
+    assert_eq!(
+        terminal_status(command()).await,
+        json!({"session_id":opened,"state":"exited","last_api_failure":{"state":"unavailable"}})
+    );
+    std::fs::write(&record, saved_failure).unwrap();
     let (ok, out, error) = run_rb(command(), &admission(&opened, &launch_id), None).await;
     assert!(
         !ok && out.is_empty() && error.contains("owner changed"),
@@ -577,7 +641,9 @@ fi
     })
     .await
     .unwrap();
-    assert_eq!(terminal_status(command()).await["state"], "running");
+    let status = terminal_status(command()).await;
+    assert_eq!(status["state"], "running");
+    assert!(status.get("last_api_failure").is_none());
     let (ok, out, error) = run_rb(command(), &arguments(&config_arg), None).await;
     assert!(!ok && out.is_empty() && error.contains("lock"), "{error}");
     std::fs::write(config.join("finish-headless"), b"").unwrap();

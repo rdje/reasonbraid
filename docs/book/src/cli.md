@@ -2942,6 +2942,23 @@ Shared rollout is pending.
 `departed`, or `owner_unverified`. A missing entry means this role has no
 launcher record. An exited process keeps its saved identity.
 
+With the checkout plugin loaded, the host-owned terminal also records
+the public `StopFailure` hook's API error category for the exact launch.
+Read it with the same saved role.
+
+```bash
+rb mailbox listener status --stream --harness --as "$PEER"
+```
+
+The optional `claude_terminal.last_api_failure` includes `error` and
+`observed_at`. It can remain visible after that launch exits. Resuming
+the session starts a new launch and clears the old observation from the
+status view. An unrecognized value appears as `unknown`. When the
+failure record cannot be read, it shows `state: unavailable` alongside
+the terminal ownership state. The record omits the rendered error,
+assistant text, and provider details.
+[Claude Code StopFailure input](https://code.claude.com/docs/en/hooks#stopfailure)
+
 With a wake grant and the mod installed in this profile, the mod records
 admission for the exact role and session before the first model step.
 The checkout's host-owned launcher gives each native process a distinct

@@ -16,6 +16,8 @@
     The worker follows mail and can request an authorized
     turn through the harness's native integration. The agent consists of a
     harness session and its configured model and can use rb to act as the peer.
+    A host-owned Claude Code terminal can publish a native API failure
+    category through its configured lifecycle hook.
     The managed mailbox worker can also observe paired Codex turn metadata.
     Its policy-stop observer records newly discovered stops in a private
     ledger. With an approved operator, the worker can deliver pending

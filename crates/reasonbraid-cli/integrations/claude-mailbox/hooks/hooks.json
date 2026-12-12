@@ -22,6 +22,16 @@
           }
         ]
       }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$REASONBRAID_CLAUDE_TERMINAL_RB\" ]; then exec \"$REASONBRAID_CLAUDE_TERMINAL_RB\" mailbox listener claude-session-hook; fi"
+          }
+        ]
+      }
     ]
   }
 }

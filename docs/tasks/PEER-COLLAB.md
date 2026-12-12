@@ -52419,8 +52419,8 @@ silently promoted.
                                 retained the redacted refusal after
                                 `/exit`. Replay preserved the observation.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3`
-                              Status: `pending` — qualify recovery for an already stopped paired Claude session.
-                              Owner: engineering, the public read-only session API.
+                              Status: `done` — qualified read-only refusal messages and the missing terminal link.
+                              Owner: engineering, REASONBRAID-REPAIR-2320 after clean `38cfcc57e`.
                               Acceptance: qualify whether the public
                                 session reader can recover the exact
                                 terminal refusal and turn from an
@@ -52431,6 +52431,10 @@ silently promoted.
                                 conversation content out of the report.
                               Timing: after active terminal failure
                                 coverage across the supported harnesses.
+                              Evidence: Claude Code 2.1.335 and SDK
+                                0.3.162 returned three distinct refusal
+                                messages from one closed refused turn.
+                                None matched the native completion ID.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4`
                               Status: `done` — verified retained Claude refusal delivery through host recovery.
                               Owner: engineering, independent operator alert delivery.
@@ -52487,6 +52491,24 @@ silently promoted.
                                     passes retained the peer stop and
                                     recovered one lost receipt before
                                     reporting that the route was caught up.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.5`
+                              Status: `blocked` — recover historical Claude terminal refusals when a public exact turn link exists.
+                              Owner: engineering, saved-session terminal evidence.
+                              Reproduction: run the paired saved-refusal
+                                fixture with Claude Code 2.1.335 and
+                                SDK 0.3.162. A single terminal refusal
+                                produces three distinct refusal rows.
+                              Impact: an assistant message marker can
+                                inform review. Creating an exact alert
+                                from it could duplicate or misattribute
+                                the native terminal outcome.
+                              Blocker: the public reader exposes message
+                                identity and lacks the terminal event's
+                                turn link. Resume when a supported read
+                                surface returns exact terminal evidence.
+                              Acceptance: qualify explicit terminal
+                                verdict and stable exact turn identity
+                                through exit before creating alerts.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
                             Status: `active` — preserve measured usage from definitive adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
@@ -58483,12 +58505,13 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3` | `pending` | Qualify exact read-only recovery of Claude refusals from an already stopped paired session. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `pending` | Qualify published DSH evidence for sharper classification. |
+| 1policy20 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3` | `done` | Verified saved refusal message evidence and the missing exact native turn link. |
+| 1policy-block | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.5` | `blocked` | Recover historical refusal alerts when the saved API exposes exact terminal evidence. |
 | 1policy19 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2` | `done` | Verified recurring exact Claude refusal delivery across host restart while preserving a peer stop. |
 | 1policy18 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.1` | `done` | Verified separate authorization and exact delivery receipt recovery after terminal exit. |
 | 1policy17 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1` | `done` | Verified refusal history, exact IDs, older records and replay across launches. |
 | 1policy16 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3` | `done` | Verified exact DSH ACP prompt interruption and cancellation through close. |
-| 1policy-next | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `pending` | Qualify published DSH evidence for sharper classification after operator delivery. |
 | 1policy15 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2` | `done` | Verified the paired Pi terminal's distinct error and abort outcomes through quit. |
 | 1policy14 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1` | `done` | Verified the Kimi terminal failure record through a later turn, stale liveness and exit. |
 | 1policy13 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2` | `done` | Verified failed-attempt usage and settlement through both direct and proven outcomes. |
@@ -107674,3 +107697,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control rejected a changed binding before dispatch and verified exact manual delivery, unapproved roles, redacted notices, launch ownership, previous-format refusal history and exact receipt replay.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document recurring delivery and retry status.
 - Commit: REASONBRAID-REPAIR-2319 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2320 | Qualify saved Claude refusal evidence and terminal correlation limits
+- Behavior: The reproducible loopback probe compares an observed exact terminal refusal with the public read-only SDK result after the Claude Code fixture exits. It reports only counts and the presence of a native turn link. The mdBook documents message-level findings and the historical alert requirement.
+- Limits: With Claude Code 2.1.335 and Agent SDK 0.3.162, one native refused turn yielded three distinct refusal-marked messages and zero native turn ID matches. `.7.3.1.2.6.6.3.2.5.3.3.2.2.5` owns historical alert recovery when the published API supplies a terminal outcome and exact identity.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The published saved-session API returns message UUIDs and the native session ID. The live completion callback supplies the exact terminal turn ID and verdict. [Agent SDK session messages](https://code.claude.com/docs/en/agent-sdk/typescript#getsessionmessages) · [Claude Code turn completion event](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py --saved-refusal-sdk SDK_PACKAGE` passed with the registry package pinned to 0.3.162 in ignored local storage. The native fixture reached its single exact refused completion. After exit and provider shutdown the SDK returned three distinct refusal message IDs and no matching native turn ID.
+- [x] **NO REGRESSION** — The focused probe verified its ordinary and refused controls using the existing native completion and structured result. The SDK projection emitted counts and no conversation text.
+- [x] **LOCKSTEP** — The CLI reference links to the harness chapter's evidence, repeatable probe and exact historical alert boundary.
+- Commit: REASONBRAID-REPAIR-2320 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3).

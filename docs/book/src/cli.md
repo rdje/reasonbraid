@@ -3003,8 +3003,9 @@ array means the selected role has no retained observations.
 This command reads local evidence while the session is running, after it
 exits, or after a later launch. It includes a single report saved by an
 earlier build. The host can list refusals it observed through the owned
-terminal's mod. Recovery from older conversations has separate task-tree
-coverage.
+terminal's mod. The [saved-session SDK probe](harness-events.md#saved-claude-code-refusal-evidence)
+found message-level markers. Creating a historical alert still requires
+an exact terminal turn identity and outcome.
 
 #### Send a retained Claude Code refusal
 

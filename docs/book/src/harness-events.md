@@ -243,6 +243,34 @@ to deliver a known alert after exit or check the host's recurring delivery
 to the separately approved operator.
 [Claude Code turn completion event](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn)
 
+#### Saved Claude Code refusal evidence
+
+The saved-session reader returns message UUIDs and the native session ID.
+Claude Code 2.1.335 and Agent SDK 0.3.162 returned three distinct messages
+with `stop_reason: refusal` for one refused fixture turn. The reader ran
+after the fixture session closed. Its messages carried no identity matching
+the native completion event's `turnId`. The message markers can inform an
+operator's review. ReasonBraid requires the exact terminal outcome and turn
+identity before it adds an alert.
+[Agent SDK saved-session messages](https://code.claude.com/docs/en/agent-sdk/typescript#getsessionmessages)
+· [Agent SDK refusal metadata](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md#03162)
+
+The loopback control compares the live completion with the saved SDK
+result and prints only counts. Run it from this checkout.
+
+```bash
+probe=$(mktemp -d target/claude-sdk-history.XXXXXX)
+: > "$probe/npmrc"
+npm pack @anthropic-ai/claude-agent-sdk@0.3.162 --registry=https://registry.npmjs.org \
+  --cache "$probe/cache" --logs-dir "$probe/logs" --userconfig "$probe/npmrc" \
+  --pack-destination "$probe" --ignore-scripts
+tar -xzf "$probe/anthropic-ai-claude-agent-sdk-0.3.162.tgz" -C "$probe"
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py \
+  --saved-refusal-sdk "$probe/package"
+```
+
+#### Mod callbacks
+
 A Claude Code mod can register `on(eventName, handler)` inside the owning
 process and relay observations. This interface includes the `classic.*`
 settings hook family, native mod events such as `session.start` and
@@ -1376,7 +1404,7 @@ outcomes. Keep an unreported cause unknown.
 | Harness | Published evidence | ReasonBraid support |
 | --- | --- | --- |
 | Codex | Paired itemless turn history provides the exact typed error for a failed turn. [Codex App Server](https://learn.chatgpt.com/docs/app-server#list-thread-turns) · [Published turn schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json) | The host can retain and deliver the three supported typed policy stops and show an exact review case. |
-| Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. A main `turn.complete` event reports the terminal reason and exact turn ID. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Claude Code mod events](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn) | The supervised adapter treats a final typed refusal as a known failure. The owned terminal reports its latest native API failure and retains observed terminal refusals. The host sends pending alerts to the approved operator after exit and exposes exact delivery status. Recovery of refusals from older conversations remains pending. |
+| Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. A main `turn.complete` event reports the terminal reason and exact turn ID. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Claude Code mod events](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn) | The supervised adapter treats a final typed refusal as a known failure. The owned terminal reports its latest native API failure and retains observed terminal refusals. The host sends pending alerts to the approved operator after exit. [Saved-session evidence](#saved-claude-code-refusal-evidence) has message markers and lacks an exact terminal turn link. |
 | Kimi Code | The `StopFailure` hook marks a failed turn. An owned ACP call also returns the stop reason for that prompt. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html) · [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp) | A paired terminal retains its latest `StopFailure` in listener status for that launch. Policy-specific classification and operator delivery remain pending. |
 | Pi | `agent_settled` reports final settlement. Model messages distinguish a generation error from an abort. [Pi extension events](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled) · [Pi model stop reasons](https://github.com/earendil-works/pi/blob/main/packages/ai/README.md#stop-reasons) | The paired terminal retains its latest `error` or `aborted` outcome in listener status. Provider policy classification and operator delivery remain pending. |
 | DSH | The owned ACP prompt response reports settlement. The ACP refusal reason indicates that the agent declined to continue. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [ACP stop reasons](https://agentclientprotocol.com/protocol/v1/prompt-turn#stop-reasons) | The paired ACP owner retains a typed refusal, a generic internal error or an explicit cancellation in listener status. Stock DSH 0.2.2-rc.5 returned a generic error for the loopback provider refusal. Provider classification and operator delivery remain pending. |

@@ -420,20 +420,57 @@ def check_terminal_refusal(session, requests):
     require(not (session.work / "probe-start-3.json").exists(), "an unexpected new turn started")
 
 
+def check_saved_refusal(sdk, workspace, environment, session_id, turn_id):
+    # Project only the typed evidence from this loopback fixture after the harness exits.
+    reader = r'''
+import { pathToFileURL } from 'node:url';
+const [entry, session, worktree, turn] = process.argv.slice(1);
+const { getSessionMessages } = await import(pathToFileURL(entry).href);
+const rows = await getSessionMessages(session, { dir: worktree, limit: 32, includeSystemMessages: true });
+const refusals = rows.filter(row => row.type === 'assistant' && row.message?.stop_reason === 'refusal');
+const matches = rows.filter(row => row.uuid === turn || row.turnId === turn || row.turn_id === turn
+    || row.message?.turnId === turn || row.message?.turn_id === turn);
+console.log(JSON.stringify({ refusals: refusals.length,
+    refusal_message_ids: new Set(refusals.map(row => row.uuid).filter(id => typeof id === 'string')).size,
+    matched_native_turn: matches.length, scoped: rows.every(row => row.session_id === session) }));
+'''
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", reader, str(sdk / "sdk.mjs"), session_id, str(workspace), turn_id],
+        cwd=workspace, env=environment, text=True, capture_output=True, timeout=12, check=True,
+    )
+    report = json.loads(result.stdout)
+    require(report["scoped"] and report["refusal_message_ids"] > 0, "The local SDK missed the fixture refusal evidence")
+    require(report["matched_native_turn"] == 0, "The SDK exposed an apparent native turn link that requires qualification")
+    version = json.loads((sdk / "package.json").read_text())["version"]
+    print(f"CLAUDE-SAVED-REFUSAL: SDK {version} read {report['refusals']} refusal messages "
+          f"with {report['refusal_message_ids']} message IDs and no matching native turn ID.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--terminal-refusal", action="store_true", help="check the native terminal refusal event")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--terminal-refusal", action="store_true", help="check the native terminal refusal event")
+    modes.add_argument("--saved-refusal-sdk", type=Path, help="read the closed fixture using a local Claude Agent SDK package")
     arguments = parser.parse_args()
     binary = shutil.which("claude")
     require(binary, "claude must be available on PATH")
+    sdk = None
+    if arguments.saved_refusal_sdk:
+        sdk = (ROOT / arguments.saved_refusal_sdk).resolve(strict=True)
+        require(sdk.is_relative_to(ROOT) and (sdk / "sdk.mjs").is_file(), "Use the SDK package in this checkout")
     with TemporaryDirectory(dir=local_directory(ROOT, "target/claude-mailbox-probe")) as temporary:
         with provider_fixture() as (port, requests, resume_busy, resume_interrupted):
-            with claude_fixture(binary, Path(temporary), port) as session:
-                if arguments.terminal_refusal:
+            command, workspace, environment, session_id = prepare_claude_fixture(binary, Path(temporary), port)
+            with run_claude_fixture(command, workspace, environment, session_id) as session:
+                if arguments.terminal_refusal or sdk is not None:
                     check_terminal_refusal(session, requests)
                 else:
                     probe(session, requests, resume_busy, resume_interrupted)
+                if sdk is not None:
+                    turn_id = session.witness("end-2")["id"]
+        if sdk is not None:
+            check_saved_refusal(sdk, workspace, environment, session_id, turn_id)
     if arguments.terminal_refusal:
         print("CLAUDE-TERMINAL-REFUSAL: native completion and structured result matched the refused turn")
-    else:
+    elif sdk is None:
         print("CLAUDE-MAILBOX-WAKE: native idle, busy, approval and interruption controls passed")

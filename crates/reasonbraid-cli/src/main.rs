@@ -181,6 +181,14 @@ enum MailboxCommand {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         #[arg(long, requires = "retained", value_name = "STOP_ID")]
         ack_stop: Option<String>,
+        /// Send one exact retained alert to the selected operator.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[arg(long, requires_all = ["retained", "to_operator"], conflicts_with = "ack_stop", value_name = "STOP_ID")]
+        deliver_stop: Option<String>,
+        /// Exact enrolled operator role, separate from the sender and affected role.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[arg(long, requires = "deliver_stop", value_name = "ROLE_ID")]
+        to_operator: Option<reasonbraid_core::AgentRoleId>,
         /// Print the observation as JSON.
         #[arg(long)]
         json: bool,
@@ -2196,6 +2204,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             retained,
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             ack_stop,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            deliver_stop,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            to_operator,
             json,
         }) => {
             #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -2211,13 +2223,21 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             if retained {
+                use reasonbraid_cli::mailbox::PolicyAlertAction;
+                let action = match (ack_stop.as_deref(), deliver_stop.as_deref(), to_operator) {
+                    (Some(id), _, _) => PolicyAlertAction::Acknowledge(id),
+                    (_, Some(stop), Some(operator)) => {
+                        PolicyAlertAction::Deliver { stop, operator }
+                    }
+                    _ => PolicyAlertAction::List,
+                };
                 return reasonbraid_cli::mailbox::run_session_policy_alerts(
                     cfg,
                     &state,
                     as_.as_deref(),
                     &peer,
                     explicit_server,
-                    ack_stop.as_deref(),
+                    action,
                     json,
                 )
                 .await;

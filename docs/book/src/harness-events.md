@@ -146,7 +146,8 @@ in private local state and recovers it after worker replacement. Check
 the separate `codex_policy` field for observation status. The operator
 can also read and acknowledge retained alerts while Codex is unavailable.
 [Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer) ·
-[Retained Codex alerts](cli.md#read-and-acknowledge-retained-codex-alerts)
+[Retained Codex alerts](cli.md#read-and-acknowledge-retained-codex-alerts) ·
+[Operator delivery](cli.md#deliver-a-retained-codex-alert-to-the-operator)
 
 ### Hooks and managed invocations
 

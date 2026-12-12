@@ -1667,6 +1667,10 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     state.save(&state_dir).unwrap();
     let original = std::fs::read(state_dir.join("state.json")).unwrap();
     let own_role = observer.clone();
+    let delivery_sender = observer.clone();
+    let operator = AgentRoleId::new();
+    let deliveries = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let delivery_requests = deliveries.clone();
     let router = Router::new().route(
         "/v1/directory/mailbox-peers/resolve",
         get(
@@ -1687,7 +1691,37 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             Json(json!({"principal_id":own_role,"tenant_id":tenant,"name":"reasonbraid-codex"}))
         }
     }))
-    .route("/v1/messages", get(|| async { Json(json!({"next":null,"messages":[]})) }))
+    .route(
+        "/v1/messages",
+        get(|| async { Json(json!({"next":null,"messages":[]})) }).post(
+            move |headers: HeaderMap, Json(request): Json<Value>| {
+                let delivery_sender = delivery_sender.clone();
+                let requests = delivery_requests.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], delivery_sender);
+                    assert_eq!(request["recipient_role"], json!(operator));
+                    assert_eq!(request["kind"], "other");
+                    let mut requests = requests.lock().await;
+                    if requests.is_empty() {
+                        requests.push(request);
+                        return (
+                            StatusCode::SERVICE_UNAVAILABLE,
+                            Json(json!({"code":"temporarily_unavailable","message":"lost receipt"})),
+                        );
+                    }
+                    assert_eq!(requests.first().unwrap(), &request);
+                    requests.push(request);
+                    (
+                        StatusCode::OK,
+                        Json(json!({
+                            "message_id":"msg_policy_alert_once","sender_id":delivery_sender,
+                            "recipient_role":operator,"kind":"other","reply_to":null,"replayed":true,
+                        })),
+                    )
+                }
+            },
+        ),
+    )
     .route("/v1/messages/events", get(|| async {
         let ready = Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
         let stream = futures_util::stream::once(async { ready })
@@ -2123,6 +2157,51 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     assert_eq!(remaining["retained"], 2);
     assert_eq!(remaining["acknowledged"], 1);
     assert_eq!(remaining["pending"], json!([pending["pending"][1]]));
+    let pending_id = remaining["pending"][0]["stop"]["stop_id"].as_str().unwrap();
+    let deliver = async |destination: &str| {
+        rb_with_input(
+            &fixture,
+            Some(&base),
+            &[
+                "mailbox",
+                "session-state",
+                "reasonbraid-codex",
+                "--policy-stops",
+                "--retained",
+                "--deliver-stop",
+                pending_id,
+                "--to-operator",
+                destination,
+                "--json",
+            ],
+            Some(&own_pairing),
+        )
+        .await
+    };
+    let (ok, _, err) = deliver(&state.principals["coordinator"].id).await;
+    assert!(!ok && err.contains("separate operator mailbox"), "{err}");
+    let destination = operator.to_string();
+    let (ok, _, err) = deliver(&destination).await;
+    assert!(!ok && err.contains("lost receipt"), "{err}");
+    let (ok, delivered, err) = deliver(&destination).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&delivered).unwrap(),
+        json!({"harness":"codex","message_id":"msg_policy_alert_once","stop_id":pending_id})
+    );
+    let (ok, replayed, err) = deliver(&destination).await;
+    assert!(ok, "{err}");
+    assert_eq!(replayed, delivered);
+    {
+        let requests = deliveries.lock().await;
+        assert_eq!(requests.len(), 2);
+        let body = requests[0]["body"].as_str().unwrap();
+        assert!(body.contains(pending_id) && body.contains("Codex policy interruption"));
+        assert!(!body.contains(&thread) && !body.contains(fixture.0.to_str().unwrap()));
+    }
+    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None).await;
+    assert!(ok, "{err}");
+    assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), remaining);
 
     let status: Vec<_> = prefix.into_iter().chain(["status"]).collect();
     let (ok, out, err) = rb(&fixture, &base, &status).await;

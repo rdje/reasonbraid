@@ -19,7 +19,9 @@
     The managed mailbox worker can also observe paired Codex turn metadata.
     Its policy-stop observer records newly discovered stops in a private
     ledger. A separately started rb process can observe the pairing or
-    read and acknowledge retained alerts for the operator.
+    read and acknowledge retained alerts for the operator. On request,
+    it can send an exact retained alert to the designated operator
+    mailbox through rb-server.
     On macOS, the pressure monitor and mailbox dispatcher share a SQLite grant
     queue. The dispatcher reads requests and sends notices through the
     coordinator mailbox. The trusted launcher checks an exact grant and owns
@@ -196,7 +198,7 @@
     <text class="detail" x="380" y="1107">Managed mailbox worker</text>
     <rect class="store" x="524" y="1066" width="192" height="54" rx="8"/>
     <text class="name" x="620" y="1088">Private stop ledger</text>
-    <text class="detail" x="620" y="1107">Stops and operator receipts</text>
+    <text class="detail" x="620" y="1107">Stops and alert receipts</text>
   </g>
 
   <g aria-label="Host workload coordination" transform="translate(0 144)">

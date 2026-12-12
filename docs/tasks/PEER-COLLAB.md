@@ -52277,13 +52277,39 @@ silently promoted.
                           The live read listed ReasonBraid's 12:22:08 UTC
                           interruption once, pending operator review.
                       - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2`
-                        Status: `pending` — qualify durable delivery to the designated operator.
+                        Status: `active` — qualify durable delivery to the designated operator.
                         Owner: engineering, host-side delivery and receipts.
                         Acceptance: route a redacted alert for each exact
                           retained stop through an approved operator
                           channel, preserve pending delivery across
                           failures, and correlate the case when an
                           authoritative association becomes available.
+                        - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1`
+                          Status: `done` — verified exact delivery and receipt recovery for a selected operator mailbox.
+                          Owner: engineering, REASONBRAID-REPAIR-2305 after clean `79c1732ba`.
+                          Acceptance: send only fixed, redacted metadata
+                            under the exact saved observer to a separate
+                            operator role. Pair the stop with an idempotent
+                            mailbox send and a durable delivery receipt.
+                            Verify recovery after a lost response and
+                            preserve the separate operator seen state.
+                          Evidence: the linked CLI recovered the
+                            same message ID after a simulated lost
+                            acceptance response. The next invocation
+                            read the durable local receipt without
+                            another send. The alert remained unseen.
+                        - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2`
+                          Status: `pending` — dispatch retained policy alerts from the approved host configuration.
+                          Owner: engineering, supervised delivery routing.
+                          Acceptance: apply the exact dispatch through
+                            an approved host binding and retry pending
+                            alerts across source loss and worker restart.
+                        - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3`
+                          Status: `pending` — link a delivered alert to its authoritative review case.
+                          Owner: engineering, exact stop and task association.
+                          Acceptance: attach task and case context when
+                            verified for the same turn and preserve the
+                            original opaque stop and delivery identity.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58138,7 +58164,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2` | `pending` | Route retained stops to an approved operator channel and retain delivery receipts. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` | `pending` | Dispatch retained stops from a host-approved operator binding after restart and loss. |
+| 1policy5 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1` | `done` | Verified exact operator delivery, lost-response recovery and separate seen receipts. |
 | 1policy4 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1` | `done` | Verified the local operator list, exact acknowledgments and the real pending ReasonBraid incident. |
 | 1policy3 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2` | `done` | The managed worker observed an approved pairing with an empty inbox and kept the record after restart. |
 | 1policy2 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1` | `done` | The independent ReasonBraid observer recovered its exact stop after restart. |
@@ -107132,3 +107159,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The test preserved both observations after acknowledgment and left the task-specific case review and saved role state intact. The existing observer format remains readable.
 - [x] **LOCKSTEP** — The CLI reference gives listing and acknowledgment examples. The harness events and deployment chapters and the process diagram show the exact operator receipts.
 - Commit: REASONBRAID-REPAIR-2304 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2305 | Deliver one exact retained Codex alert to the designated operator
+- Behavior: The retained alert command sends an exact stop to a separately selected enrolled operator. It fixes the outbound identity to the saved observer, operator and stop. A replay returns the same mailbox message ID and recovers the local delivery receipt. The operator's seen receipt is independent.
+- Limits: The operator is chosen explicitly for this command. Managed dispatch, review case correlation and native rollout remain separate. The focused test used a loopback mailbox origin. No live operator destination was selected or sent a test alert.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Local alert status or acknowledgment alone could not deliver the retained stop to the operator's mailbox.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed. With Codex offline, the linked CLI refused the affected role as destination. The same outbound request recovered the original message ID after simulated loss of the acceptance response. A third invocation recovered the local receipt without another send. Raw session and workspace identifiers stayed out of the notice.
+- [x] **NO REGRESSION** — Operator delivery kept the same retained observations and left the selected alert pending in the local list. The original task review and role state remained intact.
+- [x] **LOCKSTEP** — The CLI reference gives the one-alert delivery command and explains both receipt types. Deployment and harness coverage and the process diagram show the operator route.
+- Commit: REASONBRAID-REPAIR-2305 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1).

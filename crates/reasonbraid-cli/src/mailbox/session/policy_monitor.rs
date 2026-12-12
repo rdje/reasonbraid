@@ -15,7 +15,7 @@ use std::{
 use tokio::time::{self, MissedTickBehavior};
 
 mod alerts;
-pub use alerts::run_session_policy_alerts;
+pub use alerts::{run_session_policy_alerts, PolicyAlertAction};
 
 pub(in crate::mailbox) const POLL_INTERVAL: Duration = Duration::from_secs(5);
 

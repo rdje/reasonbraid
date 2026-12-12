@@ -1,11 +1,24 @@
 //! Expose retained reports and exact operator receipts without contacting Codex.
 
-use super::{policy_source, valid_stop_id, Ledger, MailboxRecord, Observer};
-use crate::{CliError, Config, StateFile};
-use reasonbraid_core::UtcTimestamp;
+use super::{policy_source, valid_stop_id, Ledger, MailboxRecord, Observer, RetainedStop};
+use crate::{
+    mailbox::{message_body, post_message, OutgoingMessage},
+    ApiClient, CliError, Config, PrincipalRef, StateFile,
+};
+use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, path::Path};
+
+pub enum PolicyAlertAction<'a> {
+    List,
+    Acknowledge(&'a str),
+    Deliver {
+        stop: &'a str,
+        operator: AgentRoleId,
+    },
+}
 
 #[derive(Default, Deserialize, Serialize)]
 #[serde(transparent)]
@@ -41,29 +54,101 @@ impl Receipts {
     }
 }
 
-/// Read the operator inbox for an authorized pairing or acknowledge one retained alert.
+async fn deliver(
+    observer: &Observer,
+    api: &ApiClient,
+    role: &PrincipalRef,
+    affected: AgentRoleId,
+    operator: AgentRoleId,
+    notice: &RetainedStop,
+) -> Result<MailboxMessageRef, CliError> {
+    let operator_id = operator.to_string();
+    if operator == affected || operator_id == role.id {
+        return Err(CliError::usage(
+            "Choose a separate operator mailbox for the alert.".into(),
+        ));
+    }
+    let stop_id = notice.stop.stop_id.as_str();
+    let source = json!([role.id, operator, stop_id]);
+    let digest = format!("{:x}", Sha256::digest(source.to_string()));
+    let path = observer.path.join("operator-deliveries").join(&digest);
+    if let Some(bytes) = MailboxRecord::read_current(&path)? {
+        return serde_json::from_slice(&bytes)
+            .map_err(|_| CliError::state("Invalid policy alert delivery receipt.".into()));
+    }
+
+    let key = format!("policy-stop-v1-{digest}");
+    let body = message_body(Some(&format!(
+        "ReasonBraid observed a Codex policy interruption for role {affected}. \
+         Retained stop {stop_id}. Review the retained alert before taking further action."
+    )))?;
+    let (receipt, _) = post_message(
+        api,
+        role,
+        &OutgoingMessage {
+            recipient_role: &operator_id,
+            kind: "other",
+            body: &body,
+            reply_to: None,
+            idempotency_key: &key,
+        },
+    )
+    .await?;
+    let message_id = receipt["message_id"]
+        .as_str()
+        .and_then(|id| MailboxMessageRef::new(id).ok())
+        .ok_or_else(|| CliError::Malformed("Invalid policy alert delivery receipt.".into()))?;
+    let record = MailboxRecord::open_with_observers(&path)?;
+    let bytes = serde_json::to_vec(&message_id).map_err(|_| {
+        CliError::state("Could not encode the policy alert delivery receipt.".into())
+    })?;
+    if let Some(previous) = record.load()? {
+        if previous != bytes {
+            return Err(CliError::state(
+                "The policy alert delivery receipt changed.".into(),
+            ));
+        }
+    } else {
+        record.publish(&bytes)?;
+    }
+    Ok(message_id)
+}
+
+/// Read, acknowledge or deliver a retained alert from the authorized pairing.
 pub async fn run_session_policy_alerts(
     cfg: &Config,
     state: &StateFile,
     selected_role: Option<&str>,
     peer: &str,
     explicit_server: bool,
-    acknowledge: Option<&str>,
+    action: PolicyAlertAction<'_>,
     json_out: bool,
 ) -> Result<String, CliError> {
-    if acknowledge.is_some_and(|id| !valid_stop_id(id)) {
+    let stop = match action {
+        PolicyAlertAction::List => None,
+        PolicyAlertAction::Acknowledge(id) | PolicyAlertAction::Deliver { stop: id, .. } => {
+            Some(id)
+        }
+    };
+    if stop.is_some_and(|id| !valid_stop_id(id)) {
         return Err(CliError::usage("Use an exact retained stop ID.".into()));
     }
-    let (api, observer, pairing) =
+    let (api, role, pairing) =
         policy_source(cfg, state, selected_role, peer, explicit_server).await?;
-    let observer = Observer::for_pairing(cfg, &api, &observer.id, &pairing);
+    let observer = Observer::for_pairing(cfg, &api, &role.id, &pairing);
     let receipts_path = observer.path.join("operator-receipts");
-    if let Some(id) = acknowledge {
+    if let Some(id) = stop {
         let ledger = Ledger::read(MailboxRecord::read_current(&observer.path)?)?;
-        if !ledger.stops.contains_key(id) {
-            return Err(CliError::usage(
-                "That stop is absent from the authorized pairing's record.".into(),
-            ));
+        let notice = ledger.stops.get(id).ok_or_else(|| {
+            CliError::usage("That stop is absent from the authorized pairing's record.".into())
+        })?;
+        if let PolicyAlertAction::Deliver { operator, .. } = action {
+            let message_id =
+                deliver(&observer, &api, &role, pairing.role_id, operator, notice).await?;
+            return crate::or_json(
+                &json!({"harness":"codex","stop_id":id,"message_id":message_id}),
+                json_out,
+            );
         }
         let at = Receipts::acknowledge(&receipts_path, id)?;
         return crate::or_json(

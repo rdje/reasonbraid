@@ -3671,7 +3671,7 @@ If the deadline passes without a definitive result, the receipt says
 Failed metadata reads report an error. Re-run observation with the same
 binding to recover any still-visible stop. Codex supplies at most the latest
 20 turns for each read. A trusted source of turn-to-task bindings and
-operator alert delivery remain planned.
+automatic operator alert delivery remain planned.
 
 ##### Find a typed Codex stop before a task is associated
 
@@ -3737,8 +3737,8 @@ window or while the grant is paused. The field is absent without a
 managed Codex grant. When available, `retained` is the count in the
 private record and `observed_at_ms` is the sample time for the latest
 published observation or change in availability. A null count means that
-the record could not be read. Fleet-wide activation and operator alert
-delivery remain pending.
+the record could not be read. Fleet-wide activation and automatic
+operator alert delivery remain pending.
 
 ##### Read and acknowledge retained Codex alerts
 
@@ -3762,6 +3762,25 @@ observation time after acknowledgment. The receipt confirms that the
 operator saw the alert. Any decision about the stopped action belongs in
 the task's [review case](#review-a-codex-policy-stop).
 
+##### Deliver a retained Codex alert to the operator
+
+Use the exact stop ID from the local alert list and the designated
+operator's enrolled role ID in the same tenant. The operator role must
+differ from both the sender and the affected role.
+
+```bash
+rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --retained \
+  --deliver-stop "$STOP_ID" --to-operator "$OPERATOR_ROLE_ID" --json \
+  < "$AUTHORIZED_PAIRING_INPUT"
+```
+
+The fixed message names the affected mailbox role and opaque stop ID.
+It omits raw diagnostics, thread contents, and local paths. The returned
+`message_id` is the queued mailbox message. Retry the same delivery after
+a lost response to recover the original receipt. The operator's local
+seen receipt remains a separate action. Automatic dispatch from a host
+binding and association with a project review case are still planned.
+
 ##### Alert the operator when Codex stops
 
 An unattended policy stop is a critical availability incident. The agent
@@ -3770,13 +3789,13 @@ work window waiting on an update. A mailbox subscription shows that a
 listener is connected. Codex turn metadata supplies evidence about the
 agent's execution.
 
-The host now retains typed stops independently of the affected agent.
-The planned alert route will use a trusted association between the
-authorized session, project task and exact Codex turn. On a verified stop,
-it will record the case and send one durable alert to the designated operator.
-The alert identifies the project, task, time, and review case. An unmatched
-report stays pending verification. The operator reviews the evidence and
-decides the next permitted action when available.
+The host retains typed stops independently of the affected agent. A
+host operator can send an exact retained stop to a designated mailbox
+and recover the original delivery receipt. The planned automatic route
+will use an approved destination and add the project, task, and review
+case when the association is verified. An unmatched report stays pending
+verification. The operator reviews the evidence and decides the next
+permitted action when available.
 
 ### Host work windows
 

@@ -51,6 +51,14 @@ impl Journal {
         }
         Ok(journal)
     }
+
+    fn ordered(self) -> Vec<(String, RefusalObservation)> {
+        let mut observations: Vec<_> = self.entries.into_iter().collect();
+        observations.sort_by(|(left_id, left), (right_id, right)| {
+            (left.observed_at, left_id).cmp(&(right.observed_at, right_id))
+        });
+        observations
+    }
 }
 
 fn alert_id(role: &str, observation: &RefusalObservation) -> String {
@@ -91,13 +99,24 @@ pub(super) fn contains(path: &Path, role: &str, id: &str) -> Result<bool, CliErr
     Ok(journal.entries.contains_key(id))
 }
 
+pub(super) fn next_pending(
+    path: &Path,
+    role: &str,
+    has_receipt: impl Fn(&str) -> Result<bool, CliError>,
+) -> Result<Option<String>, CliError> {
+    let journal = Journal::read(MailboxRecord::read_current(path)?, role)?;
+    for (id, _) in journal.ordered() {
+        if !has_receipt(&id)? {
+            return Ok(Some(id));
+        }
+    }
+    Ok(None)
+}
+
 pub(super) fn list(path: &Path, role: &str) -> Result<Vec<Value>, CliError> {
     let journal = Journal::read(MailboxRecord::read_current(path)?, role)?;
-    let mut observations: Vec<_> = journal.entries.into_iter().collect();
-    observations.sort_by(|(left_id, left), (right_id, right)| {
-        (left.observed_at, left_id).cmp(&(right.observed_at, right_id))
-    });
-    Ok(observations
+    Ok(journal
+        .ordered()
         .into_iter()
         .map(|(id, event)| {
             json!({

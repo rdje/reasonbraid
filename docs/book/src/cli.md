@@ -3026,7 +3026,24 @@ rb mailbox listener claude-refusals --as myproject-claude-main --deliver "$ALERT
 The response contains the `alert_id` and mailbox `message_id`. The notice
 contains the source role and alert ID. Retry the same delivery after a
 missing response to recover the same message receipt for this route.
-The host's continuous dispatch has separate task-tree coverage.
+
+The host supervisor also processes retained refusals during its normal
+recovery passes for saved mailboxes. It checks the approved route and can
+send one pending alert per role per pass, starting with the oldest. A
+saved listener stop still holds. The host can deliver an alert while both
+the peer terminal and its listener remain closed.
+
+```bash
+rb mailbox listener status --stream --harness --as myproject-claude-main
+```
+
+`claude_terminal.refusal_delivery` shows `configured` before the first
+pass, `delivered` with its exact message and alert IDs, or `caught_up` when
+the approved route has all its receipts. `retrying` includes a reason and,
+for a server error, the HTTP status. An unreadable record gives
+`unavailable`. A completed check includes `checked_at`.
+Fixture verification covered a lost response and three separate host
+recovery processes with the peer listener stopped.
 
 #### Reopen an owned Claude Code session without a terminal
 

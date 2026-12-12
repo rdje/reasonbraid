@@ -52432,7 +52432,7 @@ silently promoted.
                               Timing: after active terminal failure
                                 coverage across the supported harnesses.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4`
-                              Status: `active` — retain and route Claude refusal alerts to the operator.
+                              Status: `done` — verified retained Claude refusal delivery through host recovery.
                               Owner: engineering, independent operator alert delivery.
                               Acceptance: retain exact observed terminal
                                 refusals across launches and deliver
@@ -52455,7 +52455,7 @@ silently promoted.
                                   and the latest observation. The older
                                   single record retained its alert ID.
                               - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2`
-                                Status: `active` — deliver each retained Claude refusal to the approved operator.
+                                Status: `done` — verified explicit and recurring Claude refusal delivery.
                                 Owner: engineering, the host operator route and durable receipts.
                                 Acceptance: the authorized host sender
                                   delivers only the redacted exact notice
@@ -52477,12 +52477,16 @@ silently promoted.
                                     returned the receipt without another
                                     post on subsequent replay.
                                 - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2`
-                                  Status: `pending` — run authorized Claude alert delivery from the independent host service.
-                                  Owner: engineering, continuous supervised dispatch.
+                                  Status: `done` — verified authorized Claude alert delivery from independent host recovery.
+                                  Owner: engineering, REASONBRAID-REPAIR-2319 after clean `84d261e67`.
                                   Acceptance: process pending alerts
                                     with the peer listener stopped.
                                     Verify exact delivery across host
                                     restart while respecting the stop.
+                                  Evidence: three independent host
+                                    passes retained the peer stop and
+                                    recovered one lost receipt before
+                                    reporting that the route was caught up.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
                             Status: `active` — preserve measured usage from definitive adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
@@ -58479,7 +58483,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2` | `pending` | Run continuous Claude alert delivery while the peer listener is stopped. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3` | `pending` | Qualify exact read-only recovery of Claude refusals from an already stopped paired session. |
+| 1policy19 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2` | `done` | Verified recurring exact Claude refusal delivery across host restart while preserving a peer stop. |
 | 1policy18 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.1` | `done` | Verified separate authorization and exact delivery receipt recovery after terminal exit. |
 | 1policy17 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1` | `done` | Verified refusal history, exact IDs, older records and replay across launches. |
 | 1policy16 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3` | `done` | Verified exact DSH ACP prompt interruption and cancellation through close. |
@@ -107657,3 +107662,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed the preexisting Codex manual and managed approval, recovery, case links and receipt controls.
 - [x] **LOCKSTEP** — The CLI reference gives the source-specific approval and delivery commands. The harness catalog, deployment guide and process description document the exact message and continued host-dispatch work.
 - Commit: REASONBRAID-REPAIR-2318 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2319 | Dispatch retained Claude Code refusals during host recovery
+- Behavior: The host's preserving-start pass checks the exact saved role and approved Claude route, then sends at most one pending refusal in observation-time order. The pass is bounded and recovers exact receipts across restarts without overriding a retained listener stop. `claude_terminal.refusal_delivery` exposes the result of the last pass and a bounded retry diagnostic.
+- Limits: Fixture messages stayed within an isolated mailbox service. The route requires approval for the selected role. No live operator destination was configured. Recovery from older conversations, live fleet activation and full verification have separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Exact refusal delivery existed only as an explicit command. The per-peer worker can depart during ordinary exit. The independent host service already revisits a stopped role using the preserving-start command, so the alert path can finish during that pass.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed with three distinct supervisor processes launched through `deploy/supervise_mailboxes.py --once`. The first recorded the fixture HTTP 503. The second recovered the same message for the second retained turn. The third stayed caught up without a new post. The retained stop stayed in place for all three.
+- [x] **NO REGRESSION** — The same control rejected a changed binding before dispatch and verified exact manual delivery, unapproved roles, redacted notices, launch ownership, previous-format refusal history and exact receipt replay.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document recurring delivery and retry status.
+- Commit: REASONBRAID-REPAIR-2319 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2).

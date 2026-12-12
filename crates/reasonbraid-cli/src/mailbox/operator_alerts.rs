@@ -91,9 +91,8 @@ pub(super) async fn deliver_exact(
     idempotency_key: &str,
     notice: &str,
 ) -> Result<MailboxMessageRef, CliError> {
-    if let Some(bytes) = MailboxRecord::read_current(path)? {
-        return serde_json::from_slice(&bytes)
-            .map_err(|_| CliError::state("Invalid policy alert delivery receipt.".into()));
+    if let Some(receipt) = read_receipt(path)? {
+        return Ok(receipt);
     }
 
     let body = message_body(Some(notice))?;
@@ -127,4 +126,13 @@ pub(super) async fn deliver_exact(
         record.publish(&bytes)?;
     }
     Ok(message_id)
+}
+
+pub(super) fn read_receipt(path: &Path) -> Result<Option<MailboxMessageRef>, CliError> {
+    MailboxRecord::read_current(path)?
+        .map(|bytes| {
+            serde_json::from_slice(&bytes)
+                .map_err(|_| CliError::state("Invalid policy alert delivery receipt.".into()))
+        })
+        .transpose()
 }

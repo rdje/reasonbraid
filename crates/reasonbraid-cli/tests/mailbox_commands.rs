@@ -369,7 +369,8 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
 async fn claude_terminal_owns_the_exact_session_across_launches() {
-    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    use std::io::Write;
+    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
     use tokio::io::{AsyncBufReadExt, BufReader};
 
     let fixture = Fixture::new();
@@ -416,9 +417,12 @@ fi
     )
     .unwrap();
     std::fs::set_permissions(&claude, std::fs::Permissions::from_mode(0o700)).unwrap();
+    std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_rb"), bin.join("rb")).unwrap();
     let directory = fixture.0.join("state");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
     let mut state = StateFile {
-        version: 1,
+        version: 3,
         ..StateFile::default()
     };
     state.principals.insert(
@@ -427,7 +431,7 @@ fi
             kind: "role".into(),
             id: AgentRoleId::new().to_string(),
             tenant: TenantId::new().to_string(),
-            server: None,
+            server: Some(base.clone()),
         },
     );
     state.save(&directory).unwrap();
@@ -468,26 +472,28 @@ fi
                     assert_eq!(request["recipient_role"], json!(operator));
                     assert_eq!(request["kind"], "other");
                     let mut deliveries = deliveries.lock().await;
-                    deliveries.push(request);
-                    if deliveries.len() == 1 {
+                    let Some(original) = deliveries.iter().position(|entry| {
+                        entry["idempotency_key"] == request["idempotency_key"]
+                    }) else {
+                        deliveries.push(request);
                         return (
                             StatusCode::SERVICE_UNAVAILABLE,
                             Json(json!({"code":"temporarily_unavailable","message":"lost receipt"})),
                         );
-                    }
-                    assert_eq!(deliveries[0], deliveries[1]);
+                    };
+                    assert_eq!(deliveries[original], request);
+                    deliveries.push(request);
+                    let message_id = if original == 0 { "msg_claude_refusal_once" } else { "msg_claude_refusal_automatic" };
                     (
                         StatusCode::OK,
                         Json(json!({
-                            "message_id":"msg_claude_refusal_once","sender_id":sender,
+                            "message_id":message_id,"sender_id":sender,
                             "recipient_role":operator,"kind":"other","reply_to":null,"replayed":true,
                         })),
                     )
                 }
             }
         }));
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let base = format!("http://{}", listener.local_addr().unwrap());
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let path = std::env::join_paths(std::iter::once(bin).chain(std::env::split_paths(
         &std::env::var_os("PATH").unwrap_or_default(),
@@ -808,6 +814,92 @@ fi
                 && !body.contains("private native")
         );
     }
+
+    let control = binding.join("managed/control");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .recursive(true)
+        .create(&control)
+        .unwrap();
+    let stopped = control.join("state.json");
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&stopped)
+        .unwrap()
+        .write_all(b"stop")
+        .unwrap();
+    let stale = "0".repeat(64);
+    let (ok, _, err) = run_rb(
+        command(),
+        &[
+            "mailbox",
+            "listener",
+            "start",
+            "--as",
+            "worker",
+            "--preserve-stop",
+            "--if-binding",
+            &stale,
+        ],
+        None,
+    )
+    .await;
+    assert!(!ok && err.contains("expected binding"), "{err}");
+    assert_eq!(deliveries.lock().await.len(), 2);
+
+    let run_host = async || {
+        let output = tokio::time::timeout(
+            Duration::from_secs(18),
+            tokio::process::Command::new("python3")
+                .args([
+                    "-B",
+                    "scripts/project_env.py",
+                    "python3",
+                    "-B",
+                    "deploy/supervise_mailboxes.py",
+                    "--once",
+                    "--worktree",
+                    "--saved-state-dir",
+                    &private(&directory),
+                ])
+                .current_dir(root)
+                .env("PATH", &path)
+                .env("NO_PROXY", "127.0.0.1,localhost")
+                .kill_on_drop(true)
+                .output(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        assert!(
+            output.status.success(),
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["enrollments"][0]["role"], "worker");
+        assert_eq!(
+            report["enrollments"][0]["detail"],
+            "Mailbox listener is stopped. Use rb mailbox listener start to resume it."
+        );
+        assert_eq!(std::fs::read(&stopped).unwrap(), b"stop");
+        terminal_status(command()).await["refusal_delivery"].clone()
+    };
+    let retry = run_host().await;
+    assert_eq!(retry["state"], "retrying");
+    assert_eq!(retry["reason"], "server_error");
+    assert_eq!(retry["http_status"], 503);
+    assert_eq!(deliveries.lock().await.len(), 3);
+    let recovered = run_host().await;
+    assert_eq!(recovered["state"], "delivered");
+    assert_eq!(recovered["alert_id"], alerts[1]["alert_id"]);
+    assert_eq!(recovered["message_id"], "msg_claude_refusal_automatic");
+    let final_dispatch = run_host().await;
+    assert_eq!(final_dispatch["state"], "caught_up");
+    assert_eq!(deliveries.lock().await.len(), 4);
     server.abort();
     assert_eq!(refusal_alerts().await, alerts);
     let record = binding.join("claude-terminal-api-failure/state.json");
@@ -817,7 +909,7 @@ fi
         terminal_status(command()).await,
         json!({
             "session_id":opened,"state":"exited","last_api_failure":{"state":"unavailable"},
-            "last_refusal":refusal
+            "last_refusal":refusal,"refusal_delivery":final_dispatch
         })
     );
     std::fs::write(&record, saved_failure).unwrap();

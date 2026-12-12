@@ -87,7 +87,9 @@ The plugin binds both observations to the exact terminal launch.
 The independent CLI can read its retained refusal history across launches.
 [Claude refusal history](cli.md#read-retained-claude-code-refusals)
 It can send an exact retained alert to an approved operator with the
-terminal and its peer listener stopped.
+terminal and its peer listener stopped. The independent host supervisor
+also processes queued refusals during normal recovery passes. It preserves
+the listener stop and resumes delivery from saved receipts after restart.
 [Claude refusal delivery](cli.md#send-a-retained-claude-code-refusal)
 
 A paired Kimi Code watcher retains the current launch's `StopFailure` event

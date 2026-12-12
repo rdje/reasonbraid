@@ -21,6 +21,8 @@
     The independent CLI can list those observed Claude refusals after exit
     and across later launches of that role. The CLI can send one retained
     alert to a separately approved operator through the mailbox server.
+    The host supervisor processes pending Claude alerts during recovery
+    while preserving a stopped peer listener.
     A paired Kimi Code terminal can publish its observed turn failure through
     its native lifecycle hook.
     The Pi terminal's existing owner process records its final interruption

@@ -2074,8 +2074,7 @@ a private alias in ignored worktree storage. The paused wake profile stores
 the worktree and alias as repository-relative paths. The alias is a
 generated runtime link to the native OS socket. The CLI read the same
 thread through it, installed the paused profile on the existing worker
-and reported a matching native pairing. The native wake test remains
-pending.
+and reported a matching native pairing.
 
 ```bash
 rb mailbox listener health --as "$LOCAL_ROLE" --expect-enrolled-session
@@ -2085,11 +2084,13 @@ rb mailbox listener status --stream --harness --as "$LOCAL_ROLE"
 In this state, the stream is `ready`, the native pairing is `matching`
 and `codex_wake.hold_reason` is `paused`.
 
-The host enabled the first scoped live test after the mailbox accepted one
-self-addressed coordination message. The original ready worker reported
-`thread_held` while this Codex turn was active. The interim wait returned
-that same message. The managed receipt remains the check for whether the
-listener wakes the thread when it becomes idle.
+In the first live test, the original ready worker reported `thread_held`
+while the Codex turn was active. Once the thread became idle, the worker
+submitted the fixed inbox check and settled the exact self-addressed
+message on the same thread. A native history query confirmed the completed
+turn, and the message was acknowledged. The observation process ended at
+settlement. An independent follow-up for unfinished work after that point
+is still being qualified.
 
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant

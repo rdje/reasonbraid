@@ -55170,7 +55170,7 @@ silently promoted.
                       supervision. The profile and saved grant kept the
                       repository-relative alias and workspace.
                   - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.3`
-                    Status: `active` — verify one live automatic Codex wake through the matched profile.
+                    Status: `done` — verified one live automatic Codex wake through the matched profile.
                     Owner: engineering, first exact live arrival in the current ReasonBraid thread.
                     Acceptance: enable the scoped grant for an exact
                       self-addressed test message after verifying an empty
@@ -55198,8 +55198,8 @@ silently promoted.
                         and completed. The independent policy observer
                         remained active.
                     - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.3.2`
-                      Status: `active` — verify the exact managed receipt after the active Codex turn becomes idle.
-                      Owner: engineering, first live idle wake in the same native thread.
+                      Status: `done` — verified the exact managed receipt and acknowledged the live test.
+                      Owner: engineering, REASONBRAID-REPAIR-2342 after clean `2404a0603`.
                       Acceptance: verify the tracked message ID in the
                         managed Codex settlement index and the original
                         ready worker's health. Correlate the fixed wake
@@ -55209,6 +55209,33 @@ silently promoted.
                         If the observing turn is the wake turn, read the
                         pending managed receipt and allow that native
                         turn to complete before checking settlement.
+                      Qualification: the managed worker submitted the
+                        exact wake at 22:49:05 UTC on December 12. The
+                        corresponding turn completed and the watcher
+                        settled the receipt at 22:50:36 UTC on the same
+                        ready worker. The director prompted the session
+                        manually after the observer exited. The agent
+                        confirmed the completed native turn, acknowledged
+                        the exact test and re-armed one interim wait.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4`
+                    Status: `pending` — provide a bounded independent follow-up for the live Codex wake test.
+                    Owner: engineering, idle continuation and stall diagnosis for the current ReasonBraid thread.
+                    Reproduction: after the first live wake settled at
+                      22:50:36 UTC, the read-only observer exited and no
+                      follow-up was scheduled. The director had to prompt
+                      the session after the second idle period. The
+                      completed wake and empty subsequent dispatch path
+                      are distinct observations.
+                    Acceptance: arm an independently running, expiring
+                      follow-up for the exact saved role and native thread
+                      before yielding. Record the expected progress and
+                      observed stage. Use one fresh, idempotent diagnostic
+                      message and admit a fallback only for that authorized
+                      message if the managed path stalls and the same
+                      pairing is eligible at ordinary idle. Preserve
+                      existing pause, pending, stop and quota holds. Keep
+                      the interim wait and policy observer until the live
+                      repeat is verified.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58849,7 +58876,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.2` | `active` | Verify the managed receipt for the exact queued live test when the current Codex turn becomes idle. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4` | `pending` | Arm a bounded independent follow-up and verify repeat delivery without relying on a human prompt. |
+| 1ops98 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.2` | `done` | The original worker settled the exact live wake, and the message was acknowledged after checking native completion. |
 | 1ops97 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.1` | `done` | The exact self-addressed live test is queued, its narrow grant is active and the worker observed an active-thread hold. |
 | 1ops96 | `PEER-COLLAB.7.3.1.9.7.2.8.4.2` | `done` | The existing ready worker accepted the paused live profile and verified the exact native pairing. |
 | 1ops95 | `PEER-COLLAB.7.3.1.9.7.2.8.3` | `done` | The ordinary command verified the live role's own Codex thread and preserved peer lookup and native scope. |
@@ -108325,3 +108353,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The interim wait returned only the exact test, the original listener and supervisor remained live, and the independent policy observer stayed active. The self-addressed test reached no other peer.
 - [x] **LOCKSTEP** — The harness chapter records the active-thread hold and the pending live receipt check. The next leaf owns the exact receipt and final acknowledgment.
 - Commit: REASONBRAID-REPAIR-2341 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.3.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2342 | Verify the first settled live Codex wake
+- Behavior: The managed listener woke the same Codex thread, which ran the fixed inbox-check turn. The original worker settled the exact test. The agent acknowledged it and restored one interim wait.
+- Limits: The receipt observer finished at settlement. It had no follow-up dispatch step, so the director manually brought the idle session back to finish verification. The independent follow-up and repeat test are owned by `PEER-COLLAB.7.3.1.9.7.2.8.4.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first wake settled. The subsequent idle gap occurred after the read-only observer completed, with no scheduled continuation.
+- [x] **ADDRESSED / FOCUSED CHECK** — The observer recorded settlement at 22:50:36 UTC on December 12 on the original ready worker. A read-only native history query matched the managed client receipt, exact native thread and fixed input to one completed turn. The agent acknowledged `msg_01a26c69631179f2a7fab05a3ba119bb`, and the saved mailbox metadata was empty afterwards.
+- [x] **NO REGRESSION** — The first interim wait returned only the test. The original managed worker stayed ready and reported `waiting_for_mail`. One interim wait was re-armed after acknowledgment.
+- [x] **LOCKSTEP** — The harness chapter records the first verified managed wake and the separate follow-up gap.
+- Commit: REASONBRAID-REPAIR-2342 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.3.2).

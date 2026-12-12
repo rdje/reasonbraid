@@ -2,7 +2,7 @@
 """Prepare or exercise the isolated named macOS coordinator and fleet."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
@@ -23,6 +23,7 @@ from probe_pi_listener_exit import wait_for, write_json
 
 COORDINATOR_NAME = "coordinator fixture"
 PEER_NAME = "fleet peer fixture"
+NATIVE_START_TIMEOUT = 90
 LABEL_PREFIXES = {"pressure": "org.reasonbraid.host-coordinator.pressure",
                   "dispatcher": "org.reasonbraid.host-coordinator.mailbox.named",
                   "fleet": "org.reasonbraid.mailbox-fleet"}
@@ -72,18 +73,78 @@ def verify_definition(prepared):
     return app / "Contents/MacOS/ReasonBraidHost"
 
 
-def require_unregistered(helper, labels):
-    for service, label in labels.items():
+def launchctl(prepared, service, *arguments):
+    target = f"gui/{os.geteuid()}/{prepared['labels'][service]}"
+    return subprocess.run(["/bin/launchctl", *arguments, target], capture_output=True, text=True, timeout=5)
+
+
+def require_unregistered(helper, prepared, *services):
+    for service in services or prepared["labels"]:
         state = run_json([helper, "status", service])["state"]
-        native = subprocess.run(["/bin/launchctl", "print", f"gui/{os.geteuid()}/{label}"],
-                                capture_output=True, timeout=5)
+        native = launchctl(prepared, service, "print")
         require(state in ("not_found", "not_registered") and native.returncode == 113,
-                f"The foreground fixture found a registered {service} job.")
+                f"The fixture could not confirm absence of its exact {service} job.")
 
 
-def exercise(helper, work, queue, registry, approved_peer, peer_cli, binding, environment):
+def native_pid(prepared, service):
+    result = launchctl(prepared, service, "print")
+    if result.returncode == 113:
+        return None
+    require(result.returncode == 0, f"Could not inspect the fixture {service} job: {result.stderr.strip()}")
+    parent = re.search(r"^\s*parent bundle identifier = (.+)$", result.stdout, re.MULTILINE)
+    require(parent is not None and parent[1] == prepared["bundle_id"],
+            f"The fixture {service} job did not belong to the exact prepared app.")
+    pid = re.search(r"^\s*pid = (\d+)$", result.stdout, re.MULTILINE)
+    return int(pid[1]) if pid else None
+
+
+@contextmanager
+def registered_service(helper, prepared, service):
+    require_unregistered(helper, prepared, service)
+
+    def enabled():
+        return run_json([helper, "status", service])["state"] == "enabled"
+
+    def restart():
+        previous = native_pid(prepared, service)
+        require(previous is not None, f"The fixture {service} job was absent before restart.")
+        result = launchctl(prepared, service, "kill", "SIGTERM")
+        require(result.returncode == 0, f"Could not restart the exact fixture {service}: {result.stderr.strip()}")
+
+        def replaced():
+            current = native_pid(prepared, service)
+            return current if current != previous else None
+
+        current = wait_for(replaced, f"launchd to replace the fixture {service}", timeout=35)
+        print(f"Native {service} PID changed from {previous} to {current}.", flush=True)
+
+    try:
+        registration = run_json([helper, "register", service])
+        print(f"Native {service} registration returned {registration['state']}.", flush=True)
+        if registration["state"] == "requires_approval":
+            wait_for(enabled, f"macOS to approve the fixture {service}", timeout=NATIVE_START_TIMEOUT)
+        repeat = run_json([helper, "register", service])
+        require(repeat == {"state": "enabled", "changed": False},
+                f"Repeating registration altered the enabled fixture {service}.")
+        wait_for(lambda: native_pid(prepared, service), f"native {service} process", timeout=NATIVE_START_TIMEOUT)
+        yield restart
+    finally:
+        stopped = run_json([helper, "unregister", service], timeout=40)
+        require(stopped["state"] in ("not_found", "not_registered"), f"The native {service} stayed registered.")
+        require_unregistered(helper, prepared, service)
+        repeat = run_json([helper, "unregister", service], timeout=40)
+        require(repeat["state"] in ("not_found", "not_registered") and repeat["changed"] is False,
+                f"Repeating removal altered the retired fixture {service}.")
+        print(f"Native {service} label is absent.", flush=True)
+
+
+def exercise(helper, work, queue, registry, peer_cli, binding, environment, *, prepared=None):
     def pressure():
         return run_json([helper, "health", "pressure"])["pressure"]
+
+    def newer_pressure(before):
+        sample = pressure()
+        return sample if sample["fresh"] and (before is None or sample["observed_at"] > before) else None
 
     def dispatcher():
         return run_json([helper, "health", "dispatcher"])["dispatcher"]
@@ -91,53 +152,104 @@ def exercise(helper, work, queue, registry, approved_peer, peer_cli, binding, en
     def fleet():
         return run_json([helper, "health", "fleet"])["fleet"]
 
+    def fleet_ready():
+        current = fleet()
+        return current["registry_active"] and current["state"] == "observed" and current["approved"] == current["reachable"] == 1
+
     def completed_dispatch(prior=None):
         report = dispatcher()
         sample = report["observation"]
-        return (sample if report["writer_active"] and report["fresh"] and sample["pid"] != prior
-                and sample["intake"].get("page_complete") else None)
+        if not (report["writer_active"] and report["fresh"] and sample["pid"] != prior
+                and sample["intake"].get("page_complete")):
+            return None
+        return sample if prepared is None or sample["pid"] == native_pid(prepared, "dispatcher") else None
 
     def peer_status():
-        return json.loads(peer_cli("listener", "status", "--as", approved_peer, "--owner", "--stream"))
+        return json.loads(peer_cli("listener", "status", "--as", PEER_NAME, "--owner", "--stream"))
 
     def stop_peer():
-        peer_cli("listener", "stop", "--as", approved_peer)
-        wait_for(lambda: not peer_status()["owned"], "the fixture mailbox worker to stop", timeout=12)
+        def retired():
+            status = peer_status()
+            return not status["owned"] and not status["managed"]
 
-    require(not pressure()["fresh"] and not dispatcher()["writer_active"] and not fleet()["registry_active"],
-            "An isolated service was already active before foreground startup.")
+        status = peer_status()
+        if status["owned"] or status["managed"]:
+            peer_cli("listener", "stop", "--as", PEER_NAME)
+            wait_for(retired, "the fixture mailbox worker and supervisor to stop", timeout=12)
+
+    last_pressure = pressure()["observed_at"]
+    require(not dispatcher()["writer_active"] and not fleet()["registry_active"],
+            "An isolated writer or fleet controller was already active before startup.")
+    readiness_timeout = 20 if prepared is None else NATIVE_START_TIMEOUT
     try:
         with ExitStack() as processes:
             def start(service):
-                return processes.enter_context(local_supervisor([helper, f"run-{service}"], ROOT, environment,
-                                                               work / f"{service}.log", extra_arguments=(), shutdown_timeout=20))
+                if prepared is None:
+                    launch = local_supervisor([helper, f"run-{service}"], ROOT, environment,
+                                              work / f"{service}.log", extra_arguments=(), shutdown_timeout=20)
+                else:
+                    launch = registered_service(helper, prepared, service)
+                return processes.enter_context(launch)
 
-            start("pressure")
-            wait_for(lambda: pressure()["fresh"], "a pressure sample in the exact queue", timeout=18)
+            restart_pressure = start("pressure")
+            wait_for(lambda: newer_pressure(last_pressure), "a new pressure sample in the exact queue", timeout=readiness_timeout)
             full = run_json([sys.executable, "-B", "deploy/coordinate_host.py", "--state-dir", queue, "pressure", "--last"])
             sample = full["observation"]
             require(sample["max_used_percent"] == 84 and sample["host_ceiling_percent"] == 88,
                     "The prepared pressure service did not use the bounded fixture cap.")
-            start("fleet")
-            wait_for(lambda: fleet()["registry_active"], "the fleet to hold its registry lease", timeout=18)
-            wait_for(lambda: peer_status()["stream"] == "ready", "the approved worktree's listener stream", timeout=20)
+            print("The exact queue has a fresh pressure sample with the fixture cap and host ceiling.", flush=True)
+            restart_fleet = start("fleet")
+            wait_for(fleet_ready, "the fleet to hold its registry lease", timeout=readiness_timeout)
+            wait_for(lambda: peer_status()["stream"] == "ready", "the approved worktree's listener stream",
+                     timeout=readiness_timeout)
             initial_peer = peer_status()
             with open_ownership_store(registry) as store:
                 initial_owner = mailbox_owner(store, binding)
             require(initial_peer["owner"] and initial_owner is not None, "The fleet did not establish exact mailbox custody.")
+            print("The fleet has one reachable approved worktree and its listener stream is ready.", flush=True)
 
             restart_dispatcher = start("dispatcher")
-            before = wait_for(completed_dispatch, "the named dispatcher to read its fixture mailbox", timeout=18)
-            require(before["state_dir"] == queue and before["mailbox"] == "coordinator fixture"
+            before = wait_for(completed_dispatch, "the named dispatcher to read its fixture mailbox", timeout=readiness_timeout)
+            require(before["state_dir"] == queue and before["mailbox"] == COORDINATOR_NAME
                     and before["grant_wake_observations"]["state"] == "observed",
                     "The dispatcher did not retain the prepared queue, mailbox and registry.")
+            print("The dispatcher completed a read of the exact fixture mailbox.", flush=True)
+
+            def same_peer():
+                with open_ownership_store(registry) as store:
+                    retained_owner = mailbox_owner(store, binding)
+                return retained_owner == initial_owner and peer_status()["owner"] == initial_peer["owner"]
+
+            def sibling_pids(except_service):
+                if prepared is None:
+                    return {}
+                pids = {service: native_pid(prepared, service) for service in prepared["labels"] if service != except_service}
+                require(all(pids.values()), "A sibling native fixture process was absent during restart.")
+                return pids
+
+            siblings = sibling_pids("dispatcher")
             restart_dispatcher()
-            after = wait_for(lambda: completed_dispatch(before["pid"]), "the independently restarted dispatcher", timeout=18)
-            with open_ownership_store(registry) as store:
-                retained_owner = mailbox_owner(store, binding)
-            require(after["observed_tick"] > before["observed_tick"] and pressure()["fresh"] and fleet()["registry_active"]
-                    and retained_owner == initial_owner and peer_status()["owner"] == initial_peer["owner"],
+            after = wait_for(lambda: completed_dispatch(before["pid"]), "the independently restarted dispatcher",
+                             timeout=readiness_timeout)
+            require(after["observed_tick"] > before["observed_tick"] and pressure()["fresh"] and fleet_ready()
+                    and same_peer() and sibling_pids("dispatcher") == siblings,
                     "Dispatcher recovery disturbed a peer owner, fleet lease or pressure writer.")
+            if prepared is not None:
+                siblings = sibling_pids("pressure")
+                restart_pressure()
+                prior = pressure()["observed_at"]
+                wait_for(lambda: newer_pressure(prior), "a new sample from the restarted pressure writer",
+                         timeout=readiness_timeout)
+                require(fleet_ready() and completed_dispatch() and same_peer() and sibling_pids("pressure") == siblings,
+                        "Pressure recovery disturbed the dispatcher or fleet custody.")
+
+                siblings = sibling_pids("fleet")
+                restart_fleet()
+                wait_for(fleet_ready, "the restarted fleet to reclaim its registry lease", timeout=readiness_timeout)
+                wait_for(lambda: peer_status()["stream"] == "ready", "the recovered fleet listener stream",
+                         timeout=readiness_timeout)
+                require(pressure()["fresh"] and completed_dispatch() and same_peer() and sibling_pids("fleet") == siblings,
+                        "Fleet recovery disturbed a sibling job or replaced the listener owner.")
     finally:
         stop_peer()
     require(not dispatcher()["writer_active"] and not fleet()["registry_active"],
@@ -171,13 +283,13 @@ def probe(work, *, prepare_only=False):
                              "--fleet-workspace-parent", work.relative_to(ROOT).as_posix(), "--fleet-interval", "0.5"], timeout=95)
         write_json(work / "app.json", prepared)
         helper = verify_definition(prepared)
-        require_unregistered(helper, prepared["labels"])
+        require_unregistered(helper, prepared)
         write_json(work / "fixture.json", {"coordinator": coordinator_box, "peer": peer_box})
         if prepare_only:
             print("The prepared app and both loopback identities are ready for a later invocation.")
             return
-        exercise(helper, work, state, owner_store, PEER_NAME, peer_cli, peer_box["binding"], env)
-        require_unregistered(helper, prepared["labels"])
+        exercise(helper, work, state, owner_store, peer_cli, peer_box["binding"], env)
+        require_unregistered(helper, prepared)
     print("The named pressure, dispatcher and fleet shared the fixture scope and retired without native registration.")
 
 
@@ -188,29 +300,64 @@ def restore_mailbox(fixtures, rb, worktree, state, alias, box):
         require(prefix == kind and str(UUID(identity)) == identity, "A fixture mailbox identity is invalid.")
     origin, _, _ = fixtures.enter_context(mailbox_fixture(box["principal"], box["sender"], enrollment=(alias, box["tenant"]),
                                                          port=box["port"]))
-    cli, _ = fixture_cli(rb, worktree, state)
+    cli, env = fixture_cli(rb, worktree, state)
     health = json.loads(cli("listener", "health", "--as", alias, "--server", origin))
     require(health["binding"] == box["binding"], "A saved fixture mailbox binding changed.")
     inbox = json.loads(cli("inbox", "--as", alias, "--server", origin, "--json"))
     require(inbox["messages"] == [], "A restored fixture mailbox must start with an empty inbox.")
+    return cli, env
 
 
-def check_prepared(relative):
+def verify_fixture_scope(relative, helper, records, approvals):
+    queue, registry, mailbox = (relative / part for part in ("queue", "registry", "mailbox"))
+    config = json.loads((helper.parents[1] / "Resources/pressure.json").read_bytes())
+    dispatcher = config["dispatcherArguments"]
+    expected_dispatcher = [
+        "--rb-path", "target/debug/rb", "--mailbox", COORDINATOR_NAME,
+        "--mailbox-state-dir", mailbox.as_posix(), "--binding", records["coordinator"]["binding"],
+        "--allow-role", records["peer"]["principal"], f"--ownership-state-dir={registry}", "--if-ownership-state",
+    ]
+    require(config["queue"] == queue.as_posix() and config["maximumUsedPercent"] == 84
+            and dispatcher[:-1] == expected_dispatcher and re.fullmatch(r"[a-f0-9]{64}", dispatcher[-1]),
+            "The prepared app does not select this fixture's coordinator and mailbox.")
+    require(config["fleetArguments"] == [
+        f"--fleet-file={relative / 'approved.json'}", f"--report-file={relative / 'fleet.jsonl'}",
+        f"--ownership-state-dir={registry}", f"--if-registry={dispatcher[-1]}",
+        f"--workspace-parent={relative}", "--interval=0.5",
+    ], "The prepared app does not select this fixture's fleet.")
+    identity = run_json([sys.executable, "-B", ROOT / "deploy/supervise_mailboxes.py", "--worktree", "--ownership-worktree-id"],
+                        cwd=ROOT / relative / "peer")["worktree_id"]
+    require(approvals == {"worktrees": [{"worktree_id": identity, "saved_state_dir": ".mailbox/cli",
+                                        "report_file": ".mailbox/watcher.jsonl"}]},
+            "The fleet approval does not select the single synthetic worktree.")
+    return queue.as_posix(), registry.as_posix()
+
+
+def check_prepared(relative, *, native=False):
     require(relative.parent == Path("target") and relative.name.startswith("named-macos-host."),
             "Select the repository-relative diagnostic directory from the original fixture.")
     with Directory.root() as root, root.walk(relative.as_posix(), private=True) as fixture:
         prepared = json.loads(fixture.read_file("app.json", maximum=8192))
         records = json.loads(fixture.read_file("fixture.json", maximum=8192))
+        approvals = json.loads(fixture.read_file("approved.json", maximum=8192))
     work = ROOT / relative
     peer = work / "peer"
     rb = ROOT / "target/debug/rb"
     helper = verify_definition(prepared)
-    require_unregistered(helper, prepared["labels"])
+    queue, registry = verify_fixture_scope(relative, helper, records, approvals)
+    require_unregistered(helper, prepared)
     with ExitStack() as fixtures:
         restore_mailbox(fixtures, rb, ROOT, work / "mailbox", COORDINATOR_NAME, records["coordinator"])
-        restore_mailbox(fixtures, rb, peer, peer / ".mailbox/cli", PEER_NAME, records["peer"])
-        require_unregistered(helper, prepared["labels"])
-    print("The original app and both saved loopback mailboxes verified without native registration.")
+        peer_cli, env = restore_mailbox(fixtures, rb, peer, peer / ".mailbox/cli", PEER_NAME, records["peer"])
+        try:
+            if native:
+                exercise(helper, work, queue, registry, peer_cli, records["peer"]["binding"], env, prepared=prepared)
+        finally:
+            require_unregistered(helper, prepared)
+    if native:
+        print("All three native fixture jobs recovered independently and their exact labels are absent.")
+    else:
+        print("The original app and both saved loopback mailboxes verified without native registration.")
 
 
 def main():
@@ -218,11 +365,15 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare-only", action="store_true", help="retain a fixture without starting services")
     mode.add_argument("--check-prepared", type=Path, help="verify the original checkout-relative fixture")
+    mode.add_argument("--native-prepared", type=Path, help="temporarily register, restart and remove the three exact fixture jobs")
     args = parser.parse_args()
     require(sys.platform == "darwin" and os.geteuid() != 0, "Run the named host fixture in the non-root macOS account.")
     os.umask(0o077)
     if args.check_prepared is not None:
         check_prepared(args.check_prepared)
+        return
+    if args.native_prepared is not None:
+        check_prepared(args.native_prepared, native=True)
         return
     work = local_directory(ROOT, "target")
     fixture = Path(mkdtemp(prefix="named-macos-host.", dir=work))

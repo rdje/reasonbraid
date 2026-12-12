@@ -329,6 +329,30 @@ The second invocation verifies the same app, reopens both original
 loopback ports and confirms that the saved bindings and inbox reads still
 work. This preparation and check leave the native registrations absent.
 
+Run the native check with the retained app while logged into macOS.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py --native-prepared "$FIXTURE_DIR"
+```
+
+The check validates the signed queue, registry and single approved fixture
+worktree before starting the three login jobs. It confirms the launchd
+parent identifier and checks that pressure sampling, inbox reads and the
+fleet lease recover after restarting their jobs separately. It also checks
+that the other two jobs keep their process IDs and that the mailbox owner
+stays the same. Teardown confirms the exact dispatcher, fleet and pressure
+labels are absent, in that order, then stops the fixture listener.
+
+macOS may request background or Removable Volumes approval for the original
+app. If startup ends before the fixture listener starts, retry with the same
+directory to retain that app's approval. After a run has started and stopped
+the fixture listener, prepare a fresh fixture for a new startup test.
+
+On the current test host, the exact pressure job registered and macOS held
+its first queue write for Removable Volumes consent. The fixture confirmed
+the pressure label was removed after the startup timeout. The foreground
+check has passed and the three-service native recovery check awaits consent.
+
 ## The programs and the runbook
 
 ReasonBraid ships as a set of self-contained programs, listed below, and a

@@ -57169,6 +57169,14 @@ silently promoted.
               Acceptance: verify the retained authority and allowlist, return an
                 already accepted request after acknowledgement, and keep all new
                 requests dependent on verified inbox content.
+            - ID: `PEER-COLLAB.6.6.1.2.2.5`
+              Status: `pending` — preserve the exact queue through manual request intake.
+              Owner: engineering, coordinator mailbox intake after report scope.
+              Scope: the single-message intake opens its queue before and
+                after the mailbox read. Verify a replacement during that
+                read through the normal command. Preserve first-request
+                initialization and a concurrent accepted replay in the
+                original directory while refusing a replacement scope.
         - ID: `PEER-COLLAB.6.6.1.3`
           Status: `active` — supervise the coordinator across host restart and qualify shared use.
           Owner: engineering, native host service and fleet qualification.
@@ -57695,10 +57703,22 @@ silently promoted.
                               or partially published claims held if their
                               native ownership cannot be established.
                         - ID: `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3`
-                          Status: `pending` — retain a late observation after an exact grant was released.
-                          Owner: engineering, grant audit provenance.
+                          Status: `done` — retained late reports and bound manual reports to the original queue.
+                          Owner: engineering, REASONBRAID-REPAIR-2299 after clean `1d8dea860`.
+                          Reproduction: replace a disposable copy of the
+                            coordinator database during the linked inbox read
+                            in `deploy/probe_host_coordinator_mailbox.py`.
+                            The manual holder-report command accepts the
+                            authenticated start against the new file.
+                          Impact: one operator-approved reply can settle a
+                            database other than the one the command read.
                           Acceptance: preserve the reported observation and its
                             authority without modifying a release or a newer grant.
+                          Evidence: the copied queue and the original stay
+                            unchanged on refusal. Restoring the original
+                            accepts the exact reply. The foreground
+                            dispatcher preserves authenticated historical
+                            receipts and the later holder.
           - ID: `PEER-COLLAB.6.6.1.4.3`
             Status: `done` — qualified bounded concurrent operation and recovery in queue and native fixtures.
             Owner: engineering, bounded host qualification after capacity and fairness implementation.
@@ -57990,7 +58010,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3` | `pending` | Preserve an authorized late observation after exact grant release without changing the release or later grant. |
+| 1 | `PEER-COLLAB.6.6.1.2.2.5` | `pending` | Guard manual request intake across an inbox read while preserving initialization and replay. |
+| 1ops84 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3` | `done` | Manual reports refuse a replacement queue. Historical replies preserve the exact old and later grants. |
 | 1vis2 | `PEER-COLLAB.4.6.2.6.4.2.2.3` | `done` | Verified hosted exact visibility and the linked retained-transition behavior. |
 | 1ops83 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Reuse the retained fixture after operator approval of its macOS Removable Volumes prompt. |
 | 1vis1 | `PEER-COLLAB.4.6.2.6.4.2.3.3` | `done` | Verified hosted offline address discovery and the linked CLI and PostgreSQL address controls. |
@@ -106906,3 +106927,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The linked CLI control retained its saved origin, hid role IDs, and handled unavailable history and older servers. The live check used read-only requests and found the exact lookup in hosted Guide 35.
 - [x] **LOCKSTEP** — Update the CLI and messaging chapters with the absent response and hosted lookup.
 - Commit: REASONBRAID-REPAIR-2298 (leaf PEER-COLLAB.4.6.2.6.4.2.2.3).
+
+## Change record — PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2299 | Bind holder reports to the original coordinator queue
+- Behavior: The exact report command pins its original checkout, queue directory and database across the inbox read. It refuses to write a replacement directory or database. Authenticated late replies continue to retain their original release and the successor's authority.
+- Limits: This verified the real CLI against a disposable loopback mailbox and foreground processes on macOS. Login-item activation and the single-message request intake scope are independently tracked.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — The manual report command closed its first transaction for the mailbox read and reopened the same path for writing. The controlled copy inherited the correct grant and notice, so the authenticated start incorrectly settled on the copy. The pre-fix focused probe failed when it saw an accepted start instead of a refusal.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --foreground-owner-registry` passed. The manual report refused the replacement and left both database files unchanged. Retrying on the original recorded the report and preserved replay.
+- [x] **NO REGRESSION** — The foreground owner and dispatcher recovered the same grant and notice. After verified workload completion the historical start and release replies remained attached to that grant. The prior release and native evidence were preserved, an outsider's reply stayed unacknowledged, and the successor remained the holder.
+- [x] **LOCKSTEP** — The CLI chapter describes the report's physical queue scope alongside late-reply and lifecycle behavior. Manual request intake is owned under `PEER-COLLAB.6.6.1.2.2.5`.
+- Commit: REASONBRAID-REPAIR-2299 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3).

@@ -202,6 +202,9 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
     shared_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
     scheduled_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}"}
     rebind = Event()
+    rotate_report_queue = Event()
+    original_report_store = work / "original-report.sqlite3"
+    replacement_report_store = work / "replacement-report.sqlite3"
     state_file = state / "state.json"
     dispatching = Event()
     inbox_outage = Event()
@@ -258,6 +261,10 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                     replacement.write_text(saved_state(origin, outsider), encoding="utf-8")
                     replacement.replace(state_file)
                     rebind.clear()
+                if rotate_report_queue.is_set():
+                    rotate_report_queue.clear()
+                    (queue / DATABASE).replace(original_report_store)
+                    replacement_report_store.replace(queue / DATABASE)
             else:
                 self.send_error(400)
                 return
@@ -537,6 +544,19 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                                                              saved_alias=alternate_alias),
                     "An out-of-order or mismatched report acted on the holder")
             ordinary_deadline = allocation["expected_end"]
+            queue_contents = (queue / DATABASE).read_bytes()
+            replacement_report_store.write_bytes(queue_contents)
+            rotate_report_queue.set()
+            try:
+                replaced = apply_report(first_start, expected=2, observed_at=ordinary_deadline)
+                require("pinned host coordinator store changed" in replaced
+                        and original_report_store.read_bytes() == queue_contents
+                        and (queue / DATABASE).read_bytes() == queue_contents,
+                        "A holder reply changed a copied queue or its original")
+            finally:
+                rotate_report_queue.clear()
+                if original_report_store.exists():
+                    original_report_store.replace(queue / DATABASE)
             started = apply_report(first_start, observed_at=ordinary_deadline)
             require(started["action"] == "start" and started["report_message"] == first_start["message_id"]
                     and started["request"]["started_at"] == ordinary_deadline and not started["replayed"]

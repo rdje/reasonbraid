@@ -4436,7 +4436,11 @@ python3 -B deploy/coordinate_host_mailbox.py --apply-report "$REPORT_MESSAGE_ID"
 ```
 
 The report must come from the approved holder and reply to the saved grant
-notice for that revision. The native launcher records the first actual
+notice for that revision. The command keeps the original queue open while
+retrieving the reply. It refuses to record a report if the queue directory
+or database has been replaced during that read.
+
+The native launcher records the first actual
 start for grants issued by the recurring dispatcher and for operator
 grants admitted during bounded overlap. The coordinator accepts a linked
 start report for one of those grants after the launcher records the start.

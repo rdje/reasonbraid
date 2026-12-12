@@ -539,15 +539,18 @@ def apply_report_bound(db, wanted, sender, terms, authority, allowed):
 
 def apply_report(args, state_directory):
     wanted = args.apply_report
-    with pinned_mailbox(args, "holder report inspection") as (executable, authority, env, recheck):
-        with queue_database(state_directory, change=False) as db:
+    with (pinned_mailbox(args, "holder report inspection") as (executable, authority, env, recheck),
+          pin_queue_identity() as (verify, _)):
+        with queue_database(state_directory, change=False, check_identity=verify) as db:
+            if db is None:
+                raise ValueError("The report does not name a current host grant.")
             prior = saved_report(db, wanted)
             if prior is not None:
                 recheck()
                 return report_replay(db, prior, wanted, authority, args.allow_role)
         message = read_message(executable, authority, wanted, env)
         terms = report_terms(message)
-        with queue_database(state_directory, change=True) as db:
+        with queue_database(state_directory, change=True, check_identity=verify) as db:
             recheck()
             result = apply_report_bound(db, wanted, message.get("sender_id"), terms, authority, args.allow_role)
             recheck()

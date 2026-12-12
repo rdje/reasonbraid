@@ -61,6 +61,10 @@ def build(args, worktree):
         "CFBundleVersion": "1",
         "LSMinimumSystemVersion": MINIMUM_MACOS,
         "LSUIElement": True,
+        "NSRemovableVolumesUsageDescription": (
+            "ReasonBraid Host needs access to its repository and writes memory-pressure samples "
+            "to the coordinator queue on this volume."
+        ),
     }))
     (service_dir / f"{PRESSURE_LABEL}.plist").write_bytes(plistlib.dumps({
         "Label": job["Label"],

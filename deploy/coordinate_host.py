@@ -500,6 +500,17 @@ def coordinator_writer(state_dir, lock_name, description, *, fingerprint=None):
             os.close(descriptor)
 
 
+def pressure_health(state_dir, fingerprint, read_boot, ticks, clock):
+    with coordinator_scope(state_dir, DATABASE, PRESSURE_WRITER_LOCK, fingerprint=fingerprint) as (root, directory):
+        with queue_database(state_dir, change=False, expected_scope=directory.check()) as db:
+            saved = last_pressure(db, read_boot, ticks, clock)
+        require_named_worktree(ROOT, root)
+        if not directory.still_named_by(root):
+            raise ValueError("The coordinator directory changed during pressure health inspection.")
+        observation = saved["observation"]
+        return {"fresh": saved["fresh"], "observed_at": None if observation is None else observation["observed_at"]}
+
+
 def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock, *, fingerprint=None):
     previous_state = None
     writer = coordinator_writer(state_dir, PRESSURE_WRITER_LOCK, "pressure writer", fingerprint=fingerprint)
@@ -929,7 +940,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     retention.add_argument("--last", action="store_true", help="read the retained pressure observation")
     retention.add_argument("--watch", action="store_true", help="record pressure continuously and report transitions")
     retention.add_argument("--verify-queue", action="store_true", help="verify the exact queue without opening the writer")
-    pressure.add_argument("--if-queue", help="authorized physical queue fingerprint for a watch or verification")
+    retention.add_argument("--health", action="store_true", help="read sample freshness from the exact queue")
+    pressure.add_argument("--if-queue", help="authorized physical queue fingerprint")
     for command in (admit, pressure):
         command.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT,
                              metavar=f"1–{MAX_HOST_USED_PERCENT}")
@@ -943,11 +955,11 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     withdraw.add_argument("request_id", type=identifier)
     args = parser.parse_args(argv)
     if args.action == "pressure":
-        if args.verify_queue and args.if_queue is None:
-            parser.error("--verify-queue requires --if-queue with the exact queue fingerprint")
+        if (args.verify_queue or args.health) and args.if_queue is None:
+            parser.error("--verify-queue and --health require --if-queue with the exact queue fingerprint")
         if args.if_queue is not None:
-            if not (args.watch or args.verify_queue) or len(args.if_queue) != 64 or set(args.if_queue) - set("0123456789abcdef"):
-                parser.error("--if-queue requires --watch or --verify-queue and the exact queue fingerprint")
+            if not (args.watch or args.verify_queue or args.health) or len(args.if_queue) != 64 or set(args.if_queue) - set("0123456789abcdef"):
+                parser.error("--if-queue requires --watch, --verify-queue or --health and the exact queue fingerprint")
     os.umask(0o077)
     try:
         if args.action in {"grant", "pressure"}:
@@ -955,6 +967,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         if args.action == "pressure" and args.verify_queue:
             with coordinator_scope(args.state_dir, DATABASE, PRESSURE_WRITER_LOCK, fingerprint=args.if_queue):
                 print(json.dumps({"state": "verified"}))
+            return 0
+        if args.action == "pressure" and args.health:
+            print(json.dumps(pressure_health(args.state_dir, args.if_queue, read_boot, ticks, clock)))
             return 0
         if args.action == "pressure" and (args.record or args.watch):
             return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock,

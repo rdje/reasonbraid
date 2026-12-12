@@ -128,6 +128,15 @@ stop it with Control-C. Queue, source and build paths remain checkout
 relative. The package uses the build's Python interpreter as a read-only
 toolchain dependency when it is installed outside the checkout.
 
+```bash
+"$app/Contents/MacOS/ReasonBraidHost" health
+```
+
+`health` reports the macOS registration `state` alongside `pressure.fresh`
+and `pressure.observed_at`. An empty queue has no observation time. An
+expired observation retains its time with `fresh: false`. Use the freshness
+result as evidence that the writer sampled the host recently.
+
 The same helper accepts `register` and `unregister` for explicitly managing
 that prepared pressure service. Both commands verify the bundle signature and
 the exact checkout and queue before asking macOS to change registration.
@@ -141,10 +150,11 @@ The named bundle currently covers the pressure writer. In the native
 fixture, macOS registered the service, showed the **ReasonBraid Host**
 background advisory and removed the exact registration. The external
 checkout volume required a separate Removable Volumes permission before
-the writer could start. An enabled service can still be waiting for
-access to its data. Run `pressure --last` to confirm that the writer
-has produced a fresh sample. Native runtime restart and the coordinator
-and watcher rollout remain pending. [Apple removable-volume permission](https://developer.apple.com/documentation/bundleresources/information-property-list/nsremovablevolumesusagedescription)
+the writer could start. The bundle explains that it reads the repository
+and writes pressure samples to the coordinator queue. An enabled service
+can still be waiting for access to its data. Native runtime restart and
+rollout of the coordinator and watcher remain pending.
+[Apple removable-volume permission](https://developer.apple.com/documentation/bundleresources/information-property-list/nsremovablevolumesusagedescription)
 
 ## The programs and the runbook
 

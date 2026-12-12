@@ -4132,6 +4132,9 @@ python3 -B deploy/coordinate_host.py --state-dir "$COORDINATOR_DIR" \
 
 Verification returns `{"state":"verified"}` for the expected private
 directory. It creates neither a pressure writer lock nor a queue database.
+Use `pressure --health --if-queue "$QUEUE_FINGERPRINT"` with the same
+state directory to read the time and freshness of the last pressure
+sample. The app combines this result with its native registration state.
 
 An isolated native login job passed restart and kept its exact grant
 visible in subsequent pressure samples. The probe removed its temporary

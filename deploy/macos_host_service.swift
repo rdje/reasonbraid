@@ -21,17 +21,19 @@ private func fail(_ message: String) -> Never {
     exit(2)
 }
 
-private func reportRegistration(_ status: SMAppService.Status, changed: Bool? = nil) {
-    let state: String
+private func registrationState(_ status: SMAppService.Status) -> String {
     switch status {
-    case .notRegistered: state = "not_registered"
-    case .enabled: state = "enabled"
-    case .requiresApproval: state = "requires_approval"
-    case .notFound: state = "not_found"
-    @unknown default: state = "unknown"
+    case .notRegistered: return "not_registered"
+    case .enabled: return "enabled"
+    case .requiresApproval: return "requires_approval"
+    case .notFound: return "not_found"
+    @unknown default: return "unknown"
     }
+}
+
+private func reportRegistration(_ status: SMAppService.Status, changed: Bool? = nil) {
     let change = changed.map { ",\"changed\":\($0)" } ?? ""
-    print("{\"state\":\"\(state)\"\(change)}")
+    print("{\"state\":\"\(registrationState(status))\"\(change)}")
 }
 
 private func pressureCommand() -> [String] {
@@ -89,7 +91,7 @@ private enum ApprovalChange: String {
     }
 }
 
-private func verifyPreparedService() {
+private func verifyBundleSignature() {
     var code: SecStaticCode?
     let create = SecStaticCodeCreateWithPath(Bundle.main.bundleURL as CFURL, [], &code)
     // Validate the sealed resources as well as the executable before asking macOS to change registration.
@@ -97,25 +99,45 @@ private func verifyPreparedService() {
           SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate), nil) == errSecSuccess else {
         fail("The prepared ReasonBraid Host bundle's signature does not verify.")
     }
+}
+
+private func inspectPressure(_ option: String) -> Data {
     let arguments = pressureCommand()
     let check = Process()
+    let output = Pipe()
     check.executableURL = URL(fileURLWithPath: arguments[0])
-    check.arguments = Array(arguments.dropFirst()) + ["--verify-queue"]
+    check.arguments = Array(arguments.dropFirst()) + [option]
     check.standardInput = FileHandle.nullDevice
-    check.standardOutput = FileHandle.nullDevice
+    check.standardOutput = output
     do {
         try check.run()
-        check.waitUntilExit()
     } catch {
-        fail("The ReasonBraid queue verification could not start.")
+        fail("The ReasonBraid queue inspection could not start.")
     }
+    let data = output.fileHandleForReading.readDataToEndOfFile()
+    check.waitUntilExit()
     guard check.terminationReason == .exit, check.terminationStatus == 0 else {
         fail("The prepared ReasonBraid Host queue could not be verified.")
     }
+    return data
+}
+
+private func reportHealth(service: SMAppService) {
+    verifyBundleSignature()
+    let data = inspectPressure("--health")
+    guard let sample = try? JSONSerialization.jsonObject(with: data),
+          let output = try? JSONSerialization.data(withJSONObject: [
+              "state": registrationState(service.status),
+              "pressure": sample,
+          ], options: [.sortedKeys]) else {
+        fail("The ReasonBraid pressure health report is invalid.")
+    }
+    print(String(decoding: output, as: UTF8.self))
 }
 
 private func reconcile(_ change: ApprovalChange, service: SMAppService) {
-    verifyPreparedService()
+    verifyBundleSignature()
+    _ = inspectPressure("--verify-queue")
     let before = service.status
     if change.isComplete(before) {
         reportRegistration(before, changed: false)
@@ -149,8 +171,9 @@ guard Bundle.main.bundleIdentifier == bundleID else {
 }
 switch Array(CommandLine.arguments.dropFirst()) {
 case ["status"]: reportRegistration(SMAppService.agent(plistName: pressurePlist).status)
+case ["health"]: reportHealth(service: SMAppService.agent(plistName: pressurePlist))
 case ["run-pressure"]: runPressure()
 case ["register"]: reconcile(.register, service: SMAppService.agent(plistName: pressurePlist))
 case ["unregister"]: reconcile(.unregister, service: SMAppService.agent(plistName: pressurePlist))
-default: fail("Use status, register, unregister, or run-pressure.")
+default: fail("Use status, health, register, unregister, or run-pressure.")
 }

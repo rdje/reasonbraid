@@ -54992,11 +54992,11 @@ silently promoted.
                             88, native restart and same-scope fresh sample.
                             Verify exact removal afterward.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3`
-                          Status: `pending` — describe the volume access request in the app bundle and distinguish approval from readiness.
-                          Owner: engineering, native onboarding diagnostics.
+                          Status: `done` — verified the volume permission explanation and independent pressure-sample freshness.
+                          Owner: engineering, REASONBRAID-REPAIR-2284 after clean `708486193`.
                           Acceptance: explain the checkout and queue access
-                            in the macOS permission prompt and expose the
-                            running writer's readiness independently of its
+                            in the macOS permission prompt and expose
+                            pressure-sample freshness independently of
                             login-registration state. Preserve the operator's
                             normal privacy and background controls.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
@@ -57786,6 +57786,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `blocked` | The pressure run and restart require the operator to approve macOS Removable Volumes access for ReasonBraid Host. |
+| 1ops68 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3` | `done` | The bundle explains volume access and reports pressure-sample freshness separately from native registration. |
 | 1ops67 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1` | `done` | macOS registered the exact service under ReasonBraid Host and removed it; its privacy prompt prevented a pressure sample. |
 | 1ops66 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2` | `done` | Approval commands refused modification of the bundle and queue and safely handled the absent service. |
 | 1ops65 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1` | `done` | A local named bundle ran the pressure writer against a pinned fixture queue without registration. |
@@ -106504,3 +106505,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native qualification touched only one isolated bundle and queue. Read-only owner and fixture checks confirmed the service stopped and left the checkout and test queue in their expected state. No system privacy settings were changed.
 - [x] **LOCKSTEP** — The deployment chapter reports the observed app identity and separates Service Management approval from the availability of the repository volume.
 - Commit: REASONBRAID-REPAIR-2283 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2284 | Explain macOS volume access and report named service pressure health
+- Behavior: The app bundle describes the need to read the checkout and write pressure samples to the coordinator queue. The helper's read-only health command returns native registration and the freshness and time of the exact queue's latest sample. A fresh sample can appear independently of native registration.
+- Limits: Controls used one unregistered app and a foreground pressure writer. Live startup and restart on the external volume remain blocked on the named service's Removable Volumes approval.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The native fixture reached enabled status and displayed a separate macOS volume permission prompt before it could publish. The former app output carried registration only and left the privacy prompt to generic system copy.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py --state-dir "$COORDINATOR_DIR" --max-used-percent 84` exited 0 with a private fixture queue. The signed bundle contained the volume purpose. The initial `health` output reported no sample and left the queue empty. A foreground writer produced a fresh sample. Fifteen seconds after sampling ceased, the report preserved its timestamp with `fresh: false`. Native status stayed absent throughout.
+- [x] **NO REGRESSION** — The health helper rejected the replacement queue without writing. Its status continued to report the original native absence. The foreground pressure writer retained cap 84.
+- [x] **LOCKSTEP** — CLI and deployment describe the scoped health command, Apple's permission behavior and the remaining native qualification.
+- Commit: REASONBRAID-REPAIR-2284 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3).

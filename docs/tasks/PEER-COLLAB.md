@@ -52432,7 +52432,7 @@ silently promoted.
                               Timing: after active terminal failure
                                 coverage across the supported harnesses.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4`
-                              Status: `pending` — retain and route Claude refusal alerts to the operator.
+                              Status: `active` — retain and route Claude refusal alerts to the operator.
                               Owner: engineering, independent operator alert delivery.
                               Acceptance: retain exact observed terminal
                                 refusals across launches and deliver
@@ -52440,6 +52440,28 @@ silently promoted.
                                 the existing alert route. Verify after
                                 harness exit and dispatch restart.
                               Timing: after precise terminal capture.
+                              - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1`
+                                Status: `done` — verified exact paired Claude refusal history.
+                                Owner: engineering, REASONBRAID-REPAIR-2317 after clean `e6522c493`.
+                                Acceptance: publish exact role and turn
+                                  evidence before the observation can be
+                                  replaced. Preserve existing single
+                                  observations and keep IDs and times
+                                  stable under replay. Read the history
+                                  after exit and from a later launch.
+                                Evidence: the linked CLI listed two
+                                  exact turns through exit and a later
+                                  launch. Replay preserved both entries
+                                  and the latest observation. The older
+                                  single record retained its alert ID.
+                              - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2`
+                                Status: `pending` — deliver each retained Claude refusal to the approved operator.
+                                Owner: engineering, the host operator route and durable receipts.
+                                Acceptance: the authorized host sender
+                                  delivers only the redacted exact notice
+                                  and recovers its receipt after a retry.
+                                  Verify after the peer exits and the
+                                  dispatch process is replaced.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
                             Status: `active` — preserve measured usage from definitive adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
@@ -58436,7 +58458,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4` | `pending` | Retain and deliver exact Claude Code terminal refusals. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2` | `pending` | Deliver retained Claude Code refusals to the approved operator. |
+| 1policy17 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1` | `done` | Verified refusal history, exact IDs, older records and replay across launches. |
 | 1policy16 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3` | `done` | Verified exact DSH ACP prompt interruption and cancellation through close. |
 | 1policy-next | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `pending` | Qualify published DSH evidence for sharper classification after operator delivery. |
 | 1policy15 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2` | `done` | Verified the paired Pi terminal's distinct error and abort outcomes through quit. |
@@ -107588,3 +107611,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --lib mailbox::dsh_acp_owner::tests -- --test-threads=1` passed the exact lifecycle and prompt association controls, including unsupported result, busy admission, ambiguous duplicate requests, and a typed refusal.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the retained outcome and its scope.
 - Commit: REASONBRAID-REPAIR-2316 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2317 | Retain and list each observed paired Claude Code refusal
+- Behavior: The existing exact terminal callback retains each refused turn in one role-scoped local publication. `rb mailbox listener claude-refusals --as ROLE` lists the redacted history after the terminal exits and from later launches. The selected role, native session and turn yield a stable alert ID. Replay preserves the first observation time and latest distinct turn.
+- Limits: The list covers observed callbacks and the one retained refusal from earlier builds. The updated state reader accepts that earlier format. Saved transcript recovery and independent operator dispatch remain separate work.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Listener status held only the last exact callback and projected it for its current launch. Before an operator could review it, a subsequent refusal replaced the older record. [Claude Code turn completion event](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed with a foreign launch, two exact refusals, replay of the first observation, a legacy single publication, terminal exit and a later launch. The list preserved both IDs and times after exit, kept private assistant text out and read the earlier format with the same ID as the expanded record.
+- [x] **NO REGRESSION** — The same control verified the current launch's `last_refusal` status, API failure status and ownership during exit and recovery. No provider request was needed.
+- [x] **LOCKSTEP** — The CLI reference gives the query and fields. The harness catalog, deployment guide and process description document the retained history scope.
+- Commit: REASONBRAID-REPAIR-2317 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1).

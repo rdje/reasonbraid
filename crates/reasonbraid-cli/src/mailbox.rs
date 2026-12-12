@@ -51,7 +51,8 @@ mod wake_receipt;
 pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use claude_terminal::{
-    admission as claude_admission, recover as recover_claude_terminal, run as run_claude_terminal,
+    admission as claude_admission, list_refusals as list_claude_refusals,
+    recover as recover_claude_terminal, run as run_claude_terminal,
     session_hook as run_claude_session_hook, AdmissionPhase as ClaudeAdmissionPhase,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]

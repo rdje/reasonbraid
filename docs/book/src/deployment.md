@@ -84,6 +84,8 @@ The host-owned Claude Code terminal can report its most recent native API
 failure and settled main-session refusal through the same status command.
 The plugin binds both observations to the exact terminal launch.
 [Host-owned Claude Code terminal](cli.md#run-a-host-owned-claude-code-terminal)
+The independent CLI can read its retained refusal history across launches.
+[Claude refusal history](cli.md#read-retained-claude-code-refusals)
 
 A paired Kimi Code watcher retains the current launch's `StopFailure` event
 as `harness.last_failure` while it continues to report current liveness.

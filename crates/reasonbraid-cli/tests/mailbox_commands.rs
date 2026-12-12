@@ -588,14 +588,15 @@ fi
     assert_eq!(failure["last_api_failure"]["error"], "rate_limit");
     assert!(failure["last_api_failure"]["observed_at"].is_string());
     assert!(!failure.to_string().contains("private native"));
-    let report_refusal = async |session: &str, owner: &str, cwd: &std::path::Path| {
+    let report_refusal = async |session: &str, owner: &str, cwd: &std::path::Path, turn: &str| {
         let mut process = command();
         process
             .env("REASONBRAID_CLAUDE_TERMINAL_ROLE", "worker")
             .env("REASONBRAID_CLAUDE_LAUNCH_ID", owner);
         let payload = json!({
             "hook_event_name":"ReasonBraidTurnComplete","session_id":session,"cwd":cwd,
-            "reason":"refusal","turn_id":"fixture-turn-1"
+            "reason":"refusal","turn_id":turn,
+            "last_assistant_message":"private native refusal text"
         });
         let (ok, out, err) = run_rb(
             process,
@@ -605,17 +606,63 @@ fi
         .await;
         assert!(ok && out.is_empty(), "{out}: {err}");
     };
-    report_refusal(&opened, &wrong_launch, root).await;
+    let refusal_alerts = async || {
+        let (ok, out, err) = run_rb(
+            command(),
+            &["mailbox", "listener", "claude-refusals", "--as", "worker"],
+            None,
+        )
+        .await;
+        assert!(ok, "{err}");
+        let report: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(report["harness"], "claude_code");
+        assert!(!out.contains("private native refusal text"));
+        report["alerts"].clone()
+    };
+    let binding = std::fs::read_dir(directory.join("listeners"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    report_refusal(&opened, &wrong_launch, root, "fixture-turn-foreign").await;
     assert!(terminal_status(command())
         .await
         .get("last_refusal")
         .is_none());
-    report_refusal(&opened, &launch_id, root).await;
+    assert_eq!(refusal_alerts().await, json!([]));
+    report_refusal(&opened, &launch_id, root, "fixture-turn-1").await;
+    let first_refusal = terminal_status(command()).await["last_refusal"].clone();
+    assert_eq!(first_refusal["turn_id"], "fixture-turn-1");
+    assert!(first_refusal["observed_at"].is_string());
+    let first_alert = refusal_alerts().await[0].clone();
+    assert_eq!(first_alert["session_id"], opened);
+    assert_eq!(first_alert["turn_id"], "fixture-turn-1");
+    assert_eq!(first_alert["observed_at"], first_refusal["observed_at"]);
+
+    // An older CLI wrote one observation at the same local publication path.
+    let legacy = json!({
+        "session_id":opened,"launch_id":launch_id,"turn_id":"fixture-turn-1",
+        "observed_at":first_refusal["observed_at"],
+    });
+    std::fs::write(
+        binding.join("claude-terminal-refusal/state.json"),
+        legacy.to_string(),
+    )
+    .unwrap();
+    assert_eq!(refusal_alerts().await, json!([first_alert]));
+
+    report_refusal(&opened, &launch_id, root, "fixture-turn-2").await;
     let refusal = terminal_status(command()).await["last_refusal"].clone();
-    assert_eq!(refusal["turn_id"], "fixture-turn-1");
-    assert!(refusal["observed_at"].is_string());
-    report_refusal(&opened, &launch_id, root).await;
+    assert_eq!(refusal["turn_id"], "fixture-turn-2");
+    let alerts = refusal_alerts().await;
+    assert_eq!(alerts.as_array().unwrap().len(), 2);
+    assert_eq!(alerts[0], first_alert);
+    assert_eq!(alerts[1]["turn_id"], "fixture-turn-2");
+    assert_ne!(alerts[0]["alert_id"], alerts[1]["alert_id"]);
+    report_refusal(&opened, &launch_id, root, "fixture-turn-1").await;
     assert_eq!(terminal_status(command()).await["last_refusal"], refusal);
+    assert_eq!(refusal_alerts().await, alerts);
     first
         .stdin
         .take()
@@ -635,12 +682,7 @@ fi
             "last_refusal":refusal
         })
     );
-    let binding = std::fs::read_dir(directory.join("listeners"))
-        .unwrap()
-        .next()
-        .unwrap()
-        .unwrap()
-        .path();
+    assert_eq!(refusal_alerts().await, alerts);
     let record = binding.join("claude-terminal-api-failure/state.json");
     let saved_failure = std::fs::read(&record).unwrap();
     std::fs::write(&record, b"invalid").unwrap();
@@ -677,6 +719,7 @@ fi
     assert_eq!(status["state"], "running");
     assert!(status.get("last_api_failure").is_none());
     assert!(status.get("last_refusal").is_none());
+    assert_eq!(refusal_alerts().await, alerts);
     let (ok, out, error) = run_rb(command(), &arguments(&config_arg), None).await;
     assert!(!ok && out.is_empty() && error.contains("lock"), "{error}");
     std::fs::write(config.join("finish-headless"), b"").unwrap();

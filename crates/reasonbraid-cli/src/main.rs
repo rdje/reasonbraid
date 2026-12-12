@@ -600,6 +600,8 @@ enum MailboxListenerCommand {
         /// Exact enrolled operator name.
         operator: String,
     },
+    /// List this role's retained Claude Code refusal alerts as JSON.
+    ClaudeRefusals,
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2552,6 +2554,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::ClaudeRefusals,
+        }) => reasonbraid_cli::mailbox::list_claude_refusals(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+        ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

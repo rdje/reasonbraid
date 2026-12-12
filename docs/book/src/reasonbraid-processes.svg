@@ -18,6 +18,8 @@
     harness session and its configured model and can use rb to act as the peer.
     A host-owned Claude Code terminal can publish a native API failure
     category or a settled main-session refusal through its configured hooks.
+    The independent CLI can list those observed Claude refusals after exit
+    and across later launches of that role.
     A paired Kimi Code terminal can publish its observed turn failure through
     its native lifecycle hook.
     The Pi terminal's existing owner process records its final interruption

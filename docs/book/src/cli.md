@@ -2968,7 +2968,8 @@ launch. A new launch has its own observations. Ordinary answers, aborts,
 and subagent outcomes leave this record alone. An unreadable record gives
 `state: unavailable`. The callback carries the turn identity and issues
 no prompt. The CLI status view covers refusals observed while the mod was
-loaded. Historical recovery and operator delivery are separate work.
+loaded. [Read the retained refusal history](#read-retained-claude-code-refusals)
+to include earlier launches of this role.
 [Claude Code turn completion event](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn)
 
 With a wake grant and the mod installed in this profile, the mod records
@@ -2983,6 +2984,27 @@ verifies the stock behavior. The host checks the same durable admission
 record before launching automatically. The rebuilt CLI and stock runtime
 passed the combined check, including a terminal reopen after interrupted
 approval.
+
+#### Read retained Claude Code refusals
+
+Select the saved mailbox role and its usual local CLI state in the enrolled
+worktree.
+
+```bash
+rb mailbox listener claude-refusals --as myproject-claude-main
+```
+
+The JSON response has `harness: claude_code` and an `alerts` array in
+observation order. Each alert contains `alert_id`, `session_id`, `turn_id`
+and `observed_at`. The `alert_id` is stable for the same role, session and
+turn. Replayed callbacks preserve the first observation time. An empty
+array means the selected role has no retained observations.
+
+This command reads local evidence while the session is running, after it
+exits, or after a later launch. It includes a single report saved by an
+earlier build. The host can list refusals it observed through the owned
+terminal's mod. Recovery from older conversations and delivery to an
+operator have separate task-tree coverage.
 
 #### Reopen an owned Claude Code session without a terminal
 

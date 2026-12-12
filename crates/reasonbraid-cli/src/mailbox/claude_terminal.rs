@@ -18,6 +18,8 @@ use std::{
 use tokio::{io::AsyncWriteExt, process::Command};
 use uuid::Uuid;
 
+mod refusals;
+
 const OWNER: &str = "claude-terminal-owner";
 const ADMISSION: &str = "claude-terminal-admission";
 const FAILURE: &str = "claude-terminal-api-failure";
@@ -287,25 +289,13 @@ pub async fn session_hook(
             MailboxRecord::open_with_observers(&path.join(FAILURE))?.publish(&bytes)?;
         }
         HookAction::ReportRefusal(turn_id) => {
-            let path = path.join(REFUSAL);
-            let record = MailboxRecord::open_with_observers(&path)?;
-            if read_observation::<RefusalObservation>(&path)?.is_some_and(|previous| {
-                previous.session_id == session_id
-                    && previous.launch_id == launch_id
-                    && previous.turn_id == turn_id
-            }) {
-                return Ok(String::new());
-            }
             let observation = RefusalObservation {
                 session_id,
                 launch_id,
                 turn_id,
                 observed_at: UtcTimestamp::now(),
             };
-            let bytes = serde_json::to_vec(&observation).map_err(|_| {
-                CliError::state("Could not encode the Claude Code refusal observation.".into())
-            })?;
-            record.publish(&bytes)?;
+            refusals::retain(&path.join(REFUSAL), &role.id, observation)?;
         }
         HookAction::Exit => {
             let native = ListenerNativeSession::new(HostWakeHarness::Claude, session_id)?;
@@ -661,6 +651,19 @@ async fn launch(
     }
 }
 
+/// List exact terminal refusals from the selected role's local observation record.
+pub fn list_refusals(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role).join(REFUSAL);
+    let alerts = refusals::list(&path, &role.id)?;
+    Ok(json!({"harness":"claude_code","alerts":alerts}).to_string())
+}
+
 pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     let Some(record) = MailboxRecord::reader(&path.join(OWNER))? else {
         return Ok(None);
@@ -693,7 +696,7 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         Err(_) => status["last_api_failure"] = json!({"state":"unavailable"}),
         Ok(_) => {}
     }
-    match read_observation::<RefusalObservation>(&path.join(REFUSAL)) {
+    match refusals::latest(&path.join(REFUSAL), &binding.role_id) {
         Ok(Some(refusal)) if from_current_launch(&refusal.session_id, refusal.launch_id) => {
             status["last_refusal"] =
                 json!({"turn_id":refusal.turn_id,"observed_at":refusal.observed_at});

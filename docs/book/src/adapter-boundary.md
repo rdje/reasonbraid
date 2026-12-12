@@ -875,6 +875,7 @@ as a child process — the `.4.2` mirror, qualified against Claude Code 2.1.263
 | `result` (`stop_reason: refusal`) | `FailedKnown` with a fixed refusal reason and available verified counts, including when `is_error` is false and the CLI exits normally. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Agent SDK result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) |
 | Ordinary successful `result` (`usage`, `total_cost_usd`) | `Completed { usage }` with reported token counts and the harness's estimated cost when available |
 | `result` (`error_max_budget_usd`, `is_error: true`) | `FailedKnown` with validated dimensions from `modelUsage` |
+| `result` (`subtype: success`, `is_error: true`, `api_error_status: 400`) | `FailedKnown` with validated dimensions from `modelUsage` |
 | Other `result` with `is_error:true` | `FailedKnown` with reported result text when available |
 | non-zero exit CODE | `FailedKnown` (with the stderr tail) |
 | exit by SIGNAL (a cancel included) | no terminal event: `outcome_unknown` (`SIGNOFF-REPAIR.10.1.4`) |
@@ -907,13 +908,25 @@ and 5 output in `modelUsage` for one failed attempt. Each dimension needs
 valid counts from every model. Input includes each model's uncached input,
 cache reads and cache writes. A missing, invalid or overflowing dimension
 keeps its reserved charge. If the receipt has no positive validated token
-count, both token charges stay at their reservations. Other API failures
-currently settle conservatively.
+count, both token charges stay at their reservations.
 [Claude SDK failure accounting](https://code.claude.com/docs/en/agent-sdk/cost-tracking#track-costs-on-failed-conversations)
 · [Per-model fields](https://code.claude.com/docs/en/agent-sdk/typescript#modelusage)
 
+Claude Code `2.1.335` reports a rejected HTTP request with `is_error: true`,
+`api_error_status: 400` and `subtype: success`. A rejection on the first
+request carried an empty `modelUsage`. After one measured request, the
+failure carried 20 input and 5 output tokens. The adapter uses `is_error`
+for the failed verdict and settles only validated dimensions on that typed
+HTTP result. A zeroed result keeps the reserved token amount. Other API
+failures without a qualifying receipt keep their reserved amounts. The
+stock process-loss control stopped an in-flight call before a terminal
+result. The adapter's signal-exit behavior preserves `outcome_unknown`.
+[Claude result fields](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage)
+· [Claude API errors](https://platform.claude.com/docs/en/api/errors)
+
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py --budget-stop-usage
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py --api-failure-usage
 ```
 
 `--restricted` removes the code-running tools and WebFetch, and `--tools ''`
@@ -934,9 +947,9 @@ RB_LIVE_CLAUDE=1 cargo test -p reasonbraid-node --test claude_live -- --ignored
 
 ## Local execution qualification in progress
 
-The installed Codex `0.160.0` and Claude Code `2.1.288` are newer than the live
-adapter qualifications above. Retained version/help probes do not upgrade those
-live claims. Neither adapter is selectable in the shipped `rb-node` yet.
+The retained version and help probes used Codex `0.160.0` and Claude Code
+`2.1.288`. The live adapter qualifications above have their own tested
+versions. Neither adapter is selectable in the shipped `rb-node` yet.
 
 An offline probe uses Codex's public command sandbox with synthetic canaries:
 

@@ -474,6 +474,53 @@ async fn budget_stop_uses_only_complete_per_model_dimensions() {
     }
 }
 
+#[tokio::test]
+async fn typed_http_400_carries_measured_work_on_a_failed_result() {
+    let adapter = adapter_with_stub("api_error");
+    let measured = json!({
+        "primary": {"inputTokens": 20, "outputTokens": 5,
+                    "cacheCreationInputTokens": 0, "cacheReadInputTokens": 0},
+    });
+    for (name, subtype, status, models, has_usage) in [
+        ("typed", "success", Some(400), measured.clone(), true),
+        ("first-request", "success", Some(400), json!({}), false),
+        ("transport", "success", Some(500), measured.clone(), false),
+        ("untyped", "success", None, measured.clone(), false),
+        ("crash", "error_during_execution", None, measured, false),
+    ] {
+        let result = json!({
+            "type": "result", "session_id": "stub_api_error",
+            "subtype": subtype, "is_error": true, "api_error_status": status,
+            "stop_reason": "stop_sequence", "total_cost_usd": 0.001,
+            "usage": {"input_tokens": 0, "output_tokens": 0}, "modelUsage": models,
+        });
+        let prompt = format!("test-api-error {result}");
+        let InvokeOutcome::Accepted(_, mut handle) =
+            adapter.invoke(&request_with(&prompt), name).await
+        else {
+            panic!("expected an accepted dispatch");
+        };
+        assert!(matches!(
+            handle.next().await,
+            Some(AttemptEvent::ProviderRequestId { .. })
+        ));
+        assert_eq!(
+            handle.next().await,
+            Some(AttemptEvent::FailedKnown {
+                reason: "claude reported an error result".into(),
+                usage: has_usage.then(|| NormalizedUsage {
+                    input_tokens: Some(20),
+                    output_tokens: Some(5),
+                    cost: Some(json!(0.001)),
+                    confidence: UsageConfidence::Exact,
+                }),
+            }),
+            "{name}"
+        );
+        assert_eq!(handle.next().await, None);
+    }
+}
+
 /// EOF with a clean exit but NO result event is a lost response: the stream ends
 /// without a terminal event, and only a status lookup could prove the result.
 #[tokio::test]

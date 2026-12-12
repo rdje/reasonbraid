@@ -52510,7 +52510,7 @@ silently promoted.
                                 verdict and stable exact turn identity
                                 through exit before creating alerts.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
-                            Status: `active` — preserve measured usage from definitive adapter failures.
+                            Status: `done` — verified measured usage and conservative fallback for qualified adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
                             Reproduction: the documented Claude result
                               can include usage alongside a terminal
@@ -52573,7 +52573,7 @@ silently promoted.
                                 holds the bounded static review required
                                 by this slice's normal commit gate.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3`
-                              Status: `active` — qualify complete measurements on other Claude API failures.
+                              Status: `done` — verified the measured Claude budget and typed HTTP receipt boundaries.
                               Owner: engineering, independent failure-side receipt qualification.
                               Acceptance: qualify trustworthy usage on
                                 non-refusal API error results. Test
@@ -52601,13 +52601,21 @@ silently promoted.
                                   adapter verified complete and partial
                                   per-model dimensions in failed results.
                               - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2`
-                                Status: `pending` — qualify API error and process-loss receipt boundaries.
-                                Owner: engineering, definitive API failure versus presence or loss of the final result.
+                                Status: `done` — verified typed HTTP 400 accounting and process loss.
+                                Owner: engineering, REASONBRAID-REPAIR-2326 after clean `20bd09e84`.
                                 Acceptance: compare a typed API error
                                   with a lost run and zeroed error
                                   envelopes. Keep incomplete dimensions
                                   reserved and preserve uncertainty
                                   when the terminal receipt is absent.
+                                Evidence: the stock Claude result used
+                                  `subtype: success`, `is_error: true`
+                                  and `api_error_status: 400`. Its
+                                  initial failure had no per-model
+                                  counts. A later fixture with measured
+                                  work retained 20 input and 5 output.
+                                  Loss of the fixture child during its
+                                  request produced no terminal result.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4`
                             Status: `done` — verified exact paired failure evidence for Kimi Code, Pi and DSH.
                             Owner: engineering, host lifecycle and reporting adapters.
@@ -58604,10 +58612,10 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2` | `pending` | Qualify typed Claude API errors, zeroed receipts and process-loss boundaries. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5` | `pending` | Retain and deliver exact DSH refusals through a separately approved operator route. |
+| 1policy26 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2` | `done` | Verified measured typed HTTP failures, zeroed results and absence of a terminal receipt after process loss. |
 | 1policy25 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1` | `done` | Verified and retained complete per-model token counts after a Claude budget stop. |
 | 1policy24 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2` | `done` | Verified the stock Desktop report matched the exact native refusal through app exit. |
-| 1dshalerts | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5` | `pending` | Retain and deliver exact DSH refusals through a separately approved operator route. |
 | 1policy23 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1` | `done` | Verified the exact paired Web refusal through process exit and rejected wrong-parent and wrong-session reports. |
 | 1policy22 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1` | `done` | Verified private native event transport and both exact failure codes through ACP close. |
 | 1policy21 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `done` | Verified exact native DSH refusal, HTTP error and cancellation evidence. |
@@ -107874,3 +107882,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-adapter --test claude_adapter typed_terminal_refusal_is_a_definitive_failure -- --exact` passed the existing refusal and ordinary controls.
 - [x] **LOCKSTEP** — The adapter and budget chapters document the selected fields, verified probe, failure verdict and settlement for unknown dimensions.
 - Commit: REASONBRAID-REPAIR-2325 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2326 | Preserve measured Claude HTTP error usage
+- Behavior: The adapter treats a typed Claude HTTP 400 error as definitive even when the result subtype is `success`. If an exact measured per-model receipt exists, it carries validated dimensions on the failure. Initial error results with empty totals leave their token reservations in force. Loss of the native subprocess without the final result preserves the unknown outcome.
+- Limits: The checks used stock Claude Code 2.1.335 with isolated loopback fixtures plus the linked adapter controls. They qualify the exact `success` subtype with `is_error: true` and `api_error_status: 400`. Other HTTP status values and untyped crash results retain the conservative accounting boundary.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Stock Claude reports a rejected HTTP request through the result's `is_error` and `api_error_status` fields. Its per-model envelope can retain earlier measured work in that attempt. [Claude result fields](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) · [Claude API errors](https://platform.claude.com/docs/en/api/errors)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-adapter --test claude_adapter typed_http_400_carries_measured_work_on_a_failed_result -- --exact` passed measured, zeroed, untyped, HTTP 500 and crash cases. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py --api-failure-usage` passed with a zeroed initial error, a measured error with 20 input and 5 output, and a hard process loss with zero result frames.
+- [x] **NO REGRESSION** — The same focused Cargo invocation selected with `cancel_kills_the_child_and_reports_best_effort` and with `budget_stop_uses_only_complete_per_model_dimensions` passed. A signal exit supplied neither terminal verdict. Budget-stop accounting kept its previously verified dimensions.
+- [x] **LOCKSTEP** — The adapter and budget chapters document the exact terminal fields, measured and unmeasured settlement and the reproducible process-loss control.
+- Commit: REASONBRAID-REPAIR-2326 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2).

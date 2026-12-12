@@ -127,7 +127,7 @@ def latest_user_input(messages):
 
 
 @contextmanager
-def provider_fixture(*, resumed_history=None, approval_call=None):
+def provider_fixture(*, resumed_history=None, approval_call=None, error_after_denial=False):
     requests = Queue()
     resume_busy = Event()
     resume_interrupted = Event()
@@ -165,7 +165,7 @@ def provider_fixture(*, resumed_history=None, approval_call=None):
                 requests.put("unrecognized fixture input")
                 self.send_error(400)
                 return
-            if label == "http-error":
+            if label == "http-error" or (error_after_denial and label == "denied"):
                 requests.put(label)
                 self.send_error(400)
                 return
@@ -471,15 +471,76 @@ def check_budget_stop_usage(session, requests):
     print("CLAUDE BUDGET STOP: turn totals were 0 input and 0 output, and per-model totals were 20 and 5")
 
 
+def check_api_failure_usage(claude):
+    parent = local_directory(ROOT, "target/claude-mailbox-probe")
+    with TemporaryDirectory(dir=parent) as scratch, provider_fixture() as fixture:
+        port, requests, _, _ = fixture
+        prepared = prepare_claude_fixture(claude, Path(scratch), port)
+        with run_claude_fixture(*prepared) as session:
+            session.prompt("Read the HTTP error fixture")
+            provider_request(requests, "http-error")
+            initial = session.wait_frame(lambda item: item.get("type") == "result")
+            require(initial["is_error"] is True and initial["api_error_status"] == 400
+                    and initial["subtype"] == "success" and not initial["modelUsage"]
+                    and initial["total_cost_usd"] == 0,
+                    "The initial HTTP failure changed its reported verdict or zeroed usage")
+        while not requests.empty():
+            provider_request(requests, "http-error")
+
+    with TemporaryDirectory(dir=parent) as scratch, provider_fixture(error_after_denial=True) as fixture:
+        port, requests, _, _ = fixture
+        prepared = prepare_claude_fixture(claude, Path(scratch), port)
+        with run_claude_fixture(*prepared) as session:
+            session.control("initialize")
+            session.prompt("Request approval")
+            provider_request(requests, "approval")
+            permission = session.wait_frame(lambda item: item.get("request", {}).get("subtype") == "can_use_tool")
+            require(permission["request"]["tool_name"] == "Bash", "Unexpected fixture tool")
+            session.send({"type": "control_response", "response": {"subtype": "success",
+                          "request_id": permission["request_id"],
+                          "response": {"behavior": "deny", "message": "fixture permission denied"}}})
+            provider_request(requests, "denied")
+            after_work = session.wait_frame(lambda item: item.get("type") == "result")
+            require(after_work["is_error"] is True and after_work["api_error_status"] == 400
+                    and after_work["subtype"] == "success", "The final HTTP error was not an exact failed result")
+            models = list(after_work["modelUsage"].values())
+            require(len(models) == 1 and models[0]["inputTokens"] == 20
+                    and models[0]["outputTokens"] == 5 and after_work["total_cost_usd"] > 0,
+                    "The failed result lost the measured earlier request")
+        while not requests.empty():
+            provider_request(requests, "denied")
+
+    with TemporaryDirectory(dir=parent) as scratch, provider_fixture() as fixture:
+        port, requests, release, _ = fixture
+        prepared = prepare_claude_fixture(claude, Path(scratch), port)
+        with run_claude_fixture(*prepared) as session:
+            session.prompt("Hold for message")
+            provider_request(requests, "busy")
+            session.process.kill()
+            release.set()
+            require(session.process.wait(timeout=8) == -signal.SIGKILL, "The fixture process was not stopped")
+            session.output.join(timeout=8)
+            require(not session.output.is_alive(), "The stopped fixture still has an open stream")
+            while not session.frames.empty():
+                frame = session.frames.get_nowait()
+                require(frame is None or frame.get("type") != "result",
+                        "A final result unexpectedly survived the in-flight process loss")
+    print("CLAUDE API FAILURE: retained exact HTTP errors with zero and measured usage, and no result after process loss")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--terminal-refusal", action="store_true", help="check the native terminal refusal event")
     modes.add_argument("--saved-refusal-sdk", type=Path, help="read the closed fixture using a local Claude Agent SDK package")
     modes.add_argument("--budget-stop-usage", action="store_true", help="compare reported token totals after a local budget stop")
+    modes.add_argument("--api-failure-usage", action="store_true", help="compare HTTP error receipts with process loss")
     arguments = parser.parse_args()
     binary = shutil.which("claude")
     require(binary, "claude must be available on PATH")
+    if arguments.api_failure_usage:
+        check_api_failure_usage(binary)
+        raise SystemExit(0)
     sdk = None
     if arguments.saved_refusal_sdk:
         sdk = (ROOT / arguments.saved_refusal_sdk).resolve(strict=True)

@@ -264,6 +264,11 @@ case "$last" in
     printf '{"type":"result","subtype":"error_max_budget_usd","is_error":true,"stop_reason":"end_turn","session_id":"stub_budget","total_cost_usd":0.001,"usage":{"input_tokens":0,"output_tokens":0},"modelUsage":%s}\n' "${last#test-budget-stop }"
     exit 1
     ;;
+  test-api-error\ *)
+    echo '{"type":"system","subtype":"init","session_id":"stub_api_error","model":"stub"}'
+    printf '%s\n' "${last#test-api-error }"
+    exit 1
+    ;;
   *ordinary-completion*)
     echo '{"type":"system","subtype":"init","session_id":"stub_completion","model":"stub"}'
     echo '{"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","result":"The response mentions refusal.","session_id":"stub_completion"}'

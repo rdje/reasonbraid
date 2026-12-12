@@ -404,11 +404,13 @@ For a reservation of input100/output200 tokens:
 | Failed after dispatch with a reason only, including a proven failed lookup | input100/output200 | unknown |
 | Claude budget stop with complete per-model input20/output5 | input20/output5 | the validated per-model counts |
 | Claude budget stop with complete output5 and unknown input | input100/output5 | only the output count |
+| Typed Claude HTTP 400 after input20/output5 measured | input20/output5 | the validated per-model counts |
+| Typed Claude HTTP 400 with empty per-model usage | input100/output200 | unknown |
 | Proven refusal before any dispatch | no tokens; the unused hold is released | no provider work dispatched |
 
-Claude budget-stop receipts retain the failed outcome. Each validated token
-dimension settles separately from the other. See the [Claude result fields
-and probe](adapter-boundary.md#the-second-real-adapter-the-claude-family-cli).
+Claude budget-stop and typed HTTP 400 receipts retain the failed outcome.
+Each validated token dimension settles separately from the other. See
+the [Claude result fields and probes](adapter-boundary.md#the-second-real-adapter-the-claude-family-cli).
 
 Charging the reservation is a conservative budget decision, not a provider bill
 or proof that those tokens were used. Before REPAIR-0718, a reason-only failure

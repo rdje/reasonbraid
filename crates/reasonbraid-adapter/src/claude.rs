@@ -266,9 +266,8 @@ fn reported_cost(result: &Value) -> Option<Value> {
         .cloned()
 }
 
-/// A budget stop's per-model rows include the request that crossed the limit.
-/// A dimension needs valid counts from every row before it can settle a hold.
-fn budget_stop_usage(result: &Value) -> Option<NormalizedUsage> {
+/// A dimension needs valid counts from every per-model row before settlement.
+fn per_model_usage(result: &Value) -> Option<NormalizedUsage> {
     let models = result.get("modelUsage")?.as_object()?;
     let sum_tokens = |keys: &[&str]| {
         models.values().try_fold(0i64, |total, model| {
@@ -294,7 +293,14 @@ fn budget_stop_usage(result: &Value) -> Option<NormalizedUsage> {
 /// A zeroed result leaves the original reservation in force.
 fn known_failure_usage(result: &Value, refused: bool) -> Option<NormalizedUsage> {
     let usage = match result.get("subtype").and_then(Value::as_str) {
-        Some("error_max_budget_usd") => budget_stop_usage(result)?,
+        Some("error_max_budget_usd") => per_model_usage(result)?,
+        // Stock Claude marks a definitively rejected HTTP request with an
+        // explicit status even when the result's subtype is "success".
+        Some("success")
+            if !refused && result.get("api_error_status").and_then(Value::as_u64) == Some(400) =>
+        {
+            per_model_usage(result)?
+        }
         Some("success" | "error_during_execution") if refused => normalize_result_usage(result),
         _ => return None,
     };

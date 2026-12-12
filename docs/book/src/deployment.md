@@ -154,8 +154,10 @@ registration. Run the helper from its original app directory. Use the `labels`
 in the preparation report to identify the native jobs when troubleshooting.
 Their JSON also reports `changed`. A `requires_approval` result means the
 operator needs to approve the service in System Settings before it can run.
-An already absent service returns `changed: false` on removal. Keep the
-original bundle and queue available while removing its registration.
+`unregister` waits up to 15 seconds for each exact launchd job it checks.
+An already absent service returns `changed: false` on removal. If launchd
+still reports the job at the deadline, use the original bundle to retry
+removal. Keep the original bundle and queue available during this operation.
 [Apple Service Management states](https://developer.apple.com/documentation/servicemanagement/smappservice/status-swift.enum)
 
 In the native pressure fixture,
@@ -211,9 +213,8 @@ replaced each job after SIGTERM. The dispatcher resumed reads from its saved
 mailbox and the pressure writer advanced the same queue's sample.
 
 Both fixture registrations were removed. macOS reported the dispatcher
-unregistered before its launchd entry disappeared. For troubleshooting,
-check that the exact label from the preparation report is absent before
-treating runtime shutdown as complete.
+unregistered before its launchd entry disappeared. The helper now waits
+for the exact dispatcher to depart before removing its pressure service.
 
 #### Prepare the named mailbox watcher
 

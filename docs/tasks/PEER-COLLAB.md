@@ -55008,7 +55008,7 @@ silently promoted.
                           scope, approval state, and independent health.
                           Verify on a private fixture before rollout.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5`
-                        Status: `active` — qualify the paired named services with macOS Service Management.
+                        Status: `done` — verified native identity, paired startup and restart, and bounded teardown checks.
                         Owner: engineering, exact identity and private native qualification.
                         Acceptance: start both services from one prepared app
                           using only a private queue and mailbox. Confirm the
@@ -55047,8 +55047,8 @@ silently promoted.
                             the first run. Prepare a new isolated app only if
                             retained fixture storage is unavailable.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3`
-                          Status: `pending` — wait for actual native departure before reporting named service removal.
-                          Owner: engineering, exact launchd teardown and dependent service ordering.
+                          Status: `done` — confirmed exact departure and dependency ordering before reporting removal.
+                          Owner: engineering, REASONBRAID-REPAIR-2294 after clean `15cb8fa3b`.
                           Observed defect: `unregister dispatcher` and its
                             repeat returned `not_registered` while an immediate
                             lookup still found the fixture's launchd job.
@@ -57935,7 +57935,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3` | `pending` | Tie named-service removal and dependency ordering to actual launchd departure. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11` | `pending` | Prepare the integrated fixture for exact native startup, restart and cleanup. |
+| 1ops80 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3` | `done` | The removal command waits for exact launchd departure and preserves dispatcher-before-pressure ordering. |
 | 1ops79 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `done` | After volume approval, both named jobs started, restarted independently and fully departed. |
 | 1ops78 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12` | `pending` | Identify the source of the residual Python advisory reported during the named fixture. |
 | 1ops77 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10` | `done` | Three signed host services shared the expected scopes and survived independent dispatcher recovery in foreground. |
@@ -106785,3 +106786,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Both native `unregister` commands and exact repeats exited 0. The immediate dispatcher lookup still found the job and made the fixture wrapper exit 1. Independent follow-up confirmed `not_registered` and `launchctl print` exit 113 for both exact labels. The teardown delay is owned by `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3`.
 - [x] **LOCKSTEP** — Deployment records approved native startup, independent restart and the distinction between unregistration and process departure.
 - Commit: REASONBRAID-REPAIR-2293 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2294 | Wait for exact named launchd departure after unregistration
+- Behavior: The named helper waits against the exact launchd label after macOS reports a service unregistered. Pressure removal waits for the dispatcher to depart before changing its own registration. Each exact launchd check uses a 15-second deadline. Inspection errors and timeouts preserve a retry through the original app.
+- Limits: Real macOS absence checks passed with the unregistered combined fixture. Delayed departure, inspection failure and timeout used an isolated helper built with a simulated launchctl query. The next integrated native qualification owns active-job checks with the updated package.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — In the approved paired test, `SMAppService` reported the dispatcher unregistered while a contemporaneous `launchctl print` still found the job. A later exact-label lookup returned exit 113. Only the exact native job departure can qualify release.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py` exited 0 with the rebuilt helper. `ReasonBraidHost unregister dispatcher`, `unregister fleet` and `unregister pressure` then each exited 0 with `changed: false` using real launchd queries. The test-only rebuilt helper saw two active dispatcher responses, waited for absence, and checked pressure only afterward. It reported inspection exit 43 and refused to proceed after the simulated dispatcher remained active for 15.3 seconds.
+- [x] **NO REGRESSION** — The combined foreground fixture continued to start its three services, recover the dispatcher and release its exact worker and registry. Both test paths left the native registration state absent.
+- [x] **LOCKSTEP** — Deployment records bounded shutdown confirmation, retry and dependency ordering alongside the observed native teardown delay.
+- Commit: REASONBRAID-REPAIR-2294 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3).

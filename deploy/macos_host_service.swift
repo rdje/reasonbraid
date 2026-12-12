@@ -1,4 +1,5 @@
 import Darwin
+import Dispatch
 import Foundation
 import Security
 import ServiceManagement
@@ -12,7 +13,7 @@ private enum HostService: String {
     case watcher
     case fleet
 
-    var agent: SMAppService {
+    var launchdLabel: String {
         let label: String
         switch self {
         case .pressure: label = "org.reasonbraid.host-coordinator.pressure"
@@ -20,7 +21,11 @@ private enum HostService: String {
         case .watcher: label = "org.reasonbraid.mailbox-host"
         case .fleet: label = "org.reasonbraid.mailbox-fleet"
         }
-        return SMAppService.agent(plistName: "\(label).\(configuration.instance).plist")
+        return "\(label).\(configuration.instance)"
+    }
+
+    var agent: SMAppService {
+        return SMAppService.agent(plistName: "\(launchdLabel).plist")
     }
 
     func requireConfiguration() {
@@ -217,7 +222,49 @@ private func reportHealth(_ service: HostService) {
     print(String(decoding: output, as: UTF8.self))
 }
 
+private func waitForDeparture(_ service: HostService) {
+    let target = "gui/\(geteuid())/\(service.launchdLabel)"
+    let deadline = DispatchTime.now() + .seconds(15)
+    while DispatchTime.now() < deadline {
+        let inspection = Process()
+        let finished = DispatchSemaphore(value: 0)
+        inspection.executableURL = URL(fileURLWithPath: "/bin/launchctl")
+        inspection.arguments = ["print", target]
+        inspection.standardInput = FileHandle.nullDevice
+        inspection.standardOutput = FileHandle.nullDevice
+        inspection.standardError = FileHandle.nullDevice
+        inspection.terminationHandler = { _ in finished.signal() }
+        do {
+            try inspection.run()
+        } catch {
+            fail("ReasonBraid could not inspect the exact launchd job \(target).")
+        }
+        guard finished.wait(timeout: deadline) == .success else {
+            if inspection.isRunning {
+                inspection.terminate()
+            }
+            break
+        }
+        guard inspection.terminationReason == .exit else {
+            fail("The launchd inspection did not exit normally for \(target).")
+        }
+        switch inspection.terminationStatus {
+        case 113: return  // launchctl reports the exact job absent.
+        case 0: Thread.sleep(forTimeInterval: 0.1)
+        case let code: fail("The launchd inspection exited \(code) for \(target).")
+        }
+    }
+    fail("ReasonBraid could not confirm departure of \(target) within 15 seconds. Retry removal from the original app.")
+}
+
 private func reconcile(_ change: ApprovalChange, for kind: HostService) {
+    func complete(_ state: SMAppService.Status, changed: Bool) {
+        if change == .unregister {
+            waitForDeparture(kind)
+        }
+        reportRegistration(state, changed: changed)
+    }
+
     if kind == .watcher || kind == .fleet {
         if change == .register {
             _ = inspectService(kind, option: "--verify-scope")
@@ -234,11 +281,12 @@ private func reconcile(_ change: ApprovalChange, for kind: HostService) {
         guard ApprovalChange.unregister.isComplete(HostService.dispatcher.agent.status) else {
             fail("Unregister this bundle's dispatcher before removing its pressure service.")
         }
+        waitForDeparture(.dispatcher)
     }
     let service = kind.agent
     let before = service.status
     if change.isComplete(before) {
-        reportRegistration(before, changed: false)
+        complete(before, changed: false)
         return
     }
     guard ApprovalChange.allowsChange(from: before) else {
@@ -252,7 +300,7 @@ private func reconcile(_ change: ApprovalChange, for kind: HostService) {
     } catch {
         let current = service.status
         if change.isComplete(current) {
-            reportRegistration(current, changed: false)
+            complete(current, changed: false)
             return
         }
         fail("macOS could not \(change.rawValue) the ReasonBraid Host service: \(error.localizedDescription)")
@@ -261,7 +309,7 @@ private func reconcile(_ change: ApprovalChange, for kind: HostService) {
     guard change.isComplete(current) else {
         fail("macOS did not confirm the requested ReasonBraid Host registration state.")
     }
-    reportRegistration(current, changed: true)
+    complete(current, changed: true)
 }
 
 private func runControl(_ verb: String, for service: HostService) {

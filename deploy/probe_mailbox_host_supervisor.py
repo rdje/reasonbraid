@@ -1381,17 +1381,22 @@ def launchd_definition(selection, work, env, log, *, scope=ROOT, ownership=None)
 
 
 @contextmanager
-def local_supervisor(command, cwd, env, log):
+def local_supervisor(command, cwd, env, log, *, extra_arguments=("--interval", "0.1"), shutdown_timeout=5):
     with log.open("ab") as output:
         def start():
-            return subprocess.Popen([*command, "--interval", "0.1"], cwd=cwd, env=env,
+            return subprocess.Popen([*command, *extra_arguments], cwd=cwd, env=env,
                                     stdin=subprocess.DEVNULL, stdout=output)
 
         supervisor = start()
 
         def terminate():
             supervisor.terminate()
-            supervisor.wait(timeout=5)
+            try:
+                supervisor.wait(timeout=shutdown_timeout)
+            except subprocess.TimeoutExpired:
+                supervisor.kill()
+                supervisor.wait(timeout=5)
+                raise
 
         def restart():
             nonlocal supervisor

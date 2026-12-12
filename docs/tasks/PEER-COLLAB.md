@@ -54927,6 +54927,24 @@ silently promoted.
                       removal together. Use offline and foreground controls
                       while selecting a supported native identity. Leave
                       shared Python and system notification settings untouched.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.1`
+                      Status: `done` — verified the real cross-worktree runtime without native registration.
+                      Owner: engineering, REASONBRAID-REPAIR-2280 after clean `9a0a451d6`.
+                      Acceptance: exercise the owning supervisor, pressure
+                        writer and dispatcher as scoped foreground subprocesses
+                        through the same command paths. Verify restart,
+                        original receipt, evidence expiry and exact teardown.
+                        Retain the distinct native qualification mode.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2`
+                      Status: `pending` — prepare a named ReasonBraid login service with the supported macOS framework.
+                      Owner: engineering, native service attribution and approval.
+                      Acceptance: qualify the service identity and portable
+                        bundle and launch definitions without registering a
+                        test job. Use the supported macOS authorization
+                        state. Preserve the existing worktree, mailbox and
+                        queue validation at runtime. Track native activation
+                        separately and record the actual item name and
+                        advisory behavior when it runs.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57713,7 +57731,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1` | `pending` | Resolve repeated macOS background advisories before more native qualification. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2` | `pending` | Prepare a named ReasonBraid login service before the next native rollout qualification. |
+| 1ops64 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.1` | `done` | The real cross-worktree fixture verified the runtime path without native jobs or background advisories. |
 | 1ops63 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` | `done` | The native dispatcher retained one exact grant and receipt when the real owning supervisor restarted and its last observation expired. |
 | 1ops62 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9` | `done` | The registered fleet process resumed watcher provisioning after native restart and kept a protected report. |
 | 1ops61 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8` | `done` | The continuous fleet process recovered its approval catalog and provisioned the newly reachable native watcher. |
@@ -106380,3 +106399,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **LOCKSTEP** — CLI, deployment and review chapters link the native finding and state what remains pending.
 - Follow-up: macOS emitted three Python background advisories during this run. The native diagnostic matched them to the three temporary registrations. The repair before additional native qualification is owned by `PEER-COLLAB.7.3.1.9.7.4.1.10.1`.
 - Commit: REASONBRAID-REPAIR-2278 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2280 | Verify wake evidence and grant continuity without registering login jobs
+- Behavior: The combined probe can launch the real owning supervisor, pressure writer and dispatcher under foreground process custody. The exact worktree and queue pins, rebuilt CLI and mailbox protocol remain in use. The foreground run creates no macOS login registration.
+- Limits: Fixture-only runtime proof. The separate native mode still verifies launchd registration. A named native ReasonBraid identity, actual system reboot and production rollout remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous combined test coupled application behavior and native installation. macOS emitted a background advisory for each transient fixture job, which interrupted the operator even when only runtime behavior needed rechecking.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --foreground-owner-registry` exited 0. Both the owner and dispatcher restarted through foreground process custody. Fresh evidence arrived from the restarted owner and expired after the process stopped. The same grant and original receipt survived, and the trusted completion led to the next grant. The dispatcher writer ended. The scoped macOS log query reported `Python background advisories during foreground qualification: 0`.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd --worktree-startup --discover-saved-store` exited 0. The emitted definition passed plist validation and its foreground run retained the ready listener and operator stop across restart and discovered the later enrollment.
+- [x] **LOCKSTEP** — The qualification chapter names both paths, the foreground command and its limits. Next, prepare a named native service using Apple's documented approval path.
+- Commit: REASONBRAID-REPAIR-2280 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.1).

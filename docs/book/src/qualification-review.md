@@ -86,6 +86,19 @@ listener observation and grant continuity for this local path. Production
 rollout, whole-host reboot and already-open stock Kimi wake remain pending.
 [Process map](deployment.md#reasonbraid-process-map)
 
+For routine integration checks on macOS, run the same cross-worktree
+runtime path with three foreground child processes and the rebuilt `rb`.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --foreground-owner-registry
+```
+
+The foreground check uses an isolated coordinator queue, two fixture
+worktrees, the actual host-pressure reader and a loopback mailbox.
+It checks process replacement and sample expiry while retaining the
+same grant and receipt. It leaves Login Items untouched. Use the native
+qualification mode when you need to verify macOS login registration.
+
 ## macOS mailbox ownership across remount
 
 An isolated native APFS remount under a different device number preserved

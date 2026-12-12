@@ -5,7 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from contextlib import closing, contextmanager, nullcontext
+from contextlib import closing, contextmanager, ExitStack, nullcontext
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,14 +23,15 @@ from uuid import uuid4
 
 from coordinate_host import (DATABASE, HELD, LAUNCH_RECOVERY_SCHEMA_VERSION, MAILBOX_REQUESTS,
                              PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE, bind_mailbox_request, cancel,
-                             change_grant, clear_claim, describe_pressure, grant, native_boot_session, pin_queue_identity,
-                             queue_database, record_pressure, sample_host_memory, status, submit)
+                             change_grant, clear_claim, coordinator_directory_fingerprint, describe_pressure,
+                             grant, native_boot_session, pin_queue_identity, queue_database, record_pressure,
+                             sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from mailbox_host_ownership import (WAKE_OBSERVATION_MAX_AGE_SECONDS, hold_mailbox_claim, locked_owner_record,
                                     open_ownership_store, publish_owned_wake, wake_observation_name)
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
-from probe_mailbox_host_supervisor import fixture_cli, fixture_worktree, native_supervisor
+from probe_mailbox_host_supervisor import fixture_cli, fixture_worktree, local_supervisor, native_supervisor
 from probe_pi_listener_exit import wait_for
 from reconcile_mailbox_launch_agent import NATIVE_NO_SERVICE, launchctl
 
@@ -84,22 +85,50 @@ def restore_single_grant_schema(path, version):
 
 
 @contextmanager
-def registered_owner(rb, workspace, registry, origin, tenant, role, alias):
+def owning_supervisor(rb, workspace, registry, origin, tenant, role, alias, *, foreground=False):
     private = fixture_worktree(workspace)
     cli, env = fixture_cli(rb, workspace, private / "cli")
     scripts = ROOT / "deploy"
     identity = subprocess.run([sys.executable, "-B", scripts / "supervise_mailboxes.py",
                                "--worktree", "--ownership-worktree-id"], cwd=workspace, env=env,
                               capture_output=True, check=True, timeout=10)
-    command = [sys.executable, "-B", scripts / "reconcile_mailbox_launch_agent.py",
-               "--saved-state-dir", ".mailbox/cli", "--report-file", ".mailbox/host.jsonl",
+    options = ["--saved-state-dir", ".mailbox/cli", "--report-file", ".mailbox/host.jsonl",
                "--if-worktree", json.loads(identity.stdout)["worktree_id"],
                "--ownership-state-dir", registry.relative_to(ROOT).as_posix()]
+    sample_path = registry / wake_observation_name(origin, tenant, role)
+
+    def sample(after=0):
+        try:
+            row = json.loads(sample_path.read_bytes())["observation"]
+        except FileNotFoundError:
+            return None
+        wake = row["wake"]
+        return row if row["observed_tick"] > after and ready_owner_wake(wake) else None
+
+    cli("connect", f"{origin}/onboarding?tenant_id={tenant}", "--enroll", alias, "--save-only")
+    try:
+        if foreground:
+            command = [sys.executable, "-B", scripts / "supervise_mailboxes.py", "--worktree", *options]
+            with ExitStack() as owner:
+                restart = owner.enter_context(local_supervisor(command, workspace, env, private / "supervisor.log",
+                                                               extra_arguments=("--interval", "0.5")))
+                yield sample, restart, owner.close
+        else:
+            with registered_owner(scripts, workspace, private, env, options) as (restart, stop):
+                yield sample, restart, stop
+    finally:
+        cli("listener", "stop", f"--as={alias}")
+        wait_for(lambda: not json.loads(cli("listener", "status", "--stream", "--owner", f"--as={alias}"))["owned"],
+                 "the detached owning fixture listener to leave")
+
+
+@contextmanager
+def registered_owner(scripts, workspace, private, env, options):
+    command = [sys.executable, "-B", scripts / "reconcile_mailbox_launch_agent.py", *options]
     label = "org.reasonbraid.mailbox-host." + sha256(os.fsencode(workspace)).hexdigest()[:20]
     target = f"gui/{os.geteuid()}/{label}"
     definition = Path.home() / "Library" / "LaunchAgents" / f"{label}.plist"
     (private / "launchd-label").write_text(label + "\n", encoding="utf-8")
-    sample_path = registry / wake_observation_name(origin, tenant, role)
 
     def reconcile(*options):
         result = subprocess.run([*command, *options], cwd=workspace, env=env, capture_output=True,
@@ -120,32 +149,18 @@ def registered_owner(rb, workspace, registry, origin, tenant, role, alias):
         wait_for(lambda: (current := pid()) is not None and current != original,
                  "the replacement registered mailbox supervisor", timeout=30)
 
-    def sample(after=0):
-        try:
-            row = json.loads(sample_path.read_bytes())["observation"]
-        except FileNotFoundError:
-            return None
-        wake = row["wake"]
-        return row if row["observed_tick"] > after and ready_owner_wake(wake) else None
-
     def stop():
         require(reconcile("--remove") == "removed" and launchctl("print", target).returncode == NATIVE_NO_SERVICE
                 and not definition.exists(), "The exact owner fixture registration was not removed")
 
     require(not definition.exists() and launchctl("print", target).returncode == NATIVE_NO_SERVICE,
             "The mailbox owner fixture label is already in use")
-    cli("connect", f"{origin}/onboarding?tenant_id={tenant}", "--enroll", alias, "--save-only")
     try:
         require(reconcile() == "loaded", "The host did not load the owning supervisor")
-        yield sample, restart, stop
+        yield restart, stop
     finally:
-        try:
-            if definition.exists():
-                stop()
-        finally:
-            cli("listener", "stop", f"--as={alias}")
-            wait_for(lambda: not json.loads(cli("listener", "status", "--stream", "--owner", f"--as={alias}"))["owned"],
-                     "the detached owning fixture listener to leave")
+        if definition.exists():
+            stop()
 
 
 def ready_owner_wake(wake):
@@ -153,7 +168,7 @@ def ready_owner_wake(wake):
             and wake.get("owned") is True and wake.get("stream") == "ready")
 
 
-def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_owner=False):
+def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_owner=False, foreground=False):
     state, queue, legacy, previous = (work / name for name in ("mailbox", "queue", "legacy", "previous"))
     for path in (state, queue, legacy, previous):
         path.mkdir(mode=0o700)
@@ -1149,8 +1164,8 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                 if live_owner:
                     native_registry = work / "native-owned-registry"
                     native_registry.mkdir(mode=0o700)
-                    owner_context = registered_owner(rb, work / "native-owned-worktree", native_registry,
-                                                     origin, tenant, allowed, owner_alias)
+                    owner_context = owning_supervisor(rb, work / "native-owned-worktree", native_registry,
+                                                       origin, tenant, allowed, owner_alias, foreground=foreground)
                 registry_option = ("--ownership-state-dir", native_registry.relative_to(ROOT).as_posix())
                 incoming[:] = [message(allowed, terms)]
                 native_source = incoming[0]["message_id"]
@@ -1251,11 +1266,20 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                     observation = status["observation"]
                     return observation if status["writer_active"] and status["fresh"] and predicate(observation) else None
 
+                def foreground_job(job, directory, fingerprint):
+                    return local_supervisor([*job["ProgramArguments"], "--if-queue", fingerprint], ROOT, render_env,
+                                            directory / "process.log", extra_arguments=(), shutdown_timeout=15)
+
                 boot = native_boot_session()
                 native_wake = {"state": "observed", "managed": False, "owned": False, "stream": None}
                 if not live_owner:
                     publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
-                if registered_dispatcher:
+                if foreground:
+                    with open_ownership_store(ack_queue, identify_volume=False) as store:
+                        fingerprint = coordinator_directory_fingerprint(store.root, store.directory)
+                    pressure_context = foreground_job(pressure_job, pressure_work, fingerprint)
+                    dispatcher_context = foreground_job(dispatcher_job, dispatcher_work, fingerprint)
+                elif registered_dispatcher:
                     dispatcher_path = launch_agents / f'{dispatcher_job["Label"]}.plist'
                     require("requires its matching registered pressure monitor"
                             in registered_command(dispatcher_job, *fixture_options, expected=2)
@@ -1406,16 +1430,21 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                                         "Retiring the route blocked exact dispatcher removal or affected the monitor")
                             finally:
                                 retired.replace(state_file)
-                for job in (pressure_job, dispatcher_job):
-                    registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
-                    require(not registration.exists()
-                            and launchctl("print", f'{domain}/{job["Label"]}').returncode == NATIVE_NO_SERVICE,
-                            "A native coordinator fixture job remained registered")
-                print("launchd restarted the dispatcher with its exact current grant and fresh status.")
+                if foreground:
+                    snapshot = invoke("--status", destination=ack_queue)
+                    require(not snapshot["writer_active"], "The foreground dispatcher writer survived teardown")
+                    print("Foreground processes verified the owner and dispatcher handoff without login registration.")
+                else:
+                    for job in (pressure_job, dispatcher_job):
+                        registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
+                        require(not registration.exists()
+                                and launchctl("print", f'{domain}/{job["Label"]}').returncode == NATIVE_NO_SERVICE,
+                                "A native coordinator fixture job remained registered")
+                    print("launchd restarted the dispatcher with its exact current grant and fresh status.")
                 if registered_dispatcher:
                     print("The installer required the matching pressure monitor and preserved the native grant and receipt.")
                 if live_owner:
-                    print("The separate registered mailbox supervisor published real wake evidence across restarts.")
+                    print("The separate mailbox supervisor published real wake evidence across restarts.")
                     print("When publication ceased, evidence expired while the exact grant and receipt remained held.")
         finally:
             stopping_owner_stream.set()
@@ -1431,10 +1460,13 @@ if __name__ == "__main__":
     mode.add_argument("--reconcile-native-dispatcher", action="store_true", help="qualify the normal registration of both fixture jobs")
     mode.add_argument("--native-owner-registry", action="store_true",
                       help="qualify a separate registered mailbox publisher with the registered dispatcher")
+    mode.add_argument("--foreground-owner-registry", action="store_true",
+                      help="qualify the same runtime handoff without login registration")
     args = parser.parse_args()
     registered = args.reconcile_native_dispatcher or args.native_owner_registry
-    if (args.native_dispatcher or registered) and sys.platform != "darwin":
+    if (args.native_dispatcher or registered or args.foreground_owner_registry) and sys.platform != "darwin":
         parser.error("The native dispatcher probe requires macOS.")
     os.umask(0o077)
     probe(Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target"))),
-          args.native_dispatcher or registered, registered_dispatcher=registered, live_owner=args.native_owner_registry)
+          args.native_dispatcher or registered or args.foreground_owner_registry, registered_dispatcher=registered,
+          live_owner=args.native_owner_registry or args.foreground_owner_registry, foreground=args.foreground_owner_registry)

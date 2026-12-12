@@ -2085,6 +2085,12 @@ rb mailbox listener status --stream --harness --as "$LOCAL_ROLE"
 In this state, the stream is `ready`, the native pairing is `matching`
 and `codex_wake.hold_reason` is `paused`.
 
+The host enabled the first scoped live test after the mailbox accepted one
+self-addressed coordination message. The original ready worker reported
+`thread_held` while this Codex turn was active. The interim wait returned
+that same message. The managed receipt remains the check for whether the
+listener wakes the thread when it becomes idle.
+
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant
 above and a socket in that worktree.

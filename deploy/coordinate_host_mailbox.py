@@ -218,9 +218,19 @@ def admit_bound(db, wanted, terms, authority, allowed):
 def admit(args, state_directory):
     wanted = args.message_id
     allowed = set(args.allow_role)
-    with pinned_mailbox(args, "inbox inspection") as (executable, authority, env, recheck):
+    with (pinned_mailbox(args, "inbox inspection") as (executable, authority, env, recheck),
+          coordinator_scope(state_directory) as (_, directory),
+          pin_queue_identity() as (verify, _)):
+        scope = directory.check()
+        database_seen = False
+
+        def verify_queue(root_fd, directory_fd, database_fd):
+            nonlocal database_seen
+            verify(root_fd, directory_fd, database_fd)
+            database_seen = True
+
         def replay():
-            with queue_database(state_directory, change=False) as db:
+            with queue_database(state_directory, change=False, expected_scope=scope, check_identity=verify_queue) as db:
                 result = saved_intake(db, wanted, authority, allowed)
                 if result is not None:
                     recheck()
@@ -239,7 +249,10 @@ def admit(args, state_directory):
             return prior
         terms = request_terms(message, wanted, allowed)
         recheck()
-        with queue_database(state_directory, change=True, create=True) as db:
+        with queue_database(state_directory, change=True, create=not database_seen, initialize=True,
+                            expected_scope=scope, check_identity=verify_queue) as db:
+            if db is None:
+                raise ValueError("The pinned host coordinator store is unavailable.")
             recheck()
             result = admit_bound(db, wanted, terms, authority, allowed)
             recheck()

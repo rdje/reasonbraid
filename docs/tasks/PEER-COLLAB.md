@@ -52176,6 +52176,26 @@ silently promoted.
                       persist and retry safely across process loss, including
                       when the ReasonBraid agent itself stops. Keep review
                       and the next permitted action with the operator.
+                  - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5`
+                    Status: `pending` — detect a typed stop in the host monitor, including ReasonBraid's own session.
+                    Owner: engineering, high-priority interruption detection after the director's December 12 report.
+                    Evidence: the director reported that a `cyberPolicy`
+                      alert interrupted the ReasonBraid agent during
+                      coordinator verification. The existing bounded
+                      exact-turn observation relies on a supplied
+                      association. The current report awaits an authorized
+                      native thread and turn observation.
+                    Acceptance: obtain the typed event through the
+                      authorized harness interface and persist a
+                      deduplicated interruption for its exact session and
+                      turn from an independent host process. Keep a report
+                      pending when the source has no reliable identity.
+                      Enrich the event with authoritative task and review
+                      information when available. Qualify operator
+                      notification and, where the harness permits and the
+                      operator has authorized it, one diagnostic turn.
+                      Keep stopped actions held for review and preserve
+                      the same boundary for every supported harness.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -55183,6 +55203,15 @@ silently promoted.
                           agents and their parent apps, and the two exact job
                           lookups were absent after cleanup. The available log
                           did not connect the Python notice to a job.
+                        Follow-up: around 13:19 UTC on December 12 the
+                          director reported the named `ReasonBraid Host`
+                          background advisory. The three current fixture
+                          labels and both earlier pair labels returned
+                          launchd exit 113. No ReasonBraid job appeared in
+                          the login-domain listing. The recent activity log
+                          provided no attribution for the notification.
+                          The named and Python advisories are distinct
+                          reported events.
                         Acceptance: correlate the specific advisory with the
                           process and its registration. Fix any ReasonBraid
                           job still generating the generic notice and confirm
@@ -57170,13 +57199,24 @@ silently promoted.
                 already accepted request after acknowledgement, and keep all new
                 requests dependent on verified inbox content.
             - ID: `PEER-COLLAB.6.6.1.2.2.5`
-              Status: `pending` — preserve the exact queue through manual request intake.
-              Owner: engineering, coordinator mailbox intake after report scope.
+              Status: `done` — preserved the exact queue through manual request intake and first-use initialization.
+              Owner: engineering, REASONBRAID-REPAIR-2300 after clean `4c4c5eee8`.
               Scope: the single-message intake opens its queue before and
                 after the mailbox read. Verify a replacement during that
                 read through the normal command. Preserve first-request
                 initialization and a concurrent accepted replay in the
                 original directory while refusing a replacement scope.
+              Reproduction: rotate two empty fixture directories while
+                `deploy/probe_host_coordinator_mailbox.py` serves the
+                authenticated request page. Unfixed intake initializes
+                the replacement directory and stores the first request
+                there instead of refusing the changed scope.
+              Impact: a handoff while intake waits for the mailbox can
+                send a new reservation request to a different queue.
+              Evidence: the documented probe refused a replaced directory,
+                a copied database and a removed database without writing
+                a replacement. Fresh initialization and exact accepted
+                replay continued to work.
         - ID: `PEER-COLLAB.6.6.1.3`
           Status: `active` — supervise the coordinator across host restart and qualify shared use.
           Owner: engineering, native host service and fleet qualification.
@@ -58010,7 +58050,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.2.2.5` | `pending` | Guard manual request intake across an inbox read while preserving initialization and replay. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5` | `pending` | Detect typed policy interruptions independently of the affected agent and keep review authority. |
+| 1ops85 | `PEER-COLLAB.6.6.1.2.2.5` | `done` | Manual intake refuses a changed queue and preserves valid initialization and replay. |
 | 1ops84 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3` | `done` | Manual reports refuse a replacement queue. Historical replies preserve the exact old and later grants. |
 | 1vis2 | `PEER-COLLAB.4.6.2.6.4.2.2.3` | `done` | Verified hosted exact visibility and the linked retained-transition behavior. |
 | 1ops83 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Reuse the retained fixture after operator approval of its macOS Removable Volumes prompt. |
@@ -106939,3 +106980,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The foreground owner and dispatcher recovered the same grant and notice. After verified workload completion the historical start and release replies remained attached to that grant. The prior release and native evidence were preserved, an outsider's reply stayed unacknowledged, and the successor remained the holder.
 - [x] **LOCKSTEP** — The CLI chapter describes the report's physical queue scope alongside late-reply and lifecycle behavior. Manual request intake is owned under `PEER-COLLAB.6.6.1.2.2.5`.
 - Commit: REASONBRAID-REPAIR-2299 (leaf PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3).
+
+## Change record — PEER-COLLAB.6.6.1.2.2.5
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2300 | Keep single-request intake on the original coordinator queue
+- Behavior: Manual request intake retains the exact queue directory and any existing database while fetching a verified request. A replaced directory, copied database or removed pinned database is refused. A genuine first request can still initialize the original directory or its original empty database.
+- Limits: Verified with a disposable coordinator queue, loopback mailbox and linked CLI. This covers single-message intake and its replay, independent of production fleet activation.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCTION** — The exact command reopened a path after reading the inbox without preserving the selected directory. The unfixed probe swapped an empty fixture directory during the read and the first request was accepted into the replacement.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` passed. Intake refused replacement of the original directory and database, and left the path empty when the pinned database was removed. It initialized both a new database and a pre-existing empty one under the original scope.
+- [x] **NO REGRESSION** — The linked probe preserved concurrent accepted replay, replay after the source left the waiting inbox, mailbox rebind refusal, exact holder reports and dispatcher recovery.
+- [x] **LOCKSTEP** — The CLI chapter describes queue identity and first-request initialization. The next frontier tracks the reported policy interruption under `PEER-COLLAB.7.3.1.2.6.6.3.2.5`.
+- Commit: REASONBRAID-REPAIR-2300 (leaf PEER-COLLAB.6.6.1.2.2.5).

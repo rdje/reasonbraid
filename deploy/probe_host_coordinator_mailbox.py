@@ -202,9 +202,12 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
     shared_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
     scheduled_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}"}
     rebind = Event()
-    rotate_report_queue = Event()
-    original_report_store = work / "original-report.sqlite3"
-    replacement_report_store = work / "replacement-report.sqlite3"
+    rotate_queue_directory = Event()
+    original_queue_directory = work / "original-queue"
+    replacement_queue_directory = work / "replacement-queue"
+    rotate_queue_database = Event()
+    original_queue_database = work / "original-queue.sqlite3"
+    replacement_queue_database = work / "replacement-queue.sqlite3"
     state_file = state / "state.json"
     dispatching = Event()
     inbox_outage = Event()
@@ -261,10 +264,15 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                     replacement.write_text(saved_state(origin, outsider), encoding="utf-8")
                     replacement.replace(state_file)
                     rebind.clear()
-                if rotate_report_queue.is_set():
-                    rotate_report_queue.clear()
-                    (queue / DATABASE).replace(original_report_store)
-                    replacement_report_store.replace(queue / DATABASE)
+                if rotate_queue_directory.is_set():
+                    rotate_queue_directory.clear()
+                    queue.replace(original_queue_directory)
+                    replacement_queue_directory.replace(queue)
+                if rotate_queue_database.is_set():
+                    rotate_queue_database.clear()
+                    (queue / DATABASE).replace(original_queue_database)
+                    if replacement_queue_database.exists():
+                        replacement_queue_database.replace(queue / DATABASE)
             else:
                 self.send_error(400)
                 return
@@ -408,12 +416,50 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
             require("changed during inbox inspection" in intake(good, expected=2) and not (queue / DATABASE).exists(),
                     "A mailbox rebound during the inbox read still wrote the queue")
             state_file.write_text(original, encoding="utf-8")
+            replacement_queue_directory.mkdir(mode=0o700)
+            rotate_queue_directory.set()
+            try:
+                replaced = intake(good, expected=2)
+                require("directory changed" in replaced
+                        and not any(queue.iterdir()) and not any(original_queue_directory.iterdir()),
+                        "Manual intake initialized a different queue directory")
+            finally:
+                rotate_queue_directory.clear()
+                if original_queue_directory.exists():
+                    queue.replace(replacement_queue_directory)
+                    original_queue_directory.replace(queue)
+
             pages.clear()
             accepted = intake(good)
             require(pages == [None, "second"] and accepted["source_message"] == good["message_id"]
                     and accepted["request"]["role"] == allowed and accepted["request"]["grant_id"] is None
                     and accepted["request"]["pausable"] and not accepted["replayed"],
                     "The accepted request lost its exact source, sender, or terms")
+            follow_up = message(allowed, terms)
+            incoming.append(follow_up)
+            accepted_store = (queue / DATABASE).read_bytes()
+            for copy_database in (True, False):
+                if copy_database:
+                    replacement_queue_database.write_bytes(accepted_store)
+                rotate_queue_database.set()
+                try:
+                    replaced = intake(follow_up, expected=2)
+                    current_store = (queue / DATABASE).read_bytes() if (queue / DATABASE).exists() else None
+                    require("pinned host coordinator store" in replaced
+                            and original_queue_database.read_bytes() == accepted_store
+                            and current_store == (accepted_store if copy_database else None),
+                            "Manual intake changed or reinitialized a replaced database")
+                finally:
+                    rotate_queue_database.clear()
+                    if original_queue_database.exists():
+                        original_queue_database.replace(queue / DATABASE)
+            empty_queue = work / "empty-db-intake"
+            empty_queue.mkdir(mode=0o700)
+            (empty_queue / DATABASE).touch(mode=0o600)
+            initialized = intake(follow_up, destination=empty_queue.relative_to(ROOT).as_posix())
+            require(initialized["source_message"] == follow_up["message_id"] and not initialized["replayed"],
+                    "Manual intake could not initialize its original empty database")
+            incoming.remove(follow_up)
             incoming.remove(good)
             pages.clear()
             accepted_store = (queue / DATABASE).read_bytes()
@@ -545,18 +591,18 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                     "An out-of-order or mismatched report acted on the holder")
             ordinary_deadline = allocation["expected_end"]
             queue_contents = (queue / DATABASE).read_bytes()
-            replacement_report_store.write_bytes(queue_contents)
-            rotate_report_queue.set()
+            replacement_queue_database.write_bytes(queue_contents)
+            rotate_queue_database.set()
             try:
                 replaced = apply_report(first_start, expected=2, observed_at=ordinary_deadline)
                 require("pinned host coordinator store changed" in replaced
-                        and original_report_store.read_bytes() == queue_contents
+                        and original_queue_database.read_bytes() == queue_contents
                         and (queue / DATABASE).read_bytes() == queue_contents,
                         "A holder reply changed a copied queue or its original")
             finally:
-                rotate_report_queue.clear()
-                if original_report_store.exists():
-                    original_report_store.replace(queue / DATABASE)
+                rotate_queue_database.clear()
+                if original_queue_database.exists():
+                    original_queue_database.replace(queue / DATABASE)
             started = apply_report(first_start, observed_at=ordinary_deadline)
             require(started["action"] == "start" and started["report_message"] == first_start["message_id"]
                     and started["request"]["started_at"] == ordinary_deadline and not started["replayed"]

@@ -216,13 +216,13 @@ def pin_queue_identity():
 
 
 @contextmanager
-def queue_database(state_dir, *, change, create=False, expected_scope=None, check_identity=None):
+def queue_database(state_dir, *, change, create=False, initialize=False, expected_scope=None, check_identity=None):
     path = local_path(state_dir)
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path, path / DATABASE, *(path / name for name in SIDECARS))
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
             if expected_scope is not None and not os.path.samestat(expected_scope, directory.check()):
-                raise ValueError("The pressure writer's directory changed.")
+                raise ValueError("The host coordinator directory changed.")
             flags = os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
             flags |= os.O_RDWR | os.O_CREAT if create else os.O_RDONLY
             try:
@@ -257,7 +257,7 @@ def queue_database(state_dir, *, change, create=False, expected_scope=None, chec
                         version = db.execute("PRAGMA user_version").fetchone()[0]
                         original_version = version
                         if version == 0 and not db.execute("SELECT 1 FROM sqlite_schema").fetchone():
-                            if create:
+                            if create or initialize:
                                 db.execute(TABLE)
                                 db.execute(f"CREATE UNIQUE INDEX one_held_grant ON requests((1)) WHERE {HELD}")
                                 version = 1

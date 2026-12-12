@@ -4226,8 +4226,14 @@ for additional authorized peers. Optional request fields are the Booleans
 explicit UTC offset. Set `shared` to `true` for compatible work. The
 default requests an exclusive window.
 Intake reads the pinned mailbox, verifies its binding again, and admits
-the server-recorded sender only when approved. A repeat of the same
-message returns the accepted queue entry with its current recorded state.
+the server-recorded sender only when approved. It holds the original
+queue directory and any existing database across that read. The first
+request can initialize a database in that directory. If the directory is
+replaced, or an existing database is replaced or removed, intake refuses
+the request.
+
+A repeat of the same message returns the accepted queue entry with its
+current recorded state.
 After the message is acknowledged, the same command can retrieve that
 entry from the queue. Replay verifies the same mailbox binding,
 coordinator role, tenant and current peer allowlist. The queue retains

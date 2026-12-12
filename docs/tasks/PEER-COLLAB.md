@@ -55151,8 +55151,8 @@ silently promoted.
                       `profile_required`; the interim wait and policy
                       observer remain running.
                   - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.2`
-                    Status: `pending` — admit the exact live Codex runtime endpoint for the managed wake profile.
-                    Owner: engineering, native endpoint admission for the current ReasonBraid worktree.
+                    Status: `done` — verified the exact live Codex runtime endpoint and installed the paused wake profile.
+                    Owner: engineering, REASONBRAID-REPAIR-2340 after clean `edf90bccf`.
                     Acceptance: use the stock App Server's verified
                       endpoint for the exact saved thread and worktree.
                       Keep project configuration repository-relative and
@@ -55161,6 +55161,26 @@ silently promoted.
                       behavior and reject unrelated native endpoints. Keep
                       the live wake authority held while qualifying its
                       endpoint.
+                    Qualification: the checkout-owned private runtime
+                      alias resolved to the same protected, owned native
+                      socket as the stock daemon advertisement. The
+                      ordinary query through that alias read `running`
+                      for the exact thread. The same worker accepted the
+                      matching paused profile and retained verified
+                      supervision. The profile and saved grant kept the
+                      repository-relative alias and workspace.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.3`
+                    Status: `pending` — verify one live automatic Codex wake through the matched profile.
+                    Owner: engineering, first exact live arrival in the current ReasonBraid thread.
+                    Acceptance: enable the scoped grant for an exact
+                      self-addressed test message after verifying an empty
+                      inbox and the matched native pairing. Confirm the
+                      server's exact returned message ID. Let the active
+                      Codex turn complete so the managed listener can
+                      act at ordinary idle. Require the exact message's
+                      managed wake receipt and unchanged listener owner
+                      before acknowledging the test. Keep the interim
+                      wait and observer until repeat delivery qualifies.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58801,7 +58821,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.2` | `pending` | Admit the exact stock Codex runtime endpoint to the live ReasonBraid wake profile. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3` | `pending` | Verify one exact live arrival settles through the matched managed wake profile at ordinary idle. |
+| 1ops96 | `PEER-COLLAB.7.3.1.9.7.2.8.4.2` | `done` | The existing ready worker accepted the paused live profile and verified the exact native pairing. |
 | 1ops95 | `PEER-COLLAB.7.3.1.9.7.2.8.3` | `done` | The ordinary command verified the live role's own Codex thread and preserved peer lookup and native scope. |
 | 1ops94 | `PEER-COLLAB.7.3.1.9.7.2.8.4.1` | `done` | The checkout listener replaced the old worker and supervisor under the same exact live enrollment. |
 | 1ops93 | `PEER-COLLAB.7.3.1.9.7.2.8.2` | `done` | The live exact role and thread were verified, with its older ready worker and missing wake profile identified. |
@@ -108251,3 +108272,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same linked test passed the peer lookup, mismatched native workspace and thread, native status and metadata privacy controls. The live checkout query left the existing ready and verified listener, interim wait and independent observer in service.
 - [x] **LOCKSTEP** — The CLI chapter describes the own-role command and its canonical identity check. The harness chapter records the working native state observation.
 - Commit: REASONBRAID-REPAIR-2339 (leaf PEER-COLLAB.7.3.1.9.7.2.8.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2340 | Install the exact paused live Codex wake profile
+- Behavior: The existing ReasonBraid mailbox worker accepts an exact stock Codex pairing. The paused profile and installed grant refer to the private worktree alias and workspace by relative paths. The generated alias resolves to the stock daemon's owned protected OS runtime socket. Native access uses that existing transport, which is an operating-system dependency outside the project volume.
+- Limits: The grant is paused and permits only the original role as sender and one ordinary message kind for the first live test. The existing listener, interim wait and policy observer remain in service. Live idle delivery retains its own task.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The live stock daemon advertised an alias outside this worktree. A private generated worktree alias supplies the same verified native endpoint through the existing managed Codex admission.
+- [x] **ADDRESSED / FOCUSED CHECK** — The ordinary `session-state` query through the worktree alias verified the exact live thread. `rb mailbox listener save-wake-profile --as reasonbraid-codex-main --harness codex` and `listener reconcile` installed a grant whose saved pairing paths are relative. Health reported verified enrollment and a matching native pairing. Status reported `ready`, the original worker and the `paused` hold.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control` passed with the rebuilt CLI, including refusal of an unrelated socket and exact recovery through the existing worktree-local configuration.
+- [x] **LOCKSTEP** — The harness chapter explains the generated runtime alias, relative profile and paused readiness, and keeps live delivery pending.
+- Commit: REASONBRAID-REPAIR-2340 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.2).

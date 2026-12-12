@@ -54966,7 +54966,7 @@ silently promoted.
                           displayed macOS advisory and coordinator and
                           watcher services as separate qualification.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3`
-                        Status: `active` — registration and identity are verified, and the native pressure run awaits volume approval.
+                        Status: `done` — verified named registration, volume approval, native pressure restart, and retirement.
                         Owner: engineering, native acceptance with the host operator.
                         Acceptance: use a single isolated bundle and private
                           queue to verify native approval status, display
@@ -54983,8 +54983,8 @@ silently promoted.
                             cleanup even if the operating system needs a
                             separate removable-volume permission.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2`
-                          Status: `blocked` — macOS requires Removable Volumes approval for ReasonBraid Host.
-                          Owner: engineering with the host operator.
+                          Status: `done` — verified startup, restart, and exact removal after macOS volume approval.
+                          Owner: engineering, REASONBRAID-REPAIR-2286 after clean `a75d6363d`.
                           Acceptance: with the operator ready to grant
                             the named app access to the repository volume,
                             repeat the original isolated registration.
@@ -54999,6 +54999,14 @@ silently promoted.
                             pressure-sample freshness independently of
                             login-registration state. Preserve the operator's
                             normal privacy and background controls.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4`
+                        Status: `pending` — extend the named host bundle to the coordinator dispatcher.
+                        Owner: engineering, named coordinator rollout after pressure writer qualification.
+                        Acceptance: prepare the named dispatcher alongside
+                          the pressure writer with the same pinned checkout
+                          and queue. Preserve the mailbox and registry
+                          scope, approval state, and independent health.
+                          Verify on a private fixture before rollout.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57801,7 +57809,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `blocked` | The pressure run and restart require the operator to approve macOS Removable Volumes access for ReasonBraid Host. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4` | `pending` | Extend named startup and independent health to the pinned coordinator dispatcher. |
+| 1ops70 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `done` | After volume approval, launchd started and replaced the named pressure writer and its original queue advanced. |
 | 1ops69 | `PEER-COLLAB.7.3.1.9.7.4.4.6.2` | `done` | Stock Kimi Code 2.10.0 passed saved-session wake, exit and resume. The retained 2.9.0 control also passed. |
 | 1ops68 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3` | `done` | The bundle explains volume access and reports pressure-sample freshness separately from native registration. |
 | 1ops67 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1` | `done` | macOS registered the exact service under ReasonBraid Host and removed it; its privacy prompt prevented a pressure sample. |
@@ -106546,3 +106555,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same retained probe exited 0 with the existing stock 2.9.0 binary. The 2.10.0 `--linked` probe exited 0 and verified `/exit`, `/quit`, `/new`, paired resume, queued messages and manual-stop preservation.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the enrolled and retained routes, version coverage and the upstream boundary.
 - Commit: REASONBRAID-REPAIR-2285 (leaf PEER-COLLAB.7.3.1.9.7.4.4.6.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2286 | Verify named pressure startup and restart after macOS volume approval
+- Behavior: The same prepared ReasonBraid Host bundle started its pressure writer after the operator approved removable-volume access. The writer published fresh pressure at cap 84 and ceiling 88, and launchd replaced its process on SIGTERM. The replacement advanced the original private queue's sample.
+- Limits: Single isolated login service and queue. Named dispatcher and watcher rollout remain pending. The qualification reused the previously prepared bundle to retain its exact identity.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The initial service was enabled but produced no sample while macOS awaited Removable Volumes consent. Retrying the identical service after the operator approved isolated volume access verified the startup dependency.
+- [x] **ADDRESSED / FOCUSED CHECK** — The original fixture's `ReasonBraidHost register` and repeated `register` exited 0 and returned `enabled`, first changed and then unchanged. `coordinate_host.py pressure --last` reported a fresh sample at the expected cap. `launchctl kill SIGTERM` exited 0 for the exact label. Native PID replacement and a six-second advance of the original queue sample were observed.
+- [x] **NO REGRESSION** — `ReasonBraidHost unregister` and its repeat exited 0 and returned `not_registered`, with only the first changing state. An independent `launchctl print` exited 113 for the exact label.
+- [x] **LOCKSTEP** — Deployment records the measured native runtime result and explains how to distinguish registration from sample freshness.
+- Commit: REASONBRAID-REPAIR-2286 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2).

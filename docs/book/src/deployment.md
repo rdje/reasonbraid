@@ -146,14 +146,14 @@ An already absent service returns `changed: false` on removal. Keep the
 original bundle and queue available while removing its registration.
 [Apple Service Management states](https://developer.apple.com/documentation/servicemanagement/smappservice/status-swift.enum)
 
-The named bundle currently covers the pressure writer. In the native
-fixture, macOS registered the service, showed the **ReasonBraid Host**
-background advisory and removed the exact registration. The external
-checkout volume required a separate Removable Volumes permission before
-the writer could start. The bundle explains that it reads the repository
-and writes pressure samples to the coordinator queue. An enabled service
-can still be waiting for access to its data. Native runtime restart and
-rollout of the coordinator and watcher remain pending.
+The named bundle currently covers the pressure writer. In the native fixture,
+macOS showed the **ReasonBraid Host** background advisory and requested
+separate Removable Volumes permission for the external checkout. After the
+operator approved access, the same bundle published a fresh pressure sample.
+Launchd replaced the writer after it received SIGTERM, and the replacement
+published a newer sample to the same queue. The test used an 84% configured
+cap under the 88% ceiling. The fixture was unregistered and its absence was
+verified. Rollout of the named dispatcher and watcher remains pending.
 [Apple removable-volume permission](https://developer.apple.com/documentation/bundleresources/information-property-list/nsremovablevolumesusagedescription)
 
 ## The programs and the runbook

@@ -290,6 +290,24 @@ approval catalog has been retired. The named bundle passed the foreground
 test with two isolated worktrees. Native fleet launch and live rollout
 remain pending.
 
+#### Verify the named host services together
+
+Run the combined foreground probe from the ReasonBraid checkout with a
+built `target/debug/rb`. It prepares one signed app and starts its pressure
+writer, dispatcher and fleet controller with a private fixture queue,
+registry, worktree and two loopback mailboxes.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py
+```
+
+The probe checks the 84% fixture cap under the 88% ceiling, an exact
+coordinator inbox read, and a ready fleet-managed listener. It restarts
+the dispatcher and compares the existing listener owner, fleet lease and
+pressure sample. It stops the fixture processes and verifies the absence
+of all three native registrations. The diagnostic directory stays under
+`target/`. Native login startup and restart have separate checks.
+
 ## The programs and the runbook
 
 ReasonBraid ships as a set of self-contained programs, listed below, and a

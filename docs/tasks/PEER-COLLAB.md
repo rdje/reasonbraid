@@ -55087,8 +55087,8 @@ silently promoted.
                           actual native approval and live migration tracked
                           separately.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10`
-                        Status: `pending` — verify the named coordinator and fleet together from one prepared app.
-                        Owner: engineering, integrated macOS host service qualification.
+                        Status: `done` — qualified the three named services together in foreground with exact role and queue continuity.
+                        Owner: engineering, REASONBRAID-REPAIR-2292 after clean `8fc003fb1`.
                         Acceptance: prepare one isolated fixture with the
                           pressure writer, dispatcher and fleet controller
                           in the same app. Exercise their shared same-volume
@@ -55096,6 +55096,15 @@ silently promoted.
                           independent diagnostics and exact cleanup. Keep a
                           reproducible fixture for later native registration,
                           restart, privacy approval and retirement.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11`
+                        Status: `pending` — equip the integrated fixture for exact native startup and recovery.
+                        Owner: engineering, named host runtime and approval qualification.
+                        Acceptance: extend the private three-service fixture
+                          to prepare and retain its exact native identities.
+                          Verify native registration, isolated role and queue
+                          readiness, independent restart and exact rollback
+                          when approval is available. Preserve normal macOS
+                          approval and leave production peers untouched.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57898,7 +57907,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10` | `pending` | Exercise the named coordinator and fleet from the same prepared app before native rollout. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11` | `pending` | Extend the integrated fixture to exact native startup, restart and cleanup. |
+| 1ops77 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10` | `done` | Three signed host services shared the expected scopes and survived independent dispatcher recovery in foreground. |
 | 1ops76 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9` | `done` | The named fleet app started two approved children and reported registry lease activity independently of native registration. |
 | 1ops75 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8` | `done` | The foreground controller kept ownership and operator stop through child and controller recovery and retired the exact withdrawn scope. |
 | 1ops74 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6` | `done` | The named watcher reused the exact listener through restart and preserved the operator stop in the foreground. |
@@ -106722,3 +106732,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Malformed approval retained the observable lease and prevented registration. The app refused a substituted registry and accepted an exact absent-job removal after approval retirement. The combined app retained independent pressure health. The existing two-worktree foreground-controller probe was rerun for its direct entry point.
 - [x] **LOCKSTEP** — CLI and deployment describe the named fleet commands, exact scope and independent health with native activation pending.
 - Commit: REASONBRAID-REPAIR-2291 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2292 | Verify the three named macOS host services together
+- Behavior: The integrated foreground probe builds one signed ReasonBraid Host bundle for pressure, mailbox dispatch and fleet supervision. It checks the configured queue and cap, exact coordinator read, shared physical registry and approved listener. It restarts the dispatcher independently and checks the retained fleet lease, pressure sample and listener owner before exact cleanup.
+- Limits: The test used two loopback mailboxes and one isolated enrolled worktree. It qualified the app's foreground entry points and left all three native labels absent. Native login scope and live rollout remain tracked separately.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Earlier testing qualified the named services separately or as pairs. The integrated fixture checks that the dispatcher and fleet can operate concurrently using the same prepared registry and pressure service.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py` exited 0 on macOS with the rebuilt checkout CLI. The app published pressure at cap 84 and ceiling 88, read the isolated coordinator mailbox and established a ready listener. The dispatcher PID changed and its observation advanced while the fleet lease, exact listener owner and pressure sample remained valid.
+- [x] **NO REGRESSION** — All three native labels returned absent before and after the probe. The fixture released the dispatcher lock, fleet lease and fixture listener. The authored probe regenerates its private fixture data under `target/`.
+- [x] **LOCKSTEP** — Deployment records the test command, scope and distinct native qualification boundary.
+- Commit: REASONBRAID-REPAIR-2292 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10).

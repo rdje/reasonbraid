@@ -74,26 +74,6 @@ fn approved_operator(path: &Path) -> Result<Option<AgentRoleId>, CliError> {
     decode_operator(MailboxRecord::read_current(&approval)?)
 }
 
-fn lock_route(
-    path: &Path,
-    role: &PrincipalRef,
-) -> Result<Option<(MailboxRecord, AgentRoleId)>, CliError> {
-    let approval = OperatorAlertHarness::Claude.approval_record(path);
-    if MailboxRecord::read_current(&approval)?.is_none() {
-        return Ok(None);
-    }
-    let record = MailboxRecord::open_with_observers(&approval)?;
-    let Some(operator) = decode_operator(record.load()?)? else {
-        return Ok(None);
-    };
-    if operator.to_string() == role.id {
-        return Err(CliError::usage(
-            "Choose a separate operator mailbox for the alert.".into(),
-        ));
-    }
-    Ok(Some((record, operator)))
-}
-
 fn receipt_path(path: &Path, digest: &str) -> PathBuf {
     path.join("claude-refusal-deliveries").join(digest)
 }
@@ -138,9 +118,11 @@ pub async fn deliver_refusal(
             "Alert is absent from the retained Claude Code refusals.".into(),
         ));
     }
-    let (_approval, operator) = lock_route(&path, &role)?.ok_or_else(|| {
-        CliError::usage("This role has no approved Claude Code alert operator.".into())
-    })?;
+    let (_approval, operator) = OperatorAlertHarness::Claude
+        .lock_route(&path, &role)?
+        .ok_or_else(|| {
+            CliError::usage("This role has no approved Claude Code alert operator.".into())
+        })?;
     let message_id = send(&path, &api, &role, operator, alert_id).await?;
     Ok(json!({"harness":"claude_code","alert_id":alert_id,"message_id":message_id}).to_string())
 }
@@ -152,8 +134,9 @@ async fn send_next(
     saved: &StoredPrincipal,
     approved: AgentRoleId,
 ) -> Result<Outcome, CliError> {
-    let Some((_approval, operator)) =
-        lock_route(path, role)?.filter(|(_, current)| *current == approved)
+    let Some((_approval, operator)) = OperatorAlertHarness::Claude
+        .lock_route(path, role)?
+        .filter(|(_, current)| *current == approved)
     else {
         return Err(CliError::state(
             "The approved Claude Code alert operator changed.".into(),

@@ -368,6 +368,191 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
+async fn dsh_refusal_delivery_recovers_exact_operator_receipt() {
+    use sha2::{Digest, Sha256};
+    use std::io::Write;
+    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+
+    let fixture = Fixture::new();
+    let state_dir = fixture.0.join("state");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let sender = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
+    let operator = AgentRoleId::new();
+    let mut state = StateFile {
+        version: 3,
+        ..StateFile::default()
+    };
+    state.principals.insert(
+        "worker".into(),
+        StoredPrincipal {
+            kind: "role".into(),
+            id: sender.clone(),
+            tenant: tenant.clone(),
+            server: Some(base.clone()),
+        },
+    );
+    state.save(&state_dir).unwrap();
+    let binding = format!("{:x}", Sha256::digest(json!([base, sender]).to_string()));
+    let retained = state_dir
+        .join("listeners")
+        .join(binding)
+        .join("dsh-native-interruption");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .recursive(true)
+        .create(&retained)
+        .unwrap();
+    std::fs::OpenOptions::new()
+        .mode(0o600)
+        .write(true)
+        .create_new(true)
+        .open(retained.join("state.json"))
+        .unwrap()
+        .write_all(
+            json!({
+                "event":{"session":"private-session","turn":23,"outcome":"content_refused"},
+                "observed_at":"2026-12-12T12:00:00Z",
+            })
+            .to_string()
+            .as_bytes(),
+        )
+        .unwrap();
+
+    let deliveries = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let origin = Router::new()
+        .route("/v1/messages/identity", get({
+            let sender = sender.clone();
+            move |headers: HeaderMap| {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], sender);
+                let identity = json!({"principal_id":sender,"tenant_id":tenant,"name":"worker"});
+                async move { Json(identity) }
+            }
+        }))
+        .route("/v1/directory/mailbox-peers/resolve", get({
+            let sender = sender.clone();
+            move |headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], sender);
+                async move {
+                    if query["name"] == "duty-operator" {
+                        (StatusCode::OK, Json(json!({"role_id":operator})))
+                    } else {
+                        (StatusCode::NOT_FOUND, Json(json!({
+                            "code":"not_found","message":"No addressable peer with that name.",
+                        })))
+                    }
+                }
+            }
+        }))
+        .route("/v1/messages", post({
+            let deliveries = deliveries.clone();
+            let sender = sender.clone();
+            move |headers: HeaderMap, Json(request): Json<Value>| {
+                assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], sender);
+                let deliveries = deliveries.clone();
+                let sender = sender.clone();
+                async move {
+                    assert_eq!(request["recipient_role"], json!(operator));
+                    assert_eq!(request["kind"], "other");
+                    let mut deliveries = deliveries.lock().await;
+                    if deliveries.is_empty() {
+                        deliveries.push(request);
+                        return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({
+                            "code":"temporarily_unavailable","message":"lost receipt",
+                        })));
+                    }
+                    assert_eq!(request, deliveries[0]);
+                    deliveries.push(request);
+                    (StatusCode::OK, Json(json!({
+                        "message_id":"msg_dsh_refusal_once","sender_id":sender,
+                        "recipient_role":operator,"kind":"other","reply_to":null,"replayed":true,
+                    })))
+                }
+            }
+        }));
+    let server = tokio::spawn(async move { axum::serve(listener, origin).await.unwrap() });
+
+    let list_args = ["mailbox", "listener", "dsh-refusals", "--as", "worker"];
+    let (ok, listed, err) = rb(&fixture, &base, &list_args).await;
+    assert!(ok, "{err}");
+    let report: Value = serde_json::from_str(&listed).unwrap();
+    let alert = report["alerts"][0]["alert_id"].as_str().unwrap();
+    let approve = async |destination: &str, harness: &str| {
+        rb(
+            &fixture,
+            &base,
+            &[
+                "mailbox",
+                "listener",
+                "policy-operator",
+                destination,
+                "--harness",
+                harness,
+                "--as",
+                "worker",
+            ],
+        )
+        .await
+    };
+    let deliver = async |alert: &str| {
+        let args: Vec<_> = list_args.into_iter().chain(["--deliver", alert]).collect();
+        rb(&fixture, &base, &args).await
+    };
+
+    for harness in ["codex", "claude"] {
+        let (ok, _, err) = approve("duty-operator", harness).await;
+        assert!(ok, "{err}");
+    }
+    let (ok, _, err) = approve("foreign-operator", "dsh").await;
+    assert!(!ok && err.contains("No addressable peer"), "{err}");
+    let (ok, _, err) = deliver(alert).await;
+    assert!(
+        !ok && err.contains("no approved DSH alert operator"),
+        "{err}"
+    );
+    let (ok, _, err) = approve("duty-operator", "dsh").await;
+    assert!(ok, "{err}");
+    let (ok, _, err) = deliver(&"a".repeat(64)).await;
+    assert!(
+        !ok && err.contains("absent from the retained DSH refusals"),
+        "{err}"
+    );
+    assert!(deliveries.lock().await.is_empty());
+
+    let (ok, _, err) = deliver(alert).await;
+    assert!(!ok && err.contains("lost receipt"), "{err}");
+    let (ok, receipt, err) = deliver(alert).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&receipt).unwrap(),
+        json!({"harness":"dsh","alert_id":alert,"message_id":"msg_dsh_refusal_once"})
+    );
+    let (ok, replay, err) = deliver(alert).await;
+    assert!(ok, "{err}");
+    assert_eq!(receipt, replay);
+    {
+        let posted = deliveries.lock().await;
+        assert_eq!(posted.len(), 2);
+        assert!(posted[0]["idempotency_key"]
+            .as_str()
+            .unwrap()
+            .starts_with("dsh-refusal-v1-"));
+        assert_eq!(
+            posted[0]["body"],
+            format!(
+            "ReasonBraid observed a DSH CONTENT_REFUSED for role {sender}. Retained alert {alert}."
+        )
+        );
+    }
+    let (ok, after, err) = rb(&fixture, &base, &list_args).await;
+    assert!(ok && after == listed, "{err}");
+    server.abort();
+    assert!(server.await.unwrap_err().is_cancelled());
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
 async fn claude_terminal_owns_the_exact_session_across_launches() {
     use std::io::Write;
     use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};

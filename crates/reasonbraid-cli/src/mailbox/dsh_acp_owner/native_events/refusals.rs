@@ -93,11 +93,7 @@ pub(in crate::mailbox) fn retain(
     Ok(())
 }
 
-pub(in crate::mailbox) fn list(
-    path: &Path,
-    role: &str,
-    frontend: Option<Retained>,
-) -> Result<Vec<Value>, CliError> {
+fn read(path: &Path, role: &str, frontend: Option<Retained>) -> Result<Journal, CliError> {
     // Read both latest records before history. Writers retain each refusal
     // in history before replacing its latest record.
     let acp = MailboxRecord::read_current(&path.join(RECORD))?
@@ -111,6 +107,24 @@ pub(in crate::mailbox) fn list(
     {
         journal.record(role, previous);
     }
+    Ok(journal)
+}
+
+pub(in crate::mailbox) fn contains(
+    path: &Path,
+    role: &str,
+    frontend: Option<Retained>,
+    alert_id: &str,
+) -> Result<bool, CliError> {
+    Ok(read(path, role, frontend)?.entries.contains_key(alert_id))
+}
+
+pub(in crate::mailbox) fn list(
+    path: &Path,
+    role: &str,
+    frontend: Option<Retained>,
+) -> Result<Vec<Value>, CliError> {
+    let journal = read(path, role, frontend)?;
     let mut entries: Vec<_> = journal.entries.into_iter().collect();
     entries.sort_by(|(left_id, left), (right_id, right)| {
         (left.observed_at, left_id).cmp(&(right.observed_at, right_id))

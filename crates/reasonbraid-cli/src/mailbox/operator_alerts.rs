@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 pub enum OperatorAlertHarness {
     Codex,
     Claude,
+    Dsh,
 }
 
 impl OperatorAlertHarness {
@@ -21,7 +22,29 @@ impl OperatorAlertHarness {
         path.join(match self {
             Self::Codex => "codex-policy-operator",
             Self::Claude => "claude-refusal-operator",
+            Self::Dsh => "dsh-refusal-operator",
         })
+    }
+
+    pub(super) fn lock_route(
+        self,
+        path: &Path,
+        role: &PrincipalRef,
+    ) -> Result<Option<(MailboxRecord, AgentRoleId)>, CliError> {
+        let approval = self.approval_record(path);
+        if MailboxRecord::read_current(&approval)?.is_none() {
+            return Ok(None);
+        }
+        let record = MailboxRecord::open_with_observers(&approval)?;
+        let Some(operator) = decode_operator(record.load()?)? else {
+            return Ok(None);
+        };
+        if operator.to_string() == role.id {
+            return Err(CliError::usage(
+                "Choose a separate operator mailbox for the alert.".into(),
+            ));
+        }
+        Ok(Some((record, operator)))
     }
 }
 

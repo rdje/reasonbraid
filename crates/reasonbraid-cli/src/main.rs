@@ -610,7 +610,11 @@ enum MailboxListenerCommand {
         deliver: Option<String>,
     },
     /// List this role's retained DSH refusal alerts as JSON.
-    DshRefusals,
+    DshRefusals {
+        /// Deliver one retained alert to the approved DSH operator.
+        #[arg(long)]
+        deliver: Option<String>,
+    },
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2596,13 +2600,25 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::DshRefusals,
-        }) => reasonbraid_cli::mailbox::list_dsh_refusals(
-            cfg,
-            &state,
-            as_.as_deref(),
-            explicit_server,
-        ),
+            command: MailboxListenerCommand::DshRefusals { deliver },
+        }) => match deliver {
+            Some(id) => {
+                reasonbraid_cli::mailbox::deliver_dsh_refusal(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    &id,
+                )
+                .await
+            }
+            None => reasonbraid_cli::mailbox::list_dsh_refusals(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+            ),
+        },
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

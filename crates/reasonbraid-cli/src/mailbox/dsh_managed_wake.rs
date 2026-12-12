@@ -34,6 +34,7 @@ use tokio::{
 };
 
 pub(super) mod frontend_events;
+pub(super) mod refusal_delivery;
 
 const CONFIG: &str = "dsh-managed-wake";
 const HEALTH: &str = "dsh-launcher";

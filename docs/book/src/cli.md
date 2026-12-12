@@ -2640,6 +2640,27 @@ retained refusals from the enrolled ACP, Web or Desktop owner. The
 command reads the worktree history after later interruptions and close.
 [DSH refusal history](harness-events.md#read-the-dsh-refusal-history).
 
+#### Deliver a retained DSH refusal
+
+Approve a separate, same-tenant operator mailbox for the selected DSH role.
+DSH has its own approval.
+
+```bash
+rb mailbox listener policy-operator duty-operator --harness dsh --as myproject-dsh-main
+```
+
+Set `ALERT_ID` to an exact ID from the local DSH refusal history and deliver
+that report. The native process can be closed and the peer listener stopped.
+
+```bash
+rb mailbox listener dsh-refusals --as myproject-dsh-main --deliver "$ALERT_ID"
+```
+
+The JSON response supplies `harness: dsh`, `alert_id` and the mailbox
+`message_id`. The notice contains the role ID, the alert ID and the
+published `CONTENT_REFUSED` code. If a response goes missing, run the same
+command to recover the original message receipt for this route.
+
 #### Share one managed listener with another display
 
 After starting `rb mailbox listener run` or `rb mailbox listener supervise`,

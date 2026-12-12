@@ -52783,11 +52783,16 @@ silently promoted.
                                 preserved the ACP alert's original ID
                                 and timestamp without duplicating it.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3`
-                              Status: `pending` — deliver an exact refusal to a separately approved DSH operator.
-                              Owner: engineering, operator routing and receipts.
+                              Status: `done` — verified exact DSH refusal delivery and saved receipt replay.
+                              Owner: engineering, REASONBRAID-REPAIR-2329 after clean `c70f369e8`.
                               Acceptance: use the exact retained alert
                                 and same-tenant approval. Repeated delivery
                                 recovers the original message receipt.
+                              Evidence: the linked CLI refused foreign
+                                destinations, unrelated approvals and
+                                an unknown alert. The isolated route
+                                recovered the original response and
+                                then reused the local receipt.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4`
                               Status: `pending` — dispatch pending DSH refusal alerts through independent host recovery.
                               Owner: engineering, host restart and recipient custody.
@@ -58649,7 +58654,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3` | `pending` | Deliver an exact retained DSH refusal through a separately approved operator route. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4` | `pending` | Dispatch approved DSH refusal alerts through independent host recovery. |
+| 1policy29 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3` | `done` | Verified exact approved DSH refusal delivery and the original receipt through retry. |
 | 1policy28 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2` | `done` | Verified shared refusal history through Web and signed Desktop exit and cross-owner replay. |
 | 1policy27 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1` | `done` | Verified exact DSH ACP refusal history, legacy records and replay through later launches. |
 | 1policy26 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2` | `done` | Verified measured typed HTTP failures, zeroed results and absence of a terminal receipt after process loss. |
@@ -107957,3 +107963,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption` passed the legacy ACP history, later failure and restart controls. A scoped fixture replay through the frontend entry point retained the original exact ACP ID and timestamp, with no second alert. The Web probe rejected foreign parent and session reports before recording history.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the shared local history and its scope.
 - Commit: REASONBRAID-REPAIR-2328 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2329 | Deliver an exact retained DSH refusal to its operator
+- Behavior: The DSH operator approval is scoped to the saved role and its same-tenant destination. The host can deliver one exact retained DSH refusal using `dsh-refusals --deliver ALERT_ID`. The redacted notice carries the affected role ID, refusal code and alert ID. A retry preserves the delivery key and recovers the original message receipt.
+- Limits: The linked CLI was checked against an isolated mailbox service and retained local evidence with the native process absent. Independent host dispatch remains owned by `.7.3.1.2.6.6.3.2.5.3.3.2.5.4`. No live operator destination was selected.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The DSH refusal list was local. Reusing the exact operator route and receipt machinery provides scoped authorization, a redacted notice and retry recovery.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands dsh_refusal_delivery_recovers_exact_operator_receipt -- --exact --test-threads=1` passed. The isolated service refused a foreign destination and the CLI rejected unrelated harness approvals and an unknown alert. The selected alert recovered the exact fixture message ID after a simulated lost receipt. Local replay made no extra POST and kept the refusal history intact.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed the directly affected Claude operator approval, delivery, replay and preserving host recovery.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the DSH-specific approval, exact delivery command and receipt fields.
+- Commit: REASONBRAID-REPAIR-2329 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3).

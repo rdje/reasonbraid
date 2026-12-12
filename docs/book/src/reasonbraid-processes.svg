@@ -31,7 +31,8 @@
     prompt and session. A private channel from the native child also carries
     the exact paired terminal turn and typed outcome. Paired DSH Web and
     Desktop processes publish through the local CLI. The CLI reads their
-    shared refusal history after an owner exits.
+    shared refusal history after an owner exits and can deliver an exact
+    alert to a separately approved DSH operator.
     The managed mailbox worker can also observe paired Codex turn metadata.
     Its policy-stop observer records newly discovered stops in a private
     ledger. With an approved operator, the worker can deliver pending

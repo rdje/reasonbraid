@@ -70,6 +70,8 @@ pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use dsh_managed_wake::frontend_events::report as run_dsh_frontend_event;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use dsh_managed_wake::refusal_delivery::deliver as deliver_dsh_refusal;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use dsh_managed_wake::{list_dsh_refusals, run_dsh_acp_owner};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use kimi_acp::{run as run_kimi_wake, KimiReceiptAction, KimiReceiptOutcome};

@@ -548,11 +548,7 @@ pub async fn run_session_state(
 ) -> Result<String, CliError> {
     let pairing = Pairing::read()?;
     let (api, observer) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    if resolve_mailbox_peer_name(&api, &observer, peer).await? != pairing.role_id {
-        return Err(CliError::usage(
-            "The resolved peer differs from the authorized pairing. Check the peer name and pairing.".into(),
-        ));
-    }
+    verify_pairing(&api, &observer, peer, &pairing).await?;
     let state = observe_codex(&pairing).await;
     let observed_at = UtcTimestamp::now().to_rfc3339_millis_utc();
     if json_out {

@@ -206,6 +206,7 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
     std::fs::create_dir(&socket_dir.0).unwrap();
     let socket_path = socket_dir.0.join("s");
     let observer = AgentRoleId::new().to_string();
+    let tenant = TenantId::new().to_string();
     let peer = AgentRoleId::new();
     let thread = uuid::Uuid::now_v7().to_string();
     let mut state = StateFile {
@@ -217,32 +218,59 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
         StoredPrincipal {
             kind: "role".into(),
             id: observer.clone(),
-            tenant: TenantId::new().to_string(),
+            tenant: tenant.clone(),
             server: None,
         },
     );
     let state_dir = fixture.0.join("state");
     state.save(&state_dir).unwrap();
     let before = std::fs::read(state_dir.join("state.json")).unwrap();
+    let verified_identity = json!({
+        "name": "self-enrolled", "principal_id": observer, "tenant_id": tenant,
+    });
+    let identity = Arc::new(Mutex::new(verified_identity.clone()));
+    let identity_reply = identity.clone();
+    let identity_observer = observer.clone();
+    let peer_observer = observer.clone();
     let resolved = peer.to_string();
-    let router = Router::new().route(
-        "/v1/directory/mailbox-peers/resolve",
-        get(
-            move |headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
-                let observer = observer.clone();
-                let resolved = resolved.clone();
+    let router = Router::new()
+        .route(
+            "/v1/messages/identity",
+            get(move |headers: HeaderMap| {
+                let observer = identity_observer.clone();
+                let reply = identity_reply.clone();
                 async move {
                     assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], observer);
-                    assert_eq!(query["name"], "opted-in-peer");
-                    Json(json!({"role_id": resolved}))
+                    Json(reply.lock().await.clone())
                 }
-            },
-        ),
-    );
+            }),
+        )
+        .route(
+            "/v1/directory/mailbox-peers/resolve",
+            get(
+                move |headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                    let observer = peer_observer.clone();
+                    let resolved = resolved.clone();
+                    async move {
+                        assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], observer);
+                        assert_eq!(query["name"], "opted-in-peer");
+                        Json(json!({"role_id": resolved}))
+                    }
+                },
+            ),
+        );
     let http = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", http.local_addr().unwrap());
     let server = tokio::spawn(async move { axum::serve(http, router).await.unwrap() });
     let args = ["mailbox", "session-state", "opted-in-peer", "--json"];
+    let self_args = [
+        "mailbox",
+        "session-state",
+        "self-enrolled",
+        "--as",
+        "observer",
+        "--json",
+    ];
     let pairing = json!({
         "role_id": peer,
         "thread_id": thread,
@@ -250,6 +278,9 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
         "socket": socket_path,
     });
     let input = pairing.to_string();
+    let mut own_pairing = pairing.clone();
+    own_pairing["role_id"] = json!(observer);
+    let own_input = own_pairing.to_string();
     let (ok, out, err) = rb_with_input(&fixture, Some(&base), &args, Some(&input)).await;
     assert!(ok, "{err}");
     let observation: Value = serde_json::from_str(&out).unwrap();
@@ -262,6 +293,19 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
     let (ok, out, err) =
         rb_with_input(&fixture, Some(&base), &args, Some(&wrong_role.to_string())).await;
     assert!(!ok && out.is_empty() && err.contains("differs from the authorized pairing"));
+    for (field, wrong_value) in [
+        ("name", json!("observer")),
+        ("principal_id", json!(AgentRoleId::new())),
+        ("tenant_id", json!(TenantId::new())),
+    ] {
+        let mut unverified = verified_identity.clone();
+        unverified[field] = wrong_value;
+        *identity.lock().await = unverified;
+        let (ok, out, err) =
+            rb_with_input(&fixture, Some(&base), &self_args, Some(&own_input)).await;
+        assert!(!ok && out.is_empty() && err.contains("differs from the authorized pairing"));
+    }
+    *identity.lock().await = verified_identity;
 
     let statuses = [
         (json!({"type":"idle"}), "idle", Value::Null),
@@ -290,20 +334,26 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
         .map(|(status, expected, detail)| {
             let mut metadata = idle_metadata.clone();
             metadata["status"] = status;
-            (metadata, expected, detail)
+            (metadata, expected, detail, false)
         })
         .collect();
+    cases.push((idle_metadata.clone(), "idle", Value::Null, true));
     for (field, wrong_value) in [
         ("id", json!(uuid::Uuid::now_v7().to_string())),
         ("cwd", json!(socket_dir.0)),
     ] {
         let mut wrong_metadata = idle_metadata.clone();
         wrong_metadata[field] = wrong_value;
-        cases.push((wrong_metadata, "unknown", json!("pairing_mismatch")));
+        cases.push((wrong_metadata, "unknown", json!("pairing_mismatch"), false));
     }
-    for (metadata, expected, detail) in cases {
+    for (metadata, expected, detail, own_session) in cases {
         let reply = json!({"id":2,"result":{"thread":metadata}});
-        let client = rb_with_input(&fixture, Some(&base), &args, Some(&input));
+        let (command, pairing_input) = if own_session {
+            (&self_args[..], &own_input)
+        } else {
+            (&args[..], &input)
+        };
+        let client = rb_with_input(&fixture, Some(&base), command, Some(pairing_input));
         let observe_traffic = async {
             let (stream, _) = listener.accept().await.unwrap();
             let mut socket = accept_async(stream).await.unwrap();
@@ -358,6 +408,7 @@ async fn paired_codex_session_state_uses_only_exact_metadata() {
         );
         assert!(
             !out.contains(&peer.to_string())
+                && !out.contains(&observer)
                 && !out.contains(&thread)
                 && !out.contains("private excerpt")
         );

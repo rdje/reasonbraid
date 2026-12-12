@@ -3640,13 +3640,14 @@ served by that daemon.
 
 On Unix hosts, `rb mailbox session-state PEER --as OBSERVER --json` reads
 one Codex session after the peer owner or authorized operator supplies an
-explicit pairing. Select another saved role in the same tenant as `OBSERVER`
-and the paired peer's exact enrollment name as `PEER`. The observer needs
-`message_send` authority for ReasonBraid's peer-name lookup. That lookup
-excludes the observer's own enrollment. Supply the pairing as JSON on
-standard input from the authorized host process. The socket and workspace
-are absolute paths supplied at runtime. Use the exact workspace that the
-paired thread reports.
+explicit pairing. Set `PEER` to the canonical enrollment name of the role
+in the pairing and `OBSERVER` to the saved role or its local alias. For a
+same-tenant peer, the observer needs `message_send` authority for the
+peer-name lookup. For its own enrolled role, the CLI checks the saved
+identity against the canonical name, role ID and tenant returned by the
+server. Supply the pairing as JSON on standard input from the authorized
+host process. Resolve the socket and workspace paths at runtime. Use the
+exact workspace that the paired thread reports.
 
 ```json
 {
@@ -3657,7 +3658,7 @@ paired thread reports.
 }
 ```
 
-The command resolves the name and checks the role ID before connecting to
+The command verifies the name and role ID before connecting to
 the socket. It asks for metadata for that one thread with `includeTurns`
 set to `false` and compares its ID and workspace with the pairing. The
 response reports `idle`, `running`, `waiting`, or `unknown`, with a UTC
@@ -3679,6 +3680,13 @@ unsupported status also return `unknown` with a `reason`. A failed role
 lookup or mismatch refuses before contacting the daemon. The command keeps
 the pairing and thread preview out of its output. It only reads session
 metadata. The host allocator confirms whether the peer can start work.
+
+```bash
+rb mailbox session-state "$ENROLLMENT_NAME" --as "$LOCAL_ROLE" --json < "$PAIRING_JSON"
+```
+
+The rebuilt CLI used that own-role form to read the running ReasonBraid
+Codex thread. The mailbox listener kept its original ready worker.
 
 A permission denial from the current session's local daemon query leaves
 that caller's native route unknown. Have the authorized host owner verify

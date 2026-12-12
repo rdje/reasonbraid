@@ -20,7 +20,7 @@ from uuid import uuid4
 
 from probe_claude_cli_mailbox_wake import no_request_during_recheck, wait_for, write_private
 from probe_claude_mailbox_wake import ROOT, local_directory, provider_fixture, provider_request, require
-from probe_codex_mailbox_wake import mailbox_fixture, process, timestamp
+from probe_codex_mailbox_wake import mailbox_fixture, process, send, timestamp
 from probe_dsh_desktop_lifecycle import desktop_bundle
 from probe_dsh_desktop_owner_mailbox import probe_desktop_owner
 from probe_dsh_mailbox_arrival import prepare_client, settled_dsh_receipt
@@ -33,7 +33,8 @@ from probe_native_capacity_gate import pause_at_idle
 
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
-          owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False):
+          owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False,
+          interruption=None):
     launcher = prepare_client(work, rb, env, mailbox, role)
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
@@ -170,7 +171,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                             cli, arrive, requests, listener_child)
             return
         if owner_lifecycle:
-            probe_owner(launcher, work, env, scope, identity, status, arrive, requests, stop)
+            probe_owner(launcher, work, env, scope, identity, status, arrive, requests, stop, interruption)
             return
         if frontend_binding:
             interactive = dict(supervisor_env, REASONBRAID_DSH_SUPERVISOR_BINDING=json.dumps({
@@ -243,7 +244,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
             require(not (workspace / "permission-canary").exists(), "The interrupted approval ran its tool")
 
 
-def probe_owner(launcher, work, env, scope, session, status, arrive, requests, manual_stop):
+def probe_owner(launcher, work, env, scope, session, status, arrive, requests, manual_stop, interruption):
     base = [str(launcher), "mailbox", "listener"]
     command = [*base, "dsh-acp", "--as", ROLE]
     workspace = work / "workspace"
@@ -280,6 +281,42 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
         }
 
     registration = wait_for(ready, "the initial DSH listener registration")
+    if interruption is not None:
+        def latest():
+            return status()["dsh_wake"].get("last_interruption")
+
+        with connected("terminal-interruption") as native:
+            reopen(native)
+            require(latest() is None, "DSH reported an interruption before any prompt")
+            failure = native.prompt("Read the fixture greeting.")
+            provider_request(requests, "refusal")
+            reply = native.response(failure)
+            require(reply.get("error", {}).get("code") == -32603,
+                    "Stock DSH did not return the expected generic prompt error")
+            retained = latest()
+            require(retained and retained.keys() == {"outcome", "observed_at", "source"}
+                    and retained["outcome"] == "internal_error" and retained["source"] == "session/prompt",
+                    "The listener failed to retain the redacted ACP error")
+
+            pending = native.prompt("Hold for message")
+            provider_request(requests, "busy")
+            try:
+                overlapping = native.response(native.prompt("Try a second fixture request."))
+                require(overlapping.get("error", {}).get("code") == -32602 and latest() == retained,
+                        "The listener treated rejected admission as a terminal interruption")
+                send(native.child, {"jsonrpc": "2.0", "method": "session/cancel", "params": {"sessionId": session}})
+                cancelled = native.response(pending)
+                require(cancelled.get("result", {}).get("stopReason") == "cancelled",
+                        "Stock DSH did not return the expected cancellation")
+            finally:
+                interruption.set()
+            retained = latest()
+            require(retained and retained["outcome"] == "cancelled", "The listener lost the exact cancellation")
+            native.call("session/close", {"sessionId": session})
+            wait_for(lambda: released(registration), "release of the listener after explicit ACP close")
+        require(latest() == retained, "Explicit close or transport EOF changed the final interruption")
+        return
+
     with connected("transport-loss") as native:
         reopen(native)
         other = native.call("session/new", scope)["sessionId"]
@@ -556,12 +593,14 @@ def main():
     modes.add_argument("--enrolled", action="store_true", help="let host enrollment start the native supervisor")
     modes.add_argument("--retained-wake", action="store_true", help="verify recurring stock wakes after host recovery")
     modes.add_argument("--owner-lifecycle", action="store_true", help="exercise adopted ACP close and return")
+    modes.add_argument("--owner-interruption", action="store_true", help="inspect a paired ACP prompt failure and cancellation")
     modes.add_argument("--frontend-binding", action="store_true", help="verify the stock ACP frontend's wake scope")
     modes.add_argument("--web-owner-lifecycle", action="store_true", help="exercise the stock Web owner controls")
     modes.add_argument("--desktop-app", type=Path, help="exercise the owner menu in the verified macOS app")
     args = parser.parse_args()
     desktop_app = desktop_bundle(args.desktop_app) if args.desktop_app else None
-    enrolled = args.enrolled or args.owner_lifecycle
+    owner_lifecycle = args.owner_lifecycle or args.owner_interruption
+    enrolled = args.enrolled or owner_lifecycle
     rb = (ROOT / args.rb).resolve(strict=True)
     require(rb.is_relative_to(ROOT) and os.access(rb, os.X_OK), "Use a checkout rb executable")
     binary = shutil.which("dsh")
@@ -570,13 +609,14 @@ def main():
     role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
     history = Event()
     with (TemporaryDirectory(prefix="dl-" if desktop_app else "run-", dir=parent) as scratch,
-          provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL) as (port, requests, _, _),
+          provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL) as (port, requests, release_busy, _),
           mailbox_fixture(role, sender, enrollment=(ROLE, tenant) if enrolled or args.retained_wake else None)
           as (mailbox, arrive, _)):
         work = Path(scratch)
         probe(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, tenant,
-              requests, history, arrive, enrolled, args.owner_lifecycle, args.frontend_binding,
-              args.web_owner_lifecycle, desktop_app, retained=args.retained_wake)
+              requests, history, arrive, enrolled, owner_lifecycle, args.frontend_binding,
+              args.web_owner_lifecycle, desktop_app, retained=args.retained_wake,
+              interruption=release_busy if args.owner_interruption else None)
     if desktop_app:
         print("DSH DESKTOP OWNER: menu release, manual return, and automatic exact selection passed")
         return
@@ -585,6 +625,9 @@ def main():
         return
     if args.frontend_binding:
         print("DSH ACP FRONTEND: profile held recovery until its client resumed the exact session, then woke it")
+        return
+    if args.owner_interruption:
+        print("DSH ACP OWNER: exact prompt error and cancellation retained through explicit close and EOF")
         return
     if args.owner_lifecycle:
         print("DSH ACP OWNER: exact close released the listener, exact resume returned queued mail, and EOF preserved ownership")

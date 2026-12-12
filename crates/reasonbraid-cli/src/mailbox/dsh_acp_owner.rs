@@ -1,11 +1,13 @@
-//! Observe acknowledged lifecycle requests on one host-owned DSH ACP connection.
+//! Observe acknowledged lifecycle and prompt responses on the owned DSH ACP connection.
 
 use super::{
     run_listener_start_when, stop_after_native_exit, ListenerNativeSession, ListenerSessionExit,
     ListenerStartCondition,
 };
-use crate::{CliError, Config, StateFile};
-use serde_json::Value;
+use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
+use reasonbraid_core::UtcTimestamp;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use std::{
     collections::HashMap,
     io::{self, BufRead, Write},
@@ -18,16 +20,71 @@ use tokio::{
     sync::mpsc,
 };
 
+const LAST_INTERRUPTION: &str = "dsh-acp-interruption";
+
 #[derive(Debug, PartialEq, Eq)]
-enum Transition {
+enum Observation {
     Resume,
     Close,
+    PromptInterrupted(InterruptionKind),
+}
+
+#[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum InterruptionKind {
+    Refusal,
+    InternalError,
+    Cancelled,
+}
+
+impl InterruptionKind {
+    fn from_response(frame: &Value) -> Option<Self> {
+        match (frame.get("result"), frame.get("error")) {
+            (Some(result), None) => match result["stopReason"].as_str() {
+                Some("refusal") => Some(Self::Refusal),
+                Some("cancelled") => Some(Self::Cancelled),
+                _ => None,
+            },
+            (None, Some(error)) if error["code"].as_i64() == Some(-32603) => {
+                Some(Self::InternalError)
+            }
+            _ => None,
+        }
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Interruption {
+    session: String,
+    outcome: InterruptionKind,
+    observed_at: UtcTimestamp,
+}
+
+pub(super) fn interruption_status(path: &Path, session: &str) -> Option<Value> {
+    match MailboxRecord::read_current(&path.join(LAST_INTERRUPTION)) {
+        Ok(Some(bytes)) => match serde_json::from_slice::<Interruption>(&bytes) {
+            Ok(saved) if saved.session == session => Some(json!({
+                "outcome": saved.outcome, "observed_at": saved.observed_at, "source": "session/prompt",
+            })),
+            Ok(_) => None,
+            Err(_) => Some(json!({"state":"unavailable"})),
+        },
+        Ok(None) => None,
+        Err(_) => Some(json!({"state":"unavailable"})),
+    }
+}
+
+struct PromptRequest {
+    id: String,
+    ambiguous: bool,
 }
 
 #[derive(Default)]
 struct Lifecycle {
     attached: bool,
-    pending: HashMap<String, Option<Transition>>,
+    pending: HashMap<String, Option<Observation>>,
+    prompt: Option<PromptRequest>,
 }
 
 impl Lifecycle {
@@ -38,6 +95,10 @@ impl Lifecycle {
         let (Some(method), Some(id)) = (frame["method"].as_str(), request_id(&frame)) else {
             return;
         };
+        if let Some(prompt) = self.prompt.as_mut().filter(|prompt| prompt.id == id) {
+            prompt.ambiguous = true;
+            return;
+        }
         if let Some(pending) = self.pending.get_mut(&id) {
             *pending = None;
             return;
@@ -46,15 +107,24 @@ impl Lifecycle {
         if params["sessionId"].as_str() != Some(session) {
             return;
         }
+        if method == "session/prompt" {
+            if self.attached && self.pending.is_empty() && self.prompt.is_none() {
+                self.prompt = Some(PromptRequest {
+                    id,
+                    ambiguous: false,
+                });
+            }
+            return;
+        }
         let transition = match method {
             "session/resume"
                 if params["cwd"]
                     .as_str()
                     .is_some_and(|path| Path::new(path) == cwd) =>
             {
-                Transition::Resume
+                Observation::Resume
             }
-            "session/close" => Transition::Close,
+            "session/close" => Observation::Close,
             _ => return,
         };
         if self.pending.is_empty() {
@@ -62,6 +132,7 @@ impl Lifecycle {
         } else {
             // Concurrent native lifecycle requests can settle out of order.
             self.attached = false;
+            self.prompt = None;
             self.pending
                 .values_mut()
                 .for_each(|pending| *pending = None);
@@ -69,19 +140,27 @@ impl Lifecycle {
         }
     }
 
-    fn response(&mut self, line: &str) -> Option<Transition> {
+    fn response(&mut self, line: &str) -> Option<Observation> {
         let frame: Value = serde_json::from_str(line).ok()?;
         if frame.get("method").is_some() {
             return None;
         }
-        let transition = self.pending.remove(&request_id(&frame)?)??;
+        let id = request_id(&frame)?;
+        if let Some(prompt) = self.prompt.take_if(|prompt| prompt.id == id) {
+            if prompt.ambiguous {
+                return None;
+            }
+            return InterruptionKind::from_response(&frame).map(Observation::PromptInterrupted);
+        }
+        let transition = self.pending.remove(&id)??;
         if frame.get("result").is_none()
             || frame.get("error").is_some()
-            || (transition == Transition::Close && !self.attached)
+            || (transition == Observation::Close && !self.attached)
         {
             return None;
         }
-        self.attached = matches!(transition, Transition::Resume);
+        self.attached = matches!(transition, Observation::Resume);
+        self.prompt = None;
         Some(transition)
     }
 }
@@ -108,9 +187,9 @@ pub(super) struct Owner<'a> {
 }
 
 impl Owner<'_> {
-    async fn apply(&self, transition: Transition) -> Result<(), CliError> {
-        match transition {
-            Transition::Resume => {
+    async fn apply(&self, observation: Observation) -> Result<(), CliError> {
+        match observation {
+            Observation::Resume => {
                 if let Some(exit) =
                     ListenerSessionExit::for_native(&self.path.join("managed"), &self.native)?
                 {
@@ -124,8 +203,20 @@ impl Owner<'_> {
                     .await?;
                 }
             }
-            Transition::Close => {
+            Observation::Close => {
                 stop_after_native_exit(self.path, self.native.clone())?;
+            }
+            Observation::PromptInterrupted(outcome) => {
+                let interruption = Interruption {
+                    session: self.session.into(),
+                    outcome,
+                    observed_at: UtcTimestamp::now(),
+                };
+                let bytes = serde_json::to_vec(&interruption).map_err(|_| {
+                    CliError::state("Could not encode the DSH ACP interruption.".into())
+                })?;
+                MailboxRecord::open_with_observers(&self.path.join(LAST_INTERRUPTION))?
+                    .publish(&bytes)?;
             }
         }
         Ok(())
@@ -159,9 +250,9 @@ impl Owner<'_> {
                     }
                     line = outgoing.next_line() => {
                         let Some(line) = line.map_err(wire_error)? else { break; };
-                        let transition = lifecycle.lock().expect("DSH ACP lifecycle lock").response(&line);
-                        if let Some(transition) = transition {
-                            if let Err(error) = self.apply(transition).await {
+                        let observation = lifecycle.lock().expect("DSH ACP lifecycle lock").response(&line);
+                        if let Some(observation) = observation {
+                            if let Err(error) = self.apply(observation).await {
                                 eprintln!("ReasonBraid could not update the DSH listener: {error}");
                             }
                         }
@@ -241,7 +332,7 @@ mod tests {
         lifecycle.request(resume, session, cwd);
         assert_eq!(
             lifecycle.response(r#"{"jsonrpc":"2.0","id":"resume","result":{}}"#),
-            Some(Transition::Resume)
+            Some(Observation::Resume)
         );
         lifecycle.request(close, session, cwd);
         assert_eq!(
@@ -258,7 +349,7 @@ mod tests {
         lifecycle.request(close, session, cwd);
         assert_eq!(
             lifecycle.response(r#"{"jsonrpc":"2.0","id":2,"result":null}"#),
-            Some(Transition::Close)
+            Some(Observation::Close)
         );
         lifecycle.request(close, session, cwd);
         assert_eq!(
@@ -283,5 +374,62 @@ mod tests {
             lifecycle.response(r#"{"jsonrpc":"2.0","id":1,"result":{}}"#),
             None
         );
+    }
+
+    #[test]
+    fn reports_only_unambiguous_responses_for_the_attached_prompt() {
+        let mut lifecycle = Lifecycle::default();
+        let cwd = Path::new("fixture-workspace");
+        let session = "enrolled";
+        let prompt = |id, session| {
+            json!({"jsonrpc":"2.0","id":id,"method":"session/prompt","params":{"sessionId":session}})
+                .to_string()
+        };
+        let refused =
+            |id| json!({"jsonrpc":"2.0","id":id,"result":{"stopReason":"refusal"}}).to_string();
+        lifecycle.request(&prompt(1, session), session, cwd);
+        assert_eq!(lifecycle.response(&refused(1)), None);
+
+        let resume = r#"{"jsonrpc":"2.0","id":2,"method":"session/resume","params":{"sessionId":"enrolled","cwd":"fixture-workspace"}}"#;
+        lifecycle.request(resume, session, cwd);
+        assert_eq!(
+            lifecycle.response(r#"{"jsonrpc":"2.0","id":2,"result":{}}"#),
+            Some(Observation::Resume)
+        );
+        lifecycle.request(&prompt(3, "foreign"), session, cwd);
+        assert_eq!(lifecycle.response(&refused(3)), None);
+        lifecycle.request(&prompt(4, session), session, cwd);
+        lifecycle.request(&prompt(5, session), session, cwd);
+        assert_eq!(lifecycle.response(&refused(5)), None);
+        assert_eq!(
+            lifecycle.response(&refused(4)),
+            Some(Observation::PromptInterrupted(InterruptionKind::Refusal))
+        );
+        assert_eq!(lifecycle.response(&refused(4)), None);
+
+        lifecycle.request(&prompt(6, session), session, cwd);
+        lifecycle.request(&prompt(6, "foreign"), session, cwd);
+        assert_eq!(lifecycle.response(&refused(6)), None);
+        for (frame, expected) in [
+            (
+                json!({"error":{"code":-32603,"message":"fixture detail"}}),
+                Some(InterruptionKind::InternalError),
+            ),
+            (json!({"error":{"code":-32602}}), None),
+            (
+                json!({"result":{"stopReason":"cancelled"}}),
+                Some(InterruptionKind::Cancelled),
+            ),
+            (json!({"result":{"stopReason":"end_turn"}}), None),
+        ] {
+            lifecycle.request(&prompt(7, session), session, cwd);
+            let mut response = frame;
+            response["id"] = json!(7);
+            response["jsonrpc"] = json!("2.0");
+            assert_eq!(
+                lifecycle.response(&response.to_string()),
+                expected.map(Observation::PromptInterrupted)
+            );
+        }
     }
 }

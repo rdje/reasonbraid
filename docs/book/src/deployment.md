@@ -93,6 +93,10 @@ The paired Pi terminal uses its existing owner process to record final
 `error` and `aborted` outcomes in `pi_wake.last_interruption`.
 [Pi listener status](cli.md#follow-a-managed-worker-in-pi)
 
+The enrolled DSH ACP owner records correlated prompt interruptions in
+`dsh_wake.last_interruption`.
+[DSH listener status](harness-events.md#read-a-paired-dsh-prompt-interruption)
+
 ### How the host observes policy stops
 
 The managed mailbox worker observes an approved Codex pairing

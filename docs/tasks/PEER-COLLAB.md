@@ -52553,13 +52553,34 @@ silently promoted.
                                 The focused lease test rejected a foreign
                                 owner and overlong control content.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3`
-                              Status: `pending` — retain exact DSH terminal refusal or failure evidence.
-                              Owner: engineering, the owned DSH ACP connection and listener status.
+                              Status: `done` — verified retention of exact DSH ACP prompt interruptions.
+                              Owner: engineering, REASONBRAID-REPAIR-2316 after clean `39d77ccb1`.
                               Acceptance: qualify the exact public ACP
                                 terminal response on the paired session
                                 and report its typed verdict. Preserve
                                 the loss and cancellation cases and
                                 leave unsupported provider causes unknown.
+                              Evidence: stock DSH 0.2.2-rc.5 returned an
+                                internal ACP error for the loopback
+                                refusal and a separate `cancelled`
+                                stop. The paired owner retained both
+                                in turn. Busy admission left the prior
+                                observation intact. Explicit close and
+                                EOF preserved the cancellation.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4`
+                              Status: `pending` — qualify sharper DSH classification on published event surfaces.
+                              Owner: engineering, the DSH provider and frontend observation contracts.
+                              Reproduction: stock DSH 0.2.2-rc.5 returned
+                                the same ACP `-32603` code for a loopback
+                                provider refusal and a plain HTTP 400.
+                              Impact: the paired ACP report can retain
+                                these failures, and the provider cause
+                                remains unknown. Other frontend profiles
+                                require their own authorized signal.
+                              Acceptance: qualify any documented typed
+                                evidence on the supported DSH profiles
+                                and pair it to the exact terminal result.
+                              Timing: after retained operator delivery.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58415,7 +58436,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3` | `pending` | Qualify and retain a definitive DSH ACP refusal or terminal error. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4` | `pending` | Retain and deliver exact Claude Code terminal refusals. |
+| 1policy16 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3` | `done` | Verified exact DSH ACP prompt interruption and cancellation through close. |
+| 1policy-next | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `pending` | Qualify published DSH evidence for sharper classification after operator delivery. |
 | 1policy15 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2` | `done` | Verified the paired Pi terminal's distinct error and abort outcomes through quit. |
 | 1policy14 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1` | `done` | Verified the Kimi terminal failure record through a later turn, stale liveness and exit. |
 | 1policy13 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2` | `done` | Verified failed-attempt usage and settlement through both direct and proven outcomes. |
@@ -107553,3 +107576,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands host_connect_installs_a_pi_grant_for_only_the_exact_session -- --exact --test-threads=1` passed with a wrong file and parent, a competing lease, valid interruption controls, and an overlong control whose suffix resembled a valid signal. The lease and last valid observation survived the malformed control.
 - [x] **LOCKSTEP** — The CLI reference gives the query, explains paired quit behavior and names the report fields. The deployment, harness and process descriptions record its scope.
 - Commit: REASONBRAID-REPAIR-2315 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2316 | Retain interruptions from the exact DSH ACP prompt response
+- Behavior: The enrolled ACP owner matches a prompt reply to its attached session. It retains an explicitly reported refusal or cancellation, or an ACP internal error. Listener status exposes only the latest paired outcome, observation time and event source. The projection survives explicit close and transport loss.
+- Limits: DSH 0.2.2-rc.5 returned the same internal error for a loopback provider refusal and a plain HTTP 400. The typed refusal was qualified at the protocol boundary. Provider classification and other frontend coverage remain owned by `.7.3.1.2.6.6.3.2.5.3.3.2.4.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The owner relayed every response and correlated only acknowledged lifecycle requests. The ACP contract puts the terminal reason on the original prompt reply. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [ACP stop reasons](https://agentclientprotocol.com/protocol/v1/prompt-turn#stop-reasons)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption` passed. The stock owner retained a generic internal error, held it through busy admission, separately retained a cancellation and kept it readable through explicit close and EOF. The fixture used a paused wake grant and loopback provider.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --lib mailbox::dsh_acp_owner::tests -- --test-threads=1` passed the exact lifecycle and prompt association controls, including unsupported result, busy admission, ambiguous duplicate requests, and a typed refusal.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the retained outcome and its scope.
+- Commit: REASONBRAID-REPAIR-2316 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3).

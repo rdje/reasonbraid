@@ -292,6 +292,9 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     if let Ok(Some(launch)) = wake_launcher_health::observe(path, HEALTH) {
         observation["launcher"] = json!(launch);
     }
+    if let Some(interruption) = dsh_acp_owner::interruption_status(path, &setup.session) {
+        observation["last_interruption"] = interruption;
+    }
     Ok(Some(observation))
 }
 

@@ -3,7 +3,6 @@
 
 import argparse
 from contextlib import contextmanager
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -24,6 +23,7 @@ from probe_dsh_mailbox_pairing import PAIRING, ROLE
 from probe_dsh_mailbox_wake import (
     APPROVAL_CALL, acp, approval_hold, approval_policy, dsh_environment, request_approval,
 )
+from probe_wake_receipts import settled_wake_receipt
 
 
 def dsh_receipt_state(mailbox):
@@ -36,23 +36,7 @@ def dsh_receipt_state(mailbox):
 
 def settled_dsh_receipt(mailbox, message_id, receipt_id=None):
     scope, state = dsh_receipt_state(mailbox)
-    if state["pending"] is not None:
-        return False
-    if state.get("version") != 2:
-        return any(item["message_id"] == message_id and (receipt_id is None or item["id"] == receipt_id)
-                   for item in state["settled"])
-    # The rebuilt CLI stores exact settled receipts under the same fixture scope.
-    leaf = scope / "settled-v2/messages"
-    for component in (*sha256(message_id.encode()).digest(), None):
-        path = leaf / "state.json"
-        if not path.is_file():
-            return False
-        node = json.loads(path.read_text())
-        if node != "branch":
-            receipt = node["entries"].get(message_id)
-            return bool(receipt) and (receipt_id is None or receipt["id"] == receipt_id)
-        require(component is not None, "The fixture receipt index exceeded the key depth")
-        leaf /= f"{component:02x}"
+    return settled_wake_receipt(scope, state, message_id, receipt_id)
 
 
 def prepare_client(work, rb, env, mailbox, role):

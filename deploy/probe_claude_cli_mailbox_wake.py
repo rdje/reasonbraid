@@ -24,6 +24,7 @@ from probe_claude_mailbox_wake import (
 )
 from probe_claude_managed_mailbox_wake import MOD
 from probe_codex_mailbox_wake import mailbox_fixture, process, timestamp
+from probe_wake_receipts import settled_wake_receipt
 
 
 ROLE = "fixture-claude"
@@ -171,11 +172,11 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
         ledger = workspace / "mailbox" / "listeners" / binding / "wake-receipts" / scope / "state.json"
 
         def settled():
-            with suppress(FileNotFoundError):
+            try:
                 state = json.loads(ledger.read_text())
-                return state.get("pending") is None and any(
-                    item["message_id"] == message_id for item in state["settled"]
-                )
+            except FileNotFoundError:
+                return False
+            return settled_wake_receipt(ledger.parent, state, message_id)
 
         provider_request(requests, "wake")
         wait_for(settled, "the actual scoped wake receipt to settle")

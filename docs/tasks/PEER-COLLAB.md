@@ -57595,8 +57595,8 @@ silently promoted.
                 reopened the exact index beneath a 64-component scope.
                 Rebuilt CLI verification stays in `PEER-COLLAB.7.3.1.9.8.4`.
             - ID: `PEER-COLLAB.7.3.1.9.8.6`
-              Status: `pending` — repair the Claude Code wake receipt fixture's version-two lookup.
-              Owner: engineering, with the recurring receipt verification batch.
+              Status: `done` — verified the Claude Code wake fixture against the indexed exact settlement.
+              Owner: engineering, REASONBRAID-REPAIR-2333 after clean `a7a7bf2f8`.
               Reproduction: the fixture in `deploy/probe_claude_cli_mailbox_wake.py`
                 looks up exact settled messages in `state["settled"]`. The
                 current version-two snapshot keeps that inline field empty
@@ -57607,6 +57607,10 @@ silently promoted.
               Acceptance: verify the exact settled receipt through the
                 fixture's current storage representation or a non-mutating
                 public observation. Run the linked Claude Code wake control.
+              Qualification: the working fixture observed one stock Claude
+                Code wake and its exact indexed settlement after the pending
+                slot cleared. DSH used the same reader and settled all seven
+                expected wakes while preserving the uncertain dispatch hold.
           - ID: `PEER-COLLAB.7.3.1.9.9`
             Status: `pending` — surface overdue host handoffs when a reserved slot goes silent.
             Owner: engineering, host coordination after wake rollout.
@@ -58687,7 +58691,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.8.6` | `pending` | Repair the stock Claude Code probe's exact settlement lookup before the recurring wake receipt checks. |
+| 1 | `PEER-COLLAB.7.3.1.9.8.4` | `pending` | Verify recurring receipt migration, partial publication, supported depth and native continuation on the linked checkout. |
+| 1ops89 | `PEER-COLLAB.7.3.1.9.8.6` | `done` | The stock Claude Code and DSH probes verified completed indexed receipts and preserved the pending hold. |
 | 1ops88 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `done` | Verified all three native jobs and independent recovery on the original signed app, with exact teardown. |
 | 1ops86 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1` | `done` | Verified the named advisory posting and absence of the exact native jobs. |
 | 1ops87 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.2` | `blocked` | Correlate a reproducible generic Python advisory with an exact owned source. |
@@ -108046,3 +108051,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native pressure stayed fresh and the coordinator and fleet kept their exact scope during separate sibling restarts. The fixture retired its listener after the three native labels were confirmed absent. No live peer enrollment was changed.
 - [x] **LOCKSTEP** — The deployment guide records the exit from the consent blocker and the verified scope of the successful login-domain recovery.
 - Commit: REASONBRAID-REPAIR-2332 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.8.6
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2333 | Verify the Claude Code probe's indexed wake settlement
+- Behavior: The Claude Code and DSH probes read completed wake receipts from the same exact fixture lookup. It matches the message in the inline legacy ledger or the current index after the pending slot clears, and matches the receipt ID when the caller provides it. The diagnostic only reads fixture state.
+- Limits: This fixes a false failure in the native diagnostic. The runtime ledger implementation is unchanged. The linked migration and interrupted-settlement qualification stays in `.7.3.1.9.8.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The stock Claude Code `--open-control` reached the fixture provider, then timed out reading the inline `settled` entries. The upgraded CLI uses a separate exact message index and keeps the snapshot's inline entries empty.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py --open-control` passed with the same checkout CLI and stock native owner. The read-only lookup also passed focused legacy inline, indexed branch, wrong receipt ID and pending-hold controls.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_arrival.py` passed seven exact wakes and preserved the uncertain dispatch hold through restart.
+- [x] **LOCKSTEP** — The Claude Code harness chapter describes the exact index and pending-slot observation alongside the existing native probe command.
+- Commit: REASONBRAID-REPAIR-2333 (leaf PEER-COLLAB.7.3.1.9.8.6).

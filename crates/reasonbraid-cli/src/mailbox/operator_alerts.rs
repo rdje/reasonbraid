@@ -2,13 +2,17 @@
 
 use super::{
     listener_path, mailbox_role_name, message_body, post_message, resolve_mailbox_peer_name,
-    role_mailbox, verified_mailbox_enrollment, OutgoingMessage,
+    role_mailbox, session::PROBE_TIMEOUT, verified_mailbox_enrollment, OutgoingMessage,
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef, StateFile};
-use reasonbraid_core::{AgentRoleId, MailboxMessageRef};
-use serde_json::json;
+use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::path::{Path, PathBuf};
+use std::{
+    future::Future,
+    path::{Path, PathBuf},
+};
 
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
 pub enum OperatorAlertHarness {
@@ -45,6 +49,117 @@ impl OperatorAlertHarness {
             ));
         }
         Ok(Some((record, operator)))
+    }
+
+    fn approved(self, path: &Path) -> Result<Option<AgentRoleId>, CliError> {
+        decode_operator(MailboxRecord::read_current(&self.approval_record(path))?)
+    }
+
+    /// Run one bounded pass independently of any current listener or native owner.
+    pub(super) async fn dispatch<Fut>(
+        self,
+        path: &Path,
+        report_path: &Path,
+        pending: impl FnOnce(AgentRoleId) -> Fut,
+    ) where
+        Fut: Future<Output = Result<DispatchOutcome, CliError>>,
+    {
+        let Ok(Some(operator)) = self.approved(path) else {
+            return;
+        };
+        let outcome = match tokio::time::timeout(PROBE_TIMEOUT, pending(operator)).await {
+            Ok(Ok(outcome)) => outcome,
+            Ok(Err(error)) => DispatchOutcome::retry(&error),
+            Err(_) => DispatchOutcome::Retrying {
+                reason: RetryReason::TimedOut,
+                http_status: None,
+            },
+        };
+        let report = DispatchReport {
+            operator,
+            checked_at: UtcTimestamp::now(),
+            outcome,
+        };
+        if let Err(error) = report.publish(report_path) {
+            eprintln!("ReasonBraid could not publish {self:?} refusal delivery status: {error}");
+        }
+    }
+
+    pub(super) fn observe_dispatch(
+        self,
+        path: &Path,
+        report_path: &Path,
+    ) -> Result<Option<Value>, CliError> {
+        let Some(operator) = self.approved(path)? else {
+            return Ok(None);
+        };
+        if let Some(bytes) = MailboxRecord::read_current(report_path)? {
+            let report: DispatchReport = serde_json::from_slice(&bytes)
+                .map_err(|_| CliError::state("Invalid refusal delivery status.".into()))?;
+            if report.operator == operator {
+                let mut status = json!(report.outcome);
+                status["checked_at"] = json!(report.checked_at);
+                return Ok(Some(status));
+            }
+        }
+        Ok(Some(json!({"state":"configured"})))
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub(super) enum DispatchOutcome {
+    Delivered {
+        alert_id: String,
+        message_id: MailboxMessageRef,
+    },
+    CaughtUp,
+    Retrying {
+        reason: RetryReason,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        http_status: Option<u16>,
+    },
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum RetryReason {
+    TimedOut,
+    TransportError,
+    ServerError,
+    ReportUnavailable,
+}
+
+impl DispatchOutcome {
+    fn retry(error: &CliError) -> Self {
+        let cause = match error {
+            CliError::SendUnconfirmed { cause, .. } => cause.as_ref(),
+            other => other,
+        };
+        let (reason, http_status) = match cause {
+            CliError::Server { status, .. } => (RetryReason::ServerError, Some(*status)),
+            CliError::Http(_) => (RetryReason::TransportError, None),
+            _ => (RetryReason::ReportUnavailable, None),
+        };
+        Self::Retrying {
+            reason,
+            http_status,
+        }
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+struct DispatchReport {
+    operator: AgentRoleId,
+    checked_at: UtcTimestamp,
+    outcome: DispatchOutcome,
+}
+
+impl DispatchReport {
+    fn publish(&self, path: &Path) -> Result<(), CliError> {
+        let bytes = serde_json::to_vec(self)
+            .map_err(|_| CliError::state("Could not encode refusal delivery status.".into()))?;
+        MailboxRecord::open_with_observers(path)?.publish(&bytes)
     }
 }
 

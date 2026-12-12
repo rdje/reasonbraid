@@ -1350,6 +1350,10 @@ fn append_harness_status(path: &std::path::Path, status: &mut Value) {
             "dsh_terminal",
             dsh_managed_wake::frontend_events::status(path),
         ),
+        (
+            "dsh_refusal_delivery",
+            dsh_managed_wake::refusal_delivery::status(path),
+        ),
     ] {
         if let Some(observation) = native_status(observation) {
             status[field] = observation;

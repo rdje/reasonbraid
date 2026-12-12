@@ -4,75 +4,18 @@ use super::{listener_path, refusals, REFUSAL};
 use crate::{
     mailbox::{
         operator_alerts::{
-            decode_operator, deliver_exact, delivery_digest, read_receipt, verify_source,
+            deliver_exact, delivery_digest, read_receipt, verify_source, DispatchOutcome,
             OperatorAlertHarness,
         },
-        session::PROBE_TIMEOUT,
         verified_mailbox_enrollment,
     },
-    state_store::MailboxRecord,
     ApiClient, CliError, Config, PrincipalRef, StateFile, StoredPrincipal,
 };
-use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
-use serde::{Deserialize, Serialize};
+use reasonbraid_core::{AgentRoleId, MailboxMessageRef};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 const STATUS: &str = "claude-refusal-dispatch";
-
-#[derive(Deserialize, Serialize)]
-#[serde(tag = "state", rename_all = "snake_case")]
-enum Outcome {
-    Delivered {
-        alert_id: String,
-        message_id: MailboxMessageRef,
-    },
-    CaughtUp,
-    Retrying {
-        reason: RetryReason,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        http_status: Option<u16>,
-    },
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "snake_case")]
-enum RetryReason {
-    TimedOut,
-    TransportError,
-    ServerError,
-    ReportUnavailable,
-}
-
-impl Outcome {
-    fn retry(error: &CliError) -> Self {
-        let cause = match error {
-            CliError::SendUnconfirmed { cause, .. } => cause.as_ref(),
-            other => other,
-        };
-        let (reason, http_status) = match cause {
-            CliError::Server { status, .. } => (RetryReason::ServerError, Some(*status)),
-            CliError::Http(_) => (RetryReason::TransportError, None),
-            _ => (RetryReason::ReportUnavailable, None),
-        };
-        Self::Retrying {
-            reason,
-            http_status,
-        }
-    }
-}
-
-#[derive(Deserialize, Serialize)]
-struct Report {
-    operator: AgentRoleId,
-    checked_at: UtcTimestamp,
-    outcome: Outcome,
-}
-
-fn approved_operator(path: &Path) -> Result<Option<AgentRoleId>, CliError> {
-    let approval = OperatorAlertHarness::Claude.approval_record(path);
-    decode_operator(MailboxRecord::read_current(&approval)?)
-}
 
 fn receipt_path(path: &Path, digest: &str) -> PathBuf {
     path.join("claude-refusal-deliveries").join(digest)
@@ -133,7 +76,7 @@ async fn send_next(
     role: &PrincipalRef,
     saved: &StoredPrincipal,
     approved: AgentRoleId,
-) -> Result<Outcome, CliError> {
+) -> Result<DispatchOutcome, CliError> {
     let Some((_approval, operator)) = OperatorAlertHarness::Claude
         .lock_route(path, role)?
         .filter(|(_, current)| *current == approved)
@@ -147,11 +90,11 @@ async fn send_next(
         Ok(read_receipt(&receipt_path(path, &digest))?.is_some())
     })?;
     let Some(alert_id) = pending else {
-        return Ok(Outcome::CaughtUp);
+        return Ok(DispatchOutcome::CaughtUp);
     };
     verified_mailbox_enrollment(api, role, saved).await?;
     let message_id = send(path, api, role, operator, &alert_id).await?;
-    Ok(Outcome::Delivered {
+    Ok(DispatchOutcome::Delivered {
         alert_id,
         message_id,
     })
@@ -163,46 +106,13 @@ pub(in crate::mailbox) async fn dispatch(
     role: &PrincipalRef,
     saved: &StoredPrincipal,
 ) {
-    let Ok(Some(operator)) = approved_operator(path) else {
-        return;
-    };
-    let pending = send_next(path, api, role, saved, operator);
-    let outcome = match tokio::time::timeout(PROBE_TIMEOUT, pending).await {
-        Ok(Ok(outcome)) => outcome,
-        Ok(Err(error)) => Outcome::retry(&error),
-        Err(_) => Outcome::Retrying {
-            reason: RetryReason::TimedOut,
-            http_status: None,
-        },
-    };
-    let report = Report {
-        operator,
-        checked_at: UtcTimestamp::now(),
-        outcome,
-    };
-    if let Err(error) = publish(path, &report) {
-        eprintln!("ReasonBraid could not publish Claude refusal delivery status: {error}");
-    }
-}
-
-fn publish(path: &Path, report: &Report) -> Result<(), CliError> {
-    let bytes = serde_json::to_vec(report)
-        .map_err(|_| CliError::state("Could not encode Claude refusal delivery status.".into()))?;
-    MailboxRecord::open_with_observers(&path.join(STATUS))?.publish(&bytes)
+    OperatorAlertHarness::Claude
+        .dispatch(path, &path.join(STATUS), |operator| {
+            send_next(path, api, role, saved, operator)
+        })
+        .await;
 }
 
 pub(super) fn observe(path: &Path) -> Result<Option<Value>, CliError> {
-    let Some(operator) = approved_operator(path)? else {
-        return Ok(None);
-    };
-    if let Some(bytes) = MailboxRecord::read_current(&path.join(STATUS))? {
-        let report: Report = serde_json::from_slice(&bytes)
-            .map_err(|_| CliError::state("Invalid Claude refusal delivery status.".into()))?;
-        if report.operator == operator {
-            let mut status = json!(report.outcome);
-            status["checked_at"] = json!(report.checked_at);
-            return Ok(Some(status));
-        }
-    }
-    Ok(Some(json!({"state":"configured"})))
+    OperatorAlertHarness::Claude.observe_dispatch(path, &path.join(STATUS))
 }

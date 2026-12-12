@@ -395,10 +395,8 @@ async fn dsh_refusal_delivery_recovers_exact_operator_receipt() {
     );
     state.save(&state_dir).unwrap();
     let binding = format!("{:x}", Sha256::digest(json!([base, sender]).to_string()));
-    let retained = state_dir
-        .join("listeners")
-        .join(binding)
-        .join("dsh-native-interruption");
+    let mailbox = state_dir.join("listeners").join(binding);
+    let retained = mailbox.join("dsh-native-interruption");
     std::fs::DirBuilder::new()
         .mode(0o700)
         .recursive(true)
@@ -456,16 +454,19 @@ async fn dsh_refusal_delivery_recovers_exact_operator_receipt() {
                     assert_eq!(request["recipient_role"], json!(operator));
                     assert_eq!(request["kind"], "other");
                     let mut deliveries = deliveries.lock().await;
-                    if deliveries.is_empty() {
+                    let Some(original) = deliveries.iter().position(|entry| {
+                        entry["idempotency_key"] == request["idempotency_key"]
+                    }) else {
                         deliveries.push(request);
                         return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({
                             "code":"temporarily_unavailable","message":"lost receipt",
                         })));
-                    }
-                    assert_eq!(request, deliveries[0]);
+                    };
+                    assert_eq!(request, deliveries[original]);
                     deliveries.push(request);
+                    let message_id = if original == 0 { "msg_dsh_refusal_once" } else { "msg_dsh_automatic" };
                     (StatusCode::OK, Json(json!({
-                        "message_id":"msg_dsh_refusal_once","sender_id":sender,
+                        "message_id":message_id,"sender_id":sender,
                         "recipient_role":operator,"kind":"other","reply_to":null,"replayed":true,
                     })))
                 }
@@ -547,6 +548,132 @@ async fn dsh_refusal_delivery_recovers_exact_operator_receipt() {
     }
     let (ok, after, err) = rb(&fixture, &base, &list_args).await;
     assert!(ok && after == listed, "{err}");
+
+    // Keep an already-delivered alert and a second observation in local state
+    // while no listener or native owner exists.
+    let journal = mailbox.join("dsh-refusals");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&journal)
+        .unwrap();
+    std::fs::OpenOptions::new()
+        .mode(0o600)
+        .write(true)
+        .create_new(true)
+        .open(journal.join("state.json"))
+        .unwrap()
+        .write_all(
+            json!({"entries":{(alert):{
+                "session_id":"private-session","turn":23,"observed_at":"2026-12-12T12:00:00Z",
+            }}})
+            .to_string()
+            .as_bytes(),
+        )
+        .unwrap();
+    std::fs::write(
+        retained.join("state.json"),
+        json!({
+            "event":{"session":"private-session","turn":24,"outcome":"content_refused"},
+            "observed_at":"2026-12-12T12:00:01Z",
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let (ok, listed, err) = rb(&fixture, &base, &list_args).await;
+    assert!(ok, "{err}");
+    let observed: Value = serde_json::from_str(&listed).unwrap();
+    assert_eq!(observed["alerts"][0]["alert_id"], alert);
+    let next = observed["alerts"][1]["alert_id"].as_str().unwrap();
+    let control = mailbox.join("managed/control");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .recursive(true)
+        .create(&control)
+        .unwrap();
+    let stopped = control.join("state.json");
+    std::fs::OpenOptions::new()
+        .mode(0o600)
+        .write(true)
+        .create_new(true)
+        .open(&stopped)
+        .unwrap()
+        .write_all(b"stop")
+        .unwrap();
+    let bin = fixture.0.join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_rb"), bin.join("rb")).unwrap();
+    let path = std::env::join_paths(std::iter::once(bin).chain(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    )))
+    .unwrap();
+    let root = fixture.0.ancestors().nth(3).unwrap();
+    let state_arg = state_dir.strip_prefix(root).unwrap().to_str().unwrap();
+    let run_host = async || {
+        let output = tokio::time::timeout(
+            Duration::from_secs(18),
+            tokio::process::Command::new("python3")
+                .args([
+                    "-B",
+                    "scripts/project_env.py",
+                    "python3",
+                    "-B",
+                    "deploy/supervise_mailboxes.py",
+                    "--once",
+                    "--worktree",
+                    "--saved-state-dir",
+                    state_arg,
+                ])
+                .current_dir(root)
+                .env("PATH", &path)
+                .env("NO_PROXY", "127.0.0.1,localhost")
+                .kill_on_drop(true)
+                .output(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["enrollments"][0]["role"], "worker");
+        assert_eq!(
+            report["enrollments"][0]["detail"],
+            "Mailbox listener is stopped. Use rb mailbox listener start to resume it."
+        );
+        assert_eq!(std::fs::read(&stopped).unwrap(), b"stop");
+        let (ok, status, err) = rb(
+            &fixture,
+            &base,
+            &[
+                "mailbox",
+                "listener",
+                "status",
+                "--as",
+                "worker",
+                "--harness",
+            ],
+        )
+        .await;
+        assert!(ok, "{err}");
+        let status: Value = serde_json::from_str(&status).unwrap();
+        assert_eq!(status["owned"], false);
+        status["dsh_refusal_delivery"].clone()
+    };
+    let retry = run_host().await;
+    assert_eq!(retry["state"], "retrying");
+    assert_eq!(retry["reason"], "server_error");
+    assert_eq!(retry["http_status"], 503);
+    assert_eq!(deliveries.lock().await.len(), 3);
+    let recovered = run_host().await;
+    assert_eq!(recovered["state"], "delivered");
+    assert_eq!(recovered["alert_id"], next);
+    assert_eq!(recovered["message_id"], "msg_dsh_automatic");
+    assert_eq!(run_host().await["state"], "caught_up");
+    assert_eq!(deliveries.lock().await.len(), 4);
+
     server.abort();
     assert!(server.await.unwrap_err().is_cancelled());
 }

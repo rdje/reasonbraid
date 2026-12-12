@@ -63,6 +63,14 @@ impl Journal {
             .or_insert(observed)
             .observed_at
     }
+
+    fn ordered(self) -> Vec<(String, Refusal)> {
+        let mut entries: Vec<_> = self.entries.into_iter().collect();
+        entries.sort_by(|(left_id, left), (right_id, right)| {
+            (left.observed_at, left_id).cmp(&(right.observed_at, right_id))
+        });
+        entries
+    }
 }
 
 pub(in crate::mailbox) fn retain(
@@ -124,12 +132,8 @@ pub(in crate::mailbox) fn list(
     role: &str,
     frontend: Option<Retained>,
 ) -> Result<Vec<Value>, CliError> {
-    let journal = read(path, role, frontend)?;
-    let mut entries: Vec<_> = journal.entries.into_iter().collect();
-    entries.sort_by(|(left_id, left), (right_id, right)| {
-        (left.observed_at, left_id).cmp(&(right.observed_at, right_id))
-    });
-    Ok(entries
+    Ok(read(path, role, frontend)?
+        .ordered()
         .into_iter()
         .map(|(id, event)| {
             json!({
@@ -138,4 +142,18 @@ pub(in crate::mailbox) fn list(
             })
         })
         .collect())
+}
+
+pub(in crate::mailbox) fn next_pending(
+    path: &Path,
+    role: &str,
+    frontend: Option<Retained>,
+    has_receipt: impl Fn(&str) -> Result<bool, CliError>,
+) -> Result<Option<String>, CliError> {
+    for (id, _) in read(path, role, frontend)?.ordered() {
+        if !has_receipt(&id)? {
+            return Ok(Some(id));
+        }
+    }
+    Ok(None)
 }

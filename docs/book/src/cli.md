@@ -2661,6 +2661,20 @@ The JSON response supplies `harness: dsh`, `alert_id` and the mailbox
 published `CONTENT_REFUSED` code. If a response goes missing, run the same
 command to recover the original message receipt for this route.
 
+Host recovery also sends the oldest pending refusal per DSH role on each
+pass with an approved operator. The pass can deliver after native exit and
+preserves an existing listener stop. The same receipt applies to manual
+delivery and host recovery.
+
+```bash
+rb mailbox listener status --harness --as myproject-dsh-main
+```
+
+`dsh_refusal_delivery` shows `configured` before the first pass, then
+`delivered`, `caught_up` or `retrying`. A delivered report includes the
+exact `alert_id` and `message_id`. A retry report has the error category and
+the HTTP status when available. Completed passes carry `checked_at`.
+
 #### Share one managed listener with another display
 
 After starting `rb mailbox listener run` or `rb mailbox listener supervise`,

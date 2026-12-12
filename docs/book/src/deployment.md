@@ -112,9 +112,11 @@ The paired ACP, Web and Desktop owners share a local refusal history across
 closes and later launches. Read it with `rb mailbox listener dsh-refusals --as PEER`.
 [DSH refusal history](harness-events.md#read-the-dsh-refusal-history)
 
-With a DSH operator approval, the host can send one selected refusal after
-the native owner exits. The mailbox server and local receipt preserve the
-delivery identity through a retry.
+With a DSH operator approval, the host can send a selected refusal after
+the native owner exits. The preserving listener-start pass also processes
+the oldest pending DSH refusal, including while the peer listener is
+stopped. Manual delivery and host recovery share the receipt and preserve
+the exact delivery identity through a retry.
 [Deliver a retained DSH refusal](cli.md#deliver-a-retained-dsh-refusal)
 
 ### How the host observes policy stops

@@ -1,9 +1,9 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    claude_terminal, listener_origin_required, listener_path, listener_should_run, listener_status,
-    listener_worker, mailbox_role_name, role_mailbox, validate_connect_name, ActivityVerbosity,
-    ListenerSessionExit, ListenerStreamState,
+    claude_terminal, dsh_managed_wake, listener_origin_required, listener_path,
+    listener_should_run, listener_status, listener_worker, mailbox_role_name, role_mailbox,
+    validate_connect_name, ActivityVerbosity, ListenerSessionExit, ListenerStreamState,
 };
 use crate::{
     resolve_principal, state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef,
@@ -157,7 +157,10 @@ pub async fn run_listener_start_when(
     let preserve_stop = condition.preserves_stop();
     if preserve_stop {
         if let Some(saved) = state.principals.get(name) {
-            claude_terminal::dispatch_refusals(&path, &api, &role, saved).await;
+            tokio::join!(
+                claude_terminal::dispatch_refusals(&path, &api, &role, saved),
+                dsh_managed_wake::refusal_delivery::dispatch(&path, &api, &role, saved),
+            );
         }
     }
     if matches!(condition, ListenerStartCondition::AfterSessionExit(_))

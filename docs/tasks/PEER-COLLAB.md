@@ -52740,7 +52740,7 @@ silently promoted.
                                     Listener status matched the native
                                     turn and refusal code after exit.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5`
-                            Status: `active` — deliver verified DSH refusals through an approved operator route.
+                            Status: `done` — verified exact DSH refusal delivery through approved host recovery.
                             Owner: engineering, exact DSH refusal history and host delivery after terminal departure.
                             Reproduction: the paired frontend probes retain
                               the latest refused turn in local status.
@@ -52794,11 +52794,15 @@ silently promoted.
                                 recovered the original response and
                                 then reused the local receipt.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4`
-                              Status: `pending` — dispatch pending DSH refusal alerts through independent host recovery.
-                              Owner: engineering, host restart and recipient custody.
+                              Status: `done` — verified DSH refusal dispatch through independent host recovery.
+                              Owner: engineering, REASONBRAID-REPAIR-2330 after clean `41b2875d9`.
                               Acceptance: deliver the retained alert
                                 after frontend and worker exit while
                                 preserving an intentional listener stop.
+                              Evidence: three new host supervisor passes
+                                left the peer listener stopped. They
+                                recorded one retry, recovered the exact
+                                message receipt, and became caught up.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58654,7 +58658,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4` | `pending` | Dispatch approved DSH refusal alerts through independent host recovery. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12` | `pending` | Identify the source of the remaining macOS background advisories. |
+| 1policy30 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4` | `done` | Verified pending DSH alert delivery across host restarts while preserving the peer listener stop. |
 | 1policy29 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3` | `done` | Verified exact approved DSH refusal delivery and the original receipt through retry. |
 | 1policy28 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2` | `done` | Verified shared refusal history through Web and signed Desktop exit and cross-owner replay. |
 | 1policy27 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1` | `done` | Verified exact DSH ACP refusal history, legacy records and replay through later launches. |
@@ -58694,7 +58699,6 @@ silently promoted.
 | 1ops81 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.1` | `done` | The retained fixture reopened its original app and saved mailbox scopes without native registration. |
 | 1ops80 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3` | `done` | The removal command waits for exact launchd departure and preserves dispatcher-before-pressure ordering. |
 | 1ops79 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `done` | After volume approval, both named jobs started, restarted independently and fully departed. |
-| 1ops78 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12` | `pending` | Identify the source of the residual Python advisory reported during the named fixture. |
 | 1ops77 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10` | `done` | Three signed host services shared the expected scopes and survived independent dispatcher recovery in foreground. |
 | 1ops76 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9` | `done` | The named fleet app started two approved children and reported registry lease activity independently of native registration. |
 | 1ops75 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8` | `done` | The foreground controller kept ownership and operator stop through child and controller recovery and retired the exact withdrawn scope. |
@@ -107975,3 +107979,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed the directly affected Claude operator approval, delivery, replay and preserving host recovery.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the DSH-specific approval, exact delivery command and receipt fields.
 - Commit: REASONBRAID-REPAIR-2329 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2330 | Dispatch pending DSH refusals through host recovery
+- Behavior: The existing preserving listener-start pass processes one pending refusal for each approved DSH route, starting with the oldest. Delivery checks the exact saved enrollment and approval, shares the manual receipt, and remains available after native and worker exit. Listener status exposes the independent result in `dsh_refusal_delivery`.
+- Limits: The checks used isolated mailbox service and saved native evidence. Live operator selection, fleet activation and machine reboot remain separate. The existing peer listener stop stays in force during recovery.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Manual DSH delivery already had a receipt, and preserving host recovery had no automated DSH dispatch. The existing bounded refusal-dispatch machinery now checks DSH and Claude approvals independently in the same preserving pass.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands dsh_refusal_delivery_recovers_exact_operator_receipt -- --exact --test-threads=1` passed. Three independent host supervisor passes preserved the same stop and no worker. The first recorded HTTP 503 after a simulated lost receipt, the second recovered the original message ID, and the third reported `caught_up` without another POST.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed the directly affected Claude manual receipt and preserving recovery controls.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the preserving pass, its approved route and the operator status fields.
+- Commit: REASONBRAID-REPAIR-2330 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4).

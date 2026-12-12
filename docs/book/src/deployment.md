@@ -204,11 +204,16 @@ if the saved mailbox route has been retired.
 When preparing a replacement for the same queue, remove the old pair from
 its original bundle before registering the new pair.
 
-The named dispatcher has been exercised in the foreground with a fixture
-mailbox. The isolated native test confirmed that macOS selected the new
-bundle and left the older bundle unregistered. The new bundle requested
-removable-volume approval before the pressure writer could publish. Paired
-native restart remains pending.
+The named dispatcher has passed foreground and native checks with an
+isolated mailbox. After removable-volume approval, macOS started both named
+jobs from the prepared app and left an older bundle unregistered. Launchd
+replaced each job after SIGTERM. The dispatcher resumed reads from its saved
+mailbox and the pressure writer advanced the same queue's sample.
+
+Both fixture registrations were removed. macOS reported the dispatcher
+unregistered before its launchd entry disappeared. For troubleshooting,
+check that the exact label from the preparation report is absent before
+treating runtime shutdown as complete.
 
 #### Prepare the named mailbox watcher
 

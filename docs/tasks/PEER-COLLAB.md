@@ -55034,8 +55034,8 @@ silently promoted.
                             the previous app keeps its original registration
                             state. Confirm exact cleanup.
                         - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2`
-                          Status: `pending` — verify paired runtime after the exact app's volume approval.
-                          Owner: engineering, isolated pressure and dispatcher restart.
+                          Status: `done` — confirmed startup, independent restart and eventual removal after the exact app's volume approval.
+                          Owner: engineering, REASONBRAID-REPAIR-2293 after clean `839b54992`.
                           Acceptance: reuse the isolated app identified by
                             `target/reasonbraid-named-dispatch.2CKa4z/app.json`
                             so that the operator's decision applies to the
@@ -55046,6 +55046,18 @@ silently promoted.
                             volume access and pressure remained unsampled in
                             the first run. Prepare a new isolated app only if
                             retained fixture storage is unavailable.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3`
+                          Status: `pending` — wait for actual native departure before reporting named service removal.
+                          Owner: engineering, exact launchd teardown and dependent service ordering.
+                          Observed defect: `unregister dispatcher` and its
+                            repeat returned `not_registered` while an immediate
+                            lookup still found the fixture's launchd job.
+                            A later lookup confirmed both exact labels absent.
+                          Acceptance: report successful removal only after
+                            launchd confirms exact departure. Preserve bounded
+                            retry and unrelated registrations. Require the
+                            paired dispatcher to depart before removing its
+                            pressure service.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6`
                         Status: `done` — prepared the named watcher and verified scoped foreground recovery.
                         Owner: engineering, REASONBRAID-REPAIR-2289 after clean `8abad3d23`.
@@ -55105,6 +55117,22 @@ silently promoted.
                           readiness, independent restart and exact rollback
                           when approval is available. Preserve normal macOS
                           approval and leave production peers untouched.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12`
+                        Status: `pending` — attribute the residual Python background advisory and finish the responsible migration.
+                        Owner: engineering, residual macOS background advisory diagnosis and repair.
+                        Observed symptom: the operator saw the `python3.14`
+                          background notice again around 10:56 UTC during
+                          the paired named fixture. Native job records identify
+                          both fixture definitions as ReasonBraid Host. The
+                          background-item inventory listed the exact named
+                          agents and their parent apps, and the two exact job
+                          lookups were absent after cleanup. The available log
+                          did not connect the Python notice to a job.
+                        Acceptance: correlate the specific advisory with the
+                          process and its registration. Fix any ReasonBraid
+                          job still generating the generic notice and confirm
+                          its attribution after migration. Keep unrelated
+                          login items and notification preferences intact.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57907,12 +57935,13 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11` | `pending` | Extend the integrated fixture to exact native startup, restart and cleanup. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3` | `pending` | Tie named-service removal and dependency ordering to actual launchd departure. |
+| 1ops79 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `done` | After volume approval, both named jobs started, restarted independently and fully departed. |
+| 1ops78 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12` | `pending` | Identify the source of the residual Python advisory reported during the named fixture. |
 | 1ops77 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10` | `done` | Three signed host services shared the expected scopes and survived independent dispatcher recovery in foreground. |
 | 1ops76 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9` | `done` | The named fleet app started two approved children and reported registry lease activity independently of native registration. |
 | 1ops75 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8` | `done` | The foreground controller kept ownership and operator stop through child and controller recovery and retired the exact withdrawn scope. |
 | 1ops74 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6` | `done` | The named watcher reused the exact listener through restart and preserved the operator stop in the foreground. |
-| 1ops73 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `pending` | Resume the isolated pair after its exact macOS volume approval. |
 | 1ops72 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1` | `done` | The runtime uses the newly prepared macOS app and the older bundle remains unregistered. |
 | 1ops71 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4` | `done` | The paired bundle runs both scoped services in the foreground with independent dispatcher diagnostics. |
 | 1ops70 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `done` | After volume approval, launchd started and replaced the named pressure writer and its original queue advanced. |
@@ -106744,3 +106773,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — All three native labels returned absent before and after the probe. The fixture released the dispatcher lock, fleet lease and fixture listener. The authored probe regenerates its private fixture data under `target/`.
 - [x] **LOCKSTEP** — Deployment records the test command, scope and distinct native qualification boundary.
 - Commit: REASONBRAID-REPAIR-2292 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2293 | Verify paired named startup and restart after macOS approval
+- Behavior: The exact prepared app started its named pressure writer and dispatcher under macOS after removable-volume consent. Fresh pressure at cap 84 and ceiling 88 and completed mailbox reads used the same private queue. Launchd replaced each native process after SIGTERM. The older bundle stayed unregistered.
+- Limits: The paired test used the original isolated app and loopback mailbox. The synthetic runtime checks passed. Its immediate exit check exposed a dispatcher teardown delay, so an independent follow-up checked the service after launchd finished removing it. Fleet and live activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first test of the unique app identity stopped at removable-volume approval. Reusing the exact same app after operator approval allowed its runtime to start without reassigning credentials or native identifiers.
+- [x] **ADDRESSED / FOCUSED CHECK** — The original app's `ReasonBraidHost register` and `register dispatcher` exited 0, and their repeated calls exited 0 with unchanged registrations. Pressure PID 75626 advanced to 77178 with a new sample. Dispatcher PID 75867 advanced to 76979 with a newer observation and a second successful read. Both launchd restart commands exited 0. Removing pressure ahead of the enabled dispatcher was refused.
+- [x] **NO REGRESSION** — Both native `unregister` commands and exact repeats exited 0. The immediate dispatcher lookup still found the job and made the fixture wrapper exit 1. Independent follow-up confirmed `not_registered` and `launchctl print` exit 113 for both exact labels. The teardown delay is owned by `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3`.
+- [x] **LOCKSTEP** — Deployment records approved native startup, independent restart and the distinction between unregistration and process departure.
+- Commit: REASONBRAID-REPAIR-2293 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2).

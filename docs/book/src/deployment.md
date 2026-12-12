@@ -228,6 +228,49 @@ cap under the 88% ceiling. The fixture was unregistered and its absence was
 verified.
 [Apple removable-volume permission](https://developer.apple.com/documentation/bundleresources/information-property-list/nsremovablevolumesusagedescription)
 
+#### Check a macOS background advisory
+
+The **App Background Activity** advisory points to the app's background
+permission in **System Settings → General → Login Items & Extensions**.
+Removable Volumes permission is requested separately when the service
+needs access to the external checkout.
+[Apple's background activity guide](https://support.apple.com/en-gw/125671)
+
+Use the original named app and the exact label from its preparation report.
+The helper reports Service Management's registration state. The exact
+`launchctl print` lookup reports whether that job is loaded now.
+
+```bash
+label=$(jq -er '.labels.pressure' <<< "$bundle_json")
+"$app/Contents/MacOS/ReasonBraidHost" status pressure
+launchctl print "gui/$(id -u)/$label"
+```
+
+In the fixture removal checks, the helper reported `not_registered` or
+`not_found` and the exact launchd lookup returned exit 113. macOS still
+showed some previously approved labels as enabled in its saved settings.
+That setting can remain visible after the job is unloaded.
+
+For a recent advisory, compare its posting time with the exact service
+registration. This read uses the macOS system log.
+
+```bash
+/usr/bin/log show --last 15m --info --style compact --predicate \
+  'subsystem == "com.apple.backgroundtaskmanagement" AND
+   eventMessage CONTAINS[c] "Posting advisory notification request" AND
+   (eventMessage CONTAINS[c] "ReasonBraid Host" OR eventMessage CONTAINS[c] "python3.14")'
+```
+
+On the test host, macOS logged a named ReasonBraid Host advisory at
+11:31:59 UTC on December 12 while Service Management was checking the
+exact fixture pressure label. The available log did not connect that
+posting to the later reported presentation. The earlier `python3.14`
+advisory lacked a retained job association. The scoped checks found
+the fixture jobs unloaded and found no running ReasonBraid Python
+supervisor. Use the exact native job identity before migrating an older
+Python-based definition.
+[Apple's background-item diagnostics](https://support.apple.com/en-gb/guide/deployment/depdca572563/1/web/1.0)
+
 #### Prepare the named mailbox dispatcher
 
 Prepare both services together when the coordinator also needs to read a

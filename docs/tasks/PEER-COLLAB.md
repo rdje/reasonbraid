@@ -55800,7 +55800,7 @@ silently promoted.
                               independent recovery of all three processes,
                               and exact removal.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12`
-                        Status: `pending` — attribute the residual Python background advisory and finish the responsible migration.
+                        Status: `active` — attribute the residual Python background advisory and finish the responsible migration.
                         Owner: engineering, residual macOS background advisory diagnosis and repair.
                         Observed symptom: the operator saw the `python3.14`
                           background notice again around 10:56 UTC during
@@ -55824,6 +55824,34 @@ silently promoted.
                           job still generating the generic notice and confirm
                           its attribution after migration. Keep unrelated
                           login items and notification preferences intact.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1`
+                          Status: `done` — verified the named advisory posting and exact current registration state.
+                          Owner: engineering, REASONBRAID-REPAIR-2331 after clean `087329b23`.
+                          Acceptance: recover the relevant bounded macOS
+                            advisory records, verify the exact original jobs
+                            and separate retained service overrides from
+                            loaded jobs. Document the observed scope, named
+                            advisory and limits of historical attribution.
+                          Evidence: macOS recorded the named posting at
+                            11:31:59 UTC during checks of the exact
+                            combined pressure label. The two original
+                            signed bundles and all five exact launchd
+                            queries confirmed absence. Login-domain
+                            references were saved enable overrides.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.2`
+                          Status: `blocked` — await exact evidence for a recurring generic Python advisory.
+                          Owner: engineering, exact process and service association on the next report.
+                          Blocker: the queried historical windows had no
+                            retained Python advisory posting to associate.
+                            There is no current ReasonBraid-owned Python
+                            login job in the scoped inventory. Resume
+                            on a reproducible occurrence or a reported
+                            time with recoverable native evidence.
+                          Acceptance: correlate the reported notice with a
+                            live or retained native event and confirm the
+                            responsible executable and service. Migrate
+                            a confirmed owned legacy job and verify the
+                            replacement under its exact native label.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -58658,7 +58686,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12` | `pending` | Identify the source of the remaining macOS background advisories. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Use the original signed fixture to check the exact Removable Volumes permission and qualify native recovery. |
+| 1ops86 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1` | `done` | Verified the named advisory posting and absence of the exact native jobs. |
+| 1ops87 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.2` | `blocked` | Correlate a reproducible generic Python advisory with an exact owned source. |
 | 1policy30 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4` | `done` | Verified pending DSH alert delivery across host restarts while preserving the peer listener stop. |
 | 1policy29 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3` | `done` | Verified exact approved DSH refusal delivery and the original receipt through retry. |
 | 1policy28 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2` | `done` | Verified shared refusal history through Web and signed Desktop exit and cross-owner replay. |
@@ -58693,7 +58723,6 @@ silently promoted.
 | 1ops85 | `PEER-COLLAB.6.6.1.2.2.5` | `done` | Manual intake refuses a changed queue and preserves valid initialization and replay. |
 | 1ops84 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3` | `done` | Manual reports refuse a replacement queue. Historical replies preserve the exact old and later grants. |
 | 1vis2 | `PEER-COLLAB.4.6.2.6.4.2.2.3` | `done` | Verified hosted exact visibility and the linked retained-transition behavior. |
-| 1ops83 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Reuse the retained fixture after operator approval of its macOS Removable Volumes prompt. |
 | 1vis1 | `PEER-COLLAB.4.6.2.6.4.2.3.3` | `done` | Verified hosted offline address discovery and the linked CLI and PostgreSQL address controls. |
 | 1ops82 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.1` | `done` | The scoped native probe verified exact pressure registration and cleanup on a consent timeout. |
 | 1ops81 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.1` | `done` | The retained fixture reopened its original app and saved mailbox scopes without native registration. |
@@ -107991,3 +108020,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed the directly affected Claude manual receipt and preserving recovery controls.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the preserving pass, its approved route and the operator status fields.
 - Commit: REASONBRAID-REPAIR-2330 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2331 | Verify macOS background advisory and exact fixture status
+- Behavior: The deployment book explains how to distinguish the named background advisory, the exact loaded job, a saved enable override and the separate Removable Volumes permission. It includes a time-bounded read-only diagnostic.
+- Limits: The named posting was recovered at 11:31:59 UTC on December 12 beside exact pressure-job disposition checks. The available log did not connect that posting with the later reported presentation around 13:19 UTC or identify the source of the earlier Python advisory. The system-wide `sfltool dumpbtm` view timed out after 30 seconds. The recovery work is owned by `.7.3.1.9.7.4.1.10.1.2.12.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The Background Task Management system log recorded a named advisory posting. The login domain still had four ReasonBraid enable overrides. Each matching job lookup returned exit 113, establishing the distinction between retained settings and loaded jobs. [Apple background activity settings](https://support.apple.com/en-gw/125671)
+- [x] **ADDRESSED / FOCUSED CHECK** — `log show --style ndjson --info --debug` with the Background Task Management predicate recovered the 11:31:59 UTC posting and the neighboring exact combined pressure checks. There was no later log entry with the same notification ID through 13:45 UTC and no retained Python advisory posting in the broader 10:35–13:45 UTC query. `launchctl print` and the read-only status commands on both verified signed bundles returned absence for all five fixture jobs. `launchctl print-disabled` accounted for all four login-domain references.
+- [x] **NO REGRESSION** — The read-only check found no ReasonBraid plist in the standard launch directories and no running ReasonBraid Python supervisor. The independent mailbox wait and observer remained running as `rb`. The two signed bundles verified with `codesign --verify --strict`. System reads were limited to necessary macOS diagnostic sources.
+- [x] **LOCKSTEP** — The deployment chapter documents the read-only diagnostic commands, exactly what the observed results establish and the remaining historical gap.
+- Commit: REASONBRAID-REPAIR-2331 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.1).

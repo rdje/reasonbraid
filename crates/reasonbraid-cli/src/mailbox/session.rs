@@ -27,7 +27,7 @@ pub(super) mod policy_monitor;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(super) mod wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use policy_monitor::run_session_policy_monitor;
+pub use policy_monitor::{run_session_policy_alerts, run_session_policy_monitor};
 
 const MAX_PAIRING_BYTES: u64 = 16 * 1024;
 const MAX_MESSAGE_BYTES: usize = 256 * 1024;

@@ -2082,6 +2082,48 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             .success());
     }
     drop(daemon);
+    let alerts = async |peer_name: &str, pairing_input: &str, id: Option<&str>| {
+        let mut args = vec![
+            "mailbox",
+            "session-state",
+            peer_name,
+            "--policy-stops",
+            "--retained",
+            "--json",
+        ];
+        if let Some(id) = id {
+            args.extend(["--ack-stop", id]);
+        }
+        rb_with_input(&fixture, Some(&base), &args, Some(pairing_input)).await
+    };
+    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None).await;
+    assert!(ok, "{err}");
+    let pending: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(pending["retained"], 2);
+    assert_eq!(pending["acknowledged"], 0);
+    assert_eq!(pending["pending"].as_array().unwrap().len(), 2);
+    assert_eq!(pending["pending"][0]["stop"], *previous.as_ref().unwrap());
+    let stop_id = pending["pending"][0]["stop"]["stop_id"].as_str().unwrap();
+    let (ok, _, err) = alerts("enrolled-peer", &pairing, Some(stop_id)).await;
+    assert!(
+        !ok && err.contains("absent from the authorized pairing"),
+        "{err}"
+    );
+    let (ok, first_receipt, err) = alerts("reasonbraid-codex", &own_pairing, Some(stop_id)).await;
+    assert!(ok, "{err}");
+    let receipt: Value = serde_json::from_str(&first_receipt).unwrap();
+    assert_eq!(receipt["stop_id"], stop_id);
+    assert!(receipt["acknowledged_at_ms"].is_i64());
+    let (ok, replay_receipt, err) = alerts("reasonbraid-codex", &own_pairing, Some(stop_id)).await;
+    assert!(ok, "{err}");
+    assert_eq!(replay_receipt, first_receipt);
+    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None).await;
+    assert!(ok, "{err}");
+    let remaining: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(remaining["retained"], 2);
+    assert_eq!(remaining["acknowledged"], 1);
+    assert_eq!(remaining["pending"], json!([pending["pending"][1]]));
+
     let status: Vec<_> = prefix.into_iter().chain(["status"]).collect();
     let (ok, out, err) = rb(&fixture, &base, &status).await;
     assert!(ok, "{err}");

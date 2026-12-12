@@ -173,6 +173,14 @@ enum MailboxCommand {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         #[arg(long, requires = "policy_stops")]
         watch: bool,
+        /// Read pending alerts from the saved policy-stop record.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[arg(long, requires = "policy_stops", conflicts_with = "watch")]
+        retained: bool,
+        /// Acknowledge one exact retained alert without changing its review state.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[arg(long, requires = "retained", value_name = "STOP_ID")]
+        ack_stop: Option<String>,
         /// Print the observation as JSON.
         #[arg(long)]
         json: bool,
@@ -2184,6 +2192,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             policy_stops,
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             watch,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            retained,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            ack_stop,
             json,
         }) => {
             #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -2194,6 +2206,19 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     as_.as_deref(),
                     &peer,
                     explicit_server,
+                )
+                .await;
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if retained {
+                return reasonbraid_cli::mailbox::run_session_policy_alerts(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    &peer,
+                    explicit_server,
+                    ack_stop.as_deref(),
+                    json,
                 )
                 .await;
             }

@@ -14,6 +14,9 @@ use std::{
 };
 use tokio::time::{self, MissedTickBehavior};
 
+mod alerts;
+pub use alerts::run_session_policy_alerts;
+
 pub(in crate::mailbox) const POLL_INTERVAL: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -88,6 +91,13 @@ struct Ledger {
     stops: BTreeMap<String, RetainedStop>,
 }
 
+fn valid_stop_id(id: &str) -> bool {
+    id.len() == 64
+        && id
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
 impl Ledger {
     fn read(bytes: Option<Vec<u8>>) -> Result<Self, CliError> {
         let Some(bytes) = bytes else {
@@ -99,13 +109,10 @@ impl Ledger {
         let invalid = || CliError::state("Invalid retained policy-stop observations.".into());
         let ledger: Self = serde_json::from_slice(&bytes).map_err(|_| invalid())?;
         if ledger.version != 1
-            || ledger.stops.iter().any(|(id, entry)| {
-                id != &entry.stop.stop_id
-                    || id.len() != 64
-                    || !id
-                        .bytes()
-                        .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
-            })
+            || ledger
+                .stops
+                .iter()
+                .any(|(id, entry)| id != &entry.stop.stop_id || !valid_stop_id(id))
         {
             return Err(invalid());
         }

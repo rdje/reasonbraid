@@ -52253,7 +52253,7 @@ silently promoted.
                           both observations after restart. A paused
                           grant withdrew the observation.
                     - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3`
-                      Status: `pending` — route the verified interruption and qualify any diagnostic wake.
+                      Status: `active` — route the verified interruption and qualify the diagnostic surface.
                       Owner: engineering, operator routing and harness-specific capabilities.
                       Acceptance: deliver one operator alert for a retained
                         stop. Where the operator authorizes a diagnostic
@@ -52261,6 +52261,29 @@ silently promoted.
                         Preserve review of the stopped action. Verify the
                         supported event sources and limits for Codex,
                         Claude Code, Kimi Code, Pi and DSH in the book.
+                      - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1`
+                        Status: `done` — verified the local operator alerts and exact receipts while Codex was unavailable.
+                        Owner: engineering, REASONBRAID-REPAIR-2304 after clean `583aec68c`.
+                        Acceptance: present one pending local alert for
+                          each retained stop from an exact saved observer,
+                          peer and native pairing. Allow the operator to
+                          mark only the exact opaque alert as seen. Keep
+                          the evidence, preserve receipt replay, and read
+                          it while the Codex daemon is unavailable.
+                        Evidence: the linked CLI exposed two pending
+                          alerts with the daemon closed, rejected an
+                          acknowledgment for another pairing and
+                          replayed the same receipt for the exact ID.
+                          The live read listed ReasonBraid's 12:22:08 UTC
+                          interruption once, pending operator review.
+                      - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2`
+                        Status: `pending` — qualify durable delivery to the designated operator.
+                        Owner: engineering, host-side delivery and receipts.
+                        Acceptance: route a redacted alert for each exact
+                          retained stop through an approved operator
+                          channel, preserve pending delivery across
+                          failures, and correlate the case when an
+                          authoritative association becomes available.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58115,7 +58138,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3` | `pending` | Route retained stops to the operator and qualify the authorized diagnostic surface. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2` | `pending` | Route retained stops to an approved operator channel and retain delivery receipts. |
+| 1policy4 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1` | `done` | Verified the local operator list, exact acknowledgments and the real pending ReasonBraid incident. |
 | 1policy3 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2` | `done` | The managed worker observed an approved pairing with an empty inbox and kept the record after restart. |
 | 1policy2 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1` | `done` | The independent ReasonBraid observer recovered its exact stop after restart. |
 | 1policy1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.1` | `done` | The paired reader detected the reported ReasonBraid stop and returned a stable opaque ID. |
@@ -107096,3 +107120,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same fixture confirmed stable scan and case IDs, distinct turn outcomes, restart and source recovery for the standalone observer, unchanged saved role state and a ready mailbox stream throughout observation.
 - [x] **LOCKSTEP** — The CLI reference gives the status command and explains the managed fields. The deployment and harness chapters and authored process diagram include the managed observer.
 - Commit: REASONBRAID-REPAIR-2303 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2304 | Expose retained Codex interruptions as local operator alerts
+- Behavior: `rb mailbox session-state PEER --policy-stops --retained --json` reads pending alerts from the exact authorized pairing. `--ack-stop STOP_ID` stores a repeatable exact receipt without changing the observation or the review case. These operations verify the ReasonBraid enrollment and need no connection to the affected Codex daemon.
+- Limits: The alert list is local to the observer's private state. Push delivery, a trusted turn-to-task association and deployment to peer workers remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The collector retained evidence, but an operator could only see newly emitted output or a count. An agent interruption can outlast the affected daemon and its transient reporter.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed. With the fixture daemon closed, the local list exposed two pending alerts. A different pairing could not acknowledge the stop. Exact acknowledgment replay returned the original receipt and left the other alert pending. The rebuilt local CLI independently listed the real ReasonBraid stop once.
+- [x] **NO REGRESSION** — The test preserved both observations after acknowledgment and left the task-specific case review and saved role state intact. The existing observer format remains readable.
+- [x] **LOCKSTEP** — The CLI reference gives listing and acknowledgment examples. The harness events and deployment chapters and the process diagram show the exact operator receipts.
+- Commit: REASONBRAID-REPAIR-2304 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1).

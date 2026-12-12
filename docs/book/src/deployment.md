@@ -87,8 +87,11 @@ automatically, even without pending mail. It reads turn metadata from the
 Codex App Server, retains each exact typed stop in private local state
 and recovers that record after worker replacement. The operator can
 check the last observation through listener status or start a separate
-paired reader. Fleet-wide activation and operator alert routing remain
-pending. [Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer)
+paired reader. The local alert list and its exact seen receipts remain
+available when the Codex daemon is unavailable. Fleet-wide activation and
+push delivery to a designated operator remain pending.
+[Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer) ·
+[Retained Codex alerts](cli.md#read-and-acknowledge-retained-codex-alerts)
 
 ### How the host coordinator admits work
 

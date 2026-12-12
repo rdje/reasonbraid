@@ -143,8 +143,10 @@ cannot report its own status. [Codex App Server turn history](https://learn.chat
 For a current host-approved Codex binding, the managed mailbox worker
 runs that reader with or without unread mail. It retains each new stop
 in private local state and recovers it after worker replacement. Check
-the separate `codex_policy` field for observation status.
-[Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer)
+the separate `codex_policy` field for observation status. The operator
+can also read and acknowledge retained alerts while Codex is unavailable.
+[Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer) ·
+[Retained Codex alerts](cli.md#read-and-acknowledge-retained-codex-alerts)
 
 ### Hooks and managed invocations
 

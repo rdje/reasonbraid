@@ -3740,6 +3740,28 @@ published observation or change in availability. A null count means that
 the record could not be read. Fleet-wide activation and operator alert
 delivery remain pending.
 
+##### Read and acknowledge retained Codex alerts
+
+The private stop record is also the operator's local alert list. Each
+retained stop appears once in `pending` until the operator acknowledges
+its exact opaque ID. Use the same saved observer, peer name and pairing
+that collected the stop. These commands verify the mailbox enrollment
+with ReasonBraid and use the local record while the Codex daemon is
+unavailable.
+
+```bash
+rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --retained --json \
+  < "$AUTHORIZED_PAIRING_INPUT"
+rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --retained \
+  --ack-stop "$STOP_ID" --json < "$AUTHORIZED_PAIRING_INPUT"
+```
+
+The receipt contains `stop_id` and `acknowledged_at_ms`. A repeat returns
+the original receipt. The record retains the stop and its first
+observation time after acknowledgment. The receipt confirms that the
+operator saw the alert. Any decision about the stopped action belongs in
+the task's [review case](#review-a-codex-policy-stop).
+
 ##### Alert the operator when Codex stops
 
 An unattended policy stop is a critical availability incident. The agent

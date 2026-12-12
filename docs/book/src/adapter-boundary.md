@@ -868,8 +868,9 @@ as a child process — the `.4.2` mirror, qualified against Claude Code 2.1.263
 | --- | --- |
 | `system/init` (`session_id`) | `ProviderRequestId` (the session id — the proof handle, arriving before the first chunk) |
 | `assistant` message text blocks | `OutputChunk` per text block (thinking blocks are skipped — the reply is the text) |
-| `result` (`is_error:false`; `usage`, `total_cost_usd`) | `Completed { usage }` — exact tokens AND money (Claude reports cost; Codex reports tokens only) |
-| `result` (`is_error:true`) | `FailedKnown` (the provider's own message) |
+| `result` (`stop_reason: refusal`) | `FailedKnown` with a fixed refusal reason, including when `is_error` is false and the CLI exits normally. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Agent SDK result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) |
+| Ordinary successful `result` (`usage`, `total_cost_usd`) | `Completed { usage }` with exact tokens and money |
+| Other `result` with `is_error:true` | `FailedKnown` (the provider's own message) |
 | non-zero exit CODE | `FailedKnown` (with the stderr tail) |
 | exit by SIGNAL (a cancel included) | no terminal event: `outcome_unknown` (`SIGNOFF-REPAIR.10.1.4`) |
 

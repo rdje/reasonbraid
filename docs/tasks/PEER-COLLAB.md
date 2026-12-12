@@ -52351,7 +52351,7 @@ silently promoted.
                             and excluded a capacity failure and a
                             typed error on a nonterminal turn.
                         - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2`
-                          Status: `pending` — qualify the independent interruption sources across supported harnesses.
+                          Status: `active` — qualify the independent interruption sources across supported harnesses.
                           Owner: engineering, public harness hooks and event contracts.
                           Acceptance: document the exact observable
                             failure and refusal signals for Codex, Claude
@@ -52359,6 +52359,57 @@ silently promoted.
                             adapters separately and retain unknown causes
                             where the published source provides no typed
                             policy detail.
+                          - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1`
+                            Status: `done` — verified that a typed Claude refusal is a terminal known failure.
+                            Owner: engineering, REASONBRAID-REPAIR-2309 after clean `cae137d25`.
+                            Reproduction: feed the supervised CLI adapter
+                              a documented final result with
+                              `stop_reason: "refusal"`, `is_error: false`,
+                              and a zero exit status. On the predecessor
+                              revision, the result branch reports completion.
+                            Impact: an explicitly refused attempt was
+                              recorded as completed work.
+                            Acceptance: record a definitive refusal with a
+                              fixed diagnostic. Preserve real completed
+                              work and ordinary API failure behavior.
+                              Document the verified source boundary for
+                              the five harnesses.
+                            Evidence: the subprocess control first
+                              reproduced a false completion. After
+                              the repair, the typed refusal returned
+                              a known failure, and both ordinary
+                              completion and API failure passed.
+                          - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2`
+                            Status: `pending` — qualify independent Claude refusal diagnostics for a paired session.
+                            Owner: engineering, public SDK and Claude Code lifecycle surfaces.
+                            Acceptance: observe a terminal refusal only
+                              from the authorized session source.
+                              Preserve the possibility that an
+                              intermediate event settles differently and
+                              route alerts without submitting a turn.
+                          - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
+                            Status: `pending` — preserve measured usage from definitive adapter failures.
+                            Owner: engineering, adapter and supervisor receipt accounting.
+                            Reproduction: the documented Claude result
+                              can include usage alongside a terminal
+                              refusal. The known-failure event exposes
+                              only a reason and the supervisor settles
+                              unavailable dimensions at the reservation.
+                            Impact: available measured usage is lost in
+                              the failed attempt report. The reserved
+                              dimensions remain conservatively charged.
+                            Acceptance: carry validated measured usage
+                              from the terminal envelope without treating
+                              a definitive failure as completed work.
+                            Timing: follow the independent refusal source
+                              so alert coverage continues first.
+                          - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4`
+                            Status: `pending` — project exact failure evidence for Kimi Code, Pi and DSH.
+                            Owner: engineering, host lifecycle and reporting adapters.
+                            Acceptance: expose documented failures or
+                              refused outcomes under their exact session.
+                              Preserve unknown provider causes and
+                              validate each harness separately.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58213,7 +58264,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2` | `pending` | Qualify the exact independent failure and refusal sources across the five harnesses. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2` | `pending` | Qualify the exact independent Claude refusal source and reporting path. |
+| 1policy9 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1` | `done` | Verified the managed Claude refusal verdict and documented the five-harness evidence levels. |
 | 1policy8 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1` | `done` | Verified all three published Codex policy codes in alerts and review cases. |
 | 1policy7 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3` | `done` | Verified exact review context in the retained list and receipt replay while Codex was offline. |
 | 1policy6 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` | `done` | Verified automatic operator dispatch after worker restart with Codex offline. |
@@ -107259,3 +107311,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Legacy CyberPolicy cases replayed, and the same fixture verified managed dispatch, receipt replay and unchanged role state. A read-only live query recovered the original pending alert once.
 - [x] **LOCKSTEP** — CLI examples, the harness chapter and deployment description reference the published Codex typed error distinction.
 - Commit: REASONBRAID-REPAIR-2308 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2309 | Preserve typed Claude refusals in the supervised result
+- Behavior: The supervised Claude adapter uses the explicit final refusal reason to report a known failure even when transport and process exit both succeed. It emits a fixed diagnostic and settles the child through the normal terminal path.
+- Limits: The check qualified the supervised subprocess parser through an isolated fixture. Interactive refusal collection and exact measured usage for a terminal failure remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The published Claude result can name a refusal independently of the transport error bit. The adapter classified the attempt only through that bit and presented a refused task as completed.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-adapter --test claude_adapter is_a_definitive_failure -- --test-threads=1` passed two tests. The new red control first observed `Completed` for the same synthetic typed refusal with a successful child exit. The repaired terminal result used the fixed failure reason and ended the stream.
+- [x] **NO REGRESSION** — The focused tests preserved completion when normal result text mentions refusal and preserved the existing known API failure diagnostic. Known failures retain the normal terminal settlement.
+- [x] **LOCKSTEP** — The adapter chapter documents result precedence. The harness chapter records the public failure and refusal evidence and current ReasonBraid coverage for all five harnesses.
+- Commit: REASONBRAID-REPAIR-2309 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1).

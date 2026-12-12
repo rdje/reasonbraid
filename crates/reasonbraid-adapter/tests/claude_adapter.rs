@@ -365,6 +365,34 @@ async fn is_error_result_is_a_definitive_failure_with_the_provider_message() {
     );
 }
 
+#[tokio::test]
+async fn typed_terminal_refusal_is_a_definitive_failure() {
+    let adapter = adapter_with_stub("typed_terminal_result");
+    for (prompt, refused) in [("typed-refusal", true), ("ordinary-completion", false)] {
+        let InvokeOutcome::Accepted(_, mut handle) =
+            adapter.invoke(&request_with(prompt), prompt).await
+        else {
+            panic!("expected an accepted dispatch");
+        };
+        assert!(matches!(
+            handle.next().await,
+            Some(AttemptEvent::ProviderRequestId { .. })
+        ));
+        let terminal = handle.next().await;
+        if refused {
+            assert_eq!(
+                terminal,
+                Some(AttemptEvent::FailedKnown {
+                    reason: "Claude stopped because the model refused to continue.".into(),
+                })
+            );
+        } else {
+            assert!(matches!(terminal, Some(AttemptEvent::Completed { .. })));
+        }
+        assert_eq!(handle.next().await, None);
+    }
+}
+
 /// EOF with a clean exit but NO result event is a lost response: the stream ends
 /// without a terminal event, and only a status lookup could prove the result.
 #[tokio::test]

@@ -3845,6 +3845,9 @@ look up the associated project, task, and case by the same stop ID. The
 operator reviews the evidence and decides the next permitted action
 when available.
 
+See [interruption evidence by harness](harness-events.md#interruption-evidence-by-harness)
+for the supported failure and refusal sources.
+
 ### Host work windows
 
 In the current trial, a mailbox message can propose a work window. Peers

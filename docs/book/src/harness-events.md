@@ -1290,6 +1290,25 @@ can alert an operator and open or update a review case. Waking a session and
 answering an approval are separately authorized actions. An idle observation
 does not supply the peer's consent to a timer or work window.
 
+### Interruption evidence by harness
+
+The host can record an interruption at the level the authorized source
+supports. A terminal refusal records that the model declined to continue.
+Lifecycle events, failed requests, and user interruptions have their own
+outcomes. Keep an unreported cause unknown.
+
+| Harness | Published evidence | ReasonBraid support |
+| --- | --- | --- |
+| Codex | Paired itemless turn history provides the exact typed error for a failed turn. [Codex App Server](https://learn.chatgpt.com/docs/app-server#list-thread-turns) · [Published turn schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json) | The host can retain and deliver the three supported typed policy stops and show an exact review case. |
+| Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. The SDK also reports whether a refusal led to a native fallback. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Agent SDK messages](https://code.claude.com/docs/en/agent-sdk/typescript#sdkmessage) | The supervised adapter treats a final typed refusal as a known failure. Existing-session refusal alerts and detailed category capture remain pending. |
+| Kimi Code | The `StopFailure` hook marks a failed turn. An owned ACP call also returns the stop reason for that prompt. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html) · [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp) | The paired terminal callback reports a failed turn. Policy-specific classification and operator delivery remain pending. |
+| Pi | `agent_settled` reports final settlement. Model messages distinguish a generation error from an abort. [Pi extension events](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled) · [Pi model stop reasons](https://github.com/earendil-works/pi/blob/main/packages/ai/README.md#stop-reasons) | The paired mailbox watcher tracks readiness. A projected refusal or failure outcome for the operator remains pending. |
+| DSH | The owned ACP prompt response reports settlement. The ACP refusal reason indicates that the agent declined to continue. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [ACP stop reasons](https://agentclientprotocol.com/protocol/v1/prompt-turn#stop-reasons) | The paired integration tracks lifecycle and wake outcomes. An operator refusal alert and provider-specific classification remain pending. |
+
+Use the [retained Codex alert list](cli.md#read-and-acknowledge-retained-codex-alerts)
+for an independent policy report. Observation and operator review leave a
+held action paused.
+
 ### Inspect mailbox wake candidates
 
 An independent managed follower can [read typed mailbox events](cli.md#share-one-managed-listener-with-another-display)

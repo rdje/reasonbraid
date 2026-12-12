@@ -240,6 +240,16 @@ case "$last" in
     echo "boom: simulated provider error" >&2
     exit 2
     ;;
+  *typed-refusal*)
+    echo '{"type":"system","subtype":"init","session_id":"stub_refusal","model":"stub"}'
+    echo '{"type":"result","subtype":"success","is_error":false,"stop_reason":"refusal","result":"private diagnostic","session_id":"stub_refusal"}'
+    exit 0
+    ;;
+  *ordinary-completion*)
+    echo '{"type":"system","subtype":"init","session_id":"stub_completion","model":"stub"}'
+    echo '{"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","result":"The response mentions refusal.","session_id":"stub_completion"}'
+    exit 0
+    ;;
   *refuse*)
     echo '{"type":"system","subtype":"init","session_id":"stub_refuse","model":"stub"}'
     echo '{"type":"result","subtype":"error_during_execution","is_error":true,"result":"simulated provider refusal","session_id":"stub_refuse"}'

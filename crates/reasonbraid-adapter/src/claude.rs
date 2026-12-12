@@ -397,6 +397,12 @@ impl ClaudeHandle {
                             let _ = crate::subprocess::settle(&self.child, &mut self.stderr_drain)
                                 .await;
                             self.finished = true;
+                            if event.get("stop_reason").and_then(Value::as_str) == Some("refusal") {
+                                return Some(AttemptEvent::FailedKnown {
+                                    reason: "Claude stopped because the model refused to continue."
+                                        .into(),
+                                });
+                            }
                             if event.get("is_error").and_then(|v| v.as_bool()) == Some(true) {
                                 // The provider TOLD us it failed: a definitive failure,
                                 // with the provider's own message as the reason.

@@ -52675,11 +52675,29 @@ silently promoted.
                                   the paired record intact. Explicit
                                   close and EOF preserved the result.
                               - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2`
-                                Status: `pending` — extend typed reporting to the paired Web and Desktop owners.
+                                Status: `active` — extend typed reporting to the paired Web and Desktop owners.
                                 Owner: engineering, profile-aware DSH native ownership.
                                 Acceptance: qualify each paired owner
                                   separately and retain its exact native
                                   failure evidence without stale callbacks.
+                                - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1`
+                                  Status: `done` — verified exact native reports through the paired DSH Web owner.
+                                  Owner: engineering, REASONBRAID-REPAIR-2323 after clean `e8101ff56`.
+                                  Acceptance: accept the direct native
+                                    owner's paired terminal report and
+                                    retain it after Web process exit.
+                                    Verify exact role, profile and
+                                    session admission.
+                                  Evidence: the stock private Web
+                                    profile retained one native refusal
+                                    after exit. Reports with a foreign
+                                    parent or session were rejected.
+                                - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2`
+                                  Status: `pending` — qualify the paired stock DSH Desktop owner's native reports.
+                                  Owner: engineering, the Desktop profile and exact native owner.
+                                  Acceptance: confirm typed evidence on
+                                    the stock Desktop profile through
+                                    its own verified launch and exit.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58535,7 +58553,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2` | `pending` | Extend exact DSH native terminal reporting to the paired Web and Desktop owners. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2` | `pending` | Verify the paired DSH Desktop owner's native reports. |
+| 1policy23 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1` | `done` | Verified the exact paired Web refusal through process exit and rejected wrong-parent and wrong-session reports. |
 | 1policy22 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1` | `done` | Verified private native event transport and both exact failure codes through ACP close. |
 | 1policy21 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `done` | Verified exact native DSH refusal, HTTP error and cancellation evidence. |
 | 1policy20 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3` | `done` | Verified saved refusal message evidence and the missing exact native turn link. |
@@ -107765,3 +107784,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --lib mailbox::dsh_acp_owner::tests -- --test-threads=1` passed the exact lifecycle and prompt association controls. `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` passed on the linked stock ACP owner, including release on explicit close and preserved ownership through a disconnected transport.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the native report fields and the current owner scope.
 - Commit: REASONBRAID-REPAIR-2322 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2323 | Retain exact DSH Web interruption reports
+- Behavior: The paired Web process reports redacted terminal metadata through a direct local child. ReasonBraid validates the private profile, saved role, grant, session and parent identity, and retains the latest typed interruption in `dsh_terminal.last_native_interruption` after the paired process exits.
+- Limits: The checks used stock DSH Web 0.2.2-rc.5 with isolated loopback mail and provider fixtures and the authenticated Web owner. Desktop qualification and live operator delivery have separate scope.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The Web frontend owns its native process. The bounded frontend report keeps the existing private profile and exact native pairing.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo build --locked -j 1 -p reasonbraid-cli --bin rb` rebuilt the linked CLI successfully. `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-interruption` passed on that binary. The Web owner published its refusal and the exact record remained visible after exit. The control rejected a wrong parent and a foreign session.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption` again passed the existing ACP native and ACP transport results, including the foreign-session control and retention through close and EOF.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the Web report, fields and qualified scope.
+- Commit: REASONBRAID-REPAIR-2323 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1).

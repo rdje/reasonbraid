@@ -68,6 +68,8 @@ pub use codex_wake::managed::{
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use dsh_managed_wake::frontend_events::report as run_dsh_frontend_event;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use dsh_managed_wake::run_dsh_acp_owner;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use kimi_acp::{run as run_kimi_wake, KimiReceiptAction, KimiReceiptOutcome};
@@ -1342,6 +1344,10 @@ fn append_harness_status(path: &std::path::Path, status: &mut Value) {
         ("claude_wake", claude_wake::status(path)),
         ("pi_wake", pi_managed_wake::status(path)),
         ("dsh_wake", dsh_managed_wake::status(path)),
+        (
+            "dsh_terminal",
+            dsh_managed_wake::frontend_events::status(path),
+        ),
     ] {
         if let Some(observation) = native_status(observation) {
             status[field] = observation;

@@ -784,7 +784,6 @@ The probe correlates these signals by exact session and turn. The enrolled
 ACP owner receives the typed event through a private channel from its
 native child. It exposes `dsh_wake.last_native_interruption` alongside the
 ACP reply. The native report remains readable after that session closes.
-The Web and desktop owner paths have separate native event coverage work.
 
 ```bash
 rb mailbox listener status --stream --harness --as myproject-dsh-main
@@ -798,6 +797,17 @@ different session on the same connection left the paired report intact.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py --interruption-events
+```
+
+A paired DSH Web runtime publishes the native terminal event through the
+private worktree profile. Its direct local reporter validates the current
+grant and session. Query `dsh_terminal.last_native_interruption` with the
+same `status --harness` command. The stock Web fixture retained its refused
+turn after the Web process exited and rejected a foreign reporting parent
+and session. Desktop event reporting has a separate native check.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --web-interruption
 ```
 
 ### Plugin events
@@ -1438,7 +1448,7 @@ outcomes. Keep an unreported cause unknown.
 | Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. A main `turn.complete` event reports the terminal reason and exact turn ID. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Claude Code mod events](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn) | The supervised adapter treats a final typed refusal as a known failure. The owned terminal reports its latest native API failure and retains observed terminal refusals. The host sends pending alerts to the approved operator after exit. [Saved-session evidence](#saved-claude-code-refusal-evidence) has message markers and lacks an exact terminal turn link. |
 | Kimi Code | The `StopFailure` hook marks a failed turn. An owned ACP call also returns the stop reason for that prompt. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html) · [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp) | A paired terminal retains its latest `StopFailure` in listener status for that launch. Policy-specific classification and operator delivery remain pending. |
 | Pi | `agent_settled` reports final settlement. Model messages distinguish a generation error from an abort. [Pi extension events](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled) · [Pi model stop reasons](https://github.com/earendil-works/pi/blob/main/packages/ai/README.md#stop-reasons) | The paired terminal retains its latest `error` or `aborted` outcome in listener status. Provider policy classification and operator delivery remain pending. |
-| DSH | The owned ACP prompt response reports settlement. Native `turn/end` also carries the turn number and failure code. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [DSH turn outcome types](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/session/src/types.ts) | The paired ACP owner retains the ACP outcome and reports native `CONTENT_REFUSED`, `INVALID_REQUEST` and `aborted` with the exact native turn. [Native DSH status](#compare-dsh-native-interruption-events) covers the enrolled ACP connection. Web, desktop and operator delivery have separate coverage work. |
+| DSH | The owned ACP prompt response reports settlement. Native `turn/end` also carries the turn number and failure code. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [DSH turn outcome types](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/session/src/types.ts) | The paired ACP owner retains the ACP outcome and reports native `CONTENT_REFUSED`, `INVALID_REQUEST` and `aborted` with the exact native turn. [Native DSH status](#compare-dsh-native-interruption-events) covers the enrolled ACP and paired Web paths. Desktop and operator delivery have separate coverage work. |
 
 Use the [retained Codex alert list](cli.md#read-and-acknowledge-retained-codex-alerts)
 for an independent policy report. Observation and operator review leave a

@@ -130,6 +130,8 @@ export function apply(ctx, config) {
     const logger = ctx.logger("reasonbraid-mailbox");
     const nativeEvents = supervisor?.interactive ? Number(process.env.REASONBRAID_DSH_ACP_EVENTS_FD) : NaN;
     if (supervisor?.interactive) delete process.env.REASONBRAID_DSH_ACP_EVENTS_FD;
+    const reportToOwner = Number.isSafeInteger(nativeEvents) && nativeEvents >= 3;
+    const reportFromFrontend = !recover && relativePath(config.grant);
     let owner;
     let managedOwner;
     let opening = false;
@@ -140,7 +142,7 @@ export function apply(ctx, config) {
     let wake;
 
     function reportNativeInterruption({ turn, reason }) {
-        if (!Number.isSafeInteger(nativeEvents) || nativeEvents < 3 || !Number.isSafeInteger(turn) || turn < 1) return;
+        if ((!reportToOwner && !reportFromFrontend) || !Number.isSafeInteger(turn) || turn < 1) return;
         let outcome;
         if (reason.kind === "aborted") outcome = "aborted";
         if (reason.kind === "error") {
@@ -148,9 +150,15 @@ export function apply(ctx, config) {
             if (reason.error?.code === "INVALID_REQUEST") outcome = "invalid_request";
         }
         if (!outcome) return;
+        const event = JSON.stringify({ session: binding.session, turn, outcome });
         try {
-            if (fstatSync(nativeEvents).isSocket()) {
-                writeSync(nativeEvents, JSON.stringify({ session: binding.session, turn, outcome }));
+            if (reportToOwner) {
+                if (fstatSync(nativeEvents).isSocket()) writeSync(nativeEvents, event);
+            } else {
+                execFileSync("rb", ["mailbox", "listener", "dsh-frontend-event", "--as", binding.role,
+                    "--grant", config.grant, "--owner-pid", String(process.pid)], {
+                    cwd: binding.cwd, input: event, timeout: 3000, stdio: ["pipe", "ignore", "ignore"],
+                });
             }
         } catch {
             logger.warn("ReasonBraid could not report the DSH terminal interruption.");

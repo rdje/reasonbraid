@@ -33,6 +33,8 @@ use tokio::{
     time::Instant,
 };
 
+pub(super) mod frontend_events;
+
 const CONFIG: &str = "dsh-managed-wake";
 const HEALTH: &str = "dsh-launcher";
 const RECHECK: Duration = Duration::from_secs(5);

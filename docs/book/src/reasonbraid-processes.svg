@@ -29,7 +29,8 @@
     outcome for the paired session.
     The enrolled DSH ACP owner retains interruption replies for its paired
     prompt and session. A private channel from the native child also carries
-    the exact paired terminal turn and typed outcome.
+    the exact paired terminal turn and typed outcome. The paired DSH Web
+    process reports its native interruption through the local CLI.
     The managed mailbox worker can also observe paired Codex turn metadata.
     Its policy-stop observer records newly discovered stops in a private
     ledger. With an approved operator, the worker can deliver pending

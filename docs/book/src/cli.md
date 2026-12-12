@@ -2582,7 +2582,9 @@ worker can receive mail while its native wake profile is still missing.
 For `dsh_wake.last_interruption`, see
 [Read a paired DSH prompt interruption](harness-events.md#read-a-paired-dsh-prompt-interruption).
 The [native DSH status](harness-events.md#compare-dsh-native-interruption-events)
-documents `dsh_wake.last_native_interruption` and its exact terminal codes.
+documents exact terminal codes in `dsh_wake.last_native_interruption`
+for the enrolled ACP owner and `dsh_terminal.last_native_interruption`
+for the paired Web process.
 
 ```json
 {

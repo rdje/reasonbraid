@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use std::{future, io, os::fd::AsRawFd, os::unix::net, path::Path};
 use tokio::{net::UnixDatagram, process::Command};
 
-pub(super) const FRAME_BYTES: usize = 1024;
+pub(in crate::mailbox) const FRAME_BYTES: usize = 1024;
 const RECORD: &str = "dsh-native-interruption";
 const EVENTS_FD: &str = "REASONBRAID_DSH_ACP_EVENTS_FD";
 
@@ -50,17 +50,53 @@ enum Outcome {
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Event {
-    session: String,
-    turn: u64,
+pub(in crate::mailbox) struct Event {
+    pub session: String,
+    pub turn: u64,
     outcome: Outcome,
 }
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Retained {
-    event: Event,
+pub(in crate::mailbox) struct Retained {
+    pub event: Event,
     observed_at: UtcTimestamp,
+}
+
+impl Retained {
+    pub fn new(event: Event) -> Self {
+        Self {
+            event,
+            observed_at: UtcTimestamp::now(),
+        }
+    }
+
+    pub fn projection(&self) -> Value {
+        let mut status = json!({
+            "turn": self.event.turn, "observed_at": self.observed_at, "source": "turn/end",
+        });
+        let code = match self.event.outcome {
+            Outcome::ContentRefused => Some("CONTENT_REFUSED"),
+            Outcome::InvalidRequest => Some("INVALID_REQUEST"),
+            Outcome::Aborted => None,
+        };
+        if let Some(code) = code {
+            status["outcome"] = json!("error");
+            status["code"] = json!(code);
+        } else {
+            status["outcome"] = json!("aborted");
+        }
+        status
+    }
+}
+
+pub(in crate::mailbox) fn parse(frame: &[u8]) -> Option<Event> {
+    if frame.len() >= FRAME_BYTES {
+        return None;
+    }
+    serde_json::from_slice::<Event>(frame)
+        .ok()
+        .filter(|event| event.turn > 0)
 }
 
 fn decode(bytes: &[u8]) -> Result<Retained, CliError> {
@@ -69,15 +105,9 @@ fn decode(bytes: &[u8]) -> Result<Retained, CliError> {
 }
 
 pub(super) fn retain(path: &Path, session: &str, frame: &[u8]) -> Result<(), CliError> {
-    if frame.len() >= FRAME_BYTES {
-        return Ok(());
-    }
-    let Ok(event) = serde_json::from_slice::<Event>(frame) else {
+    let Some(event) = parse(frame).filter(|event| event.session == session) else {
         return Ok(());
     };
-    if event.session != session || event.turn == 0 {
-        return Ok(());
-    }
     let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
     if let Some(bytes) = record.load()? {
         let previous = decode(&bytes)?;
@@ -85,10 +115,7 @@ pub(super) fn retain(path: &Path, session: &str, frame: &[u8]) -> Result<(), Cli
             return Ok(());
         }
     }
-    let report = Retained {
-        event,
-        observed_at: UtcTimestamp::now(),
-    };
+    let report = Retained::new(event);
     let bytes = serde_json::to_vec(&report)
         .map_err(|_| CliError::state("Could not encode the native DSH interruption.".into()))?;
     record.publish(&bytes)
@@ -97,23 +124,7 @@ pub(super) fn retain(path: &Path, session: &str, frame: &[u8]) -> Result<(), Cli
 pub(in crate::mailbox) fn status(path: &Path, session: &str) -> Option<Value> {
     match MailboxRecord::read_current(&path.join(RECORD)) {
         Ok(Some(bytes)) => match decode(&bytes) {
-            Ok(saved) if saved.event.session == session => {
-                let mut status = json!({
-                    "turn": saved.event.turn, "observed_at": saved.observed_at, "source": "turn/end",
-                });
-                let code = match saved.event.outcome {
-                    Outcome::ContentRefused => Some("CONTENT_REFUSED"),
-                    Outcome::InvalidRequest => Some("INVALID_REQUEST"),
-                    Outcome::Aborted => None,
-                };
-                if let Some(code) = code {
-                    status["outcome"] = json!("error");
-                    status["code"] = json!(code);
-                } else {
-                    status["outcome"] = json!("aborted");
-                }
-                Some(status)
-            }
+            Ok(saved) if saved.event.session == session => Some(saved.projection()),
             Ok(_) => None,
             Err(_) => Some(json!({"state":"unavailable"})),
         },

@@ -34,7 +34,7 @@ from probe_native_capacity_gate import pause_at_idle
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
           owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False,
-          interruption=None):
+          interruption=None, web_interruption=False):
     launcher = prepare_client(work, rb, env, mailbox, role)
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
@@ -168,7 +168,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
             return
         if web_lifecycle:
             probe_web_owner(binary, work, env, dict(config, managedRecovery=False), other,
-                            cli, arrive, requests, listener_child)
+                            cli, arrive, requests, listener_child, terminal_interruption=web_interruption)
             return
         if owner_lifecycle:
             probe_owner(launcher, work, env, scope, identity, status, arrive, requests, stop, interruption)
@@ -385,10 +385,12 @@ class KeepRedirect(HTTPRedirectHandler):
         return None
 
 
-def probe_web_owner(binary, work, env, config, other, cli, arrive, requests, supervisor):
+def probe_web_owner(binary, work, env, config, other, cli, arrive, requests, supervisor,
+                    *, terminal_interruption=False):
     workspace = work / "workspace"
     session = config["session"]
     url_file = work / "browser-owner.json"
+    prompt_gate = work / "web-interruption"
     plugin = work / "web-owner-fixture"
     plugin.mkdir(mode=0o700)
     package = "reasonbraid-dsh-web-owner-fixture"
@@ -398,13 +400,23 @@ def probe_web_owner(binary, work, env, config, other, cli, arrive, requests, sup
         "dsh": {"client": {"platform": "web", "inject": ["@deepseek-ai/dsh-api-session-controller"]}},
     }), encoding="utf-8")
     module = plugin / "host.mjs"
-    module.write_text('''import { renameSync, writeFileSync } from "node:fs";
+    module.write_text('''import { randomUUID } from "node:crypto";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
 export const inject = ["agents", "agentLoop", "commands", "connection", "webApp"];
-export function apply(ctx, { file, session }) {
+export function apply(ctx, { file, session, promptGate }) {
     async function prepare() {
         const { agent } = await ctx.agents.resume({ resumeSessionId: session });
         const command = ctx.commands.find(agent, "reasonbraid-mailbox");
         if (!command) throw new Error("The enrolled session cannot discover the mailbox controls");
+        if (promptGate) {
+            const timer = setInterval(() => {
+                if (!existsSync(promptGate)) return;
+                clearInterval(timer);
+                agent.followup({ id: randomUUID(), role: "user", source: { kind: "reasonbraid-fixture" },
+                    content: [{ type: "text", text: "Read the fixture greeting." }] });
+            }, 25);
+            ctx.effect(() => () => clearInterval(timer));
+        }
         return { url: ctx.connection.authenticatedUrl(ctx.webApp.getAdvertisedUrl()) };
     }
     void prepare().catch(error => ({ error: error.message })).then(result => {
@@ -437,6 +449,8 @@ export function apply(ctx, { file, session }) {
 ''', encoding="utf-8")
     patch = work / "web-owner.patch.yml"
     fixture = {"file": str(url_file), "session": session}
+    if terminal_interruption:
+        fixture["promptGate"] = str(prompt_gate)
     patch.write_text(f"- insert:\n    - id: rb-dsh-web-pairing\n      name: {json.dumps(PAIRING.as_uri())}\n"
                      f"      config: {json.dumps(config)}\n"
                      f"    - id: rb-dsh-web-owner-fixture\n      name: {json.dumps(module.as_uri())}\n"
@@ -536,6 +550,34 @@ export function apply(ctx, { file, session }) {
             gate.touch(mode=0o600)
             require(child.wait(timeout=20) == 0, "The stock Web client did not observe the expected return response")
 
+    if terminal_interruption:
+        def interruption():
+            return json.loads(cli("status", "--stream", "--harness")).get("dsh_terminal", {}).get("last_native_interruption")
+
+        with connected("native-interruption") as (browser, base, _):
+            require(request(browser, base)[0] == 200 and interruption() is None,
+                    "The exact Web owner failed to start with a clean interruption report")
+
+            def refuse_foreign(parent_pid, native, expected):
+                result = subprocess.run(["rb", "mailbox", "listener", "dsh-frontend-event", "--as", ROLE,
+                                         "--grant", config["grant"], "--owner-pid", str(parent_pid)],
+                                        cwd=workspace, env=env, text=True, capture_output=True, timeout=8,
+                                        input=json.dumps({"session": native, "turn": 1, "outcome": "content_refused"}))
+                require(result.returncode != 0 and expected in result.stderr and interruption() is None,
+                        "An unauthorized frontend report changed the paired DSH status")
+
+            refuse_foreign(supervisor.pid, session, "direct child of the DSH frontend")
+            refuse_foreign(os.getpid(), other, "does not match the paired grant")
+            prompt_gate.touch(mode=0o600)
+            provider_request(requests, "refusal")
+            retained = wait_for(interruption, "the paired Web session's refused turn")
+            require(retained.keys() == {"outcome", "code", "turn", "source", "observed_at"}
+                    and retained["outcome"] == "error" and retained["code"] == "CONTENT_REFUSED"
+                    and retained["source"] == "turn/end" and retained["turn"] > 0,
+                    "The paired Web owner failed to retain the exact redacted native outcome")
+        require(interruption() == retained, "The Web process exit changed the retained native report")
+        return
+
     initial = status()["owner"]["worker"]["registration"]
     with connected("disconnect") as (browser, base, login):
         code, panel = request(browser, base)
@@ -625,6 +667,7 @@ def main():
     modes.add_argument("--owner-interruption", action="store_true", help="inspect a paired ACP prompt failure and cancellation")
     modes.add_argument("--frontend-binding", action="store_true", help="verify the stock ACP frontend's wake scope")
     modes.add_argument("--web-owner-lifecycle", action="store_true", help="exercise the stock Web owner controls")
+    modes.add_argument("--web-interruption", action="store_true", help="verify the paired Web owner's native failure report")
     modes.add_argument("--desktop-app", type=Path, help="exercise the owner menu in the verified macOS app")
     args = parser.parse_args()
     desktop_app = desktop_bundle(args.desktop_app) if args.desktop_app else None
@@ -644,13 +687,16 @@ def main():
         work = Path(scratch)
         probe(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, tenant,
               requests, history, arrive, enrolled, owner_lifecycle, args.frontend_binding,
-              args.web_owner_lifecycle, desktop_app, retained=args.retained_wake,
-              interruption=release_busy if args.owner_interruption else None)
+              args.web_owner_lifecycle or args.web_interruption, desktop_app, retained=args.retained_wake,
+              interruption=release_busy if args.owner_interruption else None, web_interruption=args.web_interruption)
     if desktop_app:
         print("DSH DESKTOP OWNER: menu release, manual return, and automatic exact selection passed")
         return
     if args.web_owner_lifecycle:
         print("DSH WEB OWNER: authenticated departure stopped the exact supervisor gap and return restored queued mail")
+        return
+    if args.web_interruption:
+        print("DSH WEB OWNER: the paired frontend retained its native refusal after process exit")
         return
     if args.frontend_binding:
         print("DSH ACP FRONTEND: profile held recovery until its client resumed the exact session, then woke it")

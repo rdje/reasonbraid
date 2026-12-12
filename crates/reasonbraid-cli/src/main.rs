@@ -627,6 +627,13 @@ enum MailboxListenerCommand {
     KimiTerminal,
     /// Run the enrolled DSH ACP connection for an interactive client.
     DshAcp,
+    #[command(hide = true)]
+    DshFrontendEvent {
+        #[arg(long)]
+        grant: std::path::PathBuf,
+        #[arg(long)]
+        owner_pid: u32,
+    },
     /// Run the paired Codex client on its existing App Server.
     CodexTerminal,
     /// Run one host-owned Claude Code terminal for the saved role.
@@ -2620,6 +2627,18 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::DshFrontendEvent { grant, owner_pid },
+        }) => reasonbraid_cli::mailbox::run_dsh_frontend_event(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+            &grant,
+            owner_pid,
+        ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

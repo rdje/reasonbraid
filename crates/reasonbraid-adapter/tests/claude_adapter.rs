@@ -23,7 +23,7 @@ use reasonbraid_adapter::{
     Adapter, AttemptEvent, CancellationOutcome, ClaudeCliAdapter, InvokeOutcome, RunRequest,
     UsageConfidence,
 };
-use serde_json::json;
+use serde_json::{json, Value};
 
 fn adapter_with_stub(name: &str) -> ClaudeCliAdapter {
     ClaudeCliAdapter::with_binary(stubs::claude_binary(name))
@@ -481,14 +481,15 @@ async fn normalize_usage_maps_claude_receipt_shapes() {
         "usage": {
             "input_tokens": 100, "cache_read_input_tokens": 50,
             "cache_creation_input_tokens": 20, "output_tokens": 10,
+            "cache_creation": { "ephemeral_5m_input_tokens": 20, "ephemeral_1h_input_tokens": 0 },
             "output_tokens_details": { "thinking_tokens": 3 }
         },
         "total_cost_usd": 0.0017, "duration_ms": 250, "num_turns": 1
     }));
     assert_eq!(
         exact.input_tokens,
-        Some(100),
-        "Anthropic's input_tokens already includes cache reads — no folding"
+        Some(170),
+        "uncached, cache-read and cache-write input contribute once"
     );
     assert_eq!(
         exact.output_tokens,
@@ -502,6 +503,7 @@ async fn normalize_usage_maps_claude_receipt_shapes() {
     let no_cost = adapter.normalize_usage(&json!({
         "usage": { "input_tokens": 5, "output_tokens": 6 }
     }));
+    assert_eq!(no_cost.input_tokens, Some(5));
     assert_eq!(no_cost.cost, None);
     assert_eq!(no_cost.confidence, UsageConfidence::Exact);
 
@@ -510,4 +512,30 @@ async fn normalize_usage_maps_claude_receipt_shapes() {
     assert_eq!(unknown.output_tokens, None);
     assert_eq!(unknown.cost, None);
     assert_eq!(unknown.confidence, UsageConfidence::Unknown);
+
+    for (uncached, read, written) in [
+        (json!(i64::MAX), json!(1), json!(0)),
+        (json!(30), json!(-10), json!(0)),
+        (json!(30), json!("50"), json!(0)),
+        (json!(30), json!(20), Value::Null),
+    ] {
+        let invalid = adapter.normalize_usage(&json!({
+            "usage": { "input_tokens": uncached, "cache_read_input_tokens": read,
+                       "cache_creation_input_tokens": written, "output_tokens": 0 }
+        }));
+        assert_eq!(invalid.input_tokens, None);
+        assert_eq!(invalid.output_tokens, Some(0));
+    }
+    let partial = adapter.normalize_usage(&json!({
+        "usage": {"input_tokens": 40, "cache_read_input_tokens": 20}
+    }));
+    assert_eq!(partial.input_tokens, None);
+    assert_eq!(partial.confidence, UsageConfidence::Unknown);
+
+    let cache_details_only = adapter.normalize_usage(&json!({
+        "usage": {"input_tokens": 40, "cache_creation": {"ephemeral_5m_input_tokens": 20}},
+        "total_cost_usd": -0.02
+    }));
+    assert_eq!(cache_details_only.input_tokens, None);
+    assert_eq!(cache_details_only.cost, None);
 }

@@ -869,10 +869,25 @@ as a child process — the `.4.2` mirror, qualified against Claude Code 2.1.263
 | `system/init` (`session_id`) | `ProviderRequestId` (the session id — the proof handle, arriving before the first chunk) |
 | `assistant` message text blocks | `OutputChunk` per text block (thinking blocks are skipped — the reply is the text) |
 | `result` (`stop_reason: refusal`) | `FailedKnown` with a fixed refusal reason, including when `is_error` is false and the CLI exits normally. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Agent SDK result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) |
-| Ordinary successful `result` (`usage`, `total_cost_usd`) | `Completed { usage }` with exact tokens and money |
+| Ordinary successful `result` (`usage`, `total_cost_usd`) | `Completed { usage }` with reported token counts and the harness's estimated cost when available |
 | Other `result` with `is_error:true` | `FailedKnown` (the provider's own message) |
 | non-zero exit CODE | `FailedKnown` (with the stderr tail) |
 | exit by SIGNAL (a cancel included) | no terminal event: `outcome_unknown` (`SIGNOFF-REPAIR.10.1.4`) |
+
+Claude reports uncached input, cache reads and cache writes separately. The
+adapter adds all three to determine measured input tokens. A receipt with 100
+uncached input tokens, 50 cache-read tokens and 20 cache-write tokens measures
+170 input tokens. Cache lifetime details describe the same writes. The output
+counter includes thinking tokens.
+[Claude cache usage](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance)
+· [Claude output token fields](https://code.claude.com/docs/en/agent-sdk/typescript#modelusage)
+
+A legacy receipt with a single input counter keeps its reported count.
+If a receipt declares cache usage and supplies incomplete or invalid
+counters, the input total stays unknown. The same applies if the total
+overflows the normalized counter. Each valid output count remains usable.
+The optional `total_cost_usd` is Claude Code's cost estimate.
+[Claude Code cost tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking#get-the-total-cost-of-a-query)
 
 `--restricted` removes the code-running tools and WebFetch, and `--tools ''`
 disables all tools — the boundary is content-only. `--verbose` is not optional:

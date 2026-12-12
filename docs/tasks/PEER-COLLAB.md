@@ -52441,7 +52441,7 @@ silently promoted.
                                 harness exit and dispatch restart.
                               Timing: after precise terminal capture.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
-                            Status: `pending` — preserve measured usage from definitive adapter failures.
+                            Status: `active` — preserve measured usage from definitive adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
                             Reproduction: the documented Claude result
                               can include usage alongside a terminal
@@ -52456,6 +52456,43 @@ silently promoted.
                               a definitive failure as completed work.
                             Timing: follow the independent refusal source
                               so alert coverage continues first.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1`
+                              Status: `done` — verified Claude cache tokens in normalized input usage.
+                              Owner: engineering, REASONBRAID-REPAIR-2312 after clean `3865c7e49`.
+                              Reproduction: the existing receipt test
+                                reports 100 uncached input tokens, 50
+                                cache-read tokens and 20 cache-write
+                                tokens. The adapter returns 100. The
+                                documented total is 170.
+                              Impact: cached calls undercount consumed
+                                input and can return excess budget to
+                                the local headroom ledger. The defect
+                                would affect failed-attempt settlement
+                                if the existing normalization were
+                                used directly.
+                              Acceptance: fold the documented cache
+                                totals once. Reject invalid or overflowing
+                                counts and preserve legacy inputs.
+                                Describe the estimate carried by the
+                                reported monetary field.
+                              Source: [Claude cache usage](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance).
+                              Evidence: the receipt regression failed
+                                at 100 versus 170 with the previous
+                                normalizer. The corrected fixture
+                                returned 170 and preserved legacy and
+                                unknown counts.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2`
+                              Status: `pending` — carry known-failure measurement through the ordinary supervisor.
+                              Owner: engineering, the adapter result and terminal settlement boundary.
+                              Acceptance: preserve trustworthy usage
+                                from the definitive result and keep
+                                uncertain dimensions charged at the
+                                reservation. Qualify explicit refusal
+                                receipts and the handling of zeroed or
+                                partial failure measurements before
+                                releasing headroom. Keep the failed
+                                verdict and durable settlement.
+                              Source: [Claude SDK failure accounting](https://code.claude.com/docs/en/agent-sdk/cost-tracking#track-costs-on-failed-conversations).
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4`
                             Status: `pending` — project exact failure evidence for Kimi Code, Pi and DSH.
                             Owner: engineering, host lifecycle and reporting adapters.
@@ -58317,7 +58354,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3` | `pending` | Preserve validated measured usage when a supervised attempt ends in known failure. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2` | `pending` | Carry trustworthy usage with a definitive failed attempt and preserve conservative settlement for unknown counts. |
+| 1policy12 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1` | `done` | Verified Claude cache-inclusive input counts and conservative treatment of invalid receipts. |
 | 1policy11 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2` | `done` | Verified that the owned Claude terminal reports a settled refusal and retains the exact turn after exit. |
 | 1policy10 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1` | `done` | Verified exact Claude terminal API failure projection and ownership across launches. |
 | 1policy9 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1` | `done` | Verified the managed Claude refusal verdict and documented the five-harness evidence levels. |
@@ -107402,3 +107440,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` verified a wrong launch, repeated refusal, exact resume and prior API failure status. `node --test crates/reasonbraid-cli/integrations/claude-mailbox/tests/wake.test.mjs` passed five checks including ordinary, subagent, abort and unowned callback exclusions.
 - [x] **LOCKSTEP** — The CLI reference explains the native refusal status, fields and scope. The deployment chapter, harness evidence table and process description reflect the host callback.
 - Commit: REASONBRAID-REPAIR-2311 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2312 | Include Claude cache reads and writes in input usage
+- Behavior: The adapter sums the three documented input token counters with checked arithmetic and keeps a valid output count if the input total is unknown. A legacy receipt with only one input counter preserves that reported count. The normalized cost is the available nonnegative estimate from `total_cost_usd`.
+- Limits: The adapter fixture covers the published receipt shape. Live billing and allowance were outside this check. Carrying trustworthy measurements on failed attempts remains owned by `.7.3.1.2.6.6.3.2.5.3.3.2.3.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous normalization assumed Claude's input counter included cache reads and writes. The focused regression expected 170 and measured 100 before the change. Cache-heavy attempts could release local held token budget their receipts showed they had used. [Claude cache usage](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-adapter --test claude_adapter normalize_usage_maps_claude_receipt_shapes -- --exact --test-threads=1` passed with a separate uncached counter, cache counters, cache lifetime detail and output thinking detail.
+- [x] **NO REGRESSION** — The same fixture preserved single-counter receipts and known zero output. It rejected a negative component, overflow, unparseable value, incomplete or null cache counter, and incomplete cache totals accompanied by cache detail. An invalid cost remains unavailable.
+- [x] **LOCKSTEP** — The adapter chapter gives the numeric example and describes unknown counts and estimated cost. [Claude SDK cost tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking#get-the-total-cost-of-a-query)
+- Commit: REASONBRAID-REPAIR-2312 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1).

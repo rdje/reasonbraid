@@ -32,11 +32,9 @@
 //!   disables ALL tools — the boundary is content-only.
 //! - `session_id` arrives FIRST (in `system/init`), so the provider handle is
 //!   available before the first chunk (Codex reveals its id in the stream too).
-//! - `total_cost_usd` is MONEY: unlike Codex (tokens only), the Claude receipt
-//!   carries an authoritative dollar figure — normalized `cost` is `Some`, not
-//!   `None`. Anthropic's `input_tokens` already includes cache reads and
-//!   `output_tokens` already includes thinking tokens, so no folding (unlike
-//!   Codex's reasoning-token fold).
+//! - `total_cost_usd` supplies the harness's estimated cost when reported.
+//!   Claude reports uncached input, cache reads and cache writes separately.
+//!   Its `output_tokens` already includes thinking tokens.
 //!
 //! # What is honestly unsupported
 //!
@@ -220,17 +218,30 @@ impl Adapter for ClaudeCliAdapter {
     }
 
     fn normalize_usage(&self, raw_receipt: &Value) -> NormalizedUsage {
-        // The receipt is the FULL `result` event: the token counts live under `usage`,
-        // the money under `total_cost_usd` — neither alone is the receipt.
+        // The result carries token counts under `usage` and the harness's
+        // estimated cost under `total_cost_usd`.
         let usage = raw_receipt.get("usage");
-        let number = |key: &str| usage.and_then(|u| u.get(key)).and_then(|v| v.as_i64());
-        let input_tokens = number("input_tokens");
-        let output_tokens = number("output_tokens");
-        // Anthropic's input_tokens already includes cache reads and output_tokens
-        // already includes thinking tokens — billed as such; no folding (unlike the
-        // Codex receipt, where reasoning tokens must be added explicitly).
-        let confidence = if usage.is_some() {
-            // A `result` event's usage block IS the provider's authoritative receipt.
+        let count = |value: &Value| value.as_i64().filter(|count| *count >= 0);
+        let input_tokens = usage.and_then(|usage| {
+            let uncached = count(usage.get("input_tokens")?)?;
+            match (
+                usage.get("cache_read_input_tokens"),
+                usage.get("cache_creation_input_tokens"),
+            ) {
+                (Some(read), Some(written)) => uncached
+                    .checked_add(count(read)?)?
+                    .checked_add(count(written)?),
+                // Older receipts carry only the reported input counter.
+                (None, None) if usage.get("cache_creation").is_none_or(Value::is_null) => {
+                    Some(uncached)
+                }
+                _ => None,
+            }
+        });
+        let output_tokens = usage
+            .and_then(|usage| usage.get("output_tokens"))
+            .and_then(count);
+        let confidence = if input_tokens.is_some() || output_tokens.is_some() {
             UsageConfidence::Exact
         } else {
             UsageConfidence::Unknown
@@ -238,9 +249,10 @@ impl Adapter for ClaudeCliAdapter {
         NormalizedUsage {
             input_tokens,
             output_tokens,
-            // Claude reports money: the observed dollar figure is the cost —
-            // unlike Codex (tokens only), it is known, not None.
-            cost: raw_receipt.get("total_cost_usd").cloned(),
+            cost: raw_receipt
+                .get("total_cost_usd")
+                .filter(|value| value.as_f64().is_some_and(|usd| usd >= 0.0))
+                .cloned(),
             confidence,
         }
     }

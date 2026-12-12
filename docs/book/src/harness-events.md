@@ -769,6 +769,25 @@ refusal reply and request correlation.
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption
 ```
 
+#### Compare DSH native interruption events
+
+DSH also publishes the numeric turn and structured result in `turn/end`.
+Stock 0.2.2-rc.5 emitted `error` with `CONTENT_REFUSED` for a loopback
+refusal and `error` with `INVALID_REQUEST` for a separate HTTP 400. Each
+native `agent/error` event carried the same turn number and code before
+settlement. ACP returned the generic internal error for both. The
+cancellation fixture reported native `aborted` and ACP `cancelled`.
+[DSH turn outcome types](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/session/src/types.ts)
+· [DSH refusal code](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/llm/llm-deepseek/README.md)
+
+The probe correlates these signals by exact session and turn. The listener
+status currently uses the ACP result. An owned native event route is the
+next step for retaining the more specific code in listener status.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py --interruption-events
+```
+
 ### Plugin events
 
 A DSH plugin can register on the Cordis context that owns a session or
@@ -1407,7 +1426,7 @@ outcomes. Keep an unreported cause unknown.
 | Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. A main `turn.complete` event reports the terminal reason and exact turn ID. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Claude Code mod events](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn) | The supervised adapter treats a final typed refusal as a known failure. The owned terminal reports its latest native API failure and retains observed terminal refusals. The host sends pending alerts to the approved operator after exit. [Saved-session evidence](#saved-claude-code-refusal-evidence) has message markers and lacks an exact terminal turn link. |
 | Kimi Code | The `StopFailure` hook marks a failed turn. An owned ACP call also returns the stop reason for that prompt. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html) · [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp) | A paired terminal retains its latest `StopFailure` in listener status for that launch. Policy-specific classification and operator delivery remain pending. |
 | Pi | `agent_settled` reports final settlement. Model messages distinguish a generation error from an abort. [Pi extension events](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled) · [Pi model stop reasons](https://github.com/earendil-works/pi/blob/main/packages/ai/README.md#stop-reasons) | The paired terminal retains its latest `error` or `aborted` outcome in listener status. Provider policy classification and operator delivery remain pending. |
-| DSH | The owned ACP prompt response reports settlement. The ACP refusal reason indicates that the agent declined to continue. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [ACP stop reasons](https://agentclientprotocol.com/protocol/v1/prompt-turn#stop-reasons) | The paired ACP owner retains a typed refusal, a generic internal error or an explicit cancellation in listener status. Stock DSH 0.2.2-rc.5 returned a generic error for the loopback provider refusal. Provider classification and operator delivery remain pending. |
+| DSH | The owned ACP prompt response reports settlement. Native `turn/end` also carries the turn number and failure code. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [DSH turn outcome types](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/session/src/types.ts) | The paired ACP owner retains a typed refusal, a generic internal error or an explicit cancellation in listener status. [The native probe](#compare-dsh-native-interruption-events) distinguished `CONTENT_REFUSED` from `INVALID_REQUEST`. Retaining native codes and operator delivery remain pending. |
 
 Use the [retained Codex alert list](cli.md#read-and-acknowledge-retained-codex-alerts)
 for an independent policy report. Observation and operator review leave a

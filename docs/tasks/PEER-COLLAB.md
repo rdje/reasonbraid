@@ -52637,8 +52637,8 @@ silently promoted.
                                 observation intact. Explicit close and
                                 EOF preserved the cancellation.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4`
-                              Status: `pending` — qualify sharper DSH classification on published event surfaces.
-                              Owner: engineering, the DSH provider and frontend observation contracts.
+                              Status: `done` — verified distinct DSH native terminal failure codes.
+                              Owner: engineering, REASONBRAID-REPAIR-2321 after clean `8eadf4a49`.
                               Reproduction: stock DSH 0.2.2-rc.5 returned
                                 the same ACP `-32603` code for a loopback
                                 provider refusal and a plain HTTP 400.
@@ -52650,6 +52650,31 @@ silently promoted.
                                 evidence on the supported DSH profiles
                                 and pair it to the exact terminal result.
                               Timing: after retained operator delivery.
+                              Evidence: stock DSH 0.2.2-rc.5 emitted
+                                `CONTENT_REFUSED` and `INVALID_REQUEST`
+                                on the exact native settled turn. The
+                                separate cancellation ended `aborted`.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5`
+                              Status: `pending` — retain typed DSH native outcomes in listener status.
+                              Owner: engineering, exact private DSH frontend and session ownership.
+                              Acceptance: carry the redacted terminal
+                                code and native turn through its verified
+                                owner. Preserve the observed ACP reply
+                                and keep wrong sessions, worktrees and
+                                launch identities out of the report.
+                              - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1`
+                                Status: `pending` — bind native reports to the enrolled ACP owner.
+                                Owner: engineering, the exact DSH ACP connection and host report path.
+                                Acceptance: publish exact native session,
+                                  turn and typed outcome from the owned
+                                  child. Preserve evidence after close
+                                  and verify both observed failure codes.
+                              - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2`
+                                Status: `pending` — extend typed reporting to the paired Web and Desktop owners.
+                                Owner: engineering, profile-aware DSH native ownership.
+                                Acceptance: qualify each paired owner
+                                  separately and retain its exact native
+                                  failure evidence without stale callbacks.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58505,7 +58530,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `pending` | Qualify published DSH evidence for sharper classification. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1` | `pending` | Retain native DSH terminal outcomes through the enrolled ACP owner. |
+| 1policy21 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `done` | Verified exact native DSH refusal, HTTP error and cancellation evidence. |
 | 1policy20 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3` | `done` | Verified saved refusal message evidence and the missing exact native turn link. |
 | 1policy-block | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.5` | `blocked` | Recover historical refusal alerts when the saved API exposes exact terminal evidence. |
 | 1policy19 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2` | `done` | Verified recurring exact Claude refusal delivery across host restart while preserving a peer stop. |
@@ -107709,3 +107735,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The focused probe verified its ordinary and refused controls using the existing native completion and structured result. The SDK projection emitted counts and no conversation text.
 - [x] **LOCKSTEP** — The CLI reference links to the harness chapter's evidence, repeatable probe and exact historical alert boundary.
 - Commit: REASONBRAID-REPAIR-2320 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2321 | Qualify exact DSH native terminal failure codes
+- Behavior: The stock DSH fixture reads redacted, published `agent/error` and `turn/end` events from three isolated sessions. It checks the paired native turn, distinguishes `CONTENT_REFUSED` and `INVALID_REQUEST`, and checks that cancellation is separate.
+- Limits: DSH 0.2.2-rc.5 returned the same ACP `-32603` for both failed fixture prompts. Native codes identify the reported class and supply no narrower policy category in this fixture. Listener status still uses the correlated ACP result. Production routes for native turn reports have separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Stock ACP surfaces a generic error. The DSH session event contract provides a numeric turn and a structured failure in the native terminal result. [DSH turn outcome types](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/session/src/types.ts) · [DSH refusal code](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/llm/llm-deepseek/README.md)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py --interruption-events` passed. The two failure cases each matched the native error event and settled turn under the exact session. The cancellation yielded native `aborted` and ACP `cancelled`.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py` passed the stock admission, busy and approval holds, exact wake settlement and return to the saved session.
+- [x] **LOCKSTEP** — The CLI reference links to the harness chapter's evidence, native scope, reproduction and pending status integration.
+- Commit: REASONBRAID-REPAIR-2321 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4).

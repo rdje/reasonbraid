@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the stock DSH ACP session contract needed by mailbox wake."""
 
+import argparse
 from contextlib import contextmanager
 import json
 import os
@@ -181,10 +182,91 @@ def probe(binary, work, env, requests, release_busy, history):
         client.call("session/close", {"sessionId": identity})
 
 
+def interruption_patch(work, evidence):
+    observer = work / "interruption-observer.mjs"
+    observer.write_text('''import { appendFileSync } from "node:fs";
+export const inject = ["agents", "sessions"];
+export function apply(ctx, { file }) {
+    const note = value => appendFileSync(file, JSON.stringify(value) + "\\n");
+    const code = error => ["CONTENT_REFUSED", "INVALID_REQUEST"].includes(error?.code)
+        ? error.code : null;
+    ctx.on("session/event", (session, event) => {
+        if (event.type === "turn/start" || event.type === "turn/end") {
+            const reason = event.data.reason;
+            note({ event: event.type, session: session.id, turn: event.data.turn,
+                outcome: reason?.kind, code: code(reason?.error) });
+        }
+    });
+    ctx.on("agent/error", ({ agent, turn, error }) => {
+        note({ event: "agent/error", session: agent.session.id, turn, code: code(error) });
+    });
+}
+''')
+    patch = approval_policy(work)
+    with patch.open("a") as output:
+        output.write(f"    - id: rb-dsh-interruption-observer\n      name: {json.dumps(observer.as_uri())}\n"
+                     f"      config: {json.dumps({'file': str(evidence)})}\n")
+    return patch
+
+
+def check_interruption_events(binary, parent):
+    cases = (
+        ("Read the fixture greeting.", "refusal", "error", "CONTENT_REFUSED"),
+        ("Resolve the unrelated fixture input.", "unrecognized fixture input", "error", "INVALID_REQUEST"),
+        ("Hold for message", "busy", "aborted", None),
+    )
+    for prompt, request, outcome, code in cases:
+        with (TemporaryDirectory(prefix="events-", dir=parent) as scratch,
+              provider_fixture() as (port, requests, release_busy, _)):
+            work = Path(scratch)
+            env = dsh_environment(work, port)
+            evidence = work / "interruption-events.jsonl"
+            patch = interruption_patch(work, evidence)
+            with acp(binary, work, env, patch, "interruption") as client:
+                scope = {"cwd": str(work / "workspace"), "mcpServers": []}
+                identity = client.call("session/new", scope)["sessionId"]
+                client.session = identity
+                pending = client.prompt(prompt)
+                provider_request(requests, request)
+                if outcome == "aborted":
+                    send(client.child, {"jsonrpc": "2.0", "method": "session/cancel", "params": {"sessionId": identity}})
+                try:
+                    reply = client.response(pending)
+                finally:
+                    release_busy.set()
+                client.call("session/close", {"sessionId": identity})
+
+            rows = [json.loads(line) for line in evidence.read_text().splitlines()]
+            require(all(row["session"] == identity for row in rows), "Native event had a foreign session")
+            start = [row for row in rows if row["event"] == "turn/start"]
+            end = [row for row in rows if row["event"] == "turn/end"]
+            errors = [row for row in rows if row["event"] == "agent/error"]
+            require(len(start) == len(end) == 1 and type(end[0]["turn"]) is int
+                    and start[0]["turn"] == end[0]["turn"] and rows.index(start[0]) < rows.index(end[0]),
+                    "Expected one exact paired DSH terminal event")
+            require(end[0]["outcome"] == outcome and end[0]["code"] == code,
+                    f"Unexpected published DSH outcome in the {request} fixture")
+            if code is None:
+                require(not errors and reply.get("result", {}).get("stopReason") == "cancelled",
+                        "The cancellation was reported as a native failure")
+            else:
+                require(reply.get("error", {}).get("code") == -32603 and errors
+                        and all(row["turn"] == end[0]["turn"] and row["code"] == code
+                                and rows.index(row) < rows.index(end[0]) for row in errors),
+                        "The native failure evidence did not match the settled turn")
+    print("DSH INTERRUPTION EVENTS: one exact native turn distinguished CONTENT_REFUSED, INVALID_REQUEST and abort")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--interruption-events", action="store_true", help="compare typed native failures with ACP replies")
+    args = parser.parse_args()
     binary = shutil.which("dsh")
     require(binary, "Install DeepSeek Harness before running the native control")
     parent = local_directory(ROOT, "target/dsh-mailbox-wake-probe")
+    if args.interruption_events:
+        check_interruption_events(binary, parent)
+        return
     history = Event()
     with (TemporaryDirectory(prefix="run-", dir=parent) as scratch,
           provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL) as (port, requests, release_busy, _)):

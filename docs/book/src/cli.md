@@ -4517,7 +4517,7 @@ Intake, scheduling and launch authority continue independently of wake
 observations. The dispatcher can read the same registry when started at
 macOS login. Verified worktree supervisors configured with the same
 registry refresh samples during normal macOS recovery. A stopped
-supervisor's last sample ages out.
+supervisor's last sample ages out. See the [native cross-worktree qualification](qualification-review.md#macos-wake-evidence-across-worktrees).
 
 #### Start the mailbox dispatcher at macOS login
 

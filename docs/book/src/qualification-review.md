@@ -72,10 +72,18 @@ evidence for existing and later enrollments and kept an explicitly stopped
 listener stopped. The dispatcher preserved the exact grant and delivery
 receipt while reading a fresh private registry sample.
 
-`PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` covers the combined test.
-Run it after the host features are implemented and before fleet activation.
-Verify both native jobs across restarts and confirm that a stopped
-publisher's sample expires while the original receipt remains available.
+The [combined qualification](deployment.md#how-the-host-coordinator-admits-work)
+used separate fixture worktrees and three registered macOS login jobs.
+The owning supervisor published a ready listener to the private registry.
+The dispatcher reported it for the exact held grant and original delivery
+receipt. Both processes were replaced by launchd. The replacement supervisor
+published a fresh sample and the replacement dispatcher preserved the grant.
+After removal of the owning supervisor, its sample aged out while grant
+custody and the original receipt stayed intact. The trusted launcher
+subsequently completed the work and the dispatcher granted the next request.
+All fixture jobs and registration files were removed. The test establishes
+listener observation and grant continuity for this local path. Production
+rollout, whole-host reboot and already-open stock Kimi wake remain pending.
 [Process map](deployment.md#reasonbraid-process-map)
 
 ## macOS mailbox ownership across remount

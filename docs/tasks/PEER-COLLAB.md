@@ -54906,6 +54906,27 @@ silently promoted.
                     unavailable volume followed by access, and record
                     the effect of host runtime permissions. The login-domain
                     control has already passed.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1`
+                    Status: `pending` — reduce repeated macOS background activity alerts for ReasonBraid startup.
+                    Owner: engineering, P1 before the next native rollout qualification.
+                    Reproduction: run the existing three-job native registry
+                      probe in a macOS 27 login session. macOS registered the
+                      owner, pressure monitor and dispatcher as separate
+                      legacy agents named python3.14 and issued the reported
+                      background activity advisory for each item. The native
+                      system log joined each advisory to its exact fixture
+                      registration. All three jobs and files were absent
+                      after the probe.
+                    Impact: repeated qualification interrupts the operator
+                      and the generic interpreter label obscures which
+                      ReasonBraid process requested background activity.
+                    Acceptance: keep normal macOS approval in force, give the
+                      operator a clear ReasonBraid service identity, and
+                      avoid repeated temporary-login advisories during routine
+                      qualification. Verify supported registration and clean
+                      removal together. Use offline and foreground controls
+                      while selecting a supported native identity. Leave
+                      shared Python and system notification settings untouched.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57160,8 +57181,8 @@ silently promoted.
                                     without a peer command. Bound observer
                                     failures and keep exact lifecycle cleanup.
                                 - ID: `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3`
-                                  Status: `pending` — verify the complete owner-to-dispatcher path before macOS fleet activation.
-                                  Owner: engineering, integrated verification before fleet activation.
+                                  Status: `done` — verified the native owner-to-dispatcher registry handoff.
+                                  Owner: engineering, REASONBRAID-REPAIR-2278 after clean `c11c78a8c`.
                                   Trigger met: native registration is implemented for the owner, fleet reconciler and dispatcher.
                                   Acceptance: run both real login jobs in
                                     separate verified worktrees against one
@@ -57692,7 +57713,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` | `pending` | Qualify the live registry handoff from the owning supervisor to the registered dispatcher. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1` | `pending` | Resolve repeated macOS background advisories before more native qualification. |
+| 1ops63 | `PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3` | `done` | The native dispatcher retained one exact grant and receipt when the real owning supervisor restarted and its last observation expired. |
 | 1ops62 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.9` | `done` | The registered fleet process resumed watcher provisioning after native restart and kept a protected report. |
 | 1ops61 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.8` | `done` | The continuous fleet process recovered its approval catalog and provisioned the newly reachable native watcher. |
 | 1ops60 | `PEER-COLLAB.7.3.1.9.7.4.1.13.3.7` | `done` | One native host operation provisioned available approved worktrees and reported unavailable scope separately. |
@@ -106345,3 +106367,16 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --launchd-watch-fleet` exited 0. Foreground watch still recovered from invalid catalog data, provisioned late authorized scope, retained the existing jobs and stopped cleanly.
 - [x] **LOCKSTEP** — CLI examples, deployment and the process map describe registration and the local diagnostics. The local host provisioning and registry features are implemented. The combined owner-to-dispatcher native check is next before fleet activation.
 - Commit: REASONBRAID-REPAIR-2277 (leaf PEER-COLLAB.7.3.1.9.7.4.1.13.3.9).
+
+## Change record — PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2278 | Qualify the native owning supervisor and dispatcher together
+- Behavior: The integrated native probe connects the owning worktree supervisor to the registered dispatcher through their shared private registry. The dispatcher's wake report tracks the exact current grant and delivery receipt across both process replacements. The wake observation expires when the publisher stops, while grant custody and receipt remain available.
+- Limits: Two verified Git roots, three isolated macOS jobs, the rebuilt CLI and a loopback mailbox fixture. The probe observes the real listener's ready stream, without a model turn. Whole-host boot, already-open stock Kimi wake and live fleet activation remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The separate native tests established publication and reading independently. The native dispatcher test simulated the actual publisher, which left the cross-worktree readiness handoff unqualified. The integrated case uses the ordinary enrollment route and the real registered supervisor.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --native-owner-registry` exited 0. The independent owning worktree published a ready managed worker. Both jobs received new native PIDs, and the replacement owner published after its new PID appeared. The same grant and single original confirmed receipt survived. Removing the owner let its sample expire at the 45-second bound while the grant stayed held. An independent census found the three exact fixture jobs and their registration files absent.
+- [x] **NO REGRESSION** — The same probe passed ordinary intake, restart and notice retry. The native trusted launcher subsequently completed the grant and the dispatcher released it, issued its successor and kept both departure evidence and the original authenticated reports.
+- [x] **LOCKSTEP** — CLI, deployment and review chapters link the native finding and state what remains pending.
+- Follow-up: macOS emitted three Python background advisories during this run. The native diagnostic matched them to the three temporary registrations. The repair before additional native qualification is owned by `PEER-COLLAB.7.3.1.9.7.4.1.10.1`.
+- Commit: REASONBRAID-REPAIR-2278 (leaf PEER-COLLAB.6.6.1.3.3.2.2.2.2.2.2.2.2.2.2.3).

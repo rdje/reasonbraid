@@ -5,7 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,10 +27,12 @@ from coordinate_host import (DATABASE, HELD, LAUNCH_RECOVERY_SCHEMA_VERSION, MAI
                              queue_database, record_pressure, sample_host_memory, status, submit)
 from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
-from mailbox_host_ownership import hold_mailbox_claim, locked_owner_record, open_ownership_store, publish_owned_wake
+from mailbox_host_ownership import (WAKE_OBSERVATION_MAX_AGE_SECONDS, hold_mailbox_claim, locked_owner_record,
+                                    open_ownership_store, publish_owned_wake, wake_observation_name)
 from probe_codex_mailbox_wake import ROOT, local_directory, require, timestamp
-from probe_mailbox_host_supervisor import native_supervisor
+from probe_mailbox_host_supervisor import fixture_cli, fixture_worktree, native_supervisor
 from probe_pi_listener_exit import wait_for
+from reconcile_mailbox_launch_agent import NATIVE_NO_SERVICE, launchctl
 
 
 WORKER = """
@@ -81,7 +83,77 @@ def restore_single_grant_schema(path, version):
         db.execute(f"PRAGMA user_version = {version}")
 
 
-def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
+@contextmanager
+def registered_owner(rb, workspace, registry, origin, tenant, role, alias):
+    private = fixture_worktree(workspace)
+    cli, env = fixture_cli(rb, workspace, private / "cli")
+    scripts = ROOT / "deploy"
+    identity = subprocess.run([sys.executable, "-B", scripts / "supervise_mailboxes.py",
+                               "--worktree", "--ownership-worktree-id"], cwd=workspace, env=env,
+                              capture_output=True, check=True, timeout=10)
+    command = [sys.executable, "-B", scripts / "reconcile_mailbox_launch_agent.py",
+               "--saved-state-dir", ".mailbox/cli", "--report-file", ".mailbox/host.jsonl",
+               "--if-worktree", json.loads(identity.stdout)["worktree_id"],
+               "--ownership-state-dir", registry.relative_to(ROOT).as_posix()]
+    label = "org.reasonbraid.mailbox-host." + sha256(os.fsencode(workspace)).hexdigest()[:20]
+    target = f"gui/{os.geteuid()}/{label}"
+    definition = Path.home() / "Library" / "LaunchAgents" / f"{label}.plist"
+    (private / "launchd-label").write_text(label + "\n", encoding="utf-8")
+    sample_path = registry / wake_observation_name(origin, tenant, role)
+
+    def reconcile(*options):
+        result = subprocess.run([*command, *options], cwd=workspace, env=env, capture_output=True,
+                                text=True, timeout=30)
+        require(result.returncode == 0, result.stderr or result.stdout)
+        report = json.loads(result.stdout)
+        require(report["label"] == label, "The owner reconciliation targeted a different job")
+        return report["state"]
+
+    def pid():
+        match = re.search(r"^\s*pid = (\d+)$", launchctl("print", target).stdout, re.MULTILINE)
+        return match[1] if match else None
+
+    def restart():
+        original = wait_for(pid, "the running registered mailbox supervisor")
+        result = launchctl("kill", "SIGTERM", target)
+        require(result.returncode == 0, result.stderr)
+        wait_for(lambda: (current := pid()) is not None and current != original,
+                 "the replacement registered mailbox supervisor", timeout=30)
+
+    def sample(after=0):
+        try:
+            row = json.loads(sample_path.read_bytes())["observation"]
+        except FileNotFoundError:
+            return None
+        wake = row["wake"]
+        return row if row["observed_tick"] > after and ready_owner_wake(wake) else None
+
+    def stop():
+        require(reconcile("--remove") == "removed" and launchctl("print", target).returncode == NATIVE_NO_SERVICE
+                and not definition.exists(), "The exact owner fixture registration was not removed")
+
+    require(not definition.exists() and launchctl("print", target).returncode == NATIVE_NO_SERVICE,
+            "The mailbox owner fixture label is already in use")
+    cli("connect", f"{origin}/onboarding?tenant_id={tenant}", "--enroll", alias, "--save-only")
+    try:
+        require(reconcile() == "loaded", "The host did not load the owning supervisor")
+        yield sample, restart, stop
+    finally:
+        try:
+            if definition.exists():
+                stop()
+        finally:
+            cli("listener", "stop", f"--as={alias}")
+            wait_for(lambda: not json.loads(cli("listener", "status", "--stream", "--owner", f"--as={alias}"))["owned"],
+                     "the detached owning fixture listener to leave")
+
+
+def ready_owner_wake(wake):
+    return (wake.get("state") == "observed" and wake.get("managed") is True
+            and wake.get("owned") is True and wake.get("stream") == "ready")
+
+
+def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_owner=False):
     state, queue, legacy, previous = (work / name for name in ("mailbox", "queue", "legacy", "previous"))
     for path in (state, queue, legacy, previous):
         path.mkdir(mode=0o700)
@@ -91,6 +163,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
         f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "rol", "rol", "ten"))
     alias = "coordinator fixture"
     alternate_alias = "second coordinator fixture"
+    owner_alias = "owned-peer"
     terms = {"type": REQUEST_TYPE, "duration_seconds": 180, "peak_bytes": 536870912, "pausable": True}
 
     def message(sender, body, *, kind="other", reply_to=None):
@@ -120,6 +193,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
     notice_outage = Event()
     handoff_receipts = None
     dispatch_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
+    stopping_owner_stream = Event()
 
     def saved_state(origin, principal, *, coordinator_tenant=tenant):
         return json.dumps({"version": 3, "principals": {
@@ -141,7 +215,11 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
 
         def do_GET(self):
             url = urlsplit(self.path)
-            if url.path != "/v1/messages" or self.headers.get("x-reasonbraid-principal") not in (recipient, alternate):
+            principal = self.headers.get("x-reasonbraid-principal")
+            if live_owner and principal == allowed:
+                self.serve_owner(url.path)
+                return
+            if url.path != "/v1/messages" or principal not in (recipient, alternate):
                 self.send_error(403)
                 return
             if inbox_outage.is_set():
@@ -170,7 +248,34 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                 return
             self.send_json(200, page)
 
+        def serve_owner(self, path):
+            if path == "/v1/messages/identity":
+                self.send_json(200, {"name": owner_alias, "tenant_id": tenant, "principal_id": allowed})
+            elif path in ("/v1/messages", "/v1/messages/metadata"):
+                self.send_json(200, {"messages": [], "next": None})
+            elif path == "/v1/messages/events":
+                try:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.end_headers()
+                    self.wfile.write(b"event: ready\ndata: {}\n\n")
+                    self.wfile.flush()
+                    while not stopping_owner_stream.wait(3):
+                        self.wfile.write(b"event: heartbeat\ndata: {}\n\n")
+                        self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+            else:
+                self.send_error(404)
+
         def do_POST(self):
+            if live_owner and self.path == "/v1/enrollments":
+                request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if request.get("name") != owner_alias or request.get("tenant_id") != tenant:
+                    self.send_error(400)
+                    return
+                self.send_json(200, {"kind": "role", "name": owner_alias, "tenant_id": tenant, "principal_id": allowed})
+                return
             if self.headers.get("x-reasonbraid-principal") != recipient:
                 self.send_error(403)
                 return
@@ -1039,6 +1144,14 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                 recipient_snapshot.chmod(0o600)
                 recipient_binding = observed_binding(alias, recipient_state)
                 ack_queue = native_queue.relative_to(ROOT).as_posix()
+                native_registry = wake_registry
+                owner_context = nullcontext()
+                if live_owner:
+                    native_registry = work / "native-owned-registry"
+                    native_registry.mkdir(mode=0o700)
+                    owner_context = registered_owner(rb, work / "native-owned-worktree", native_registry,
+                                                     origin, tenant, allowed, owner_alias)
+                registry_option = ("--ownership-state-dir", native_registry.relative_to(ROOT).as_posix())
                 incoming[:] = [message(allowed, terms)]
                 native_source = incoming[0]["message_id"]
                 before_native = len(notices)
@@ -1072,12 +1185,12 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                         and "relative to the repository" in escaped_registry.stderr,
                         "The native job renderer accepted a registry outside the checkout")
                 pressure_job = render_job()
-                dispatcher_job = render_job(*dispatch_options, *recipient_options, "--ownership-state-dir", registry)
+                dispatcher_job = render_job(*dispatch_options, *recipient_options, *registry_option)
                 require(pressure_job["Label"] != dispatcher_job["Label"]
                         and "--watch" in dispatcher_job["ProgramArguments"]
                         and "target/debug/rb" in dispatcher_job["ProgramArguments"]
                         and f"--recipient-binding={recipient_binding}" in dispatcher_job["ProgramArguments"]
-                        and f"--ownership-state-dir={registry}" in dispatcher_job["ProgramArguments"]
+                        and f"--ownership-state-dir={registry_option[1]}" in dispatcher_job["ProgramArguments"]
                         and dispatcher_job["WorkingDirectory"] == str(ROOT)
                         and dispatcher_job["RunAtLoad"] and dispatcher_job["KeepAlive"],
                         "The native dispatcher lost its own label, pinned executable or startup configuration")
@@ -1090,8 +1203,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                         job["Label"] += f".probe.{uuid4().hex}"
                 domain = f"gui/{os.geteuid()}"
                 launch_agents = Path.home() / "Library" / "LaunchAgents"
-                fixture_options = [*dispatch_options, *recipient_options, "--ownership-state-dir", registry,
-                                   "--pressure-label", pressure_job["Label"]]
+                fixture_options = [*dispatch_options, *recipient_options, *registry_option, "--pressure-label", pressure_job["Label"]]
 
                 def registered_command(job, *options, expected=0):
                     command = [sys.executable, "-B", "deploy/reconcile_host_coordinator_launch_agent.py",
@@ -1141,7 +1253,8 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
 
                 boot = native_boot_session()
                 native_wake = {"state": "observed", "managed": False, "owned": False, "stream": None}
-                publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
+                if not live_owner:
+                    publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
                 if registered_dispatcher:
                     dispatcher_path = launch_agents / f'{dispatcher_job["Label"]}.plist'
                     require("requires its matching registered pressure monitor"
@@ -1152,7 +1265,12 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                 else:
                     pressure_context = native_supervisor(pressure_job, pressure_work, None, True, extra_arguments=())
                     dispatcher_context = native_supervisor(dispatcher_job, dispatcher_work, None, True, extra_arguments=())
-                with pressure_context:
+                with owner_context as owner, pressure_context:
+                    if owner is not None:
+                        owner_sample, restart_owner, stop_owner = owner
+                        initial_sample = wait_for(owner_sample, "the native owning supervisor's ready sample", timeout=40)
+                        require(initial_sample["boot_session"] == boot,
+                                "The native owning supervisor reported a different boot")
                     if registered_dispatcher:
                         require("requires its matching registered pressure monitor"
                                 in registered_command(dispatcher_job, *fixture_options, "--max-used-percent", "85", expected=2)
@@ -1169,8 +1287,12 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                                 "The login job did not observe the exact recipient separately from its confirmed notice")
                         registry_wake = settled["grant_wake_observations"]
                         exact_wake = {field: value for field, value in observed.items() if field != "state"}
-                        require(exact_wake["wake"] == native_wake
-                                and registry_wake == {"state": "observed", "grants": [exact_wake]},
+                        require(exact_wake["wake"] == native_wake, "The same-checkout fixture unexpectedly owned the listener")
+                        if owner is not None:
+                            require(ready_owner_wake(reported_wake(settled)),
+                                    "The dispatcher did not see the separate owning supervisor's ready listener")
+                            exact_wake["wake"] = reported_wake(settled)
+                        require(registry_wake == {"state": "observed", "grants": [exact_wake]},
                                 "The login job lost the fresh registry sample or its exact grant and notice receipt")
                         require(acknowledgements[-1] == (native_source, True) and len(notices) == before_native + 1,
                                 "Native dispatch lost its queue receipt or delivered a duplicate")
@@ -1186,15 +1308,36 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                             require(rejected.returncode == 2 and "does not match the authorized queue fingerprint"
                                     in rejected.stderr and not any(other.iterdir()),
                                     "The registered dispatcher touched a different queue")
-                        publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
+                        if owner is not None:
+                            restart_owner()
+                            restarted_at = monotonic_ns()
+                            resumed_sample = wait_for(lambda: owner_sample(after=restarted_at),
+                                                      "fresh publication after the owning supervisor restart", timeout=35)
+                            require((resumed_sample["boot_session"], resumed_sample["owner_scope"])
+                                    == (boot, initial_sample["owner_scope"]),
+                                    "The owner restart changed the scope or boot of the ready sample")
+                        else:
+                            publish_registry_wake(boot_session=boot, observed_tick=monotonic_ns(), wake=native_wake)
                         restart()
                         reopened = wait_for(lambda: latest(
                             lambda state: state["pid"] != settled["pid"]
                             and state["scheduling"].get("grant_id") == native_grant
+                            and state.get("grant_wake_observations") == registry_wake
                         ), "the restarted native dispatcher to recover the exact grant", timeout=35)
                         require(reopened["scheduling"]["decision"] == "held" and len(notices) == before_native + 1
                                 and reopened["grant_wake"] == observed and reopened["grant_wake_observations"] == registry_wake,
                                 "Native restart changed the current grant or recipient wake observation")
+                        if owner is not None:
+                            stop_owner()
+                            stale = {"state": "unavailable", "reason": "stale"}
+                            expired = wait_for(lambda: latest(lambda frame: reported_wake(frame) == stale),
+                                               "the absent publisher's registry sample to expire",
+                                               timeout=WAKE_OBSERVATION_MAX_AGE_SECONDS + 15)
+                            require(expired["scheduling"]["decision"] == "held"
+                                    and expired["grant_wake"] == observed and len(notices) == before_native + 1
+                                    and expired["grant_wake_observations"]
+                                    == {"state": "observed", "grants": [{**exact_wake, "wake": stale}]},
+                                    "Expired wake evidence changed the exact held grant or its confirmed receipt")
                         managed = subprocess.run([sys.executable, "-B", "deploy/run_host_grant.py", "--state-dir",
                                                   ack_queue, native_grant, "--", "/usr/bin/true"],
                                                  cwd=ROOT, env=env, capture_output=True, text=True, check=True,
@@ -1265,11 +1408,17 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False):
                                 retired.replace(state_file)
                 for job in (pressure_job, dispatcher_job):
                     registration = Path.home() / "Library" / "LaunchAgents" / f'{job["Label"]}.plist'
-                    require(not registration.exists(), "A native dispatcher fixture job remained registered")
+                    require(not registration.exists()
+                            and launchctl("print", f'{domain}/{job["Label"]}').returncode == NATIVE_NO_SERVICE,
+                            "A native coordinator fixture job remained registered")
                 print("launchd restarted the dispatcher with its exact current grant and fresh status.")
                 if registered_dispatcher:
                     print("The installer required the matching pressure monitor and preserved the native grant and receipt.")
+                if live_owner:
+                    print("The separate registered mailbox supervisor published real wake evidence across restarts.")
+                    print("When publication ceased, evidence expired while the exact grant and receipt remained held.")
         finally:
+            stopping_owner_stream.set()
             server.shutdown()
             thread.join(timeout=5)
     print("The rebuilt CLI preserved durable intake and grant delivery through recurring dispatcher restart.")
@@ -1280,9 +1429,12 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--native-dispatcher", action="store_true", help="use two isolated native login fixture jobs")
     mode.add_argument("--reconcile-native-dispatcher", action="store_true", help="qualify the normal registration of both fixture jobs")
+    mode.add_argument("--native-owner-registry", action="store_true",
+                      help="qualify a separate registered mailbox publisher with the registered dispatcher")
     args = parser.parse_args()
-    if (args.native_dispatcher or args.reconcile_native_dispatcher) and sys.platform != "darwin":
+    registered = args.reconcile_native_dispatcher or args.native_owner_registry
+    if (args.native_dispatcher or registered) and sys.platform != "darwin":
         parser.error("The native dispatcher probe requires macOS.")
     os.umask(0o077)
     probe(Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target"))),
-          args.native_dispatcher or args.reconcile_native_dispatcher, registered_dispatcher=args.reconcile_native_dispatcher)
+          args.native_dispatcher or registered, registered_dispatcher=registered, live_owner=args.native_owner_registry)

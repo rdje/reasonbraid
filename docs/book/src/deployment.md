@@ -89,6 +89,11 @@ saved launch evidence. The monitor and dispatcher can run as separate
 `launchd` jobs. Registration ties both jobs to the same private queue
 and memory ceiling. A configured dispatcher can report fresh wake
 evidence from the shared host ownership registry for the grants it holds.
+The [cross-worktree qualification](qualification-review.md#macos-wake-evidence-across-worktrees)
+exercises this path through the native supervisor and dispatcher.
+macOS 27 may show a background activity advisory for a newly registered job.
+The current jobs use Python as their executable, so the advisory can show the
+Python interpreter's name. See [Apple's background activity guide](https://support.apple.com/en-us/125671).
 Autonomous fleet coordination remains pending.
 [Host coordinator](cli.md#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator) ·
 [Pressure monitor login job](cli.md#supervise-coordinator-pressure-at-macos-login) ·

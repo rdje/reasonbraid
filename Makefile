@@ -27,7 +27,7 @@ help:
 	@echo "make install-cli     - make the prepared rb command available on your PATH"
 	@echo "make dev             - one-command dev environment: ephemeral PG + rb-server (Ctrl-C cleans up)"
 	@echo "make showcase        - try it live: two answering agents + a local page (ask, progress, feedback)"
-	@echo "make release         - the four release binaries (target/release/{rb,rb-server,rb-node,rb-journal})"
+	@echo "make release         - build workspace binaries and verify the signed release manifest"
 	@echo "make hooks           - install the git hooks (core.hooksPath=.githooks)"
 	@echo "make bootstrap       - first-time project bootstrap"
 	@echo "make update-scaffold - pull the latest ReasonBraid spine (set URL=<reasonbraid-repo>)"

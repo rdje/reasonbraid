@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `BOOK`
-- Status: `active` — `BOOK.12` closed on 2026-12-11. `BOOK.11` remains pending.
+- Status: `active` — `BOOK.13` closed on 2026-12-12. `BOOK.11` remains pending.
 - Roadmap lane: none — the director's requirement on the documentation surface, off the frozen v0.4.1 roadmap. It changes how the book is organised and read; it adds no product surface.
 - Created: `2026-10-02`
 - Owner: repo-local workflow
@@ -247,11 +247,25 @@ too technical for a chapter has an annex that the chapter points to.
     the diagram. Verify the served HTML, SVG and in-book links. Resume
     `PEER-COLLAB.6.6.1.3.3.2.2.2.2` after the documentation commit.
 
+- ID: `BOOK.13`
+  Status: `done` — rendered operator, recovery and release processes on the deployment map.
+  Owner: engineering, REASONBRAID-DOC-2279 after clean `cb475c363`.
+  Reproduction: the process map describes peer-facing runtime services. Its
+    own binary table lists the publication, site, journal and release tools
+    without drawing their connections. Run `make help` and compare the
+    advertised four binaries with the manifest selection from the release ledger.
+  Impact: the reader cannot see which operator tools connect to the shared
+    stores. Release help describes only the original local and LAN profiles.
+  Acceptance: draw each deployment tool, depict its stores, and identify
+    build-host processes. Make release help follow manifest scope. Render
+    and check the map, links, label geometry and complete binary inventory.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `BOOK.11` | `pending` | Repair the same-day change-annex ordering after publication and peer reminders. |
+| 1c | `BOOK.13` | `done` | Every workspace binary appears on the map and in the deployment table. Release help describes the signed manifest. |
 | 1b | `BOOK.12` | `done` | The deployment chapter shows the runtime connections and rollout limits. |
 | 1a | `BOOK.10` | `done` | The three definitions and the idle Pi example are indexed. |
 | — | `BOOK.8` | `done` | ✅ DOC-0245 — the inline task references stay inline: the newcomer's path carries none, and moving them would rewrite 192 rule sentences. The tree is complete. |
@@ -305,3 +319,16 @@ too technical for a chapter has an annex that the chapter points to.
 - [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py make book` and a subsequent `mdbook build docs/book` exited 0. The HTML embeds the copied SVG and links to the full-size file. The two inbound chapter links and all referenced rendered fragments resolve. `xmllint --noout docs/book/src/reasonbraid-processes.svg` and `scripts/check_book_links.sh` passed. Chrome displayed the diagram and verified that each box label fits after shortening two labels.
 - [x] **LOCKSTEP** — Compared the process and storage connections against the current entry points. `python3 -B scripts/census_release_binaries.py --release-flags` confirmed the shipped selection. Resume late notice custody and recurring coordination under `PEER-COLLAB.6.6.1.3.3.2.2.2.2`.
 - Commit: REASONBRAID-DOC-2260 (leaf BOOK.12).
+
+## Change record — BOOK.13
+
+- Change record: 2026-12-12 | REASONBRAID-DOC-2279 | Complete the ReasonBraid process map and align release help
+- Behavior: The deployment diagram traces the local service runner and both evidence workers, and maps the site, publication, journal, release, benchmark and developer tools to their roles and stores. The release help describes the actual signed manifest.
+- Limits: The map describes implemented paths and retains the native integration and fleet rollout limits in the deployment chapter.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — Runtime connections were drawn, but several binaries were only in the chapter's table. Make help still showed the former four-binary release scope. The four binaries remain the base local and LAN profile selection.
+- [x] **ADDRESSED** — Show the additional command processes, complete the binary table and align the help text with the ledger-driven release target.
+- [x] **FOCUSED CHECK** — `make help` printed `build workspace binaries and verify the signed release manifest`. `python3 -B scripts/census_release_binaries.py --check` exited 0. An XML and table comparison reported all 12 binaries in both surfaces. Chrome first listed five overlong labels. The corrected render reported `all labels fit` and the complete screenshot was inspected.
+- [x] **NO REGRESSION** — `scripts/check_book_links.sh`, `mdbook build docs/book` and `cmp docs/book/src/reasonbraid-processes.svg docs/book/book/reasonbraid-processes.svg` exited 0. The links from the introduction, deployment chapter and harness reference all resolve.
+- [x] **LOCKSTEP** — The diagram, explanation, binary reference and Make help reflect the code and release ledger.
+- Commit: REASONBRAID-DOC-2279 (leaf BOOK.13).

@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1542" viewBox="0 0 760 1542"
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1952" viewBox="0 0 760 1952"
      role="img" aria-labelledby="process-title process-description">
   <title id="process-title">ReasonBraid process map</title>
   <desc id="process-description">
     A browser, the rb CLI and mailbox workers connect to the shared rb-server
     over HTTP. The server stores shared records in PostgreSQL and can run
-    evidence workers. Optional rb-node workers connect outbound and have their
+    evidence workers. The local service supervisor starts the server and its
+    database. Optional rb-node workers connect outbound and have their
     own journal and managed harness child. An optional rb-mcp process speaks
     stdio to its client and connects to PostgreSQL.
     The macOS fleet reconciler can run at login. It reads the private approval
@@ -20,7 +21,10 @@
     refreshes wake evidence in the private host registry on macOS.
     The dispatcher can report fresh evidence
     for its held grants alongside notice delivery. Fleet rollout of automatic
-    wake and coordination is pending.
+    wake and coordination is pending. Operators can run rb-site against
+    PostgreSQL, rb-reconciler against PostgreSQL and the Git publication store,
+    and rb-journal against a node's SQLite journal. The build host uses
+    rb-release-manifest, rb-bench and xtask on demand.
   </desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4"
@@ -43,7 +47,7 @@
     .both { marker-start: url(#arrow); }
   </style>
 
-  <rect x="1" y="1" width="758" height="1540" rx="14" fill="#fff" stroke="#d3dfe2"/>
+  <rect x="1" y="1" width="758" height="1950" rx="14" fill="#fff" stroke="#d3dfe2"/>
   <text class="heading start" x="30" y="42">ReasonBraid process map</text>
   <rect class="rb" x="31" y="59" width="14" height="14" rx="3"/>
   <text class="detail start" x="52" y="71">ReasonBraid component</text>
@@ -64,6 +68,7 @@
     <path class="edge" d="M522 318h-44"/>
     <path class="edge" d="M621 348v21"/>
     <path class="edge both" d="M588 348v10H382v11"/>
+    <path class="edge" d="M238 402h22v-67h22"/>
     <path class="edge both" d="M238 483h44"/>
     <path class="edge" d="M476 483h44"/>
 
@@ -88,12 +93,15 @@
     <text class="name" x="620" y="171">PostgreSQL</text>
     <text class="detail" x="620" y="191">Shared durable records</text>
     <rect class="rb" x="524" y="218" width="192" height="58" rx="8"/>
-    <text class="name" x="620" y="242">Evidence workers</text>
-    <text class="detail" x="620" y="262">Browser and extraction</text>
+    <text class="name" x="620" y="242">reasonbraid-browse</text>
+    <text class="detail" x="620" y="262">reasonbraid-extract</text>
     <rect class="rb" x="524" y="289" width="192" height="58" rx="8"/>
     <text class="name" x="620" y="313">rb-node · optional</text>
     <text class="detail" x="620" y="333">Outbound node channel</text>
 
+    <rect class="rb" x="44" y="373" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="397">Local service runner</text>
+    <text class="detail" x="140" y="417">Starts server and database</text>
     <rect class="store" x="286" y="373" width="188" height="58" rx="8"/>
     <text class="name" x="380" y="397">SQLite node journal</text>
     <text class="detail" x="380" y="417">Local progress and replay</text>
@@ -221,5 +229,55 @@
     <rect class="rb" x="286" y="1368" width="188" height="58" rx="8"/>
     <text class="name" x="380" y="1392">Dispatcher status</text>
     <text class="detail" x="380" y="1412">Wake evidence and delivery</text>
+  </g>
+
+  <g aria-label="Operator and build-host tools">
+    <rect class="frame" x="22" y="1537" width="716" height="392" rx="12"/>
+    <text class="section start" x="43" y="1570">Operator and build-host tools</text>
+    <text class="detail start" x="43" y="1593">The operator or build workflow starts these commands on demand.</text>
+
+    <path class="edge" d="M238 1640h44"/>
+    <path class="edge" d="M522 1640h-44"/>
+    <path class="edge both" d="M620 1671v17"/>
+    <path class="edge" d="M238 1720h44"/>
+    <path class="edge both" d="M238 1800h44"/>
+    <path class="edge" d="M238 1880h44"/>
+
+    <rect class="rb" x="44" y="1611" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="1635">rb-site</text>
+    <text class="detail" x="140" y="1655">Site authority and inventory</text>
+    <rect class="store" x="286" y="1611" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="1635">Shared PostgreSQL</text>
+    <text class="detail" x="380" y="1655">Site and policy records</text>
+    <rect class="rb" x="524" y="1611" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="1635">rb-reconciler</text>
+    <text class="detail" x="620" y="1655">Publication recovery</text>
+
+    <rect class="rb" x="44" y="1691" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="1715">rb-journal</text>
+    <text class="detail" x="140" y="1735">Inspects one node's journal</text>
+    <rect class="store" x="286" y="1691" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="1715">SQLite node journal</text>
+    <text class="detail" x="380" y="1735">Pending and uncertain work</text>
+    <rect class="store" x="524" y="1691" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="1715">Git publication store</text>
+    <text class="detail" x="620" y="1735">Commits and references</text>
+
+    <rect class="rb" x="44" y="1771" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="1795">rb-release-manifest</text>
+    <text class="detail" x="140" y="1815">Signs and verifies releases</text>
+    <rect class="store" x="286" y="1771" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="1795">Release files</text>
+    <text class="detail" x="380" y="1815">Binaries and manifest</text>
+    <rect class="rb" x="524" y="1771" width="192" height="58" rx="8"/>
+    <text class="name" x="620" y="1795">rb-bench</text>
+    <text class="detail" x="620" y="1815">Adapter benchmarks</text>
+
+    <rect class="rb" x="44" y="1851" width="192" height="58" rx="8"/>
+    <text class="name" x="140" y="1875">xtask</text>
+    <text class="detail" x="140" y="1895">Developer workflow runner</text>
+    <rect class="store" x="286" y="1851" width="188" height="58" rx="8"/>
+    <text class="name" x="380" y="1875">Build outputs</text>
+    <text class="detail" x="380" y="1895">mdBook and API reference</text>
   </g>
 </svg>

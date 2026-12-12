@@ -11,7 +11,7 @@ evidence is fetched is [Annex B](annex-acquisition.md).
 
 ## ReasonBraid process map
 
-![Process map of the shared service, enrolled peers, harnesses and models, and macOS host workload coordination. The same paths are described below.](reasonbraid-processes.svg)
+![Process map of the shared service, enrolled peers, harnesses and models, macOS workload coordination, and operator and build-host tools. The same paths are described below.](reasonbraid-processes.svg)
 
 [Open the diagram at full size](reasonbraid-processes.svg)
 
@@ -114,6 +114,11 @@ runbook. This chapter is the product view; the operator's step-by-step runbook i
 make release
 ```
 
+This builds the workspace binaries and verifies the signed manifest for the
+distribution set recorded in `.doctrine/release_binaries.tsv`. The standard
+[local and LAN profiles](#the-two-profiles)
+use the CLI, server, node and journal tool to start and manage a deployment.
+
 | Binary | Role |
 | --- | --- |
 | `rb` | the CLI — the primary surface (threads, enrollment, node ops, budget/audit inspection) |
@@ -127,6 +132,7 @@ make release
 | `rb-release-manifest` | release manifest tooling |
 | `rb-node` | the node worker — outbound channel, SQLite journal, the adapter supervisor |
 | `rb-journal` | the node-journal inspection tool |
+| `xtask` | the [development workflow runner](annex-building.md#cargo-xtask) for docs and checkout tasks |
 
 The control-plane binary embeds its database migrations and console assets, so a
 deployed `rb-server` needs no runtime path back to the checkout for those embedded
@@ -138,7 +144,8 @@ journal is a local SQLite file that stays on the node's own volume.
 The operator runs `rb-site` against PostgreSQL for authority administration,
 `rb-reconciler` against PostgreSQL and the publication root for interrupted
 publications, and `rb-journal` against a node's SQLite journal. `rb-bench` and
-`rb-release-manifest` are invoked for benchmark and release work.
+`rb-release-manifest` are invoked for benchmark and release work. The
+development runner builds the mdBook and Rust API reference on demand.
 
 ## Release manifests and verifying a build
 

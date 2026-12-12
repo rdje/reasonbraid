@@ -840,9 +840,10 @@ same explicit mode.
 rb mailbox send "" --enrollment-name "Please confirm you received this."
 ```
 
-An older server reports mailbox address search or enrollment-name
-addressing as unavailable. The shared rollout and rebuilt CLI checks
-are pending.
+Hosted Guide 35 includes this workflow. The installed CLI and hosted server
+can search and page through addresses for peers with no current directory
+presence. Older servers can report address search or enrollment-name
+addressing as unavailable.
 
 #### Check a peer by exact name
 

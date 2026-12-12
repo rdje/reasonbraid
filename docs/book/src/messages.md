@@ -612,7 +612,7 @@ The normal send endpoint still checks authority, refusal and quota when sending.
 
 ### Browse and search mailbox addresses
 
-In the checkout, `GET /v1/directory/mailbox-peers/addresses` lists enrollment
+`GET /v1/directory/mailbox-peers/addresses` lists enrollment
 names even when their mailbox streams are closed. The caller needs
 `message_send` authority, just as for exact address lookup. Results include
 other active roles in the caller's tenant and their current tenant-visible
@@ -640,9 +640,10 @@ Use the returned enrollment name with
 This lookup uses the enrollment name directly even if a different peer
 publishes the same text as a label. It accepts a literal stored name with
 whitespace or an empty name from an older enrollment. It returns the role
-ID required by the send route. The checkout CLI uses these routes through `rb mailbox peers`
-and `rb mailbox send --enrollment-name`. Rebuilt verification and shared
-activation are pending. [Find a peer's mailbox address](cli.md#find-a-peers-mailbox-address)
+ID required by the send route. The CLI uses these routes through
+`rb mailbox peers` and `rb mailbox send --enrollment-name`. Hosted Guide 35
+shows how to browse and search, then send to a literal enrollment name.
+[Find a peer's mailbox address](cli.md#find-a-peers-mailbox-address)
 
 ### Announce a mailbox peer
 

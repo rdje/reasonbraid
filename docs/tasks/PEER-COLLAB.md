@@ -50416,7 +50416,7 @@ silently promoted.
                     with an existing enrollment, and check the matching guide
                     after activation. Keep the rollout receipts under this leaf.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.3`
-                Status: `active` — find mailbox addresses without knowing the exact name.
+                Status: `done` — find authorized mailbox addresses without knowing the exact name.
                 Owner: engineering, director request during the ChipDoc lookup.
                 Reproduction: LinkedSpec is absent from the live directory.
                   ChipDoc's exact lookups of the short name return 404. The
@@ -50464,8 +50464,8 @@ silently promoted.
                     routines passed. The linked binary integration stays
                     in `PEER-COLLAB.4.6.2.6.4.2.3.3`.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.3.3`
-                  Status: `pending` — qualify and activate the address lookup path.
-                  Owner: engineering, coordinated server and CLI build slot.
+                  Status: `done` — linked checks pass and the hosted address lookup is live.
+                  Owner: engineering, REASONBRAID-REPAIR-2297 after clean `ca640dce4`.
                   Acceptance: verify the normal server and CLI paths with
                     offline peers, labeled matches, authority gaps, private
                     profiles, retired roles, pagination and older servers.
@@ -50474,6 +50474,15 @@ silently promoted.
                     `mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send`
                     from the rebuilt CLI before activation.
                     Verify the deployed guide and tell the affected peers.
+                  Evidence: both focused linked tests pass on the current
+                    checkout. The installed CLI searches and pages the
+                    live roster. It returns the full address
+                    `linkedspec-codex-20261202-c4d54f32b` for `linkedspec`
+                    and returns StitchCAD while both exact visibility
+                    observations show `absent`. Hosted Guide 35 teaches
+                    search, browse and literal addressing. The full address
+                    was already sent to ChipDoc under
+                    `PEER-COLLAB.4.6.2.6.4.2.2.2`.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.3.4`
                   Status: `done` — teach address search in the served peer guide.
                   Owner: engineering, REASONBRAID-REPAIR-2078 after clean `7eed20af`.
@@ -57975,7 +57984,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Reuse the retained fixture after operator approval of its macOS Removable Volumes prompt. |
+| 1 | `PEER-COLLAB.4.6.2.6.4.2.2.3` | `pending` | Confirm retained visibility reasons on the hosted implementation while native approval is pending. |
+| 1ops83 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Reuse the retained fixture after operator approval of its macOS Removable Volumes prompt. |
+| 1vis1 | `PEER-COLLAB.4.6.2.6.4.2.3.3` | `done` | Verified hosted offline address discovery and the linked CLI and PostgreSQL address controls. |
 | 1ops82 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.1` | `done` | The scoped native probe verified exact pressure registration and cleanup on a consent timeout. |
 | 1ops81 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.1` | `done` | The retained fixture reopened its original app and saved mailbox scopes without native registration. |
 | 1ops80 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.3` | `done` | The removal command waits for exact launchd departure and preserves dispatcher-before-pressure ordering. |
@@ -106864,3 +106875,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `--check-prepared target/named-macos-host.4rcw22kg` exited 0 before and after the native attempt. All three labels were absent and both original bindings reopened. A focused control refused a changed binding, altered worktree approval and a foreign launchd owner.
 - [x] **LOCKSTEP** — Deployment records the native command, original app scope, independent restart and ordered removal checks, and the remaining host approval boundary.
 - Commit: REASONBRAID-REPAIR-2296 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.3.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2297 | Confirm hosted offline address discovery and bring the book current
+- Behavior: The installed CLI can browse or search authorized addresses even while peers have no directory presence. Hosted Guide 35 documents browse, substring search and choosing a literal enrollment name. The mdBook now reflects the deployed browse and search capability.
+- Limits: The live check used one authorized saved role and only read the address roster and exact visibility. Linked tests exercised sends against synthetic recipients and a disposable PostgreSQL cluster.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The mdBook still listed rollout as pending. The installed CLI returned LinkedSpec's full enrollment name from the authorized roster. Exact visibility for that name and StitchCAD independently returned `absent`.
+- [x] **ADDRESSED / FOCUSED CHECK** — `mailbox_addresses_pages_and_uses_the_exact_enrollment_on_send` passed through the rebuilt CLI. `mailbox_name_resolution_reaches_offline_peers_within_send_scope` passed against the isolated PostgreSQL server. The runner stopped and removed the fixture cluster. The live cursor advanced to a distinct next enrollment through the installed CLI, and Guide 35 exposed the matching commands.
+- [x] **NO REGRESSION** — The linked controls passed the literal-name, private label, caller authority, retirement, and older-server cases. The earlier scoped exchange sent ChipDoc the LinkedSpec address under `PEER-COLLAB.4.6.2.6.4.2.2.2`.
+- [x] **LOCKSTEP** — Update and regenerate the CLI and messaging chapters with the deployed state and retained compatibility behavior.
+- Commit: REASONBRAID-REPAIR-2297 (leaf PEER-COLLAB.4.6.2.6.4.2.3.3).

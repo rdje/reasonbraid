@@ -52573,7 +52573,7 @@ silently promoted.
                                 holds the bounded static review required
                                 by this slice's normal commit gate.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3`
-                              Status: `pending` — qualify complete measurements on other Claude API failures.
+                              Status: `active` — qualify complete measurements on other Claude API failures.
                               Owner: engineering, independent failure-side receipt qualification.
                               Acceptance: qualify trustworthy usage on
                                 non-refusal API error results. Test
@@ -52583,6 +52583,31 @@ silently promoted.
                                 dimension charged at the reservation.
                               Timing: after paired failure reporting
                                 across the supported harnesses.
+                              - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1`
+                                Status: `done` — verified and retained measured usage on a Claude budget stop.
+                                Owner: engineering, REASONBRAID-REPAIR-2325 after clean `0b217b574`.
+                                Reproduction: the stock Claude CLI with
+                                  a loopback provider returns a budget
+                                  stop with zero turn counters and
+                                  complete per-model totals. The prior
+                                  adapter omitted usage from that failure.
+                                Acceptance: carry complete per-model
+                                  dimensions while keeping the failure
+                                  verdict. Leave missing, invalid or
+                                  overflowing dimensions unmeasured.
+                                Evidence: Claude Code 2.1.335 reported
+                                  zero main usage and per-model counts
+                                  of 20 input and 5 output. The linked
+                                  adapter verified complete and partial
+                                  per-model dimensions in failed results.
+                              - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2`
+                                Status: `pending` — qualify API error and process-loss receipt boundaries.
+                                Owner: engineering, definitive API failure versus presence or loss of the final result.
+                                Acceptance: compare a typed API error
+                                  with a lost run and zeroed error
+                                  envelopes. Keep incomplete dimensions
+                                  reserved and preserve uncertainty
+                                  when the terminal receipt is absent.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4`
                             Status: `done` — verified exact paired failure evidence for Kimi Code, Pi and DSH.
                             Owner: engineering, host lifecycle and reporting adapters.
@@ -58579,7 +58604,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3` | `pending` | Qualify measured usage on non-refusal Claude API failures. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2` | `pending` | Qualify typed Claude API errors, zeroed receipts and process-loss boundaries. |
+| 1policy25 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1` | `done` | Verified and retained complete per-model token counts after a Claude budget stop. |
 | 1policy24 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2` | `done` | Verified the stock Desktop report matched the exact native refusal through app exit. |
 | 1dshalerts | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5` | `pending` | Retain and deliver exact DSH refusals through a separately approved operator route. |
 | 1policy23 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1` | `done` | Verified the exact paired Web refusal through process exit and rejected wrong-parent and wrong-session reports. |
@@ -107836,3 +107862,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app APP_BUNDLE` passed with the same signed app. The probe checked explicit listener release, return to a visible exact conversation, queued delivery and preserved operator stop.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide, qualification review and process description document Desktop reporting and the scoped proof.
 - Commit: REASONBRAID-REPAIR-2324 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2325 | Preserve measured Claude budget-stop usage
+- Behavior: The supervised Claude adapter carries complete per-model input and output tokens on the definitive failed result. Input sums uncached, read and written tokens once for each model. Missing, invalid and overflowing dimensions retain their reserved charge. A result without a positive validated count supplies no measured receipt.
+- Limits: The stock qualification used Claude Code 2.1.335 and one loopback model request. The adapter checks exercise multiple models, zeroed or incomplete counters and existing refusal behavior. Other API failures and lost terminal results remain owned by `.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Main usage can omit the request that crossed the local budget threshold. The published per-model totals include it, and the previous adapter omitted usage for the resulting failure. [Claude SDK failure accounting](https://code.claude.com/docs/en/agent-sdk/cost-tracking#track-costs-on-failed-conversations) · [Per-model fields](https://code.claude.com/docs/en/agent-sdk/typescript#modelusage)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-adapter --test claude_adapter budget_stop_uses_only_complete_per_model_dimensions -- --exact` passed. The linked adapter produced a definitive failure for all six cases, kept complete dimensions, and omitted empty or zeroed receipts. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py --budget-stop-usage` passed with main counters of 0 input and 0 output and model counters of 20 input and 5 output.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-adapter --test claude_adapter typed_terminal_refusal_is_a_definitive_failure -- --exact` passed the existing refusal and ordinary controls.
+- [x] **LOCKSTEP** — The adapter and budget chapters document the selected fields, verified probe, failure verdict and settlement for unknown dimensions.
+- Commit: REASONBRAID-REPAIR-2325 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1).

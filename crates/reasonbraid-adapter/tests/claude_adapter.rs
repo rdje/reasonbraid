@@ -412,6 +412,68 @@ async fn typed_terminal_refusal_is_a_definitive_failure() {
     }
 }
 
+#[tokio::test]
+async fn budget_stop_uses_only_complete_per_model_dimensions() {
+    let adapter = adapter_with_stub("budget_stop");
+    let model = |input, cached, written, output| {
+        json!({
+            "inputTokens": input, "cacheReadInputTokens": cached,
+            "cacheCreationInputTokens": written, "outputTokens": output,
+            "thinkingTokens": 1, "cacheCreationEphemeral5mInputTokens": 2,
+        })
+    };
+    let first = model(20, 3, 2, 5);
+    for (name, models, expected) in [
+        (
+            "complete",
+            json!({"a": first.clone(), "b": model(11, 7, 1, 0)}),
+            Some((Some(44), Some(5))),
+        ),
+        (
+            "missing-cache",
+            json!({"a": first.clone(), "b": {"inputTokens": 11, "outputTokens": 0}}),
+            Some((None, Some(5))),
+        ),
+        (
+            "overflow",
+            json!({"a": model(i64::MAX, 0, 0, 0), "b": model(1, 0, 0, 3)}),
+            Some((None, Some(3))),
+        ),
+        (
+            "invalid-output",
+            json!({"a": first, "b": model(0, 0, 0, -1)}),
+            Some((Some(25), None)),
+        ),
+        ("zeroed", json!({"a": model(0, 0, 0, 0)}), None),
+        ("empty", json!({}), None),
+    ] {
+        let prompt = format!("test-budget-stop {models}");
+        let InvokeOutcome::Accepted(_, mut handle) =
+            adapter.invoke(&request_with(&prompt), name).await
+        else {
+            panic!("expected an accepted dispatch");
+        };
+        assert!(matches!(
+            handle.next().await,
+            Some(AttemptEvent::ProviderRequestId { .. })
+        ));
+        assert_eq!(
+            handle.next().await,
+            Some(AttemptEvent::FailedKnown {
+                reason: "claude reported an error result".into(),
+                usage: expected.map(|(input_tokens, output_tokens)| NormalizedUsage {
+                    input_tokens,
+                    output_tokens,
+                    cost: Some(json!(0.001)),
+                    confidence: UsageConfidence::Exact,
+                }),
+            }),
+            "{name}"
+        );
+        assert_eq!(handle.next().await, None);
+    }
+}
+
 /// EOF with a clean exit but NO result event is a lost response: the stream ends
 /// without a terminal event, and only a status lookup could prove the result.
 #[tokio::test]

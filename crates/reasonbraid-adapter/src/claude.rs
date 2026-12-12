@@ -254,24 +254,50 @@ fn normalize_result_usage(raw_receipt: &Value) -> NormalizedUsage {
     NormalizedUsage {
         input_tokens,
         output_tokens,
-        cost: raw_receipt
-            .get("total_cost_usd")
-            .filter(|value| value.as_f64().is_some_and(|usd| usd >= 0.0))
-            .cloned(),
+        cost: reported_cost(raw_receipt),
         confidence,
     }
 }
 
-/// A terminal refusal can report measured work. A zeroed result or a
-/// different failure subtype may report an incomplete attempt total.
-fn refusal_usage(result: &Value) -> Option<NormalizedUsage> {
-    if !matches!(
-        result.get("subtype").and_then(Value::as_str),
-        Some("success" | "error_during_execution")
-    ) {
-        return None;
-    }
-    let usage = normalize_result_usage(result);
+fn reported_cost(result: &Value) -> Option<Value> {
+    result
+        .get("total_cost_usd")
+        .filter(|value| value.as_f64().is_some_and(|usd| usd >= 0.0))
+        .cloned()
+}
+
+/// A budget stop's per-model rows include the request that crossed the limit.
+/// A dimension needs valid counts from every row before it can settle a hold.
+fn budget_stop_usage(result: &Value) -> Option<NormalizedUsage> {
+    let models = result.get("modelUsage")?.as_object()?;
+    let sum_tokens = |keys: &[&str]| {
+        models.values().try_fold(0i64, |total, model| {
+            keys.iter().try_fold(total, |subtotal, key| {
+                let count = model.get(*key)?.as_i64().filter(|count| *count >= 0)?;
+                subtotal.checked_add(count)
+            })
+        })
+    };
+    Some(NormalizedUsage {
+        input_tokens: sum_tokens(&[
+            "inputTokens",
+            "cacheReadInputTokens",
+            "cacheCreationInputTokens",
+        ]),
+        output_tokens: sum_tokens(&["outputTokens"]),
+        cost: reported_cost(result),
+        confidence: UsageConfidence::Exact,
+    })
+}
+
+/// Keep measured work when the terminal subtype provides a complete source.
+/// A zeroed result leaves the original reservation in force.
+fn known_failure_usage(result: &Value, refused: bool) -> Option<NormalizedUsage> {
+    let usage = match result.get("subtype").and_then(Value::as_str) {
+        Some("error_max_budget_usd") => budget_stop_usage(result)?,
+        Some("success" | "error_during_execution") if refused => normalize_result_usage(result),
+        _ => return None,
+    };
     let measured = [usage.input_tokens, usage.output_tokens]
         .into_iter()
         .flatten()
@@ -436,7 +462,7 @@ impl ClaudeHandle {
                                 return Some(AttemptEvent::FailedKnown {
                                     reason: "Claude stopped because the model refused to continue."
                                         .into(),
-                                    usage: refusal_usage(&event),
+                                    usage: known_failure_usage(&event, true),
                                 });
                             }
                             if event.get("is_error").and_then(|v| v.as_bool()) == Some(true) {
@@ -448,7 +474,7 @@ impl ClaudeHandle {
                                     .unwrap_or("claude reported an error result");
                                 return Some(AttemptEvent::FailedKnown {
                                     reason: reason.to_string(),
-                                    usage: None,
+                                    usage: known_failure_usage(&event, false),
                                 });
                             }
                             // The full result event is the receipt: usage under `usage`,

@@ -451,11 +451,32 @@ console.log(JSON.stringify({ refusals: refusals.length,
           f"with {report['refusal_message_ids']} message IDs and no matching native turn ID.")
 
 
+def check_budget_stop_usage(session, requests):
+    session.prompt("Initial ordinary prompt")
+    provider_request(requests, "ordinary")
+    result = session.wait_frame(lambda item: item.get("type") == "result")
+    require(result["subtype"] == "error_max_budget_usd" and result["is_error"] is True,
+            "Claude did not report a definitive local budget stop")
+    activity = result["usage"]
+    require(activity["input_tokens"] == activity["output_tokens"] == 0,
+            "The turn totals now include the request that crossed the budget")
+    models = list(result["modelUsage"].values())
+    require(len(models) == 1, "The budget fixture must have only one model request")
+    model, = models
+    require(model["inputTokens"] == 20 and model["outputTokens"] == 5
+            and model["cacheCreationInputTokens"] == model["cacheReadInputTokens"] == 0
+            and result["total_cost_usd"] > 0,
+            "The per-model accounting lost the request that crossed the budget")
+    no_provider_request(requests)
+    print("CLAUDE BUDGET STOP: turn totals were 0 input and 0 output, and per-model totals were 20 and 5")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--terminal-refusal", action="store_true", help="check the native terminal refusal event")
     modes.add_argument("--saved-refusal-sdk", type=Path, help="read the closed fixture using a local Claude Agent SDK package")
+    modes.add_argument("--budget-stop-usage", action="store_true", help="compare reported token totals after a local budget stop")
     arguments = parser.parse_args()
     binary = shutil.which("claude")
     require(binary, "claude must be available on PATH")
@@ -466,8 +487,12 @@ if __name__ == "__main__":
     with TemporaryDirectory(dir=local_directory(ROOT, "target/claude-mailbox-probe")) as temporary:
         with provider_fixture() as (port, requests, resume_busy, resume_interrupted):
             command, workspace, environment, session_id = prepare_claude_fixture(binary, Path(temporary), port)
+            if arguments.budget_stop_usage:
+                command.extend(["--max-budget-usd", "0.000001"])
             with run_claude_fixture(command, workspace, environment, session_id) as session:
-                if arguments.terminal_refusal or sdk is not None:
+                if arguments.budget_stop_usage:
+                    check_budget_stop_usage(session, requests)
+                elif arguments.terminal_refusal or sdk is not None:
                     check_terminal_refusal(session, requests)
                 else:
                     probe(session, requests, resume_busy, resume_interrupted)
@@ -477,5 +502,5 @@ if __name__ == "__main__":
             check_saved_refusal(sdk, workspace, environment, session_id, turn_id)
     if arguments.terminal_refusal:
         print("CLAUDE-TERMINAL-REFUSAL: native completion and structured result matched the refused turn")
-    elif sdk is None:
+    elif sdk is None and not arguments.budget_stop_usage:
         print("CLAUDE-MAILBOX-WAKE: native idle, busy, approval and interruption controls passed")

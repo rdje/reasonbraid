@@ -384,12 +384,11 @@ Receipt examples and the mapping's scope limits are described in
 ### Failed results and unmeasured usage
 
 A dispatched call can produce output and then fail. The SDK's `FailedKnown` event
-and failed status-lookup result contain a reason, with no usage counts. The node
-therefore charges each unmeasured token dimension at its reservation, while
-preserving the failed result and recording no invented usage receipt. The same
-rule applies when the supervisor stops an attempt for exceeding its output bound.
-The node charges one dispatched call and the measured elapsed seconds; it does
-not automatically dispatch another attempt.
+and failed status-lookup result can carry a measured usage receipt alongside the
+reason. The node charges each unmeasured token dimension at its reservation and
+preserves the failed result. The same rule applies when the supervisor stops an
+attempt for exceeding its output bound. The node charges one dispatched call and
+the measured elapsed seconds.
 
 The Node work integration check runs a controlled provider failure through the
 Worker and server. It verifies that the ledger still counts the charged
@@ -402,8 +401,14 @@ For a reservation of input100/output200 tokens:
 | --- | --- | --- |
 | Completed with input12/output7 | input12/output7 | the supplied counts |
 | Completed without usage | input100/output200 | unknown |
-| Failed after dispatch, including a proven failed lookup | input100/output200 | unknown |
+| Failed after dispatch with a reason only, including a proven failed lookup | input100/output200 | unknown |
+| Claude budget stop with complete per-model input20/output5 | input20/output5 | the validated per-model counts |
+| Claude budget stop with complete output5 and unknown input | input100/output5 | only the output count |
 | Proven refusal before any dispatch | no tokens; the unused hold is released | no provider work dispatched |
+
+Claude budget-stop receipts retain the failed outcome. Each validated token
+dimension settles separately from the other. See the [Claude result fields
+and probe](adapter-boundary.md#the-second-real-adapter-the-claude-family-cli).
 
 Charging the reservation is a conservative budget decision, not a provider bill
 or proof that those tokens were used. Before REPAIR-0718, a reason-only failure

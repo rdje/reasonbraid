@@ -874,7 +874,8 @@ as a child process — the `.4.2` mirror, qualified against Claude Code 2.1.263
 | `assistant` message text blocks | `OutputChunk` per text block (thinking blocks are skipped — the reply is the text) |
 | `result` (`stop_reason: refusal`) | `FailedKnown` with a fixed refusal reason and available verified counts, including when `is_error` is false and the CLI exits normally. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Agent SDK result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage) |
 | Ordinary successful `result` (`usage`, `total_cost_usd`) | `Completed { usage }` with reported token counts and the harness's estimated cost when available |
-| Other `result` with `is_error:true` | `FailedKnown` (the provider's own message) |
+| `result` (`error_max_budget_usd`, `is_error: true`) | `FailedKnown` with validated dimensions from `modelUsage` |
+| Other `result` with `is_error:true` | `FailedKnown` with reported result text when available |
 | non-zero exit CODE | `FailedKnown` (with the stderr tail) |
 | exit by SIGNAL (a cancel included) | no terminal event: `outcome_unknown` (`SIGNOFF-REPAIR.10.1.4`) |
 
@@ -897,11 +898,23 @@ A terminal refusal carries a usage receipt when `success` or
 `error_during_execution` provides at least one positive validated token count.
 For example, a refusal reporting 7 uncached, 2 cache-read and 1 cache-write
 input tokens with zero output settles 10 input and zero output tokens.
-A zeroed or missing receipt leaves the reserved token amount in place. The
-`error_max_budget_usd` result can omit the request that crossed the threshold
-from its main usage fields, so that result also retains the token hold. Other
-API failures currently settle conservatively.
+A zeroed or missing receipt leaves the reserved token amount in place.
+
+On `error_max_budget_usd`, the adapter reads `modelUsage`. Its per-model
+counters include the request that crossed the limit. The stock Claude Code
+`2.1.335` fixture reported zero input and output in `usage` and 20 input
+and 5 output in `modelUsage` for one failed attempt. Each dimension needs
+valid counts from every model. Input includes each model's uncached input,
+cache reads and cache writes. A missing, invalid or overflowing dimension
+keeps its reserved charge. If the receipt has no positive validated token
+count, both token charges stay at their reservations. Other API failures
+currently settle conservatively.
 [Claude SDK failure accounting](https://code.claude.com/docs/en/agent-sdk/cost-tracking#track-costs-on-failed-conversations)
+· [Per-model fields](https://code.claude.com/docs/en/agent-sdk/typescript#modelusage)
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py --budget-stop-usage
+```
 
 `--restricted` removes the code-running tools and WebFetch, and `--tools ''`
 disables all tools — the boundary is content-only. `--verbose` is not optional:

@@ -52584,7 +52584,7 @@ silently promoted.
                               Timing: after paired failure reporting
                                 across the supported harnesses.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4`
-                            Status: `active` — project exact failure evidence for Kimi Code, Pi and DSH.
+                            Status: `done` — verified exact paired failure evidence for Kimi Code, Pi and DSH.
                             Owner: engineering, host lifecycle and reporting adapters.
                             Acceptance: expose documented failures or
                               refused outcomes under their exact session.
@@ -52655,7 +52655,7 @@ silently promoted.
                                 on the exact native settled turn. The
                                 separate cancellation ended `aborted`.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5`
-                              Status: `active` — retain typed DSH native outcomes in listener status.
+                              Status: `done` — verified typed DSH native outcomes in listener status.
                               Owner: engineering, exact private DSH frontend and session ownership.
                               Acceptance: carry the redacted terminal
                                 code and native turn through its verified
@@ -52675,7 +52675,7 @@ silently promoted.
                                   the paired record intact. Explicit
                                   close and EOF preserved the result.
                               - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2`
-                                Status: `active` — extend typed reporting to the paired Web and Desktop owners.
+                                Status: `done` — verified typed reporting for the paired Web and Desktop owners.
                                 Owner: engineering, profile-aware DSH native ownership.
                                 Acceptance: qualify each paired owner
                                   separately and retain its exact native
@@ -52693,11 +52693,37 @@ silently promoted.
                                     after exit. Reports with a foreign
                                     parent or session were rejected.
                                 - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2`
-                                  Status: `pending` — qualify the paired stock DSH Desktop owner's native reports.
-                                  Owner: engineering, the Desktop profile and exact native owner.
+                                  Status: `done` — verified the paired stock DSH Desktop owner's native refusal.
+                                  Owner: engineering, REASONBRAID-REPAIR-2324 after clean `c7e57c58d`.
                                   Acceptance: confirm typed evidence on
                                     the stock Desktop profile through
                                     its own verified launch and exit.
+                                    Match the published native turn to
+                                    the report under the exact visible
+                                    conversation.
+                                  Evidence: the signed stock Desktop
+                                    renderer opened the paired
+                                    conversation in its visible window.
+                                    Listener status matched the native
+                                    turn and refusal code after exit.
+                          - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5`
+                            Status: `pending` — deliver verified DSH refusals through an approved operator route.
+                            Owner: engineering, exact DSH refusal history and host delivery after terminal departure.
+                            Reproduction: the paired frontend probes retain
+                              the latest refused turn in local status.
+                              A later interruption can replace it before
+                              an independently running host dispatch reads it.
+                            Impact: the approved operator needs an exact
+                              durable ID for each verified refusal.
+                            Acceptance: retain typed refusals by exact
+                              role, native session and turn. Verify a
+                              separate approved route, receipt replay
+                              and dispatch after frontend and worker
+                              exit. Limit the report to the published
+                              refusal code and redacted identifiers.
+                            Timing: after paired failure reporting and
+                              the remaining focused failure-accounting
+                              qualification.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58553,7 +58579,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2` | `pending` | Verify the paired DSH Desktop owner's native reports. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3` | `pending` | Qualify measured usage on non-refusal Claude API failures. |
+| 1policy24 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2` | `done` | Verified the stock Desktop report matched the exact native refusal through app exit. |
+| 1dshalerts | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5` | `pending` | Retain and deliver exact DSH refusals through a separately approved operator route. |
 | 1policy23 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1` | `done` | Verified the exact paired Web refusal through process exit and rejected wrong-parent and wrong-session reports. |
 | 1policy22 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1` | `done` | Verified private native event transport and both exact failure codes through ACP close. |
 | 1policy21 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `done` | Verified exact native DSH refusal, HTTP error and cancellation evidence. |
@@ -107796,3 +107824,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption` again passed the existing ACP native and ACP transport results, including the foreign-session control and retention through close and EOF.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the Web report, fields and qualified scope.
 - Commit: REASONBRAID-REPAIR-2323 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2324 | Verify exact DSH Desktop interruption reports
+- Behavior: The stock paired Desktop runtime reports its exact native refusal in the same `dsh_terminal.last_native_interruption` status field as Web. The app's visible renderer opens the enrolled conversation in the probe, and the reported turn and code survive the process exit unchanged.
+- Limits: The checks used signed DSH Desktop 0.2.2-rc.5 with isolated loopback mail and provider fixtures. Desktop verification exercised a refusal. Published confirmed-quit detection and operator delivery retain their own scope.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Stock Desktop has a separate owner and private profile. Its visible exact conversation must reach the native event reporter under that profile.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-interruption APP_BUNDLE` passed. The signed renderer opened the exact paired conversation, the loopback provider returned the fixture refusal, and the linked CLI exposed `CONTENT_REFUSED` and the matching native turn through app exit.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --desktop-app APP_BUNDLE` passed with the same signed app. The probe checked explicit listener release, return to a visible exact conversation, queued delivery and preserved operator stop.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide, qualification review and process description document Desktop reporting and the scoped proof.
+- Commit: REASONBRAID-REPAIR-2324 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2).

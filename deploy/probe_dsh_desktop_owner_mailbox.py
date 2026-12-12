@@ -7,7 +7,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from probe_claude_cli_mailbox_wake import wait_for
-from probe_claude_mailbox_wake import require
+from probe_claude_mailbox_wake import no_provider_request, provider_request, require
 from probe_dsh_desktop_lifecycle import desktop_executable, desktop_process
 from probe_dsh_mailbox_pairing import PAIRING
 
@@ -22,7 +22,16 @@ export function apply(ctx, { audit, session, other, action, returnGate, cli }) {
     const path = '/api/reasonbraid-desktop-fixture';
     let ready = false;
     let actionCount = 0;
+    let paired;
+    let prompted = false;
     Object.assign(process.env, cli);
+    if (action === 'native-interruption') {
+        ctx.on('session/event', (native, event) => {
+            if (native.id === session && event.type === 'turn/end' && event.data.reason.kind === 'error') {
+                note({ event: 'native-end', turn: event.data.turn, code: event.data.reason.error.code });
+            }
+        });
+    }
     ctx.on('connection/request', async (request, response, next) => {
         const url = new URL(request.url, 'http://localhost');
         await next();
@@ -42,10 +51,18 @@ export function apply(ctx, { audit, session, other, action, returnGate, cli }) {
                 note(info);
                 return new Response(null, { status: 204 });
             }
+            if (request.method === 'POST' && action === 'native-interruption') {
+                if (prompted) return new Response(null, { status: 409 });
+                prompted = true;
+                paired.followup({ id: randomUUID(), role: 'user', source: { kind: 'reasonbraid-desktop-fixture' },
+                    content: [{ type: 'text', text: 'Read the fixture greeting.' }] });
+                return new Response(null, { status: 204 });
+            }
             return Response.json({ session, other, action, actionCount, selectExact: existsSync(returnGate) });
         },
     });
     void ctx.agents.resume({ resumeSessionId: session }).then(({ agent }) => {
+        paired = agent;
         if (action === 'busy') {
             const id = randomUUID();
             agent.send({ id, role: 'user', source: { kind: 'reasonbraid-desktop-fixture' },
@@ -83,6 +100,15 @@ CLIENT = '''globalThis.__ModuleLoader__.load({
                         return response.ok ? response.json() : undefined;
                     }
                     const config = await until(readConfig);
+                    if (config.action === 'native-interruption') {
+                        await until(() => ctx.sessions.list.getSnapshot().byId[config.session]);
+                        ctx.uiWorkspace.openSession(config.session);
+                        await until(() => document.visibilityState === 'visible'
+                            && ctx.sessions.binding(config.session)?.session.getSnapshot().openState === 'open');
+                        const response = await fetch('./api/reasonbraid-desktop-fixture', { method: 'POST' });
+                        if (!response.ok) throw new Error('The paired Desktop fixture prompt was rejected.');
+                        return;
+                    }
                     if (config.action === 'automatic-return') {
                         const report = info => fetch('./api/reasonbraid-desktop-fixture', {
                             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(info),
@@ -142,7 +168,8 @@ CLIENT = '''globalThis.__ModuleLoader__.load({
 '''
 
 
-def probe_desktop_owner(bundle, work, env, config, policy_patch, other, cli, arrive, requests):
+def probe_desktop_owner(bundle, work, env, config, policy_patch, other, cli, arrive, requests,
+                        *, terminal_interruption=False):
     session = config["session"]
     require(other is not None and other != session, "The Desktop control needs a separate native session.")
     return_gate = work / "allow-exact-selection"
@@ -201,6 +228,24 @@ def probe_desktop_owner(bundle, work, env, config, policy_patch, other, cli, arr
     def assert_action(audit, status_code, occurrence=0):
         response = wait_for(lambda: from_audit(audit, "action", occurrence), "the real Desktop owner action", timeout=24)
         require(response["status"] == status_code, f"The Desktop menu returned HTTP {response['status']}.")
+
+    if terminal_interruption:
+        def interruption():
+            return json.loads(cli("status", "--harness")).get("dsh_terminal", {}).get("last_native_interruption")
+
+        require(interruption() is None, "A new Desktop mailbox already reports an interruption.")
+        with connected("native-interruption") as (audit, _):
+            provider_request(requests, "refusal")
+            native = wait_for(lambda: from_audit(audit, "native-end"), "the exact native Desktop refusal")
+            retained = wait_for(interruption, "the paired Desktop interruption report")
+            require(native["code"] == "CONTENT_REFUSED"
+                    and retained.keys() == {"outcome", "code", "turn", "source", "observed_at"}
+                    and retained["outcome"] == "error" and retained["code"] == native["code"]
+                    and retained["source"] == "turn/end" and retained["turn"] == native["turn"] > 0,
+                    "The paired Desktop report did not match the exact native terminal turn.")
+        require(interruption() == retained, "Closing Desktop changed the retained native interruption.")
+        no_provider_request(requests)
+        return
 
     original = wait_for(registration, "the paired listener registration")
     with connected("disconnect") as (_, origin):

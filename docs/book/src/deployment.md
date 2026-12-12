@@ -103,9 +103,9 @@ The paired Pi terminal uses its existing owner process to record final
 The enrolled DSH ACP owner records correlated prompt interruptions in
 `dsh_wake.last_interruption`. Its native child also sends the exact paired
 terminal turn and typed outcome through a private channel. The owner retains
-that result in `dsh_wake.last_native_interruption`. The paired Web process
-uses the local reporter under its private profile and retains its exact
-terminal result in `dsh_terminal.last_native_interruption`.
+that result in `dsh_wake.last_native_interruption`. The paired Web and
+Desktop processes use the local reporter under their private profiles and
+retain the exact terminal result in `dsh_terminal.last_native_interruption`.
 [DSH listener status](harness-events.md#compare-dsh-native-interruption-events)
 
 ### How the host observes policy stops

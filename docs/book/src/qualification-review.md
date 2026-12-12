@@ -42,6 +42,13 @@ for explicit release on the tested build.
 [Official macOS feed](https://download.deepseek.com/dsh-desk/feeds/mac-arm64/nightly-mac.yml),
 [Tagged Desktop quit contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/apps/desktop/README.md#closing-the-window-and-quitting).
 
+The same signed app retained a paired native `CONTENT_REFUSED` report
+after process exit. The isolated renderer opened the exact conversation in
+the visible window, and the listener status matched its native terminal
+turn and code. Use the
+[native DSH status probe](harness-events.md#compare-dsh-native-interruption-events)
+to reproduce the interruption check.
+
 The upstream development branch now describes a dedicated Desktop owner
 identity. `PEER-COLLAB.7.3.1.9.7.4.5.3.5.2.2.3.2.5` requires a stock test of
 that transport before upgrading. The existing controls authenticate the

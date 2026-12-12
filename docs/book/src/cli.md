@@ -2584,7 +2584,7 @@ For `dsh_wake.last_interruption`, see
 The [native DSH status](harness-events.md#compare-dsh-native-interruption-events)
 documents exact terminal codes in `dsh_wake.last_native_interruption`
 for the enrolled ACP owner and `dsh_terminal.last_native_interruption`
-for the paired Web process.
+for the paired Web or Desktop process.
 
 ```json
 {

@@ -34,7 +34,7 @@ from probe_native_capacity_gate import pause_at_idle
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
           owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False,
-          interruption=None, web_interruption=False):
+          interruption=None, web_interruption=False, desktop_interruption=False):
     launcher = prepare_client(work, rb, env, mailbox, role)
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
@@ -164,7 +164,7 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
     with listener() as listener_child:
         if desktop_app:
             probe_desktop_owner(desktop_app, work, env, dict(config, managedRecovery=False), terminal_patch,
-                                other, cli, arrive, requests)
+                                other, cli, arrive, requests, terminal_interruption=desktop_interruption)
             return
         if web_lifecycle:
             probe_web_owner(binary, work, env, dict(config, managedRecovery=False), other,
@@ -669,8 +669,11 @@ def main():
     modes.add_argument("--web-owner-lifecycle", action="store_true", help="exercise the stock Web owner controls")
     modes.add_argument("--web-interruption", action="store_true", help="verify the paired Web owner's native failure report")
     modes.add_argument("--desktop-app", type=Path, help="exercise the owner menu in the verified macOS app")
+    modes.add_argument("--desktop-interruption", type=Path, metavar="APP_BUNDLE",
+                       help="verify the paired owner's native failure report in the macOS app")
     args = parser.parse_args()
-    desktop_app = desktop_bundle(args.desktop_app) if args.desktop_app else None
+    app_path = args.desktop_app or args.desktop_interruption
+    desktop_app = desktop_bundle(app_path) if app_path else None
     owner_lifecycle = args.owner_lifecycle or args.owner_interruption
     enrolled = args.enrolled or owner_lifecycle
     rb = (ROOT / args.rb).resolve(strict=True)
@@ -688,7 +691,11 @@ def main():
         probe(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, tenant,
               requests, history, arrive, enrolled, owner_lifecycle, args.frontend_binding,
               args.web_owner_lifecycle or args.web_interruption, desktop_app, retained=args.retained_wake,
-              interruption=release_busy if args.owner_interruption else None, web_interruption=args.web_interruption)
+              interruption=release_busy if args.owner_interruption else None, web_interruption=args.web_interruption,
+              desktop_interruption=args.desktop_interruption is not None)
+    if args.desktop_interruption:
+        print("DSH DESKTOP OWNER: the visible paired conversation's exact native refusal survived app exit")
+        return
     if desktop_app:
         print("DSH DESKTOP OWNER: menu release, manual return, and automatic exact selection passed")
         return

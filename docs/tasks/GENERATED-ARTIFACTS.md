@@ -1549,6 +1549,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Verify exact residue, update the cleanup record and mdBook, and return to
     `PEER-COLLAB.7.3.1.9.7.4.4.6`.
 
+- ID: `GENERATED-ARTIFACTS.5.8.12`
+  Status: `done` — verified the December 12 artifact review and recorded zero removals.
+  Owner: engineering, REASONBRAID-CLEANUP-0039 after clean `46891221d`.
+  Acceptance: check both Cargo layouts, top-level target logs and binaries,
+    and Python bytecode. Preserve live mailbox and observer state, prepared
+    macOS fixtures, generated evidence and the build caches. Record the
+    measured disposition and resume operator alert dispatch.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4699,6 +4707,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
+| 1a5 | `GENERATED-ARTIFACTS.5.8.12` | `done` | The daily review preserved active state, prepared fixtures and both compiler layouts. |
 | 1a4 | `GENERATED-ARTIFACTS.5.8.11` | `done` | The daily review removed three verified empty Pi fixture logs and preserved six neighboring diagnostics. |
 | 1a0 | `GENERATED-ARTIFACTS.5.8.7` | `done` | The targeted compiler cleanup and protected-file verification pass. |
 | 1a1 | `GENERATED-ARTIFACTS.5.8.8` | `done` | The daily bytecode cleanup verifies zero eligible residue and successful regeneration. |
@@ -9615,3 +9624,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **DISPOSITION** — Native `lsof` found no open handle for the three exact empty streams. The cleanup checked the ignore rules, lack of tracked references, current user, identity and same volume before unlinking. All three paths are absent and all six neighboring retained diagnostics have the same identities and hashes.
 - [x] **LOCKSTEP** — Update the daily record and mdBook cleanup guidance. Return to `PEER-COLLAB.7.3.1.9.7.4.4.6`.
 - Commit: REASONBRAID-CLEANUP-0038 (leaf GENERATED-ARTIFACTS.5.8.11).
+
+## Change record — GENERATED-ARTIFACTS.5.8.12
+
+- Change record: 2026-12-12 | REASONBRAID-CLEANUP-0039 | Verify the December 12 artifact review
+- Behavior: Inspect both compiler layouts, top-level target output and project script bytecode. Preserve live state, prepared fixtures and retained evidence. Record zero verified removals.
+- Limits: The review classifies file types and sizes. It leaves compiler sessions and historical diagnostics in place.
+- Documentation: current
+- [x] **FOCUSED CHECK** — A read-only recursive Python census found 30 legacy and 189 current incremental `.bin` files. The other four Cargo directories had no `.bin` or `.log` files. No bytecode appeared under `scripts/` or `deploy/`. The top-level `target` contained 2,476 logs, including 377 empty ones, and one historical `.bin`.
+- [x] **DISPOSITION** — The census did not establish deletion safety for any file. Nothing was moved or deleted. Keep the active mailbox wait, independent policy observer, and prepared macOS fixtures available.
+- [x] **LOCKSTEP** — Update the dated record and building annex. Return to `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` for approved operator dispatch.
+- Commit: REASONBRAID-CLEANUP-0039 (leaf GENERATED-ARTIFACTS.5.8.12).

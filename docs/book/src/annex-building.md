@@ -2319,6 +2319,8 @@ binaries and Python bytecode under `scripts/` and `deploy/`. Record a
 zero-removal review when no verified deletion candidates remain. Find the
 latest result in
 `docs/ARTIFACT_CLEANUP.md`.
+The December 12 review recorded zero removals.
+
 An empty diagnostic file qualifies only when its producer is known, the
 fixture is complete, the file has no open handles, and no retained record
 cites it. Verify the selected files are gone and nearby evidence is intact.

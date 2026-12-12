@@ -85,7 +85,8 @@ activation for every enrolled peer are pending.
 The managed mailbox worker observes an approved Codex pairing
 automatically, even without pending mail. It reads turn metadata from the
 Codex App Server, retains each exact typed stop in private local state
-and recovers that record after worker replacement. The operator can
+with its published error code, and recovers that record after worker
+replacement. The operator can
 check the last observation through listener status or start a separate
 paired reader. The local alert list and its exact seen receipts remain
 available when the Codex daemon is unavailable. With an approved operator

@@ -329,14 +329,17 @@ struct TurnMetadata {
 }
 
 impl TurnMetadata {
-    fn is_policy_stop(&self) -> bool {
-        self.status == "failed"
-            && self
-                .error
-                .as_ref()
-                .and_then(|error| error.codex_error_info.as_ref())
-                .and_then(Value::as_str)
-                == Some("cyberPolicy")
+    fn policy_stop(&self) -> Option<PolicyStopError> {
+        if self.status != "failed" {
+            return None;
+        }
+        let code = self.error.as_ref()?.codex_error_info.as_ref()?.as_str()?;
+        match code {
+            "cyberPolicy" => Some(PolicyStopError::CyberPolicy),
+            "bioPolicy" => Some(PolicyStopError::BioPolicy),
+            "misalignmentPolicyViolation" => Some(PolicyStopError::MisalignmentPolicyViolation),
+            _ => None,
+        }
     }
 }
 
@@ -351,7 +354,7 @@ pub(super) enum ReviewTurn {
     NotListed,
     InProgress,
     Ended,
-    PolicyStop(Option<i64>),
+    PolicyStop(PolicyStopError, Option<i64>),
 }
 
 async fn read_review_page(pairing: &Pairing) -> Result<TurnPage, CliError> {
@@ -405,8 +408,10 @@ pub(super) async fn read_review_turn(
     let Some(turn) = turn else {
         return Ok(ReviewTurn::NotListed);
     };
+    if let Some(error) = turn.policy_stop() {
+        return Ok(ReviewTurn::PolicyStop(error, turn.completed_at));
+    }
     match turn.status.as_str() {
-        "failed" if turn.is_policy_stop() => Ok(ReviewTurn::PolicyStop(turn.completed_at)),
         "completed" | "interrupted" | "failed" => Ok(ReviewTurn::Ended),
         "inProgress" => Ok(ReviewTurn::InProgress),
         _ => Err(CliError::Malformed("Unsupported Codex turn status.".into())),
@@ -431,10 +436,20 @@ async fn policy_source(
     Ok((api, observer, pairing))
 }
 
-#[derive(Clone, Deserialize, Serialize)]
-enum PolicyStopError {
-    #[serde(rename = "cyberPolicy")]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) enum PolicyStopError {
+    #[default]
     CyberPolicy,
+    BioPolicy,
+    MisalignmentPolicyViolation,
+}
+
+impl PolicyStopError {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(super) fn is_legacy(error: &Self) -> bool {
+        *error == Self::CyberPolicy
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -470,10 +485,10 @@ pub(super) async fn read_policy_stops(
                 "Expected unique Codex turn IDs in the policy observation.".into(),
             ));
         }
-        if turn.is_policy_stop() {
+        if let Some(error) = turn.policy_stop() {
             stops.push(PolicyStop {
                 stop_id: policy_stop_id(api, pairing.role_id, &pairing.thread_id, &turn.id),
-                error: PolicyStopError::CyberPolicy,
+                error,
                 completed_at_unix_s: turn.completed_at,
             });
         }

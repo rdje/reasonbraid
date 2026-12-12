@@ -128,10 +128,11 @@ The schema for a particular runtime is available from
 `item/tool/requestUserInput`, and `mcpServer/elicitation/request`.
 Subscribing to observations grants no authority to handle these requests.
 
-Read the status and error inside `turn/completed` to distinguish a failed
-turn from a successful one. A typed `cyberPolicy` error is a Codex stop that
-can be recorded and reported for review. See the [ReasonBraid review
-workflow](cli.md#review-a-codex-policy-stop).
+Read the status and error inside `turn/completed` to determine the
+outcome. ReasonBraid can retain and route the typed `cyberPolicy`,
+`bioPolicy`, and `misalignmentPolicyViolation` errors from a failed turn.
+Capacity errors such as `policyCapacityUnavailable` are a separate
+outcome. [ReasonBraid review workflow](cli.md#review-a-codex-policy-stop)
 
 The paired session reader can discover recent typed policy stops through
 `thread/turns/list` with `itemsView: notLoaded`. It reads up to 20 retained

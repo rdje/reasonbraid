@@ -2711,7 +2711,7 @@ those same notices inside the harness.
 
 | Harness | Supervised execution adapter | Native activity display | Existing-session support in ReasonBraid |
 | --- | --- | --- | --- |
-| Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed `cyberPolicy` review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. The [paired terminal launcher](harness-events.md#run-the-paired-codex-terminal-with-listener-cleanup) restores the listener on exact resume and releases it on verified quit. |
+| Codex | Codex CLI | Use the separate terminal. | Paired metadata, timed check-in, typed policy-stop review, and a wake watcher. The watcher passed an isolated native-daemon trial with the frontend closed and across daemon restart. The [paired terminal launcher](harness-events.md#run-the-paired-codex-terminal-with-listener-cleanup) restores the listener on exact resume and releases it on verified quit. |
 | Claude Code | Claude CLI | The [checkout mod](#enable-activity-display-in-claude-code) supports both session-owned and managed display. Live terminal verification is pending. | The [managed mod](#enable-automatic-wake-in-claude-code) can request repeated inbox checks in the open session. [Managed recovery](#configure-claude-code-recovery-on-arrival) can reopen it after an ordinary exit. |
 | Kimi Code | No built-in execution adapter | Use the separate terminal. | The CLI reads [paired terminal lifecycle hooks](#observe-a-kimi-code-terminal) and can [observe its own native terminal child exit](#let-the-host-observe-an-abrupt-kimi-terminal-exit). A host can [enable automatic wake](#enable-automatic-wake-for-a-saved-kimi-code-session) after the recorded close. Wake inside an open stock terminal remains in development. |
 | DSH (DeepSeek harness) | No built-in execution adapter | Use the separate terminal. | The [checkout pairing](harness-events.md#route-mailbox-arrivals-into-the-live-dsh-session) requests inbox checks in an authorized ordinary-idle session. The managed listener can [start its enrolled private supervisor on arrival and report startup failures](harness-events.md#wake-an-ordinarily-closed-dsh-session-on-arrival). The [enrolled ACP connection](harness-events.md#use-the-enrolled-dsh-acp-connection) passed the linked explicit-close and exact-resume check. The [Web](harness-events.md#manage-the-mailbox-listener-in-dsh-web) and [Desktop](harness-events.md#manage-the-mailbox-listener-in-dsh-desktop) owner controls release the exact listener and restore it automatically on visible return. Shared rollout is pending. |
@@ -3611,7 +3611,7 @@ stays paused while review proceeds.
 
 ##### Keep a project task's review history
 
-On Linux and macOS, `policy-review` can verify a typed `cyberPolicy` stop
+On Linux and macOS, `policy-review` can verify a supported typed policy stop
 on one exact paired Codex turn and maintain the task's review history. Use
 the same authorized pairing JSON as `session-state`. Supply the stable
 project and task identifiers for the work that produced the turn.
@@ -3628,7 +3628,8 @@ rb mailbox policy-review --project "$PROJECT" --task "$TASK" \
 The observing role verifies the enrolled peer and matches its exact Codex
 thread and workspace. The CLI reads a bounded page of turn metadata with
 items omitted. It creates a case only for the selected failed turn with
-the typed `cyberPolicy` error. A repeat observation returns the same case.
+one of the supported policy error codes. A repeat observation returns the
+same case and reports its stored error code.
 Choose `likely-false-positive`, `inconclusive`, or `supports-stop` for the
 operator finding. A subsequent stop for that project and task opens its
 own case and shows the previous finding. The receipt omits raw diagnostics
@@ -3686,17 +3687,20 @@ rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --json \
 ```
 
 The command reads up to 20 recent turns from the paired Codex thread
-and omits the turn items. Each failed turn with the typed `cyberPolicy`
-error produces a `policy_stops` entry. The entry includes `stop_id`,
-`error` and the harness completion time in `completed_at_unix_s` when
-available. Repeated reads of the same role, origin, thread and turn
+and omits the turn items. A failed turn produces a `policy_stops` entry
+when its typed error is `cyberPolicy`, `bioPolicy`, or
+`misalignmentPolicyViolation`. The entry includes `stop_id`, the exact
+`error` code and the harness completion time in `completed_at_unix_s`
+when available. Capacity and other failures stay out of the policy-stop
+list. Repeated reads of the same role, origin, thread and turn
 produce the same opaque ID. The output omits private identifiers and
 raw diagnostics.
 
 `scanned_turns` is the number of turns returned in the bounded page.
 An empty `policy_stops` array reports that the page had no matching
 failure. The stopped action remains subject to review.
-[Codex App Server turn history](https://learn.chatgpt.com/docs/app-server#list-thread-turns)
+[Codex App Server turn history](https://learn.chatgpt.com/docs/app-server#list-thread-turns) ·
+[Published Codex turn schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json)
 
 ##### Watch and retain typed Codex stops
 

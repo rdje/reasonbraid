@@ -52326,7 +52326,7 @@ silently promoted.
                             project stayed unlinked. Receipt replay
                             kept the original message and stop IDs.
                       - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3`
-                        Status: `pending` — qualify the interruption diagnostics for each supported harness.
+                        Status: `active` — qualify the interruption diagnostics for each supported harness.
                         Owner: engineering, typed signals, operator reporting and public harness contracts.
                         Acceptance: verify the authorized status
                           sources for Codex, Claude Code, Kimi Code, Pi
@@ -52334,6 +52334,31 @@ silently promoted.
                           sources accurately. Qualify separately
                           authorized status reporting and preserve
                           the stopped action's review boundary.
+                        - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1`
+                          Status: `done` — verified the additional published Codex policy-stop codes.
+                          Owner: engineering, REASONBRAID-REPAIR-2308 after clean `881e68a74`.
+                          Acceptance: use the published typed distinction
+                            for each failed turn. Carry its exact policy
+                            code through observation, retained alerts
+                            and review cases. Preserve legacy review
+                            records and reject capacity or generic failures
+                            as policy evidence.
+                          Evidence: the published App Server schema
+                            defines `bioPolicy` and
+                            `misalignmentPolicyViolation` alongside
+                            `cyberPolicy`. The linked CLI retained the
+                            two additional codes, linked both cases,
+                            and excluded a capacity failure and a
+                            typed error on a nonterminal turn.
+                        - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2`
+                          Status: `pending` — qualify the independent interruption sources across supported harnesses.
+                          Owner: engineering, public harness hooks and event contracts.
+                          Acceptance: document the exact observable
+                            failure and refusal signals for Codex, Claude
+                            Code, Kimi Code, Pi and DSH. Own feasible
+                            adapters separately and retain unknown causes
+                            where the published source provides no typed
+                            policy detail.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58188,7 +58213,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3` | `pending` | Qualify typed policy interruption and status reporting across the five harnesses. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2` | `pending` | Qualify the exact independent failure and refusal sources across the five harnesses. |
+| 1policy8 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1` | `done` | Verified all three published Codex policy codes in alerts and review cases. |
 | 1policy7 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3` | `done` | Verified exact review context in the retained list and receipt replay while Codex was offline. |
 | 1policy6 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` | `done` | Verified automatic operator dispatch after worker restart with Codex offline. |
 | 1policy5 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1` | `done` | Verified exact operator delivery, lost-response recovery and separate seen receipts. |
@@ -107221,3 +107247,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same fixture verified exact case replay, prior findings, managed delivery, operator seen receipts, and unchanged saved role state. The original pairing and diagnostics stayed private.
 - [x] **LOCKSTEP** — CLI examples, deployment and harness coverage, and the process diagram show the verified association and its limits.
 - Commit: REASONBRAID-REPAIR-2307 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2308 | Retain additional typed Codex policy interruptions
+- Behavior: An exact failed Codex turn can enter the retained list and review workflow with `cyberPolicy`, `bioPolicy`, or `misalignmentPolicyViolation`. The exact published code survives in the case and alert. Capacity outcomes and nonterminal turns stay out of this policy-stop path.
+- Limits: The broader classification is verified in the linked CLI fixture. This session's running independent observer still corresponds to the earlier live checkout binary. The rebuilt reader recovered the existing live incident. Other harnesses and fleet activation remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The published typed App Server schema includes distinct policy categories. The paired observer and review case previously handled one category.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed. The observer retained both additional policy codes. Review receipts maintained their exact types and linked IDs after Codex closed. A capacity failure and a nonterminal turn produced no policy alert.
+- [x] **NO REGRESSION** — Legacy CyberPolicy cases replayed, and the same fixture verified managed dispatch, receipt replay and unchanged role state. A read-only live query recovered the original pending alert once.
+- [x] **LOCKSTEP** — CLI examples, the harness chapter and deployment description reference the published Codex typed error distinction.
+- Commit: REASONBRAID-REPAIR-2308 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1).

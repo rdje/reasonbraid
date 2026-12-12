@@ -1873,7 +1873,7 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
         .await
         .unwrap();
         if turn == &unrelated {
-            assert!(!ok && out.is_empty() && err.contains("typed cyberPolicy"));
+            assert!(!ok && out.is_empty() && err.contains("typed policy stop"));
             continue;
         }
         assert!(ok, "{err}");
@@ -1984,12 +1984,12 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             previous = Some(stop.clone());
         }
     }
-    let launch_monitor = || {
+    let launch_monitor = |peer_name: &str| {
         tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
             .args([
                 "mailbox",
                 "session-state",
-                "reasonbraid-codex",
+                peer_name,
                 "--policy-stops",
                 "--watch",
             ])
@@ -2003,7 +2003,7 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             .unwrap()
     };
     for restarting in [false, true] {
-        let mut monitor = launch_monitor();
+        let mut monitor = launch_monitor("reasonbraid-codex");
         monitor
             .stdin
             .take()
@@ -2041,6 +2041,67 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             assert!(report["new"][0]["first_observed_at_ms"].is_i64());
         }
         monitor.kill().await.unwrap();
+    }
+    let typed_turn = |status: &str, error: &str| {
+        json!({
+            "id": uuid::Uuid::now_v7().to_string(), "status": status, "items": [],
+            "error": {"codexErrorInfo": error, "message": "private original diagnostic"}
+        })
+    };
+    let extra_codes = ["bioPolicy", "misalignmentPolicyViolation"];
+    let protected_turns = extra_codes.map(|code| typed_turn("failed", code));
+    let mut monitor = launch_monitor("enrolled-peer");
+    monitor
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(pairing.as_bytes())
+        .await
+        .unwrap();
+    let mut output = BufReader::new(monitor.stdout.take().unwrap()).lines();
+    let mut page = protected_turns.to_vec();
+    page.push(typed_turn("failed", "policyCapacityUnavailable"));
+    page.push(typed_turn("inProgress", "bioPolicy"));
+    let (line, ()) = tokio::time::timeout(Duration::from_secs(8), async {
+        tokio::join!(output.next_line(), respond(page))
+    })
+    .await
+    .unwrap();
+    let report: Value = serde_json::from_str(&line.unwrap().unwrap()).unwrap();
+    assert_eq!(report["state"], "observed");
+    assert_eq!(report["retained"], 2);
+    monitor.kill().await.unwrap();
+    let mut case_ids = BTreeMap::new();
+    for (index, turn) in protected_turns.into_iter().enumerate() {
+        let code = extra_codes[index];
+        let turn_id = turn["id"].as_str().unwrap().to_owned();
+        let stop = &report["new"][index]["stop"];
+        assert_eq!(stop["error"], code);
+        let args = [
+            "mailbox",
+            "policy-review",
+            "--project",
+            "policy-types",
+            "--task",
+            "TASK.1",
+            "observe",
+            "enrolled-peer",
+            "--turn",
+            turn_id.as_str(),
+        ];
+        let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(8), async {
+            tokio::join!(
+                rb_with_input(&fixture, Some(&base), &args, Some(&pairing)),
+                respond(vec![turn])
+            )
+        })
+        .await
+        .unwrap();
+        assert!(ok, "{err}");
+        let receipt: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(receipt["case"]["error"], code);
+        assert_eq!(receipt["case"]["stop_id"], stop["stop_id"]);
+        case_ids.insert(code, receipt["case"]["case_id"].clone());
     }
     let status_args = ["mailbox", "listener", "status", "--stream", "--harness"];
     let listener_status = async || {
@@ -2160,6 +2221,16 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             }
             rb_with_input(&fixture, Some(&base), &args, Some(pairing_input)).await
         };
+    let (ok, out, err) = alerts("enrolled-peer", &pairing, None, Some("policy-types")).await;
+    assert!(ok, "{err}");
+    let classified: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(classified["retained"], 2);
+    for alert in classified["pending"].as_array().unwrap() {
+        assert_eq!(
+            alert["review_case"]["case_id"],
+            case_ids[alert["stop"]["error"].as_str().unwrap()]
+        );
+    }
     let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None, None).await;
     assert!(ok, "{err}");
     let pending: Value = serde_json::from_str(&out).unwrap();

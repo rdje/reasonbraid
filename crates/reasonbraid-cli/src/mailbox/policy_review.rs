@@ -2,7 +2,9 @@
 
 use super::{
     role_mailbox,
-    session::{policy_stop_id, read_review_turn, verify_pairing, Pairing, ReviewTurn},
+    session::{
+        policy_stop_id, read_review_turn, verify_pairing, Pairing, PolicyStopError, ReviewTurn,
+    },
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef, StateFile};
 use reasonbraid_core::{AgentRoleId, UtcTimestamp};
@@ -62,6 +64,8 @@ struct Case {
     task: String,
     peer: AgentRoleId,
     thread_id: String,
+    #[serde(default, skip_serializing_if = "PolicyStopError::is_legacy")]
+    error: PolicyStopError,
     observed_at_ms: i64,
     completed_at_unix_s: Option<i64>,
     prior: Option<PriorFinding>,
@@ -170,6 +174,7 @@ fn observe(
     task: &str,
     turn: &str,
     pairing: &Pairing,
+    error: PolicyStopError,
     completed_at_unix_s: Option<i64>,
 ) -> Result<(Ledger, bool), CliError> {
     let writer = MailboxRecord::open(path)?;
@@ -179,6 +184,11 @@ fn observe(
         {
             return Err(CliError::usage(
                 "This turn already has a case under a different task or pairing.".into(),
+            ));
+        }
+        if case.error != error {
+            return Err(CliError::state(
+                "The typed error for this review case changed.".into(),
             ));
         }
         return Ok((ledger, false));
@@ -193,6 +203,7 @@ fn observe(
             task: task.into(),
             peer: pairing.role_id,
             thread_id: pairing.thread_id.clone(),
+            error,
             observed_at_ms: UtcTimestamp::now().unix_millis(),
             completed_at_unix_s,
             prior,
@@ -298,7 +309,7 @@ fn case_receipt(api: &ApiClient, turn: &str, case: &Case) -> Value {
         "case_id": case.case_id,
         "stop_id": policy_stop_id(api, case.peer, &case.thread_id, turn),
         "state": if finding.is_some() { "reviewed" } else { "needs_operator_review" },
-        "error": "cyberPolicy",
+        "error": case.error,
         "observed_at_ms": case.observed_at_ms,
         "completed_at_unix_s": case.completed_at_unix_s,
         "finding": finding,
@@ -364,8 +375,9 @@ pub async fn run_policy_review(
             let pairing = Pairing::read()?;
             verify_pairing(&api, &observer, peer, &pairing).await?;
             match observe_turn(&pairing, turn, wait_seconds).await? {
-                Some(ReviewTurn::PolicyStop(completed_at)) => {
-                    let (ledger, created) = observe(&path, task, turn, &pairing, completed_at)?;
+                Some(ReviewTurn::PolicyStop(error, completed_at)) => {
+                    let (ledger, created) =
+                        observe(&path, task, turn, &pairing, error, completed_at)?;
                     json!({"project": project, "task": task, "created": created, "case": case_receipt(&api, turn, &ledger.cases[turn])})
                 }
                 Some(ReviewTurn::Ended) if wait_seconds.is_some() => {
@@ -381,7 +393,7 @@ pub async fn run_policy_review(
                 }
                 Some(ReviewTurn::InProgress | ReviewTurn::Ended) => {
                     return Err(CliError::usage(
-                        "A review case requires a failed turn with a typed cyberPolicy stop."
+                        "A review case requires a failed turn with a supported typed policy stop."
                             .into(),
                     ));
                 }

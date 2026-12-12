@@ -140,6 +140,10 @@ This gives an independent host process evidence when the affected session
 cannot report its own status. [Codex App Server turn history](https://learn.chatgpt.com/docs/app-server#list-thread-turns),
 [published turn metadata schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json)
 
+A host can run that reader continuously for an authorized pairing. The
+observer records newly seen stops in local durable state and reuses the
+same record after restart. [Watch and retain typed stops](cli.md#watch-and-retain-typed-codex-stops)
+
 ### Hooks and managed invocations
 
 Codex can run a configured command with a JSON payload or call a configured

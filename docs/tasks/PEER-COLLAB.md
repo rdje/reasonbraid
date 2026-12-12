@@ -52214,12 +52214,36 @@ silently promoted.
                         CLI confirmed the reported interruption through
                         the enrolled ReasonBraid role and running daemon.
                     - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2`
-                      Status: `pending` — collect and persist an observed interruption independently of the session.
+                      Status: `active` — collect and persist an observed interruption independently of the session.
                       Owner: engineering, supervised native monitor and exact deduplication.
                       Acceptance: watch authorized paired scopes without a
                         turn already active. Retain one event per exact
                         typed stop through restart and reconnect. Verify
                         coverage for ReasonBraid's own enrolled session.
+                      - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1`
+                        Status: `done` — watched and retained the exact typed stop from an independent observer.
+                        Owner: engineering, REASONBRAID-REPAIR-2302 after clean `b37234f62`.
+                        Acceptance: run the paired scan independently as
+                          a host process. Atomically retain the first
+                          observation for each exact stop, survive source
+                          unavailability and suppress repeat reports after
+                          collector restart. Verify the local observer
+                          against ReasonBraid's own pairing and the
+                          previously reported stop.
+                        Evidence: the first live host observer retained
+                          the 12:22:08 UTC stop. The replacement recovered
+                          the same count and emitted no new copy. PID
+                          `11384` was verified with parent PID 1 and
+                          remains the independent observer for the exact
+                          ReasonBraid pairing. Its local output is
+                          `target/reasonbraid-policy-observer.0q0mimp5/active.jsonl`.
+                      - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2`
+                        Status: `pending` — supervise the collector automatically for authorized enrollments.
+                        Owner: engineering, automatic host pairing and supervision.
+                        Acceptance: discover the exact approved role and
+                          native pairing without peer administration.
+                          Start the collector outside the affected agent
+                          and keep its evidence through service recovery.
                     - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3`
                       Status: `pending` — route the verified interruption and qualify any diagnostic wake.
                       Owner: engineering, operator routing and harness-specific capabilities.
@@ -58083,7 +58107,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2` | `pending` | Collect and persist typed stops from an independent host process. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2` | `pending` | Connect retained policy observations to automatic host supervision for approved pairings. |
+| 1policy2 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1` | `done` | The independent ReasonBraid observer recovered its exact stop after restart. |
 | 1policy1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.1` | `done` | The paired reader detected the reported ReasonBraid stop and returned a stable opaque ID. |
 | 1ops85 | `PEER-COLLAB.6.6.1.2.2.5` | `done` | Manual intake refuses a changed queue and preserves valid initialization and replay. |
 | 1ops84 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3` | `done` | Manual reports refuse a replacement queue. Historical replies preserve the exact old and later grants. |
@@ -107038,3 +107063,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same fixture verified exact-turn case replay, prior findings, a separate current case, ordinary completion and a bounded watch deadline. The saved CLI state retained its original bytes.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the bounded paired scan, redacted output and supervised collection gap. The App Server guide documents itemless history and the published schema defines the typed error.
 - Commit: REASONBRAID-REPAIR-2301 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2302 | Retain typed Codex stops through independent observer restart
+- Behavior: `rb mailbox session-state PEER --policy-stops --watch` runs the authorized paired scan as an independent process. It atomically records each stop with its first observation time. JSON status reports new stops, retained count and source availability. Restart reuses the same private record.
+- Limits: The independently started observer for this ReasonBraid session is running. Automatic startup for enrolled roles, host reboot qualification, operator alerts and any authorized diagnostic turn remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The one-shot scan could recover recent stop metadata, but an interrupted agent could not ensure continued observation and repeated reads did not retain an incident across observer loss.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed. The linked CLI retained the exact stop, restarted against the same record, reported source unavailability and recovered without a duplicate. The first live observer recorded ReasonBraid's 12:22:08 UTC stop. Its independent replacement reported one retained stop and zero new stops.
+- [x] **NO REGRESSION** — The metadata fixture still verified task-scoped case replay, outcome classification and no model turn submission. The paired scan retained its original command semantics and protected role state.
+- [x] **LOCKSTEP** — The CLI, harness events and deployment chapters describe the observer and its boundaries. The process map includes the Codex App Server, independent observer and private record.
+- Commit: REASONBRAID-REPAIR-2302 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1).

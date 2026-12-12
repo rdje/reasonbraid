@@ -169,6 +169,10 @@ enum MailboxCommand {
         /// Read recent typed Codex policy stops through the paired session.
         #[arg(long)]
         policy_stops: bool,
+        /// Retain new policy stops while the independent observer runs.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[arg(long, requires = "policy_stops")]
+        watch: bool,
         /// Print the observation as JSON.
         #[arg(long)]
         json: bool,
@@ -2178,8 +2182,21 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             peer,
             as_,
             policy_stops,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            watch,
             json,
         }) => {
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if watch {
+                return reasonbraid_cli::mailbox::run_session_policy_monitor(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    &peer,
+                    explicit_server,
+                )
+                .await;
+            }
             if policy_stops {
                 reasonbraid_cli::mailbox::run_session_policy_stops(
                     cfg,

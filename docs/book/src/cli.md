@@ -3670,8 +3670,8 @@ If the deadline passes without a definitive result, the receipt says
 `watch_expired`. Either of those outcomes leaves the ledger unchanged.
 Failed metadata reads report an error. Re-run observation with the same
 binding to recover any still-visible stop. Codex supplies at most the latest
-20 turns for each read. A continuous supervised collector, a trusted source
-of turn-to-task bindings, and automatic operator alerts remain planned.
+20 turns for each read. Automatic host provisioning, a trusted source
+of turn-to-task bindings, and operator alert delivery remain planned.
 
 ##### Find a typed Codex stop before a task is associated
 
@@ -3694,9 +3694,29 @@ raw diagnostics.
 
 `scanned_turns` is the number of turns returned in the bounded page.
 An empty `policy_stops` array reports that the page had no matching
-failure. The stopped action remains subject to review. A supervised
-collector that retains observations and routes alerts remains planned.
+failure. The stopped action remains subject to review.
 [Codex App Server turn history](https://learn.chatgpt.com/docs/app-server#list-thread-turns)
+
+##### Watch and retain typed Codex stops
+
+Start the same paired reader as a host process with `--watch`.
+
+```bash
+rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --watch \
+  < "$AUTHORIZED_PAIRING_INPUT"
+```
+
+The observer checks the saved role authority and the paired turn history
+about every five seconds. It records each stop ID and its first observation
+time in `policy-stop-observations` under the selected private CLI state
+directory. It publishes these records before printing a status line. The
+status stream is newline-delimited JSON. The `retained` count includes
+earlier observations, and `new` contains newly saved stops.
+
+On restart, the observer reads the same record for the exact pairing.
+It reports `unavailable` when it cannot read the authorized source and
+keeps the existing record for recovery. Automatic startup for enrolled
+peers and operator alert delivery remain pending.
 
 ##### Alert the operator when Codex stops
 

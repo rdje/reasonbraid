@@ -23,7 +23,11 @@ use tokio::net::UnixStream;
 use uuid::Uuid;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod policy_monitor;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(super) mod wake;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use policy_monitor::run_session_policy_monitor;
 
 const MAX_PAIRING_BYTES: u64 = 16 * 1024;
 const MAX_MESSAGE_BYTES: usize = 256 * 1024;
@@ -407,15 +411,13 @@ pub(super) async fn read_review_turn(
     }
 }
 
-/// Read recent typed policy stops through an authorized Codex pairing.
-pub async fn run_session_policy_stops(
+async fn policy_source(
     cfg: &Config,
     state: &StateFile,
     selected_role: Option<&str>,
     peer: &str,
-    json_out: bool,
     explicit_server: bool,
-) -> Result<String, CliError> {
+) -> Result<(ApiClient, PrincipalRef, Pairing), CliError> {
     if selected_role.is_some_and(|name| !state.principals.contains_key(name)) {
         return Err(CliError::usage(
             "Choose a saved observing role name with --as.".into(),
@@ -424,7 +426,28 @@ pub async fn run_session_policy_stops(
     let pairing = Pairing::read()?;
     let (api, observer) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     verify_pairing(&api, &observer, peer, &pairing).await?;
-    let page = read_review_page(&pairing).await?;
+    Ok((api, observer, pairing))
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+enum PolicyStopError {
+    #[serde(rename = "cyberPolicy")]
+    CyberPolicy,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct PolicyStop {
+    stop_id: String,
+    error: PolicyStopError,
+    completed_at_unix_s: Option<i64>,
+}
+
+async fn read_policy_stops(
+    api: &ApiClient,
+    pairing: &Pairing,
+) -> Result<(usize, Vec<PolicyStop>), CliError> {
+    let page = read_review_page(pairing).await?;
     let mut ids = BTreeSet::new();
     let mut stops = Vec::new();
     for turn in &page.data {
@@ -438,18 +461,32 @@ pub async fn run_session_policy_stops(
         if turn.is_policy_stop() {
             let identity = json!([api.base, pairing.role_id, pairing.thread_id, turn.id]);
             let stop_id = format!("{:x}", Sha256::digest(identity.to_string()));
-            stops.push(json!({
-                "stop_id": stop_id,
-                "error": "cyberPolicy",
-                "completed_at_unix_s": turn.completed_at,
-            }));
+            stops.push(PolicyStop {
+                stop_id,
+                error: PolicyStopError::CyberPolicy,
+                completed_at_unix_s: turn.completed_at,
+            });
         }
     }
+    Ok((page.data.len(), stops))
+}
+
+/// Read recent typed policy stops through an authorized Codex pairing.
+pub async fn run_session_policy_stops(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    peer: &str,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let (api, _, pairing) = policy_source(cfg, state, selected_role, peer, explicit_server).await?;
+    let (scanned_turns, stops) = read_policy_stops(&api, &pairing).await?;
     crate::or_json(
         &json!({
             "harness": "codex",
             "observed_at": UtcTimestamp::now().to_rfc3339_millis_utc(),
-            "scanned_turns": page.data.len(),
+            "scanned_turns": scanned_turns,
             "policy_stops": stops,
         }),
         json_out,

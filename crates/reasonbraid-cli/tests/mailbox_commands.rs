@@ -1631,6 +1631,7 @@ type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     use async_tungstenite::{tokio::accept_async, tungstenite::Message};
     use futures_util::StreamExt;
+    use tokio::io::{AsyncBufReadExt, BufReader};
 
     let fixture = Fixture::new();
     let socket_dir = Fixture(
@@ -1891,7 +1892,7 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             vec![running.clone(), other_failure.clone(), typed_stop.clone()],
             1,
         ),
-        (vec![typed_stop, running, other_failure], 1),
+        (vec![typed_stop.clone(), running, other_failure], 1),
     ] {
         let scanned_turns = turns.len();
         let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(8), async {
@@ -1919,6 +1920,64 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             }
             previous = Some(stop.clone());
         }
+    }
+    let launch_monitor = || {
+        tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+            .args([
+                "mailbox",
+                "session-state",
+                "reasonbraid-codex",
+                "--policy-stops",
+                "--watch",
+            ])
+            .env("REASONBRAID_SERVER", &base)
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env("NO_PROXY", "127.0.0.1,localhost")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap()
+    };
+    for restarting in [false, true] {
+        let mut monitor = launch_monitor();
+        monitor
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(own_pairing.as_bytes())
+            .await
+            .unwrap();
+        let mut output = BufReader::new(monitor.stdout.take().unwrap()).lines();
+        let mut page = typed_stop.clone();
+        if restarting {
+            page["items"] = json!([{}]);
+        }
+        let (line, ()) = tokio::time::timeout(Duration::from_secs(8), async {
+            tokio::join!(output.next_line(), respond(vec![page]))
+        })
+        .await
+        .unwrap();
+        let report: Value = serde_json::from_str(&line.unwrap().unwrap()).unwrap();
+        assert_eq!(report["retained"], 1);
+        if restarting {
+            assert_eq!(report["state"], "unavailable");
+            assert_eq!(report["new"], json!([]));
+            let (line, ()) = tokio::time::timeout(Duration::from_secs(8), async {
+                tokio::join!(output.next_line(), respond(vec![typed_stop.clone()]))
+            })
+            .await
+            .unwrap();
+            let recovered: Value = serde_json::from_str(&line.unwrap().unwrap()).unwrap();
+            assert_eq!(recovered["state"], "observed");
+            assert_eq!(recovered["retained"], 1);
+            assert_eq!(recovered["new"], json!([]));
+        } else {
+            assert_eq!(report["state"], "observed");
+            assert_eq!(report["new"][0]["stop"], previous.as_ref().unwrap().clone());
+            assert!(report["new"][0]["first_observed_at_ms"].is_i64());
+        }
+        monitor.kill().await.unwrap();
     }
     drop(daemon);
     let status: Vec<_> = prefix.into_iter().chain(["status"]).collect();

@@ -11,7 +11,7 @@ evidence is fetched is [Annex B](annex-acquisition.md).
 
 ## ReasonBraid process map
 
-![Process map of the shared service, enrolled peers, harnesses and models, macOS workload coordination, and operator and build-host tools. The same paths are described below.](reasonbraid-processes.svg)
+![Process map of the shared service, enrolled peers, harnesses and models, the policy-stop observer, macOS workload coordination, and operator and build-host tools. The same paths are described below.](reasonbraid-processes.svg)
 
 [Open the diagram at full size](reasonbraid-processes.svg)
 
@@ -79,6 +79,16 @@ session after a verified exit. The separate open-terminal trial required
 in-session arming. Fleet-wide unattended wake and default managed watcher
 activation for every enrolled peer are pending.
 [Current harness notifications and wake routes](cli.md#harness-notifications)
+
+### How the host observes policy stops
+
+The host can run an independent `rb` process for an authorized Codex
+pairing. The observer reads turn metadata from the Codex App Server and
+saves its first observation of each exact typed stop in the private
+CLI state directory. It reports a change in observation availability
+and recovers the retained count when restarted. Automatic provisioning
+and operator alert routing remain pending.
+[Watch and retain typed stops](cli.md#watch-and-retain-typed-codex-stops)
 
 ### How the host coordinator admits work
 

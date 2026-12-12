@@ -582,7 +582,7 @@ impl Acp {
             || result["agentInfo"]["name"] != "Kimi Code CLI"
             || !result["agentInfo"]["version"]
                 .as_str()
-                .is_some_and(|version| version.starts_with("2.9."))
+                .is_some_and(|version| version.starts_with("2.9.") || version.starts_with("2.10."))
         {
             return Err(Status::HarnessUnavailable);
         }

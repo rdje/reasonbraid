@@ -3263,8 +3263,10 @@ and lifecycle observation. A conflicting lifecycle pairing holds new native
 setup while the mailbox connection stays available. The rebuilt CLI passed
 the focused enrollment, lifecycle and pause check. Stock Kimi Code 2.9.0
 completed one saved-session wake from that enrollment after its terminal
-departed abruptly. Shared rollout remains pending.
+departed abruptly. The retained-enrollment wake check passed on stock Kimi
+Code 2.9.0 and 2.10.0. Shared rollout remains pending.
 [Stock enrollment wake check](harness-events.md#check-the-first-enrolled-kimi-code-wake)
+[Retained wake check](harness-events.md#check-recurring-kimi-code-wake-after-host-recovery)
 
 After pairing, the host can save the same grant for the managed listener
 from the Kimi session's working directory. Use the same launch UUID as in

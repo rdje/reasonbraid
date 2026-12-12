@@ -490,6 +490,11 @@ terminal reopen. With the verified matching record, the terminal reopens
 under a fresh launch UUID. Its subsequent `/exit` releases the exact
 listener and stays stopped under the host supervisor.
 
+This passed with stock Kimi Code CLI 2.9.0 and 2.10.0. ReasonBraid accepts
+both release lines for saved-session wake when Kimi identifies as Kimi
+Code CLI and speaks ACP protocol 1. An external wake of an already-open
+idle terminal remains tracked upstream. [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232)
+
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --retained-wake
 ```
@@ -1144,7 +1149,7 @@ the previous worker as owned. The linked CLI held the request until the
 old lock released. It also canceled a pending restart when a manual stop
 cleared the exit registration. Deployment remains pending.
 
-In stock Kimi Code 2.9.0, `/exit` and `/quit` exit the terminal and emit
+In stock Kimi Code 2.9.0 and 2.10.0, `/exit` and `/quit` exit the terminal and emit
 `SessionEnd(reason=exit)`. Resuming the same session emits
 `SessionStart(source=resume)`. `/new` also emits
 `SessionEnd(reason=exit)` for the previous session while the terminal

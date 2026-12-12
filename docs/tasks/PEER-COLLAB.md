@@ -56156,6 +56156,22 @@ silently promoted.
                       grant and queued mail. Rotate only the exact departed
                       owner's launch, refuse unresolved ownership, and
                       preserve intentional exit and manual stops.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.4.6.2`
+                    Status: `done` — verified retained and linked wake lifecycle on stock Kimi Code 2.10.0.
+                    Owner: engineering, REASONBRAID-REPAIR-2285 after clean `49bee499e`.
+                    Reproduction: the stock 2.10.0 retained-wake check
+                      reached a ready listener and a verified terminal
+                      departure, then timed out before the first receipt.
+                      The worker reported `harness_unavailable`. The ACP
+                      initialization reply identified Kimi Code CLI 2.10.0
+                      with protocol 1. ReasonBraid only accepted 2.9.x.
+                    Acceptance: keep the current host install intact. Use
+                      the official 2.10.0 package in ignored checkout storage
+                      and exercise the real retained role and wake probe
+                      with loopback fixtures, including intentional exit
+                      and recovery of the original saved conversation.
+                      Preserve the separate already-open idle terminal
+                      gate against upstream issue #4232.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.7`
                   Status: `done` — verified recurring stock DeepSeek Harness wake after host recovery.
                   Owner: engineering, REASONBRAID-REPAIR-2236 after clean `c32b3e79c`.
@@ -57786,6 +57802,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `blocked` | The pressure run and restart require the operator to approve macOS Removable Volumes access for ReasonBraid Host. |
+| 1ops69 | `PEER-COLLAB.7.3.1.9.7.4.4.6.2` | `done` | Stock Kimi Code 2.10.0 passed saved-session wake, exit and resume. The retained 2.9.0 control also passed. |
 | 1ops68 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3` | `done` | The bundle explains volume access and reports pressure-sample freshness separately from native registration. |
 | 1ops67 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1` | `done` | macOS registered the exact service under ReasonBraid Host and removed it; its privacy prompt prevented a pressure sample. |
 | 1ops66 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2` | `done` | Approval commands refused modification of the bundle and queue and safely handled the absent service. |
@@ -106517,3 +106534,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The health helper rejected the replacement queue without writing. Its status continued to report the original native absence. The foreground pressure writer retained cap 84.
 - [x] **LOCKSTEP** — CLI and deployment describe the scoped health command, Apple's permission behavior and the remaining native qualification.
 - Commit: REASONBRAID-REPAIR-2284 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.6.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2285 | Restore saved-session wake on Kimi Code 2.10
+- Behavior: The saved-session ACP wake admits Kimi Code 2.9.x and 2.10.x when the native agent identity and protocol version match. Other release lines remain outside the verified contract.
+- Limits: Official Kimi Code 2.10.0 in ignored checkout storage, verified with a loopback provider and mailbox. No system-installed Kimi binary or live enrollment was changed. A wake in an already-open idle terminal remains upstream at [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232).
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The 2.10.0 probe reached a ready listener and a verified terminal departure, then timed out before the first receipt. Its outcome was `harness_unavailable`. The real ACP initialization reported `Kimi Code CLI 2.10.0, protocol 1`. The checkout was rejecting all versions outside 2.9.x.
+- [x] **ADDRESSED / FOCUSED CHECK** — The official 2.10.0 package installed with npm scripts disabled into ignored checkout storage. `cargo build --offline --locked --package reasonbraid-cli --bin rb --jobs 1` exited 0 in the project environment. The rebuilt `scripts/tests/probe_kimi_terminal_lifecycle.py --retained-wake` exited 0 against the isolated 2.10.0 binary, settling exactly two saved-session wake receipts and preserving the intentional terminal exit.
+- [x] **NO REGRESSION** — The same retained probe exited 0 with the existing stock 2.9.0 binary. The 2.10.0 `--linked` probe exited 0 and verified `/exit`, `/quit`, `/new`, paired resume, queued messages and manual-stop preservation.
+- [x] **LOCKSTEP** — The CLI and harness chapters document the enrolled and retained routes, version coverage and the upstream boundary.
+- Commit: REASONBRAID-REPAIR-2285 (leaf PEER-COLLAB.7.3.1.9.7.4.4.6.2).

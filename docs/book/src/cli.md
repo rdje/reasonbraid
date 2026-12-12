@@ -1292,6 +1292,14 @@ another role's ID or a worker without a live registration returns
 release after a successful stop. The paired harness adapters use this guard
 when releasing a listener after a verified exit.
 
+For a planned executable replacement, run `listener start` with the
+rebuilt CLI after the exact old worker and supervisor depart. Use the same
+saved role, state directory and verified server. The detached supervisor
+starts from that executable. Confirm a ready stream, verified supervision
+and the original binding. This is the path used for the live ReasonBraid
+listener replacement. Its saved enrollment kept the same bytes and its
+mailbox stayed on the same origin throughout.
+
 After verifying an intentional native exit, the host can use the checkout
 CLI's guarded stop with `--session-exit` and `--native-session`. Give the
 harness and exact enrolled session ID as `HARNESS:SESSION`. Here `PI_SESSION_ID`
@@ -1406,12 +1414,13 @@ current ownership lacks usable evidence, which includes older workers.
 `absent` means the check found no current managed worker.
 
 A ready stream can still report `supervision.state: "unverified"`. The
-live ReasonBraid preflight identified an existing worker started by the
-older installed CLI whose state lacked the current supervision record.
-`status --stream --owner --harness` showed its exact worker and reported
-`automatic_wake: "profile_required"`. Keep the current delivery path in
-service until the replacement establishes verified ownership and an
-authorized wake profile for the exact native session.
+live ReasonBraid preflight identified a worker from the older installed
+CLI whose state lacked the current supervision record. Replacing that
+worker with the checkout CLI restored `supervision.state: "supervised"`
+on the same saved enrollment. The replacement stream was ready and
+reported `automatic_wake: "profile_required"`. A ready listener can
+receive mailbox notifications while the host prepares its exact native
+wake profile.
 
 A host can take the binding from an inspection and require it when
 requesting stop-preserving recovery:

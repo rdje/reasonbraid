@@ -55126,6 +55126,25 @@ silently promoted.
                     interim wait and policy observer until the new route
                     proves consecutive arrivals in the exact session.
                     Keep other peer worktrees outside the transition.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.1`
+                    Status: `done` — replaced the exact old ReasonBraid listener with the rebuilt checkout listener.
+                    Owner: engineering, REASONBRAID-REPAIR-2338 after clean `404e083fa`.
+                    Acceptance: stop the exact prior registration and
+                      start the checkout CLI under the existing saved
+                      role and verified origin. Confirm that the old
+                      worker and supervisor departed, the new supervised
+                      worker is ready, and the mailbox binding and saved
+                      enrollment remain identical. Keep the interim wait
+                      and independent policy observer in custody while
+                      the separate native wake profile remains pending.
+                    Qualification: the exact old worker `34292` and
+                      supervisor `34278` departed. Checkout worker
+                      `28076` and supervisor `28072` acquired the same
+                      binding and verified native process supervision.
+                      The saved role snapshot was byte-identical and the
+                      metadata page stayed empty. The new worker reports
+                      `profile_required`; the interim wait and policy
+                      observer remain running.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58767,6 +58786,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.3.1.9.7.2.8.3` | `pending` | Verify current Codex state for the role's own canonical enrollment without entering the peer directory. |
+| 1ops94 | `PEER-COLLAB.7.3.1.9.7.2.8.4.1` | `done` | The checkout listener replaced the old worker and supervisor under the same exact live enrollment. |
 | 1ops93 | `PEER-COLLAB.7.3.1.9.7.2.8.2` | `done` | The live exact role and thread were verified, with its older ready worker and missing wake profile identified. |
 | 1ops92 | `PEER-COLLAB.7.3.1.9.7.2.8.1` | `done` | The exact original Codex worker settled three distinct wakes across normal and abrupt native daemon departure. |
 | 1ops91 | `PEER-COLLAB.7.3.1.9.8.4` | `done` | Linked receipt migration and interrupted recovery passed, with native settlement through all five fixture routes. |
@@ -108190,3 +108210,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The verified local service returned an empty `/v1/messages/metadata` page with no next cursor. The exact installed worker and supervisor, interim wait and policy observer remained running.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the observed ready-but-unverified shape, its missing profile and the scope of the current native query.
 - Commit: REASONBRAID-REPAIR-2337 (leaf PEER-COLLAB.7.3.1.9.7.2.8.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2338 | Replace the exact live ReasonBraid listener with the rebuilt CLI
+- Behavior: The existing ReasonBraid role now has a ready mailbox stream under the rebuilt checkout worker and its verified supervisor. Its saved enrollment, verified server and mailbox binding are identical to the ones used by the retired listener.
+- Limits: The native wake profile remains pending. The interim wait and independent policy observer stayed running for the separate Codex wake transition.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The old installed listener held the intended binding, but it had no current supervision witness. The director requested its replacement using the rebuilt CLI and the same mailbox.
+- [x] **ADDRESSED / FOCUSED CHECK** — `rb mailbox listener stop --as reasonbraid-codex-main --if-registration REGISTRATION_ID` returned `stop_requested: true`. Both prior processes departed and the bound listener released custody. `rb mailbox listener start --as reasonbraid-codex-main` under the exact saved origin started the checkout worker. Its loaded image matched the checkout executable and the binding was identical. Status reported `ready` and health reported `supervised` with a clear stop lifecycle.
+- [x] **NO REGRESSION** — The saved enrollment hash remained identical. The bound server's metadata page stayed empty, with the original interim wait and independent policy observer still running.
+- [x] **LOCKSTEP** — The CLI chapter records the exact stop and restart path, and distinguishes verified listener readiness from the pending native wake profile.
+- Commit: REASONBRAID-REPAIR-2338 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.1).

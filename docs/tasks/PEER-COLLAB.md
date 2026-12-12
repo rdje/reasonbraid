@@ -54966,8 +54966,8 @@ silently promoted.
                           displayed macOS advisory and coordinator and
                           watcher services as separate qualification.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3`
-                        Status: `pending` — qualify one named Service Management registration.
-                        Owner: engineering, native acceptance with host approval controls.
+                        Status: `active` — registration and identity are verified, and the native pressure run awaits volume approval.
+                        Owner: engineering, native acceptance with the host operator.
                         Acceptance: use a single isolated bundle and private
                           queue to verify native approval status, display
                           identity, monitor startup when eligible, repeat
@@ -54975,6 +54975,30 @@ silently promoted.
                           choices and the existing production processes.
                           Record what macOS actually displays. Defer any
                           unavailable signing or approval explicitly.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1`
+                          Status: `done` — verified named registration, repeat behavior, advisory and exact native removal.
+                          Owner: engineering, REASONBRAID-REPAIR-2283 after clean `673b0f394`.
+                          Acceptance: observe the exact service state and
+                            macOS advisory with a single fixture. Confirm
+                            cleanup even if the operating system needs a
+                            separate removable-volume permission.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2`
+                          Status: `blocked` — macOS requires Removable Volumes approval for ReasonBraid Host.
+                          Owner: engineering with the host operator.
+                          Acceptance: with the operator ready to grant
+                            the named app access to the repository volume,
+                            repeat the original isolated registration.
+                            Confirm the pressure sample at cap 84 and ceiling
+                            88, native restart and same-scope fresh sample.
+                            Verify exact removal afterward.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3`
+                          Status: `pending` — describe the volume access request in the app bundle and distinguish approval from readiness.
+                          Owner: engineering, native onboarding diagnostics.
+                          Acceptance: explain the checkout and queue access
+                            in the macOS permission prompt and expose the
+                            running writer's readiness independently of its
+                            login-registration state. Preserve the operator's
+                            normal privacy and background controls.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57761,7 +57785,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3` | `pending` | Qualify one named macOS service through native approval and exact retirement. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `blocked` | The pressure run and restart require the operator to approve macOS Removable Volumes access for ReasonBraid Host. |
+| 1ops67 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1` | `done` | macOS registered the exact service under ReasonBraid Host and removed it; its privacy prompt prevented a pressure sample. |
 | 1ops66 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2` | `done` | Approval commands refused modification of the bundle and queue and safely handled the absent service. |
 | 1ops65 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.1` | `done` | A local named bundle ran the pressure writer against a pinned fixture queue without registration. |
 | 1ops64 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.1` | `done` | The real cross-worktree fixture verified the runtime path without native jobs or background advisories. |
@@ -106467,3 +106492,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The rebuilt bundle's foreground writer retained the configured 84% cap and 88% ceiling. Its normal pressure watch still starts through the pinned coordinator path.
 - [x] **LOCKSTEP** — Deployment documents the approval result and current verification boundary. The CLI chapter records the non-writing queue check. Live registration will exercise the actual approval and retirement path.
 - Commit: REASONBRAID-REPAIR-2282 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2283 | Verify the named macOS advisory and fixture retirement
+- Behavior: A single fixture registered as an enabled Service Management agent. Repeat registration kept the same state and returned `changed: false`. macOS posted its advisory under the name ReasonBraid Host. Removal returned `not_registered` with `changed: true`, and an exact repeat returned unchanged.
+- Limits: During the native run, macOS requested Removable Volumes permission for the named app. It produced no pressure sample within the isolated test. The registration result establishes approval to run in the background. The independent privacy approval and runtime restart remain in `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Unlike the legacy Python advisory, Service Management attributed the bundled registration to ReasonBraid Host. The native privacy log linked the distinct Removable Volumes prompt to the exact launched helper. The operator must grant access to the external checkout volume for the live run.
+- [x] **ADDRESSED / FOCUSED CHECK** — The prepared fixture helper's `register`, repeated `register`, `unregister` and repeated `unregister` each exited 0. The native log recorded the expected app advisory and the removable-volume prompt. The 25-second startup observation expired with an empty fixture queue. A follow-up `launchctl print` exited 113 for the exact label, the helper returned `not_registered` and the login directory had zero matching legacy plist files.
+- [x] **NO REGRESSION** — Native qualification touched only one isolated bundle and queue. Read-only owner and fixture checks confirmed the service stopped and left the checkout and test queue in their expected state. No system privacy settings were changed.
+- [x] **LOCKSTEP** — The deployment chapter reports the observed app identity and separates Service Management approval from the availability of the repository volume.
+- Commit: REASONBRAID-REPAIR-2283 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.1).

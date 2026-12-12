@@ -23,7 +23,7 @@ use tokio::net::UnixStream;
 use uuid::Uuid;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-mod policy_monitor;
+pub(super) mod policy_monitor;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(super) mod wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -32,7 +32,7 @@ pub use policy_monitor::run_session_policy_monitor;
 const MAX_PAIRING_BYTES: u64 = 16 * 1024;
 const MAX_MESSAGE_BYTES: usize = 256 * 1024;
 const REVIEW_TURN_LIMIT: usize = 20;
-const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
+pub(super) const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -437,13 +437,13 @@ enum PolicyStopError {
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct PolicyStop {
+pub(super) struct PolicyStop {
     stop_id: String,
     error: PolicyStopError,
     completed_at_unix_s: Option<i64>,
 }
 
-async fn read_policy_stops(
+pub(super) async fn read_policy_stops(
     api: &ApiClient,
     pairing: &Pairing,
 ) -> Result<(usize, Vec<PolicyStop>), CliError> {

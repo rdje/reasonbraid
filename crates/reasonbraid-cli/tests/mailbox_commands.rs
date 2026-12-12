@@ -1630,7 +1630,9 @@ type Requests = Arc<Mutex<Vec<(String, Value)>>>;
 #[tokio::test]
 async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     use async_tungstenite::{tokio::accept_async, tungstenite::Message};
+    use axum::body::Body;
     use futures_util::StreamExt;
+    use reasonbraid_core::UtcTimestamp;
     use tokio::io::{AsyncBufReadExt, BufReader};
 
     let fixture = Fixture::new();
@@ -1684,6 +1686,13 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], own_role);
             Json(json!({"principal_id":own_role,"tenant_id":tenant,"name":"reasonbraid-codex"}))
         }
+    }))
+    .route("/v1/messages", get(|| async { Json(json!({"next":null,"messages":[]})) }))
+    .route("/v1/messages/events", get(|| async {
+        let ready = Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
+        let stream = futures_util::stream::once(async { ready })
+            .chain(futures_util::stream::pending());
+        ([(header::CONTENT_TYPE, "text/event-stream")], Body::from_stream(stream))
     }));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -1978,6 +1987,99 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             assert!(report["new"][0]["first_observed_at_ms"].is_i64());
         }
         monitor.kill().await.unwrap();
+    }
+    let status_args = ["mailbox", "listener", "status", "--stream", "--harness"];
+    let listener_status = async || {
+        let (ok, out, err) = rb(&fixture, &base, &status_args).await;
+        assert!(ok, "{err}");
+        serde_json::from_str::<Value>(&out).unwrap()
+    };
+    let wait_status = async |expected: &str| {
+        tokio::time::timeout(Duration::from_secs(8), async {
+            loop {
+                let status = listener_status().await;
+                if status["stream"] == "ready" && status["codex_policy"]["state"] == expected {
+                    return status;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        })
+        .await
+        .unwrap()
+    };
+    let configure = async |grant: &Value| {
+        let (ok, _, err) = rb_with_input(
+            &fixture,
+            Some(&base),
+            &["mailbox", "wake", "codex-configure"],
+            Some(&grant.to_string()),
+        )
+        .await;
+        assert!(ok, "{err}");
+    };
+    let now = UtcTimestamp::now();
+    let mut grant = json!({
+        "pairing": serde_json::from_str::<Value>(&own_pairing).unwrap(),
+        "senders": [peer],
+        "kinds": ["question"],
+        "since": now.checked_add_millis(-1_000).unwrap(),
+        "expires_at": now.checked_add_millis(60_000).unwrap(),
+    });
+    let mut later_stop = typed_stop.clone();
+    later_stop["id"] = json!(uuid::Uuid::now_v7().to_string());
+    for restarting in [false, true] {
+        let mut worker = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+            .args(["mailbox", "listener", "run"])
+            .env("REASONBRAID_SERVER", &base)
+            .env("REASONBRAID_CLI_STATE", &state_dir)
+            .env("NO_PROXY", "127.0.0.1,localhost")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        if !restarting {
+            tokio::time::timeout(Duration::from_secs(8), async {
+                loop {
+                    let status = listener_status().await;
+                    if status["stream"] == "ready" {
+                        assert!(status.get("codex_policy").is_none());
+                        return;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+            })
+            .await
+            .unwrap();
+            configure(&grant).await;
+        }
+        let (status, ()) = tokio::time::timeout(Duration::from_secs(8), async {
+            tokio::join!(wait_status("observed"), respond(vec![later_stop.clone()]))
+        })
+        .await
+        .unwrap();
+        assert_eq!(status["codex_policy"]["retained"], 2);
+        assert!(status["codex_policy"]["observed_at_ms"].is_i64());
+        assert!(status["codex_wake"]["last_attempt"].is_null());
+        if restarting {
+            grant["paused"] = json!(true);
+            configure(&grant).await;
+            assert!(wait_status("inactive").await["codex_policy"]
+                .get("retained")
+                .is_none());
+            assert!(
+                tokio::time::timeout(Duration::from_millis(100), daemon.accept())
+                    .await
+                    .is_err()
+            );
+        }
+        let (ok, _, err) = rb(&fixture, &base, &["mailbox", "listener", "stop"]).await;
+        assert!(ok, "{err}");
+        assert!(tokio::time::timeout(Duration::from_secs(8), worker.wait())
+            .await
+            .unwrap()
+            .unwrap()
+            .success());
     }
     drop(daemon);
     let status: Vec<_> = prefix.into_iter().chain(["status"]).collect();

@@ -1,7 +1,7 @@
 //! Retain typed Codex interruptions from an independently running observer.
 
-use super::{policy_source, read_policy_stops, verify_pairing, PolicyStop, PROBE_TIMEOUT};
-use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
+use super::{policy_source, read_policy_stops, verify_pairing, Pairing, PolicyStop, PROBE_TIMEOUT};
+use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::UtcTimestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -9,12 +9,69 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{btree_map::Entry, BTreeMap},
     io::{self, Write},
-    path::Path,
+    path::{Path, PathBuf},
     time::Duration,
 };
 use tokio::time::{self, MissedTickBehavior};
 
-const POLL_INTERVAL: Duration = Duration::from_secs(5);
+pub(in crate::mailbox) const POLL_INTERVAL: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(in crate::mailbox) enum SourceState {
+    Observed,
+    Unavailable,
+}
+
+pub(in crate::mailbox) struct Observation {
+    pub(in crate::mailbox) state: SourceState,
+    pub(in crate::mailbox) observed_at_ms: i64,
+    pub(in crate::mailbox) retained: usize,
+    new: Vec<RetainedStop>,
+}
+
+pub(in crate::mailbox) struct Observer {
+    path: PathBuf,
+}
+
+impl Observer {
+    pub(in crate::mailbox) fn for_pairing(
+        cfg: &Config,
+        api: &ApiClient,
+        observer: &str,
+        pairing: &Pairing,
+    ) -> Self {
+        let identity = json!([api.base, observer, pairing.role_id, pairing.thread_id]);
+        let scope = format!("{:x}", Sha256::digest(identity.to_string()));
+        Self {
+            path: cfg.state_dir.join("policy-stop-observations").join(scope),
+        }
+    }
+
+    pub(in crate::mailbox) fn record(
+        &self,
+        stops: Option<Vec<PolicyStop>>,
+    ) -> Result<Observation, CliError> {
+        let observed_at_ms = UtcTimestamp::now().unix_millis();
+        let (state, retained, new) = match stops {
+            Some(stops) => {
+                let (retained, new) = retain(&self.path, stops, observed_at_ms)?;
+                (SourceState::Observed, retained, new)
+            }
+            None => (
+                SourceState::Unavailable,
+                Ledger::retained_count(&self.path)?,
+                Vec::new(),
+            ),
+        };
+        Ok(Observation {
+            state,
+            observed_at_ms,
+            retained,
+            new,
+        })
+    }
+}
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -106,9 +163,7 @@ pub async fn run_session_policy_monitor(
 ) -> Result<String, CliError> {
     let (api, observer, pairing) =
         policy_source(cfg, state, selected_role, peer, explicit_server).await?;
-    let identity = json!([api.base, observer.id, pairing.role_id, pairing.thread_id]);
-    let scope = format!("{:x}", Sha256::digest(identity.to_string()));
-    let path = cfg.state_dir.join("policy-stop-observations").join(scope);
+    let records = Observer::for_pairing(cfg, &api, &observer.id, &pairing);
     let mut interval = time::interval(POLL_INTERVAL);
     interval.set_missed_tick_behavior(MissedTickBehavior::Delay);
     let mut previous_state = None;
@@ -124,23 +179,16 @@ pub async fn run_session_policy_monitor(
         } else {
             None
         };
-        let observed_at = UtcTimestamp::now().unix_millis();
-        let (state, retained, new) = match page {
-            Some((_, stops)) => {
-                let (retained, new) = retain(&path, stops, observed_at)?;
-                ("observed", retained, new)
-            }
-            None => ("unavailable", Ledger::retained_count(&path)?, Vec::new()),
-        };
-        if previous_state != Some(state) || !new.is_empty() {
+        let observation = records.record(page.map(|(_, stops)| stops))?;
+        if previous_state != Some(observation.state) || !observation.new.is_empty() {
             write_status(&json!({
                 "harness": "codex",
-                "state": state,
-                "observed_at_ms": observed_at,
-                "retained": retained,
-                "new": new,
+                "state": observation.state,
+                "observed_at_ms": observation.observed_at_ms,
+                "retained": observation.retained,
+                "new": observation.new,
             }))?;
         }
-        previous_state = Some(state);
+        previous_state = Some(observation.state);
     }
 }

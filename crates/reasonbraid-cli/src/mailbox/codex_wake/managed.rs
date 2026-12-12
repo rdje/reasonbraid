@@ -1,5 +1,6 @@
 //! Run authorized Codex wake checks on the managed mailbox stream.
 
+pub(in crate::mailbox) mod policy;
 mod terminal;
 pub use terminal::run as run_codex_terminal;
 
@@ -227,6 +228,12 @@ fn socket(root: &Path, path: &Path) -> Result<CodexSocket, CliError> {
         _ => return Err(invalid_paths()),
     };
     Ok(CodexSocket { logical, transport })
+}
+
+fn resolve_pairing(root: &Path, pairing: &mut Pairing) -> Result<(), CliError> {
+    pairing.workspace = directory(root, &pairing.workspace)?;
+    pairing.socket = socket(root, &pairing.socket)?.transport;
+    Ok(())
 }
 
 fn private_directory(path: &Path) -> Result<(), CliError> {
@@ -641,8 +648,7 @@ async fn check(
     }
     let result = async {
         grant.validate_role(role)?;
-        grant.pairing.workspace = directory(root, &grant.pairing.workspace)?;
-        grant.pairing.socket = socket(root, &grant.pairing.socket)?.transport;
+        resolve_pairing(root, &mut grant.pairing)?;
         let receipts = ReceiptStore::open(&receipt_path(path, grant))?;
         attempt(api, role, grant, &receipts, admitted).await
     }

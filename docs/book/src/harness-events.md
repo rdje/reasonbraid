@@ -140,9 +140,11 @@ This gives an independent host process evidence when the affected session
 cannot report its own status. [Codex App Server turn history](https://learn.chatgpt.com/docs/app-server#list-thread-turns),
 [published turn metadata schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json)
 
-A host can run that reader continuously for an authorized pairing. The
-observer records newly seen stops in local durable state and reuses the
-same record after restart. [Watch and retain typed stops](cli.md#watch-and-retain-typed-codex-stops)
+For a current host-approved Codex binding, the managed mailbox worker
+runs that reader with or without unread mail. It retains each new stop
+in private local state and recovers it after worker replacement. Check
+the separate `codex_policy` field for observation status.
+[Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer)
 
 ### Hooks and managed invocations
 

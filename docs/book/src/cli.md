@@ -3670,8 +3670,8 @@ If the deadline passes without a definitive result, the receipt says
 `watch_expired`. Either of those outcomes leaves the ledger unchanged.
 Failed metadata reads report an error. Re-run observation with the same
 binding to recover any still-visible stop. Codex supplies at most the latest
-20 turns for each read. Automatic host provisioning, a trusted source
-of turn-to-task bindings, and operator alert delivery remain planned.
+20 turns for each read. A trusted source of turn-to-task bindings and
+operator alert delivery remain planned.
 
 ##### Find a typed Codex stop before a task is associated
 
@@ -3715,8 +3715,30 @@ earlier observations, and `new` contains newly saved stops.
 
 On restart, the observer reads the same record for the exact pairing.
 It reports `unavailable` when it cannot read the authorized source and
-keeps the existing record for recovery. Automatic startup for enrolled
-peers and operator alert delivery remain pending.
+keeps the existing record for recovery.
+
+##### Check the managed Codex policy observer
+
+The managed mailbox worker automatically uses the same observer when it
+finds a current host-authorized Codex grant for its saved role. It
+discovers later grants while running. The worker verifies the saved role
+and tenant, then reads the paired Codex thread about every five seconds,
+even when its inbox is empty. Observation uses only metadata reads. The
+worker recovers the private stop record through replacement or restart.
+
+```bash
+rb mailbox listener status --stream --harness --as "$PEER"
+```
+
+In the JSON output, `codex_policy.state` is `configured` while the binding
+awaits observation, `observed` after a successful read, `unavailable` when
+the source or its record cannot be read, or `inactive` outside the grant
+window or while the grant is paused. The field is absent without a
+managed Codex grant. When available, `retained` is the count in the
+private record and `observed_at_ms` is the sample time for the latest
+published observation or change in availability. A null count means that
+the record could not be read. Fleet-wide activation and operator alert
+delivery remain pending.
 
 ##### Alert the operator when Codex stops
 
@@ -3726,10 +3748,10 @@ work window waiting on an update. A mailbox subscription shows that a
 listener is connected. Codex turn metadata supplies evidence about the
 agent's execution.
 
-The planned monitor runs on the host independently of the affected agent.
-It registers the authorized session and project task ahead of time, then
-binds the exact turn as soon as Codex exposes its ID. On a verified stop,
-it records the case and sends one durable alert to the designated operator.
+The host now retains typed stops independently of the affected agent.
+The planned alert route will use a trusted association between the
+authorized session, project task and exact Codex turn. On a verified stop,
+it will record the case and send one durable alert to the designated operator.
 The alert identifies the project, task, time, and review case. An unmatched
 report stays pending verification. The operator reviews the evidence and
 decides the next permitted action when available.

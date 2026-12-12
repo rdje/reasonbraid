@@ -16,8 +16,9 @@
     The worker follows mail and can request an authorized
     turn through the harness's native integration. The agent consists of a
     harness session and its configured model and can use rb to act as the peer.
-    An independent rb policy observer reads paired Codex turn metadata
-    and records newly discovered stops in its private ledger.
+    The managed mailbox worker can also observe paired Codex turn metadata.
+    Its policy-stop observer records newly discovered stops in a private
+    ledger. A separately started rb process can also observe the pairing.
     On macOS, the pressure monitor and mailbox dispatcher share a SQLite grant
     queue. The dispatcher reads requests and sends notices through the
     coordinator mailbox. The trusted launcher checks an exact grant and owns
@@ -191,7 +192,7 @@
     <text class="detail" x="140" y="1107">Paired turn metadata</text>
     <rect class="rb" x="286" y="1066" width="188" height="54" rx="8"/>
     <text class="name" x="380" y="1088">Policy-stop observer</text>
-    <text class="detail" x="380" y="1107">Independent rb process</text>
+    <text class="detail" x="380" y="1107">Managed mailbox worker</text>
     <rect class="store" x="524" y="1066" width="192" height="54" rx="8"/>
     <text class="name" x="620" y="1088">Private stop ledger</text>
     <text class="detail" x="620" y="1107">First observations</text>

@@ -52214,7 +52214,7 @@ silently promoted.
                         CLI confirmed the reported interruption through
                         the enrolled ReasonBraid role and running daemon.
                     - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2`
-                      Status: `active` — collect and persist an observed interruption independently of the session.
+                      Status: `done` — collect and persist typed stops independently of the affected session.
                       Owner: engineering, supervised native monitor and exact deduplication.
                       Acceptance: watch authorized paired scopes without a
                         turn already active. Retain one event per exact
@@ -52238,12 +52238,20 @@ silently promoted.
                           ReasonBraid pairing. Its local output is
                           `target/reasonbraid-policy-observer.0q0mimp5/active.jsonl`.
                       - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2`
-                        Status: `pending` — supervise the collector automatically for authorized enrollments.
-                        Owner: engineering, automatic host pairing and supervision.
+                        Status: `done` — automatically observed an approved Codex pairing from a managed mailbox worker.
+                        Owner: engineering, REASONBRAID-REPAIR-2303 after clean `a58548177`.
                         Acceptance: discover the exact approved role and
-                          native pairing without peer administration.
-                          Start the collector outside the affected agent
-                          and keep its evidence through service recovery.
+                          current managed Codex binding without peer administration.
+                          Observe through the mailbox worker even with an empty
+                          inbox, without submitting a turn, and retain the evidence
+                          through worker recovery. Report the exact source's
+                          observation state through normal listener diagnostics.
+                        Evidence: the linked worker discovered the grant
+                          after startup with an empty inbox. It retained
+                          a second typed stop, used the same private
+                          record as the standalone observer and kept
+                          both observations after restart. A paused
+                          grant withdrew the observation.
                     - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3`
                       Status: `pending` — route the verified interruption and qualify any diagnostic wake.
                       Owner: engineering, operator routing and harness-specific capabilities.
@@ -58107,7 +58115,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2` | `pending` | Connect retained policy observations to automatic host supervision for approved pairings. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3` | `pending` | Route retained stops to the operator and qualify the authorized diagnostic surface. |
+| 1policy3 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2` | `done` | The managed worker observed an approved pairing with an empty inbox and kept the record after restart. |
 | 1policy2 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1` | `done` | The independent ReasonBraid observer recovered its exact stop after restart. |
 | 1policy1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.1` | `done` | The paired reader detected the reported ReasonBraid stop and returned a stable opaque ID. |
 | 1ops85 | `PEER-COLLAB.6.6.1.2.2.5` | `done` | Manual intake refuses a changed queue and preserves valid initialization and replay. |
@@ -107075,3 +107084,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The metadata fixture still verified task-scoped case replay, outcome classification and no model turn submission. The paired scan retained its original command semantics and protected role state.
 - [x] **LOCKSTEP** — The CLI, harness events and deployment chapters describe the observer and its boundaries. The process map includes the Codex App Server, independent observer and private record.
 - Commit: REASONBRAID-REPAIR-2302 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2303 | Observe typed stops through the managed Codex mailbox worker
+- Behavior: The managed mailbox worker discovers its current host-authorized Codex grant and observes the paired App Server with or without unread mail. It shares the private durable record with the standalone observer for the same scope. Listener diagnostics expose `codex_policy` independently of the mailbox stream and wake state.
+- Limits: The managed path was verified in the linked CLI fixture. Fleet activation and operator alert delivery are pending. The separate observer continues collecting for ReasonBraid's live session.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Automatic mailbox wake checks only ran when the worker saw pending mail. A standalone policy observer could survive the agent, but required a separate manual launch.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed. A worker already serving an empty inbox discovered a later grant, verified the saved role and recorded another typed stop through itemless history. The replacement recovered two retained stops. An inactive grant withdrew observation status. The fixture accepted only the intended metadata requests and recorded no wake attempt.
+- [x] **NO REGRESSION** — The same fixture confirmed stable scan and case IDs, distinct turn outcomes, restart and source recovery for the standalone observer, unchanged saved role state and a ready mailbox stream throughout observation.
+- [x] **LOCKSTEP** — The CLI reference gives the status command and explains the managed fields. The deployment and harness chapters and authored process diagram include the managed observer.
+- Commit: REASONBRAID-REPAIR-2303 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.2.2).

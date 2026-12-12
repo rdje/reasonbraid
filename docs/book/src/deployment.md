@@ -82,13 +82,13 @@ activation for every enrolled peer are pending.
 
 ### How the host observes policy stops
 
-The host can run an independent `rb` process for an authorized Codex
-pairing. The observer reads turn metadata from the Codex App Server and
-saves its first observation of each exact typed stop in the private
-CLI state directory. It reports a change in observation availability
-and recovers the retained count when restarted. Automatic provisioning
-and operator alert routing remain pending.
-[Watch and retain typed stops](cli.md#watch-and-retain-typed-codex-stops)
+The managed mailbox worker observes an approved Codex pairing
+automatically, even without pending mail. It reads turn metadata from the
+Codex App Server, retains each exact typed stop in private local state
+and recovers that record after worker replacement. The operator can
+check the last observation through listener status or start a separate
+paired reader. Fleet-wide activation and operator alert routing remain
+pending. [Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer)
 
 ### How the host coordinator admits work
 

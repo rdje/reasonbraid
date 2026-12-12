@@ -1329,6 +1329,7 @@ fn append_harness_status(path: &std::path::Path, status: &mut Value) {
     status["harness"] = harness;
     for (field, observation) in [
         ("codex_wake", codex_wake::managed::status(path)),
+        ("codex_policy", codex_wake::managed::policy::status(path)),
         ("claude_terminal", claude_terminal::status(path)),
         ("claude_wake", claude_wake::status(path)),
         ("pi_wake", pi_managed_wake::status(path)),
@@ -1625,7 +1626,7 @@ pub async fn run_managed_listener(
         return Err(supervisor_changed());
     }
     let _ownership = claim_listener(&path, supervised_by.is_some())?;
-    let (_registration, _worker, control, stream, mut activity_log, codex_outcome) = {
+    let (_registration, _worker, control, stream, mut activity_log, codex_outcome, codex_policy) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open_with_observers(&managed.join("control"))?;
         if !supervisor_alive()? {
@@ -1640,6 +1641,7 @@ pub async fn run_managed_listener(
         stream.publish(initial_state.as_bytes())?;
         let activity_log = listener_activity::ActivityWriter::open(&managed.join("activity"))?;
         let codex_outcome = codex_wake::managed::open_outcome(&path)?;
+        let codex_policy = codex_wake::managed::policy::open_outcome(&path).ok();
         let worker = listener_worker::publish(&managed, supervised_by)?;
         let registration = MailboxRecord::open_with_observers(&managed)?;
         ListenerSessionExit::clear(&managed)?;
@@ -1653,6 +1655,7 @@ pub async fn run_managed_listener(
             stream,
             activity_log,
             codex_outcome,
+            codex_policy,
         )
     };
 
@@ -1690,6 +1693,7 @@ pub async fn run_managed_listener(
         result = stop => result,
         result = receive => result,
         () = watch_host_wake_profile(cfg, &api, &role, saved, &path, running) => Ok(()),
+        () = codex_wake::managed::policy::watch(cfg, &api, &role, saved, &path, codex_policy, running) => Ok(()),
         () = claude_wake::watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
         () = dsh.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),

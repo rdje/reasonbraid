@@ -233,7 +233,11 @@ def probe_desktop_owner(bundle, work, env, config, policy_patch, other, cli, arr
         def interruption():
             return json.loads(cli("status", "--harness")).get("dsh_terminal", {}).get("last_native_interruption")
 
-        require(interruption() is None, "A new Desktop mailbox already reports an interruption.")
+        def refusals():
+            return json.loads(cli("dsh-refusals"))["alerts"]
+
+        require(interruption() is None and refusals() == [],
+                "A new Desktop mailbox already reports an interruption.")
         with connected("native-interruption") as (audit, _):
             provider_request(requests, "refusal")
             native = wait_for(lambda: from_audit(audit, "native-end"), "the exact native Desktop refusal")
@@ -243,7 +247,12 @@ def probe_desktop_owner(bundle, work, env, config, policy_patch, other, cli, arr
                     and retained["outcome"] == "error" and retained["code"] == native["code"]
                     and retained["source"] == "turn/end" and retained["turn"] == native["turn"] > 0,
                     "The paired Desktop report did not match the exact native terminal turn.")
-        require(interruption() == retained, "Closing Desktop changed the retained native interruption.")
+            alerts = refusals()
+            require(len(alerts) == 1 and alerts[0]["session_id"] == session
+                    and alerts[0]["turn"] == native["turn"] and alerts[0]["observed_at"] == retained["observed_at"],
+                    "The paired Desktop refusal was not recorded in the shared history.")
+        require(interruption() == retained and refusals() == alerts,
+                "Closing Desktop changed the retained native interruption or alert.")
         no_provider_request(requests)
         return
 

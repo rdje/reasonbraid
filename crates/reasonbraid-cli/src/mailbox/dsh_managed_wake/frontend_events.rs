@@ -24,6 +24,12 @@ struct Report {
     interruption: native_events::Retained,
 }
 
+impl Report {
+    fn paired(&self) -> Result<bool, CliError> {
+        grant_matches(&self.grant, &self.role, &self.interruption.event.session)
+    }
+}
+
 fn decode(bytes: &[u8]) -> Result<Report, CliError> {
     serde_json::from_slice(bytes)
         .map_err(|_| CliError::state("Invalid DSH frontend interruption record.".into()))
@@ -97,24 +103,28 @@ pub fn report(
         }
     }
     let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
-    if let Some(bytes) = record.load()? {
-        let previous = decode(&bytes)?;
-        if !previous.owner.relinquished_to(&owner)
+    let previous = record.load()?.map(|bytes| decode(&bytes)).transpose()?;
+    if previous.as_ref().is_some_and(|previous| {
+        !previous.owner.relinquished_to(&owner)
             || (previous.interruption.event.session == event.session
                 && previous.interruption.event.turn >= event.turn)
-        {
-            return Ok(String::new());
-        }
+    }) {
+        return Ok(String::new());
     }
     if ChildIdentity::capture_parent(parent_pid).as_ref() != Some(&owner) {
         return Err(CliError::state("The DSH reporting parent changed.".into()));
     }
-    let report = Report {
+    let mut report = Report {
         role: name.into(),
         grant: grant_path.to_owned(),
         owner,
         interruption: native_events::Retained::new(event),
     };
+    let previous = match previous.as_ref() {
+        Some(previous) if previous.paired()? => Some(&previous.interruption),
+        _ => None,
+    };
+    native_events::refusals::retain(&path, &role.id, previous, &mut report.interruption)?;
     let bytes = serde_json::to_vec(&report)
         .map_err(|_| CliError::state("Could not encode the DSH frontend interruption.".into()))?;
     record.publish(&bytes)?;
@@ -125,19 +135,14 @@ fn grant_matches(path: &Path, role: &str, session: &str) -> Result<bool, CliErro
     Ok(Grant::read(path)?.is_some_and(|grant| grant.role == role && grant.session == session))
 }
 
-pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError> {
+pub(super) fn latest(path: &Path) -> Result<Option<native_events::Retained>, CliError> {
     let Some(bytes) = MailboxRecord::read_current(&path.join(RECORD))? else {
         return Ok(None);
     };
     let report = decode(&bytes)?;
-    if !grant_matches(
-        &report.grant,
-        &report.role,
-        &report.interruption.event.session,
-    )? {
-        return Ok(None);
-    }
-    Ok(Some(
-        json!({"last_native_interruption":report.interruption.projection()}),
-    ))
+    Ok(report.paired()?.then_some(report.interruption))
+}
+
+pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError> {
+    Ok(latest(path)?.map(|event| json!({"last_native_interruption":event.projection()})))
 }

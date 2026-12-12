@@ -609,7 +609,7 @@ enum MailboxListenerCommand {
         #[arg(long)]
         deliver: Option<String>,
     },
-    /// List this role's retained DSH ACP refusal alerts as JSON.
+    /// List this role's retained DSH refusal alerts as JSON.
     DshRefusals,
     /// Print local listener ownership as JSON.
     Status {

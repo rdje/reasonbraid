@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use std::{future, io, os::fd::AsRawFd, os::unix::net, path::Path};
 use tokio::{net::UnixDatagram, process::Command};
 
-mod refusals;
+pub(in crate::mailbox) mod refusals;
 
 pub(in crate::mailbox) const FRAME_BYTES: usize = 1024;
 const RECORD: &str = "dsh-native-interruption";
@@ -122,10 +122,6 @@ pub(super) fn retain(path: &Path, role: &str, session: &str, frame: &[u8]) -> Re
     let bytes = serde_json::to_vec(&report)
         .map_err(|_| CliError::state("Could not encode the native DSH interruption.".into()))?;
     record.publish(&bytes)
-}
-
-pub(in crate::mailbox) fn list_refusals(path: &Path, role: &str) -> Result<Vec<Value>, CliError> {
-    refusals::list(path, role)
 }
 
 pub(in crate::mailbox) fn status(path: &Path, session: &str) -> Option<Value> {

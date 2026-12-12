@@ -1,4 +1,4 @@
-//! Preserve exact ACP refusals independently of the latest interruption.
+//! Preserve exact DSH refusals independently of the latest interruption.
 
 use super::{decode, MailboxRecord, Outcome, Retained, RECORD};
 use crate::CliError;
@@ -65,7 +65,7 @@ impl Journal {
     }
 }
 
-pub(super) fn retain(
+pub(in crate::mailbox) fn retain(
     path: &Path,
     role: &str,
     previous: Option<&Retained>,
@@ -93,14 +93,22 @@ pub(super) fn retain(
     Ok(())
 }
 
-pub(super) fn list(path: &Path, role: &str) -> Result<Vec<Value>, CliError> {
-    // Read the latest record first. Writers preserve its refusal in history
-    // before replacing it, so a concurrent write leaves at least one source.
-    let latest = MailboxRecord::read_current(&path.join(RECORD))?
+pub(in crate::mailbox) fn list(
+    path: &Path,
+    role: &str,
+    frontend: Option<Retained>,
+) -> Result<Vec<Value>, CliError> {
+    // Read both latest records before history. Writers retain each refusal
+    // in history before replacing its latest record.
+    let acp = MailboxRecord::read_current(&path.join(RECORD))?
         .map(|bytes| decode(&bytes))
         .transpose()?;
     let mut journal = Journal::read(MailboxRecord::read_current(&path.join(HISTORY))?, role)?;
-    if let Some(previous) = latest.as_ref().and_then(Refusal::observed) {
+    for previous in acp
+        .iter()
+        .chain(frontend.iter())
+        .filter_map(Refusal::observed)
+    {
         journal.record(role, previous);
     }
     let mut entries: Vec<_> = journal.entries.into_iter().collect();

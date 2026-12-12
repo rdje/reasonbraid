@@ -378,6 +378,14 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
                 and alerts[1]["turn"] == current["turn"] and alerts[1]["session_id"] == session
                 and alerts[1]["alert_id"] != first[0]["alert_id"] and refusals() == alerts,
                 "The next ACP launch did not preserve both exact refusal identities")
+        # Replay the same native turn through the other admitted report path.
+        grant_path = (work / "wake.json").relative_to(ROOT)
+        subprocess.run([*base, "dsh-frontend-event", "--as", ROLE, "--grant", str(grant_path),
+                        "--owner-pid", str(os.getpid())], cwd=workspace, env=env, text=True,
+                       input=json.dumps({"session": session, "turn": current["turn"], "outcome": "content_refused"}),
+                       capture_output=True, timeout=8, check=True)
+        require(status()["dsh_terminal"]["last_native_interruption"] == current and refusals() == alerts,
+                "The frontend replay duplicated or changed the first ACP refusal observation")
         return
 
     with connected("transport-loss") as native:
@@ -588,8 +596,11 @@ export function apply(ctx, { file, session, promptGate }) {
         def interruption():
             return json.loads(cli("status", "--stream", "--harness")).get("dsh_terminal", {}).get("last_native_interruption")
 
+        def refusals():
+            return json.loads(cli("dsh-refusals"))["alerts"]
+
         with connected("native-interruption") as (browser, base, _):
-            require(request(browser, base)[0] == 200 and interruption() is None,
+            require(request(browser, base)[0] == 200 and interruption() is None and refusals() == [],
                     "The exact Web owner failed to start with a clean interruption report")
 
             def refuse_foreign(parent_pid, native, expected):
@@ -597,7 +608,8 @@ export function apply(ctx, { file, session, promptGate }) {
                                          "--grant", config["grant"], "--owner-pid", str(parent_pid)],
                                         cwd=workspace, env=env, text=True, capture_output=True, timeout=8,
                                         input=json.dumps({"session": native, "turn": 1, "outcome": "content_refused"}))
-                require(result.returncode != 0 and expected in result.stderr and interruption() is None,
+                require(result.returncode != 0 and expected in result.stderr
+                        and interruption() is None and refusals() == [],
                         "An unauthorized frontend report changed the paired DSH status")
 
             refuse_foreign(supervisor.pid, session, "direct child of the DSH frontend")
@@ -609,7 +621,13 @@ export function apply(ctx, { file, session, promptGate }) {
                     and retained["outcome"] == "error" and retained["code"] == "CONTENT_REFUSED"
                     and retained["source"] == "turn/end" and retained["turn"] > 0,
                     "The paired Web owner failed to retain the exact redacted native outcome")
-        require(interruption() == retained, "The Web process exit changed the retained native report")
+            alerts = refusals()
+            require(len(alerts) == 1 and alerts[0]["session_id"] == session
+                    and alerts[0]["turn"] == retained["turn"]
+                    and alerts[0]["observed_at"] == retained["observed_at"],
+                    "The paired Web refusal was not recorded in the shared history")
+        require(interruption() == retained and refusals() == alerts,
+                "The Web process exit changed the retained report or alert")
         return
 
     initial = status()["owner"]["worker"]["registration"]

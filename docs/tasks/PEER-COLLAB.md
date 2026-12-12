@@ -52772,11 +52772,16 @@ silently promoted.
                                 interruption. A refusal from a foreign
                                 session left history intact.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2`
-                              Status: `pending` — retain exact Web and Desktop refusal history.
-                              Owner: engineering, qualified frontend publications.
+                              Status: `done` — verified exact Web and Desktop refusal history and cross-owner replay.
+                              Owner: engineering, REASONBRAID-REPAIR-2328 after clean `b22360ce6`.
                               Acceptance: preserve the first paired
                                 observation and deduplicate the same
                                 session and turn across owner paths.
+                              Evidence: paired Web and signed Desktop
+                                retained their exact alerts after exit.
+                                A replay through the frontend reporter
+                                preserved the ACP alert's original ID
+                                and timestamp without duplicating it.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3`
                               Status: `pending` — deliver an exact refusal to a separately approved DSH operator.
                               Owner: engineering, operator routing and receipts.
@@ -58644,7 +58649,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2` | `pending` | Retain exact DSH Web and Desktop refusal history and deduplicate paired owner paths. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3` | `pending` | Deliver an exact retained DSH refusal through a separately approved operator route. |
+| 1policy28 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2` | `done` | Verified shared refusal history through Web and signed Desktop exit and cross-owner replay. |
 | 1policy27 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1` | `done` | Verified exact DSH ACP refusal history, legacy records and replay through later launches. |
 | 1policy26 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2` | `done` | Verified measured typed HTTP failures, zeroed results and absence of a terminal receipt after process loss. |
 | 1policy25 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1` | `done` | Verified and retained complete per-model token counts after a Claude budget stop. |
@@ -107939,3 +107945,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same stock control rejected a foreign session's refusal, preserved the existing ACP and native outcome shapes, and verified explicit close and EOF.
 - [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document how to read the retained ACP history and its current scope.
 - Commit: REASONBRAID-REPAIR-2327 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2328 | Share exact DSH refusal history across paired owners
+- Behavior: The paired Web and Desktop reporters retain an exact native refusal in the same local history as ACP. The stable alert ID remains scoped to the canonical role and native session and turn. Cross-owner replay keeps the first observation. The report still validates the direct parent, private profile and exact grant, and legacy status remains readable.
+- Limits: The checks used stock DSH ACP, Web and signed Desktop 0.2.2-rc.5 with isolated loopback mail and provider fixtures. Operator delivery retains separate ownership.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The Web and Desktop reporter published only its latest native interruption. The shared journal keeps exact observations before replacing latest status. The read path includes an authorized legacy frontend latest refusal.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -j 1 -p reasonbraid-cli --bin rb` passed. The linked `deploy/probe_dsh_host_mailbox_wake.py --web-interruption` and `--desktop-interruption APP_BUNDLE` probes passed. Each stock process exposed its exact time and turn in the refusal list and preserved the alert after exit.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption` passed the legacy ACP history, later failure and restart controls. A scoped fixture replay through the frontend entry point retained the original exact ACP ID and timestamp, with no second alert. The Web probe rejected foreign parent and session reports before recording history.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the shared local history and its scope.
+- Commit: REASONBRAID-REPAIR-2328 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2).

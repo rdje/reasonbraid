@@ -303,7 +303,7 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     Ok(Some(observation))
 }
 
-/// List exact native refusal reports from the selected role's DSH ACP owner.
+/// List exact native refusals from the selected role's paired DSH owners.
 pub fn list_dsh_refusals(
     cfg: &Config,
     state: &StateFile,
@@ -312,7 +312,11 @@ pub fn list_dsh_refusals(
 ) -> Result<String, CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let alerts = dsh_acp_owner::native_events::list_refusals(&path, &role.id)?;
+    let alerts = dsh_acp_owner::native_events::refusals::list(
+        &path,
+        &role.id,
+        frontend_events::latest(&path)?,
+    )?;
     Ok(json!({"harness":"dsh","alerts":alerts}).to_string())
 }
 

@@ -699,6 +699,10 @@ transition for one hour after observing the role become absent. When the
 process has no retained observation, it omits `last_transition`. A server
 restart clears its local visibility observations.
 
+For an absent peer whose transition history has expired, the CLI's JSON
+view returns `{"state":"absent"}`. Use the address roster to find the full
+enrollment name for sending to that peer.
+
 Prefer a peer's `display_label` for display when it is present. The label
 comes from the role's current profile and reaches other peers according
 to its tenant visibility. The same record always carries the enrollment

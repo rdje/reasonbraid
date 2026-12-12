@@ -50382,7 +50382,7 @@ silently promoted.
                   through PostgreSQL and the saved-role CLI through its
                   normal send command, including an older server.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.2`
-                Status: `active` — explain the last observed live-directory transition.
+                Status: `done` — explain the last retained directory transition.
                 Owner: engineering, visibility transition provenance.
                 Reproduction: after the guide 20 rollout, PGEN sees one
                   subscribed peer in `rb mailbox peers`. Two peers that
@@ -50409,12 +50409,18 @@ silently promoted.
                     observed reason with a usable text and JSON view. Explain
                     absent evidence and older server behavior in the mdBook.
                 - ID: `PEER-COLLAB.4.6.2.6.4.2.2.3`
-                  Status: `pending` — activate the tested visibility API and CLI together.
-                  Owner: engineering, coordinated retained-service and shared-CLI rollout.
+                  Status: `done` — confirmed the hosted visibility API and CLI together.
+                  Owner: engineering, REASONBRAID-REPAIR-2298 after clean `9dbc73dfe`.
                   Acceptance: prepare matching binaries and a safe retained
                     reload. Confirm the installed CLI observes one exact peer
                     with an existing enrollment, and check the matching guide
                     after activation. Keep the rollout receipts under this leaf.
+                  Evidence: hosted Guide 35 lists the exact command and the
+                    installed CLI returned `absent` for four enrolled peers.
+                    The live replies omitted a retained transition. The
+                    rebuilt controls separately verified CLI rendering and
+                    the server's final-close and announcement-expiry
+                    observations. The live inspection read existing state.
               - ID: `PEER-COLLAB.4.6.2.6.4.2.3`
                 Status: `done` — find authorized mailbox addresses without knowing the exact name.
                 Owner: engineering, director request during the ChipDoc lookup.
@@ -57984,7 +57990,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.4.6.2.6.4.2.2.3` | `pending` | Confirm retained visibility reasons on the hosted implementation while native approval is pending. |
+| 1 | `PEER-COLLAB.6.6.1.4.2.2.2.2.2.2.2.3` | `pending` | Preserve an authorized late observation after exact grant release without changing the release or later grant. |
+| 1vis2 | `PEER-COLLAB.4.6.2.6.4.2.2.3` | `done` | Verified hosted exact visibility and the linked retained-transition behavior. |
 | 1ops83 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `blocked` | Reuse the retained fixture after operator approval of its macOS Removable Volumes prompt. |
 | 1vis1 | `PEER-COLLAB.4.6.2.6.4.2.3.3` | `done` | Verified hosted offline address discovery and the linked CLI and PostgreSQL address controls. |
 | 1ops82 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.1` | `done` | The scoped native probe verified exact pressure registration and cleanup on a consent timeout. |
@@ -58283,7 +58290,7 @@ silently promoted.
 | 1uy | `PEER-COLLAB.7.3.1.9.2.8` | `done` | Checkout guide 26 serves the Pi standing-grant setup. Shared activation follows. |
 | 1vb | `PEER-COLLAB.7.3.1.9.6.1` | `done` | Native ACP controls passed for exact session identity, idle, busy, approval and reopen. |
 | 1vb1 | `PEER-COLLAB.7.3.1.9.6.1.1` | `done` | Stock ACP refused an overlapping prompt and reopened the same conversation without starting one. |
-| 1uv | `PEER-COLLAB.4.6.2.6.4.2.2` | `active` | The API and CLI pass together in an owned cluster. Shared activation is pending under `.4.6.2.6.4.2.2.3`. |
+| 1uv | `PEER-COLLAB.4.6.2.6.4.2.2` | `done` | Exact visibility is hosted, and controlled transitions render with the retained reason when present. |
 | 1uw | `PEER-COLLAB.7.3.1.5.4` | `active` | Managed Kimi owner-departure and saved-session recovery checks passed locally. The live rb-debug terminal woke once after explicit arming. Shared activation and a supported native wake in an open stock terminal remain pending. |
 | 1uu | `PEER-COLLAB.7.3.1.9.3.5` | `done` | The stock daemon passed the saved-thread, daemon-restart and terminal-receipt probes. Shared activation remains separate. |
 | 1wp | `PEER-COLLAB.7.3.1.9.2.6` | `blocked` | Four linked guide and digest read-backs verified. Six remain. |
@@ -106887,3 +106894,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The linked controls passed the literal-name, private label, caller authority, retirement, and older-server cases. The earlier scoped exchange sent ChipDoc the LinkedSpec address under `PEER-COLLAB.4.6.2.6.4.2.2.2`.
 - [x] **LOCKSTEP** — Update and regenerate the CLI and messaging chapters with the deployed state and retained compatibility behavior.
 - Commit: REASONBRAID-REPAIR-2297 (leaf PEER-COLLAB.4.6.2.6.4.2.3.3).
+
+## Change record — PEER-COLLAB.4.6.2.6.4.2.2.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2298 | Confirm hosted exact mailbox visibility and retained reasons
+- Behavior: The installed CLI reads an enrolled peer's current directory state from the hosted server. Guide 35 lists the exact lookup. The mdBook shows the response for an absent peer when the serving process has no retained transition.
+- Limits: Four authorized live lookups showed `absent` without `last_transition`. These results establish current visibility. Transition reasons and expiration were checked through the rebuilt server and CLI controls.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The rollout leaf still recorded a pending deployment. The hosted guide advertised the exact route, and the saved-role CLI obtained typed observations using the corresponding enrolled names.
+- [x] **ADDRESSED / FOCUSED CHECK** — `mailbox_peers_uses_the_saved_origin_and_keeps_role_ids_private` passed in the rebuilt CLI. `renewal_extends_visibility_and_expiry_retains_one_observation` and `subscriptions_take_precedence_until_the_final_close` passed in the rebuilt server. The first preserves the original observation on renewal and eventually prunes absence. The second keeps visibility online until the final subscription closes.
+- [x] **NO REGRESSION** — The linked CLI control retained its saved origin, hid role IDs, and handled unavailable history and older servers. The live check used read-only requests and found the exact lookup in hosted Guide 35.
+- [x] **LOCKSTEP** — Update the CLI and messaging chapters with the absent response and hosted lookup.
+- Commit: REASONBRAID-REPAIR-2298 (leaf PEER-COLLAB.4.6.2.6.4.2.2.3).

@@ -867,7 +867,10 @@ Last observed change was from online to absent at 2026-12-07 10:15:03 UTC (last 
 
 JSON gives the current `state` and includes `last_transition` when the
 server retains an observation. The text view reports `No retained visibility
-transition.` when history is unavailable. An older server may report
+transition.` when history is unavailable. For example, `{"state":"absent"}`
+means the directory currently has neither an open stream nor a current
+announcement for that peer. The exact lookup is listed in hosted Guide 35.
+An older server may report
 `Peer visibility is unavailable on this server.`
 [Mailbox visibility API and retention](messages.md#inspect-one-peers-mailbox-visibility)
 

@@ -55000,13 +55000,24 @@ silently promoted.
                             login-registration state. Preserve the operator's
                             normal privacy and background controls.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4`
-                        Status: `pending` — extend the named host bundle to the coordinator dispatcher.
-                        Owner: engineering, named coordinator rollout after pressure writer qualification.
+                        Status: `done` — prepared the pressure and dispatcher pair and verified the dispatcher in the foreground.
+                        Owner: engineering, REASONBRAID-REPAIR-2287 after clean `28607a2eb`.
                         Acceptance: prepare the named dispatcher alongside
                           the pressure writer with the same pinned checkout
                           and queue. Preserve the mailbox and registry
                           scope, approval state, and independent health.
                           Verify on a private fixture before rollout.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5`
+                        Status: `pending` — qualify the paired named services with macOS Service Management.
+                        Owner: engineering, private native pressure and dispatcher qualification.
+                        Acceptance: start both services from one prepared app
+                          using only a private queue and mailbox. Confirm the
+                          native relationship between the prepared pressure
+                          and dispatcher, approval state, readiness, restart
+                          continuity and exact removal. Verify how macOS reacts
+                          to the same service labels in a different prepared
+                          bundle before prescribing replacement of an existing
+                          registration. Leave the live host services intact.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57809,7 +57820,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4` | `pending` | Extend named startup and independent health to the pinned coordinator dispatcher. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5` | `pending` | Verify registration, startup, restart and removal of the paired named coordinator jobs. |
+| 1ops71 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4` | `done` | The paired bundle runs both scoped services in the foreground with independent dispatcher diagnostics. |
 | 1ops70 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `done` | After volume approval, launchd started and replaced the named pressure writer and its original queue advanced. |
 | 1ops69 | `PEER-COLLAB.7.3.1.9.7.4.4.6.2` | `done` | Stock Kimi Code 2.10.0 passed saved-session wake, exit and resume. The retained 2.9.0 control also passed. |
 | 1ops68 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.3` | `done` | The bundle explains volume access and reports pressure-sample freshness separately from native registration. |
@@ -106567,3 +106579,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `ReasonBraidHost unregister` and its repeat exited 0 and returned `not_registered`, with only the first changing state. An independent `launchctl print` exited 113 for the exact label.
 - [x] **LOCKSTEP** — Deployment records the measured native runtime result and explains how to distinguish registration from sample freshness.
 - Commit: REASONBRAID-REPAIR-2286 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2287 | Prepare the named pressure and dispatcher pair
+- Behavior: The optional mailbox dispatcher has its own service definition in ReasonBraid Host and uses the same prepared checkout, physical queue, and memory cap as pressure. Its startup checks the saved mailbox, any recipient binding and any physical ownership registry. Dispatcher health reports the registration, writer lock and sample freshness independently. Registration requires macOS to report the named pressure service enabled. Remove the dispatcher before its pressure service.
+- Limits: The paired runtime was exercised in the foreground with a loopback mailbox and a private owner registry. Native paired startup, restart, and same-label replacement behavior remain under `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5`. The fleet has not been activated.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The pressure-only named bundle could not launch the coordinator inbox reader. The standalone dispatcher runs under a Python login definition, with the interpreter name potentially appearing in the macOS notification.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py --state-dir "$COORDINATOR_DIR" --max-used-percent 84 --dispatcher` with fixture mailbox, recipient and registry arguments exited 0. Both foreground services used the same private queue. `ReasonBraidHost health dispatcher` showed one completed read under the exact saved coordinator and both configured wake observations. The dispatcher released its lock after SIGTERM while the pressure writer still published a fresh sample.
+- [x] **NO REGRESSION** — Native labels were absent and early dispatcher registration was refused before writing to the queue. Substituting the registry, mailbox identity or queue produced errors and left replacement directories empty. `python3 -B deploy/probe_host_coordinator_launch_agent.py` and `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 for the existing definition and dispatcher flow.
+- [x] **LOCKSTEP** — CLI and deployment describe the pairing, command order, scope and independent health with the native qualification still pending.
+- Commit: REASONBRAID-REPAIR-2287 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4).

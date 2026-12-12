@@ -4,9 +4,18 @@ import Security
 import ServiceManagement
 
 private let bundleID = "org.reasonbraid.host-service"
-private let pressurePlist = "org.reasonbraid.host-coordinator.pressure.plist"
 
-private struct PressureConfiguration: Decodable {
+private enum HostService: String {
+    case pressure
+    case dispatcher
+
+    var agent: SMAppService {
+        let label = self == .pressure ? "pressure" : "mailbox.named"
+        return SMAppService.agent(plistName: "org.reasonbraid.host-coordinator.\(label).plist")
+    }
+}
+
+private struct HostConfiguration: Decodable {
     let queue: String
     let queueFingerprint: String
     let checkoutInode: UInt64
@@ -14,6 +23,7 @@ private struct PressureConfiguration: Decodable {
     let maximumUsedPercent: Int
     let python: String
     let pythonInCheckout: Bool
+    let dispatcherArguments: [String]?
 }
 
 private func fail(_ message: String) -> Never {
@@ -36,12 +46,17 @@ private func reportRegistration(_ status: SMAppService.Status, changed: Bool? = 
     print("{\"state\":\"\(registrationState(status))\"\(change)}")
 }
 
-private func pressureCommand() -> [String] {
+private func readConfiguration() -> HostConfiguration {
     guard let resource = Bundle.main.url(forResource: "pressure", withExtension: "json"),
           let data = try? Data(contentsOf: resource),
-          let config = try? JSONDecoder().decode(PressureConfiguration.self, from: data) else {
-        fail("The ReasonBraid pressure configuration is missing or invalid.")
+          let config = try? JSONDecoder().decode(HostConfiguration.self, from: data) else {
+        fail("The ReasonBraid Host configuration is missing or invalid.")
     }
+    return config
+}
+
+private func hostCommand(_ service: HostService, operation: String) -> [String] {
+    let config = readConfiguration()
     // The builder places the bundle one directory below the checkout's target directory.
     let root = Bundle.main.bundleURL.deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
@@ -56,16 +71,31 @@ private func pressureCommand() -> [String] {
         fail("The ReasonBraid checkout does not match the prepared app bundle.")
     }
     close(directory)
-    return [python, "-E", "-s", "-B", "deploy/coordinate_host.py", "--state-dir", config.queue,
-            "pressure", "--max-used-percent", String(config.maximumUsedPercent),
-            "--if-queue", config.queueFingerprint]
+    let interpreter = [python, "-E", "-s", "-B"]
+    let queue = ["--state-dir", config.queue, "--if-queue", config.queueFingerprint]
+    let cap = ["--max-used-percent", String(config.maximumUsedPercent)]
+    switch service {
+    case .pressure:
+        return interpreter + ["deploy/coordinate_host.py", "--state-dir", config.queue, "pressure",
+                              "--if-queue", config.queueFingerprint, operation] + cap
+    case .dispatcher:
+        guard let options = config.dispatcherArguments else {
+            fail("This ReasonBraid Host bundle has no configured dispatcher.")
+        }
+        let command = interpreter + ["deploy/coordinate_host_mailbox.py", operation] + queue
+        return operation == "--status" ? command : command + options + (operation == "--watch" ? cap : [])
+    }
 }
 
-private func runPressure() -> Never {
-    let arguments = pressureCommand() + ["--watch"]
+private func runService(_ service: HostService) -> Never {
+    if service == .dispatcher {
+        verifyBundleSignature()
+        _ = inspectService(.dispatcher, option: "--verify-scope")
+    }
+    let arguments = hostCommand(service, operation: "--watch")
     var argv = arguments.map { strdup($0) }
     guard argv.allSatisfy({ $0 != nil }) else {
-        fail("ReasonBraid could not prepare the pressure command.")
+        fail("ReasonBraid could not prepare the \(service.rawValue) command.")
     }
     argv.append(nil)
     execv(arguments[0], &argv)
@@ -101,43 +131,54 @@ private func verifyBundleSignature() {
     }
 }
 
-private func inspectPressure(_ option: String) -> Data {
-    let arguments = pressureCommand()
+private func inspectService(_ service: HostService, option: String) -> Data {
+    let arguments = hostCommand(service, operation: option)
     let check = Process()
     let output = Pipe()
     check.executableURL = URL(fileURLWithPath: arguments[0])
-    check.arguments = Array(arguments.dropFirst()) + [option]
+    check.arguments = Array(arguments.dropFirst())
     check.standardInput = FileHandle.nullDevice
     check.standardOutput = output
     do {
         try check.run()
     } catch {
-        fail("The ReasonBraid queue inspection could not start.")
+        fail("The ReasonBraid \(service.rawValue) inspection could not start.")
     }
     let data = output.fileHandleForReading.readDataToEndOfFile()
     check.waitUntilExit()
     guard check.terminationReason == .exit, check.terminationStatus == 0 else {
-        fail("The prepared ReasonBraid Host queue could not be verified.")
+        fail("ReasonBraid could not verify the prepared \(service.rawValue) scope.")
     }
     return data
 }
 
-private func reportHealth(service: SMAppService) {
+private func reportHealth(_ service: HostService) {
     verifyBundleSignature()
-    let data = inspectPressure("--health")
+    let data = inspectService(service, option: service == .pressure ? "--health" : "--status")
     guard let sample = try? JSONSerialization.jsonObject(with: data),
           let output = try? JSONSerialization.data(withJSONObject: [
-              "state": registrationState(service.status),
-              "pressure": sample,
+              "state": registrationState(service.agent.status),
+              service.rawValue: sample,
           ], options: [.sortedKeys]) else {
-        fail("The ReasonBraid pressure health report is invalid.")
+        fail("The ReasonBraid service health report is invalid.")
     }
     print(String(decoding: output, as: UTF8.self))
 }
 
-private func reconcile(_ change: ApprovalChange, service: SMAppService) {
+private func reconcile(_ change: ApprovalChange, for kind: HostService) {
     verifyBundleSignature()
-    _ = inspectPressure("--verify-queue")
+    _ = inspectService(.pressure, option: "--verify-queue")
+    if change == .register && kind == .dispatcher {
+        _ = inspectService(.dispatcher, option: "--verify-scope")
+        guard HostService.pressure.agent.status == .enabled else {
+            fail("Enable this bundle's pressure service before registering its dispatcher.")
+        }
+    } else if change == .unregister && kind == .pressure && readConfiguration().dispatcherArguments != nil {
+        guard ApprovalChange.unregister.isComplete(HostService.dispatcher.agent.status) else {
+            fail("Unregister this bundle's dispatcher before removing its pressure service.")
+        }
+    }
+    let service = kind.agent
     let before = service.status
     if change.isComplete(before) {
         reportRegistration(before, changed: false)
@@ -166,14 +207,33 @@ private func reconcile(_ change: ApprovalChange, service: SMAppService) {
     reportRegistration(current, changed: true)
 }
 
+private func runControl(_ verb: String, for service: HostService) {
+    if service == .dispatcher && readConfiguration().dispatcherArguments == nil {
+        fail("This ReasonBraid Host bundle has no configured dispatcher.")
+    }
+    switch verb {
+    case "status": reportRegistration(service.agent.status)
+    case "health": reportHealth(service)
+    case "register": reconcile(.register, for: service)
+    case "unregister": reconcile(.unregister, for: service)
+    default: fail("Use status, health, register, or unregister with an optional dispatcher argument.")
+    }
+}
+
 guard Bundle.main.bundleIdentifier == bundleID else {
     fail("Run the helper from its ReasonBraid Host app bundle.")
 }
-switch Array(CommandLine.arguments.dropFirst()) {
-case ["status"]: reportRegistration(SMAppService.agent(plistName: pressurePlist).status)
-case ["health"]: reportHealth(service: SMAppService.agent(plistName: pressurePlist))
-case ["run-pressure"]: runPressure()
-case ["register"]: reconcile(.register, service: SMAppService.agent(plistName: pressurePlist))
-case ["unregister"]: reconcile(.unregister, service: SMAppService.agent(plistName: pressurePlist))
-default: fail("Use status, health, register, unregister, or run-pressure.")
+let arguments = Array(CommandLine.arguments.dropFirst())
+switch arguments {
+case ["run-pressure"]: runService(.pressure)
+case ["run-dispatcher"]: runService(.dispatcher)
+default:
+    guard let verb = arguments.first else {
+        fail("Use status, health, register, or unregister with an optional dispatcher argument.")
+    }
+    switch Array(arguments.dropFirst()) {
+    case []: runControl(verb, for: .pressure)
+    case ["dispatcher"]: runControl(verb, for: .dispatcher)
+    default: fail("Use status, health, register, or unregister with an optional dispatcher argument.")
+    }
 }

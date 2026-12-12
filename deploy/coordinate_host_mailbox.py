@@ -19,12 +19,13 @@ from uuid import UUID, uuid4
 
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION,
                              STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant,
-                             coordinator_writer, describe, enrolled_role, grant, grant_row, held_grants, identifier,
+                             coordinator_directory_fingerprint, coordinator_scope, coordinator_writer, describe,
+                             enrolled_role, grant, grant_row, held_grants, identifier,
                              last_pressure, launch_recovery, managed_launch, native_boot_session, native_memory,
                              offset_timestamp, pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
                              require_memory_cap, requires_managed_custody, requires_trusted_start, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
-from mailbox_host_ownership import open_ownership_store, read_published_wake
+from mailbox_host_ownership import open_ownership_store, read_published_wake, require_named_ownership
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
 from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, unique_fields
 
@@ -687,7 +688,7 @@ def active_dispatch_writer(directory):
         os.close(descriptor)
 
 
-def dispatch_status(state_directory, read_boot, ticks):
+def dispatch_status(state_directory, read_boot, ticks, *, fingerprint=None):
     path = local_path(state_directory)
     scope = path.relative_to(ROOT).as_posix()
     writer_active = False
@@ -695,22 +696,34 @@ def dispatch_status(state_directory, read_boot, ticks):
         require_ignored_paths((ROOT, root), path, path / DISPATCH_STATUS)
         try:
             with root.walk(scope, private=True) as directory:
+                if fingerprint is not None and coordinator_directory_fingerprint(root, directory) != fingerprint:
+                    raise ValueError("The mailbox dispatcher's directory does not match the authorized queue fingerprint.")
                 writer_active = active_dispatch_writer(directory)
-                original = os.stat(DISPATCH_STATUS, dir_fd=directory.fd, follow_symlinks=False)
                 try:
-                    data = directory.read_file(DISPATCH_STATUS)
-                except Refused:
-                    current = os.stat(DISPATCH_STATUS, dir_fd=directory.fd, follow_symlinks=False)
-                    if os.path.samestat(original, current):
-                        raise
-                    data = directory.read_file(DISPATCH_STATUS)
-                observation = json.loads(data, object_pairs_hook=unique_fields)
+                    original = os.stat(DISPATCH_STATUS, dir_fd=directory.fd, follow_symlinks=False)
+                    try:
+                        data = directory.read_file(DISPATCH_STATUS)
+                    except Refused:
+                        current = os.stat(DISPATCH_STATUS, dir_fd=directory.fd, follow_symlinks=False)
+                        if os.path.samestat(original, current):
+                            raise
+                        data = directory.read_file(DISPATCH_STATUS)
+                except FileNotFoundError:
+                    observation = None
+                else:
+                    observation = json.loads(data, object_pairs_hook=unique_fields)
+                    if not isinstance(observation, dict):
+                        raise ValueError("Invalid mailbox dispatcher status.")
                 require_named_worktree(ROOT, root)
                 if not directory.still_named_by(root):
                     raise ValueError("The mailbox dispatcher status directory changed.")
         except FileNotFoundError:
-            return {"writer_active": writer_active, "fresh": False, "observation": None}
-    if (not isinstance(observation, dict) or type(observation.get("pid")) is not int
+            if fingerprint is not None:
+                raise
+            observation = None
+    if observation is None:
+        return {"writer_active": writer_active, "fresh": False, "observation": None}
+    if (type(observation.get("pid")) is not int
             or observation["pid"] <= 0 or type(observation.get("observed_tick")) is not int
             or observation["observed_tick"] < 0 or observation.get("state_dir") != scope):
         raise ValueError("Invalid mailbox dispatcher status.")
@@ -734,6 +747,29 @@ def dispatch_grant_wake(args, state_directory, verify):
     return {"state": "observed", **report}
 
 
+@contextmanager
+def pinned_dispatch_registry(args):
+    with open_ownership_store(args.ownership_state_dir, identify_volume=False) as store:
+        if (args.if_ownership_state is not None
+                and coordinator_directory_fingerprint(store.root, store.directory) != args.if_ownership_state):
+            raise ValueError("The mailbox ownership registry does not match the authorized fingerprint.")
+        yield store
+        require_named_ownership(store)
+
+
+def verify_dispatch_scope(args):
+    with (coordinator_scope(args.state_dir, DISPATCH_WRITER_LOCK, DISPATCH_STATUS, fingerprint=args.if_queue),
+          pinned_mailbox(args, "dispatcher scope verification") as (_, coordinator, _, recheck)):
+        if args.recipient_mailbox is not None:
+            with pinned_recipient(args, coordinator, "dispatcher scope verification") as (_, _, _, verify):
+                verify()
+        if args.ownership_state_dir is not None:
+            with pinned_dispatch_registry(args):
+                pass
+        recheck()
+    return {"verified": True}
+
+
 def dispatch_registry_wake(args, state_directory, verify, boot, ticks):
     try:
         with pinned_mailbox(args, "registry wake inspection") as (_, coordinator, _, recheck):
@@ -751,7 +787,7 @@ def dispatch_registry_wake(args, state_directory, verify, boot, ticks):
             grants = snapshot()
             reports = []
             if grants:
-                with open_ownership_store(args.ownership_state_dir, identify_volume=False) as store:
+                with pinned_dispatch_registry(args) as store:
                     for grant, notice_id in grants:
                         try:
                             observation = read_published_wake(store, coordinator["server"], coordinator["tenant_id"],
@@ -860,8 +896,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("--intake-once", action="store_true", help="apply and acknowledge one coordinator inbox page")
     operation.add_argument("--watch", action="store_true", help="run recurring intake and scheduling as one dispatcher")
     operation.add_argument("--status", action="store_true", help="read the latest dispatcher observation")
+    operation.add_argument("--verify-scope", action="store_true", help="verify the prepared dispatcher scope without starting it")
     parser.add_argument("--state-dir", default=state_directory, help="private coordinator directory relative to the checkout")
-    parser.add_argument("--if-queue", help="authorized physical queue fingerprint for a dispatcher watch")
+    parser.add_argument("--if-queue", type=binding_digest, help="authorized physical queue fingerprint")
     parser.add_argument("--mailbox", help="saved coordinator mailbox name")
     parser.add_argument("--mailbox-state-dir", help="private saved state relative to the checkout")
     parser.add_argument("--binding", type=binding_digest, help="exact verified coordinator mailbox binding")
@@ -869,6 +906,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                         help="canonical role approved for host windows, repeat for more roles")
     add_recipient_scope_options(parser)
     parser.add_argument("--ownership-state-dir", help="private host ownership registry relative to the checkout")
+    parser.add_argument("--if-ownership-state", type=binding_digest, help="authorized physical ownership registry fingerprint")
     parser.add_argument("--rb-path", help="executable relative to the checkout, default rb on PATH")
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")
@@ -880,12 +918,16 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     has_recipient_options = any(option is not None for option in recipient_options)
     if (args.inspect_grant_wake or has_recipient_options) and not all(recipient_options):
         parser.error("wake inspection requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
-    if not (args.inspect_grant_wake or args.watch) and has_recipient_options:
-        parser.error("recipient mailbox options require --inspect-grant-wake or --watch")
-    if args.ownership_state_dir is not None and not args.watch:
-        parser.error("--ownership-state-dir requires --watch")
-    if args.if_queue is not None and (not args.watch or not re.fullmatch(r"[0-9a-f]{64}", args.if_queue)):
-        parser.error("--if-queue requires --watch and the exact queue fingerprint")
+    if not (args.inspect_grant_wake or args.watch or args.verify_scope) and has_recipient_options:
+        parser.error("recipient mailbox options require --inspect-grant-wake, --watch or --verify-scope")
+    if args.ownership_state_dir is not None and not (args.watch or args.verify_scope):
+        parser.error("--ownership-state-dir requires --watch or --verify-scope")
+    if args.if_ownership_state is not None and args.ownership_state_dir is None:
+        parser.error("--if-ownership-state requires --ownership-state-dir")
+    if args.verify_scope and args.if_queue is None:
+        parser.error("--verify-scope requires --if-queue")
+    if args.if_queue is not None and not (args.watch or args.status or args.verify_scope):
+        parser.error("--if-queue requires --watch, --status or --verify-scope")
     if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once or --watch")
     if not args.intake_once and args.after is not None:
@@ -896,7 +938,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
             watch_dispatcher(args, args.state_dir, read_memory, read_boot, ticks)
             return 0
         if args.status:
-            result = dispatch_status(args.state_dir, read_boot, ticks)
+            result = dispatch_status(args.state_dir, read_boot, ticks, fingerprint=args.if_queue)
+        elif args.verify_scope:
+            result = verify_dispatch_scope(args)
         elif args.schedule_once or args.intake_once:
             with pin_queue_identity() as (verify, store_scope):
                 if args.schedule_once:

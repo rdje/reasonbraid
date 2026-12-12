@@ -42,6 +42,21 @@ def dispatcher_paths(mailbox, *, for_removal):
         return executable.relative_to(ROOT).as_posix(), registry
 
 
+def dispatcher_options(mailbox, *, for_removal=False):
+    executable, registry = dispatcher_paths(mailbox, for_removal=for_removal)
+    options = ["--rb-path", executable, "--mailbox", mailbox.mailbox,
+               "--mailbox-state-dir", mailbox.mailbox_state_dir, "--binding", mailbox.binding]
+    for role in mailbox.allow_role:
+        options.extend(("--allow-role", role))
+    if mailbox.recipient_mailbox is not None:
+        options.extend((f"--recipient-mailbox={mailbox.recipient_mailbox}",
+                        f"--recipient-state-dir={mailbox.recipient_state_dir}",
+                        f"--recipient-binding={mailbox.recipient_binding}"))
+    if registry is not None:
+        options.append(f"--ownership-state-dir={registry}")
+    return options
+
+
 def launch_agent(state_directory, max_used_percent, label, *, mailbox=None, for_removal=False):
     if os.geteuid() == 0:
         raise ValueError("Render the coordinator job as the checkout owner.")
@@ -60,18 +75,8 @@ def launch_agent(state_directory, max_used_percent, label, *, mailbox=None, for_
     if mailbox is None:
         command = [str(ROOT / "deploy/coordinate_host.py"), "--state-dir", state, "pressure", "--watch"]
     else:
-        executable, registry = dispatcher_paths(mailbox, for_removal=for_removal)
         command = [str(ROOT / "deploy/coordinate_host_mailbox.py"), "--state-dir", state, "--watch",
-                   "--rb-path", executable, "--mailbox", mailbox.mailbox,
-                   "--mailbox-state-dir", mailbox.mailbox_state_dir, "--binding", mailbox.binding]
-        for role in mailbox.allow_role:
-            command.extend(("--allow-role", role))
-        if mailbox.recipient_mailbox is not None:
-            command.extend((f"--recipient-mailbox={mailbox.recipient_mailbox}",
-                            f"--recipient-state-dir={mailbox.recipient_state_dir}",
-                            f"--recipient-binding={mailbox.recipient_binding}"))
-        if registry is not None:
-            command.append(f"--ownership-state-dir={registry}")
+                   *dispatcher_options(mailbox, for_removal=for_removal)]
     return {
         "Label": label,
         "ProgramArguments": [str(Path(sys.executable).absolute()), "-B", *command,

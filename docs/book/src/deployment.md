@@ -92,8 +92,10 @@ evidence from the shared host ownership registry for the grants it holds.
 The [cross-worktree qualification](qualification-review.md#macos-wake-evidence-across-worktrees)
 exercises this path through the native supervisor and dispatcher.
 macOS 27 may show a background activity advisory for a newly registered job.
-The current jobs use Python as their executable, so the advisory can show the
-Python interpreter's name. See [Apple's background activity guide](https://support.apple.com/en-us/125671).
+The standalone login definitions use Python as their executable, so the
+advisory can show the Python interpreter's name. The prepared ReasonBraid
+Host bundle supplies a named executable for the pressure and dispatcher
+jobs. [Apple's background activity guide](https://support.apple.com/en-us/125671)
 Autonomous fleet coordination remains pending.
 [Host coordinator](cli.md#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator) ·
 [Pressure monitor login job](cli.md#supervise-coordinator-pressure-at-macos-login) ·
@@ -105,8 +107,8 @@ Autonomous fleet coordination remains pending.
 ### Prepare a named macOS pressure service
 
 On macOS, the checkout can build a local **ReasonBraid Host** app bundle for
-the pressure monitor. The app contains a service definition with a
-bundle-relative executable. The preparation command signs the result
+the pressure monitor and an optional mailbox dispatcher. Each service
+definition uses a bundle-relative executable. The preparation command signs the result
 ad hoc for local checks and returns its repository-relative path. It leaves
 Login Items untouched. Use an existing private coordinator queue to prepare
 the bundle. [Apple Service Management](https://developer.apple.com/documentation/servicemanagement)
@@ -146,15 +148,51 @@ An already absent service returns `changed: false` on removal. Keep the
 original bundle and queue available while removing its registration.
 [Apple Service Management states](https://developer.apple.com/documentation/servicemanagement/smappservice/status-swift.enum)
 
-The named bundle currently covers the pressure writer. In the native fixture,
+In the native pressure fixture,
 macOS showed the **ReasonBraid Host** background advisory and requested
 separate Removable Volumes permission for the external checkout. After the
 operator approved access, the same bundle published a fresh pressure sample.
 Launchd replaced the writer after it received SIGTERM, and the replacement
 published a newer sample to the same queue. The test used an 84% configured
 cap under the 88% ceiling. The fixture was unregistered and its absence was
-verified. Rollout of the named dispatcher and watcher remains pending.
+verified.
 [Apple removable-volume permission](https://developer.apple.com/documentation/bundleresources/information-property-list/nsremovablevolumesusagedescription)
+
+#### Prepare the named mailbox dispatcher
+
+Prepare both services together when the coordinator also needs to read a
+saved mailbox. The example uses its existing binding and a private owner
+registry for grant wake observations. Repeat `--allow-role` for each peer
+authorized to request capacity. Omit `--ownership-state-dir` if you do not
+use the registry. See the [mailbox dispatcher command](cli.md#start-the-mailbox-dispatcher-at-macos-login)
+for the optional recipient binding.
+
+```bash
+bundle_json=$(python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py \
+  --state-dir "$COORDINATOR_DIR" --max-used-percent 84 --dispatcher \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID" \
+  --ownership-state-dir "$OWNERSHIP_DIR")
+app=$(jq -er '.bundle' <<< "$bundle_json")
+helper="$app/Contents/MacOS/ReasonBraidHost"
+"$helper" health dispatcher
+```
+
+At startup the dispatcher verifies the prepared checkout and queue, saved
+mailbox binding and any configured recipient binding or owner registry.
+`health dispatcher` reads the exact queue and reports the macOS registration
+`state`, `dispatcher.writer_active`, and `dispatcher.fresh` separately.
+The latest observation can stay fresh briefly after the writer exits.
+Check `health` separately for the pressure sample and registration.
+
+To register the pair, use `"$helper" register` from the prepared bundle first.
+Once pressure registration reports `enabled`, use `"$helper" register dispatcher`.
+To remove the registrations, use `"$helper" unregister dispatcher` before
+`"$helper" unregister`. Keep the original bundle and queue for removal even
+if the saved mailbox route has been retired.
+
+The named dispatcher has been exercised in the foreground with a fixture
+mailbox. Native paired startup and the named watcher remain pending.
 
 ## The programs and the runbook
 

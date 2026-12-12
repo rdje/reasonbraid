@@ -4539,6 +4539,9 @@ supervisor's last sample ages out. See the [native cross-worktree qualification]
 
 #### Start the mailbox dispatcher at macOS login
 
+For startup under the **ReasonBraid Host** name, see
+[Prepare the named mailbox dispatcher](deployment.md#prepare-the-named-mailbox-dispatcher).
+
 Register the pressure monitor for this queue first. Reconcile a separate
 dispatcher login job using the verified saved mailbox and approved roles.
 The registration checks the saved binding and the checkout-local `rb`

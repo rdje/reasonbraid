@@ -52655,7 +52655,7 @@ silently promoted.
                                 on the exact native settled turn. The
                                 separate cancellation ended `aborted`.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5`
-                              Status: `pending` — retain typed DSH native outcomes in listener status.
+                              Status: `active` — retain typed DSH native outcomes in listener status.
                               Owner: engineering, exact private DSH frontend and session ownership.
                               Acceptance: carry the redacted terminal
                                 code and native turn through its verified
@@ -52663,12 +52663,17 @@ silently promoted.
                                 and keep wrong sessions, worktrees and
                                 launch identities out of the report.
                               - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1`
-                                Status: `pending` — bind native reports to the enrolled ACP owner.
-                                Owner: engineering, the exact DSH ACP connection and host report path.
+                                Status: `done` — verified native reports from the enrolled ACP owner.
+                                Owner: engineering, REASONBRAID-REPAIR-2322 after clean `01da5f0b1`.
                                 Acceptance: publish exact native session,
                                   turn and typed outcome from the owned
                                   child. Preserve evidence after close
                                   and verify both observed failure codes.
+                                Evidence: the linked stock ACP owner
+                                  retained both native codes and a later
+                                  abort. A foreign session's error left
+                                  the paired record intact. Explicit
+                                  close and EOF preserved the result.
                               - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2`
                                 Status: `pending` — extend typed reporting to the paired Web and Desktop owners.
                                 Owner: engineering, profile-aware DSH native ownership.
@@ -58530,7 +58535,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1` | `pending` | Retain native DSH terminal outcomes through the enrolled ACP owner. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2` | `pending` | Extend exact DSH native terminal reporting to the paired Web and Desktop owners. |
+| 1policy22 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1` | `done` | Verified private native event transport and both exact failure codes through ACP close. |
 | 1policy21 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `done` | Verified exact native DSH refusal, HTTP error and cancellation evidence. |
 | 1policy20 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3` | `done` | Verified saved refusal message evidence and the missing exact native turn link. |
 | 1policy-block | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.5` | `blocked` | Recover historical refusal alerts when the saved API exposes exact terminal evidence. |
@@ -107747,3 +107753,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_mailbox_wake.py` passed the stock admission, busy and approval holds, exact wake settlement and return to the saved session.
 - [x] **LOCKSTEP** — The CLI reference links to the harness chapter's evidence, native scope, reproduction and pending status integration.
 - Commit: REASONBRAID-REPAIR-2321 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2322 | Retain exact DSH native events from the enrolled ACP owner
+- Behavior: The enrolled ACP owner's native child publishes bounded terminal metadata over a private inherited datagram channel. The owner checks attachment and exact session and retains the latest typed native turn. `dsh_wake.last_native_interruption` reports `CONTENT_REFUSED`, `INVALID_REQUEST` or `aborted` with its exact turn. The independent ACP outcome and existing listener lifecycle continue to work.
+- Limits: The checks used stock DSH 0.2.2-rc.5 with isolated loopback mail and provider fixtures. The report covers the enrolled ACP owner. Web, desktop and operator delivery retain separate scope.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The ACP result omitted the provider-specific class that the published native terminal event carries. The owned native child now exposes a dedicated, bounded metadata channel inside the same local owner process. [DSH turn outcome types](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/core/session/src/types.ts)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption` passed after rebuilding `rb`. It verified the exact refusal, an ignored foreign session error, the paired request error, cancellation, and retained native and ACP results through explicit close and transport EOF.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --lib mailbox::dsh_acp_owner::tests -- --test-threads=1` passed the exact lifecycle and prompt association controls. `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` passed on the linked stock ACP owner, including release on explicit close and preserved ownership through a disconnected transport.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document the native report fields and the current owner scope.
+- Commit: REASONBRAID-REPAIR-2322 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.1).

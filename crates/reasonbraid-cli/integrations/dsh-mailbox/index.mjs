@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { realpathSync, statSync } from "node:fs";
+import { fstatSync, realpathSync, statSync, writeSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { enableBrowserLifecycle } from "./browser-lifecycle.mjs";
 import { listenerLifecycle } from "./lifecycle.mjs";
@@ -128,6 +128,8 @@ export function apply(ctx, config) {
     const supervisor = supervisorBinding(binding, config, recover);
     if (recover || config.grant !== undefined) requirePrivateProfile(binding);
     const logger = ctx.logger("reasonbraid-mailbox");
+    const nativeEvents = supervisor?.interactive ? Number(process.env.REASONBRAID_DSH_ACP_EVENTS_FD) : NaN;
+    if (supervisor?.interactive) delete process.env.REASONBRAID_DSH_ACP_EVENTS_FD;
     let owner;
     let managedOwner;
     let opening = false;
@@ -136,6 +138,24 @@ export function apply(ctx, config) {
     let ordinaryIdle = false;
     let turn;
     let wake;
+
+    function reportNativeInterruption({ turn, reason }) {
+        if (!Number.isSafeInteger(nativeEvents) || nativeEvents < 3 || !Number.isSafeInteger(turn) || turn < 1) return;
+        let outcome;
+        if (reason.kind === "aborted") outcome = "aborted";
+        if (reason.kind === "error") {
+            if (reason.error?.code === "CONTENT_REFUSED") outcome = "content_refused";
+            if (reason.error?.code === "INVALID_REQUEST") outcome = "invalid_request";
+        }
+        if (!outcome) return;
+        try {
+            if (fstatSync(nativeEvents).isSocket()) {
+                writeSync(nativeEvents, JSON.stringify({ session: binding.session, turn, outcome }));
+            }
+        } catch {
+            logger.warn("ReasonBraid could not report the DSH terminal interruption.");
+        }
+    }
 
     function matchesAgent(agent) {
         return agent?.id === binding.session && agent.session.id === binding.session
@@ -197,6 +217,7 @@ export function apply(ctx, config) {
             ordinaryIdle = event.data.reason.kind === "completed";
             if (wake && wake.turn === event.data.turn) wake.outcome = event.data.reason.kind;
             turn = undefined;
+            reportNativeInterruption(event.data);
             break;
         case "approval/asked":
             admissionRevision += 1;

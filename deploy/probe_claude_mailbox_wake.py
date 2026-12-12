@@ -36,6 +36,7 @@ INPUT_LABELS = (
     ("Initial ordinary prompt", "ordinary"),
     ("Ordinary recovery", "ordinary"),
     ("Read the fixture greeting", "refusal"),
+    ("Read the HTTP error fixture", "http-error"),
 )
 MOD = r'''
 async function record($, name, value) {
@@ -162,6 +163,10 @@ def provider_fixture(*, resumed_history=None, approval_call=None):
                 position, label = 0, "approval-result"
             if position < 0:
                 requests.put("unrecognized fixture input")
+                self.send_error(400)
+                return
+            if label == "http-error":
+                requests.put(label)
                 self.send_error(400)
                 return
             if resumed_history is not None and label == "wake" and any(

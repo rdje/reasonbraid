@@ -285,9 +285,12 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
         def latest():
             return status()["dsh_wake"].get("last_interruption")
 
+        def latest_native():
+            return status()["dsh_wake"].get("last_native_interruption")
+
         with connected("terminal-interruption") as native:
             reopen(native)
-            require(latest() is None, "DSH reported an interruption before any prompt")
+            require(latest() is None and latest_native() is None, "DSH reported an interruption before any prompt")
             failure = native.prompt("Read the fixture greeting.")
             provider_request(requests, "refusal")
             reply = native.response(failure)
@@ -297,6 +300,28 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
             require(retained and retained.keys() == {"outcome", "observed_at", "source"}
                     and retained["outcome"] == "internal_error" and retained["source"] == "session/prompt",
                     "The listener failed to retain the redacted ACP error")
+            refused = latest_native()
+            require(refused and refused.keys() == {"outcome", "turn", "observed_at", "source", "code"}
+                    and refused["source"] == "turn/end" and refused["code"] == "CONTENT_REFUSED",
+                    "The owned DSH session did not retain the native refusal code")
+
+            def provider_error():
+                pending = native.prompt("Read the HTTP error fixture.")
+                provider_request(requests, "http-error")
+                reply = native.response(pending)
+                require(reply.get("error", {}).get("code") == -32603, "Expected the generic ACP HTTP error")
+
+            foreign = native.call("session/new", scope)["sessionId"]
+            native.session = foreign
+            provider_error()
+            native.call("session/close", {"sessionId": foreign})
+            native.session = session
+            require(latest_native() == refused, "A foreign native turn changed the owned interruption")
+            provider_error()
+            error = latest_native()
+            require(error and error["code"] == "INVALID_REQUEST" and error["turn"] > refused["turn"],
+                    "The native terminal record lost the distinct HTTP failure")
+            retained = latest()
 
             pending = native.prompt("Hold for message")
             provider_request(requests, "busy")
@@ -311,10 +336,14 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
             finally:
                 interruption.set()
             retained = latest()
+            aborted = latest_native()
             require(retained and retained["outcome"] == "cancelled", "The listener lost the exact cancellation")
+            require(aborted and aborted["outcome"] == "aborted" and aborted["turn"] > error["turn"]
+                    and "code" not in aborted, "The native cancellation replaced a provider code with the wrong state")
             native.call("session/close", {"sessionId": session})
             wait_for(lambda: released(registration), "release of the listener after explicit ACP close")
         require(latest() == retained, "Explicit close or transport EOF changed the final interruption")
+        require(latest_native() == aborted, "Explicit close or transport EOF changed the native interruption")
         return
 
     with connected("transport-loss") as native:
@@ -627,7 +656,7 @@ def main():
         print("DSH ACP FRONTEND: profile held recovery until its client resumed the exact session, then woke it")
         return
     if args.owner_interruption:
-        print("DSH ACP OWNER: exact prompt error and cancellation retained through explicit close and EOF")
+        print("DSH ACP OWNER: native refusal, HTTP error and cancellation remained exact through close and EOF")
         return
     if args.owner_lifecycle:
         print("DSH ACP OWNER: exact close released the listener, exact resume returned queued mail, and EOF preserved ownership")

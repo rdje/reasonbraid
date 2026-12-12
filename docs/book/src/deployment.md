@@ -101,7 +101,9 @@ The paired Pi terminal uses its existing owner process to record final
 [Pi listener status](cli.md#follow-a-managed-worker-in-pi)
 
 The enrolled DSH ACP owner records correlated prompt interruptions in
-`dsh_wake.last_interruption`.
+`dsh_wake.last_interruption`. Its native child also sends the exact paired
+terminal turn and typed outcome through a private channel. The owner retains
+that result in `dsh_wake.last_native_interruption`.
 [DSH listener status](harness-events.md#read-a-paired-dsh-prompt-interruption)
 
 ### How the host observes policy stops

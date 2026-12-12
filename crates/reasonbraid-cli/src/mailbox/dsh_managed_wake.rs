@@ -295,6 +295,9 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     if let Some(interruption) = dsh_acp_owner::interruption_status(path, &setup.session) {
         observation["last_interruption"] = interruption;
     }
+    if let Some(interruption) = dsh_acp_owner::native_events::status(path, &setup.session) {
+        observation["last_native_interruption"] = interruption;
+    }
     Ok(Some(observation))
 }
 
@@ -331,10 +334,8 @@ pub async fn run_dsh_acp_owner(
         session: &setup.session,
         native,
     };
-    let child = Supervisor::command(cfg, &api, &path, &setup, Connection::Frontend)?
-        .spawn()
-        .map_err(|error| CliError::state(format!("Could not start the DSH ACP owner: {error}")))?;
-    owner.relay(child).await?;
+    let command = Supervisor::command(cfg, &api, &path, &setup, Connection::Frontend)?;
+    owner.relay(command).await?;
     Ok(String::new())
 }
 
@@ -527,6 +528,7 @@ impl Supervisor {
             .env("DSH_HOME", root.join(&setup.dsh_home))
             .env("REASONBRAID_CLI_STATE", root.join(&cfg.state_dir))
             .env("REASONBRAID_DSH_SUPERVISOR_BINDING", binding.to_string())
+            .env_remove("REASONBRAID_DSH_ACP_EVENTS_FD")
             .env("TMPDIR", &temporary)
             .env("TMP", &temporary)
             .env("TEMP", &temporary)

@@ -16,9 +16,11 @@ use std::{
 };
 use tokio::{
     io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
-    process::{Child, ChildStdin},
+    process::{ChildStdin, Command},
     sync::mpsc,
 };
+
+pub(super) mod native_events;
 
 const LAST_INTERRUPTION: &str = "dsh-acp-interruption";
 
@@ -222,7 +224,27 @@ impl Owner<'_> {
         Ok(())
     }
 
-    pub(super) async fn relay(self, mut child: Child) -> Result<(), CliError> {
+    fn observe_native(&self, lifecycle: &Mutex<Lifecycle>, frame: &[u8]) {
+        let attached = lifecycle.lock().expect("DSH ACP lifecycle lock").attached;
+        if attached {
+            if let Err(error) = native_events::retain(self.path, self.session, frame) {
+                eprintln!("ReasonBraid could not retain the DSH native interruption: {error}");
+            }
+        }
+    }
+
+    pub(super) async fn relay(self, mut command: Command) -> Result<(), CliError> {
+        let mut events = match native_events::channel(&mut command) {
+            Ok(receiver) => Some(receiver),
+            Err(error) => {
+                eprintln!("ReasonBraid could not open the DSH native event channel: {error}");
+                None
+            }
+        };
+        let mut child = command.spawn().map_err(|error| {
+            CliError::state(format!("Could not start the DSH ACP owner: {error}"))
+        })?;
+        drop(command);
         let input = child
             .stdin
             .take()
@@ -240,6 +262,7 @@ impl Owner<'_> {
             self.session.into(),
             self.cwd.into(),
         ));
+        let mut frame = [0; native_events::FRAME_BYTES];
         let relayed: Result<(), CliError> = async {
             let mut input_finished = false;
             loop {
@@ -248,7 +271,23 @@ impl Owner<'_> {
                         input_finished = true;
                         result.map_err(|error| CliError::state(format!("DSH ACP input relay: {error}")))??;
                     }
+                    event = native_events::receive(events.as_ref(), &mut frame) => {
+                        match event {
+                            Ok(size) => self.observe_native(&lifecycle, &frame[..size]),
+                            Err(error) => {
+                                events = None;
+                                eprintln!("ReasonBraid lost the DSH native event channel: {error}");
+                            }
+                        }
+                    }
                     line = outgoing.next_line() => {
+                        if let Some(receiver) = &events {
+                            // Native settlement can already be queued when the ACP reply arrives.
+                            for _ in 0..8 {
+                                let Ok(size) = receiver.try_recv(&mut frame) else { break; };
+                                self.observe_native(&lifecycle, &frame[..size]);
+                            }
+                        }
                         let Some(line) = line.map_err(wire_error)? else { break; };
                         let observation = lifecycle.lock().expect("DSH ACP lifecycle lock").response(&line);
                         if let Some(observation) = observation {

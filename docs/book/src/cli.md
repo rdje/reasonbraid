@@ -2581,8 +2581,8 @@ the command. When present, `codex_wake`, `claude_terminal`, `claude_wake`,
 worker can receive mail while its native wake profile is still missing.
 For `dsh_wake.last_interruption`, see
 [Read a paired DSH prompt interruption](harness-events.md#read-a-paired-dsh-prompt-interruption).
-The [native DSH control](harness-events.md#compare-dsh-native-interruption-events)
-documents the finer error codes available on the harness event stream.
+The [native DSH status](harness-events.md#compare-dsh-native-interruption-events)
+documents `dsh_wake.last_native_interruption` and its exact terminal codes.
 
 ```json
 {

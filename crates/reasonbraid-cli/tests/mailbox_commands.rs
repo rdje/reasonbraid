@@ -5175,12 +5175,40 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         serde_json::from_str::<Value>(&out).unwrap()["state"],
         "busy"
     );
+    first
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(b"error\n")
+        .await
+        .unwrap();
+    let interruption = tokio::time::timeout(Duration::from_secs(8), async {
+        loop {
+            let observation = status().await["pi_wake"]["last_interruption"].clone();
+            if observation["outcome"] == "error" {
+                break observation;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(interruption["source"], "agent_settled");
+    assert!(interruption["observed_at"].is_string());
+    first
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(b"0123456789abcdefaborted\n")
+        .await
+        .unwrap();
     drop(first.stdin.take());
     assert!(tokio::time::timeout(Duration::from_secs(8), first.wait())
         .await
         .unwrap()
         .unwrap()
         .success());
+    assert_eq!(status().await["pi_wake"]["last_interruption"], interruption);
     let (ok, out, err) = invoke(root, &owner).await;
     assert!(ok, "{err}");
     assert_eq!(
@@ -5188,6 +5216,20 @@ async fn host_connect_installs_a_pi_grant_for_only_the_exact_session() {
         "held"
     );
     let mut interrupted = claim().await;
+    interrupted
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(b"aborted\n")
+        .await
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(8), async {
+        while status().await["pi_wake"]["last_interruption"]["outcome"] != "aborted" {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .unwrap();
     interrupted.kill().await.unwrap();
     // Keep this test process alive as the original parent while a different
     // direct parent attempts the same lease through a supervised shell.

@@ -89,6 +89,10 @@ A paired Kimi Code watcher retains the current launch's `StopFailure` event
 as `harness.last_failure` while it continues to report current liveness.
 [Kimi Code listener status](cli.md#observe-a-kimi-code-terminal)
 
+The paired Pi terminal uses its existing owner process to record final
+`error` and `aborted` outcomes in `pi_wake.last_interruption`.
+[Pi listener status](cli.md#follow-a-managed-worker-in-pi)
+
 ### How the host observes policy stops
 
 The managed mailbox worker observes an approved Codex pairing

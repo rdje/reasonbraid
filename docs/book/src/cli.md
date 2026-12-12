@@ -3174,10 +3174,23 @@ PATH="$PWD/target/debug:$PATH" pi \
 ```
 
 Pi reads the worker's local display feed and renders notices between turns.
-Its follower makes no mailbox requests. Closing Pi closes only that display.
-The managed worker keeps the role connected independently. Use the same
+The managed worker keeps the role connected independently of display-only
+clients. An intentional quit from a paired Pi terminal releases its exact
+listener. Reopening that session can restore the listener. Use the same
 `quiet`, `normal` and `verbose` settings as for a Pi-owned listener.
 This mode was verified with idle Pi 1.8.0 terminal and RPC sessions.
+
+An owned terminal can also report its latest settled `error` or `aborted`.
+Read `pi_wake.last_interruption` with the saved role.
+
+```bash
+rb mailbox listener status --stream --harness --as reasonbraid-pi
+```
+
+The report contains `outcome`, `observed_at` and `source`. It remains
+readable after quit for the same paired session. The source is
+`agent_settled` and the provider cause remains unknown.
+[Pi extension lifecycle](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled)
 
 ###### Attach the managed display without quitting Pi
 

@@ -20,6 +20,8 @@
     category or a settled main-session refusal through its configured hooks.
     A paired Kimi Code terminal can publish its observed turn failure through
     its native lifecycle hook.
+    The Pi terminal's existing owner process records its final interruption
+    outcome for the paired session.
     The managed mailbox worker can also observe paired Codex turn metadata.
     Its policy-stop observer records newly discovered stops in a private
     ledger. With an approved operator, the worker can deliver pending

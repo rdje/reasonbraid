@@ -48,6 +48,23 @@ class MailboxFixture(http.server.BaseHTTPRequestHandler):
         self.wfile.write(encoded)
 
     def do_POST(self):
+        scenario = getattr(self.server, "model_scenario", None)
+        if self.path.partition("?")[0] == "/v1/chat/completions" and scenario:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.server.model_contact.set()
+            if scenario == "abort":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                self.server.closed.wait(15)
+                return
+            payload = b'{"error":{"type":"invalid_request_error","message":"isolated fixture error"}}'
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if self.path != "/v1/enrollments":
             self.send_error(404)
             return
@@ -149,7 +166,7 @@ def terminal(args, env, transcript_path, *, cwd=ROOT):
             os.close(master)
 
 
-def run_probe(server, directory, rb, pi, *, check_catalog=False):
+def run_probe(server, directory, rb, pi, *, check_catalog=False, terminal_failure=False):
     base = f"http://127.0.0.1:{server.server_port}"
     state = directory / "cli"
     state.mkdir(mode=0o700)
@@ -215,7 +232,7 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False):
         return result.stdout
 
     def status():
-        return json.loads(cli("listener", "status", "--stream", "--owner", "--as", ROLE_NAME))
+        return json.loads(cli("listener", "status", "--stream", "--owner", "--harness", "--as", ROLE_NAME))
 
     def inspect_catalog(expected=SESSION_ID):
         catalog = directory / "host-mailboxes.json"
@@ -268,6 +285,25 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False):
             assert inspect_catalog() == running_health and ready() == first
         with terminal(args, env, directory / "first.tty") as first_pi:
             wait_for(lambda: observed("session_start", "startup"), "the original Pi startup", first_pi)
+            if terminal_failure:
+                first_pi.send("Read the fixture greeting.")
+                failure = wait_for(lambda: status()["pi_wake"].get("last_interruption"),
+                                   "the settled Pi failure observation", first_pi)
+                assert failure.keys() == {"outcome", "observed_at", "source"}
+                assert failure["outcome"] == "error" and failure["source"] == "agent_settled"
+                assert server.model_contact.is_set(), "Pi did not reach the isolated failure provider"
+                server.model_contact.clear()
+                server.model_scenario = "abort"
+                first_pi.send("Read the second fixture greeting.")
+                wait_for(server.model_contact.is_set, "the second fixture request starting", first_pi)
+                os.write(first_pi.master, b"\x1b")
+
+                def aborted():
+                    entry = status()["pi_wake"].get("last_interruption", {})
+                    return entry if entry.get("outcome") == "aborted" else None
+
+                interruption = wait_for(aborted, "the settled Pi cancellation", first_pi)
+                assert interruption["source"] == "agent_settled"
             if check_catalog:
                 assert inspect_catalog() == running_health and ready() == first
                 pause_at_idle("pi", SESSION_ID, first)
@@ -277,6 +313,10 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False):
             assert observed("session_shutdown", "quit") == 1
         wait_for(lambda: stopped(first), "the original listener releasing its lock")
         print("Native /quit released the exact listener and retained its exit registration.", flush=True)
+        if terminal_failure:
+            assert status()["pi_wake"]["last_interruption"] == interruption
+            print("PI-TERMINAL-FAILURE: the paired owner distinguished error from abort and retained the outcome after quit.", flush=True)
+            return
         if check_catalog:
             assert inspect_catalog() == (False, "absent", "matching", "expected_session_exit")
             assert inspect_catalog(str(uuid.uuid4())) == (False, "absent", "mismatched", "different_session_exit")
@@ -307,7 +347,9 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalog-health", action="store_true", help="inspect host catalog health during the native lifecycle")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--catalog-health", action="store_true", help="inspect host catalog health during the native lifecycle")
+    mode.add_argument("--terminal-failure", action="store_true", help="verify the paired terminal reports a settled provider error")
     args = parser.parse_args()
     rb = ROOT / "target/debug/rb"
     pi = shutil.which("pi")
@@ -318,12 +360,14 @@ def main():
     print(f"Probe diagnostics: {directory.relative_to(ROOT)}", flush=True)
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), MailboxFixture) as server:
         server.waiting = None
+        server.model_scenario = "error" if args.terminal_failure else None
+        server.model_contact = threading.Event()
         server.closed = threading.Event()
         server.diagnostics = directory / "mailbox.log"
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            run_probe(server, directory, rb, pi, check_catalog=args.catalog_health)
+            run_probe(server, directory, rb, pi, check_catalog=args.catalog_health, terminal_failure=args.terminal_failure)
         finally:
             server.closed.set()
             server.shutdown()

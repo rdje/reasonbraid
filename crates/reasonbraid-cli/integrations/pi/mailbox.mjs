@@ -127,7 +127,12 @@ async function acquireOwner(ctx, role, env, onLost, launch) {
         const isCurrent = (current) => !stopping && child.exitCode === null && child.signalCode === null
             && current.cwd === cwd && current.sessionManager.getSessionId() === session
             && current.sessionManager.getSessionFile() === file;
-        return { state, closedEntry, release, binding, isCurrent, env };
+        const recordInterruption = (current, outcome) => {
+            if (isCurrent(current) && child.stdin.writable) {
+                child.stdin.write(`${outcome}\n`);
+            }
+        };
+        return { state, closedEntry, release, binding, isCurrent, recordInterruption, env };
     }
     await release();
     return { state: state === "held" ? "unavailable" : state };
@@ -189,9 +194,24 @@ export default function reasonBraidMailbox(pi, settings = {}) {
         description: "Show activity from an existing managed ReasonBraid listener.",
     });
 
-    const wake = createMailboxWake(pi, settings.wake);
     let active;
     let nativeOwner;
+    let interruption;
+    pi.on("agent_start", () => { interruption = undefined; });
+    pi.on("session_tree", () => { interruption = undefined; });
+    pi.on("agent_end", (event, ctx) => {
+        if (!nativeOwner?.isCurrent(ctx)) return;
+        const assistant = event.messages?.findLast((message) => message.role === "assistant");
+        const outcome = assistant?.stopReason;
+        interruption = outcome === "error" || outcome === "aborted" ? outcome : undefined;
+    });
+    pi.on("agent_settled", (event, ctx) => {
+        const outcome = event.aborted === true ? "aborted" : interruption;
+        interruption = undefined;
+        if (outcome) nativeOwner?.recordInterruption(ctx, outcome);
+    });
+
+    const wake = createMailboxWake(pi, settings.wake);
     pi.on("session_start", async (event, ctx) => {
         if (!ctx.hasUI || active) {
             return;

@@ -52537,8 +52537,8 @@ silently promoted.
                                 Focused controls verified stale liveness,
                                 exact replay and mismatched launch/session.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2`
-                              Status: `pending` — retain a paired Pi settlement failure.
-                              Owner: engineering, Pi extension lifecycle and listener status.
+                              Status: `done` — verified paired Pi error and abort reporting.
+                              Owner: engineering, REASONBRAID-REPAIR-2315 after clean `03a61ec95`.
                               Acceptance: qualify Pi's public terminal
                                 settlement and preserve the source's
                                 observed failure or abort distinction.
@@ -52546,6 +52546,12 @@ silently promoted.
                                 exact paired session, omit conversation
                                 content, and keep an unreported cause
                                 unknown.
+                              Evidence: stock Pi 1.8.0 and the linked
+                                lease retained the settled provider
+                                error and a user abort with wake paused.
+                                An explicit quit preserved the outcome.
+                                The focused lease test rejected a foreign
+                                owner and overlong control content.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3`
                               Status: `pending` — retain exact DSH terminal refusal or failure evidence.
                               Owner: engineering, the owned DSH ACP connection and listener status.
@@ -58409,7 +58415,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2` | `pending` | Qualify and retain the exact paired Pi settlement failure. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3` | `pending` | Qualify and retain a definitive DSH ACP refusal or terminal error. |
+| 1policy15 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2` | `done` | Verified the paired Pi terminal's distinct error and abort outcomes through quit. |
 | 1policy14 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1` | `done` | Verified the Kimi terminal failure record through a later turn, stale liveness and exit. |
 | 1policy13 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2` | `done` | Verified failed-attempt usage and settlement through both direct and proven outcomes. |
 | 1policy12 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1` | `done` | Verified Claude cache-inclusive input counts and conservative treatment of invalid receipts. |
@@ -107534,3 +107541,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands host_connect_enrolls_and_reuses_the_listener -- --exact --test-threads=1` passed with wrong session and launch, absent and explicit turn identity, older reports, same-turn replay, stale liveness and final terminal state. The status omitted provider diagnostic text.
 - [x] **LOCKSTEP** — The CLI reference, harness evidence table, deployment guide and process description document the retained event and its source coverage.
 - Commit: REASONBRAID-REPAIR-2314 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2315 | Retain settled Pi errors and aborts from the paired terminal
+- Behavior: The Pi extension projects the final assistant error or abort at `agent_settled` through its existing exact terminal owner. `pi_wake.last_interruption` supplies the outcome, observation time and event source for the paired session. The report remains readable after an intentional quit.
+- Limits: The stock Pi 1.8.0 probe used a loopback provider with wake paused. This report is scoped to an exact native session lease. The provider policy cause and operator delivery remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The extension tracked ordinary settlement for wake admission and the owner pipe held the lease. Neither had retained the terminal interruption for listener status. `agent_end` can precede automatic follow-up work. [Pi extension lifecycle](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py --terminal-failure` passed. The stock terminal reached the isolated provider, reported its final `error`, then cancelled a separate fixture request and reported `aborted`. Native `/quit` released the exact listener and retained the outcome.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands host_connect_installs_a_pi_grant_for_only_the_exact_session -- --exact --test-threads=1` passed with a wrong file and parent, a competing lease, valid interruption controls, and an overlong control whose suffix resembled a valid signal. The lease and last valid observation survived the malformed control.
+- [x] **LOCKSTEP** — The CLI reference gives the query, explains paired quit behavior and names the report fields. The deployment, harness and process descriptions record its scope.
+- Commit: REASONBRAID-REPAIR-2315 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2).

@@ -22,13 +22,29 @@ use recovery::Recovery;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
-    io::{self, Write},
+    io::{self, BufRead, Read, Write},
     path::{Path, PathBuf},
 };
 
 const CONFIG: &str = "pi-managed-wake";
 const HEALTH: &str = "pi-launcher";
 const LAST_OWNER: &str = "last-owner";
+const LAST_INTERRUPTION: &str = "pi-terminal-interruption";
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum InterruptionKind {
+    Error,
+    Aborted,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Interruption {
+    session: String,
+    outcome: InterruptionKind,
+    observed_at: UtcTimestamp,
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -295,6 +311,24 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
     if let Ok(Some(launch)) = wake_launcher_health::observe(path, HEALTH) {
         observation["launcher"] = json!(launch);
     }
+    let interruption =
+        MailboxRecord::read_current(&path.join(LAST_INTERRUPTION)).and_then(|bytes| {
+            bytes
+                .map(|bytes| {
+                    serde_json::from_slice::<Interruption>(&bytes)
+                        .map_err(|_| CliError::state("Invalid retained Pi interruption.".into()))
+                })
+                .transpose()
+        });
+    match interruption {
+        Ok(Some(saved)) if saved.session == setup.session => {
+            observation["last_interruption"] = json!({
+                "outcome": saved.outcome, "observed_at": saved.observed_at, "source": "agent_settled",
+            });
+        }
+        Err(_) => observation["last_interruption"] = json!({"state":"unavailable"}),
+        Ok(_) => {}
+    }
     Ok(Some(observation))
 }
 
@@ -392,9 +426,53 @@ pub fn hold_owner(
     // Keep an exact witness after the lease is released, even between supervisor polls.
     let _ =
         MailboxRecord::open(&owner_path.join(LAST_OWNER)).and_then(|record| record.publish(&bytes));
-    io::copy(&mut io::stdin().lock(), &mut io::sink()).map_err(owner_pipe_error)?;
+    observe_owner_interruptions(io::stdin().lock(), &path, &setup.session)?;
     owner.publish(b"null")?;
     Ok(String::new())
+}
+
+fn observe_owner_interruptions(
+    mut input: impl BufRead,
+    path: &Path,
+    session: &str,
+) -> Result<(), CliError> {
+    let mut frame = Vec::new();
+    let mut discarding = false;
+    while input
+        .by_ref()
+        .take(16)
+        .read_until(b'\n', &mut frame)
+        .map_err(owner_pipe_error)?
+        != 0
+    {
+        let complete = frame.ends_with(b"\n");
+        if !discarding && complete {
+            let outcome = match frame.as_slice() {
+                b"error\n" => Some(InterruptionKind::Error),
+                b"aborted\n" => Some(InterruptionKind::Aborted),
+                _ => None,
+            };
+            if let Some(outcome) = outcome {
+                let interruption = Interruption {
+                    session: session.into(),
+                    outcome,
+                    observed_at: UtcTimestamp::now(),
+                };
+                if let Err(error) = publish_interruption(path, &interruption) {
+                    eprintln!("ReasonBraid could not retain the Pi interruption: {error}");
+                }
+            }
+        }
+        discarding = !complete;
+        frame.clear();
+    }
+    Ok(())
+}
+
+fn publish_interruption(path: &Path, interruption: &Interruption) -> Result<(), CliError> {
+    let bytes = serde_json::to_vec(interruption)
+        .map_err(|_| CliError::state("Could not encode the native Pi interruption.".into()))?;
+    MailboxRecord::open_with_observers(&path.join(LAST_INTERRUPTION))?.publish(&bytes)
 }
 
 fn retained_owner(bytes: Option<Vec<u8>>) -> Result<Option<ChildIdentity>, CliError> {

@@ -1700,6 +1700,56 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
         "--task",
         "TASK.1",
     ];
+    let respond = |turns: Vec<Value>| {
+        let daemon = &daemon;
+        let thread = &thread;
+        let worktree = &fixture.0;
+        async move {
+            let (stream, _) = daemon.accept().await.unwrap();
+            let mut socket = accept_async(stream).await.unwrap();
+            let initialize = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(initialize.to_text().unwrap()).unwrap()["method"],
+                "initialize"
+            );
+            socket
+                .send(Message::text(r#"{"id":1,"result":{}}"#))
+                .await
+                .unwrap();
+            let initialized = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                initialized.to_text().unwrap(),
+                r#"{"method":"initialized"}"#
+            );
+            let request = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(request.to_text().unwrap()).unwrap(),
+                json!({
+                    "id":2,"method":"thread/read","params":{"threadId":thread,"includeTurns":false}
+                })
+            );
+            socket
+                .send(Message::text(
+                    json!({"id":2,"result":{"thread":{"id":thread,"cwd":worktree,"status":{"type":"systemError"}}}}).to_string(),
+                ))
+                .await
+                .unwrap();
+            let request = socket.next().await.unwrap().unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(request.to_text().unwrap()).unwrap(),
+                json!({
+                    "id":3,"method":"thread/turns/list","params":{"threadId":thread,"itemsView":"notLoaded","limit":20}
+                })
+            );
+            socket
+                .send(Message::text(
+                    json!({"id":3,"result":{"data":turns}}).to_string(),
+                ))
+                .await
+                .unwrap();
+            assert!(!matches!(socket.next().await, Some(Ok(Message::Text(_)))));
+        }
+    };
 
     let first = uuid::Uuid::now_v7().to_string();
     let second = uuid::Uuid::now_v7().to_string();
@@ -1741,56 +1791,16 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
         if let Some(wait) = wait {
             args.extend(["--wait-seconds", wait]);
         }
-        let respond = async |status: &str| {
-            let (stream, _) = daemon.accept().await.unwrap();
-            let mut socket = accept_async(stream).await.unwrap();
-            let initialize = socket.next().await.unwrap().unwrap();
-            assert_eq!(
-                serde_json::from_str::<Value>(initialize.to_text().unwrap()).unwrap()["method"],
-                "initialize"
-            );
-            socket
-                .send(Message::text(r#"{"id":1,"result":{}}"#))
-                .await
-                .unwrap();
-            let initialized = socket.next().await.unwrap().unwrap();
-            assert_eq!(
-                initialized.to_text().unwrap(),
-                r#"{"method":"initialized"}"#
-            );
-            let request = socket.next().await.unwrap().unwrap();
-            assert_eq!(
-                serde_json::from_str::<Value>(request.to_text().unwrap()).unwrap(),
-                json!({
-                    "id":2,"method":"thread/read","params":{"threadId":thread,"includeTurns":false}
-                })
-            );
-            socket.send(Message::text(json!({"id":2,"result":{"thread":{"id":thread,"cwd":fixture.0,"status":{"type":"systemError"}}}}).to_string())).await.unwrap();
-            let request = socket.next().await.unwrap().unwrap();
-            assert_eq!(
-                serde_json::from_str::<Value>(request.to_text().unwrap()).unwrap(),
-                json!({
-                    "id":3,"method":"thread/turns/list","params":{"threadId":thread,"itemsView":"notLoaded","limit":20}
-                })
-            );
-            socket
-                .send(Message::text(
-                    json!({"id":3,"result":{"data":[{
-                        "id":turn,"status":status,"items":[],
-                        "completedAt": (status != "inProgress").then_some(1700000000),
-                        "error": (status == "failed").then(|| json!({
-                            "codexErrorInfo":error,"message":"private original diagnostic"
-                        }))
-                    }]}})
-                    .to_string(),
-                ))
-                .await
-                .unwrap();
-            assert!(!matches!(socket.next().await, Some(Ok(Message::Text(_)))));
-        };
         let metadata = async {
             for &status in statuses {
-                respond(status).await;
+                respond(vec![json!({
+                    "id":turn,"status":status,"items":[],
+                    "completedAt": (status != "inProgress").then_some(1700000000),
+                    "error": (status == "failed").then(|| json!({
+                        "codexErrorInfo":error,"message":"private original diagnostic"
+                    }))
+                })])
+                .await;
             }
         };
         let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(12), async {
@@ -1857,6 +1867,57 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
                 receipt["case"]["prior"],
                 json!({"case_id":case_id,"finding":"likely_false_positive"})
             );
+        }
+    }
+    let scan = [
+        "mailbox",
+        "session-state",
+        "reasonbraid-codex",
+        "--policy-stops",
+        "--json",
+    ];
+    let typed_stop = json!({
+        "id":own_turn,"status":"failed","items":[],"completedAt":1700000000,
+        "error":{"codexErrorInfo":"cyberPolicy","message":"private original diagnostic"}
+    });
+    let other_failure = json!({
+        "id":unrelated,"status":"failed","items":[],"error":{"codexErrorInfo":"usageLimitExceeded"}
+    });
+    let running = json!({"id":pending,"status":"inProgress","items":[]});
+    let mut previous = None;
+    for (turns, count) in [
+        (vec![other_failure.clone(), running.clone()], 0),
+        (
+            vec![running.clone(), other_failure.clone(), typed_stop.clone()],
+            1,
+        ),
+        (vec![typed_stop, running, other_failure], 1),
+    ] {
+        let scanned_turns = turns.len();
+        let ((ok, out, err), ()) = tokio::time::timeout(Duration::from_secs(8), async {
+            tokio::join!(
+                rb_with_input(&fixture, Some(&base), &scan, Some(&own_pairing)),
+                respond(turns)
+            )
+        })
+        .await
+        .unwrap();
+        assert!(ok, "{err}");
+        assert!(!out.contains(&thread) && !out.contains(&own_turn));
+        assert!(!out.contains("private original diagnostic"));
+        let reply: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(reply["scanned_turns"], scanned_turns);
+        assert_eq!(reply["harness"], "codex");
+        let stops = reply["policy_stops"].as_array().unwrap();
+        assert_eq!(stops.len(), count);
+        if let Some(stop) = stops.first() {
+            assert_eq!(stop["error"], "cyberPolicy");
+            assert_eq!(stop["completed_at_unix_s"], 1700000000);
+            assert_eq!(stop["stop_id"].as_str().unwrap().len(), 64);
+            if let Some(previous) = &previous {
+                assert_eq!(previous, stop);
+            }
+            previous = Some(stop.clone());
         }
     }
     drop(daemon);

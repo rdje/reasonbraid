@@ -133,6 +133,13 @@ turn from a successful one. A typed `cyberPolicy` error is a Codex stop that
 can be recorded and reported for review. See the [ReasonBraid review
 workflow](cli.md#review-a-codex-policy-stop).
 
+The paired session reader can discover recent typed policy stops through
+`thread/turns/list` with `itemsView: notLoaded`. It reads up to 20 retained
+turns and returns a stable identifier for each matching failed turn.
+This gives an independent host process evidence when the affected session
+cannot report its own status. [Codex App Server turn history](https://learn.chatgpt.com/docs/app-server#list-thread-turns),
+[published turn metadata schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json)
+
 ### Hooks and managed invocations
 
 Codex can run a configured command with a JSON payload or call a configured

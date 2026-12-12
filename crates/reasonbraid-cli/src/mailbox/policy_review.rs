@@ -1,10 +1,10 @@
 //! Host-local review evidence for an exact Codex stop and project task.
 
 use super::{
-    mailbox_identity, resolve_mailbox_peer_name, role_mailbox,
-    session::{read_review_turn, Pairing, ReviewTurn},
+    role_mailbox,
+    session::{read_review_turn, verify_pairing, Pairing, ReviewTurn},
 };
-use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef, StateFile};
+use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
 use reasonbraid_core::{AgentRoleId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -257,29 +257,6 @@ fn case_receipt(case: &Case) -> Value {
         "finding": finding,
         "prior": case.prior,
     })
-}
-
-async fn verify_pairing(
-    api: &ApiClient,
-    observer: &PrincipalRef,
-    peer: &str,
-    pairing: &Pairing,
-) -> Result<(), CliError> {
-    let verified = if pairing.role_id.to_string() == observer.id {
-        let current = mailbox_identity(api, &observer.id).await?;
-        current.principal_id == observer.id
-            && Some(current.tenant_id.as_str()) == observer.tenant.as_deref()
-            && current.name == peer
-    } else {
-        resolve_mailbox_peer_name(api, observer, peer).await? == pairing.role_id
-    };
-    if verified {
-        Ok(())
-    } else {
-        Err(CliError::usage(
-            "The resolved peer differs from the authorized pairing.".into(),
-        ))
-    }
 }
 
 async fn observe_turn(

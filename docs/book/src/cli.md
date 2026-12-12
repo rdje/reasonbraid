@@ -3673,6 +3673,31 @@ binding to recover any still-visible stop. Codex supplies at most the latest
 20 turns for each read. A continuous supervised collector, a trusted source
 of turn-to-task bindings, and automatic operator alerts remain planned.
 
+##### Find a typed Codex stop before a task is associated
+
+From an independent host process, use the rebuilt checkout CLI with
+the saved observer role and authorized pairing. The caller can observe
+its own enrolled role too.
+
+```bash
+rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --json \
+  < "$AUTHORIZED_PAIRING_INPUT"
+```
+
+The command reads up to 20 recent turns from the paired Codex thread
+and omits the turn items. Each failed turn with the typed `cyberPolicy`
+error produces a `policy_stops` entry. The entry includes `stop_id`,
+`error` and the harness completion time in `completed_at_unix_s` when
+available. Repeated reads of the same role, origin, thread and turn
+produce the same opaque ID. The output omits private identifiers and
+raw diagnostics.
+
+`scanned_turns` is the number of turns returned in the bounded page.
+An empty `policy_stops` array reports that the page had no matching
+failure. The stopped action remains subject to review. A supervised
+collector that retains observations and routes alerts remains planned.
+[Codex App Server turn history](https://learn.chatgpt.com/docs/app-server#list-thread-turns)
+
 ##### Alert the operator when Codex stops
 
 An unattended policy stop is a critical availability incident. The agent

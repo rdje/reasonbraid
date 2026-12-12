@@ -1,7 +1,7 @@
 //! Read metadata for one authorized role-to-Codex-session pairing.
 
-use super::{resolve_mailbox_peer_name, role_mailbox};
-use crate::{CliError, Config, StateFile};
+use super::{mailbox_identity, resolve_mailbox_peer_name, role_mailbox};
+use crate::{ApiClient, CliError, Config, PrincipalRef, StateFile};
 use async_tungstenite::{
     tokio::{client_async_with_config, TokioAdapter},
     tungstenite::{protocol::WebSocketConfig, Message},
@@ -11,7 +11,9 @@ use futures_util::StreamExt;
 use reasonbraid_core::{AgentRoleId, UtcTimestamp};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::{
+    collections::BTreeSet,
     fmt,
     io::{self, IsTerminal, Read},
     path::PathBuf,
@@ -25,6 +27,7 @@ pub(super) mod wake;
 
 const MAX_PAIRING_BYTES: u64 = 16 * 1024;
 const MAX_MESSAGE_BYTES: usize = 256 * 1024;
+const REVIEW_TURN_LIMIT: usize = 20;
 const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Deserialize, Serialize)]
@@ -51,6 +54,29 @@ impl Pairing {
         Uuid::parse_str(&self.thread_id).is_ok_and(|id| id.to_string() == self.thread_id)
             && self.workspace.is_absolute()
             && self.socket.is_absolute()
+    }
+}
+
+pub(super) async fn verify_pairing(
+    api: &ApiClient,
+    observer: &PrincipalRef,
+    peer: &str,
+    pairing: &Pairing,
+) -> Result<(), CliError> {
+    let verified = if pairing.role_id.to_string() == observer.id {
+        let current = mailbox_identity(api, &observer.id).await?;
+        current.principal_id == observer.id
+            && Some(current.tenant_id.as_str()) == observer.tenant.as_deref()
+            && current.name == peer
+    } else {
+        resolve_mailbox_peer_name(api, observer, peer).await? == pairing.role_id
+    };
+    if verified {
+        Ok(())
+    } else {
+        Err(CliError::usage(
+            "The resolved peer differs from the authorized pairing.".into(),
+        ))
     }
 }
 
@@ -281,13 +307,11 @@ async fn read_codex(pairing: &Pairing) -> Result<RuntimeState, Unavailable> {
     read_thread(&mut socket, pairing, 2).await?.state()
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[derive(Deserialize)]
 struct TurnPage {
     data: Vec<TurnMetadata>,
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct TurnMetadata {
@@ -298,7 +322,18 @@ struct TurnMetadata {
     error: Option<TurnFailure>,
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+impl TurnMetadata {
+    fn is_policy_stop(&self) -> bool {
+        self.status == "failed"
+            && self
+                .error
+                .as_ref()
+                .and_then(|error| error.codex_error_info.as_ref())
+                .and_then(Value::as_str)
+                == Some("cyberPolicy")
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct TurnFailure {
@@ -313,11 +348,7 @@ pub(super) enum ReviewTurn {
     PolicyStop(Option<i64>),
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(super) async fn read_review_turn(
-    pairing: &Pairing,
-    turn_id: &str,
-) -> Result<ReviewTurn, CliError> {
+async fn read_review_page(pairing: &Pairing) -> Result<TurnPage, CliError> {
     let read = async {
         let mut socket = connect_codex(pairing).await?;
         read_thread(&mut socket, pairing, 2).await?;
@@ -325,7 +356,7 @@ pub(super) async fn read_review_turn(
             &mut socket,
             3,
             "thread/turns/list",
-            json!({"threadId": pairing.thread_id, "itemsView": "notLoaded", "limit": 20}),
+            json!({"threadId": pairing.thread_id, "itemsView": "notLoaded", "limit": REVIEW_TURN_LIMIT}),
         )
         .await
     };
@@ -343,9 +374,24 @@ pub(super) async fn read_review_turn(
             ))
         }
     };
+    if page.data.len() > REVIEW_TURN_LIMIT || page.data.iter().any(|entry| !entry.items.is_empty())
+    {
+        return Err(CliError::Malformed(
+            "Expected bounded turn metadata without items.".into(),
+        ));
+    }
+    Ok(page)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) async fn read_review_turn(
+    pairing: &Pairing,
+    turn_id: &str,
+) -> Result<ReviewTurn, CliError> {
+    let page = read_review_page(pairing).await?;
     let mut matching = page.data.iter().filter(|turn| turn.id == turn_id);
     let turn = matching.next();
-    if matching.next().is_some() || page.data.iter().any(|entry| !entry.items.is_empty()) {
+    if matching.next().is_some() {
         return Err(CliError::Malformed(
             "Expected unique turn metadata without items.".into(),
         ));
@@ -353,17 +399,61 @@ pub(super) async fn read_review_turn(
     let Some(turn) = turn else {
         return Ok(ReviewTurn::NotListed);
     };
-    let error = turn
-        .error
-        .as_ref()
-        .and_then(|error| error.codex_error_info.as_ref())
-        .and_then(Value::as_str);
-    match (turn.status.as_str(), error) {
-        ("failed", Some("cyberPolicy")) => Ok(ReviewTurn::PolicyStop(turn.completed_at)),
-        ("completed" | "interrupted" | "failed", _) => Ok(ReviewTurn::Ended),
-        ("inProgress", _) => Ok(ReviewTurn::InProgress),
+    match turn.status.as_str() {
+        "failed" if turn.is_policy_stop() => Ok(ReviewTurn::PolicyStop(turn.completed_at)),
+        "completed" | "interrupted" | "failed" => Ok(ReviewTurn::Ended),
+        "inProgress" => Ok(ReviewTurn::InProgress),
         _ => Err(CliError::Malformed("Unsupported Codex turn status.".into())),
     }
+}
+
+/// Read recent typed policy stops through an authorized Codex pairing.
+pub async fn run_session_policy_stops(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    peer: &str,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    if selected_role.is_some_and(|name| !state.principals.contains_key(name)) {
+        return Err(CliError::usage(
+            "Choose a saved observing role name with --as.".into(),
+        ));
+    }
+    let pairing = Pairing::read()?;
+    let (api, observer) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    verify_pairing(&api, &observer, peer, &pairing).await?;
+    let page = read_review_page(&pairing).await?;
+    let mut ids = BTreeSet::new();
+    let mut stops = Vec::new();
+    for turn in &page.data {
+        if !ids.insert(&turn.id)
+            || !Uuid::parse_str(&turn.id).is_ok_and(|id| id.to_string() == turn.id)
+        {
+            return Err(CliError::Malformed(
+                "Expected unique Codex turn IDs in the policy observation.".into(),
+            ));
+        }
+        if turn.is_policy_stop() {
+            let identity = json!([api.base, pairing.role_id, pairing.thread_id, turn.id]);
+            let stop_id = format!("{:x}", Sha256::digest(identity.to_string()));
+            stops.push(json!({
+                "stop_id": stop_id,
+                "error": "cyberPolicy",
+                "completed_at_unix_s": turn.completed_at,
+            }));
+        }
+    }
+    crate::or_json(
+        &json!({
+            "harness": "codex",
+            "observed_at": UtcTimestamp::now().to_rfc3339_millis_utc(),
+            "scanned_turns": page.data.len(),
+            "policy_stops": stops,
+        }),
+        json_out,
+    )
 }
 
 async fn observe_codex(pairing: &Pairing) -> RuntimeState {

@@ -166,6 +166,9 @@ enum MailboxCommand {
         /// Saved observing role name. Defaults to the only saved role.
         #[arg(long)]
         as_: Option<String>,
+        /// Read recent typed Codex policy stops through the paired session.
+        #[arg(long)]
+        policy_stops: bool,
         /// Print the observation as JSON.
         #[arg(long)]
         json: bool,
@@ -2171,16 +2174,33 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             }
         },
         #[cfg(unix)]
-        Command::Mailbox(MailboxCommand::SessionState { peer, as_, json }) => {
-            reasonbraid_cli::mailbox::run_session_state(
-                cfg,
-                &state,
-                as_.as_deref(),
-                &peer,
-                json,
-                explicit_server,
-            )
-            .await
+        Command::Mailbox(MailboxCommand::SessionState {
+            peer,
+            as_,
+            policy_stops,
+            json,
+        }) => {
+            if policy_stops {
+                reasonbraid_cli::mailbox::run_session_policy_stops(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    &peer,
+                    json,
+                    explicit_server,
+                )
+                .await
+            } else {
+                reasonbraid_cli::mailbox::run_session_state(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    &peer,
+                    json,
+                    explicit_server,
+                )
+                .await
+            }
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::CheckIn { as_, json, command }) => {

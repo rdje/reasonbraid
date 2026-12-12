@@ -89,7 +89,7 @@ pub use pi_managed_wake::{
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
 #[cfg(unix)]
-pub use session::run_session_state;
+pub use session::{run_session_policy_stops, run_session_state};
 pub use wake::{run_wake_candidates, WakeCandidateQuery};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use wake_receipt::{

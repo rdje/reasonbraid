@@ -108,6 +108,10 @@ Desktop processes use the local reporter under their private profiles and
 retain the exact terminal result in `dsh_terminal.last_native_interruption`.
 [DSH listener status](harness-events.md#compare-dsh-native-interruption-events)
 
+The ACP owner keeps its typed refusals in a local history across closes and
+later launches. Read them with `rb mailbox listener dsh-refusals --as PEER`.
+[DSH ACP refusal history](harness-events.md#read-the-dsh-acp-refusal-history)
+
 ### How the host observes policy stops
 
 The managed mailbox worker observes an approved Codex pairing

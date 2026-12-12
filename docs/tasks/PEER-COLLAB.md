@@ -52740,7 +52740,7 @@ silently promoted.
                                     Listener status matched the native
                                     turn and refusal code after exit.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5`
-                            Status: `pending` — deliver verified DSH refusals through an approved operator route.
+                            Status: `active` — deliver verified DSH refusals through an approved operator route.
                             Owner: engineering, exact DSH refusal history and host delivery after terminal departure.
                             Reproduction: the paired frontend probes retain
                               the latest refused turn in local status.
@@ -52757,6 +52757,38 @@ silently promoted.
                             Timing: after paired failure reporting and
                               the remaining focused failure-accounting
                               qualification.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1`
+                              Status: `done` — verified exact DSH ACP refusal history through later launches.
+                              Owner: engineering, REASONBRAID-REPAIR-2327 after clean `c347b2e3c`.
+                              Acceptance: keep each paired refusal under a
+                                stable role, native session and turn ID.
+                                Read a legacy latest refusal and preserve
+                                the retained alerts across later errors,
+                                cancellation and a different ACP owner.
+                              Evidence: the linked stock ACP owner
+                                retained two exact refusals with their
+                                first timestamps. A legacy latest
+                                record kept its ID through another
+                                interruption. A refusal from a foreign
+                                session left history intact.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2`
+                              Status: `pending` — retain exact Web and Desktop refusal history.
+                              Owner: engineering, qualified frontend publications.
+                              Acceptance: preserve the first paired
+                                observation and deduplicate the same
+                                session and turn across owner paths.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.3`
+                              Status: `pending` — deliver an exact refusal to a separately approved DSH operator.
+                              Owner: engineering, operator routing and receipts.
+                              Acceptance: use the exact retained alert
+                                and same-tenant approval. Repeated delivery
+                                recovers the original message receipt.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.4`
+                              Status: `pending` — dispatch pending DSH refusal alerts through independent host recovery.
+                              Owner: engineering, host restart and recipient custody.
+                              Acceptance: deliver the retained alert
+                                after frontend and worker exit while
+                                preserving an intentional listener stop.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58612,7 +58644,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5` | `pending` | Retain and deliver exact DSH refusals through a separately approved operator route. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.2` | `pending` | Retain exact DSH Web and Desktop refusal history and deduplicate paired owner paths. |
+| 1policy27 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1` | `done` | Verified exact DSH ACP refusal history, legacy records and replay through later launches. |
 | 1policy26 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2` | `done` | Verified measured typed HTTP failures, zeroed results and absence of a terminal receipt after process loss. |
 | 1policy25 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.1` | `done` | Verified and retained complete per-model token counts after a Claude budget stop. |
 | 1policy24 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.5.2.2` | `done` | Verified the stock Desktop report matched the exact native refusal through app exit. |
@@ -107894,3 +107927,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same focused Cargo invocation selected with `cancel_kills_the_child_and_reports_best_effort` and with `budget_stop_uses_only_complete_per_model_dimensions` passed. A signal exit supplied neither terminal verdict. Budget-stop accounting kept its previously verified dimensions.
 - [x] **LOCKSTEP** — The adapter and budget chapters document the exact terminal fields, measured and unmeasured settlement and the reproducible process-loss control.
 - Commit: REASONBRAID-REPAIR-2326 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2327 | Retain exact DSH ACP refusal history
+- Behavior: The enrolled ACP owner retains a redacted exact refusal in a local history keyed by canonical role ID, native session and turn. The history preserves the first observed timestamp and is readable after the native and ACP sessions close. The local `dsh-refusals` command also reads an older installation's latest refusal with the same stable ID. A later interruption preserves that legacy refusal in history before replacing latest status.
+- Limits: History coverage in this slice is the enrolled ACP owner, verified with stock DSH 0.2.2-rc.5 and isolated mail and provider fixtures. Web and Desktop history and operator delivery retain their own owners.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Listener status retained only the newest native terminal outcome. Later typed errors or cancellation could replace the one refusal before an operator read it. The separate history preserves validated refusal metadata and keeps the existing latest-status representation.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -j 1 -p reasonbraid-cli --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-interruption` passed. The linked CLI read a legacy latest refusal with its original ID, recovered it through later error and cancellation, and retained two exact refusals after successive native owner exits.
+- [x] **NO REGRESSION** — The same stock control rejected a foreign session's refusal, preserved the existing ACP and native outcome shapes, and verified explicit close and EOF.
+- [x] **LOCKSTEP** — The CLI reference, harness catalog, deployment guide and process description document how to read the retained ACP history and its current scope.
+- Commit: REASONBRAID-REPAIR-2327 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.5.1).

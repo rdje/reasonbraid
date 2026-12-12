@@ -288,14 +288,25 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
         def latest_native():
             return status()["dsh_wake"].get("last_native_interruption")
 
-        with connected("terminal-interruption") as native:
-            reopen(native)
-            require(latest() is None and latest_native() is None, "DSH reported an interruption before any prompt")
+        def refusals():
+            result = subprocess.run([*base, "dsh-refusals", "--as", ROLE], cwd=workspace,
+                                    env=env, text=True, capture_output=True, timeout=8, check=True)
+            report = json.loads(result.stdout)
+            require(report["harness"] == "dsh", "The refusal report changed harness")
+            return report["alerts"]
+
+        def refuse(native):
             failure = native.prompt("Read the fixture greeting.")
             provider_request(requests, "refusal")
             reply = native.response(failure)
             require(reply.get("error", {}).get("code") == -32603,
                     "Stock DSH did not return the expected generic prompt error")
+
+        with connected("terminal-interruption") as native:
+            reopen(native)
+            require(latest() is None and latest_native() is None and refusals() == [],
+                    "DSH reported an interruption before any prompt")
+            refuse(native)
             retained = latest()
             require(retained and retained.keys() == {"outcome", "observed_at", "source"}
                     and retained["outcome"] == "internal_error" and retained["source"] == "session/prompt",
@@ -304,6 +315,17 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
             require(refused and refused.keys() == {"outcome", "turn", "observed_at", "source", "code"}
                     and refused["source"] == "turn/end" and refused["code"] == "CONTENT_REFUSED",
                     "The owned DSH session did not retain the native refusal code")
+            first = refusals()
+            require(len(first) == 1 and len(first[0]["alert_id"]) == 64
+                    and first[0]["session_id"] == session and first[0]["turn"] == refused["turn"]
+                    and first[0]["observed_at"] == refused["observed_at"]
+                    and first[0]["code"] == "CONTENT_REFUSED" and first[0]["source"] == "turn/end",
+                    "The first exact DSH refusal was missing from history")
+            histories = list((work / "mailbox").rglob("dsh-refusals"))
+            require(len(histories) == 1, "The fixture did not publish an exact refusal journal")
+            history_dir, = histories
+            history_dir.rename(history_dir.with_name("fixture-saved-refusal-history"))
+            require(refusals() == first, "A legacy latest refusal lost its identity or timestamp")
 
             def provider_error():
                 pending = native.prompt("Read the HTTP error fixture.")
@@ -313,10 +335,11 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
 
             foreign = native.call("session/new", scope)["sessionId"]
             native.session = foreign
-            provider_error()
+            refuse(native)
             native.call("session/close", {"sessionId": foreign})
             native.session = session
-            require(latest_native() == refused, "A foreign native turn changed the owned interruption")
+            require(latest_native() == refused and refusals() == first,
+                    "A foreign refusal changed the paired interruption or history")
             provider_error()
             error = latest_native()
             require(error and error["code"] == "INVALID_REQUEST" and error["turn"] > refused["turn"],
@@ -344,6 +367,17 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
             wait_for(lambda: released(registration), "release of the listener after explicit ACP close")
         require(latest() == retained, "Explicit close or transport EOF changed the final interruption")
         require(latest_native() == aborted, "Explicit close or transport EOF changed the native interruption")
+        require(refusals() == first, "A later error, cancellation or close removed the legacy refusal")
+        with connected("later-refusal") as native:
+            reopen(native)
+            refuse(native)
+            current = latest_native()
+            native.call("session/close", {"sessionId": session})
+        alerts = refusals()
+        require(current["turn"] > refused["turn"] and len(alerts) == 2 and alerts[0] == first[0]
+                and alerts[1]["turn"] == current["turn"] and alerts[1]["session_id"] == session
+                and alerts[1]["alert_id"] != first[0]["alert_id"] and refusals() == alerts,
+                "The next ACP launch did not preserve both exact refusal identities")
         return
 
     with connected("transport-loss") as native:
@@ -709,7 +743,7 @@ def main():
         print("DSH ACP FRONTEND: profile held recovery until its client resumed the exact session, then woke it")
         return
     if args.owner_interruption:
-        print("DSH ACP OWNER: native refusal, HTTP error and cancellation remained exact through close and EOF")
+        print("DSH ACP OWNER: exact refusal history and native outcomes survived close, EOF and a later launch")
         return
     if args.owner_lifecycle:
         print("DSH ACP OWNER: exact close released the listener, exact resume returned queued mail, and EOF preserved ownership")

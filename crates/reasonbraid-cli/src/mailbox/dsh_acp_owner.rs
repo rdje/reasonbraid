@@ -181,6 +181,7 @@ pub(super) struct Owner<'a> {
     pub cfg: &'a Config,
     pub state: &'a StateFile,
     pub role: &'a str,
+    pub role_id: &'a str,
     pub explicit_server: bool,
     pub path: &'a Path,
     pub cwd: &'a Path,
@@ -227,7 +228,8 @@ impl Owner<'_> {
     fn observe_native(&self, lifecycle: &Mutex<Lifecycle>, frame: &[u8]) {
         let attached = lifecycle.lock().expect("DSH ACP lifecycle lock").attached;
         if attached {
-            if let Err(error) = native_events::retain(self.path, self.session, frame) {
+            if let Err(error) = native_events::retain(self.path, self.role_id, self.session, frame)
+            {
                 eprintln!("ReasonBraid could not retain the DSH native interruption: {error}");
             }
         }

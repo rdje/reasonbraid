@@ -609,6 +609,8 @@ enum MailboxListenerCommand {
         #[arg(long)]
         deliver: Option<String>,
     },
+    /// List this role's retained DSH ACP refusal alerts as JSON.
+    DshRefusals,
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2591,6 +2593,16 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 explicit_server,
             ),
         },
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command: MailboxListenerCommand::DshRefusals,
+        }) => reasonbraid_cli::mailbox::list_dsh_refusals(
+            cfg,
+            &state,
+            as_.as_deref(),
+            explicit_server,
+        ),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

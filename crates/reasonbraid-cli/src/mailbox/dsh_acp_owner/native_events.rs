@@ -8,6 +8,8 @@ use serde_json::{json, Value};
 use std::{future, io, os::fd::AsRawFd, os::unix::net, path::Path};
 use tokio::{net::UnixDatagram, process::Command};
 
+mod refusals;
+
 pub(in crate::mailbox) const FRAME_BYTES: usize = 1024;
 const RECORD: &str = "dsh-native-interruption";
 const EVENTS_FD: &str = "REASONBRAID_DSH_ACP_EVENTS_FD";
@@ -104,21 +106,26 @@ fn decode(bytes: &[u8]) -> Result<Retained, CliError> {
         .map_err(|_| CliError::state("Invalid retained DSH native interruption.".into()))
 }
 
-pub(super) fn retain(path: &Path, session: &str, frame: &[u8]) -> Result<(), CliError> {
+pub(super) fn retain(path: &Path, role: &str, session: &str, frame: &[u8]) -> Result<(), CliError> {
     let Some(event) = parse(frame).filter(|event| event.session == session) else {
         return Ok(());
     };
     let record = MailboxRecord::open_with_observers(&path.join(RECORD))?;
-    if let Some(bytes) = record.load()? {
-        let previous = decode(&bytes)?;
-        if previous.event.session == session && previous.event.turn >= event.turn {
-            return Ok(());
-        }
+    let previous = record.load()?.map(|bytes| decode(&bytes)).transpose()?;
+    if previous.as_ref().is_some_and(|previous| {
+        previous.event.session == session && previous.event.turn >= event.turn
+    }) {
+        return Ok(());
     }
-    let report = Retained::new(event);
+    let mut report = Retained::new(event);
+    refusals::retain(path, role, previous.as_ref(), &mut report)?;
     let bytes = serde_json::to_vec(&report)
         .map_err(|_| CliError::state("Could not encode the native DSH interruption.".into()))?;
     record.publish(&bytes)
+}
+
+pub(in crate::mailbox) fn list_refusals(path: &Path, role: &str) -> Result<Vec<Value>, CliError> {
+    refusals::list(path, role)
 }
 
 pub(in crate::mailbox) fn status(path: &Path, session: &str) -> Option<Value> {

@@ -2635,6 +2635,11 @@ The command verifies the same canonical enrollment and reports whether
 it installed or kept the grant. An existing listener keeps its
 subscription and an explicitly stopped listener stays stopped.
 
+Run `rb mailbox listener dsh-refusals --as myproject-dsh-main` for the
+enrolled ACP owner's retained refusals. The command reads the worktree
+history, including older observations after a later interruption.
+[DSH ACP refusal history](harness-events.md#read-the-dsh-acp-refusal-history).
+
 #### Share one managed listener with another display
 
 After starting `rb mailbox listener run` or `rb mailbox listener supervise`,

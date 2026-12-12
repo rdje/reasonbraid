@@ -3559,7 +3559,10 @@ stops after saving a completed resolution, the next check finishes that
 settlement and retains the original receipt ID and resolution time. A
 `not-submitted` resolution still leaves that message eligible. Keep the
 whole receipt directory when saving local state. Earlier builds reject
-the indexed format. Rebuilt CLI verification is pending.
+the indexed format. The linked check recovered the original receipt ID
+and resolution time after an interrupted completion and preserved retry
+eligibility for confirmed unsubmitted work. The stock saved-session
+probe also settled two arrivals through the same retained listener.
 
 #### Let the host observe an abrupt Kimi terminal exit
 

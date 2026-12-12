@@ -55066,6 +55066,15 @@ silently promoted.
                   session-server restart while waiting and verify automatic
                   recovery with one listener. Track the harness-specific route
                   separately when evidence differs.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.8.1`
+                  Status: `pending` — verify that managed Codex wake keeps one worker across daemon loss.
+                  Owner: engineering, replacement for the interim Codex wait relay.
+                  Acceptance: exercise the rebuilt CLI with its isolated
+                    stock daemon and mailbox fixture. Capture the original
+                    exact worker, then check separate wake settlements
+                    after normal and abrupt daemon departure. Require the
+                    original watcher and thread throughout. Leave the live
+                    ReasonBraid wait and all peer daemons alone.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -57523,7 +57532,7 @@ silently promoted.
                     compliance reminder, and the same mailbox receives queued
                     arrivals on verified reattachment within their retention.
           - ID: `PEER-COLLAB.7.3.1.9.8`
-            Status: `active` — keep recurring wake receipt storage usable over time.
+            Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
             Priority: schedule before sustained shared-host qualification in
               `PEER-COLLAB.7.3.1.9.7.3`.
@@ -57574,8 +57583,8 @@ silently promoted.
                 Run the linked Kimi and native session checks in
                 `PEER-COLLAB.7.3.1.9.8.4`.
             - ID: `PEER-COLLAB.7.3.1.9.8.4`
-              Status: `pending` — verify bounded storage on the rebuilt CLI.
-              Owner: engineering, coordinated compiler window.
+              Status: `done` — verified migration, bounded storage recovery and native continuation on the rebuilt CLI.
+              Owner: engineering, REASONBRAID-REPAIR-2335 after clean `3bbbe76d9`.
               Acceptance: run focused legacy, partial publication,
                 repeated settlement, native continuation and sustained-size
                 controls for the changed ledgers before shared activation.
@@ -57584,8 +57593,12 @@ silently promoted.
                 Run `codex_receipt_migration_preserves_quota_hold_and_recovers_settlement`
                 and `kimi_receipt_migration_finishes_saved_resolution_and_preserves_retry`
                 in the rebuilt CLI library. Follow with the existing
-                harness receipt integration entry points. Activation waits
-                for the coordinated build slot after RGX.
+                harness receipt integration entry points.
+              Qualification: three linked migration controls passed with
+                the nearly full inline ledger at 64 path components and
+                with interrupted settlements and retained old IDs. The
+                rebuilt CLI passed cross-invocation settlement and native
+                continuation through all five harness fixture routes.
             - ID: `PEER-COLLAB.7.3.1.9.8.5`
               Status: `done` — preserve supported receipt directory depth in the checkout.
               Owner: engineering, REASONBRAID-REPAIR-2069 after clean `f862ba63`.
@@ -58702,7 +58715,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.8.4` | `pending` | Verify recurring receipt migration, partial publication, supported depth and native continuation on the linked checkout. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.1` | `pending` | Verify the same exact managed Codex worker and thread continue settling after native daemon loss. |
+| 1ops91 | `PEER-COLLAB.7.3.1.9.8.4` | `done` | Linked receipt migration and interrupted recovery passed, with native settlement through all five fixture routes. |
 | 1ops90 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3` | `done` | The CLI and deployment summaries now record the native fleet fixture pass and pending production rollout. |
 | 1ops89 | `PEER-COLLAB.7.3.1.9.8.6` | `done` | The stock Claude Code and DSH probes verified completed indexed receipts and preserved the pending hold. |
 | 1ops88 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.2.2` | `done` | Verified all three native jobs and independent recovery on the original signed app, with exact teardown. |
@@ -108087,3 +108101,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Both summaries retain pending production rollout. The documentation preserves the separate native watcher, foreground fleet and reboot scopes.
 - [x] **LOCKSTEP** — The rendered CLI and deployment chapters agree with each other and the exact native fixture result.
 - Commit: REASONBRAID-REPAIR-2334 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.8.4
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2335 | Qualify bounded wake receipts through the rebuilt CLI
+- Behavior: The linked CLI keeps the prior settled IDs on migration, recovers partially published settlements and accepts new wakes without exhausting the prior single snapshot. Native fixtures continued settling exact arrivals through the rebuilt CLI.
+- Limits: The checks used isolated mail and model fixtures. The 8 MiB near-limit case exercises the legacy snapshot under a 64-component scope. Kimi used saved-session wake, and Claude Code used an already-open owner. The checks did not exercise a live fleet, host reboot or an already-idle stock Kimi terminal.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The old single snapshot had an 8 MiB write limit. The bounded index and versioned recovery paths required linked state-store and native receipt qualification.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --lib -- --exact --test-threads=1` with the three selectors listed in the leaf passed all three. The deep shared ledger preserved legacy receipts, recovered the partial publication and kept the snapshot below 1 KiB. Codex kept quota state and Kimi kept the original resolution and retry eligibility. `python3 -B scripts/project_env.py cargo build --locked -j 1 -p reasonbraid-cli --bin rb` passed.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands mailbox_wake_receipt_reserves_once_and_recovers_across_invocations -- --exact --test-threads=1` passed. The stock Pi `--retained-repeat`, Codex `--retained-wake`, Kimi `--retained-wake`, Claude Code `--open-control` and DSH `--retained-wake` probes passed with the rebuilt checkout CLI. The stock versions were Pi 1.8.0, Codex 0.175.0, Kimi 2.9.0, Claude Code 2.1.335 and DSH 0.2.2-rc.5.
+- [x] **LOCKSTEP** — The CLI and harness chapters record the newly linked migration and continuation evidence, with live activation kept separate.
+- Commit: REASONBRAID-REPAIR-2335 (leaf PEER-COLLAB.7.3.1.9.8.4).

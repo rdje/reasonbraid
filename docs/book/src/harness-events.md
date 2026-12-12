@@ -1549,10 +1549,11 @@ session. The CLI can recover an interrupted settlement once it has saved
 the settlement under its receipt ID. Keep the whole receipt directory when
 preserving local state. An earlier CLI rejects the upgraded format. The existing
 `reserve`, `status` and `settle` examples apply after migration, including
-returning the original receipt for a repeated settlement. Rebuilt CLI
-verification of this storage change is pending. An isolated state-store
-check verified that the indexes work beneath the deepest existing
-supported receipt directory.
+returning the original receipt for a repeated settlement. The linked CLI
+migrated an inline ledger near its 8 MiB limit at the deepest supported
+receipt path and recovered an interrupted settlement. Separate stock
+Pi, Claude Code and DSH probes verified new receipts with the rebuilt
+CLI on isolated mailboxes.
 
 ### Opt in to mailbox wake in Pi
 
@@ -2036,8 +2037,11 @@ If the worker stops after recording settlement, the next active check
 finishes clearing the pending receipt before considering more mail. Keep
 the entire receipt directory when saving local state. Earlier builds reject
 the updated format. The index opens beneath the verified receipt directory,
-so an existing supported state path still works. Rebuilt CLI verification
-is pending.
+so an existing supported state path still works. The linked check
+preserved the pending quota observation and retry fields during migration.
+Reopening after a partial settlement cleared the pending receipt while
+keeping both settled message IDs. The stock retained-session probe also
+settled two arrivals in the same thread.
 
 A lost queue reply leaves the receipt `unconfirmed` until the same check
 establishes a terminal outcome. The latest interrupted or failed turn still

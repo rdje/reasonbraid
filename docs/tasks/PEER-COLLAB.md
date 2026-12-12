@@ -52515,21 +52515,45 @@ silently promoted.
                               Timing: after paired failure reporting
                                 across the supported harnesses.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4`
-                            Status: `pending` — project exact failure evidence for Kimi Code, Pi and DSH.
+                            Status: `active` — project exact failure evidence for Kimi Code, Pi and DSH.
                             Owner: engineering, host lifecycle and reporting adapters.
                             Acceptance: expose documented failures or
                               refused outcomes under their exact session.
                               Preserve unknown provider causes and
                               validate each harness separately.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1`
-                              Status: `pending` — project the exact paired Kimi terminal failure.
-                              Owner: engineering, Kimi Code lifecycle hook and protected listener status.
+                              Status: `done` — verified the paired Kimi terminal failure observation.
+                              Owner: engineering, REASONBRAID-REPAIR-2314 after clean `4d55be03e`.
                               Acceptance: qualify the documented
                                 Kimi Code failure event and retain its
                                 safe observation after later lifecycle
                                 states. Reject events from a different
                                 paired session. Keep an unproved
                                 provider cause unknown.
+                              Evidence: Kimi Code 2.9.0 emitted
+                                `StopFailure` without a turn ID. The
+                                linked listener retained the event
+                                through ordinary recovery and exit.
+                                Focused controls verified stale liveness,
+                                exact replay and mismatched launch/session.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2`
+                              Status: `pending` — retain a paired Pi settlement failure.
+                              Owner: engineering, Pi extension lifecycle and listener status.
+                              Acceptance: qualify Pi's public terminal
+                                settlement and preserve the source's
+                                observed failure or abort distinction.
+                                Scope the retained observation to the
+                                exact paired session, omit conversation
+                                content, and keep an unreported cause
+                                unknown.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3`
+                              Status: `pending` — retain exact DSH terminal refusal or failure evidence.
+                              Owner: engineering, the owned DSH ACP connection and listener status.
+                              Acceptance: qualify the exact public ACP
+                                terminal response on the paired session
+                                and report its typed verdict. Preserve
+                                the loss and cancellation cases and
+                                leave unsupported provider causes unknown.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58385,7 +58409,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1` | `pending` | Retain and report the exact paired Kimi Code terminal failure. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.2` | `pending` | Qualify and retain the exact paired Pi settlement failure. |
+| 1policy14 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1` | `done` | Verified the Kimi terminal failure record through a later turn, stale liveness and exit. |
 | 1policy13 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2` | `done` | Verified failed-attempt usage and settlement through both direct and proven outcomes. |
 | 1policy12 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.1` | `done` | Verified Claude cache-inclusive input counts and conservative treatment of invalid receipts. |
 | 1policy11 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2` | `done` | Verified that the owned Claude terminal reports a settled refusal and retains the exact turn after exit. |
@@ -107497,3 +107522,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **SCOPED SOURCE REVIEW** — The new review in `GENERATED-ARTIFACTS.6.38` is the bounded companion record for this slice. `python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py` passed across 663 indexed source inputs.
 - [x] **LOCKSTEP** — The adapter and journal chapters explain the eligible receipt, conservative accounting and transaction behavior with examples.
 - Commit: REASONBRAID-REPAIR-2313 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2314 | Retain a paired Kimi Code terminal failure
+- Behavior: `harness.last_failure` retains the latest accepted `StopFailure` for the exact paired launch. It publishes the event source, observation time and an explicit turn ID when the hook carries one. The failure remains readable after stale liveness, a later successful turn or exit. A new launch has its own record. The source does not establish a provider policy cause.
+- Limits: The stock Kimi Code 2.9.0 terminal fixture used a loopback provider and yielded a failure without a turn ID. No live peer rollout was exercised. The alert delivery and policy-category qualification remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing lifecycle callback set `state: failed`, and a later lifecycle event replaced that single observation. The stock control observed the exact paired hook but timed out waiting for the retained failure before the change. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html#event-reference)
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --terminal-failure` passed with stock Kimi Code 2.9.0. The loopback error emitted `StopFailure` for the exact launch and session. A later successful turn and `/exit` preserved the same retained observation.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands host_connect_enrolls_and_reuses_the_listener -- --exact --test-threads=1` passed with wrong session and launch, absent and explicit turn identity, older reports, same-turn replay, stale liveness and final terminal state. The status omitted provider diagnostic text.
+- [x] **LOCKSTEP** — The CLI reference, harness evidence table, deployment guide and process description document the retained event and its source coverage.
+- Commit: REASONBRAID-REPAIR-2314 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.1).

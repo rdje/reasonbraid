@@ -56,6 +56,13 @@ struct Observation {
     source: Option<ObservationSource>,
 }
 
+#[derive(Deserialize, Serialize)]
+struct TurnFailure {
+    observed_at: UtcTimestamp,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    turn_id: Option<u64>,
+}
+
 #[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum ObservationSource {
@@ -76,6 +83,8 @@ struct Pairing {
     observation: Option<Observation>,
     last_signal_at: Option<UtcTimestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_failure: Option<TurnFailure>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     terminal_session: Option<TerminalSession>,
 }
 
@@ -86,6 +95,7 @@ impl Pairing {
             launch_id: Some(launch_id),
             observation: None,
             last_signal_at: None,
+            last_failure: None,
             terminal_session: None,
         }
     }
@@ -111,6 +121,21 @@ impl Pairing {
     }
 
     fn apply(&mut self, hook: Hook, at: UtcTimestamp) {
+        // Lifecycle callbacks may arrive after the next turn or the close
+        // callback. Retain the failure independently of current readiness.
+        if matches!(hook.hook_event_name, Event::StopFailure)
+            && self
+                .last_failure
+                .as_ref()
+                .and_then(|failure| failure.turn_id)
+                .zip(hook.turn_id)
+                .is_none_or(|(previous, incoming)| incoming > previous)
+        {
+            self.last_failure = Some(TurnFailure {
+                observed_at: at,
+                turn_id: hook.turn_id,
+            });
+        }
         let prior = self.observation.as_ref();
         let closed = prior.is_some_and(|prior| matches!(prior.state, State::Closed));
         if closed && !matches!(hook.hook_event_name, Event::SessionStart) {
@@ -310,20 +335,28 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         return Ok(unknown("awaiting_hook"));
     };
     let age = UtcTimestamp::now().unix_millis() - signal.unix_millis();
-    if !matches!(observed.state, State::Closed) && !(0..=SIGNAL_TTL_MILLIS).contains(&age) {
-        return Ok(Some(json!({
-            "kind": "kimi_code_cli", "state": "unknown", "reason": "stale",
-            "last_signal_at": signal,
-        })));
-    }
-    let mut status = json!({
-        "kind": "kimi_code_cli",
-        "state": observed.state,
-        "observed_at": observed.observed_at,
-        "last_signal_at": signal,
-    });
-    if let Some(source) = observed.source {
-        status["source"] = json!(source);
+    let mut status =
+        if !matches!(observed.state, State::Closed) && !(0..=SIGNAL_TTL_MILLIS).contains(&age) {
+            json!({
+                "kind": "kimi_code_cli", "state": "unknown", "reason": "stale",
+                "last_signal_at": signal,
+            })
+        } else {
+            let mut current = json!({
+                "kind": "kimi_code_cli",
+                "state": observed.state,
+                "observed_at": observed.observed_at,
+                "last_signal_at": signal,
+            });
+            if let Some(source) = observed.source {
+                current["source"] = json!(source);
+            }
+            current
+        };
+    if let Some(failure) = pairing.last_failure {
+        let mut observation = json!(failure);
+        observation["source"] = json!("StopFailure");
+        status["last_failure"] = observation;
     }
     Ok(Some(status))
 }

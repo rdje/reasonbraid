@@ -85,6 +85,10 @@ failure and settled main-session refusal through the same status command.
 The plugin binds both observations to the exact terminal launch.
 [Host-owned Claude Code terminal](cli.md#run-a-host-owned-claude-code-terminal)
 
+A paired Kimi Code watcher retains the current launch's `StopFailure` event
+as `harness.last_failure` while it continues to report current liveness.
+[Kimi Code listener status](cli.md#observe-a-kimi-code-terminal)
+
 ### How the host observes policy stops
 
 The managed mailbox worker observes an approved Codex pairing

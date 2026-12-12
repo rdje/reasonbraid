@@ -3256,6 +3256,13 @@ A recorded session close remains visible. The observation retains no
 prompts, tool output or transcript paths.
 [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)
 
+`harness.last_failure` shows the latest `StopFailure` observed for the paired
+launch. It contains the event source and observation time, plus a `turn_id`
+when Kimi supplies one. The installed 2.9.0 terminal fixture emitted the
+event with its session identity. The failure stays visible after a later
+ordinary turn, stale liveness, or terminal exit. A new pairing begins its own
+record. The provider cause remains unknown.
+
 `SessionEnd(reason=exit)` describes the end of one Kimi session. Both a
 terminal exit and a switch to a new session can emit it. In the checkout,
 `rb mailbox listener kimi-terminal` requests cleanup after a successful

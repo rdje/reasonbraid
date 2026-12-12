@@ -29,9 +29,22 @@ ROLE = "fixture-kimi-lifecycle"
 TERMINAL_TURN = "Complete the enrolled terminal control."
 
 
+class FailureModel(Model):
+    def do_POST(self):
+        if not self.server.reject_fixture_turn:
+            return super().do_POST()
+        self.rfile.read(int(self.headers["Content-Length"]))
+        payload = b'{"error":{"type":"invalid_request_error","message":"isolated fixture error"}}'
+        self.send_response(400)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+
 def observe(path):
     event = json.load(sys.stdin)
-    fields = ("hook_event_name", "source", "reason", "session_id", "client_type")
+    fields = ("hook_event_name", "source", "reason", "session_id", "client_type", "turn_id")
     record = {key: event[key] for key in fields if key in event}
     launch = os.environ.get("REASONBRAID_KIMI_LAUNCH_ID")
     if launch:
@@ -63,9 +76,12 @@ def probe(binary, work, model, mode):
     (home / "mcp.json").unlink()
     audit = work / "lifecycle.jsonl"
     command = shlex.join([sys.executable, "-B", str(Path(__file__).resolve()), "--hook", str(audit)])
+    lifecycle = ("SessionStart", "SessionEnd", "Stop")
+    if mode == "--terminal-failure":
+        lifecycle += ("StopFailure",)
     (home / "config.toml").write_text("\n".join(
         f"[[hooks]]\nevent = {json.dumps(event)}\ncommand = {json.dumps(command)}\n"
-        for event in ("SessionStart", "SessionEnd", "Stop")
+        for event in lifecycle
     ), encoding="utf-8")
 
     def events():
@@ -99,6 +115,9 @@ def probe(binary, work, model, mode):
     if mode in ("--enrolled-wake", "--retained-wake"):
         probe_listener_exit(work, env, session, events, leave, enrolled_model=model,
                             retained=mode == "--retained-wake")
+        return
+    if mode == "--terminal-failure":
+        probe_listener_exit(work, env, session, events, leave, failure_model=model)
         return
 
     command = [binary, "--session", session]
@@ -135,7 +154,8 @@ def probe(binary, work, model, mode):
         probe_listener_exit(work, env, session, events, leave)
 
 
-def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=None, retained=False):
+def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=None, retained=False,
+                        failure_model=None):
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb for the linked listener probe")
     role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
@@ -145,6 +165,8 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
     config = work / "kimi/config.toml"
     observer = shlex.join([str(rb), "mailbox", "listener", "kimi-hook", "--as", ROLE])
     lifecycle = ("SessionStart", "SessionEnd", "Stop") if enrolled_model is not None else ("SessionStart", "SessionEnd")
+    if failure_model is not None:
+        lifecycle += ("Stop", "StopFailure")
     with config.open("a", encoding="utf-8") as settings:
         for event in lifecycle:
             print(f"\n[[hooks]]\nevent = {json.dumps(event)}\ncommand = {json.dumps(observer)}", file=settings)
@@ -234,6 +256,35 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                 supervisor.enter_context(local_supervisor(host_command, ROOT, host_env, work / "host-recovery.log"))
                 wait_for(lambda: (status().get("harness") or {}).get("wake"), "the recovered saved Kimi wake grant")
             registration = wait_for(ready, "the initial managed Kimi listener")
+            if failure_model is not None:
+                begin = len(events())
+                with terminal(terminal_args, env, work / "terminal-failure.tty") as pty:
+                    launch = native_resume(pty, begin)
+                    failure_model.reject_fixture_turn = True
+                    try:
+                        send(pty, TERMINAL_TURN)
+                        event = wait_for(lambda: next((record for record in events()[begin:]
+                                                      if record["hook_event_name"] == "StopFailure"
+                                                      and record["session_id"] == session
+                                                      and record["launch_id"] == launch), None),
+                                         "the paired native failure hook", pty)
+                    finally:
+                        failure_model.reject_fixture_turn = False
+                    print(f"KIMI-TERMINAL-FAILURE: native hook supplied turn ID: {event.get('turn_id') is not None}")
+                    failure = wait_for(lambda: status()["harness"].get("last_failure"),
+                                       "the protected terminal failure observation", pty)
+                    require(failure.get("turn_id") == event.get("turn_id")
+                            and failure.keys() <= {"turn_id", "source", "observed_at"}
+                            and failure.get("source") == "StopFailure" and failure.get("observed_at"),
+                            "the observation carried an unexpected turn identity or fields")
+                    send(pty, BASELINE)
+                    wait_for(lambda: status()["harness"]["state"] == "idle", "a later ordinary turn", pty)
+                    require(status()["harness"]["last_failure"] == failure, "a later turn replaced the failure")
+                    leave(pty, "/exit", session)
+                wait_for(lambda: released(registration), "an exact intentional exit")
+                require(status()["harness"]["last_failure"] == failure, "exit lost the failure observation")
+                print("KIMI-TERMINAL-FAILURE: the exact terminal retained its failure after recovery and exit.")
+                return
             if enrolled_model is not None:
                 begin = len(events())
                 with terminal(terminal_args, env, work / "enrolled-wake.tty") as pty:
@@ -372,14 +423,16 @@ def main():
         return
     binary = shutil.which("kimi")
     require(binary, "Install the stock Kimi CLI")
-    require(sys.argv[1:] in ([], ["--linked"], ["--enrolled-wake"], ["--retained-wake"]),
-            "Use --linked for lifecycle, --enrolled-wake for first enrollment, or --retained-wake for host recovery")
+    require(sys.argv[1:] in ([], ["--linked"], ["--enrolled-wake"], ["--retained-wake"], ["--terminal-failure"]),
+            "Use --linked, --enrolled-wake, --retained-wake, or --terminal-failure")
     mode = sys.argv[1] if len(sys.argv) == 2 else None
     os.umask(0o077)
     work = Path(mkdtemp(prefix="kimi-terminal-lifecycle.", dir=ROOT / "target"))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
-    with ThreadingHTTPServer(("127.0.0.1", 0), Model) as model:
+    handler = FailureModel if mode == "--terminal-failure" else Model
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as model:
         model.calls = []
+        model.reject_fixture_turn = False
         thread = Thread(target=model.serve_forever)
         thread.start()
         try:

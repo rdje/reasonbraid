@@ -465,6 +465,14 @@ commands. Kimi writes event JSON to their stdin.
 | Tools and permission | `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionResult` |
 | Subagents, tasks, and context | `SubagentStart`, `SubagentStop`, `TaskStarted`, `Notification`, `PreCompact`, `PostCompact` |
 
+For a paired terminal, the listener records the latest `StopFailure` for
+the exact CLI client, worktree, session and launch. `harness.last_failure`
+includes the event source and observation time. An optional turn identity
+comes from the event payload. The stock Kimi Code 2.9.0 loopback failure
+reported the exact session with the turn ID omitted. A later successful
+turn or close can update liveness while the failure remains readable.
+[Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html#event-reference)
+
 An ACP client can launch `kimi acp` and read `session/update` over stdio.
 Kimi documents the update families `agent_message_chunk`, `tool_call`,
 `tool_call_update`, `plan`, `config_option_update`, and
@@ -1317,7 +1325,7 @@ outcomes. Keep an unreported cause unknown.
 | --- | --- | --- |
 | Codex | Paired itemless turn history provides the exact typed error for a failed turn. [Codex App Server](https://learn.chatgpt.com/docs/app-server#list-thread-turns) · [Published turn schema](https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/schema/json/v2/ThreadTurnsListResponse.json) | The host can retain and deliver the three supported typed policy stops and show an exact review case. |
 | Claude Code | A managed result can carry `stop_reason: refusal`. `StopFailure` identifies API failure categories. A main `turn.complete` event reports the terminal reason and exact turn ID. [Claude stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stopfailure) · [Claude Code mod events](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn) | The supervised adapter treats a final typed refusal as a known failure. The owned terminal reports its latest native API failure and observed terminal refusal. Historical recovery and refusal alert delivery remain pending. |
-| Kimi Code | The `StopFailure` hook marks a failed turn. An owned ACP call also returns the stop reason for that prompt. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html) · [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp) | The paired terminal callback reports a failed turn. Policy-specific classification and operator delivery remain pending. |
+| Kimi Code | The `StopFailure` hook marks a failed turn. An owned ACP call also returns the stop reason for that prompt. [Kimi Code hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html) · [Kimi ACP reference](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp) | A paired terminal retains its latest `StopFailure` in listener status for that launch. Policy-specific classification and operator delivery remain pending. |
 | Pi | `agent_settled` reports final settlement. Model messages distinguish a generation error from an abort. [Pi extension events](https://docs.pi.dev/latest/extensions#agent_start--agent_end--agent_before_settle--agent_settled) · [Pi model stop reasons](https://github.com/earendil-works/pi/blob/main/packages/ai/README.md#stop-reasons) | The paired mailbox watcher tracks readiness. A projected refusal or failure outcome for the operator remains pending. |
 | DSH | The owned ACP prompt response reports settlement. The ACP refusal reason indicates that the agent declined to continue. [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract) · [ACP stop reasons](https://agentclientprotocol.com/protocol/v1/prompt-turn#stop-reasons) | The paired integration tracks lifecycle and wake outcomes. An operator refusal alert and provider-specific classification remain pending. |
 

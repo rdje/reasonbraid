@@ -4674,10 +4674,57 @@ async fn host_connect_enrolls_and_reuses_the_listener() {
     hook("TurnStarted", "session_fixture", "kimi_code_cli", Some(1)).await;
     hook("Stop", "session_fixture", "kimi_code_cli", Some(0)).await;
     assert_eq!(status().await["state"], "running");
-    hook("Interrupt", "session_fixture", "kimi_code_cli", Some(1)).await;
+    hook("StopFailure", "session_unpaired", "kimi_code_cli", Some(1)).await;
+    emit_hook(
+        Some(other_launch),
+        "StopFailure",
+        "session_fixture",
+        "kimi_code_cli",
+        Some(1),
+    )
+    .await;
+    assert!(status().await.get("last_failure").is_none());
+
+    hook("StopFailure", "session_fixture", "kimi_code_cli", None).await;
+    let failed = status().await;
+    assert_eq!(failed["state"], "failed");
+    assert_eq!(failed["last_failure"]["source"], "StopFailure");
+    assert!(failed["last_failure"].get("turn_id").is_none());
+    assert!(failed["last_failure"]["observed_at"].is_string());
+
+    hook("StopFailure", "session_fixture", "kimi_code_cli", Some(1)).await;
+    let identified = status().await["last_failure"].clone();
+    assert_eq!(identified["turn_id"], 1);
+    hook("StopFailure", "session_fixture", "kimi_code_cli", Some(1)).await;
+    assert_eq!(status().await["last_failure"], identified);
+    hook("TurnStarted", "session_fixture", "kimi_code_cli", Some(2)).await;
+    hook("StopFailure", "session_fixture", "kimi_code_cli", Some(0)).await;
+    assert_eq!(status().await["state"], "running");
+    assert_eq!(status().await["last_failure"], identified);
+
+    let binding = std::fs::read_dir(state_dir.join("listeners"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let state_path = binding.join("kimi-cli-observation/state.json");
+    let mut observation: Value =
+        serde_json::from_slice(&std::fs::read(&state_path).unwrap()).unwrap();
+    observation["last_signal_at"] = json!(reasonbraid_core::UtcTimestamp::now()
+        .checked_sub_duration(Duration::from_secs(151))
+        .unwrap());
+    std::fs::write(state_path, observation.to_string()).unwrap();
+    let stale = status().await;
+    assert_eq!(stale["reason"], "stale");
+    assert_eq!(stale["last_failure"], identified);
+
+    hook("Interrupt", "session_fixture", "kimi_code_cli", Some(2)).await;
     assert_eq!(status().await["state"], "interrupted");
     hook("SessionEnd", "session_fixture", "kimi_code_cli", None).await;
-    assert_eq!(status().await["state"], "closed");
+    let closed = status().await;
+    assert_eq!(closed["state"], "closed");
+    assert_eq!(closed["last_failure"], identified);
 
     let wrong = format!("{base}/onboarding?tenant_id={}", TenantId::new());
     let (ok, out, err) = invoke(

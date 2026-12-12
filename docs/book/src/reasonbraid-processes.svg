@@ -18,6 +18,8 @@
     harness session and its configured model and can use rb to act as the peer.
     A host-owned Claude Code terminal can publish a native API failure
     category or a settled main-session refusal through its configured hooks.
+    A paired Kimi Code terminal can publish its observed turn failure through
+    its native lifecycle hook.
     The managed mailbox worker can also observe paired Codex turn metadata.
     Its policy-stop observer records newly discovered stops in a private
     ledger. With an approved operator, the worker can deliver pending

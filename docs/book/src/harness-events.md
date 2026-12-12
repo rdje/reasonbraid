@@ -2098,13 +2098,23 @@ settlement. It then queues a separate follow-up so the thread can verify
 the result. Each message has a stable retry key and a distinct receipt.
 The host sets a deadline within fifteen minutes and can inspect the
 private journal for the queue, pending receipt, recovery and settlement
-events. If a dispatch stalls and there is no pending receipt, the
-watchdog can make one exact recovery attempt after fifteen seconds. It
+events. Each uncertain wait writes `wait_armed` and resolves once with
+`released_by: "expected_event"` or `"watchdog_timer"`. The expected
+event disarms that wait's timer. An event first seen on the deadline
+check still wins, and a later event leaves a recorded timer outcome
+intact. If the dispatch timer wins and there is no pending receipt, the
+watchdog can make one exact recovery attempt. It
 uses the original grant and leaves an existing pending or quota-held
 receipt with its original owner. The recovery command checks lifecycle
 and native idle admission before submitting the standard inbox check.
 Live repeat and follow-up settlement are still being verified.
 [Recover a specific Codex wake](cli.md#recover-a-specific-codex-wake)
+
+For example, a normal repeat records `native_idle`, `managed_receipt`
+and `managed_settlement` as three separate event outcomes. If no managed
+receipt appears within fifteen seconds, the receipt wait records a timer
+outcome before recovery starts. A later successful settlement still
+records an event outcome for its own wait.
 
 The checkout live test uses ignored, private worktree storage. Check
 the current authorization and predecessor without sending mail first.

@@ -55253,12 +55253,28 @@ silently promoted.
                         Process the live messages and record any hold.
                         Keep the interim route until repeat delivery is
                         verified.
-                      Resume: watchdog PID `8883` armed at 23:43:06 UTC
-                        on December 12. It runs until 23:57:05 UTC and
-                        records progress in
-                        `target/reasonbraid-live-codex._57tv08n/follow-up-watchdog.jsonl`.
-                        The next native idle transition permits the
-                        watchdog to queue the scoped repeat.
+                      Resume: the initial watchdog PID `8883` armed at
+                        23:43:06 UTC on December 12. The outcome-aware
+                        replacement superseded it before dispatch.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1`
+                        Status: `done` — report which condition released each wait.
+                        Owner: engineering, REASONBRAID-REPAIR-2344 after clean `4852c08d7`.
+                        Acceptance: arm each uncertain wait before checking
+                          the event, record its single winning condition,
+                          and disarm the timer on expected progress. A
+                          timer winner rechecks authority before recovery.
+                          Verify both outcomes, then arm the revised process.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2`
+                        Status: `active` — verify the live repeat and continuation using the recorded wake causes.
+                        Owner: engineering, live journal and exact Codex receipts.
+                        Acceptance: distinguish event and timer outcomes at
+                          the next action and confirm native delivery and
+                          receipt settlement in the journal and mailbox.
+                        Resume: watchdog PID `54732` armed at 23:54:28 UTC
+                          on December 12 through 00:08:28 UTC on December
+                          13. Read the journal
+                          `target/reasonbraid-live-codex._57tv08n/follow-up-watchdog-outcome.jsonl`.
+                          The first wait expects native idle.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58899,7 +58915,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2` | `active` | Verify exact repeat and continuation settlement through the armed watchdog after the native turn yields. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2` | `active` | Verify exact repeat and continuation settlement and their recorded wait outcomes after the native turn yields. |
+| 1ops100 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1` | `done` | Verified immutable event and timer outcomes and armed the revised watchdog. |
 | 1ops99 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.1` | `done` | Verified recovery holds and armed the independent exact watchdog. |
 | 1ops98 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.2` | `done` | The original worker settled the exact live wake, and the message was acknowledged after checking native completion. |
 | 1ops97 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.1` | `done` | The exact self-addressed live test is queued, its narrow grant is active and the worker observed an active-thread hold. |
@@ -108401,3 +108418,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The native fixture kept one original worker and thread through three managed wakes, normal daemon departure and abrupt daemon loss. The original live worker, supervisor, interim wait and policy observer were running at arm time.
 - [x] **LOCKSTEP** — The CLI and harness chapters document the bounded fallback, its receipt statuses and the pending live result.
 - Commit: REASONBRAID-REPAIR-2343 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2344 | Record the event or timer that released each watchdog wait
+- Behavior: The independent live watchdog arms separate idle, managed receipt and settlement waits. Each wait records an immutable event or timer outcome. Receipt timeout can invoke recovery after rechecking authorization and native idle. Exact settlement closes its wait.
+- Limits: The test still awaits the live native idle transition. The fixed observer exits at its final deadline if the paired turn or receipt never reaches the required state. Existing lifecycle and pending holds retain their original authority.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous watchdog could observe settlement or attempt timed recovery without recording a single cause at each decision. The director specified one winning event or timer and disarming on event completion.
+- [x] **ADDRESSED / FOCUSED CHECK** — A direct check of `WatchedWait` with a controlled clock verified event-first, timer-first and deadline-boundary observations each emitted one arm and one immutable release. The revised live `--check` matched the predecessor and running paired thread. PID `54732` reported `wait_armed` for `native_idle` before the turn yielded.
+- [x] **NO REGRESSION** — The exact prior watchdog was replaced before dispatch. The existing managed grant, listener and interim route stayed in service. No live message was sent while the turn was active.
+- [x] **LOCKSTEP** — The bootstrap and book describe the one-time release cause, the timer cancellation and the guarded recovery branch.
+- Commit: REASONBRAID-REPAIR-2344 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1).

@@ -25,6 +25,24 @@ def emit(event, **details):
     print(json.dumps({"at": now().isoformat(), "event": event, **details}), flush=True)
 
 
+class WatchedWait:
+    def __init__(self, phase, expected, deadline, **details):
+        self.details = {"phase": phase, "expected": expected, **details}
+        self.deadline = deadline
+        self.released_by = None
+        emit("wait_armed", **self.details, deadline=deadline.isoformat())
+
+    def check(self, occurred, at):
+        if self.released_by is None:
+            if occurred:
+                self.released_by = "expected_event"
+            elif at >= self.deadline:
+                self.released_by = "watchdog_timer"
+            if self.released_by:
+                emit("wait_resolved", **self.details, released_by=self.released_by)
+        return self.released_by
+
+
 def read(root, path):
     try:
         with root.walk(path.parent.as_posix(), private=True) as directory:
@@ -91,10 +109,12 @@ def run(root, args, until):
     revision = managed["revision"]
 
     def check_authority():
-        if now() >= until:
-            raise TimeoutError("The watchdog deadline expired")
         if checked_health()["binding"] != binding or read(root, managed_file) != managed:
             raise ValueError("The mailbox binding or managed grant changed")
+
+    def require_time():
+        if now() >= until:
+            raise TimeoutError("The watchdog deadline expired")
 
     def native_state():
         return cli("session-state", role, "--json", input=pairing)["state"]
@@ -108,12 +128,17 @@ def run(root, args, until):
 
     emit("armed", predecessor=args.settled_message, expires_at=until.isoformat())
     for phase in ("repeat", "continuation"):
+        idle = WatchedWait(phase, "native_idle", until)
         while True:
             check_authority()
-            if native_state() == "idle":
+            released_by = idle.check(native_state() == "idle", now())
+            if released_by == "expected_event":
                 break
+            if released_by == "watchdog_timer":
+                raise TimeoutError("The native thread did not reach idle")
             sleep(2)
         check_authority()
+        require_time()
         key = f"rb-live-wake-{args.settled_message}-{phase}"
         text = ("ReasonBraid live wake canary 2. Verify this exact managed wake and let the turn finish so the watchdog can verify settlement."
                 if phase == "repeat" else
@@ -123,27 +148,43 @@ def run(root, args, until):
             raise ValueError("The accepted message differs from the approved self-addressed scope")
         message = queued["message_id"]
         emit("queued", phase=phase, message_id=message)
-        recover_after = now() + timedelta(seconds=15)
-        recovered = False
+        dispatch = WatchedWait(phase, "managed_receipt", min(now() + timedelta(seconds=15), until),
+                               message_id=message)
+        settlement = WatchedWait(phase, "managed_settlement", until, message_id=message)
         previous = None
-        while not settled(root, receipts, message):
+        while True:
             check_authority()
             wake = cli("listener", "status", "--stream", "--harness")["codex_wake"]
             worker_status = (wake.get("last_attempt") or {}).get("status")
-            has_pending = read(root, receipts / "state.json").get("pending") is not None
+            pending = read(root, receipts / "state.json").get("pending")
+            has_pending = pending is not None
+            completed = settled(root, receipts, message)
             observed = (worker_status, has_pending)
             if observed != previous:
                 emit("observed", phase=phase, message_id=message, worker_status=worker_status,
                      pending_receipt=has_pending)
                 previous = observed
-            if (not recovered and now() >= recover_after and wake["state"] in ("watching", "configured")
-                    and not has_pending
-                    and native_state() == "idle"):
+            recovery_due = False
+            at = now()
+            if dispatch.released_by is None:
+                receipt = completed or (has_pending and pending["message_id"] == message)
+                recovery_due = dispatch.check(receipt, at) == "watchdog_timer"
+            settled_by = settlement.check(completed, at)
+            if settled_by == "expected_event":
+                break
+            if settled_by == "watchdog_timer":
+                raise TimeoutError("The exact managed receipt did not settle")
+            if recovery_due:
                 check_authority()
-                response = cli("wake", "codex-recover", "--revision", revision,
-                               "--before", until.isoformat(), message)
-                emit("recovery_attempt", phase=phase, message_id=message, status=response["status"])
-                recovered = True
+                require_time()
+                if has_pending or wake["state"] not in ("watching", "configured"):
+                    emit("recovery_held", phase=phase, message_id=message, reason="managed_receipt_or_grant")
+                elif native_state() != "idle":
+                    emit("recovery_held", phase=phase, message_id=message, reason="native_thread")
+                else:
+                    response = cli("wake", "codex-recover", "--revision", revision,
+                                   "--before", until.isoformat(), message)
+                    emit("recovery_attempt", phase=phase, message_id=message, status=response["status"])
             sleep(2)
         emit("settled", phase=phase, message_id=message)
 

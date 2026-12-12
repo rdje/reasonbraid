@@ -106,7 +106,7 @@ def owner_bytes(owner):
 
 
 @contextmanager
-def open_ownership_store(state_dir, *, identify_volume=True):
+def open_ownership_store(state_dir, *, identify_volume=True, fingerprint=None):
     path = local_path(state_dir)
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path)
@@ -114,6 +114,8 @@ def open_ownership_store(state_dir, *, identify_volume=True):
             volume = volume_identity((ROOT, root)) if identify_volume else None
             store = OwnershipStore(root, directory, volume)
             require_named_ownership(store)
+            if fingerprint is not None and ownership_store_fingerprint(store) != fingerprint:
+                raise ValueError("The mailbox ownership registry does not match the authorized fingerprint.")
             yield store
 
 
@@ -121,6 +123,12 @@ def require_named_ownership(store):
     require_named_worktree(ROOT, store.root)
     if not store.directory.still_named_by(store.root):
         raise ValueError("The mailbox ownership directory changed during inspection.")
+
+
+def ownership_store_fingerprint(store):
+    require_named_ownership(store)
+    identities = tuple((info.st_dev, info.st_ino) for info in (store.root.check(), store.directory.check()))
+    return ownership_fingerprints(store.volume, *identities)[0]
 
 
 @contextmanager

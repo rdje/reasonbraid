@@ -55047,8 +55047,8 @@ silently promoted.
                             the first run. Prepare a new isolated app only if
                             retained fixture storage is unavailable.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6`
-                        Status: `pending` — prepare the named host mailbox watcher startup.
-                        Owner: engineering, macOS watcher startup and health.
+                        Status: `done` — prepared the named watcher and verified scoped foreground recovery.
+                        Owner: engineering, REASONBRAID-REPAIR-2289 after clean `8abad3d23`.
                         Acceptance: prepare named startup for the authorized
                           watcher scope through the supported macOS framework.
                           Preserve exact worktree and role binding and recovery,
@@ -55056,6 +55056,26 @@ silently promoted.
                           Exercise an isolated enrollment before joining the
                           host rollout. Keep native approval and live changes
                           under their respective owners.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.7`
+                        Status: `pending` — qualify named watcher login startup and retirement.
+                        Owner: engineering, private watcher Service Management qualification.
+                        Acceptance: register one isolated named watcher,
+                          verify the exact bundle and healthy worktree report
+                          after native restart, and demonstrate removal after
+                          retiring the approval entry. Keep native volume
+                          consent and the live fleet's state separate.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8`
+                        Status: `pending` — run approved watchers from one host service.
+                        Owner: engineering, supervisor for the approved watcher fleet.
+                        Acceptance: qualify a foreground controller that
+                          starts and reuses a watcher for each reachable
+                          approved worktree, repairs exact child exits, and
+                          releases the matching child when authority is
+                          removed. Retain the single physical mailbox owner
+                          and the operator's stop across controller restart.
+                          Begin with private fixtures. Keep named login
+                          registration and live migration separate so repeated
+                          fleet scans do not create background advisories.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57858,7 +57878,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `pending` | Resume the isolated pair after its exact macOS volume approval. The named watcher preparation can proceed independently. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8` | `pending` | Give one host controller responsibility for recovery and retirement of the exact approved watcher scopes. |
+| 1ops74 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6` | `done` | The named watcher reused the exact listener through restart and preserved the operator stop in the foreground. |
+| 1ops73 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `pending` | Resume the isolated pair after its exact macOS volume approval. |
 | 1ops72 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1` | `done` | The runtime uses the newly prepared macOS app and the older bundle remains unregistered. |
 | 1ops71 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4` | `done` | The paired bundle runs both scoped services in the foreground with independent dispatcher diagnostics. |
 | 1ops70 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `done` | After volume approval, launchd started and replaced the named pressure writer and its original queue advanced. |
@@ -106642,3 +106664,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native `ReasonBraidHost unregister` and its repeat exited 0. The independent job lookup returned 113 after removal. Foreground dispatcher controls still refused a substituted queue, mailbox, and owner registry.
 - [x] **LOCKSTEP** — Deployment documents the original physical bundle, preparation identifiers, current qualification and separate macOS volume approval.
 - Commit: REASONBRAID-REPAIR-2288 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2289 | Prepare the named watcher for one approved worktree
+- Behavior: ReasonBraid Host can now package the authorized worktree watcher independently or with its coordinator services. The helper uses the shared approval catalog and verifies the exact worktree and physical ownership registry at launch. Live enrollment health is independent of the app's macOS registration. Normal watcher restart preserves the existing listener and an explicit stop.
+- Limits: The named watcher passed in the foreground with a private generated worktree and a loopback mailbox. The controlled executable search found all five installed harnesses. The fixture did not launch those harnesses, activate live peers, or register the named watcher. Native watcher and fleet controller acceptance remain under `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.7` and `.7.3.1.9.7.4.1.10.1.2.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing approved-worktree startup uses Python in its standalone login definition. The named bundle supported coordinator services only. This slice reuses the saved enrollment authority and worker recovery without duplicating harness-specific listeners.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py --watcher-worktree "$WORKTREE_ID" --watcher-fleet-file "$FLEET_FILE" --watcher-ownership-state-dir "$OWNERSHIP_DIR"` with the isolated workspace parent exited 0 in watcher-only and combined builds. `ReasonBraidHost health watcher` observed an awaited store without creating its state or report. `ReasonBraidHost run-watcher` recovered the enrolled fixture stream, kept the same owner across supervisor restart, and left the role stopped after the fixture's explicit stop.
+- [x] **NO REGRESSION** — Registry substitution and a revoked approval were refused. Exact removal after authority was removed was a no-op on the unregistered fixture. The combined app's pressure health still returned an empty observation without modifying the queue. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` exited 0 for the existing startup definitions and report behavior.
+- [x] **LOCKSTEP** — CLI and deployment describe the scoped configuration, diagnostics and data paths. The process map shows the named macOS startup option for the worktree supervisor.
+- Commit: REASONBRAID-REPAIR-2289 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6).

@@ -2280,6 +2280,9 @@ System startup and automatic host-wide registration remain to be verified.
 
 #### Reconcile a verified mailbox job at macOS login
 
+For startup under **ReasonBraid Host**, see the
+[named macOS watcher](deployment.md#prepare-the-named-mailbox-watcher).
+
 The host can register one mailbox supervisor for an authorized worktree
 in the current macOS login account. Use the worktree fingerprint approved
 by the host. To display the fingerprint, run this from the verified Git

@@ -874,7 +874,7 @@ def select_catalog(catalog, saved_state_dir, worktree):
     return store
 
 
-def ownership_configuration(path, worktree, executable):
+def ownership_configuration(path, worktree, executable, *, fingerprint=None):
     if path is None:
         return nullcontext()
     if worktree is None:
@@ -886,7 +886,7 @@ def ownership_configuration(path, worktree, executable):
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
         if result.returncode != 0 or option not in result.stdout.split():
             raise ValueError(f"the selected rb does not support mailbox listener {command} {option.decode()}")
-    return open_ownership_store(path)
+    return open_ownership_store(path, fingerprint=fingerprint)
 
 
 def add_compliance_options(parser):
@@ -924,6 +924,7 @@ def main():
     parser.add_argument("--transfer-destination", help="fingerprint from the authorized destination worktree")
     parser.add_argument("--if-binding", help="exact mailbox binding for the wake observation")
     parser.add_argument("--if-worktree", help="authorized worktree fingerprint required at startup")
+    parser.add_argument("--if-ownership-state", help="authorized physical registry fingerprint required at startup")
     parser.add_argument("--publish-wake-observation", action="store_true", help="also retain the wake observation in the host registry")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
@@ -943,6 +944,9 @@ def main():
         parser.error("--ownership-worktree-id requires --worktree")
     if args.if_worktree is not None and (not args.worktree or not re.fullmatch(r"[0-9a-f]{64}", args.if_worktree)):
         parser.error("--if-worktree requires --worktree and the exact worktree fingerprint")
+    if args.if_ownership_state is not None and (args.ownership_state_dir is None or transfer or args.observe_wake
+                                              or not re.fullmatch(r"[0-9a-f]{64}", args.if_ownership_state)):
+        parser.error("--if-ownership-state requires a supervisor run with an exact ownership registry")
     if transfer is not None and (not args.worktree or args.ownership_state_dir is None or args.catalog is not None
                                  or not saved_name(transfer[1])):
         parser.error("owner transfer requires --worktree, --ownership-state-dir and one saved role")
@@ -986,7 +990,8 @@ def main():
             if compliance_state is not None:
                 verify_storage_paths(compliance_state, catalog if isinstance(catalog, Path) else None, report_path,
                                      worktree=worktree)
-            with (ownership_configuration(args.ownership_state_dir, worktree, shutil.which("rb")) as ownership_store,
+            with (ownership_configuration(args.ownership_state_dir, worktree, shutil.which("rb"),
+                                          fingerprint=args.if_ownership_state) as ownership_store,
                   report_destination(report_path, catalog, worktree, ownership_store=ownership_store) as output):
                 return supervise(catalog, args.once, args.interval, output,
                                  check_health=args.check_health, compliance_state=compliance_state,

@@ -8,24 +8,43 @@ private let bundleIDPrefix = "org.reasonbraid.host-service"
 private enum HostService: String {
     case pressure
     case dispatcher
+    case watcher
 
     var agent: SMAppService {
-        let label = self == .pressure ? "pressure" : "mailbox.named"
-        return SMAppService.agent(plistName: "org.reasonbraid.host-coordinator.\(label).\(configuration.instance).plist")
+        let label: String
+        switch self {
+        case .pressure: label = "org.reasonbraid.host-coordinator.pressure"
+        case .dispatcher: label = "org.reasonbraid.host-coordinator.mailbox.named"
+        case .watcher: label = "org.reasonbraid.mailbox-host"
+        }
+        return SMAppService.agent(plistName: "\(label).\(configuration.instance).plist")
+    }
+
+    func requireConfiguration() {
+        let configured: Bool
+        switch self {
+        case .pressure: configured = configuration.queue != nil
+        case .dispatcher: configured = configuration.dispatcherArguments != nil
+        case .watcher: configured = configuration.watcherArguments != nil
+        }
+        guard configured else {
+            fail("This ReasonBraid Host bundle has no configured \(rawValue) service.")
+        }
     }
 }
 
 private struct HostConfiguration: Decodable {
     let instance: String
     let bundleInode: UInt64
-    let queue: String
-    let queueFingerprint: String
+    let queue: String?
+    let queueFingerprint: String?
     let checkoutInode: UInt64
     let checkoutVolume: String
     let maximumUsedPercent: Int
     let python: String
     let pythonInCheckout: Bool
     let dispatcherArguments: [String]?
+    let watcherArguments: [String]?
 }
 
 private func fail(_ message: String) -> Never {
@@ -80,22 +99,30 @@ private func hostCommand(_ service: HostService, operation: String) -> [String] 
     }
     close(directory)
     let interpreter = [python, "-E", "-s", "-B"]
-    let queue = ["--state-dir", config.queue, "--if-queue", config.queueFingerprint]
-    let cap = ["--max-used-percent", String(config.maximumUsedPercent)]
-    switch service {
-    case .pressure:
-        return interpreter + ["deploy/coordinate_host.py", "--state-dir", config.queue, "pressure",
-                              "--if-queue", config.queueFingerprint, operation] + cap
-    case .dispatcher:
-        guard let options = config.dispatcherArguments else {
-            fail("This ReasonBraid Host bundle has no configured dispatcher.")
+    if service == .watcher {
+        guard let options = config.watcherArguments else {
+            fail("This ReasonBraid Host bundle has no configured watcher service.")
         }
-        let command = interpreter + ["deploy/coordinate_host_mailbox.py", operation] + queue
-        return operation == "--status" ? command : command + options + (operation == "--watch" ? cap : [])
+        return interpreter + ["deploy/run_named_mailbox_watcher.py", operation] + options
     }
+    guard let queuePath = config.queue, let fingerprint = config.queueFingerprint else {
+        fail("This ReasonBraid Host bundle has no configured coordinator queue.")
+    }
+    let queue = ["--state-dir", queuePath, "--if-queue", fingerprint]
+    let cap = ["--max-used-percent", String(config.maximumUsedPercent)]
+    if service == .pressure {
+        return interpreter + ["deploy/coordinate_host.py", "--state-dir", queuePath, "pressure",
+                              "--if-queue", fingerprint, operation] + cap
+    }
+    guard let options = config.dispatcherArguments else {
+        fail("This ReasonBraid Host bundle has no configured dispatcher.")
+    }
+    let command = interpreter + ["deploy/coordinate_host_mailbox.py", operation] + queue
+    return operation == "--status" ? command : command + options + (operation == "--watch" ? cap : [])
 }
 
 private func runService(_ service: HostService) -> Never {
+    service.requireConfiguration()
     if service == .dispatcher {
         _ = inspectService(.dispatcher, option: "--verify-scope")
     }
@@ -160,7 +187,7 @@ private func inspectService(_ service: HostService, option: String) -> Data {
 }
 
 private func reportHealth(_ service: HostService) {
-    let data = inspectService(service, option: service == .pressure ? "--health" : "--status")
+    let data = inspectService(service, option: service == .dispatcher ? "--status" : "--health")
     guard let sample = try? JSONSerialization.jsonObject(with: data),
           let output = try? JSONSerialization.data(withJSONObject: [
               "state": registrationState(service.agent.status),
@@ -172,7 +199,13 @@ private func reportHealth(_ service: HostService) {
 }
 
 private func reconcile(_ change: ApprovalChange, for kind: HostService) {
-    _ = inspectService(.pressure, option: "--verify-queue")
+    if kind == .watcher {
+        if change == .register {
+            _ = inspectService(.watcher, option: "--verify-scope")
+        }
+    } else {
+        _ = inspectService(.pressure, option: "--verify-queue")
+    }
     if change == .register && kind == .dispatcher {
         _ = inspectService(.dispatcher, option: "--verify-scope")
         guard HostService.pressure.agent.status == .enabled else {
@@ -213,15 +246,13 @@ private func reconcile(_ change: ApprovalChange, for kind: HostService) {
 }
 
 private func runControl(_ verb: String, for service: HostService) {
-    if service == .dispatcher && configuration.dispatcherArguments == nil {
-        fail("This ReasonBraid Host bundle has no configured dispatcher.")
-    }
+    service.requireConfiguration()
     switch verb {
     case "status": reportRegistration(service.agent.status)
     case "health": reportHealth(service)
     case "register": reconcile(.register, for: service)
     case "unregister": reconcile(.unregister, for: service)
-    default: fail("Use status, health, register, or unregister with an optional dispatcher argument.")
+    default: fail("Use status, health, register, or unregister with an optional dispatcher or watcher argument.")
     }
 }
 
@@ -231,13 +262,15 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments {
 case ["run-pressure"]: runService(.pressure)
 case ["run-dispatcher"]: runService(.dispatcher)
+case ["run-watcher"]: runService(.watcher)
 default:
     guard let verb = arguments.first else {
-        fail("Use status, health, register, or unregister with an optional dispatcher argument.")
+        fail("Use status, health, register, or unregister with an optional dispatcher or watcher argument.")
     }
     switch Array(arguments.dropFirst()) {
-    case []: runControl(verb, for: .pressure)
+    case []: runControl(verb, for: configuration.queue == nil ? .watcher : .pressure)
     case ["dispatcher"]: runControl(verb, for: .dispatcher)
-    default: fail("Use status, health, register, or unregister with an optional dispatcher argument.")
+    case ["watcher"]: runControl(verb, for: .watcher)
+    default: fail("Use status, health, register, or unregister with an optional dispatcher or watcher argument.")
     }
 }

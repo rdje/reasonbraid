@@ -146,7 +146,7 @@
       <rect class="rb" x="44" y="630" width="192" height="76" rx="8"/>
       <text class="name" x="140" y="657">Host supervisor</text>
       <text class="detail" x="140" y="679">Recovery, ownership, health</text>
-      <text class="detail" x="140" y="697">macOS login job available</text>
+      <text class="detail" x="140" y="697">Named macOS startup option</text>
       <rect class="rb" x="286" y="630" width="188" height="76" rx="8"/>
       <text class="name" x="380" y="657">Listener supervisor</text>
       <text class="detail" x="380" y="679">Detached rb process</text>

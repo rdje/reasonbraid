@@ -23,7 +23,7 @@ from project_env import local_directory
 
 
 def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_reminders=None, send_reminders=False,
-                  worktree=None, saved_state_dir=None, ownership_state_dir=None):
+                  worktree=None, saved_state_dir=None, ownership_state_dir=None, executable=None):
     account = os.geteuid()
     if account == 0:
         raise ValueError("render the job as the checkout owner so the supervisor runs unprivileged")
@@ -33,8 +33,11 @@ def launch_daemon(catalog, report_file, *, compliance_state_dir=None, reserve_re
     enrollments, settings, senders = load_catalog(source, worktree)
     if send_reminders and not senders:
         raise ValueError("--send-reminders requires a configured reminder sender")
-    path = os.pathsep.join(str(Path(directory).absolute()) for directory in os.get_exec_path())
-    executable = shutil.which("rb", path=path)
+    if executable is None:
+        path = os.pathsep.join(str(Path(directory).absolute()) for directory in os.get_exec_path())
+        executable = shutil.which("rb", path=path)
+    else:
+        path = os.pathsep.join((str(executable.parent), os.defpath))
     if executable is None:
         raise ValueError("put the prepared rb on PATH before rendering the job")
     commands = ["saved-roles"]

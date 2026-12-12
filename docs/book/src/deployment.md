@@ -51,11 +51,14 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
    recorded worktree identity before accessing the peer's saved state.
    The job can retain independent watcher health and send reminders
    using a sender authorized in the host catalog.
+   A prepared ReasonBraid Host bundle can also start the watcher for a
+   single approved worktree.
    The fleet reconciler reads the private approval catalog and provisions
    the authorized worktree jobs. It can run at macOS login and recheck
    approvals continuously.
    [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
    [Owned worktree wake observation](cli.md#observe-wake-from-the-owning-worktree) ·
+   [Named macOS watcher](#prepare-the-named-mailbox-watcher) ·
    [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login) ·
    [Approved worktree jobs](cli.md#register-watcher-jobs-for-approved-worktrees) ·
    [Fleet reconciler login job](cli.md#start-the-fleet-reconciler-at-macos-login)
@@ -202,7 +205,49 @@ The named dispatcher has been exercised in the foreground with a fixture
 mailbox. The isolated native test confirmed that macOS selected the new
 bundle and left the older bundle unregistered. The new bundle requested
 removable-volume approval before the pressure writer could publish. Paired
-native restart and the named watcher remain pending.
+native restart remains pending.
+
+#### Prepare the named mailbox watcher
+
+The named app can supervise one worktree approved in the private
+[fleet catalog](cli.md#register-watcher-jobs-for-approved-worktrees).
+Use the approved worktree fingerprint and the same host ownership registry
+used by the existing supervisor. Supply `--state-dir` as well if the app
+should also contain the coordinator pressure service.
+
+```bash
+bundle_json=$(python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py \
+  --watcher-worktree "$WORKTREE_ID" \
+  --watcher-fleet-file .project-data/mailboxes/authorized-worktrees.json \
+  --watcher-ownership-state-dir "$OWNERSHIP_DIR")
+app=$(jq -er '.bundle' <<< "$bundle_json")
+helper="$app/Contents/MacOS/ReasonBraidHost"
+"$helper" health watcher
+```
+
+The watcher uses the approved saved state or catalog, report and compliance
+settings at each start. The default worktree search covers the ReasonBraid
+checkout's siblings. Add `--watcher-workspace-parent` with a checkout-relative
+path for an additional location. The watcher requires the exact worktree
+fingerprint and physical ownership registry stored when the app was prepared.
+Removing the approval prevents subsequent starts. To retire its registered
+job, use `"$helper" unregister watcher` from the original app.
+
+The watcher uses the checkout's `target/debug/rb`. Add a checkout-relative
+`--watcher-tool-dir` for an alternative harness executable directory. The
+registered process also searches standard system and Homebrew binary paths
+and the login account's usual Claude Code, Kimi Code and Pi binary paths.
+Those external directories are runtime toolchain dependencies. The watcher
+keeps its own report, saved mailbox state and registry on the checkout volume.
+
+`health watcher` reports the native registration `state` and current
+enrollment health for the approved worktree. `health_exit` preserves the
+supervisor's exit status, including `1` when it is waiting for the saved
+store. This inspection leaves the report and compliance ledger alone.
+`run-watcher` runs the supervisor in the foreground. An isolated fixture
+confirmed that a restarted watcher kept an existing listener and respected
+an operator stop. Native watcher activation remains pending. To qualify a
+macOS registration, use `register watcher` and check its exact health.
 
 ## The programs and the runbook
 

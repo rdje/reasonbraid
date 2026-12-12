@@ -55008,8 +55008,8 @@ silently promoted.
                           scope, approval state, and independent health.
                           Verify on a private fixture before rollout.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5`
-                        Status: `pending` — qualify the paired named services with macOS Service Management.
-                        Owner: engineering, private native pressure and dispatcher qualification.
+                        Status: `active` — qualify the paired named services with macOS Service Management.
+                        Owner: engineering, exact identity and private native qualification.
                         Acceptance: start both services from one prepared app
                           using only a private queue and mailbox. Confirm the
                           native relationship between the prepared pressure
@@ -55018,6 +55018,44 @@ silently promoted.
                           to the same service labels in a different prepared
                           bundle before prescribing replacement of an existing
                           registration. Leave the live host services intact.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1`
+                          Status: `done` — corrected native registration and launch identity across prepared apps.
+                          Owner: engineering, REASONBRAID-REPAIR-2288 after clean `3d634ce0f`.
+                          Observed defect: `status` in a different prepared
+                            bundle changed from `not_registered` to `enabled`
+                            when only the fixture pair's pressure service was
+                            registered. Both bundles shared a Service Management
+                            identifier and pressure label. macOS attributed the
+                            PID returned by launchd to the older app's executable,
+                            even though the new app requested registration.
+                          Acceptance: use a distinct native identity for each
+                            prepared app and check its physical directory.
+                            Verify that macOS starts the registered app and that
+                            the previous app keeps its original registration
+                            state. Confirm exact cleanup.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2`
+                          Status: `pending` — verify paired runtime after the exact app's volume approval.
+                          Owner: engineering, isolated pressure and dispatcher restart.
+                          Acceptance: reuse the isolated app identified by
+                            `target/reasonbraid-named-dispatch.2CKa4z/app.json`
+                            so that the operator's decision applies to the
+                            original bundle. Verify native fresh samples, a
+                            mailbox read under the exact saved identity, both
+                            PID replacements, repeat registration and ordered
+                            cleanup. The replacement bundle requested removable
+                            volume access and pressure remained unsampled in
+                            the first run. Prepare a new isolated app only if
+                            retained fixture storage is unavailable.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6`
+                        Status: `pending` — prepare the named host mailbox watcher startup.
+                        Owner: engineering, macOS watcher startup and health.
+                        Acceptance: prepare named startup for the authorized
+                          watcher scope through the supported macOS framework.
+                          Preserve exact worktree and role binding and recovery,
+                          operator pauses and releases, and independent health.
+                          Exercise an isolated enrollment before joining the
+                          host rollout. Keep native approval and live changes
+                          under their respective owners.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57820,7 +57858,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5` | `pending` | Verify registration, startup, restart and removal of the paired named coordinator jobs. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `pending` | Resume the isolated pair after its exact macOS volume approval. The named watcher preparation can proceed independently. |
+| 1ops72 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1` | `done` | The runtime uses the newly prepared macOS app and the older bundle remains unregistered. |
 | 1ops71 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4` | `done` | The paired bundle runs both scoped services in the foreground with independent dispatcher diagnostics. |
 | 1ops70 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.3.2` | `done` | After volume approval, launchd started and replaced the named pressure writer and its original queue advanced. |
 | 1ops69 | `PEER-COLLAB.7.3.1.9.7.4.4.6.2` | `done` | Stock Kimi Code 2.10.0 passed saved-session wake, exit and resume. The retained 2.9.0 control also passed. |
@@ -106591,3 +106630,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native labels were absent and early dispatcher registration was refused before writing to the queue. Substituting the registry, mailbox identity or queue produced errors and left replacement directories empty. `python3 -B deploy/probe_host_coordinator_launch_agent.py` and `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0 for the existing definition and dispatcher flow.
 - [x] **LOCKSTEP** — CLI and deployment describe the pairing, command order, scope and independent health with the native qualification still pending.
 - Commit: REASONBRAID-REPAIR-2287 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2288 | Isolate native identity across prepared ReasonBraid Host bundles
+- Behavior: Each prepared app has a distinct sealed bundle identifier and launchd labels. The helper requires the original app directory and validates its signature before reporting or changing service state. Preparation returns the exact identifiers for diagnostics and keeps the ReasonBraid Host display name.
+- Limits: The corrected native pressure service reached a new removable-volume prompt after macOS started the exact app. Both foreground jobs passed. Paired login sampling and restart remain under `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Two separately prepared apps shared a parent and service identifier. The older app reported `enabled` after only the new app registered pressure. The PID advertised by launchd was attributed to the older executable in the matching macOS privacy event.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py --state-dir "$COORDINATOR_DIR" --max-used-percent 84 --dispatcher` with fixture mailbox, recipient and registry arguments exited 0. Both foreground services sampled the original fixture, and a copied app refused `status`. Native `ReasonBraidHost register` and its repeat exited 0. The earlier app stayed `not_registered`, launchd reported the new parent identifier and macOS recorded the matching executable path in its removable-volume privacy event.
+- [x] **NO REGRESSION** — Native `ReasonBraidHost unregister` and its repeat exited 0. The independent job lookup returned 113 after removal. Foreground dispatcher controls still refused a substituted queue, mailbox, and owner registry.
+- [x] **LOCKSTEP** — Deployment documents the original physical bundle, preparation identifiers, current qualification and separate macOS volume approval.
+- Commit: REASONBRAID-REPAIR-2288 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1).

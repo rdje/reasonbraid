@@ -3,7 +3,7 @@ import Foundation
 import Security
 import ServiceManagement
 
-private let bundleID = "org.reasonbraid.host-service"
+private let bundleIDPrefix = "org.reasonbraid.host-service"
 
 private enum HostService: String {
     case pressure
@@ -11,11 +11,13 @@ private enum HostService: String {
 
     var agent: SMAppService {
         let label = self == .pressure ? "pressure" : "mailbox.named"
-        return SMAppService.agent(plistName: "org.reasonbraid.host-coordinator.\(label).plist")
+        return SMAppService.agent(plistName: "org.reasonbraid.host-coordinator.\(label).\(configuration.instance).plist")
     }
 }
 
 private struct HostConfiguration: Decodable {
+    let instance: String
+    let bundleInode: UInt64
     let queue: String
     let queueFingerprint: String
     let checkoutInode: UInt64
@@ -52,11 +54,17 @@ private func readConfiguration() -> HostConfiguration {
           let config = try? JSONDecoder().decode(HostConfiguration.self, from: data) else {
         fail("The ReasonBraid Host configuration is missing or invalid.")
     }
+    var metadata = stat()
+    guard Bundle.main.bundleIdentifier == "\(bundleIDPrefix).\(config.instance)",
+          lstat(Bundle.main.bundleURL.path, &metadata) == 0,
+          metadata.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR), metadata.st_ino == config.bundleInode else {
+        fail("Run the helper from its original prepared ReasonBraid Host app bundle.")
+    }
     return config
 }
 
 private func hostCommand(_ service: HostService, operation: String) -> [String] {
-    let config = readConfiguration()
+    let config = configuration
     // The builder places the bundle one directory below the checkout's target directory.
     let root = Bundle.main.bundleURL.deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
@@ -89,7 +97,6 @@ private func hostCommand(_ service: HostService, operation: String) -> [String] 
 
 private func runService(_ service: HostService) -> Never {
     if service == .dispatcher {
-        verifyBundleSignature()
         _ = inspectService(.dispatcher, option: "--verify-scope")
     }
     let arguments = hostCommand(service, operation: "--watch")
@@ -153,7 +160,6 @@ private func inspectService(_ service: HostService, option: String) -> Data {
 }
 
 private func reportHealth(_ service: HostService) {
-    verifyBundleSignature()
     let data = inspectService(service, option: service == .pressure ? "--health" : "--status")
     guard let sample = try? JSONSerialization.jsonObject(with: data),
           let output = try? JSONSerialization.data(withJSONObject: [
@@ -166,14 +172,13 @@ private func reportHealth(_ service: HostService) {
 }
 
 private func reconcile(_ change: ApprovalChange, for kind: HostService) {
-    verifyBundleSignature()
     _ = inspectService(.pressure, option: "--verify-queue")
     if change == .register && kind == .dispatcher {
         _ = inspectService(.dispatcher, option: "--verify-scope")
         guard HostService.pressure.agent.status == .enabled else {
             fail("Enable this bundle's pressure service before registering its dispatcher.")
         }
-    } else if change == .unregister && kind == .pressure && readConfiguration().dispatcherArguments != nil {
+    } else if change == .unregister && kind == .pressure && configuration.dispatcherArguments != nil {
         guard ApprovalChange.unregister.isComplete(HostService.dispatcher.agent.status) else {
             fail("Unregister this bundle's dispatcher before removing its pressure service.")
         }
@@ -208,7 +213,7 @@ private func reconcile(_ change: ApprovalChange, for kind: HostService) {
 }
 
 private func runControl(_ verb: String, for service: HostService) {
-    if service == .dispatcher && readConfiguration().dispatcherArguments == nil {
+    if service == .dispatcher && configuration.dispatcherArguments == nil {
         fail("This ReasonBraid Host bundle has no configured dispatcher.")
     }
     switch verb {
@@ -220,9 +225,8 @@ private func runControl(_ verb: String, for service: HostService) {
     }
 }
 
-guard Bundle.main.bundleIdentifier == bundleID else {
-    fail("Run the helper from its ReasonBraid Host app bundle.")
-}
+private let configuration = readConfiguration()
+verifyBundleSignature()
 let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments {
 case ["run-pressure"]: runService(.pressure)

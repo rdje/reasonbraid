@@ -108,10 +108,12 @@ Autonomous fleet coordination remains pending.
 
 On macOS, the checkout can build a local **ReasonBraid Host** app bundle for
 the pressure monitor and an optional mailbox dispatcher. Each service
-definition uses a bundle-relative executable. The preparation command signs the result
-ad hoc for local checks and returns its repository-relative path. It leaves
-Login Items untouched. Use an existing private coordinator queue to prepare
-the bundle. [Apple Service Management](https://developer.apple.com/documentation/servicemanagement)
+definition uses a bundle-relative executable. The preparation command signs
+the result ad hoc for local checks and reports its repository-relative path,
+app identifier, and launchd labels. Each preparation gives the app and jobs
+distinct native identifiers. The app's display name is **ReasonBraid Host**.
+Preparation leaves Login Items untouched. Use an existing private
+coordinator queue to prepare the bundle. [Apple Service Management](https://developer.apple.com/documentation/servicemanagement)
 
 ```bash
 bundle_json=$(python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py \
@@ -140,8 +142,10 @@ expired observation retains its time with `fresh: false`. Use the freshness
 result as evidence that the writer sampled the host recently.
 
 The same helper accepts `register` and `unregister` for explicitly managing
-that prepared pressure service. Both commands verify the bundle signature and
-the exact checkout and queue before asking macOS to change registration.
+that prepared pressure service. Both commands verify the signature, original
+app directory, and exact checkout and queue before asking macOS to change
+registration. Run the helper from its original app directory. Use the `labels`
+in the preparation report to identify the native jobs when troubleshooting.
 Their JSON also reports `changed`. A `requires_approval` result means the
 operator needs to approve the service in System Settings before it can run.
 An already absent service returns `changed: false` on removal. Keep the
@@ -191,8 +195,14 @@ To remove the registrations, use `"$helper" unregister dispatcher` before
 `"$helper" unregister`. Keep the original bundle and queue for removal even
 if the saved mailbox route has been retired.
 
+When preparing a replacement for the same queue, remove the old pair from
+its original bundle before registering the new pair.
+
 The named dispatcher has been exercised in the foreground with a fixture
-mailbox. Native paired startup and the named watcher remain pending.
+mailbox. The isolated native test confirmed that macOS selected the new
+bundle and left the older bundle unregistered. The new bundle requested
+removable-volume approval before the pressure writer could publish. Paired
+native restart and the named watcher remain pending.
 
 ## The programs and the runbook
 

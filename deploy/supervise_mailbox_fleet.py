@@ -17,13 +17,14 @@ from mailbox_host_ownership import open_ownership_store, ownership_store_fingerp
 from mailbox_worktree import current_worktree, local_path
 from reconcile_mailbox_fleet import (DEFAULT_INTERVAL, add_fleet_options, available_worktrees, load_fleet,
                                      valid_interval, validate_fleet_report)
-from reconcile_mailbox_launch_agent import locked_registration
+from reconcile_mailbox_launch_agent import WORKTREE_ID, locked_registration, registration_lock_active
 from run_named_mailbox_watcher import approval_digest
 from supervise_mailboxes import report_destination
 
 
 RETIRE_SECONDS = 20
 POLL_SECONDS = 0.2
+FLEET_LEASE = "org.reasonbraid.mailbox-fleet.supervision"
 
 
 @dataclass
@@ -122,13 +123,35 @@ def reconcile_watchers(approved, matches, watchers, command, report):
     return {"worktrees": outcomes, "retiring": retiring}
 
 
+def workspace_parents(args):
+    return [ROOT.parent, *(local_path(str(path)) for path in args.workspace_parent or ())]
+
+
+def require_fleet_paths(args, checkout, store):
+    for path in args.tool_dir:
+        local_path(path)
+    if args.report_file is not None:
+        validate_fleet_report(args, checkout, store)
+
+
+def fleet_scope(args, checkout, store):
+    approved = load_fleet(local_path(args.fleet_file), checkout)
+    return approved, available_worktrees(workspace_parents(args), approved, store)
+
+
+def fleet_health(args, checkout, store):
+    report = {"registry_active": registration_lock_active(store, FLEET_LEASE)}
+    try:
+        approved, matches = fleet_scope(args, checkout, store)
+    except (OSError, ValueError) as error:
+        return {**report, "state": "error", "detail": str(error)}
+    return {**report, "state": "observed", "approved": len(approved), "reachable": len(matches)}
+
+
 def run_fleet(args, checkout, store, check_lease):
     catalog = local_path(args.fleet_file)
     report = local_path(args.report_file) if args.report_file is not None else None
     relatives = [str(path) for path in args.workspace_parent or ()]
-    parents = [ROOT.parent, *(local_path(path) for path in relatives)]
-    for path in args.tool_dir:
-        local_path(path)
     registry = ownership_store_fingerprint(store)
     command = [sys.executable, "-E", "-s", "-B", str(ROOT / "deploy/run_named_mailbox_watcher.py"), "--watch",
                f"--watcher-fleet-file={args.fleet_file}", f"--if-registry={registry}",
@@ -150,8 +173,7 @@ def run_fleet(args, checkout, store, check_lease):
         while not stopping:
             check_lease()
             try:
-                approved = load_fleet(catalog, checkout)
-                matches = available_worktrees(parents, approved, store)
+                approved, matches = fleet_scope(args, checkout, store)
             except (OSError, ValueError) as error:
                 frame = {"state": "error", "detail": str(error)}
             else:
@@ -178,20 +200,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_fleet_options(parser)
     parser.add_argument("--tool-dir", action="append", default=[], help="checkout-relative harness executable directory")
+    parser.add_argument("--if-registry", help="authorized physical controller registry fingerprint")
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--verify-scope", action="store_true", help="check scope without starting the controller")
+    operation.add_argument("--health", action="store_true", help="read registry activity and current worktree scope")
     args = parser.parse_args()
     if sys.platform != "darwin" or os.geteuid() == 0:
         parser.error("run in the authorized non-root macOS account")
     if not valid_interval(args.interval):
         parser.error("--interval requires a positive finite number of seconds")
+    if args.if_registry is not None and not WORKTREE_ID.fullmatch(args.if_registry):
+        parser.error("--if-registry requires the exact ownership registry fingerprint")
     os.umask(0o077)
     try:
-        with current_worktree() as checkout, open_ownership_store(args.ownership_state_dir) as store:
+        with (current_worktree() as checkout,
+              open_ownership_store(args.ownership_state_dir, fingerprint=args.if_registry) as store):
             if checkout[0] != ROOT:
                 raise ValueError("Start the fleet controller from the ReasonBraid checkout.")
-            if args.report_file is not None:
-                validate_fleet_report(args, checkout, store)
-            with locked_registration(store, "org.reasonbraid.mailbox-fleet.supervision") as check_lease:
-                run_fleet(args, checkout, store, check_lease)
+            require_fleet_paths(args, checkout, store)
+            if args.health:
+                print(json.dumps(fleet_health(args, checkout, store), sort_keys=True))
+            elif args.verify_scope:
+                fleet_scope(args, checkout, store)
+                print(json.dumps({"verified": True}))
+            else:
+                with locked_registration(store, FLEET_LEASE) as check_lease:
+                    run_fleet(args, checkout, store, check_lease)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.error(str(error))
 

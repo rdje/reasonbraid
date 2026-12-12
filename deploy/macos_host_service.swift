@@ -4,11 +4,13 @@ import Security
 import ServiceManagement
 
 private let bundleIDPrefix = "org.reasonbraid.host-service"
+private let controlUsage = "Use status, health, register, or unregister with the service name when needed."
 
 private enum HostService: String {
     case pressure
     case dispatcher
     case watcher
+    case fleet
 
     var agent: SMAppService {
         let label: String
@@ -16,6 +18,7 @@ private enum HostService: String {
         case .pressure: label = "org.reasonbraid.host-coordinator.pressure"
         case .dispatcher: label = "org.reasonbraid.host-coordinator.mailbox.named"
         case .watcher: label = "org.reasonbraid.mailbox-host"
+        case .fleet: label = "org.reasonbraid.mailbox-fleet"
         }
         return SMAppService.agent(plistName: "\(label).\(configuration.instance).plist")
     }
@@ -26,6 +29,7 @@ private enum HostService: String {
         case .pressure: configured = configuration.queue != nil
         case .dispatcher: configured = configuration.dispatcherArguments != nil
         case .watcher: configured = configuration.watcherArguments != nil
+        case .fleet: configured = configuration.fleetArguments != nil
         }
         guard configured else {
             fail("This ReasonBraid Host bundle has no configured \(rawValue) service.")
@@ -45,6 +49,14 @@ private struct HostConfiguration: Decodable {
     let pythonInCheckout: Bool
     let dispatcherArguments: [String]?
     let watcherArguments: [String]?
+    let fleetArguments: [String]?
+
+    var primaryService: HostService {
+        if queue != nil {
+            return .pressure
+        }
+        return fleetArguments != nil ? .fleet : .watcher
+    }
 }
 
 private func fail(_ message: String) -> Never {
@@ -99,6 +111,13 @@ private func hostCommand(_ service: HostService, operation: String) -> [String] 
     }
     close(directory)
     let interpreter = [python, "-E", "-s", "-B"]
+    if service == .fleet {
+        guard let options = config.fleetArguments else {
+            fail("This ReasonBraid Host bundle has no configured fleet service.")
+        }
+        let mode = operation == "--watch" ? [] : [operation]
+        return interpreter + ["deploy/supervise_mailbox_fleet.py"] + mode + options
+    }
     if service == .watcher {
         guard let options = config.watcherArguments else {
             fail("This ReasonBraid Host bundle has no configured watcher service.")
@@ -199,9 +218,9 @@ private func reportHealth(_ service: HostService) {
 }
 
 private func reconcile(_ change: ApprovalChange, for kind: HostService) {
-    if kind == .watcher {
+    if kind == .watcher || kind == .fleet {
         if change == .register {
-            _ = inspectService(.watcher, option: "--verify-scope")
+            _ = inspectService(kind, option: "--verify-scope")
         }
     } else {
         _ = inspectService(.pressure, option: "--verify-queue")
@@ -252,7 +271,7 @@ private func runControl(_ verb: String, for service: HostService) {
     case "health": reportHealth(service)
     case "register": reconcile(.register, for: service)
     case "unregister": reconcile(.unregister, for: service)
-    default: fail("Use status, health, register, or unregister with an optional dispatcher or watcher argument.")
+    default: fail(controlUsage)
     }
 }
 
@@ -263,14 +282,17 @@ switch arguments {
 case ["run-pressure"]: runService(.pressure)
 case ["run-dispatcher"]: runService(.dispatcher)
 case ["run-watcher"]: runService(.watcher)
+case ["run-fleet"]: runService(.fleet)
 default:
     guard let verb = arguments.first else {
-        fail("Use status, health, register, or unregister with an optional dispatcher or watcher argument.")
+        fail(controlUsage)
     }
     switch Array(arguments.dropFirst()) {
-    case []: runControl(verb, for: configuration.queue == nil ? .watcher : .pressure)
+    case []: runControl(verb, for: configuration.primaryService)
+    case ["pressure"]: runControl(verb, for: .pressure)
     case ["dispatcher"]: runControl(verb, for: .dispatcher)
     case ["watcher"]: runControl(verb, for: .watcher)
-    default: fail("Use status, health, register, or unregister with an optional dispatcher or watcher argument.")
+    case ["fleet"]: runControl(verb, for: .fleet)
+    default: fail(controlUsage)
     }
 }

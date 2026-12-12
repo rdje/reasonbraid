@@ -15,22 +15,61 @@ from uuid import uuid4
 
 from coordinate_host import DEFAULT_HOST_USED_PERCENT, coordinator_directory_fingerprint, positive_integer
 from harness_private_store import ROOT
-from mailbox_host_ownership import open_ownership_store, volume_identity
+from mailbox_host_ownership import open_ownership_store, ownership_store_fingerprint, volume_identity
 from mailbox_worktree import current_worktree, require_ignored_paths
 from render_host_coordinator_launch_agent import (DISPATCH_LABEL, LABEL, add_dispatcher_options, dispatcher_options,
                                                   launch_agent, select_mailbox)
 from run_named_mailbox_watcher import add_named_watcher_options, select_named_watcher, watcher_options
+from supervise_mailbox_fleet import fleet_scope, require_fleet_paths, valid_interval
 
 
 BUNDLE_ID = "org.reasonbraid.host-service"
 PRESSURE_LABEL = f"{LABEL}.pressure"
 NAMED_DISPATCH_LABEL = f"{DISPATCH_LABEL}.named"
 NAMED_WATCHER_LABEL = "org.reasonbraid.mailbox-host"
+NAMED_FLEET_LABEL = "org.reasonbraid.mailbox-fleet"
 EXECUTABLE = "ReasonBraidHost"
 MINIMUM_MACOS = "13.0"
 
 
-def build(args, worktree, mailbox, named_watcher):
+def add_named_fleet_options(parser):
+    parser.add_argument("--fleet-file", help="private checkout-relative approval catalog for the named fleet")
+    parser.add_argument("--fleet-report-file", help="private checkout-relative fleet controller report")
+    parser.add_argument("--fleet-ownership-state-dir", help="private checkout-relative fleet ownership registry")
+    parser.add_argument("--fleet-workspace-parent", action="append", default=[], help="additional checkout-relative workspace parent")
+    parser.add_argument("--fleet-tool-dir", action="append", default=[], help="additional checkout-relative harness executable directory")
+    parser.add_argument("--fleet-interval", type=float, help="seconds between named fleet controller passes")
+
+
+def select_named_fleet(parser, args):
+    fields = (args.fleet_file, args.fleet_report_file, args.fleet_ownership_state_dir)
+    if args.fleet_file is None:
+        if any(fields) or args.fleet_workspace_parent or args.fleet_tool_dir or args.fleet_interval is not None:
+            parser.error("named fleet options require --fleet-file")
+        return False
+    if not all(fields) or not valid_interval(args.fleet_interval):
+        parser.error("the named fleet requires --fleet-file, --fleet-report-file, --fleet-ownership-state-dir "
+                     "and a positive finite interval when specified")
+    return True
+
+
+def named_fleet_options(args, checkout):
+    config = argparse.Namespace(fleet_file=args.fleet_file, report_file=args.fleet_report_file,
+                                workspace_parent=args.fleet_workspace_parent, tool_dir=args.fleet_tool_dir)
+    with open_ownership_store(args.fleet_ownership_state_dir) as store:
+        require_fleet_paths(config, checkout, store)
+        fleet_scope(config, checkout, store)
+        registry = ownership_store_fingerprint(store)
+    options = [f"--fleet-file={args.fleet_file}", f"--report-file={args.fleet_report_file}",
+               f"--ownership-state-dir={args.fleet_ownership_state_dir}", f"--if-registry={registry}",
+               *(f"--workspace-parent={path}" for path in args.fleet_workspace_parent),
+               *(f"--tool-dir={path}" for path in args.fleet_tool_dir)]
+    if args.fleet_interval is not None:
+        options.append(f"--interval={args.fleet_interval}")
+    return options
+
+
+def build(args, worktree, mailbox, named_watcher, named_fleet):
     instance = uuid4().hex
     bundle_id = f"{BUNDLE_ID}.{instance}"
     labels = {}
@@ -57,6 +96,11 @@ def build(args, worktree, mailbox, named_watcher):
     if named_watcher:
         labels["watcher"] = f"{NAMED_WATCHER_LABEL}.{instance}"
         watcher, definitions["watcher"] = watcher_options(args, worktree)
+    fleet = None
+    if named_fleet:
+        labels["fleet"] = f"{NAMED_FLEET_LABEL}.{instance}"
+        fleet = named_fleet_options(args, worktree)
+        definitions["fleet"] = {"RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 5}
 
     with worktree[1].walk("target") as target:
         build_dir = Path(mkdtemp(prefix="reasonbraid-host-service.", dir=ROOT / target.relative))
@@ -82,6 +126,7 @@ def build(args, worktree, mailbox, named_watcher):
         "pythonInCheckout": project_runtime,
         "dispatcherArguments": dispatcher,
         "watcherArguments": watcher,
+        "fleetArguments": fleet,
     }) + "\n", encoding="utf-8")
     (contents / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleIdentifier": bundle_id,
@@ -123,19 +168,21 @@ def main():
     parser.add_argument("--max-used-percent", type=positive_integer, default=DEFAULT_HOST_USED_PERCENT)
     add_dispatcher_options(parser)
     add_named_watcher_options(parser)
+    add_named_fleet_options(parser)
     args = parser.parse_args()
     if sys.platform != "darwin" or os.geteuid() == 0:
         parser.error("build from the non-root macOS checkout account")
     mailbox = select_mailbox(parser, args)
     named_watcher = select_named_watcher(parser, args)
-    if args.state_dir is None and (not named_watcher or mailbox is not None):
-        parser.error("provide --state-dir for the coordinator, or select a named watcher")
+    named_fleet = select_named_fleet(parser, args)
+    if args.state_dir is None and (mailbox is not None or not (named_watcher or named_fleet)):
+        parser.error("provide --state-dir for the coordinator, or select a named watcher or fleet")
     os.umask(0o077)
     try:
         with current_worktree() as worktree:
             if worktree[0] != ROOT:
                 raise ValueError("Build the ReasonBraid Host bundle from its checkout.")
-            result = build(args, worktree, mailbox, named_watcher)
+            result = build(args, worktree, mailbox, named_watcher, named_fleet)
         print(json.dumps(result))
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.error(str(error))

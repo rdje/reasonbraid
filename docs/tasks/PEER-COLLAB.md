@@ -55077,8 +55077,8 @@ silently promoted.
                           registration and live migration separate so repeated
                           fleet scans do not create background advisories.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9`
-                        Status: `pending` — package the foreground controller as one named host fleet service.
-                        Owner: engineering, named startup for the authorized fleet.
+                        Status: `done` — verified the packaged fleet entry point and scoped controller diagnostics in foreground.
+                        Owner: engineering, REASONBRAID-REPAIR-2291 after clean `e6910bea2`.
                         Acceptance: prepare one named job with an exact
                           checkout, fleet catalog, ownership registry and
                           private report. Prove its foreground entry point
@@ -55086,6 +55086,16 @@ silently promoted.
                           health independently of macOS registration. Keep
                           actual native approval and live migration tracked
                           separately.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10`
+                        Status: `pending` — verify the named coordinator and fleet together from one prepared app.
+                        Owner: engineering, integrated macOS host service qualification.
+                        Acceptance: prepare one isolated fixture with the
+                          pressure writer, dispatcher and fleet controller
+                          in the same app. Exercise their shared same-volume
+                          queue, mailbox and registry in foreground and check
+                          independent diagnostics and exact cleanup. Keep a
+                          reproducible fixture for later native registration,
+                          restart, privacy approval and retirement.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57888,7 +57898,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9` | `pending` | Prepare named macOS startup and health for one controller of the approved watcher fleet. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10` | `pending` | Exercise the named coordinator and fleet from the same prepared app before native rollout. |
+| 1ops76 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9` | `done` | The named fleet app started two approved children and reported registry lease activity independently of native registration. |
 | 1ops75 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8` | `done` | The foreground controller kept ownership and operator stop through child and controller recovery and retired the exact withdrawn scope. |
 | 1ops74 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6` | `done` | The named watcher reused the exact listener through restart and preserved the operator stop in the foreground. |
 | 1ops73 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `pending` | Resume the isolated pair after its exact macOS volume approval. |
@@ -106699,3 +106710,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The control fixture refused a second controller for the same registry and a shared controller and worktree report. A malformed catalog preserved the live child until the valid catalog was restored. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-default-store` exited 0 and confirmed that a standalone supervisor still discovers enrollments and preserves the operator stop.
 - [x] **LOCKSTEP** — CLI, deployment and the process map describe the foreground control path, per-worktree diagnostics, approved scope and current native qualification limits.
 - Commit: REASONBRAID-REPAIR-2290 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2291 | Prepare the named macOS fleet controller
+- Behavior: ReasonBraid Host can prepare one native job for the foreground fleet controller. It pins the physical registry and validates the private catalog and report. Its health result reports the native registration, registry lease, and approved and reachable counts. A scope error retains the lease result. Native removal can target the prepared job after the approval catalog is retired.
+- Limits: The named bundle was exercised in the foreground with two private generated worktrees. Native fleet startup and live migration still require separate qualification. The combined fixture with all three host roles is tracked in `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.10`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The foreground fleet controller had no named macOS startup route. The existing named watcher packaged one worktree and the earlier fleet reconciler started separate login jobs. This extends the prepared app to supervise the catalog centrally.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py --fleet-file "$FLEET_FILE" --fleet-report-file "$FLEET_REPORT" --fleet-ownership-state-dir "$OWNERSHIP_DIR"` with the fixture workspace parent and queue exited 0. `ReasonBraidHost run-fleet` started two scoped child watchers. `ReasonBraidHost health fleet` exited 0 before, during and after the run. The controller lease changed independently of the unregistered native state. The health query before startup left the registry and report unchanged.
+- [x] **NO REGRESSION** — Malformed approval retained the observable lease and prevented registration. The app refused a substituted registry and accepted an exact absent-job removal after approval retirement. The combined app retained independent pressure health. The existing two-worktree foreground-controller probe was rerun for its direct entry point.
+- [x] **LOCKSTEP** — CLI and deployment describe the named fleet commands, exact scope and independent health with native activation pending.
+- Commit: REASONBRAID-REPAIR-2291 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9).

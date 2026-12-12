@@ -2449,8 +2449,8 @@ Control-C or SIGTERM releases the controller's children. Their parent pipes
 also close if the controller exits abruptly. Existing mailbox listeners
 follow their normal lifecycle. The isolated fixture retained an existing
 listener through watcher replacement and preserved its explicit stop through
-controller restart. Named macOS login startup for the controller remains
-pending.
+controller restart. The prepared ReasonBraid Host bundle also supports this
+controller. Native activation is still pending. [Named macOS fleet controller](deployment.md#prepare-the-named-macos-fleet-controller)
 
 #### Start the fleet reconciler at macOS login
 

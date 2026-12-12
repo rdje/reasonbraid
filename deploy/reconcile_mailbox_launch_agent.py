@@ -29,11 +29,40 @@ NATIVE_NO_SERVICE = 113
 RENAME_EXCL = 0x00000004
 
 
-@contextmanager
-def locked_registration(store, label):
+def registration_lock_name(store, label):
     name = f"login-{label}.lock"
     require_ignored_paths((ROOT, store.root), ROOT / store.directory.relative / name)
     require_named_ownership(store)
+    return name
+
+
+def registration_lock_active(store, label):
+    name = registration_lock_name(store, label)
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=store.directory.fd)
+    except FileNotFoundError:
+        require_named_ownership(store)
+        return False
+    try:
+        identity = validate(fd, store.directory.device, directory=False, private=True)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            active = True
+        else:
+            active = False
+        require_named_ownership(store)
+        current = os.stat(name, dir_fd=store.directory.fd, follow_symlinks=False)
+        if not os.path.samestat(identity, current):
+            raise ValueError("The mailbox login registration lock changed.")
+        return active
+    finally:
+        os.close(fd)
+
+
+@contextmanager
+def locked_registration(store, label):
+    name = registration_lock_name(store, label)
     fd = os.open(name, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
                  0o600, dir_fd=store.directory.fd)
     try:

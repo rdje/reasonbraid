@@ -63,6 +63,7 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
    [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login) ·
    [Approved worktree jobs](cli.md#register-watcher-jobs-for-approved-worktrees) ·
    [Foreground fleet controller](cli.md#supervise-approved-worktree-watchers-in-the-foreground) ·
+   [Named macOS fleet controller](#prepare-the-named-macos-fleet-controller) ·
    [Fleet reconciler login job](cli.md#start-the-fleet-reconciler-at-macos-login)
 3. If the role and native session are paired and the wake is authorized,
    the applicable integration can request an inbox-check turn. The harness
@@ -250,6 +251,44 @@ store. This inspection leaves the report and compliance ledger alone.
 confirmed that a restarted watcher kept an existing listener and respected
 an operator stop. Native watcher activation remains pending. To qualify a
 macOS registration, use `register watcher` and check its exact health.
+
+#### Prepare the named macOS fleet controller
+
+Prepare one **ReasonBraid Host** app for all scopes authorized in the fleet
+catalog. The controller starts its watchers as children. The named bundle
+contains one login definition for the controller, and the same app can also
+carry the coordinator services when their options are supplied.
+
+```bash
+bundle_json=$(python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py \
+  --fleet-file .project-data/mailboxes/authorized-worktrees.json \
+  --fleet-report-file .project-data/mailboxes/fleet-controller.jsonl \
+  --fleet-ownership-state-dir "$OWNERSHIP_DIR")
+app=$(jq -er '.bundle' <<< "$bundle_json")
+helper="$app/Contents/MacOS/ReasonBraidHost"
+"$helper" health fleet
+```
+
+The app validates its original checkout, exact physical registry and
+private catalog and report paths. Add `--fleet-workspace-parent` or
+`--fleet-tool-dir` with checkout-relative values if the fleet uses an
+additional workspace or tool directory. Use `--fleet-interval` to set the
+approval scan cadence. Use `run-fleet` to run the controller in the
+foreground from the original app.
+
+`health fleet` reports macOS registration `state` and the registry's
+controller lease separately. `fleet.registry_active` shows whether a
+controller holds that registry's lease. `approved` and `reachable` count
+the worktree scopes in the prepared catalog. Read a worktree's supervisor
+report to check mailbox readiness. An invalid catalog produces a scope
+error in the health result while the lease observation remains available.
+
+Use the original app's `register fleet` and `unregister fleet` to reconcile
+its own login item. Registration validates the prepared scope before
+asking macOS to launch. Removal can still use the original app after the
+approval catalog has been retired. The named bundle passed the foreground
+test with two isolated worktrees. Native fleet launch and live rollout
+remain pending.
 
 ## The programs and the runbook
 

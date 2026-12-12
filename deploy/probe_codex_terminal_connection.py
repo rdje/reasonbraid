@@ -4,7 +4,6 @@
 import argparse
 from contextlib import ExitStack, contextmanager, suppress
 from datetime import datetime, timezone
-from hashlib import sha256
 from itertools import count
 import json
 import os
@@ -29,6 +28,7 @@ from probe_coordinator_grant_wake import CoordinatorExchange, verify_ended_launc
 from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
 from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
+from probe_wake_receipts import codex_settled_messages
 
 
 THREAD_METHODS = {"thread/resume", "thread/start", "thread/fork", "thread/unsubscribe"}
@@ -561,11 +561,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                 require(messages <= {entry["message_id"] for entry in inbox["messages"]},
                         "The enrolled wake lost queued mail")
                 if retained:
-                    thread_scope = sha256(json.dumps(["codex", session], separators=(",", ":")).encode()).hexdigest()
-                    settlements = list(state.glob(f"listeners/*/wake-receipts/{thread_scope}/settled-index/state.json"))
-                    require(len(settlements) == 1, "The enrolled Codex thread did not have one settlement index")
-                    observed = json.loads(settlements[0].read_text(encoding="utf-8"))["entries"]
-                    require(len(turns) == len(messages) == arrival_count and set(observed) == messages
+                    observed = codex_settled_messages(state, session)
+                    require(len(turns) == len(messages) == arrival_count and observed == messages
                             and snapshot.read_bytes() == saved_enrollment,
                             "Recurring Codex wake lost an exact receipt, turn or saved enrollment")
         finally:

@@ -4,6 +4,14 @@ from hashlib import sha256
 import json
 
 
+def codex_settled_messages(state, session):
+    scope = sha256(json.dumps(["codex", session], separators=(",", ":")).encode()).hexdigest()
+    indexes = list(state.glob(f"listeners/*/wake-receipts/{scope}/settled-index/state.json"))
+    if len(indexes) != 1:
+        raise RuntimeError("The Codex fixture thread did not have one settlement index")
+    return set(json.loads(indexes[0].read_text(encoding="utf-8"))["entries"])
+
+
 def settled_wake_receipt(scope, state, message_id, receipt_id=None):
     if state["pending"] is not None:
         return False

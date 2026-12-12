@@ -55067,14 +55067,30 @@ silently promoted.
                   recovery with one listener. Track the harness-specific route
                   separately when evidence differs.
                 - ID: `PEER-COLLAB.7.3.1.9.7.2.8.1`
-                  Status: `pending` — verify that managed Codex wake keeps one worker across daemon loss.
-                  Owner: engineering, replacement for the interim Codex wait relay.
+                  Status: `done` — confirmed that managed Codex wake keeps one worker across daemon loss.
+                  Owner: engineering, REASONBRAID-REPAIR-2336 after clean `a23b3374b`.
                   Acceptance: exercise the rebuilt CLI with its isolated
                     stock daemon and mailbox fixture. Capture the original
                     exact worker, then check separate wake settlements
                     after normal and abrupt daemon departure. Require the
                     original watcher and thread throughout. Leave the live
                     ReasonBraid wait and all peer daemons alone.
+                  Qualification: stock Codex 0.175.0 confirmed the same
+                    exact ready worker and all three settled message IDs
+                    in one thread, across clean and forced daemon
+                    departure. The separate attached-thread receipt control
+                    also passed through two ordinary idle returns.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.8.2`
+                  Status: `pending` — verify the live ReasonBraid Codex enrollment can transition to managed wake.
+                  Owner: engineering, first scoped live transition for the interim wait.
+                  Acceptance: check the currently enrolled ReasonBraid
+                    role, exact App Server thread, approved worktree and
+                    existing wake authority. Keep the interim wait and
+                    independent policy observer in custody while checking
+                    whether the exact managed transition can start safely.
+                    Preserve any recorded stop and verify the inbox before
+                    changing its delivery path. Record the precise blocker
+                    if the existing admission lacks a required scope.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58715,7 +58731,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.1` | `pending` | Verify the same exact managed Codex worker and thread continue settling after native daemon loss. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.2` | `pending` | Verify the exact live ReasonBraid mailbox and native scope before changing off the interim wait. |
+| 1ops92 | `PEER-COLLAB.7.3.1.9.7.2.8.1` | `done` | The exact original Codex worker settled three distinct wakes across normal and abrupt native daemon departure. |
 | 1ops91 | `PEER-COLLAB.7.3.1.9.8.4` | `done` | Linked receipt migration and interrupted recovery passed, with native settlement through all five fixture routes. |
 | 1ops90 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.11.3` | `done` | The CLI and deployment summaries now record the native fleet fixture pass and pending production rollout. |
 | 1ops89 | `PEER-COLLAB.7.3.1.9.8.6` | `done` | The stock Claude Code and DSH probes verified completed indexed receipts and preserved the pending hold. |
@@ -108113,3 +108130,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands mailbox_wake_receipt_reserves_once_and_recovers_across_invocations -- --exact --test-threads=1` passed. The stock Pi `--retained-repeat`, Codex `--retained-wake`, Kimi `--retained-wake`, Claude Code `--open-control` and DSH `--retained-wake` probes passed with the rebuilt checkout CLI. The stock versions were Pi 1.8.0, Codex 0.175.0, Kimi 2.9.0, Claude Code 2.1.335 and DSH 0.2.2-rc.5.
 - [x] **LOCKSTEP** — The CLI and harness chapters record the newly linked migration and continuation evidence, with live activation kept separate.
 - Commit: REASONBRAID-REPAIR-2335 (leaf PEER-COLLAB.7.3.1.9.8.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2336 | Verify the original Codex mailbox worker across daemon loss
+- Behavior: The managed daemon probe compares the original ready mailbox owner with the owner after every wake. It reads the exact saved thread's settlement index and requires the complete set of observed arrivals. The attached-thread probe reuses that read-only fixture lookup.
+- Limits: This exercised stock Codex 0.175.0 with isolated daemon, mail and model fixtures. It qualifies the replacement path independently of what caused the earlier live interim wait relay gaps. Live transition remains in `.7.3.1.9.7.2.8.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing daemon recovery probe counted launches and model requests. It did not confirm the same exact mailbox worker or the per-message ledger during the transition.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control` passed. The original owner remained ready, a paused grant held the first delivery, the fixture recovered after `SIGTERM` and `SIGKILL`, and the one exact thread retained all three settlement keys.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --retained-wake` verified two exact arrivals and the original worker through ordinary idle returns using the same read-only index helper.
+- [x] **LOCKSTEP** — The harness chapter records the managed recovery behavior and the scope of the stock Codex fixture.
+- Commit: REASONBRAID-REPAIR-2336 (leaf PEER-COLLAB.7.3.1.9.7.2.8.1).

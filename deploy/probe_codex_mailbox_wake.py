@@ -23,6 +23,8 @@ from time import monotonic, sleep
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
+from probe_wake_receipts import codex_settled_messages
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from probe_harness_startup import MODEL, provider_fixture, response_stream
@@ -453,6 +455,8 @@ def daemon_restart_probe(codex, rb, work, grant, env, requests, arrive):
 def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
     endpoint = Path(grant["pairing"]["socket"])
     state = Path(env["CODEX_HOME"]).relative_to(ROOT)
+    mailbox_state = Path(env["REASONBRAID_CLI_STATE"])
+    session = grant["pairing"]["thread_id"]
     binary_dir = work / "bin"
     binary_dir.mkdir(mode=0o700)
     launches = work / "daemon-pids"
@@ -490,10 +494,11 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
     def wait_for(status_check, description):
         deadline = monotonic() + 16
         while monotonic() < deadline:
-            status = run("listener", "status", "--stream", "--harness")
+            status = run("listener", "status", "--stream", "--owner", "--harness")
             require(status.returncode == 0, f"Could not read managed status: {status.stderr}")
-            if status_check(json.loads(status.stdout)):
-                return
+            report = json.loads(status.stdout)
+            if status_check(report):
+                return report
             sleep(0.1)
         native_error = daemon_log.read_text(errors="replace")[-1600:] if daemon_log.exists() else ""
         posts = len([row for row in requests if row["method"] == "POST"])
@@ -502,13 +507,17 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
                            f"Native state: {native_state.stdout.strip() or native_state.stderr.strip()}. "
                            f"Fixture launches: {len(observed_pids())}. Provider requests: {posts}. {native_error}")
 
-    def settled(expected, after):
+    def settled(expected, after, owner, messages):
         def exact(status):
             attempt = status.get("codex_wake", {}).get("last_attempt") or {}
             return (attempt.get("status") == "waiting_for_mail"
                     and datetime.fromisoformat(attempt["at"]) > after
                     and len([row for row in requests if row["method"] == "POST"]) == expected)
-        wait_for(exact, f"managed wake {expected - 1} settlement")
+        report = wait_for(exact, f"managed wake {expected - 1} settlement")
+        require(report["stream"] == "ready" and report["owner"] == owner,
+                "A daemon restart replaced the original ready mailbox worker")
+        require(codex_settled_messages(mailbox_state, session) == messages,
+                "The paired Codex thread did not retain the exact settlements")
 
     invalid = configure(False, Path(".."))
     require(invalid.returncode != 0, "The host accepted a daemon state outside the worktree")
@@ -522,15 +531,17 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
     args = base + ["listener", "run", "--as", "wake-probe"]
     try:
         with process(args, env, work / "managed-daemon-watcher.log"):
-            wait_for(lambda status: status.get("stream") == "ready", "ready managed listener")
-            arrive()
+            ready = wait_for(lambda status: status["stream"] == "ready" and
+                             (status.get("owner") or {}).get("worker") is not None, "ready managed listener")
+            original_owner = ready["owner"]
+            messages = {arrive()}
             wait_for(lambda status: (status.get("codex_wake", {}).get("last_attempt") or {}).get("status")
                      == "inactive_grant", "the paused grant")
             require(not observed_pids(), "A paused grant started a daemon")
             run_started = datetime.now(timezone.utc)
             resumed = configure(False)
             require(resumed.returncode == 0, f"Could not resume managed wake: {resumed.stderr}")
-            settled(2, run_started)
+            settled(2, run_started, original_owner, messages)
             for expected, how in ((3, signal.SIGTERM), (4, signal.SIGKILL)):
                 previous = observed_pids()
                 require(len(previous) == expected - 2, "Managed wake launched more than one daemon")
@@ -540,8 +551,8 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
                     sleep(0.05)
                 require(not accepts_connections(endpoint), "The owned daemon did not exit")
                 run_started = datetime.now(timezone.utc)
-                arrive()
-                settled(expected, run_started)
+                messages.add(arrive())
+                settled(expected, run_started, original_owner, messages)
             require(len(observed_pids()) == 3, "Managed recovery launched an unexpected process")
         require(accepts_connections(endpoint) and is_daemon(observed_pids()[-1]),
                 "Stopping the mailbox worker stopped its paired daemon")
@@ -559,7 +570,7 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
 
     posts = provider_posts(requests, expected_count=4)
     require(all(WAKE in row["body"] for row in posts[1:]), "Expected the fixed wake input")
-    print("CODEX-MANAGED-DAEMON: paused grant held, three owned launches recovered exact mailbox wakes")
+    print("CODEX-MANAGED-DAEMON: three exact wakes kept the original worker and thread through two daemon departures")
 
 
 @contextmanager

@@ -2234,7 +2234,11 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py 
 
 Run the managed worker's recovery probe with a built checkout `rb` to check
 its own launch, pause and restart behavior against the same stock Codex
-interface and local fixture provider.
+interface and local fixture provider. With stock Codex 0.175.0, the
+original ready mailbox worker settled three distinct arrivals in one
+saved thread. The worker launched the first daemon, recovered after an
+ordinary shutdown, then recovered after an abrupt daemon loss. Each
+arrival kept its exact receipt and required no manual re-arm.
 
 ~~~bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control

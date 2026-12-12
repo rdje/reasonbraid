@@ -189,6 +189,15 @@ enum MailboxCommand {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         #[arg(long, requires = "deliver_stop", value_name = "ROLE_ID")]
         to_operator: Option<reasonbraid_core::AgentRoleId>,
+        /// Include review cases from this project for the exact authorized pairing.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[arg(
+            long,
+            requires = "retained",
+            conflicts_with = "ack_stop",
+            value_name = "PROJECT"
+        )]
+        review_project: Option<String>,
         /// Print the observation as JSON.
         #[arg(long)]
         json: bool,
@@ -2213,6 +2222,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             deliver_stop,
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             to_operator,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            review_project,
             json,
         }) => {
             #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -2229,12 +2240,15 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             if retained {
                 use reasonbraid_cli::mailbox::PolicyAlertAction;
+                let project = review_project.as_deref();
                 let action = match (ack_stop.as_deref(), deliver_stop.as_deref(), to_operator) {
                     (Some(id), _, _) => PolicyAlertAction::Acknowledge(id),
-                    (_, Some(stop), Some(operator)) => {
-                        PolicyAlertAction::Deliver { stop, operator }
-                    }
-                    _ => PolicyAlertAction::List,
+                    (_, Some(stop), Some(operator)) => PolicyAlertAction::Deliver {
+                        stop,
+                        operator,
+                        project,
+                    },
+                    _ => PolicyAlertAction::List { project },
                 };
                 return reasonbraid_cli::mailbox::run_session_policy_alerts(
                     cfg,

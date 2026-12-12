@@ -2,7 +2,11 @@
 
 use super::{policy_source, valid_stop_id, Ledger, MailboxRecord, Observer, RetainedStop};
 use crate::{
-    mailbox::{message_body, post_message, OutgoingMessage},
+    mailbox::{
+        message_body,
+        policy_review::{review_links, ReviewCaseLink},
+        post_message, OutgoingMessage,
+    },
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
 use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
@@ -12,12 +16,23 @@ use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, path::Path};
 
 pub enum PolicyAlertAction<'a> {
-    List,
+    List {
+        project: Option<&'a str>,
+    },
     Acknowledge(&'a str),
     Deliver {
         stop: &'a str,
         operator: AgentRoleId,
+        project: Option<&'a str>,
     },
+}
+
+#[derive(Serialize)]
+struct PendingAlert<'a> {
+    #[serde(flatten)]
+    notice: &'a RetainedStop,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    review_case: Option<&'a ReviewCaseLink>,
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -171,11 +186,10 @@ pub async fn run_session_policy_alerts(
     action: PolicyAlertAction<'_>,
     json_out: bool,
 ) -> Result<String, CliError> {
-    let stop = match action {
-        PolicyAlertAction::List => None,
-        PolicyAlertAction::Acknowledge(id) | PolicyAlertAction::Deliver { stop: id, .. } => {
-            Some(id)
-        }
+    let (stop, project) = match action {
+        PolicyAlertAction::List { project } => (None, project),
+        PolicyAlertAction::Acknowledge(id) => (Some(id), None),
+        PolicyAlertAction::Deliver { stop, project, .. } => (Some(stop), project),
     };
     if stop.is_some_and(|id| !valid_stop_id(id)) {
         return Err(CliError::usage("Use an exact retained stop ID.".into()));
@@ -183,6 +197,10 @@ pub async fn run_session_policy_alerts(
     let (api, role, pairing) =
         policy_source(cfg, state, selected_role, peer, explicit_server).await?;
     let observer = Observer::for_pairing(cfg, &api, &role.id, &pairing);
+    let cases = project
+        .map(|project| review_links(cfg, &api, &role, &pairing, project))
+        .transpose()?
+        .unwrap_or_default();
     let receipts_path = observer.path.join("operator-receipts");
     if let Some(id) = stop {
         let ledger = Ledger::read(MailboxRecord::read_current(&observer.path)?)?;
@@ -193,10 +211,11 @@ pub async fn run_session_policy_alerts(
         }
         if let PolicyAlertAction::Deliver { operator, .. } = action {
             let message_id = deliver(&observer, &api, &role, pairing.role_id, operator, id).await?;
-            return crate::or_json(
-                &json!({"harness":"codex","stop_id":id,"message_id":message_id}),
-                json_out,
-            );
+            let mut receipt = json!({"harness":"codex","stop_id":id,"message_id":message_id});
+            if let Some(case) = cases.get(id) {
+                receipt["review_case"] = json!(case);
+            }
+            return crate::or_json(&receipt, json_out);
         }
         let at = Receipts::acknowledge(&receipts_path, id)?;
         return crate::or_json(
@@ -215,9 +234,13 @@ pub async fn run_session_policy_alerts(
     let mut pending: Vec<_> = ledger
         .stops
         .iter()
-        .filter_map(|(id, stop)| (!receipts.0.contains_key(id)).then_some(stop))
+        .filter(|(id, _)| !receipts.0.contains_key(*id))
+        .map(|(id, notice)| PendingAlert {
+            notice,
+            review_case: cases.get(id),
+        })
         .collect();
-    pending.sort_by_key(|notice| notice.first_observed_at_ms);
+    pending.sort_by_key(|alert| alert.notice.first_observed_at_ms);
     crate::or_json(
         &json!({
             "harness": "codex",

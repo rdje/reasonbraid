@@ -3632,7 +3632,8 @@ the typed `cyberPolicy` error. A repeat observation returns the same case.
 Choose `likely-false-positive`, `inconclusive`, or `supports-stop` for the
 operator finding. A subsequent stop for that project and task opens its
 own case and shows the previous finding. The receipt omits raw diagnostics
-and private session identifiers. The ledger lives in protected local state.
+and private session identifiers. Its `stop_id` matches the exact stop in
+the paired alert record. The ledger lives in protected local state.
 
 These commands run in a host process independent of any Codex turn. The
 operator can read existing cases and record findings from that process
@@ -3777,8 +3778,27 @@ The fixed message names the affected mailbox role and opaque stop ID.
 It omits raw diagnostics, thread contents, and local paths. The returned
 `message_id` is the queued mailbox message. Retry the same delivery after
 a lost response to recover the original receipt. The operator's local
-seen receipt remains a separate action. Association with a project
-review case is still planned.
+seen receipt remains a separate action.
+
+##### Find the review case for a retained Codex alert
+
+After an authorized operator records a case for the exact turn, select
+its project when listing the retained alerts or recovering a delivery
+receipt. The host can read both private records while Codex is offline.
+
+```bash
+rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --retained \
+  --review-project "$PROJECT" --json < "$AUTHORIZED_PAIRING_INPUT"
+rb mailbox session-state "$PEER" --as "$OBSERVER" --policy-stops --retained \
+  --deliver-stop "$STOP_ID" --to-operator "$OPERATOR_ROLE_ID" \
+  --review-project "$PROJECT" --json < "$AUTHORIZED_PAIRING_INPUT"
+```
+
+The optional `review_case` gives the project, task, and case ID when they
+match the exact enrolled role, native session, and retained stop. A
+delivery receipt keeps its original stop and message IDs. The project
+option selects case context for this response. The mailbox message
+keeps its original fixed metadata.
 
 ##### Configure automatic delivery to the operator
 
@@ -3816,9 +3836,10 @@ agent's execution.
 The host retains typed stops independently of the affected agent.
 The managed worker can deliver pending alerts to a host-approved mailbox.
 The operator can also send one exact alert on request and recover its
-original delivery receipt. Adding the project, task, and review case
-requires a verified association and remains planned. The operator reviews
-the evidence and decides the next permitted action when available.
+original delivery receipt. After a case is verified, the operator can
+look up the associated project, task, and case by the same stop ID. The
+operator reviews the evidence and decides the next permitted action
+when available.
 
 ### Host work windows
 

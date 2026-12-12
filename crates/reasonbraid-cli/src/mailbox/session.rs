@@ -445,6 +445,16 @@ pub(super) struct PolicyStop {
     completed_at_unix_s: Option<i64>,
 }
 
+pub(super) fn policy_stop_id(
+    api: &ApiClient,
+    role: AgentRoleId,
+    thread: &str,
+    turn: &str,
+) -> String {
+    let identity = json!([api.base, role, thread, turn]);
+    format!("{:x}", Sha256::digest(identity.to_string()))
+}
+
 pub(super) async fn read_policy_stops(
     api: &ApiClient,
     pairing: &Pairing,
@@ -461,10 +471,8 @@ pub(super) async fn read_policy_stops(
             ));
         }
         if turn.is_policy_stop() {
-            let identity = json!([api.base, pairing.role_id, pairing.thread_id, turn.id]);
-            let stop_id = format!("{:x}", Sha256::digest(identity.to_string()));
             stops.push(PolicyStop {
-                stop_id,
+                stop_id: policy_stop_id(api, pairing.role_id, &pairing.thread_id, &turn.id),
                 error: PolicyStopError::CyberPolicy,
                 completed_at_unix_s: turn.completed_at,
             });

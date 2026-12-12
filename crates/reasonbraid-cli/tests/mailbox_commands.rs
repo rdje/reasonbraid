@@ -1818,6 +1818,7 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     let completed = uuid::Uuid::now_v7().to_string();
     let pending = uuid::Uuid::now_v7().to_string();
     let mut case_id = String::new();
+    let mut own_review = None;
     for (turn, statuses, error, own_session, wait) in [
         (&first, &["failed"][..], "cyberPolicy", false, None),
         (&first, &["failed"][..], "cyberPolicy", false, None),
@@ -1894,6 +1895,9 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
             continue;
         }
         assert_eq!(receipt["case"]["error"], "cyberPolicy");
+        if turn == &own_turn {
+            own_review = Some(receipt["case"].clone());
+        }
         if case_id.is_empty() {
             assert_eq!(receipt["created"], true);
             assert_eq!(receipt["case"]["prior"], Value::Null);
@@ -2138,21 +2142,25 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
         stop_worker(&mut worker).await;
     }
     drop(daemon);
-    let alerts = async |peer_name: &str, pairing_input: &str, id: Option<&str>| {
-        let mut args = vec![
-            "mailbox",
-            "session-state",
-            peer_name,
-            "--policy-stops",
-            "--retained",
-            "--json",
-        ];
-        if let Some(id) = id {
-            args.extend(["--ack-stop", id]);
-        }
-        rb_with_input(&fixture, Some(&base), &args, Some(pairing_input)).await
-    };
-    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None).await;
+    let alerts =
+        async |peer_name: &str, pairing_input: &str, id: Option<&str>, project: Option<&str>| {
+            let mut args = vec![
+                "mailbox",
+                "session-state",
+                peer_name,
+                "--policy-stops",
+                "--retained",
+                "--json",
+            ];
+            if let Some(id) = id {
+                args.extend(["--ack-stop", id]);
+            }
+            if let Some(project) = project {
+                args.extend(["--review-project", project]);
+            }
+            rb_with_input(&fixture, Some(&base), &args, Some(pairing_input)).await
+        };
+    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None, None).await;
     assert!(ok, "{err}");
     let pending: Value = serde_json::from_str(&out).unwrap();
     assert_eq!(pending["retained"], 2);
@@ -2160,68 +2168,83 @@ async fn policy_review_uses_prior_task_findings_without_reopening_the_turn() {
     assert_eq!(pending["pending"].as_array().unwrap().len(), 2);
     assert_eq!(pending["pending"][0]["stop"], *previous.as_ref().unwrap());
     let stop_id = pending["pending"][0]["stop"]["stop_id"].as_str().unwrap();
-    let (ok, _, err) = alerts("enrolled-peer", &pairing, Some(stop_id)).await;
+    let own_review = own_review.unwrap();
+    assert_eq!(own_review["stop_id"], stop_id);
+    let case_link = json!({"project":"project-a","task":"TASK.1","case_id":own_review["case_id"]});
+    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None, Some("project-a")).await;
+    assert!(ok, "{err}");
+    let linked: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(linked["pending"][0]["review_case"], case_link);
+    assert!(linked["pending"][1].get("review_case").is_none());
+    assert!(!out.contains(&thread) && !out.contains(&own_turn));
+    let (ok, _, err) = alerts("enrolled-peer", &pairing, Some(stop_id), None).await;
     assert!(
         !ok && err.contains("absent from the authorized pairing"),
         "{err}"
     );
-    let (ok, first_receipt, err) = alerts("reasonbraid-codex", &own_pairing, Some(stop_id)).await;
+    let (ok, first_receipt, err) =
+        alerts("reasonbraid-codex", &own_pairing, Some(stop_id), None).await;
     assert!(ok, "{err}");
     let receipt: Value = serde_json::from_str(&first_receipt).unwrap();
     assert_eq!(receipt["stop_id"], stop_id);
     assert!(receipt["acknowledged_at_ms"].is_i64());
-    let (ok, replay_receipt, err) = alerts("reasonbraid-codex", &own_pairing, Some(stop_id)).await;
+    let (ok, replay_receipt, err) =
+        alerts("reasonbraid-codex", &own_pairing, Some(stop_id), None).await;
     assert!(ok, "{err}");
     assert_eq!(replay_receipt, first_receipt);
-    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None).await;
+    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None, None).await;
     assert!(ok, "{err}");
     let remaining: Value = serde_json::from_str(&out).unwrap();
     assert_eq!(remaining["retained"], 2);
     assert_eq!(remaining["acknowledged"], 1);
     assert_eq!(remaining["pending"], json!([pending["pending"][1]]));
     let pending_id = remaining["pending"][0]["stop"]["stop_id"].as_str().unwrap();
-    let deliver = async |destination: &str| {
-        rb_with_input(
-            &fixture,
-            Some(&base),
-            &[
-                "mailbox",
-                "session-state",
-                "reasonbraid-codex",
-                "--policy-stops",
-                "--retained",
-                "--deliver-stop",
-                pending_id,
-                "--to-operator",
-                destination,
-                "--json",
-            ],
-            Some(&own_pairing),
-        )
-        .await
+    let deliver = async |destination: &str, project: Option<&str>| {
+        let mut args = vec![
+            "mailbox",
+            "session-state",
+            "reasonbraid-codex",
+            "--policy-stops",
+            "--retained",
+            "--deliver-stop",
+            stop_id,
+            "--to-operator",
+            destination,
+            "--json",
+        ];
+        if let Some(project) = project {
+            args.extend(["--review-project", project]);
+        }
+        rb_with_input(&fixture, Some(&base), &args, Some(&own_pairing)).await
     };
-    let (ok, _, err) = deliver(&state.principals["coordinator"].id).await;
+    let (ok, _, err) = deliver(&state.principals["coordinator"].id, None).await;
     assert!(!ok && err.contains("separate operator mailbox"), "{err}");
     let destination = operator.to_string();
-    let (ok, _, err) = deliver(&destination).await;
+    let (ok, _, err) = deliver(&destination, None).await;
     assert!(!ok && err.contains("lost receipt"), "{err}");
-    let (ok, delivered, err) = deliver(&destination).await;
+    let (ok, delivered, err) = deliver(&destination, None).await;
     assert!(ok, "{err}");
     assert_eq!(
         serde_json::from_str::<Value>(&delivered).unwrap(),
-        json!({"harness":"codex","message_id":"msg_policy_alert_once","stop_id":pending_id})
+        json!({"harness":"codex","message_id":"msg_policy_alert_once","stop_id":stop_id})
     );
-    let (ok, replayed, err) = deliver(&destination).await;
+    let (ok, replayed, err) = deliver(&destination, Some("project-b")).await;
     assert!(ok, "{err}");
     assert_eq!(replayed, delivered);
+    let (ok, replayed, err) = deliver(&destination, Some("project-a")).await;
+    assert!(ok, "{err}");
+    let enriched: Value = serde_json::from_str(&replayed).unwrap();
+    assert_eq!(enriched["message_id"], "msg_policy_alert_once");
+    assert_eq!(enriched["stop_id"], stop_id);
+    assert_eq!(enriched["review_case"], case_link);
     {
         let requests = deliveries.lock().await;
         assert_eq!(requests.len(), 2);
         let body = requests[0]["body"].as_str().unwrap();
-        assert!(body.contains(pending_id) && body.contains("Codex policy interruption"));
+        assert!(body.contains(stop_id) && body.contains("Codex policy interruption"));
         assert!(!body.contains(&thread) && !body.contains(fixture.0.to_str().unwrap()));
     }
-    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None).await;
+    let (ok, out, err) = alerts("reasonbraid-codex", &own_pairing, None, None).await;
     assert!(ok, "{err}");
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), remaining);
     grant["paused"] = json!(false);

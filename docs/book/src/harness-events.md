@@ -146,10 +146,12 @@ in private local state and recovers it after worker replacement. Check
 the separate `codex_policy` field for observation status. The operator
 can also read and acknowledge retained alerts while Codex is unavailable.
 If the host configures an operator, the same worker can deliver pending
-alerts and report the delivery state.
+alerts and report the delivery state. A retained alert can show the
+verified review case for the same exact turn.
 [Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer) ·
 [Retained Codex alerts](cli.md#read-and-acknowledge-retained-codex-alerts) ·
-[Automatic operator delivery](cli.md#configure-automatic-delivery-to-the-operator)
+[Automatic operator delivery](cli.md#configure-automatic-delivery-to-the-operator) ·
+[Exact review case](cli.md#find-the-review-case-for-a-retained-codex-alert)
 
 ### Hooks and managed invocations
 

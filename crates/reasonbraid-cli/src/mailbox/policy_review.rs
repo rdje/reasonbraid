@@ -2,16 +2,16 @@
 
 use super::{
     role_mailbox,
-    session::{read_review_turn, verify_pairing, Pairing, ReviewTurn},
+    session::{policy_stop_id, read_review_turn, verify_pairing, Pairing, ReviewTurn},
 };
-use crate::{state_store::MailboxRecord, CliError, Config, StateFile};
+use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, PrincipalRef, StateFile};
 use reasonbraid_core::{AgentRoleId, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    path::Path,
+    path::{Path, PathBuf},
     time::Duration,
 };
 use uuid::Uuid;
@@ -246,10 +246,57 @@ fn record(
     Ok(ledger)
 }
 
-fn case_receipt(case: &Case) -> Value {
+fn review_path(cfg: &Config, api: &ApiClient, observer: &PrincipalRef, project: &str) -> PathBuf {
+    let scope = format!(
+        "{:x}",
+        Sha256::digest(json!([api.base, observer.id, project]).to_string())
+    );
+    cfg.state_dir.join("policy-reviews").join(scope)
+}
+
+#[derive(Serialize)]
+pub(super) struct ReviewCaseLink {
+    project: String,
+    task: String,
+    case_id: String,
+}
+
+pub(super) fn review_links(
+    cfg: &Config,
+    api: &ApiClient,
+    observer: &PrincipalRef,
+    pairing: &Pairing,
+    project: &str,
+) -> Result<BTreeMap<String, ReviewCaseLink>, CliError> {
+    if !bounded_text(project, 128) {
+        return Err(CliError::usage(
+            "Supply a single-line review project identifier of 1 to 128 bytes.".into(),
+        ));
+    }
+    let path = review_path(cfg, api, observer, project);
+    let ledger = Ledger::read(MailboxRecord::read_current(&path)?)?;
+    Ok(ledger
+        .cases
+        .into_iter()
+        .filter(|(_, case)| case.peer == pairing.role_id && case.thread_id == pairing.thread_id)
+        .map(|(turn, case)| {
+            (
+                policy_stop_id(api, case.peer, &case.thread_id, &turn),
+                ReviewCaseLink {
+                    project: project.to_owned(),
+                    task: case.task,
+                    case_id: case.case_id,
+                },
+            )
+        })
+        .collect())
+}
+
+fn case_receipt(api: &ApiClient, turn: &str, case: &Case) -> Value {
     let finding = case.findings.last().map(|review| review.finding);
     json!({
         "case_id": case.case_id,
+        "stop_id": policy_stop_id(api, case.peer, &case.thread_id, turn),
         "state": if finding.is_some() { "reviewed" } else { "needs_operator_review" },
         "error": "cyberPolicy",
         "observed_at_ms": case.observed_at_ms,
@@ -304,11 +351,7 @@ pub async fn run_policy_review(
         ));
     }
     let (api, observer) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let scope = format!(
-        "{:x}",
-        Sha256::digest(json!([api.base, observer.id, project]).to_string())
-    );
-    let path = cfg.state_dir.join("policy-reviews").join(scope);
+    let path = review_path(cfg, &api, &observer, project);
     let reply = match action {
         PolicyReviewAction::Observe {
             peer,
@@ -323,7 +366,7 @@ pub async fn run_policy_review(
             match observe_turn(&pairing, turn, wait_seconds).await? {
                 Some(ReviewTurn::PolicyStop(completed_at)) => {
                     let (ledger, created) = observe(&path, task, turn, &pairing, completed_at)?;
-                    json!({"project": project, "task": task, "created": created, "case": case_receipt(&ledger.cases[turn])})
+                    json!({"project": project, "task": task, "created": created, "case": case_receipt(&api, turn, &ledger.cases[turn])})
                 }
                 Some(ReviewTurn::Ended) if wait_seconds.is_some() => {
                     json!({"project": project, "task": task, "created": false, "state": "ended_without_policy_stop"})
@@ -348,11 +391,15 @@ pub async fn run_policy_review(
             let ledger = Ledger::read(MailboxRecord::read(&path)?)?;
             let mut cases: Vec<_> = ledger
                 .cases
-                .values()
-                .filter(|case| case.task == task)
+                .iter()
+                .filter(|(_, case)| case.task == task)
                 .collect();
-            cases.sort_by_key(|case| case.sequence);
-            json!({"project": project, "task": task, "cases": cases.into_iter().map(case_receipt).collect::<Vec<_>>()})
+            cases.sort_by_key(|(_, case)| case.sequence);
+            let receipts: Vec<_> = cases
+                .into_iter()
+                .map(|(turn, case)| case_receipt(&api, turn, case))
+                .collect();
+            json!({"project": project, "task": task, "cases": receipts})
         }
         PolicyReviewAction::Record {
             case,
@@ -360,12 +407,12 @@ pub async fn run_policy_review(
             reason,
         } => {
             let ledger = record(&path, task, case, finding, reason)?;
-            let case = ledger
+            let (turn, case) = ledger
                 .cases
-                .values()
-                .find(|entry| entry.case_id == case)
+                .iter()
+                .find(|(_, entry)| entry.case_id == case)
                 .expect("recorded review case");
-            json!({"project": project, "task": task, "case": case_receipt(case)})
+            json!({"project": project, "task": task, "case": case_receipt(&api, turn, case)})
         }
     };
     crate::or_json(&reply, true)

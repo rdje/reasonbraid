@@ -22,6 +22,7 @@
     alerts through rb-server and retain exact delivery receipts.
     A separately started rb process can observe the pairing or read,
     acknowledge, and send an exact retained alert for the operator.
+    It can match a retained stop with a verified review case.
     On macOS, the pressure monitor and mailbox dispatcher share a SQLite grant
     queue. The dispatcher reads requests and sends notices through the
     coordinator mailbox. The trusted launcher checks an exact grant and owns

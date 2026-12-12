@@ -91,11 +91,12 @@ paired reader. The local alert list and its exact seen receipts remain
 available when the Codex daemon is unavailable. With an approved operator
 mailbox, the same managed worker delivers pending alerts through
 `rb-server` and recovers receipts after replacement. The operator can
-also deliver an exact alert on request. Fleet-wide activation remains
-pending.
+also deliver an exact alert on request and connect its receipt to a
+verified review case. Fleet-wide activation remains pending.
 [Managed Codex policy observer](cli.md#check-the-managed-codex-policy-observer) ·
 [Retained Codex alerts](cli.md#read-and-acknowledge-retained-codex-alerts) ·
-[Automatic operator delivery](cli.md#configure-automatic-delivery-to-the-operator)
+[Automatic operator delivery](cli.md#configure-automatic-delivery-to-the-operator) ·
+[Exact review case](cli.md#find-the-review-case-for-a-retained-codex-alert)
 
 ### How the host coordinator admits work
 

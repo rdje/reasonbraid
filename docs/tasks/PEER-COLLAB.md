@@ -52277,7 +52277,7 @@ silently promoted.
                           The live read listed ReasonBraid's 12:22:08 UTC
                           interruption once, pending operator review.
                       - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2`
-                        Status: `active` — qualify durable delivery to the designated operator.
+                        Status: `done` — verified durable delivery and exact case correlation through the managed CLI fixture.
                         Owner: engineering, host-side delivery and receipts.
                         Acceptance: route a redacted alert for each exact
                           retained stop through an approved operator
@@ -52314,11 +52314,26 @@ silently promoted.
                             recovered the same delivery receipt and
                             reported that no delivery remained due.
                         - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3`
-                          Status: `pending` — link a delivered alert to its authoritative review case.
-                          Owner: engineering, exact stop and task association.
+                          Status: `done` — verified exact case correlation while Codex was offline.
+                          Owner: engineering, REASONBRAID-REPAIR-2307 after clean `d26ab0c2e`.
                           Acceptance: attach task and case context when
                             verified for the same turn and preserve the
                             original opaque stop and delivery identity.
+                            Expose the association through the retained
+                            alerts and receipt replay with Codex offline.
+                          Evidence: the retained list enriched only
+                            the exact linked stop. Another turn and
+                            project stayed unlinked. Receipt replay
+                            kept the original message and stop IDs.
+                      - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3`
+                        Status: `pending` — qualify the interruption diagnostics for each supported harness.
+                        Owner: engineering, typed signals, operator reporting and public harness contracts.
+                        Acceptance: verify the authorized status
+                          sources for Codex, Claude Code, Kimi Code, Pi
+                          and DSH. Report unsupported and unknown
+                          sources accurately. Qualify separately
+                          authorized status reporting and preserve
+                          the stopped action's review boundary.
         - ID: `PEER-COLLAB.7.3.1.3`
           Status: `active` — refresh the shared client and confirm adoption
           Owner: engineering, installed mailbox CLI and caller-owned state.
@@ -58173,7 +58188,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3` | `pending` | Link the retained stop and delivery to an authoritative exact-turn review case. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3` | `pending` | Qualify typed policy interruption and status reporting across the five harnesses. |
+| 1policy7 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3` | `done` | Verified exact review context in the retained list and receipt replay while Codex was offline. |
 | 1policy6 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2` | `done` | Verified automatic operator dispatch after worker restart with Codex offline. |
 | 1policy5 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.1` | `done` | Verified exact operator delivery, lost-response recovery and separate seen receipts. |
 | 1policy4 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.1` | `done` | Verified the local operator list, exact acknowledgments and the real pending ReasonBraid incident. |
@@ -107193,3 +107209,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The stream stayed ready while the Codex source was unavailable. The same fixture verified manual receipt recovery, local acknowledgments, case review, and unchanged saved role state.
 - [x] **LOCKSTEP** — The CLI reference gives authorized setup and explains delivery states. The operational chapters and process map show delivery through the managed mailbox worker.
 - Commit: REASONBRAID-REPAIR-2306 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2307 | Correlate a retained interruption and delivery receipt with its review case
+- Behavior: Exact policy review receipts include the opaque stop ID. The retained alert list and delivery command accept `--review-project PROJECT` to show the matching case, project and task. The host can look up verified context while Codex is offline. The original outbound stop and message IDs stay stable.
+- Limits: The project option reads cases already verified by an authorized operator. Automatic task-to-turn binding, fleet rollout and qualification outside Codex remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Retained stops and delivery receipts had a shared identity, while the review ledger privately stored the exact turn. The operator lacked a way to connect those records.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed. With Codex offline, the linked CLI exposed review context for the exact stop. Another turn remained unassociated, and a different project left the original delivery receipt unchanged. The matching project enriched replay with the same stop and message IDs and made no additional send.
+- [x] **NO REGRESSION** — The same fixture verified exact case replay, prior findings, managed delivery, operator seen receipts, and unchanged saved role state. The original pairing and diagnostics stayed private.
+- [x] **LOCKSTEP** — CLI examples, deployment and harness coverage, and the process diagram show the verified association and its limits.
+- Commit: REASONBRAID-REPAIR-2307 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.2.3).

@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import chdir, contextmanager
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -55,13 +56,20 @@ def approved_options(arguments):
     return parser.parse_args(arguments)
 
 
+def approval_digest(arguments):
+    return sha256(json.dumps(arguments).encode()).hexdigest()
+
+
 @contextmanager
-def watcher_scope(args, checkout, *, registry_fingerprint=None):
+def watcher_scope(args, checkout, *, registry_fingerprint=None, expected_approval=None):
     approved = load_fleet(local_path(args.watcher_fleet_file), checkout)
     fingerprint = args.watcher_worktree
     if fingerprint not in approved:
         raise ValueError("The named watcher worktree is absent from the approval catalog.")
-    options = approved_options(approved[fingerprint])
+    arguments = approved[fingerprint]
+    if expected_approval is not None and approval_digest(arguments) != expected_approval:
+        raise ValueError("The named watcher approval changed before its launch.")
+    options = approved_options(arguments)
     parents = [ROOT.parent, *(local_path(item) for item in args.watcher_workspace_parent)]
     executable = mailbox_executable("target/debug/rb")
     tool_paths = [str(executable.parent)]
@@ -120,22 +128,30 @@ def main():
     operation.add_argument("--health", action="store_true", help="inspect enrollment health once")
     operation.add_argument("--verify-scope", action="store_true", help="check scope without running the watcher")
     parser.add_argument("--if-registry", required=True, help="authorized watcher registry fingerprint")
+    parser.add_argument("--fleet-parent-fd", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--if-approval", help=argparse.SUPPRESS)
     add_named_watcher_options(parser)
     args = parser.parse_args()
     if not select_named_watcher(parser, args) or not WORKTREE_ID.fullmatch(args.if_registry):
         parser.error("select the approved named watcher and its exact registry fingerprint")
+    if args.fleet_parent_fd is not None or args.if_approval is not None:
+        if not (args.watch and args.fleet_parent_fd is not None and WORKTREE_ID.fullmatch(args.if_approval or "")):
+            parser.error("a supervised watcher requires its parent pipe and exact approval")
     os.umask(0o077)
     try:
         with current_worktree() as checkout:
             if checkout[0] != ROOT:
                 raise ValueError("Start the named watcher from the ReasonBraid checkout.")
-            with watcher_scope(args, checkout, registry_fingerprint=args.if_registry) as (job, _, approved):
+            with watcher_scope(args, checkout, registry_fingerprint=args.if_registry,
+                               expected_approval=args.if_approval) as (job, _, approved):
                 script, *options = job["ProgramArguments"][2:]
                 command = [sys.executable, "-E", "-s", "-B", script]
                 scope = ["--if-worktree", args.watcher_worktree, "--if-ownership-state", args.if_registry]
                 environment = {**os.environ, **job["EnvironmentVariables"]}
                 if args.watch:
                     command.extend((*options, *scope))
+                    if args.fleet_parent_fd is not None:
+                        command.extend(("--fleet-parent-fd", str(args.fleet_parent_fd)))
                     os.execve(command[0], command, environment)
                 if args.health:
                     scope.extend(("--ownership-state-dir", args.watcher_ownership_state_dir))

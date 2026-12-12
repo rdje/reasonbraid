@@ -55,12 +55,14 @@ gateway is documented as a design. [Node channel](node-channel.md) ·
    single approved worktree.
    The fleet reconciler reads the private approval catalog and provisions
    the authorized worktree jobs. It can run at macOS login and recheck
-   approvals continuously.
+   approvals continuously. The foreground fleet controller reads the same
+   approvals and directly supervises the watcher processes.
    [Peer onboarding](cli.md#first-use-after-role-enrollment) ·
    [Owned worktree wake observation](cli.md#observe-wake-from-the-owning-worktree) ·
    [Named macOS watcher](#prepare-the-named-mailbox-watcher) ·
    [macOS login job](cli.md#reconcile-a-verified-mailbox-job-at-macos-login) ·
    [Approved worktree jobs](cli.md#register-watcher-jobs-for-approved-worktrees) ·
+   [Foreground fleet controller](cli.md#supervise-approved-worktree-watchers-in-the-foreground) ·
    [Fleet reconciler login job](cli.md#start-the-fleet-reconciler-at-macos-login)
 3. If the role and native session are paired and the wake is authorized,
    the applicable integration can request an inbox-check turn. The harness

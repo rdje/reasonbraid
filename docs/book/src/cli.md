@@ -2417,6 +2417,41 @@ A malformed catalog reports `{"state":"error","detail":"…"}` and the
 next pass can use a corrected file. Installed mailbox supervisors
 continue independently when the fleet reconciler stops.
 
+#### Supervise approved worktree watchers in the foreground
+
+Run the fleet controller from the ReasonBraid checkout to start watchers
+directly for its reachable approved worktrees. It reads the same private
+fleet catalog and uses the same ownership registry as the login job
+reconciler. One controller owns that registry's foreground fleet.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/supervise_mailbox_fleet.py \
+  --fleet-file .project-data/mailboxes/authorized-worktrees.json \
+  --ownership-state-dir "$OWNERSHIP_DIR" \
+  --report-file .project-data/mailboxes/fleet-controller.jsonl
+```
+
+The controller checks for changes every 30 seconds. Set `--interval` to
+change the cadence. It searches for approved worktrees beside the checkout
+and in any additional checkout-relative `--workspace-parent` directories.
+Each watcher independently verifies its approval, worktree and ownership
+registry before starting. The controller reuses the named watcher's harness
+tool search. Add `--tool-dir` for an additional checkout-relative directory.
+
+A `watching` record carries the watcher PID. Read the worktree's own report
+to confirm mailbox stream health. An exited watcher is replaced on a later
+pass. Withdrawing an approval retires that child, and a malformed catalog
+reports an error while the previously approved children continue. Each
+worktree report needs a different file from the controller report. Omit
+`--report-file` to read controller changes on standard output.
+
+Control-C or SIGTERM releases the controller's children. Their parent pipes
+also close if the controller exits abruptly. Existing mailbox listeners
+follow their normal lifecycle. The isolated fixture retained an existing
+listener through watcher replacement and preserved its explicit stop through
+controller restart. Named macOS login startup for the controller remains
+pending.
+
 #### Start the fleet reconciler at macOS login
 
 The host can register the standing reconciler as a macOS login job.

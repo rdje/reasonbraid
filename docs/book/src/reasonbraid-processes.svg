@@ -9,8 +9,10 @@
     own journal and managed harness child. An optional rb-mcp process speaks
     stdio to its client and connects to PostgreSQL.
     The macOS fleet reconciler can run at login. It reads the private approval
-    catalog and provisions host supervisor jobs for authorized worktrees. A host
-    supervisor invokes rb, which starts a per-mailbox supervisor and worker.
+    catalog and provisions host supervisor jobs for authorized worktrees. The
+    foreground fleet controller uses the same catalog and supervises worktree
+    watchers directly. A host supervisor invokes rb, which starts a per-mailbox
+    supervisor and worker.
     The worker follows mail and can request an authorized
     turn through the harness's native integration. The agent consists of a
     harness session and its configured model and can use rb to act as the peer.
@@ -128,8 +130,8 @@
     <path class="edge" d="M282 654h-43"/>
     <path class="edge" d="M140 682v17"/>
     <rect class="rb" x="44" y="628" width="192" height="52" rx="8"/>
-    <text class="name" x="140" y="650">Fleet reconciler</text>
-    <text class="detail" x="140" y="669">Provisions watcher jobs</text>
+    <text class="name" x="140" y="650">Fleet services</text>
+    <text class="detail" x="140" y="669">Reconciler and controller</text>
     <rect class="store" x="286" y="628" width="188" height="52" rx="8"/>
     <text class="name" x="380" y="650">Approval catalog</text>
     <text class="detail" x="380" y="669">Approved worktree IDs</text>

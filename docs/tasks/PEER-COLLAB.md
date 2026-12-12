@@ -55065,8 +55065,8 @@ silently promoted.
                           retiring the approval entry. Keep native volume
                           consent and the live fleet's state separate.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8`
-                        Status: `pending` — run approved watchers from one host service.
-                        Owner: engineering, supervisor for the approved watcher fleet.
+                        Status: `done` — verified foreground fleet supervision, exact child retirement and controller recovery.
+                        Owner: engineering, REASONBRAID-REPAIR-2290 after clean `67de712d1`.
                         Acceptance: qualify a foreground controller that
                           starts and reuses a watcher for each reachable
                           approved worktree, repairs exact child exits, and
@@ -55076,6 +55076,16 @@ silently promoted.
                           Begin with private fixtures. Keep named login
                           registration and live migration separate so repeated
                           fleet scans do not create background advisories.
+                      - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9`
+                        Status: `pending` — package the foreground controller as one named host fleet service.
+                        Owner: engineering, named startup for the authorized fleet.
+                        Acceptance: prepare one named job with an exact
+                          checkout, fleet catalog, ownership registry and
+                          private report. Prove its foreground entry point
+                          supervises approved scopes and reports controller
+                          health independently of macOS registration. Keep
+                          actual native approval and live migration tracked
+                          separately.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -57878,7 +57888,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8` | `pending` | Give one host controller responsibility for recovery and retirement of the exact approved watcher scopes. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9` | `pending` | Prepare named macOS startup and health for one controller of the approved watcher fleet. |
+| 1ops75 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8` | `done` | The foreground controller kept ownership and operator stop through child and controller recovery and retired the exact withdrawn scope. |
 | 1ops74 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6` | `done` | The named watcher reused the exact listener through restart and preserved the operator stop in the foreground. |
 | 1ops73 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.2` | `pending` | Resume the isolated pair after its exact macOS volume approval. |
 | 1ops72 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.5.1` | `done` | The runtime uses the newly prepared macOS app and the older bundle remains unregistered. |
@@ -106676,3 +106687,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Registry substitution and a revoked approval were refused. Exact removal after authority was removed was a no-op on the unregistered fixture. The combined app's pressure health still returned an empty observation without modifying the queue. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --startup-compliance-contract` exited 0 for the existing startup definitions and report behavior.
 - [x] **LOCKSTEP** — CLI and deployment describe the scoped configuration, diagnostics and data paths. The process map shows the named macOS startup option for the worktree supervisor.
 - Commit: REASONBRAID-REPAIR-2289 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2290 | Supervise approved worktree watchers from one foreground controller
+- Behavior: The foreground controller uses the existing fleet approval catalog and owns its watcher processes for one physical registry. It reconciles reachable approved worktrees, replaces an exited child, and retires the exact child after approval is withdrawn. The child verifies its current approval and exits when its controller pipe closes. The existing peer listener retains its own lifecycle, including explicit stops.
+- Limits: The test used two private generated worktrees and one loopback mailbox. It did not register a native job or activate a live fleet. Preparation of a named login service is tracked in `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.9`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing fleet reconciler provisions separate login jobs. It cannot own and retire the watcher processes as children of one host service. A single foreground controller gives the future named service a way to manage these workers without registering each child.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B deploy/supervise_mailbox_fleet.py --fleet-file "$FLEET_FILE" --ownership-state-dir "$OWNERSHIP_DIR" --workspace-parent "$FIXTURE_DIR" --interval 0.25 --report-file "$FLEET_REPORT"` started the expected private worktree, diagnosed an unavailable approval and started the second worktree after approval. Killing one child changed only its PID and retained the listener owner. Revocation retired the second child. Abrupt controller exit released its remaining child and a new controller preserved the explicit mailbox stop.
+- [x] **NO REGRESSION** — The control fixture refused a second controller for the same registry and a shared controller and worktree report. A malformed catalog preserved the live child until the valid catalog was restored. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-default-store` exited 0 and confirmed that a standalone supervisor still discovers enrollments and preserves the operator stop.
+- [x] **LOCKSTEP** — CLI, deployment and the process map describe the foreground control path, per-worktree diagnostics, approved scope and current native qualification limits.
+- Commit: REASONBRAID-REPAIR-2290 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8).

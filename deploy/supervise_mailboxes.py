@@ -10,7 +10,9 @@ import math
 import os
 from pathlib import Path
 import re
+from select import select
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -825,9 +827,11 @@ def report_destination(path, catalog, worktree=None, *, ownership_store=None):
 
 
 def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None,
-              send_reminders=False, worktree=None, report_path=None, ownership_store=None):
+              send_reminders=False, worktree=None, report_path=None, ownership_store=None, fleet_parent_fd=None):
     previous = None
     while True:
+        if fleet_parent_fd is not None and select([fleet_parent_fd], [], [], 0)[0]:
+            return 0
         try:
             report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
                                          reminder_timing=reminder_timing, send_reminders=send_reminders,
@@ -851,7 +855,10 @@ def supervise(path, once, interval, output, *, check_health=False, compliance_st
             previous = report
         if once or check_health:
             return exit_code
-        time.sleep(interval)
+        if fleet_parent_fd is None:
+            time.sleep(interval)
+        else:
+            select([fleet_parent_fd], [], [], interval)
 
 
 def add_enrollment_options(parser):
@@ -925,6 +932,7 @@ def main():
     parser.add_argument("--if-binding", help="exact mailbox binding for the wake observation")
     parser.add_argument("--if-worktree", help="authorized worktree fingerprint required at startup")
     parser.add_argument("--if-ownership-state", help="authorized physical registry fingerprint required at startup")
+    parser.add_argument("--fleet-parent-fd", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--publish-wake-observation", action="store_true", help="also retain the wake observation in the host registry")
     add_compliance_options(parser)
     parser.add_argument("--interval", type=float, default=15, help="seconds between recovery passes")
@@ -962,6 +970,12 @@ def main():
         if any(option is not None for option in outputs) or args.send_reminders:
             parser.error("wake observation uses a single saved store and the selected host registry")
     try:
+        if args.fleet_parent_fd is not None:
+            fd = args.fleet_parent_fd
+            if (fd < 3 or args.if_worktree is None or args.if_ownership_state is None or args.once or args.check_health
+                    or not stat.S_ISFIFO(os.fstat(fd).st_mode)):
+                raise ValueError("The fleet watcher requires a supervised worktree and a parent pipe.")
+            os.set_inheritable(fd, False)
         reminder_timing = reminder_schedule(args.compliance_state_dir, args.reserve_reminders, args.send_reminders)
         with (current_worktree() if args.worktree else nullcontext()) as worktree:
             if args.ownership_worktree_id or args.if_worktree is not None:
@@ -996,7 +1010,8 @@ def main():
                 return supervise(catalog, args.once, args.interval, output,
                                  check_health=args.check_health, compliance_state=compliance_state,
                                  reminder_timing=reminder_timing, send_reminders=args.send_reminders,
-                                 worktree=worktree, report_path=report_path, ownership_store=ownership_store)
+                                 worktree=worktree, report_path=report_path, ownership_store=ownership_store,
+                                 fleet_parent_fd=args.fleet_parent_fd)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 

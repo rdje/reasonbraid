@@ -52455,13 +52455,34 @@ silently promoted.
                                   and the latest observation. The older
                                   single record retained its alert ID.
                               - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2`
-                                Status: `pending` — deliver each retained Claude refusal to the approved operator.
+                                Status: `active` — deliver each retained Claude refusal to the approved operator.
                                 Owner: engineering, the host operator route and durable receipts.
                                 Acceptance: the authorized host sender
                                   delivers only the redacted exact notice
                                   and recovers its receipt after a retry.
                                   Verify after the peer exits and the
                                   dispatch process is replaced.
+                                - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.1`
+                                  Status: `done` — verified exact retained Claude refusal delivery after exit.
+                                  Owner: engineering, REASONBRAID-REPAIR-2318 after clean `95a98e603`.
+                                  Acceptance: use a Claude-specific
+                                    operator approval, retain an exact
+                                    idempotent delivery receipt, and
+                                    exercise the host command after the
+                                    terminal has departed.
+                                  Evidence: a Codex approval granted no
+                                    Claude delivery. An exact approved
+                                    Claude notice recovered its original
+                                    message ID after a lost response and
+                                    returned the receipt without another
+                                    post on subsequent replay.
+                                - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2`
+                                  Status: `pending` — run authorized Claude alert delivery from the independent host service.
+                                  Owner: engineering, continuous supervised dispatch.
+                                  Acceptance: process pending alerts
+                                    with the peer listener stopped.
+                                    Verify exact delivery across host
+                                    restart while respecting the stop.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
                             Status: `active` — preserve measured usage from definitive adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
@@ -58458,7 +58479,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2` | `pending` | Deliver retained Claude Code refusals to the approved operator. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.2` | `pending` | Run continuous Claude alert delivery while the peer listener is stopped. |
+| 1policy18 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.1` | `done` | Verified separate authorization and exact delivery receipt recovery after terminal exit. |
 | 1policy17 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1` | `done` | Verified refusal history, exact IDs, older records and replay across launches. |
 | 1policy16 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.3` | `done` | Verified exact DSH ACP prompt interruption and cancellation through close. |
 | 1policy-next | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.4.4` | `pending` | Qualify published DSH evidence for sharper classification after operator delivery. |
@@ -107623,3 +107645,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The same control verified the current launch's `last_refusal` status, API failure status and ownership during exit and recovery. No provider request was needed.
 - [x] **LOCKSTEP** — The CLI reference gives the query and fields. The harness catalog, deployment guide and process description document the retained history scope.
 - Commit: REASONBRAID-REPAIR-2317 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.1
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2318 | Deliver one exact retained Claude Code refusal to its operator
+- Behavior: `rb mailbox listener policy-operator OPERATOR --harness claude --as ROLE` approves a distinct tenant operator for Claude Code. `claude-refusals --deliver ALERT_ID --as ROLE` sends one known retained alert through that approval and returns the message ID. The command keeps a stable receipt and can run after terminal and listener exit. The notice carries only the affected role and alert ID.
+- Limits: The host command explicitly selects an observed alert. Continuous dispatch retains separate ownership. Delivered fixture notices used an isolated mailbox service. Live operator selection remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The Claude refusal history was local. Operator approval and exact mailbox receipt recovery were available for Codex. The common receipt writer now serves both sources and retains each source's scope and idempotency key.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` passed with the terminal offline. It rejected a Codex-only approval and an unknown alert, recovered the exact fixture message ID after a simulated lost response and verified that replay sent no further post or sensitive payload.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands policy_review_uses_prior_task_findings_without_reopening_the_turn -- --exact --test-threads=1` passed the preexisting Codex manual and managed approval, recovery, case links and receipt controls.
+- [x] **LOCKSTEP** — The CLI reference gives the source-specific approval and delivery commands. The harness catalog, deployment guide and process description document the exact message and continued host-dispatch work.
+- Commit: REASONBRAID-REPAIR-2318 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4.2.1).

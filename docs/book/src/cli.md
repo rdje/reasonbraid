@@ -3003,8 +3003,30 @@ array means the selected role has no retained observations.
 This command reads local evidence while the session is running, after it
 exits, or after a later launch. It includes a single report saved by an
 earlier build. The host can list refusals it observed through the owned
-terminal's mod. Recovery from older conversations and delivery to an
-operator have separate task-tree coverage.
+terminal's mod. Recovery from older conversations has separate task-tree
+coverage.
+
+#### Send a retained Claude Code refusal
+
+An authorized host operator can approve a separate mailbox in the same
+tenant for the selected role. Claude Code uses its own approval.
+
+```bash
+rb mailbox listener policy-operator duty-operator --harness claude --as myproject-claude-main
+```
+
+Take `alert_id` from the [retained refusal list](#read-retained-claude-code-refusals).
+The host can deliver that exact alert after terminal exit, even with the
+peer listener stopped.
+
+```bash
+rb mailbox listener claude-refusals --as myproject-claude-main --deliver "$ALERT_ID"
+```
+
+The response contains the `alert_id` and mailbox `message_id`. The notice
+contains the source role and alert ID. Retry the same delivery after a
+missing response to recover the same message receipt for this route.
+The host's continuous dispatch has separate task-tree coverage.
 
 #### Reopen an owned Claude Code session without a terminal
 

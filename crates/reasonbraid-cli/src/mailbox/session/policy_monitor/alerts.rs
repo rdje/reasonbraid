@@ -3,16 +3,14 @@
 use super::{policy_source, valid_stop_id, Ledger, MailboxRecord, Observer, RetainedStop};
 use crate::{
     mailbox::{
-        message_body,
+        operator_alerts::{deliver_exact, delivery_digest},
         policy_review::{review_links, ReviewCaseLink},
-        post_message, OutgoingMessage,
     },
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
 use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, path::Path};
 
 pub enum PolicyAlertAction<'a> {
@@ -85,51 +83,12 @@ async fn deliver(
     }
     let digest = delivery_digest(role, operator, stop_id);
     let path = observer.path.join("operator-deliveries").join(&digest);
-    if let Some(bytes) = MailboxRecord::read_current(&path)? {
-        return serde_json::from_slice(&bytes)
-            .map_err(|_| CliError::state("Invalid policy alert delivery receipt.".into()));
-    }
-
     let key = format!("policy-stop-v1-{digest}");
-    let body = message_body(Some(&format!(
+    let notice = format!(
         "ReasonBraid observed a Codex policy interruption for role {affected}. \
          Retained stop {stop_id}. Review the retained alert before taking further action."
-    )))?;
-    let (receipt, _) = post_message(
-        api,
-        role,
-        &OutgoingMessage {
-            recipient_role: &operator_id,
-            kind: "other",
-            body: &body,
-            reply_to: None,
-            idempotency_key: &key,
-        },
-    )
-    .await?;
-    let message_id = receipt["message_id"]
-        .as_str()
-        .and_then(|id| MailboxMessageRef::new(id).ok())
-        .ok_or_else(|| CliError::Malformed("Invalid policy alert delivery receipt.".into()))?;
-    let record = MailboxRecord::open_with_observers(&path)?;
-    let bytes = serde_json::to_vec(&message_id).map_err(|_| {
-        CliError::state("Could not encode the policy alert delivery receipt.".into())
-    })?;
-    if let Some(previous) = record.load()? {
-        if previous != bytes {
-            return Err(CliError::state(
-                "The policy alert delivery receipt changed.".into(),
-            ));
-        }
-    } else {
-        record.publish(&bytes)?;
-    }
-    Ok(message_id)
-}
-
-fn delivery_digest(role: &PrincipalRef, operator: AgentRoleId, stop_id: &str) -> String {
-    let source = json!([role.id, operator, stop_id]);
-    format!("{:x}", Sha256::digest(source.to_string()))
+    );
+    deliver_exact(&path, api, role, operator, &key, &notice).await
 }
 
 impl Observer {

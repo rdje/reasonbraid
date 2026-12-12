@@ -595,13 +595,20 @@ enum MailboxListenerCommand {
         #[arg(long)]
         idempotency_key: String,
     },
-    /// Save a tenant operator mailbox for automatic retained Codex alerts.
+    /// Save a tenant operator mailbox for retained harness alerts.
     PolicyOperator {
         /// Exact enrolled operator name.
         operator: String,
+        /// Harness covered by this approval. Existing approvals default to Codex.
+        #[arg(long, value_enum, default_value = "codex")]
+        harness: reasonbraid_cli::mailbox::OperatorAlertHarness,
     },
     /// List this role's retained Claude Code refusal alerts as JSON.
-    ClaudeRefusals,
+    ClaudeRefusals {
+        /// Deliver one retained alert to the approved Claude Code operator.
+        #[arg(long)]
+        deliver: Option<String>,
+    },
     /// Print local listener ownership as JSON.
     Status {
         /// Include the managed registration and last observed stream state.
@@ -2543,13 +2550,14 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::PolicyOperator { operator },
+            command: MailboxListenerCommand::PolicyOperator { operator, harness },
         }) => {
             reasonbraid_cli::mailbox::run_listener_policy_operator(
                 cfg,
                 &state,
                 as_.as_deref(),
                 explicit_server,
+                harness,
                 &operator,
             )
             .await
@@ -2557,13 +2565,25 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,
-            command: MailboxListenerCommand::ClaudeRefusals,
-        }) => reasonbraid_cli::mailbox::list_claude_refusals(
-            cfg,
-            &state,
-            as_.as_deref(),
-            explicit_server,
-        ),
+            command: MailboxListenerCommand::ClaudeRefusals { deliver },
+        }) => match deliver {
+            Some(id) => {
+                reasonbraid_cli::mailbox::deliver_claude_refusal(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    &id,
+                )
+                .await
+            }
+            None => reasonbraid_cli::mailbox::list_claude_refusals(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+            ),
+        },
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {
             as_,

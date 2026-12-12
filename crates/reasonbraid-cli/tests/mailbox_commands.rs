@@ -431,6 +431,64 @@ fi
         },
     );
     state.save(&directory).unwrap();
+    let sender = state.principals["worker"].id.clone();
+    let tenant = state.principals["worker"].tenant.clone();
+    let operator = AgentRoleId::new();
+    let deliveries = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let router = Router::new()
+        .route("/v1/messages/identity", get({
+            let sender = sender.clone();
+            move |headers: HeaderMap| {
+                let sender = sender.clone();
+                let tenant = tenant.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], sender);
+                    Json(json!({"principal_id":sender,"tenant_id":tenant,"name":"worker"}))
+                }
+            }
+        }))
+        .route("/v1/directory/mailbox-peers/resolve", get({
+            let sender = sender.clone();
+            move |headers: HeaderMap, Query(query): Query<BTreeMap<String, String>>| {
+                let sender = sender.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], sender);
+                    assert_eq!(query["name"], "duty-operator");
+                    Json(json!({"role_id":operator}))
+                }
+            }
+        }))
+        .route("/v1/messages", post({
+            let deliveries = deliveries.clone();
+            move |headers: HeaderMap, Json(request): Json<Value>| {
+                let sender = sender.clone();
+                let deliveries = deliveries.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], sender);
+                    assert_eq!(request["recipient_role"], json!(operator));
+                    assert_eq!(request["kind"], "other");
+                    let mut deliveries = deliveries.lock().await;
+                    deliveries.push(request);
+                    if deliveries.len() == 1 {
+                        return (
+                            StatusCode::SERVICE_UNAVAILABLE,
+                            Json(json!({"code":"temporarily_unavailable","message":"lost receipt"})),
+                        );
+                    }
+                    assert_eq!(deliveries[0], deliveries[1]);
+                    (
+                        StatusCode::OK,
+                        Json(json!({
+                            "message_id":"msg_claude_refusal_once","sender_id":sender,
+                            "recipient_role":operator,"kind":"other","reply_to":null,"replayed":true,
+                        })),
+                    )
+                }
+            }
+        }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     let path = std::env::join_paths(std::iter::once(bin).chain(std::env::split_paths(
         &std::env::var_os("PATH").unwrap_or_default(),
     )))
@@ -441,7 +499,8 @@ fi
             .current_dir(root)
             .env("PATH", &path)
             .env("REASONBRAID_CLI_STATE", &directory)
-            .env("REASONBRAID_SERVER", "http://127.0.0.1:9");
+            .env("REASONBRAID_SERVER", &base)
+            .env("NO_PROXY", "127.0.0.1,localhost");
         command
     };
     fn arguments(config: &str) -> [&str; 7] {
@@ -682,6 +741,74 @@ fi
             "last_refusal":refusal
         })
     );
+    assert_eq!(refusal_alerts().await, alerts);
+    let alert_id = first_alert["alert_id"].as_str().unwrap();
+    let deliver = async |id: &str| {
+        run_rb(
+            command(),
+            &[
+                "mailbox",
+                "listener",
+                "claude-refusals",
+                "--as",
+                "worker",
+                "--deliver",
+                id,
+            ],
+            None,
+        )
+        .await
+    };
+    let approve = async |args: &[&str]| {
+        let command_args: Vec<_> = [
+            "mailbox",
+            "listener",
+            "policy-operator",
+            "duty-operator",
+            "--as",
+            "worker",
+        ]
+        .into_iter()
+        .chain(args.iter().copied())
+        .collect();
+        let (ok, _, err) = run_rb(command(), &command_args, None).await;
+        assert!(ok, "{err}");
+    };
+    approve(&[]).await;
+    let (ok, _, err) = deliver(alert_id).await;
+    assert!(
+        !ok && err.contains("no approved Claude Code alert operator"),
+        "{err}"
+    );
+    approve(&["--harness", "claude"]).await;
+    let (ok, _, err) = deliver(&"a".repeat(64)).await;
+    assert!(!ok && err.contains("absent from the retained"), "{err}");
+    assert!(deliveries.lock().await.is_empty());
+    let (ok, _, err) = deliver(alert_id).await;
+    assert!(!ok && err.contains("lost receipt"), "{err}");
+    let (ok, receipt, err) = deliver(alert_id).await;
+    assert!(ok, "{err}");
+    assert_eq!(
+        serde_json::from_str::<Value>(&receipt).unwrap(),
+        json!({
+            "harness":"claude_code","alert_id":alert_id,"message_id":"msg_claude_refusal_once",
+        })
+    );
+    let (ok, replay, err) = deliver(alert_id).await;
+    assert!(ok, "{err}");
+    assert_eq!(receipt, replay);
+    {
+        let requests = deliveries.lock().await;
+        assert_eq!(requests.len(), 2);
+        let body = requests[0]["body"].as_str().unwrap();
+        assert!(body.contains(alert_id));
+        assert!(
+            !body.contains(&opened)
+                && !body.contains("fixture-turn")
+                && !body.contains("private native")
+        );
+    }
+    server.abort();
     assert_eq!(refusal_alerts().await, alerts);
     let record = binding.join("claude-terminal-api-failure/state.json");
     let saved_failure = std::fs::read(&record).unwrap();

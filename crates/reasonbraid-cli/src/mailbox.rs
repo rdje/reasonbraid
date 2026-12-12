@@ -34,6 +34,8 @@ mod listener_tests;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod listener_worker;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod operator_alerts;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod pi_managed_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod policy_review;
@@ -51,14 +53,13 @@ mod wake_receipt;
 pub use check_in::{run_check_in, CheckInAction};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use claude_terminal::{
-    admission as claude_admission, list_refusals as list_claude_refusals,
-    recover as recover_claude_terminal, run as run_claude_terminal,
-    session_hook as run_claude_session_hook, AdmissionPhase as ClaudeAdmissionPhase,
+    admission as claude_admission, deliver_refusal as deliver_claude_refusal,
+    list_refusals as list_claude_refusals, recover as recover_claude_terminal,
+    run as run_claude_terminal, session_hook as run_claude_session_hook,
+    AdmissionPhase as ClaudeAdmissionPhase,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use claude_wake::configure as configure_claude_wake;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use codex_wake::managed::policy::configure_operator as run_listener_policy_operator;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::managed::{
     configure as configure_codex_wake, configure_with_daemon as configure_codex_wake_with_daemon,
@@ -83,6 +84,10 @@ pub use listener_exit::{ListenerNativeSession, ListenerSessionExit, ListenerSupe
 pub use listener_supervisor::{
     run_listener_start, run_listener_start_when, run_listener_supervisor,
     run_listener_supervisor_when, ListenerStartCondition,
+};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use operator_alerts::{
+    configure_operator as run_listener_policy_operator, OperatorAlertHarness,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use pi_managed_wake::{

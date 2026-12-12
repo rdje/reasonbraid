@@ -86,6 +86,9 @@ The plugin binds both observations to the exact terminal launch.
 [Host-owned Claude Code terminal](cli.md#run-a-host-owned-claude-code-terminal)
 The independent CLI can read its retained refusal history across launches.
 [Claude refusal history](cli.md#read-retained-claude-code-refusals)
+It can send an exact retained alert to an approved operator with the
+terminal and its peer listener stopped.
+[Claude refusal delivery](cli.md#send-a-retained-claude-code-refusal)
 
 A paired Kimi Code watcher retains the current launch's `StopFailure` event
 as `harness.last_failure` while it continues to report current liveness.

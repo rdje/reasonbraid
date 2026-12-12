@@ -1,9 +1,13 @@
 //! Exclusive ownership for Claude Code sessions started by this host.
 
 use super::{
-    listener_path, mailbox_role_name, role_mailbox, run_listener_start_when,
-    stop_after_native_exit, terminal_process::ChildIdentity, HostWakeHarness,
-    ListenerNativeSession, ListenerSessionExit, ListenerStartCondition,
+    listener_path, mailbox_role_name,
+    operator_alerts::{
+        decode_operator, deliver_exact, delivery_digest, verify_source, OperatorAlertHarness,
+    },
+    role_mailbox, run_listener_start_when, stop_after_native_exit,
+    terminal_process::ChildIdentity,
+    HostWakeHarness, ListenerNativeSession, ListenerSessionExit, ListenerStartCondition,
 };
 use crate::{state_store, state_store::MailboxRecord, CliError, Config, StateFile};
 use reasonbraid_core::UtcTimestamp;
@@ -662,6 +666,47 @@ pub fn list_refusals(
     let path = listener_path(cfg, &api, &role).join(REFUSAL);
     let alerts = refusals::list(&path, &role.id)?;
     Ok(json!({"harness":"claude_code","alerts":alerts}).to_string())
+}
+
+/// Send one retained refusal through the separately approved Claude Code operator route.
+pub async fn deliver_refusal(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    alert_id: &str,
+) -> Result<String, CliError> {
+    let (api, role) = verify_source(cfg, state, selected_role, explicit_server).await?;
+    let path = listener_path(cfg, &api, &role);
+    if !refusals::contains(&path.join(REFUSAL), &role.id, alert_id)? {
+        return Err(CliError::usage(
+            "Alert is absent from the retained Claude Code refusals.".into(),
+        ));
+    }
+    let approval = OperatorAlertHarness::Claude.approval_record(&path);
+    let missing =
+        || CliError::usage("This role has no approved Claude Code alert operator.".into());
+    if MailboxRecord::read_current(&approval)?.is_none() {
+        return Err(missing());
+    }
+    // Keep approval stable through receipt recovery and the authorized send.
+    let route = MailboxRecord::open_with_observers(&approval)?;
+    let operator = decode_operator(route.load()?)?.ok_or_else(missing)?;
+    if operator.to_string() == role.id {
+        return Err(CliError::usage(
+            "Choose a separate operator mailbox for the alert.".into(),
+        ));
+    }
+    let digest = delivery_digest(&role, operator, alert_id);
+    let receipt_path = path.join("claude-refusal-deliveries").join(&digest);
+    let key = format!("claude-refusal-v1-{digest}");
+    let notice = format!(
+        "ReasonBraid observed a Claude Code refusal for role {}. \
+         Retained alert {alert_id}. Review the retained alert before taking further action.",
+        role.id,
+    );
+    let message_id = deliver_exact(&receipt_path, &api, &role, operator, &key, &notice).await?;
+    Ok(json!({"harness":"claude_code","alert_id":alert_id,"message_id":message_id}).to_string())
 }
 
 pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {

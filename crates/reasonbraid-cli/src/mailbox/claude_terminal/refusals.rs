@@ -86,6 +86,11 @@ pub(super) fn latest(path: &Path, role: &str) -> Result<Option<RefusalObservatio
     Ok(journal.latest.and_then(|id| journal.entries.remove(&id)))
 }
 
+pub(super) fn contains(path: &Path, role: &str, id: &str) -> Result<bool, CliError> {
+    let journal = Journal::read(MailboxRecord::read_current(path)?, role)?;
+    Ok(journal.entries.contains_key(id))
+}
+
 pub(super) fn list(path: &Path, role: &str) -> Result<Vec<Value>, CliError> {
     let journal = Journal::read(MailboxRecord::read_current(path)?, role)?;
     let mut observations: Vec<_> = journal.entries.into_iter().collect();

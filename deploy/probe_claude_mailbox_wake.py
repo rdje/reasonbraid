@@ -3,6 +3,7 @@
 
 from contextlib import contextmanager, suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import argparse
 import json
 import os
 from pathlib import Path
@@ -34,6 +35,7 @@ INPUT_LABELS = (
     ("fixture permission denied", "denied"),
     ("Initial ordinary prompt", "ordinary"),
     ("Ordinary recovery", "ordinary"),
+    ("Read the fixture greeting", "refusal"),
 )
 MOD = r'''
 async function record($, name, value) {
@@ -80,7 +82,7 @@ def require(condition, detail):
         raise RuntimeError(detail)
 
 
-def response_frames(model, tool=False, approval_call=None):
+def response_frames(model, tool=False, approval_call=None, stop_reason="end_turn"):
     message = {
         "type": "message", "role": "assistant", "id": f"msg_{uuid4().hex}",
         "model": model, "content": [], "stop_reason": None, "stop_sequence": None,
@@ -100,7 +102,7 @@ def response_frames(model, tool=False, approval_call=None):
         ("content_block_start", {"index": 0, "content_block": block}),
         ("content_block_delta", {"index": 0, "delta": delta}),
         ("content_block_stop", {"index": 0}),
-        ("message_delta", {"delta": {"stop_reason": "tool_use" if tool else "end_turn",
+        ("message_delta", {"delta": {"stop_reason": "tool_use" if tool else stop_reason,
                                      "stop_sequence": None}, "usage": {"output_tokens": 5}}),
         ("message_stop", {}),
     ]
@@ -175,7 +177,9 @@ def provider_fixture(*, resumed_history=None, approval_call=None):
             if wait is not None and not wait.wait(18):
                 return
             with suppress(BrokenPipeError, ConnectionResetError):
-                for frame in response_frames(request["model"], tool=label == "approval", approval_call=approval_call):
+                stop_reason = "refusal" if label == "refusal" else "end_turn"
+                for frame in response_frames(request["model"], tool=label == "approval",
+                                             approval_call=approval_call, stop_reason=stop_reason):
                     self.wfile.write(frame)
                 self.wfile.flush()
 
@@ -398,11 +402,38 @@ def probe(session, requests, resume_busy, resume_interrupted):
     no_provider_request(requests)
 
 
+def check_terminal_refusal(session, requests):
+    session.control("initialize")
+    session.prompt("Initial ordinary prompt")
+    provider_request(requests, "ordinary")
+    session.settled(1)
+    session.wait_frame(lambda frame: frame.get("type") == "result")
+
+    session.prompt("Read the fixture greeting")
+    provider_request(requests, "refusal")
+    session.settled(2, "refusal")
+    result = session.wait_frame(lambda frame: frame.get("type") == "result")
+    require(result.get("stop_reason") == "refusal", "Claude did not report a final structured refusal")
+    # Native Claude Code may make another provider request within the same turn.
+    while not requests.empty():
+        provider_request(requests, "refusal")
+    require(not (session.work / "probe-start-3.json").exists(), "an unexpected new turn started")
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--terminal-refusal", action="store_true", help="check the native terminal refusal event")
+    arguments = parser.parse_args()
     binary = shutil.which("claude")
     require(binary, "claude must be available on PATH")
     with TemporaryDirectory(dir=local_directory(ROOT, "target/claude-mailbox-probe")) as temporary:
         with provider_fixture() as (port, requests, resume_busy, resume_interrupted):
             with claude_fixture(binary, Path(temporary), port) as session:
-                probe(session, requests, resume_busy, resume_interrupted)
-    print("CLAUDE-MAILBOX-WAKE: native idle, busy, approval and interruption controls passed")
+                if arguments.terminal_refusal:
+                    check_terminal_refusal(session, requests)
+                else:
+                    probe(session, requests, resume_busy, resume_interrupted)
+    if arguments.terminal_refusal:
+        print("CLAUDE-TERMINAL-REFUSAL: native completion and structured result matched the refused turn")
+    else:
+        print("CLAUDE-MAILBOX-WAKE: native idle, busy, approval and interruption controls passed")

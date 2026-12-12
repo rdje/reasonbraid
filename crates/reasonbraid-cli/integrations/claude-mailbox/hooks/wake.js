@@ -253,29 +253,6 @@ export function registerWake(on, state) {
         yield { kind: "stop", stopReason: "end_turn", usage: null };
         return { turnId: event.turnId, index: event.index, answer, toolUses: [], stopReason: "end_turn", usage: null };
     });
-    on("turn.complete", (_context, event, next) => {
-        const session = state.current;
-        if (event.agentId === undefined) {
-            const exact = state.turn?.id === event.turnId;
-            if (exact) {
-                state.ordinaryIdle = event.reason === "answer" && !event.isAborted && !state.turn.stopped;
-                state.turn = undefined;
-            }
-            if (session) {
-                if (exact && session.admission) {
-                    const phase = state.ordinaryIdle ? "idle" : "held";
-                    return session.admission.write(phase).catch(() => {
-                        session.host.log("ReasonBraid kept Claude Code wake held because it could not save admission.");
-                    }).then(() => {
-                        void complete(session.host, state, session, event);
-                        return next(event);
-                    });
-                }
-                void complete(session.host, state, session, event);
-            }
-        }
-        return next(event);
-    });
     on("session.state", (_context, event, next) => {
         state.status = event.status;
         if (state.current && event.status === "idle") void check(state.current.host, state, state.current);
@@ -293,6 +270,26 @@ export function registerWake(on, state) {
         return next(event);
     });
 
+}
+
+export async function completeWakeTurn(state, event) {
+    if (event.agentId !== undefined) return;
+    const session = state.current;
+    const exact = state.turn?.id === event.turnId;
+    if (exact) {
+        state.ordinaryIdle = event.reason === "answer" && !event.isAborted && !state.turn.stopped;
+        state.turn = undefined;
+    }
+    if (!session) return;
+    if (exact && session.admission) {
+        const phase = state.ordinaryIdle ? "idle" : "held";
+        try {
+            await session.admission.write(phase);
+        } catch {
+            session.host.log("ReasonBraid kept Claude Code wake held because it could not save admission.");
+        }
+    }
+    void complete(session.host, state, session, event);
 }
 
 export async function startWake(host, state, options) {

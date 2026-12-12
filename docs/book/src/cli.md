@@ -2959,6 +2959,16 @@ the terminal ownership state. The record omits the rendered error,
 assistant text, and provider details.
 [Claude Code StopFailure input](https://code.claude.com/docs/en/hooks#stopfailure)
 
+The checkout mod also records a settled main-session `refusal` from this
+owned terminal. The optional `claude_terminal.last_refusal` has an exact
+`turn_id` and `observed_at`. It remains visible after exit for the same
+launch. A new launch has its own observations. Ordinary answers, aborts,
+and subagent outcomes leave this record alone. An unreadable record gives
+`state: unavailable`. The callback carries the turn identity and issues
+no prompt. The CLI status view covers refusals observed while the mod was
+loaded. Historical recovery and operator delivery are separate work.
+[Claude Code turn completion event](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn)
+
 With a wake grant and the mod installed in this profile, the mod records
 admission for the exact role and session before the first model step.
 The checkout's host-owned launcher gives each native process a distinct

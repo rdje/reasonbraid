@@ -81,8 +81,8 @@ activation for every enrolled peer are pending.
 [Current harness notifications and wake routes](cli.md#harness-notifications)
 
 The host-owned Claude Code terminal can report its most recent native API
-failure through the same status command. The plugin binds that observation
-to the current terminal launch.
+failure and settled main-session refusal through the same status command.
+The plugin binds both observations to the exact terminal launch.
 [Host-owned Claude Code terminal](cli.md#run-a-host-owned-claude-code-terminal)
 
 ### How the host observes policy stops

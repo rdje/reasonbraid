@@ -7,7 +7,7 @@ use super::{
 };
 use crate::{state_store, state_store::MailboxRecord, CliError, Config, StateFile};
 use reasonbraid_core::UtcTimestamp;
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
     io::Read,
@@ -21,6 +21,7 @@ use uuid::Uuid;
 const OWNER: &str = "claude-terminal-owner";
 const ADMISSION: &str = "claude-terminal-admission";
 const FAILURE: &str = "claude-terminal-api-failure";
+const REFUSAL: &str = "claude-terminal-refusal";
 const LAUNCH_ID: &str = "REASONBRAID_CLAUDE_LAUNCH_ID";
 const TERMINAL_ROLE: &str = "REASONBRAID_CLAUDE_TERMINAL_ROLE";
 const TERMINAL_CLI: &str = "REASONBRAID_CLAUDE_TERMINAL_RB";
@@ -166,6 +167,7 @@ struct SessionHook {
     reason: Option<String>,
     source: Option<String>,
     error: Option<ApiFailure>,
+    turn_id: Option<String>,
 }
 
 #[derive(Clone, Copy, Default, Deserialize, Serialize)]
@@ -196,13 +198,33 @@ struct FailureObservation {
     observed_at: UtcTimestamp,
 }
 
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct RefusalObservation {
+    session_id: String,
+    #[serde(with = "super::canonical_uuid")]
+    launch_id: Uuid,
+    turn_id: String,
+    observed_at: UtcTimestamp,
+}
+
 enum HookAction {
     Exit,
     Resume,
     ReportFailure(ApiFailure),
+    ReportRefusal(String),
 }
 
-/// Observe Claude Code's native settings hook under the exact terminal owner.
+fn read_observation<T: DeserializeOwned>(path: &Path) -> Result<Option<T>, CliError> {
+    MailboxRecord::read_current(path)?
+        .map(|bytes| {
+            serde_json::from_slice(&bytes)
+                .map_err(|_| CliError::state("Invalid Claude Code terminal observation.".into()))
+        })
+        .transpose()
+}
+
+/// Observe Claude Code's native callbacks under the exact terminal owner.
 pub async fn session_hook(
     cfg: &Config,
     state: &StateFile,
@@ -227,15 +249,24 @@ pub async fn session_hook(
         ("SessionEnd", Some("prompt_input_exit"), _) => HookAction::Exit,
         ("SessionStart", _, Some("resume")) => HookAction::Resume,
         ("StopFailure", _, _) => HookAction::ReportFailure(hook.error.unwrap_or_default()),
+        ("ReasonBraidTurnComplete", Some("refusal"), _) => {
+            let turn = hook.turn_id.filter(|turn| {
+                !turn.is_empty() && turn.len() <= 128 && !turn.chars().any(char::is_control)
+            });
+            HookAction::ReportRefusal(
+                turn.ok_or_else(|| CliError::usage("Invalid Claude Code turn identity.".into()))?,
+            )
+        }
         _ => return Ok(String::new()),
     };
+    let session_id = hook.session_id;
     let (api, role) = role_mailbox(cfg, state, Some(&name), explicit_server)?;
     let root = state_store::mailbox_workspace_root()?;
     let path = listener_path(cfg, &api, &role);
     let managed = path.join("managed");
     // Serialize the launch check with a replacement terminal publishing its identity.
     let admission = MailboxRecord::open_with_observers(&path.join(ADMISSION))?;
-    let Some(binding) = current_launch(&path, &role.id, &hook.session_id, launch_id)? else {
+    let Some(binding) = current_launch(&path, &role.id, &session_id, launch_id)? else {
         return Ok(String::new());
     };
     if hook.cwd.strip_prefix(&root).ok() != Some(binding.workspace.as_path()) {
@@ -255,12 +286,33 @@ pub async fn session_hook(
             })?;
             MailboxRecord::open_with_observers(&path.join(FAILURE))?.publish(&bytes)?;
         }
+        HookAction::ReportRefusal(turn_id) => {
+            let path = path.join(REFUSAL);
+            let record = MailboxRecord::open_with_observers(&path)?;
+            if read_observation::<RefusalObservation>(&path)?.is_some_and(|previous| {
+                previous.session_id == session_id
+                    && previous.launch_id == launch_id
+                    && previous.turn_id == turn_id
+            }) {
+                return Ok(String::new());
+            }
+            let observation = RefusalObservation {
+                session_id,
+                launch_id,
+                turn_id,
+                observed_at: UtcTimestamp::now(),
+            };
+            let bytes = serde_json::to_vec(&observation).map_err(|_| {
+                CliError::state("Could not encode the Claude Code refusal observation.".into())
+            })?;
+            record.publish(&bytes)?;
+        }
         HookAction::Exit => {
-            let native = ListenerNativeSession::new(HostWakeHarness::Claude, hook.session_id)?;
+            let native = ListenerNativeSession::new(HostWakeHarness::Claude, session_id)?;
             stop_after_native_exit(&path, native)?;
         }
         HookAction::Resume => {
-            let native = ListenerNativeSession::new(HostWakeHarness::Claude, hook.session_id)?;
+            let native = ListenerNativeSession::new(HostWakeHarness::Claude, session_id)?;
             let exit = ListenerSessionExit::for_native(&managed, &native)?;
             // The mod also needs admission when this same native session opens.
             // The detached supervisor rechecks the captured exit under its control lock.
@@ -626,25 +678,27 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
         _ => "owner_unverified",
     };
     let mut status = json!({"session_id": binding.session_id, "state": phase});
-    let failure = MailboxRecord::read_current(&path.join(FAILURE)).and_then(|bytes| {
-        bytes
-            .map(|bytes| {
-                serde_json::from_slice::<FailureObservation>(&bytes)
-                    .map_err(|_| CliError::state("Invalid Claude Code failure observation.".into()))
-            })
-            .transpose()
-    });
-    match failure {
-        Ok(Some(failure))
-            if failure.session_id == binding.session_id
-                && binding
-                    .admission_owner
-                    .is_some_and(|owner| owner.id == failure.launch_id) =>
-        {
+    let from_current_launch = |session_id: &str, launch_id| {
+        session_id == binding.session_id
+            && binding
+                .admission_owner
+                .as_ref()
+                .is_some_and(|owner| owner.id == launch_id)
+    };
+    match read_observation::<FailureObservation>(&path.join(FAILURE)) {
+        Ok(Some(failure)) if from_current_launch(&failure.session_id, failure.launch_id) => {
             status["last_api_failure"] =
                 json!({"error":failure.error,"observed_at":failure.observed_at});
         }
         Err(_) => status["last_api_failure"] = json!({"state":"unavailable"}),
+        Ok(_) => {}
+    }
+    match read_observation::<RefusalObservation>(&path.join(REFUSAL)) {
+        Ok(Some(refusal)) if from_current_launch(&refusal.session_id, refusal.launch_id) => {
+            status["last_refusal"] =
+                json!({"turn_id":refusal.turn_id,"observed_at":refusal.observed_at});
+        }
+        Err(_) => status["last_refusal"] = json!({"state":"unavailable"}),
         Ok(_) => {}
     }
     Ok(Some(status))

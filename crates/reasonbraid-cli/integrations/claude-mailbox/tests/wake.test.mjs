@@ -9,6 +9,46 @@ const root = "/owned/worktree";
 const grantPath = "target/wake.json";
 const prompt = "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.";
 
+test("reports only a settled main-session refusal under the owned terminal", async () => {
+    const calls = [];
+    const logs = [];
+    let owner;
+    let complete;
+    register((name, handler) => {
+        if (name === "turn.complete") complete = handler;
+    }, {});
+    const $ = {
+        env: { get: async (name) => {
+            assert.equal(name, "REASONBRAID_CLAUDE_TERMINAL_RB");
+            return owner;
+        } },
+        session: { id: async () => id, cwd: async () => root },
+        process: { run: async (...args) => {
+            calls.push(args);
+            return { exitCode: 0 };
+        } },
+        ui: { log: (message) => logs.push(message) },
+    };
+    const refusal = { reason: "refusal", turnId: "turn-9", answer: "fixture text" };
+    assert.equal(await complete($, refusal, (event) => event), refusal);
+    owner = `${root}/target/rb`;
+    for (const event of [
+        { ...refusal, agentId: "subagent" }, { ...refusal, isAborted: true },
+        { ...refusal, reason: "error" }, { ...refusal, reason: "answer" },
+    ]) {
+        assert.equal(await complete($, event, (value) => value), event);
+    }
+    assert.deepEqual(calls, []);
+    assert.equal(await complete($, refusal, (event) => event), refusal);
+    assert.deepEqual(calls, [[
+        [owner, "mailbox", "listener", "claude-session-hook"],
+        { cwd: root, sandbox: true, timeoutMs: 3000, stdin: JSON.stringify({
+            hook_event_name: "ReasonBraidTurnComplete", session_id: id, cwd: root, turn_id: "turn-9", reason: "refusal",
+        }) },
+    ]]);
+    assert.deepEqual(logs, []);
+});
+
 async function fixture(store, hostAdmission) {
     const hooks = new Map();
     const calls = [];
@@ -111,7 +151,10 @@ async function fixture(store, hostAdmission) {
             return { text };
         } },
     };
-    register((name, handler) => hooks.set(name, handler), { wakeGrant: grantPath });
+    register((name, handler) => {
+        assert.ok(!hooks.has(name), `native Claude Code requires one hook for ${name}`);
+        hooks.set(name, handler);
+    }, { wakeGrant: grantPath });
     await emit("session.start", { cwd: root, isInteractive: false, surface: null });
     await setImmediate();
     return {

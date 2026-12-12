@@ -1,4 +1,4 @@
-import { registerWake, startWake } from "./wake.js";
+import { completeWakeTurn, registerWake, startWake } from "./wake.js";
 
 async function showMailboxActivity(host, cwd, options, wake, display) {
     const managed = options.source === "managed" || wake;
@@ -44,6 +44,29 @@ async function showMailboxActivity(host, cwd, options, wake, display) {
 export function register(on, options) {
     const state = options.wakeGrant ? { current: undefined, ordinaryIdle: true, status: "idle" } : undefined;
     if (state) registerWake(on, state);
+    on("turn.complete", async ($, event, next) => {
+        if (state) await completeWakeTurn(state, event);
+        if (event.agentId === undefined && event.reason === "refusal" && !event.isAborted) {
+            try {
+                const cli = await $.env.get("REASONBRAID_CLAUDE_TERMINAL_RB");
+                if (cli) {
+                    const cwd = await $.session.cwd();
+                    const notice = {
+                        hook_event_name: "ReasonBraidTurnComplete", session_id: await $.session.id(),
+                        cwd, turn_id: event.turnId, reason: event.reason,
+                    };
+                    const result = await $.process.run(
+                        [cli, "mailbox", "listener", "claude-session-hook"],
+                        { cwd, sandbox: true, stdin: JSON.stringify(notice), timeoutMs: 3000 },
+                    );
+                    if (result.exitCode !== 0) throw new Error("Could not record the turn outcome");
+                }
+            } catch {
+                $.ui.log("ReasonBraid could not record the Claude Code refusal. Check the local listener status.");
+            }
+        }
+        return next(event);
+    });
     on("session.start", async ($, event, next) => {
         const started = await next(event);
         const display = event.isInteractive && event.surface === "terminal";

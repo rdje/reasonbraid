@@ -52404,15 +52404,42 @@ silently promoted.
                                 owner state. A later launch hid
                                 the prior observation.
                             - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2`
-                              Status: `pending` — qualify the public source for an existing Claude refusal.
-                              Owner: engineering, paired Claude refusal evidence and reporting.
-                              Acceptance: qualify structured result
-                                evidence for the existing session and
-                                its exact turn. The documented session
-                                message reader returns a raw message
-                                payload. Verify whether terminal refusal
-                                evidence is preserved before treating it
-                                as a host-readable cause.
+                              Status: `done` — verified terminal refusal projection for the exact ongoing Claude session.
+                              Owner: engineering, REASONBRAID-REPAIR-2311 after clean `efbced34b`.
+                              Acceptance: qualify the published mod
+                                `turn.complete` refusal outcome for the
+                                exact ongoing main-session turn. Check
+                                its behavior with the installed harness
+                                and a fixture provider. Retain the
+                                projected outcome if the native surface
+                                proves exact terminal settlement.
+                              Evidence: Claude Code 2.1.335 reported
+                                the same turn identity at start and
+                                terminal refusal. The linked CLI
+                                retained the redacted refusal after
+                                `/exit`. Replay preserved the observation.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.3`
+                              Status: `pending` — qualify recovery for an already stopped paired Claude session.
+                              Owner: engineering, the public read-only session API.
+                              Acceptance: qualify whether the public
+                                session reader can recover the exact
+                                terminal refusal and turn from an
+                                authorized saved session. The SDK
+                                reports typed assistant refusal entries.
+                                A final-turn report needs a verified
+                                association with settlement. Keep
+                                conversation content out of the report.
+                              Timing: after active terminal failure
+                                coverage across the supported harnesses.
+                            - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.4`
+                              Status: `pending` — retain and route Claude refusal alerts to the operator.
+                              Owner: engineering, independent operator alert delivery.
+                              Acceptance: retain exact observed terminal
+                                refusals across launches and deliver
+                                once to the designated operator through
+                                the existing alert route. Verify after
+                                harness exit and dispatch restart.
+                              Timing: after precise terminal capture.
                           - ID: `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3`
                             Status: `pending` — preserve measured usage from definitive adapter failures.
                             Owner: engineering, adapter and supervisor receipt accounting.
@@ -58290,7 +58317,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2` | `pending` | Check whether the documented public session source preserves an existing Claude refusal. |
+| 1 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3` | `pending` | Preserve validated measured usage when a supervised attempt ends in known failure. |
+| 1policy11 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2` | `done` | Verified that the owned Claude terminal reports a settled refusal and retains the exact turn after exit. |
 | 1policy10 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1` | `done` | Verified exact Claude terminal API failure projection and ownership across launches. |
 | 1policy9 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.1` | `done` | Verified the managed Claude refusal verdict and documented the five-harness evidence levels. |
 | 1policy8 | `PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.1` | `done` | Verified all three published Codex policy codes in alerts and review cases. |
@@ -107362,3 +107390,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The fixture retained the terminal state when the separate failure record was unreadable, preserved ordinary exit and exact resume, and suppressed the earlier observation under the new launch.
 - [x] **LOCKSTEP** — The CLI reference gives the status command and explains the field, failure and resume behavior. The deployment chapter, harness table and process description include the projected callback.
 - Commit: REASONBRAID-REPAIR-2310 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2
+
+- Change record: 2026-12-12 | REASONBRAID-REPAIR-2311 | Report the exact owned Claude terminal refusal
+- Behavior: The Claude Code mod relays a settled main-session `refusal` from the exact published `turn.complete` event to the owned terminal callback. `claude_terminal.last_refusal` supplies the exact turn ID and observation time and remains readable after that launch exits. The callback carries no assistant content. Wake stays held after a refused turn.
+- Limits: The stock Claude Code 2.1.335 runtime was qualified with a synthetic loopback provider. The status shows the latest observed refusal for the current launch. Historical discovery, cross-launch retention and operator delivery have separate owners. The published Agent SDK changelog documents typed refusal messages in the transcript. The final-turn association still needs qualification. [Claude Code mod events](https://code.claude.com/docs/en/plugins/mods/events#follow-a-turn) · [Agent SDK 0.3.162 changelog](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md#03162)
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The owned terminal reported API failures while model refusals could only be seen in supervised result output. The stock harness also rejected a separate unfiltered registration for a turn event already owned by the wake mod. The same turn callback now handles admission and the passive projection.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_mailbox_wake.py --terminal-refusal` matched the native start, refusal completion and structured result. The host-owned `deploy/probe_claude_listener_exit.py --terminal-refusal` check reported that exact settled turn and retained the redacted status after `/exit`. The native fixture made a secondary request within the refused turn before terminal settlement.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-cli --test mailbox_commands claude_terminal_owns_the_exact_session_across_launches -- --exact --test-threads=1` verified a wrong launch, repeated refusal, exact resume and prior API failure status. `node --test crates/reasonbraid-cli/integrations/claude-mailbox/tests/wake.test.mjs` passed five checks including ordinary, subagent, abort and unowned callback exclusions.
+- [x] **LOCKSTEP** — The CLI reference explains the native refusal status, fields and scope. The deployment chapter, harness evidence table and process description reflect the host callback.
+- Commit: REASONBRAID-REPAIR-2311 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.2.2).

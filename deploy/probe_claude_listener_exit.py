@@ -86,7 +86,7 @@ def accept_fixture_key(pty, transcript, profile):
 
 
 def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox, arrive, requests,
-          *, enrolled_history=None, retained=False):
+          *, enrolled_history=None, retained=False, terminal_refusal=False):
     profile, env = prepare(work, claude, rb, session, sender, tenant, provider, mailbox,
                            wake_enabled=enrolled_history is not None)
     base = [str(rb), "mailbox"]
@@ -162,6 +162,24 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             provider_request(requests, "ordinary")
             wait_for(lambda: status()["claude_wake"]["admission"] == "idle", "ordinary admission settling", pty)
             require(status()["claude_terminal"]["session_id"] == session, "the launcher changed the enrolled session")
+            if terminal_refusal:
+                require("last_refusal" not in status()["claude_terminal"], "an ordinary response appeared as a refusal")
+                pty.send("Read the fixture greeting")
+                provider_request(requests, "refusal")
+                refusal = wait_for(lambda: status()["claude_terminal"].get("last_refusal"),
+                                   "the current terminal's native refusal", pty)
+                require(refusal.keys() == {"turn_id", "observed_at"} and refusal["turn_id"],
+                        "listener status did not show an exact redacted refusal")
+                report = status()
+                require(report["claude_terminal"]["state"] == "running"
+                        and report["claude_wake"]["admission"] == "held",
+                        "the refused turn did not leave the owned terminal alive and wake held")
+                leave(pty, "/exit")
+                wait_for(lambda: released(first), "the exact listener's exit registration")
+                require(status()["claude_terminal"]["last_refusal"] == refusal,
+                        "the terminal's refusal changed after exit")
+                print("CLAUDE-TERMINAL-REFUSAL: the paired listener retained the exact refused turn after exit.")
+                return
             if retained:
                 pause_at_idle("claude", session, first)
             if enrolled_history is not None:
@@ -232,6 +250,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--enrolled-wake", action="store_true", help="verify the first enrolled idle wake")
     mode.add_argument("--retained-wake", action="store_true", help="verify recurring stock wakes after host recovery")
+    mode.add_argument("--terminal-refusal", action="store_true", help="verify host projection of a terminal refusal")
     args = parser.parse_args()
     claude = shutil.which("claude")
     rb = ROOT / "target/debug/rb"
@@ -244,7 +263,8 @@ def main():
     with (provider_fixture(resumed_history=enrolled_history) as (provider, requests, _, _),
           mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _)):
         probe(work, rb, claude, str(uuid4()), role, sender, tenant, provider, mailbox, arrive, requests,
-              enrolled_history=enrolled_history, retained=args.retained_wake)
+              enrolled_history=enrolled_history, retained=args.retained_wake,
+              terminal_refusal=args.terminal_refusal)
 
 
 if __name__ == "__main__":

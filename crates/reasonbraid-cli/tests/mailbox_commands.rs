@@ -588,6 +588,34 @@ fi
     assert_eq!(failure["last_api_failure"]["error"], "rate_limit");
     assert!(failure["last_api_failure"]["observed_at"].is_string());
     assert!(!failure.to_string().contains("private native"));
+    let report_refusal = async |session: &str, owner: &str, cwd: &std::path::Path| {
+        let mut process = command();
+        process
+            .env("REASONBRAID_CLAUDE_TERMINAL_ROLE", "worker")
+            .env("REASONBRAID_CLAUDE_LAUNCH_ID", owner);
+        let payload = json!({
+            "hook_event_name":"ReasonBraidTurnComplete","session_id":session,"cwd":cwd,
+            "reason":"refusal","turn_id":"fixture-turn-1"
+        });
+        let (ok, out, err) = run_rb(
+            process,
+            &["mailbox", "listener", "claude-session-hook"],
+            Some(&payload.to_string()),
+        )
+        .await;
+        assert!(ok && out.is_empty(), "{out}: {err}");
+    };
+    report_refusal(&opened, &wrong_launch, root).await;
+    assert!(terminal_status(command())
+        .await
+        .get("last_refusal")
+        .is_none());
+    report_refusal(&opened, &launch_id, root).await;
+    let refusal = terminal_status(command()).await["last_refusal"].clone();
+    assert_eq!(refusal["turn_id"], "fixture-turn-1");
+    assert!(refusal["observed_at"].is_string());
+    report_refusal(&opened, &launch_id, root).await;
+    assert_eq!(terminal_status(command()).await["last_refusal"], refusal);
     first
         .stdin
         .take()
@@ -603,7 +631,8 @@ fi
     assert_eq!(
         terminal_status(command()).await,
         json!({
-            "session_id": opened, "state": "exited", "last_api_failure":failure["last_api_failure"]
+            "session_id": opened, "state": "exited", "last_api_failure":failure["last_api_failure"],
+            "last_refusal":refusal
         })
     );
     let binding = std::fs::read_dir(directory.join("listeners"))
@@ -617,7 +646,10 @@ fi
     std::fs::write(&record, b"invalid").unwrap();
     assert_eq!(
         terminal_status(command()).await,
-        json!({"session_id":opened,"state":"exited","last_api_failure":{"state":"unavailable"}})
+        json!({
+            "session_id":opened,"state":"exited","last_api_failure":{"state":"unavailable"},
+            "last_refusal":refusal
+        })
     );
     std::fs::write(&record, saved_failure).unwrap();
     let (ok, out, error) = run_rb(command(), &admission(&opened, &launch_id), None).await;
@@ -644,6 +676,7 @@ fi
     let status = terminal_status(command()).await;
     assert_eq!(status["state"], "running");
     assert!(status.get("last_api_failure").is_none());
+    assert!(status.get("last_refusal").is_none());
     let (ok, out, error) = run_rb(command(), &arguments(&config_arg), None).await;
     assert!(!ok && out.is_empty() && error.contains("lock"), "{error}");
     std::fs::write(config.join("finish-headless"), b"").unwrap();

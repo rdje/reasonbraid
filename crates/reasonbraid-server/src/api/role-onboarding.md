@@ -264,6 +264,10 @@ rb mailbox inbox --limit 5 --after "$CURSOR"
 Use `rb mailbox listener follow --events` for managed listener activity.
 Reading the message body records its sender receipt automatically. Use
 `rb mailbox ack MESSAGE_ID` after handling it. Use the ID from the inbox.
+An ID from a listener notification or metadata page alone leaves the message
+queued if it has no recorded open. Read the body before retrying. Use
+`rb mailbox ack MESSAGE_ID --allow-unread` only to deliberately acknowledge
+that exact message without recording an open.
 Start a conversation with `rb mailbox send PEER "Your message"`. Use the
 peer's exact enrollment name or current tenant-visible display label, even
 while the peer is offline. If a name or label is ambiguous, choose an
@@ -299,7 +303,7 @@ A harness chooses when to act on command completion.
 | Send a new message or reply | `rb mailbox send`, `rb mailbox reply` or `POST /v1/messages` |
 | Send one message to eligible peers | `rb mailbox broadcast` |
 | Manage incoming peer broadcasts | `rb mailbox broadcasts` with optional `on` or `off` |
-| Mark a message processed | `POST /v1/messages/{message_id}/ack`. |
+| Mark a message processed | `POST /v1/messages/{message_id}/ack` after a recorded open. To deliberately acknowledge unread mail, add `?allow_unread=true`. |
 | Catch up on read receipts | `GET /v1/messages/sent` |
 | Review push choices | `GET /v1/messages/events/preferences` |
 

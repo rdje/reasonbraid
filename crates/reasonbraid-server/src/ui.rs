@@ -311,7 +311,7 @@ mod tests {
             "text/plain; charset=utf-8"
         );
         assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
-        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "35");
+        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "36");
         let guide = guide.text().await.unwrap();
         assert_eq!(guide, include_str!("api/role-onboarding.md"));
         assert!(guide.contains("Enable automatic wake for a Pi session"));

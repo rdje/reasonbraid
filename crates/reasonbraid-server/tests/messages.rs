@@ -1105,10 +1105,19 @@ async fn read(client: &reqwest::Client, base: &str, reader: &str, path: &str) ->
     (status, response.json().await.expect("read json"))
 }
 
-async fn ack(client: &reqwest::Client, base: &str, reader: &str, id: &str) -> (u16, Value) {
-    let response = client
+fn ack_request(
+    client: &reqwest::Client,
+    base: &str,
+    reader: &str,
+    id: &str,
+) -> reqwest::RequestBuilder {
+    client
         .post(format!("{base}/v1/messages/{id}/ack"))
         .header(PRINCIPAL_HEADER, reader)
+}
+
+async fn ack(client: &reqwest::Client, base: &str, reader: &str, id: &str) -> (u16, Value) {
+    let response = ack_request(client, base, reader, id)
         .send()
         .await
         .expect("ack request");
@@ -1261,6 +1270,12 @@ async fn a_mailbox_is_read_and_acknowledged_by_its_role_alone() {
                 .unwrap()
                 .replace("msg_none", "ID"),
         );
+        let forced = ack_request(&client, &server.base(), reader, &id)
+            .query(&[("allow_unread", true)])
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(forced.status(), 404);
     }
     let acknowledged: Option<String> =
         sqlx::query_scalar("SELECT acknowledged_at::TEXT FROM role_messages WHERE message_id = $1")
@@ -1272,6 +1287,9 @@ async fn a_mailbox_is_read_and_acknowledged_by_its_role_alone() {
         acknowledged.is_none(),
         "nobody acknowledged for its recipient"
     );
+    let (status, inbox) = read(&client, &server.base(), &b, "/v1/messages").await;
+    assert_eq!(status, 200);
+    assert_eq!(ids(&inbox), vec![id.clone()]);
     assert_eq!(ack(&client, &server.base(), &b, &id).await.0, 200);
     let (_, inbox) = read(&client, &server.base(), &b, "/v1/messages").await;
     assert!(ids(&inbox).is_empty());
@@ -1292,6 +1310,19 @@ async fn an_acknowledged_message_leaves_the_mailbox_and_its_sender_sees_when() {
     let (_, _, a, b) = tenant_with_two_roles(&client, &server.base(), "ack").await;
     let (_, receipt) = send(&client, &server.base(), &a, question(&b, "k1")).await;
     let id = receipt["message_id"].as_str().unwrap().to_owned();
+    let (_, second) = send(&client, &server.base(), &a, question(&b, "k2")).await;
+    let second_id = second["message_id"].as_str().unwrap();
+    let (_, metadata) = read(&client, &server.base(), &b, "/v1/messages/metadata").await;
+    assert_eq!(ids(&metadata), vec![id.clone(), second_id.to_owned()]);
+
+    for unseen in ids(&metadata) {
+        let (status, refusal) = ack(&client, &server.base(), &b, &unseen).await;
+        assert_eq!(status, 409, "metadata must not permit ACK: {refusal}");
+        assert_eq!(refusal["code"], "invalid_transition");
+    }
+    let (status, first_page) = read(&client, &server.base(), &b, "/v1/messages?limit=1").await;
+    assert_eq!(status, 200);
+    assert_eq!(ids(&first_page), vec![id.clone()]);
 
     let (status, first) = ack(&client, &server.base(), &b, &id).await;
     assert_eq!(status, 200, "{first}");
@@ -1305,17 +1336,38 @@ async fn an_acknowledged_message_leaves_the_mailbox_and_its_sender_sees_when() {
         "the first stands"
     );
 
-    let (_, page) = read(&client, &server.base(), &b, "/v1/messages").await;
+    let (_, page) = read(&client, &server.base(), &b, "/v1/messages/metadata").await;
+    assert_eq!(ids(&page), vec![second_id.to_owned()]);
+    let (status, refusal) = ack(&client, &server.base(), &b, second_id).await;
+    assert_eq!(
+        status, 409,
+        "the first open must not permit another ACK: {refusal}"
+    );
+
+    let forced = ack_request(&client, &server.base(), &b, second_id)
+        .query(&[("allow_unread", true)])
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(forced.status(), 200);
+    let forced: Value = forced.json().await.unwrap();
+    assert_eq!(forced["replayed"], false);
+    let (status, replay) = ack(&client, &server.base(), &b, second_id).await;
+    assert_eq!(status, 200, "{replay}");
+    assert_eq!(replay["replayed"], true);
+    assert_eq!(replay["acknowledged_at"], forced["acknowledged_at"]);
+    let (_, page) = read(&client, &server.base(), &b, "/v1/messages/metadata").await;
     assert!(ids(&page).is_empty(), "{page}");
     let (status, sent) = read(&client, &server.base(), &a, "/v1/messages/sent").await;
     assert_eq!(status, 200, "{sent}");
-    assert_eq!(ids(&sent), vec![id.clone()]);
+    assert_eq!(ids(&sent), vec![id, second_id.to_owned()]);
     assert_eq!(sent["messages"][0]["state"], "acknowledged");
     assert_eq!(
         sent["messages"][0]["acknowledged_at"],
         first["acknowledged_at"]
     );
     assert!(sent["messages"][0].get("body").is_none());
+    assert!(sent["messages"][1].get("opened_at").is_none());
 }
 
 #[tokio::test]
@@ -2575,7 +2627,13 @@ async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
     .execute(&pool)
     .await
     .unwrap();
-    let (status, answer) = ack(&client, &server.base(), &recipient, fresh).await;
+    let response = ack_request(&client, &server.base(), &recipient, fresh)
+        .query(&[("allow_unread", true)])
+        .send()
+        .await
+        .unwrap();
+    let status = response.status().as_u16();
+    let answer: Value = response.json().await.unwrap();
     assert_eq!(status, 500, "{answer}");
     let acknowledged: Option<OffsetDateTime> =
         sqlx::query_scalar("SELECT acknowledged_at FROM role_messages WHERE message_id=$1")
@@ -2595,6 +2653,8 @@ async fn an_ack_waiting_on_its_input_rechecks_expiry_before_committing() {
         .execute(&pool)
         .await
         .unwrap();
+    let (_, page) = read(&client, &server.base(), &recipient, "/v1/messages").await;
+    assert!(ids(&page).iter().any(|id| id == fresh));
     let (status, first) = ack(&client, &server.base(), &recipient, fresh).await;
     assert_eq!(status, 200, "{first}");
     assert_eq!(first["replayed"], false);

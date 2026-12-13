@@ -1372,7 +1372,7 @@ pub struct RoleOnboarding {
     instructions: &'static str,
 }
 
-pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 35;
+pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 36;
 pub(crate) const ROLE_ONBOARDING_GUIDE: &str = include_str!("api/role-onboarding.md");
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {
@@ -7840,15 +7840,24 @@ async fn list_sent_messages(
     })))
 }
 
+#[derive(Deserialize)]
+struct AcknowledgeMessageQuery {
+    #[serde(default)]
+    allow_unread: bool,
+}
+
 /// `POST /v1/messages/{message_id}/ack` — the recipient acknowledges a message
 /// (`PARTICIPATION.2.3`). The first acknowledgement stands and a repeat is
-/// answered with it. An expired message returns `409`; a message absent
-/// from the caller's mailbox returns `404`, whoever it belongs to.
+/// answered with it. A first acknowledgement needs an open or an explicit
+/// override. Expiry returns `409`. A message absent from this mailbox returns `404`.
 async fn acknowledge_message(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
     Path(message_id): Path<String>,
+    Query(query): Query<AcknowledgeMessageQuery>,
 ) -> Result<Json<Value>, ControlApiError> {
+    use crate::messages::{Acknowledged, AcknowledgementPolicy};
+
     let principal = resolve_principal(&headers)?;
     let tenant = mailbox_owner(&state.pool, &principal).await?;
     let tenant_id: TenantId = tenant.parse().map_err(|_| {
@@ -7862,18 +7871,29 @@ async fn acknowledge_message(
     if authority::role_retired(&mut tx, &recipient).await? {
         return Err(retired_principal_error(&recipient));
     }
-    let outcome = crate::messages::acknowledge(&mut tx, &tenant, &recipient, &message_id).await?;
+    let policy = if query.allow_unread {
+        AcknowledgementPolicy::AllowUnread
+    } else {
+        AcknowledgementPolicy::RequireOpen
+    };
+    let outcome =
+        crate::messages::acknowledge(&mut tx, &tenant, &recipient, &message_id, policy).await?;
     tx.commit().await?;
     let (stored, replayed) = match outcome {
-        crate::messages::Acknowledged::Now(stored) => (stored, false),
-        crate::messages::Acknowledged::Already(stored) => (stored, true),
-        crate::messages::Acknowledged::Expired(stored) => {
+        Acknowledged::Now(stored) => (stored, false),
+        Acknowledged::Already(stored) => (stored, true),
+        Acknowledged::Expired(stored) => {
             return Err(ControlApiError::invalid_transition(format!(
                 "message `{message_id}` expired before acknowledgement at {}",
                 stored.expires_at.to_rfc3339()
             )));
         }
-        crate::messages::Acknowledged::Missing => {
+        Acknowledged::Unread => {
+            return Err(ControlApiError::invalid_transition(
+                "Read the message before acknowledging it or explicitly allow an unread acknowledgement.",
+            ));
+        }
+        Acknowledged::Missing => {
             return Err(ControlApiError::not_found(format!(
                 "no message `{message_id}` in this mailbox"
             )));

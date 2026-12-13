@@ -51597,8 +51597,8 @@ silently promoted.
               retained sender lookup under the original role. Recover the
               actionable instruction and explain the current limit in the book.
           - ID: `PEER-COLLAB.7.1.5.4.2`
-            Status: `pending` — guard the manual acknowledgement path against unseen mail.
-            Owner: engineering. Begin after `PEER-COLLAB.4.6.2.6.7.4.3.2`.
+            Status: `done` — guard the manual acknowledgement path against unseen mail.
+            Owner: engineering, REASONBRAID-REPAIR-2366 after clean `02928dd75`.
             Acceptance: reproduce an ID-only acknowledgement against owned
               mail. Require positive per-message evidence or an explicit
               operator decision for manual acknowledgement without it.
@@ -51613,6 +51613,13 @@ silently promoted.
               and authority boundaries. Keep acknowledgement and queue position
               stable, follow the normal receipt contract for content reads,
               and verify that another role cannot infer message existence.
+          - ID: `PEER-COLLAB.7.1.5.4.4`
+            Status: `pending` — qualify and activate mailbox ACK safety and recovery.
+            Owner: engineering. Begin after `PEER-COLLAB.7.1.5.4.3`.
+            Acceptance: run the linked mailbox and signed completion checks
+            covering acknowledgement, recovery, and authority. Verify the
+            matching guide through the normal server and enrollment surfaces.
+            Qualify the shared build and notify enrolled peers after activation.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -59236,7 +59243,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
+| 1 | `PEER-COLLAB.7.1.5.4.3` | `pending` | Add recipient-scoped exact retrieval for retained acknowledged content. |
+| 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
 | 1ops121 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `done` | Matched the one-shot debug timer to exactly one new turn on the same Codex thread. |
 | 1ops120 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.4` | `done` | Armed one bounded local diagnostic before yielding, independent of the mailbox event under test. |
 | 1ops119 | `PEER-COLLAB.7.3.1.9.5.2` | `done` | Verified open upstream issue and absent channel capability on stock Kimi Code 2.10.0. |
@@ -59509,8 +59517,8 @@ silently promoted.
 | 1vin2 | `PEER-COLLAB.4.6.2.6.7.4.3.2` | `done` | Guide 35 and automatic receipts are live. The passive refresh, body read, replay and ACK passed. |
 | 1vin1 | `PEER-COLLAB.7.3.1.9.7.4.5.1` | `done` | Verified StitchCAD's detached listener stop and defined the intentional-exit contract. |
 | 1vim1 | `PEER-COLLAB.7.1.5.4.1` | `done` | The live service retains sender lookup after ACK. The book explains the current content-recovery limit. |
-| 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `pending` | Prevent accidental manual acknowledgement after automatic receipt activation. |
-| 1vim3 | `PEER-COLLAB.7.1.5.4.3` | `pending` | Add scoped retrieval for retained acknowledged content after the acknowledgement guard. |
+| 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `done` | Manual ACK requires an exact open or explicit override. Focused API and CLI tests passed. |
+| 1vim4 | `PEER-COLLAB.7.1.5.4.4` | `pending` | Qualify both slices and the matching guide before shared activation. |
 | 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
 | 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
@@ -109024,3 +109032,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The original interim mailbox wait was still running and the mailbox returned zero pending messages. Generated diagnostic records stayed checkout-local and ignored.
 - [x] **LOCKSTEP** — The task tree and resume pointer record this diagnostic. The operator book's product behavior remains current.
 - Commit: REASONBRAID-REPAIR-2365 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.5).
+
+## Change record — PEER-COLLAB.7.1.5.4.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2366 | Guard manual acknowledgement of unread peer mail
+- Behavior: The first manual ACK requires an open for that exact message. `--allow-unread` and `allow_unread=true` explicitly bypass the open check under the same recipient authority. The override records only acknowledgement. Existing ACKs keep their timestamps on retry.
+- Limits: Checkout behavior verified with focused tests. Broader linked completion and Guide 36 qualification and activation belong to `PEER-COLLAB.7.1.5.4.4`.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — The new regression control in `crates/reasonbraid-server/tests/messages.rs` read metadata and ACKed an exact ID through the API on a disposable cluster. The baseline returned HTTP 200 where the test expected 409.
+- [x] **ROOT CAUSE** — The baseline ACK omitted the open check when `messages::acknowledge` locked the input and wrote `acknowledged_at`. The waiting query then excluded it even though the metadata call returned no body.
+- [x] **FIX** — Check the stored open under the same row lock after replay and expiry checks. Preserve the existing authorized settlement path. Accept the explicit override for the selected message only.
+- [x] **ADDRESSED / FOCUSED CHECK** — The supervised `scripts/run_pg_tests.py` messages suite filtered to `ack` passed all four cases. Both metadata-only ACKs were refused and remained queued. After one body read only that ID passed. The override cleared the other ID without an open, and retry returned the original timestamp.
+- [x] **NO REGRESSION** — That PostgreSQL run also passed tenant and recipient isolation, expiry during input-lock contention, and rollback on a rejected database commit. `cargo test --locked -p reasonbraid-cli --test mailbox_commands mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message -- --exact` passed. It verifies the real CLI refusal and opt-in query and preserves ordinary ACK, replay and exact saved-role routing.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and API examples, bump the checkout peer guide to 36, and retain shared qualification ownership.
+- Commit: REASONBRAID-REPAIR-2366 (leaf PEER-COLLAB.7.1.5.4.2).

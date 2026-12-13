@@ -20,7 +20,7 @@ use std::borrow::Cow;
 
 use reasonbraid_core::UtcTimestamp;
 use serde::Serialize;
-use sqlx::{postgres::PgRow, PgConnection, Postgres, Row, Transaction};
+use sqlx::{postgres::PgRow, FromRow, PgConnection, Postgres, Row, Transaction};
 
 pub(crate) mod send;
 pub(crate) use send::{SendError, SendOutcome, SendRefusal};
@@ -600,8 +600,16 @@ pub enum Acknowledged {
     Already(Stored),
     /// It expired before acknowledgement. That expiry stands.
     Expired(Stored),
+    /// There is no recorded open and the requester did not override the guard.
+    Unread,
     /// No message of this id is in the caller's mailbox.
     Missing,
+}
+
+#[derive(Clone, Copy)]
+pub enum AcknowledgementPolicy {
+    RequireOpen,
+    AllowUnread,
 }
 
 /// Acknowledge `message_id` on the caller's retained transaction. The caller
@@ -616,10 +624,12 @@ pub async fn acknowledge(
     tenant_id: &str,
     recipient: &str,
     message_id: &str,
+    policy: AcknowledgementPolicy,
 ) -> Result<Acknowledged, sqlx::Error> {
-    let stored: Option<Stored> = sqlx::query_as(
+    let row = sqlx::query(
         "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
-         created_at, expires_at, acknowledged_at, thread_id FROM role_messages \
+         created_at, expires_at, acknowledged_at, thread_id, opened_at IS NOT NULL AS opened \
+         FROM role_messages \
          WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3 FOR UPDATE",
     )
     .bind(tenant_id)
@@ -627,15 +637,19 @@ pub async fn acknowledge(
     .bind(message_id)
     .fetch_optional(&mut **transaction)
     .await?;
-    let Some(stored) = stored else {
+    let Some(row) = row else {
         return Ok(Acknowledged::Missing);
     };
+    let stored = Stored::from_row(&row)?;
     if stored.acknowledged_at.is_some() {
         return Ok(Acknowledged::Already(stored));
     }
     let now = crate::authority::transaction::database_now_utc_in_tx(transaction).await?;
     if stored.expires_at <= now {
         return Ok(Acknowledged::Expired(stored));
+    }
+    if matches!(policy, AcknowledgementPolicy::RequireOpen) && !row.try_get::<bool, _>("opened")? {
+        return Ok(Acknowledged::Unread);
     }
     let updated = sqlx::query_as(
         "UPDATE role_messages SET acknowledged_at = $4 \

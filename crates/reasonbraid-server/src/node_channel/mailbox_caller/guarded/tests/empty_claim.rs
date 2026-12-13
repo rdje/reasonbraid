@@ -211,6 +211,7 @@ async fn once_empty_requires_current_h_after_actual_request_wait() {
     let response = client
         .post(format!("{base}/v1/messages/{message}/ack"))
         .header(crate::PRINCIPAL_HEADER, role)
+        .query(&[("allow_unread", true)])
         .send()
         .await
         .unwrap();

@@ -8594,10 +8594,12 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
     let requests: Requests = Arc::default();
     let action = |State(requests): State<Requests>,
                   Path((message, action)): Path<(String, String)>,
+                  OriginalUri(uri): OriginalUri,
                   headers: HeaderMap,
                   body: Bytes| async move {
         assert!(body.is_empty());
-        let record = json!([message, action]);
+        let query = uri.query();
+        let record = json!([message, action, query]);
         let mut requests = requests.lock().await;
         let replayed = requests.iter().any(|entry| entry.1 == record);
         requests.push((
@@ -8612,6 +8614,12 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
             ("msg_missing", _) => (
                 StatusCode::NOT_FOUND,
                 Json(json!({"code":"not_found","message":"no message in this mailbox"})),
+            ),
+            ("msg_unread", "ack") if query != Some("allow_unread=true") => (
+                StatusCode::CONFLICT,
+                Json(
+                    json!({"code":"invalid_transition","message":"Read the message before acknowledging it or explicitly allow an unread acknowledgement."}),
+                ),
             ),
             (_, "open") => (
                 StatusCode::OK,
@@ -8689,17 +8697,33 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
         !ok && out.is_empty() && err.contains("404 not_found"),
         "{err}"
     );
+    let (ok, out, err) =
+        rb_with_input(&fixture, None, &["mailbox", "ack", "msg_unread"], None).await;
+    assert!(
+        !ok && out.is_empty() && err.contains("409 invalid_transition"),
+        "{err}"
+    );
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "ack", "msg_unread", "--allow-unread"],
+        None,
+    )
+    .await;
+    assert!(ok && out.starts_with("Acknowledged msg_unread"), "{err}");
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
     assert_eq!(
         *requests.lock().await,
         [
-            (message, "open"),
-            (message, "open"),
-            (message, "ack"),
-            (message, "ack"),
-            ("msg_missing", "ack")
+            (message, "open", None),
+            (message, "open", None),
+            (message, "ack", None),
+            (message, "ack", None),
+            ("msg_missing", "ack", None),
+            ("msg_unread", "ack", None),
+            ("msg_unread", "ack", Some("allow_unread=true")),
         ]
-        .map(|(message, action)| (role.clone(), json!([message, action])))
+        .map(|(message, action, query)| (role.clone(), json!([message, action, query])))
     );
     server.abort();
     let _ = server.await;

@@ -597,9 +597,15 @@ mod tests {
         };
         assert_eq!(discarded.body, body);
         assert!(matches!(
-            super::super::acknowledge(&mut tx, tenant, sender, input)
-                .await
-                .unwrap(),
+            super::super::acknowledge(
+                &mut tx,
+                tenant,
+                sender,
+                input,
+                super::super::AcknowledgementPolicy::AllowUnread,
+            )
+            .await
+            .unwrap(),
             super::super::Acknowledged::Now(_)
         ));
         assert_eq!(
@@ -636,9 +642,15 @@ mod tests {
         assert_eq!(message.body, body);
         assert_eq!(message.reply_to.as_deref(), Some(input));
         assert!(matches!(
-            super::super::acknowledge(&mut tx, tenant, sender, input)
-                .await
-                .unwrap(),
+            super::super::acknowledge(
+                &mut tx,
+                tenant,
+                sender,
+                input,
+                super::super::AcknowledgementPolicy::AllowUnread,
+            )
+            .await
+            .unwrap(),
             super::super::Acknowledged::Now(_)
         ));
         assert_eq!(

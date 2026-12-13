@@ -2090,7 +2090,7 @@ async fn listen_notices(
 /// An explicit recipient action on a waiting message.
 pub enum MessageAction {
     Open,
-    Acknowledge,
+    Acknowledge { allow_unread: bool },
 }
 
 fn message_reference(raw: &str) -> Result<MailboxMessageRef, CliError> {
@@ -2131,9 +2131,14 @@ pub async fn run_message_action(
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
     let (operation, time_field) = match action {
         MessageAction::Open => ("open", "opened_at"),
-        MessageAction::Acknowledge => ("ack", "acknowledged_at"),
+        MessageAction::Acknowledge { .. } => ("ack", "acknowledged_at"),
     };
-    let endpoint = message_endpoint(&api, &message, operation)?;
+    let mut endpoint = message_endpoint(&api, &message, operation)?;
+    if let MessageAction::Acknowledge { allow_unread: true } = action {
+        endpoint
+            .query_pairs_mut()
+            .append_pair("allow_unread", "true");
+    }
     let response = api
         .parse(
             api.http
@@ -2166,7 +2171,7 @@ pub async fn run_message_action(
             };
             (verb, detail)
         }
-        MessageAction::Acknowledge => {
+        MessageAction::Acknowledge { .. } => {
             if response["state"].as_str() != Some("acknowledged") {
                 return Err(bad_reply());
             }

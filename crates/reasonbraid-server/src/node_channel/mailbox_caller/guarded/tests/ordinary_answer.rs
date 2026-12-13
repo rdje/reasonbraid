@@ -238,6 +238,7 @@ async fn signed_ordinary_answer_commits_whole_tuple_and_rolls_back_after_quota_w
     let ack = client
         .post(format!("{base}/v1/messages/{manual_input}/ack"))
         .header(crate::PRINCIPAL_HEADER, role)
+        .query(&[("allow_unread", true)])
         .send()
         .await
         .unwrap();

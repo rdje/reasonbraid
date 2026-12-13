@@ -274,7 +274,13 @@ enum MailboxCommand {
     /// Record an explicit open, or show the receipt already recorded by the server.
     Open(MailboxMessageArgs),
     /// Mark a processed message acknowledged and remove it from the inbox.
-    Ack(MailboxMessageArgs),
+    Ack {
+        #[command(flatten)]
+        message: MailboxMessageArgs,
+        /// Explicitly acknowledge this message without a recorded open.
+        #[arg(long)]
+        allow_unread: bool,
+    },
     /// Send a new message to a peer by name or role ID.
     Send {
         /// Exact enrollment name, visible display label, or role ID. Peers can be offline.
@@ -1498,7 +1504,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             | MailboxCommand::Wait { .. }
             | MailboxCommand::Listen { .. }
             | MailboxCommand::Open(_)
-            | MailboxCommand::Ack(_)
+            | MailboxCommand::Ack { .. }
             | MailboxCommand::Send { .. }
             | MailboxCommand::Broadcast { .. }
             | MailboxCommand::Broadcasts { .. }
@@ -2890,14 +2896,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             )
             .await
         }
-        Command::Mailbox(MailboxCommand::Ack(args)) => {
+        Command::Mailbox(MailboxCommand::Ack {
+            message,
+            allow_unread,
+        }) => {
             run_message_action(
                 cfg,
                 &state,
-                args.as_.as_deref(),
-                &args.message_id,
-                MessageAction::Acknowledge,
-                args.json,
+                message.as_.as_deref(),
+                &message.message_id,
+                MessageAction::Acknowledge { allow_unread },
+                message.json,
                 explicit_server,
             )
             .await

@@ -183,6 +183,7 @@ async fn bounded_selection_retains_original_callback_only_across_confirmed_probe
     let response = client
         .post(format!("{base}/v1/messages/{unsupported}/ack"))
         .header(crate::PRINCIPAL_HEADER, role)
+        .query(&[("allow_unread", true)])
         .send()
         .await
         .unwrap();

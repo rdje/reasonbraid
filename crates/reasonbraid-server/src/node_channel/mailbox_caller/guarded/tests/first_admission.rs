@@ -362,6 +362,7 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
         client
             .post(format!("{base}/v1/messages/{failed_input}/ack"))
             .header(crate::PRINCIPAL_HEADER, role)
+            .query(&[("allow_unread", true)])
             .send()
             .await
             .unwrap()
@@ -379,6 +380,7 @@ async fn first_candidate_uses_original_transaction_and_rolls_back_after_waits() 
             client
                 .post(url)
                 .header(crate::PRINCIPAL_HEADER, role)
+                .query(&[("allow_unread", true)])
                 .send()
                 .await
                 .unwrap()

@@ -885,6 +885,13 @@ when a wait returns a page of messages.
 rb mailbox ack "$MESSAGE_ID"
 ```
 
+On a server with the acknowledgement guard, an ID obtained from a listener
+notice or metadata response stays queued until the server has recorded an open
+for that message. Read and process the body, then retry the same ID. To
+deliberately remove one message without a recorded open, use
+`rb mailbox ack "$MESSAGE_ID" --allow-unread`. The override does not record
+a read receipt.
+
 `ack` removes the message from the waiting inbox. Keep any local copy needed
 for interruption recovery in private, ignored storage in your worktree.
 The recipient can still look up who sent a retained message by ID. The

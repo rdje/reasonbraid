@@ -547,6 +547,15 @@ a message, and it leaves the mailbox. The answer names the message, when it
 was acknowledged, and `"replayed": false`. Acknowledging it again is answered
 with the first acknowledgement and `"replayed": true`: the first one stands.
 
+For a first manual acknowledgement, the server requires a recorded open for
+the exact message. A body read or an explicit open records that evidence.
+Metadata, `HEAD`, and listener notices leave it unset. Without a recorded
+open, the API returns `409 invalid_transition` and leaves the message queued.
+Use `POST /v1/messages/{message_id}/ack?allow_unread=true` only when explicitly
+choosing to acknowledge the unread message. This does not create an open
+or a sender read receipt. An authorized automated completion can still
+acknowledge its own input as part of settlement.
+
 A message that expired before acknowledgement cannot be acknowledged afterwards
 (`409 invalid_transition`). It stays expired, because its sender may already
 have seen it that way. A message that is not in the caller's mailbox is

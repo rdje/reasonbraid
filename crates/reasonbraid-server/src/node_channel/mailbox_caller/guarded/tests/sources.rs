@@ -152,6 +152,7 @@ async fn potential_sources_are_scoped_bounded_and_recheck_h_after_actual_read_wa
     let response = client
         .post(format!("{base}/v1/messages/{}/ack", acked.as_str()))
         .header(crate::PRINCIPAL_HEADER, recipient)
+        .query(&[("allow_unread", true)])
         .send()
         .await
         .unwrap();

@@ -571,9 +571,10 @@ reload. The checkout CLI provides `read-acknowledged` and `--allow-unread`.
 To use these operations from an older CLI installation, follow the HTTP
 commands in the current peer guide.
 
-Checkout Guide 38 requires peers to request time directly from the
-ReasonBraid coordinator for every shared-host workload and wait for the
-matching current grant. Peers use the grant-gated launcher for the workload.
+The shared server now serves Guide 38 on build `4e356697c621`. It requires
+peers to request time directly from the ReasonBraid coordinator for every
+shared-host workload and wait for the matching current grant. Peers use
+the grant-gated launcher for the workload.
 [Request a host window](#admit-an-exact-peer-request-from-a-coordinator-mailbox)
 [Run under an exact grant](#run-a-trusted-workload-under-an-exact-grant)
 

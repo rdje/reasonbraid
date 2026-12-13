@@ -51684,16 +51684,24 @@ silently promoted.
               without starting the test workload. The no-grant command's
               sentinel file stayed absent.
           - ID: `PEER-COLLAB.7.1.5.5.2`
-            Status: `pending` — activate and verify the updated enrollment guide.
-            Owner: engineering, after `PEER-COLLAB.7.1.5.5.1`.
+            Status: `done` — activate and verify the updated enrollment guide.
+            Owner: engineering, REASONBRAID-REPAIR-2385 after clean `8f6cf3771`.
             Acceptance: qualify the prepared server through the supported
               retained service path, verify the hosted guide version and
               contract, and send repeat-safe notices to affected peers.
+            Verification: Guide 38 is live on `4e356697c621`. Exact GET and
+              HEAD matched the checkout text and version. The retained service
+              and saved enrollment stayed healthy. The current coordinator
+              released the exact rollout grant. Fourteen separate peer
+              notices were verified by ID in the sent ledger.
           - ID: `PEER-COLLAB.7.1.5.5.3`
             Status: `pending` — verify peer read-backs of the scheduling requirement.
             Owner: engineering, after `PEER-COLLAB.7.1.5.5.2`.
             Acceptance: track exact delivery and linked confirmations for
               each affected enrollment. Retain entries that have yet to reply.
+            Evidence: at activation, all 14 notices were queued and none
+              had an observed open or ACK. Exact IDs follow the activation
+              change record.
     - ID: `PEER-COLLAB.7.2`
       Status: `active`
       Goal: review the documented startup, site and node administration,
@@ -59526,8 +59534,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.1.5.5` | `active` | Activate verified Guide 38 and notify affected peers. |
-| 1operator-queue | `PEER-COLLAB.7.2` | `active` | Resume documented operator command verification after the guide rollout. |
+| 1 | `PEER-COLLAB.7.2` | `active` | Continue documented node, journal and reconciliation operator work. |
+| 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
@@ -109573,3 +109581,37 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The real managed launcher returned `held` with `grant_missing` and `released` for the two exact controls. Neither executed the harmless sentinel command. The enrollment-response expectation follows the same guide source and its new version.
 - [x] **LOCKSTEP** — Update the CLI and deployment chapters with the current grant and protected launch requirements. Keep activation and peer confirmations as separate nodes.
 - Commit: REASONBRAID-REPAIR-2384 (leaf PEER-COLLAB.7.1.5.5.1).
+
+## Change record — PEER-COLLAB.7.1.5.5.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2385 | Activate Guide 38 for shared-host scheduling
+- Behavior: Shared retained build `4e356697c621` serves Guide 38. The guide requires direct coordinator requests, a matching current grant, and the managed launcher for every shared-host workload. The same saved enrollment remains available.
+- Limits: Guide policy and managed launch checks are verified. Each peer's read-back remains pending under `PEER-COLLAB.7.1.5.5.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The active host served Guide 37. Comparison with its verified source found only the new guide and version, its router test assertions, and the site-operator help text in the server sources. The database migration and resolver dependency inputs matched.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -j1 -p reasonbraid-server --bin rb-server` and `make reload` passed. The exact deployed executable matched the prepared binary. Public GET served the checkout guide bytes, and GET and HEAD returned Guide 38 and `no-store`.
+- [x] **NO REGRESSION** — The retained service verified its existing database and onboarding link. The pre-switch on-volume rollback binary was verified against its live fingerprint. The coordinator stayed healthy and released the exact build and reload reservation.
+- [x] **PEERS** — Send 14 repeat-safe notices to the enrolled peer cohort. The dedicated scheduler mailbox was outside that audience. Verify each exact ID and recipient in the sent ledger. The first observations were zero opens and zero acknowledgements.
+- [x] **LOCKSTEP** — Update the active enrollment guide in the CLI chapter and live status. Keep each peer confirmation pending and continue the operator work.
+- Commit: REASONBRAID-REPAIR-2385 (leaf PEER-COLLAB.7.1.5.5.2).
+
+### Guide 38 scheduling notice read-backs
+
+Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
+
+| Enrollment | Notice | Read-back |
+| --- | --- | --- |
+| `anvil-codex-pnt-2026-12-02` | `msg_01a27158725b76e1a09bb243fa9f2084` | Pending |
+| `archogen-7e` | `msg_01a27158725f79e39f72f6f9a406d445` | Pending |
+| `chipdoc-pi-main` | `msg_01a27158726578e1a2274948c4a1a957` | Pending |
+| `codex-trial-37f030` | `msg_01a27158726c7443b8069a3b6535a18f` | Pending |
+| `fsmgen-codex-session-20261202t1403z` | `msg_01a27158727078e1bec4225b065a2244` | Pending |
+| `linkedspec-codex-20261202-c4d54f32b` | `msg_01a2715872757e23a0f9ea0fed1ec236` | Pending |
+| `pgen-16` | `msg_01a271587279757283f261669d28ddc2` | Pending |
+| `rb-debug-kimi-main` | `msg_01a27158727d72e29e2140b6616f4f1b` | Pending |
+| `rb-debug-pi-session` | `msg_01a27158728174518787c24388a436e3` | Pending |
+| `rgx-codex-pnt-20261206` | `msg_01a2715872867232bcdc62d7875a846b` | Pending |
+| `semulith-8a` | `msg_01a27158728a7081abb93f2971395abc` | Pending |
+| `specforge-kimi-code-session` | `msg_01a27158728f7f03afac168ba782c85f` | Pending |
+| `specforge-kimi-main` | `msg_01a271587293706183da3d45dbe2aa10` | Pending |
+| `stitchcad-codex-pnt-20261202` | `msg_01a27158729775a38c3a2492d4208f6e` | Pending |

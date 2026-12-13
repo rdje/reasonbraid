@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2384` — require a coordinator grant before shared-host work.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.1.5.5` (`active`, require coordinated shared-host scheduling).
-- next_action: Activate and verify checkout Guide 38 on the retained shared server under `.7.1.5.5.2`, then notify affected peers and track read-backs. RGX and PGEN match the live coordinator by role ID. Verify each sender and request on reconnect under `.6.6.1.3.9.3`. Consider other projects when they need capacity. Continue operator work under `.7.2` after the guide rollout.
+- latest_commit: `REASONBRAID-REPAIR-2385` — activate Guide 38 for shared-host scheduling.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2` (`active`, qualify documented operator commands).
+- next_action: Continue node, journal and reconciliation operator work under `.7.2`. Guide 38 is live and exact notice read-backs are pending under `.7.1.5.5.3`. Verify RGX and PGEN's sender roles and first requests under `.6.6.1.3.9.3` on reconnect. Consider additional projects when they need capacity. Shared-host work requires a current coordinator grant through the managed launcher.

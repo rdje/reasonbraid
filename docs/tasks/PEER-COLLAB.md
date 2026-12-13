@@ -56210,6 +56210,20 @@ silently promoted.
                             responsible executable and service. Migrate
                             a confirmed owned legacy job and verify the
                             replacement under its exact native label.
+                        - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3`
+                          Status: `done` — reuse an unchanged prepared host app.
+                          Owner: engineering, REASONBRAID-REPAIR-2373 after clean `2abfc7c14`.
+                          Reproduction: each preparation assigns a new bundle
+                            identifier even for the same requested job. The
+                            December 13 native watcher fixture prompted for
+                            removable-volume access under its new identifier.
+                            The original bundle resumed after approval.
+                          Acceptance: explicitly reuse the original signed
+                            app when its requested configuration matches.
+                            Preserve the original registration identity and
+                            inode. Refuse mismatches and invalid or copied
+                            bundles. Do not register jobs or change macOS
+                            permissions during preparation.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.1.11`
                   Status: `done` — implemented and checked catalog migration dispatch.
                   Owner: engineering, REASONBRAID-REPAIR-2161 after clean `04910f24b`.
@@ -59311,6 +59325,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
+| 1ops125 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3` | `done` | Verified reuse of the unchanged original host app across preparation retries. |
 | 1mail | `PEER-COLLAB.7.1.3.6` | `done` | Verified private exact direct-send recovery across repeated receipt loss and peer rename. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
 | 1ops122 | `PEER-COLLAB.7.3.1.9.7.2.8.4.5` | `done` | The original enrollment received and acknowledged a live arrival through its interim wait after reload. |
@@ -109218,3 +109233,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — Replaying with a known recipient ID and original `--idempotency-key` recovered the same receipt while the private journal was unavailable. The ordinary offline name send, fresh send to the new label owner, and definitive recipient refusal passed.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and send-endpoint chapters with the private retry workflow and the explicit compatibility path.
 - Commit: REASONBRAID-REPAIR-2372 (leaf PEER-COLLAB.7.1.3.6).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2373 | Reuse the original prepared macOS host app
+- Behavior: `deploy/build_macos_host_service.py --reuse-prepared` accepts the original checkout-relative bundle with the same preparation options. It verifies the signature, directory identity, stored configuration and login job definitions before returning the existing app and labels.
+- Limits: The check prepared and verified a disposable native app without registering or starting it. The original signed watcher remained retired. The change covers repeated preparation of the same requested setup. A deliberately new app receives a new identity and remains subject to macOS consent.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The builder assigns a fresh UUID on every native preparation. The December 13 macOS privacy event named the isolated watcher bundle, request `65141.18065`, and `kTCCServiceSystemPolicyRemovableVolumes`. The original signed app received approval and its later native runs kept that identity. The named consent event supplies no new evidence about the separately tracked Python advisory.
+- [x] **ADDRESSED / FOCUSED CHECK** — Prepare an isolated pressure app with the standard builder at 84 percent. Invoke the same builder with `--reuse-prepared` twice. Both runs returned the same app path, bundle identifier and login label, and preserved the original inode, configuration timestamp and SHA-256. The native job remained absent in `launchctl print` with exit 113.
+- [x] **NO REGRESSION** — The focused check refused a changed cap, an absolute argument, a copied bundle and a tampered signature. Reuse refused the earlier signed watcher after its exact worktree approval had been retired. Opening the fixed app name through its verified parent preserves the private store's component rules for caller-supplied paths.
+- [x] **LOCKSTEP** — Add the same-app preparation procedure and the scope of native consent to the deployment chapter.
+- Commit: REASONBRAID-REPAIR-2373 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3).

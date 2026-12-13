@@ -228,6 +228,29 @@ cap under the 88% ceiling. The fixture was unregistered and its absence was
 verified.
 [Apple removable-volume permission](https://developer.apple.com/documentation/bundleresources/information-property-list/nsremovablevolumesusagedescription)
 
+#### Reuse a prepared macOS app
+
+Each fresh preparation assigns a new bundle identifier. macOS requested
+Removable Volumes access for a newly prepared watcher on December 13. After
+approval, retries and restart used the same app successfully. The identifier
+is specific to the prepared app on disk.
+
+Keep the path from the preparation result. To repeat preparation for the
+same setup, pass the original options and add `--reuse-prepared` with that
+checkout-relative app path.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py \
+  --state-dir "$COORDINATOR_DIR" --max-used-percent 84 --reuse-prepared "$app"
+```
+
+The command verifies the existing signature, app location and directory
+identity, stored configuration and login job definitions. On a match, it
+returns the original app path and labels without rebuilding or registering
+the app. If the options changed or the app was copied, preparation reports a
+mismatch. The existing app still supports direct `status` and `unregister`
+operations for its original jobs.
+
 #### Check a macOS background advisory
 
 The **App Background Activity** advisory points to the app's background

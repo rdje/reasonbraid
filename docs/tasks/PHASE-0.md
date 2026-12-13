@@ -198,6 +198,21 @@ that constrain Phase 1. Phase 0 does not implement the product.
   Verification: recorded below
   Commit: `REASONBRAID-PHASE0-0015`
 
+- ID: `PHASE-0.3.1.1`
+  Status: `done` — expose machine-readable node journal health.
+  Owner: engineering, REASONBRAID-REPAIR-2383 after clean `032f49067`.
+  Acceptance: add an optional JSON view to the read-only journal inspection
+    entry point using its existing health and count queries. Preserve default
+    text output, failure behavior and journal file bytes. Qualify through the
+    normal `journal_cli` controls and review the exact changed source premises.
+  Continuity: the original operator slice under `PEER-COLLAB.7.2` passed its
+    focused checks. Source review could not read that task file within its
+    configured bound. Preserve and restore the same tested feature under the
+    original journal owner after verifying a clean checkout.
+  Verification: all six `journal_cli` tests passed. The original task reader
+    bound refused `PEER-COLLAB.md` and accepted this journal task. The source
+    review covers the exact CLI and fixture changes under this unit.
+
 - ID: `PHASE-0.3.2`
   Status: `done`
   Goal: outbound node channel with cursor resume and reconciliation handshake
@@ -1289,3 +1304,16 @@ temp-dir rename — no behavior change. All other touched files are non-code.
 - `2026-09-06`: `PHASE-0.8.2` Phase 0 exit gate closed — the accountable owner signed ADR-002 (GO, `accepted`, explicit session decision recorded in the ADR + ADR INDEX), `docs/tasks/PHASE-1.md` opened (`active`, frontier `.1` unblocked), Blockers resolved; docs-only commit. **Phase 0 formally exits (KICKOFF §7).** Frontier is `PHASE-0-MAINT-1` (executing next).
 - `2026-09-06`: `PHASE-0-MAINT-1` README_POLICY re-adoption — the policy is re-adopted at the upstream 2026 revision (fenced ReasonBraid adoption note + the neutral body incl. Authority and provenance, Routing pressure closure, derived caps, the unconditional-check rule, and the 9-step checklist); `scripts/check_readme_stability.sh` rewritten: derived caps 60 lines/2,400 bytes from the reviewed 47/1,772-byte survivor, routing-pressure closure over `.doctrine/readme_routes.txt` (17 governed rows; the closure leg's first run caught `COMMIT.md`, `docs/adr/…`, and the scaffold-URL placeholder as genuinely unrouted), CHANGELOG 96,000-byte rotation threshold (the 48,495-byte baseline recorded as governed debt), and a `--self-test` arm; falsification runs turned the guard red on demand and restored the tree byte-identical; decision record `docs/decisions/2026-09-06_readme-policy-readoption.md` + INDEX row; DOCTRINE_ENFORCEMENT mirror updated. Frontier is `PHASE-0-MAINT-2` (scaffold-reference cleanup, director directive).
 - `2026-09-06`: `PHASE-0-MAINT-2` ReasonBraid-only naming sweep — (case-insensitive `git grep` census over the scaffold-name token) → 90 occurrences in 28 tracked files; the ordered token map (the scaffold tracker-id prefix → `REASONBRAID-MAINTENANCE`, the maintainer-note markers → `REASONBRAID-MAINTAINER-NOTE`, the template version prefix → `reasonbraid-scaffold`, then bare tokens) plus prose polish removed every one (the same census after → none); `bash -n` on all 11 touched scripts ok; the guard's self-test fixture now matches the README's `<reasonbraid-url>`; all 13 doctrines green at commit. **The PHASE-0 tree is complete — next executable work is `PHASE-1.1`.**
+
+## Change record — PHASE-0.3.1.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2383 | Expose JSON journal inspection
+- Behavior: `rb-journal inspect --json` returns the journal path, typed health fields and typed row counts. The default continues to print the human-readable summary.
+- Limits: Uses the existing read-only inspection queries. The change adds no journal schema or reconciliation operation. Source review covers the two changed CLI and test inputs. Protected runtime qualification has separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The original binary rejected the JSON flag for inspection, although other journal views offered structured output.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --test journal_cli` passed all six tests. The seeded journal matched the exact JSON contract.
+- [x] **NO REGRESSION** — Text output, live writer coexistence, ordinary failure paths and byte-identical read-only inspection passed. The file preservation test includes JSON inspection.
+- [x] **PREMISE REVIEW** — The hook detected the two changed inputs. Both changes use the existing read-only queries and local test fixtures. The 8 MiB task reader refused the original 9,992,155-byte task file. Verify the journal owner fits the bound and restore the exact tested feature on a clean Git boundary. `PEER-COLLAB.8` retains the general containment work.
+- [x] **LOCKSTEP** — Document the output and how to extract integrity and ambiguity data in the node journal chapter.
+- Commit: REASONBRAID-REPAIR-2383 (leaf PHASE-0.3.1.1).

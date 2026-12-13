@@ -139,6 +139,46 @@ async fn inspect_reports_profile_and_counts() {
         stdout.contains("outgoing events: emitted=1 acked=0"),
         "{stdout}"
     );
+
+    let out = Command::new(BIN)
+        .arg("inspect")
+        .arg(&path)
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(
+        report,
+        json!({
+            "journal": path.to_string_lossy(),
+            "health": {
+                "journal_mode": "wal",
+                "synchronous": "FULL",
+                "foreign_keys": 1,
+                "busy_timeout_ms": 5000,
+                "user_version": 20,
+                "quick_check": "ok",
+            },
+            "counts": {
+                "commands": 2,
+                "operations": 2,
+                "attempts_prepared": 0,
+                "attempts_dispatched": 1,
+                "attempts_completed": 0,
+                "attempts_failed_before_dispatch": 0,
+                "attempts_failed_known": 0,
+                "attempts_outcome_unknown": 1,
+                "attempts_reconciled": 0,
+                "events_emitted": 1,
+                "events_acked": 0,
+            },
+        })
+    );
 }
 
 /// `pending` lists in-flight attempts and unacked events; `--json` is machine-readable
@@ -223,8 +263,9 @@ async fn inspections_never_mutate_the_journal_file() {
     seed_rich_journal(&path).await;
 
     let before = std::fs::read(&path).unwrap();
-    let runs: [&[&str]; 5] = [
+    let runs: [&[&str]; 6] = [
         &["inspect"],
+        &["inspect", "--json"],
         &["pending"],
         &["pending", "--json"],
         &["ambiguous"],

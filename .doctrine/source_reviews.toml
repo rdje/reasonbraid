@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-TOOLING-0020"
+guest_action = "REASONBRAID-REPAIR-2383"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-TOOLING-0020]
-leaf = "DEV-TOOLING.7.2.1.4"
-reason = "Review the two guest stdio fixtures against TOOLING0019. The source bridge still requires the exact child result, reply bytes and pipe EOF. The failed guest launch still requires no child, both original resources held before cleanup, socket EOF and a broken pipe after cleanup. The revised checks bound observation of the original endpoints. The three-thread host-admission group passed 112 tests. The production inputs, review instruments and mailbox review markers match the previous scope."
+[reviews.REASONBRAID-REPAIR-2383]
+leaf = "PHASE-0.3.1.1"
+reason = "Review the two journal CLI source changes against TOOLING0020. The optional JSON view uses the same read-only connection and health and count queries as the existing text view. The journal control checks the exact JSON contract and unchanged file bytes. All six journal CLI tests pass. No execution, journal transition or admission logic changes. Actual protected action-profile qualification remains separate."

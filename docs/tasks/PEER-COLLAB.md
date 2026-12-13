@@ -51667,6 +51667,11 @@ silently promoted.
         journal, reconciliation, backup, restore and release commands.
         Test prerequisite messages and safe recovery through each normal
         operator entry point.
+      Product follow-through: `PHASE-0.3.1.1` implements and verifies JSON
+        journal inspection under the original bounded journal owner.
+      Shared-host scope: additional projects wait for an actual scheduling
+        need. Match each sender to its saved enrollment before any requester
+        change. The three approved role IDs remain the active scope.
       - ID: `PEER-COLLAB.7.2.1`
         Status: `done` — verified documented backup and restore on disposable data.
         Owner: engineering, REASONBRAID-REPAIR-2377 after clean `10d1aeda0`.
@@ -59475,6 +59480,8 @@ silently promoted.
       The product uses its existing canonical UUID codec and needs no lock
       change. R2313's current task file is 9,767,649 bytes. Its supporting
       review uses `GENERATED-ARTIFACTS.6.38` as the bounded review owner.
+      R2383 reproduced the refusal at 9,992,155 bytes and used the bounded
+      original journal owner `PHASE-0.3.1.1` for the scoped CLI review.
       General task-file containment remains here.
     Acceptance: keep new reviewed task records within the bounded reader
       contract. Preserve open ownership, all dated change records, exact

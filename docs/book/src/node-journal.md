@@ -1909,6 +1909,17 @@ attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_kn
 outgoing events: emitted=2 acked=1
 ```
 
+Use `rb-journal inspect node.db --json` in scripts. The report contains the
+displayed `journal` path, a `health` object with the durability profile,
+reader connection settings, schema version and integrity result, and a
+`counts` object for commands, operations, attempt states and outgoing events.
+For example, to extract the fields most useful before reconciliation, run:
+
+```bash
+rb-journal inspect node.db --json |
+  jq '{schema: .health.user_version, integrity: .health.quick_check, ambiguous: .counts.attempts_outcome_unknown}'
+```
+
 New journals report schema version 20. This migration adds durable mailbox
 controller retirement records tied to accepted original reports. Inspecting an
 existing journal displays its stored version without running migrations.

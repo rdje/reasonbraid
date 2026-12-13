@@ -34,6 +34,9 @@ enum Cmd {
     Inspect {
         /// Path to the node journal file (e.g. `<node-dir>/node.db`).
         path: PathBuf,
+        /// Emit machine-readable JSON instead of the human-readable summary.
+        #[arg(long)]
+        json: bool,
     },
     /// In-flight work: attempts not yet terminal and outgoing events not yet acknowledged.
     Pending {
@@ -76,17 +79,41 @@ async fn main() -> ExitCode {
 
 async fn run(cli: Cli) -> Result<(), JournalError> {
     match cli.command {
-        Cmd::Inspect { path } => inspect(&path).await,
+        Cmd::Inspect { path, json } => inspect(&path, json).await,
         Cmd::Pending { path, json } => pending(&path, json).await,
         Cmd::Ambiguous { path, json } => ambiguous(&path, json).await,
         Cmd::Events { path, json } => events(&path, json).await,
     }
 }
 
-async fn inspect(path: &PathBuf) -> Result<(), JournalError> {
+async fn inspect(path: &PathBuf, json: bool) -> Result<(), JournalError> {
     let journal = Journal::open_readonly(path).await?;
     let health = journal.health().await?;
     let counts = journal.counts().await?;
+
+    if json {
+        println!(
+            "{}",
+            serde_json::json!({
+                "journal": journal.path().to_string_lossy(),
+                "health": health,
+                "counts": {
+                    "commands": counts.commands,
+                    "operations": counts.operations,
+                    "attempts_prepared": counts.attempts_prepared,
+                    "attempts_dispatched": counts.attempts_dispatched,
+                    "attempts_completed": counts.attempts_completed,
+                    "attempts_failed_before_dispatch": counts.attempts_failed_before_dispatch,
+                    "attempts_failed_known": counts.attempts_failed_known,
+                    "attempts_outcome_unknown": counts.attempts_outcome_unknown,
+                    "attempts_reconciled": counts.attempts_reconciled,
+                    "events_emitted": counts.events_emitted,
+                    "events_acked": counts.events_acked,
+                },
+            })
+        );
+        return Ok(());
+    }
 
     println!("journal: {}", journal.path().display());
     println!("journal_mode: {} (recorded profile)", health.journal_mode);

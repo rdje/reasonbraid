@@ -885,16 +885,14 @@ build the workspace binaries and locked tests before entering the pinned
 browser runner. Its 5,400-second deadline covers test execution. Each stage
 uses the local environment launcher from the checkout root. Direct xtask
 invocation stops at the first failure and reports that stage's exit status.
-Command-order and failure checks passed with local stand-ins. The actual
-workspace rerun after the paired Codex lint repair passed formatting, strict
-lint, both locked builds, and the browser round-trip and console tests.
-The latest complete run passed all 44 mailbox integration tests and the
-repaired node socket test. It reported one other node test failure in a
-nonblocking guest reply pipe closure check. The repair preserves the exact
-child and reply assertions and bounds the EOF check. The neighboring failed
-guest launch fixture uses a separate deadline to observe closure after
-cleanup. The concurrent host-admission group passed both repairs.
-The next complete workspace run stays open in `DEV-TOOLING.7.2.1`.
+Command-order and failure checks passed with local stand-ins. On `700e67c5a`,
+the actual `make check` completed formatting, strict lint, both locked builds
+and the pinned browser workspace run. The test runner reported 2,338 passes,
+zero failures and 223 ignored tests across 132 target summaries. All 44 CLI
+mailbox tests and 373 enabled node library tests passed, including the repaired
+guest stdio controls. The 20 browser round-trip and seven console browser tests
+also passed. This run used two test threads, one Cargo build worker and an
+unset `DATABASE_URL`. The pre-push checkpoint includes separate verification.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation

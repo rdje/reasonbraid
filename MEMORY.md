@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-TOOLING-0020` — bound guest subprocess stdio closure checks.
-- active_work_unit: `DEV-TOOLING` → frontier leaf: `.7.2.1` (`pending`, qualify the actual migrated workspace check).
-- next_action: Rerun `make check` from the clean guest fixture repair and consume the complete result with conservative host concurrency. The third workspace run passed all 44 CLI mailbox tests and the prior node socket repair. Both new guest stdio checks passed with the concurrent host-admission group. Guide 37 confirmations and the authorized native grant remain under their existing peer tasks.
+- latest_commit: `REASONBRAID-TOOLING-0021` — verify the migrated workspace check.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.1.5.4.4.3` (`pending`, collect Guide 37 read-backs).
+- next_action: Check linked confirmations for the exact Guide 37 notices. Keep unconfirmed receipts pending and follow up on reconnect. The tooling workspace run passed on `700e67c5a`. The existing native grant authorization and stock harness blockers remain in the peer tree.

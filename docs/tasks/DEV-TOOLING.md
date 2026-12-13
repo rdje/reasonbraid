@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `DEV-TOOLING`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: contributor tooling and API documentation, ROADMAP §19/§24
 - Created: `2026-10-23`
 - Owner: repo-local workflow; explicit director authorization
@@ -37,7 +37,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 ## Task Tree
 
 - ID: `DEV-TOOLING`
-  Status: `active`
+  Status: `done`
   Goal: rustdoc reference and incremental, evidence-backed workflow adoption.
   Children: DEV-TOOLING.1, DEV-TOOLING.2, DEV-TOOLING.3, DEV-TOOLING.4, DEV-TOOLING.5, DEV-TOOLING.6, DEV-TOOLING.7.
 
@@ -1635,7 +1635,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-DOC-0297; exact commit through Git.
 
 - ID: `DEV-TOOLING.7`
-  Status: `active`
+  Status: `done`
   Priority: P2, scheduled gradual migration after the P1 engine repairs.
   Goal: adopt further workflow orchestration one verified command at a time.
   Children: DEV-TOOLING.7.1, DEV-TOOLING.7.2.
@@ -1675,8 +1675,8 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0016.
 
 - ID: `DEV-TOOLING.7.2.1`
-  Status: `pending` — run the actual migrated workspace check.
-  Owner: engineering, deferred verification after TOOLING0016.
+  Status: `done` — verified the actual migrated workspace check.
+  Owner: engineering, REASONBRAID-TOOLING-0021 after clean `700e67c5a`.
   Acceptance: use the normal `make check` entry point on the clean migration
     commit with available host headroom and conservative concurrency. Consume
     the actual format, strict lint, locked builds and pinned browser result.
@@ -1689,6 +1689,11 @@ preserving their existing commands, environment, diagnostics and exit status.
   Third run on `ba9563675`: formatting, lint, locked builds, all 44 CLI
     mailbox tests and the repaired node socket test passed. The pinned run
     completed and reported one node reply-pipe test failure. See `.7.2.1.4`.
+  Final run on `700e67c5a`: `make check` exited zero through the ordinary
+    entry. Formatting, strict lint, locked binary and test builds and the
+    pinned browser run passed. The 132 test target summaries reported 2,338
+    passed, zero failed and 223 ignored. `DATABASE_URL` was unset. The broader
+    pre-push checkpoint remains separate.
 
 - ID: `DEV-TOOLING.7.2.1.1`
   Status: `done` — repaired strict lint failures in the paired Codex adapter.
@@ -1774,13 +1779,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.7.2.1` | `pending` | Run the actual migrated workspace check after focused parity. |
-| 1f | `DEV-TOOLING.7.2.1.4` | `done` | The three-thread group verified both guest subprocess stdio closures. |
-| 1e | `DEV-TOOLING.7.2.1.3` | `done` | Verify both original sockets reach EOF after fixture cleanup. |
-| 1d | `DEV-TOOLING.7.2.1.2` | `done` | Four mailbox controls and the adjacent Codex wake check pass. |
-| 1c | `DEV-TOOLING.7.2.1.1` | `done` | Strict CLI lint and the linked stock Codex control passed. |
-| 1b | `DEV-TOOLING.7.2` | `done` | Verified command, environment and failure parity for the workspace check migration. |
-| 1a | `DEV-TOOLING.7.1` | `done` | Verified opt-in delegation to the existing Make check from the checkout root. |
+| — | — | `done` | The migrated workspace check passed through the normal Make entry. |
 
 ## Decisions
 
@@ -1945,3 +1944,15 @@ preserving their existing commands, environment, diagnostics and exit status.
 - [x] **SCOPED SOURCE REVIEW** — Compare the two test-only diffs against the TOOLING0019 review, with the other node sources and review instruments equal. Advance the guest-action marker only. Existing mailbox markers remain in force.
 - [x] **LOCKSTEP** — Update the building annex and resume pointer. Retain the complete workspace rerun in `DEV-TOOLING.7.2.1`.
 - Commit: REASONBRAID-TOOLING-0020 (leaf DEV-TOOLING.7.2.1.4).
+
+## Change record — DEV-TOOLING.7.2.1
+
+- Change record: 2026-12-13 | REASONBRAID-TOOLING-0021 | Verify the migrated workspace check
+- Behavior: The normal `make check` target ran the full migrated sequence on clean `700e67c5a`. Formatting, strict lint and both locked builds passed before the pinned browser and workspace tests.
+- Limits: This local macOS workspace run used two test threads, one Cargo build worker and an unset `DATABASE_URL`. The pre-push checkpoint, PostgreSQL run and remote CI remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The migration initially established command, environment and failure parity with stand-ins. Its live qualification exposed the paired Codex lint and the mailbox and node control failures. The owning child records preserve each reproduction and fix.
+- [x] **ADDRESSED / FOCUSED CHECK** — `env -u DATABASE_URL CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=2 make check` exited zero on `700e67c5a`. All 132 test summaries were consumed, reporting 2,338 passes, zero failures and 223 ignored. The normal runner completed with the pinned browser.
+- [x] **NO REGRESSION** — All 44 CLI mailbox tests and all 373 enabled node library tests, including the guest stdio closure controls, passed in the full workspace run. Both the 20 browser round-trip tests and seven console browser tests passed. The worktree remained clean and no fixture listener remained from this run.
+- [x] **LOCKSTEP** — Record the workspace outcome in the building annex, close the tooling frontier and leave the resume pointer at the next peer task. No release or source publication occurred.
+- Commit: REASONBRAID-TOOLING-0021 (leaf DEV-TOOLING.7.2.1).

@@ -211,10 +211,14 @@ qualify the later code.
 
 ## Commands
 
-- `make check` — format, strict all-target/all-feature lint, then `make test`.
-- `python3 -B scripts/project_env.py cargo xtask check` — optional contributor entry point for the same Make workflow.
-- `make test` — locked workspace binary build, then locked workspace tests through
-  the pinned browser launcher below. Requires network access to the official archive.
+- `make check` — delegate to xtask for formatting, strict all-target/all-feature
+  lint and the workspace test sequence.
+- `make test` — delegate to xtask to build workspace binaries and locked tests,
+  then execute them through the pinned browser launcher below. The setup may need
+  network access to the official archive.
+- `python3 -B scripts/project_env.py cargo xtask check` and `cargo xtask test`
+  through the same launcher run those sequences directly. The direct command
+  reports the first failing stage's exit status.
 - `make gate` — the doctrine enforcer (`scripts/check_doctrines.sh`).
 - `make schemas` — serial, locked export of current/historical JSON contracts
   and the operation catalogue, using authored source types. No database or

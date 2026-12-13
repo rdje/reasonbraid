@@ -1660,8 +1660,8 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0015.
 
 - ID: `DEV-TOOLING.7.2`
-  Status: `pending`
-  Owner: repo-local contributor workflow; scheduled by TOOLING0014.
+  Status: `done` — migrated check and test with focused parity. Live workspace verification is in `.7.2.1`.
+  Owner: engineering, REASONBRAID-TOOLING-0016 after clean `63af63db5`.
   Goal: after .7.1 qualification, move the check sequence into one Rust owner
     and make the compatibility target delegate without recursion or duplicate
     steps. Keep database/browser launchers as public process-ownership contracts.
@@ -1671,14 +1671,23 @@ preserving their existing commands, environment, diagnostics and exit status.
     No Cargo speedup claim. Keep focused fmt/clippy and standalone book direct.
   Trigger: .7.1 complete, P1 priority clear, relevant contracts re-read; split
     further if one safe slice cannot own both implementation and qualification.
-  Verification: pending.
-  Commit: pending.
+  Verification: focused command and failure parity passed.
+  Commit: REASONBRAID-TOOLING-0016.
+
+- ID: `DEV-TOOLING.7.2.1`
+  Status: `pending` — run the actual migrated workspace check.
+  Owner: engineering, deferred verification after TOOLING0016.
+  Acceptance: use the normal `make check` entry point on the clean migration
+    commit with available host headroom and conservative concurrency. Consume
+    the actual format, strict lint, locked builds and pinned browser result.
+    Record any failing stage and preserve prerequisite or release limits.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.7.2` | `pending` | Verify parity before moving the check sequence into one Rust owner. |
+| 1 | `DEV-TOOLING.7.2.1` | `pending` | Run the actual migrated workspace check after focused parity. |
+| 1b | `DEV-TOOLING.7.2` | `done` | Verified command, environment and failure parity for the workspace check migration. |
 | 1a | `DEV-TOOLING.7.1` | `done` | Verified opt-in delegation to the existing Make check from the checkout root. |
 
 ## Decisions
@@ -1782,3 +1791,15 @@ preserving their existing commands, environment, diagnostics and exit status.
 - [x] **NO REGRESSION** — The normal `cargo xtask check` alias invoked a disposable Make stand-in with exactly `check`, the checkout root, and the repository-local Cargo store, then returned its status 37. The existing book command controls passed and the Makefile matched the prior commit.
 - [x] **LOCKSTEP** — Update the building annex and CI command reference. Advance to `DEV-TOOLING.7.2` before changing the verification sequence.
 - Commit: REASONBRAID-TOOLING-0015 (leaf DEV-TOOLING.7.1).
+
+## Change record — DEV-TOOLING.7.2
+
+- Change record: 2026-12-13 | REASONBRAID-TOOLING-0016 | Run the workspace check sequence through xtask
+- Behavior: The Make `check` and `test` targets run the shared xtask sequence. Builds use the local environment launcher and precede the pinned browser runner. Direct xtask invocation returns the first failing stage's status.
+- Limits: Controlled command and failure parity on macOS, with the original compiler and browser actions replaced by a recorder. Actual workspace execution is in `DEV-TOOLING.7.2.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Capture both Make targets before migration. One initial PATH-based spy reached the pinned compiler because `project_env.py` prepends its toolchain. Stop that exact process family and record the intended commands through the real environment launcher with disposable stand-ins.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo fmt -p reasonbraid-xtask -- --check`, `cargo clippy --locked -p reasonbraid-xtask --all-targets --all-features -- -D warnings`, and the two focused xtask command tests passed. The command control checks the exact order, pinned browser's 5,400-second limit, checkout root, streams, refusal of extra arguments and first failure propagation, including signal status.
+- [x] **NO REGRESSION** — Compared the real Make and Cargo xtask entry points against the before-change record. `check` issued the same five operations and `test` issued the same last three, with the same repository-local Cargo and temporary paths. A simulated lint failure stopped both after lint. Make returned its ordinary target failure status 2 in both versions, and the direct xtask command returned the failing stage's status 37.
+- [x] **LOCKSTEP** — Update the building annex and CI command reference. Schedule the actual workspace run separately after the implementation commit.
+- Commit: REASONBRAID-TOOLING-0016 (leaf DEV-TOOLING.7.2).

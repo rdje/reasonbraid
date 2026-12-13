@@ -83,6 +83,7 @@ fn help_succeeds_and_invalid_arguments_are_refused() {
         ["api", "unexpected"].as_slice(),
         ["check", "unexpected"].as_slice(),
         ["docs", "unexpected"].as_slice(),
+        ["test", "unexpected"].as_slice(),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_xtask"))
             .args(args)
@@ -137,38 +138,49 @@ sys.exit(37)\n",
 
 #[cfg(unix)]
 #[test]
-fn check_delegates_to_make_and_preserves_its_observable_result() {
+fn check_and_test_keep_the_order_local_launcher_and_first_failure() {
     let root = repository_root();
     let fixture = Fixture::new(&root, "check");
     fixture.install(
-        "make",
+        "python3",
         "#!/bin/sh\n\
-         printf 'args=%s:%s\\n' \"$#\" \"$*\"\n\
-         printf 'cwd=%s\\n' \"$PWD\"\n\
-         printf 'make diagnostic\\n' >&2\n\
-         if [ \"$XTASK_MAKE_FIXTURE_EXIT\" = terminated ]; then kill -TERM $$; fi\n\
-         exit \"$XTASK_MAKE_FIXTURE_EXIT\"\n",
+         printf '%s\\n' \"$*\"\n\
+         printf 'cwd=%s\\n' \"$PWD\" >&2\n\
+         case \"$3:$4:$XTASK_CHECK_FIXTURE_OUTCOME\" in\n\
+           cargo:clippy:fail) exit 37 ;;\n\
+           cargo:clippy:terminated) kill -TERM $$ ;;\n\
+         esac\n",
     );
     let nested = root.join("crates/reasonbraid-xtask/src");
-    for (outcome, code) in [("0", 0), ("37", 37), ("terminated", 143)] {
+    let order = [
+        "-B scripts/project_env.py cargo fmt --all -- --check",
+        "-B scripts/project_env.py cargo clippy --all-targets --all-features -- -D warnings",
+        "-B scripts/project_env.py cargo build --workspace --bins --locked",
+        "-B scripts/project_env.py cargo test --all --locked --no-run",
+        "-B scripts/project_env.py python3 -B scripts/ci_browser.py --timeout 5400 -- cargo test --all --locked --no-fail-fast",
+    ];
+    for (task, outcome, code, steps) in [
+        ("check", "success", 0, order.as_slice()),
+        ("test", "success", 0, &order[2..]),
+        ("check", "fail", 37, &order[..2]),
+        ("check", "terminated", 143, &order[..2]),
+    ] {
         let output = fixture
-            .command("check", &nested)
-            .env("XTASK_MAKE_FIXTURE_EXIT", outcome)
+            .command(task, &nested)
+            .env("XTASK_CHECK_FIXTURE_OUTCOME", outcome)
             .output()
             .unwrap();
         assert_eq!(output.status.code(), Some(code));
         assert_eq!(
-            String::from_utf8(output.stdout).unwrap(),
-            format!("args=1:check\ncwd={}\n", root.display())
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .lines()
+                .collect::<Vec<_>>(),
+            steps
         );
-        assert_eq!(output.stderr, b"make diagnostic\n");
+        assert_eq!(
+            String::from_utf8(output.stderr).unwrap(),
+            format!("cwd={}\n", root.display()).repeat(steps.len())
+        );
     }
-    let extra = fixture
-        .command("check", &nested)
-        .arg("extra")
-        .output()
-        .unwrap();
-    assert_eq!(extra.status.code(), Some(2));
-    assert!(extra.stdout.is_empty());
-    assert!(!String::from_utf8_lossy(&extra.stderr).contains("make diagnostic"));
 }

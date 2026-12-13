@@ -13,8 +13,9 @@ Usage: python3 -B scripts/project_env.py cargo xtask <task>\n\
 Tasks:\n\
   api     Build a fresh Rust library reference and derived index\n\
   book    Build the mdBook with the existing local environment\n\
-  check   Run the existing Make check workflow\n\
+  check   Check formatting, lint and run the workspace test workflow\n\
   docs    Build the book and complete linked Rust API reference\n\
+  test    Build and run the workspace tests with the pinned browser\n\
   help    Show this help\n";
 
 fn repository_root(start: &Path) -> Result<PathBuf, String> {
@@ -54,7 +55,12 @@ fn run() -> Result<ExitCode, String> {
             print!("{HELP}");
             return Ok(ExitCode::SUCCESS);
         }
-        [task] if task == "book" || task == "api" || task == "docs" || task == "check" => {}
+        [task]
+            if task == "book"
+                || task == "api"
+                || task == "docs"
+                || task == "check"
+                || task == "test" => {}
         _ => {
             eprintln!("xtask: unknown task or extra arguments\n\n{HELP}");
             return Ok(ExitCode::from(2));
@@ -69,15 +75,71 @@ fn run() -> Result<ExitCode, String> {
     if args[0] == "docs" {
         return book_reference::build(&root);
     }
-    if args[0] == "check" {
-        let status = Command::new("make")
-            .arg("check")
-            .current_dir(root)
-            .status()
-            .map_err(|error| format!("start make check: {error}"))?;
-        return Ok(exit_code(status));
+    if args[0] == "check" || args[0] == "test" {
+        return check_workspace(&root, args[0] == "check");
     }
     build_book(&root)
+}
+
+fn check_workspace(root: &Path, check_code: bool) -> Result<ExitCode, String> {
+    const CODE_CHECKS: &[(&str, &[&str])] = &[
+        (
+            "check formatting",
+            &["cargo", "fmt", "--all", "--", "--check"],
+        ),
+        (
+            "lint the workspace",
+            &[
+                "cargo",
+                "clippy",
+                "--all-targets",
+                "--all-features",
+                "--",
+                "-D",
+                "warnings",
+            ],
+        ),
+    ];
+    const WORKSPACE_TESTS: &[(&str, &[&str])] = &[
+        (
+            "build workspace binaries",
+            &["cargo", "build", "--workspace", "--bins", "--locked"],
+        ),
+        (
+            "build the test targets",
+            &["cargo", "test", "--all", "--locked", "--no-run"],
+        ),
+        (
+            "run the workspace tests",
+            &[
+                "python3",
+                "-B",
+                "scripts/ci_browser.py",
+                "--timeout",
+                "5400",
+                "--",
+                "cargo",
+                "test",
+                "--all",
+                "--locked",
+                "--no-fail-fast",
+            ],
+        ),
+    ];
+    let preliminary = if check_code { CODE_CHECKS } else { &[] };
+    // Compile the tests before starting the browser wrapper's execution deadline.
+    for (description, args) in preliminary.iter().chain(WORKSPACE_TESTS) {
+        let status = Command::new("python3")
+            .args(["-B", "scripts/project_env.py"])
+            .args(*args)
+            .current_dir(root)
+            .status()
+            .map_err(|error| format!("{description}: {error}"))?;
+        if !status.success() {
+            return Ok(exit_code(status));
+        }
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 fn build_book(root: &Path) -> Result<ExitCode, String> {

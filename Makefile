@@ -11,7 +11,7 @@ SCHEMA_TEST = $(PROJECT_RUN) cargo test --locked -j 1 \
 
 help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
-	@echo "make check           - format + strict lint + make test (pinned browser)"
+	@echo "make check           - format + strict lint + workspace tests (pinned browser)"
 	@echo "make fmt             - cargo fmt --all"
 	@echo "make clippy          - cargo clippy --all-targets --all-features -- -D warnings"
 	@echo "make test            - build workers + locked tests with pinned browser"
@@ -36,9 +36,7 @@ gate:
 	$(PROJECT_RUN) scripts/check_doctrines.sh
 
 check:
-	$(PROJECT_RUN) cargo fmt --all -- --check
-	$(PROJECT_RUN) cargo clippy --all-targets --all-features -- -D warnings
-	$(MAKE) test
+	$(PROJECT_RUN) cargo xtask check
 
 fmt:
 	$(PROJECT_RUN) cargo fmt --all
@@ -47,13 +45,7 @@ clippy:
 	$(PROJECT_RUN) cargo clippy --all-targets --all-features -- -D warnings
 
 test:
-	$(PROJECT_RUN) cargo build --workspace --bins --locked
-# Build the test targets BEFORE entering the browser harness: its deadline should
-# bound test EXECUTION, not a compile. Measured at SIGNOFF-REPAIR.11.4.8 — a cold
-# tree spent so long compiling inside the harness that the run was cut off at 78 of
-# 94 binaries, while the same work on a warm tree executes in 1,817 s.
-	$(PROJECT_RUN) cargo test --all --locked --no-run
-	$(PROJECT_RUN) python3 -B scripts/ci_browser.py --timeout 5400 -- cargo test --all --locked --no-fail-fast
+	$(PROJECT_RUN) cargo xtask test
 
 # Supply-chain checks (wired into .github/workflows/supply-chain.yml — see docs/ci.md).
 deny:

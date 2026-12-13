@@ -860,6 +860,7 @@ python3 -B scripts/project_env.py cargo xtask help
 python3 -B scripts/project_env.py cargo xtask api
 python3 -B scripts/project_env.py cargo xtask book
 python3 -B scripts/project_env.py cargo xtask check
+python3 -B scripts/project_env.py cargo xtask test
 python3 -B scripts/project_env.py cargo xtask docs
 make book
 make docs
@@ -878,12 +879,14 @@ renderer diagnostics visible and return a failure when rendering fails.
 The API task builds the Rust library reference. The docs task builds the book
 and its complete linked reference together.
 
-The opt-in `cargo xtask check` runs `make check` from the checkout root and
-returns Make's exit status. It displays the same compiler, lint and test
-diagnostics and uses the existing pinned browser runner. The Make entry point
-continues to own the sequence. A later migration covers Rust ownership of that
-sequence and its browser and database boundaries. Owners and activation
-conditions are in `docs/tasks/DEV-TOOLING.md`.
+`make check` and `make test` delegate to the corresponding xtask commands.
+The check command runs formatting and strict lint first. Both commands then
+build the workspace binaries and locked tests before entering the pinned
+browser runner. Its 5,400-second deadline covers test execution. Each stage
+uses the local environment launcher from the checkout root. Direct xtask
+invocation stops at the first failure and reports that stage's exit status.
+Command-order and failure checks passed with local stand-ins. The actual
+workspace run is tracked under `DEV-TOOLING.7.2.1`.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation

@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from coordinate_host import DATABASE
-from coordinate_host_mailbox import GRANT_TYPE, REQUEST_TYPE
+from coordinate_host_mailbox import CHECK_IN_TYPE, GRANT_TYPE, REQUEST_TYPE
 from probe_codex_mailbox_wake import ROOT, process, require, timestamp
 from probe_pi_listener_exit import wait_for
 
@@ -23,6 +23,9 @@ class CoordinatorExchange:
         self.notice = None
         self.notice_payload = None
         self.notice_attempts = 0
+        self.check_in_notice = None
+        self.check_in_payload = None
+        self.check_in_attempts = 0
 
     def handle(self, handler, arrive):
         principal = handler.headers.get("x-reasonbraid-principal")
@@ -56,6 +59,17 @@ class CoordinatorExchange:
             self.request = {**receipt, "body": terms["body"], "created_at": timestamp()}
             handler.write_json(receipt, status=201)
             return True
+        if json.loads(terms["body"]).get("type") == CHECK_IN_TYPE:
+            self.check_in_attempts += 1
+            if self.check_in_notice is None:
+                receipt["message_id"] = arrive(kind="other", body=terms["body"])
+                self.check_in_notice, self.check_in_payload = receipt, terms
+                handler.send_error(503)
+            elif terms == self.check_in_payload:
+                handler.write_json({**self.check_in_notice, "replayed": True})
+            else:
+                handler.send_error(409)
+            return True
         self.notice_attempts += 1
         if self.notice is None:
             receipt["message_id"] = arrive(kind="other", body=terms["body"])
@@ -67,7 +81,8 @@ class CoordinatorExchange:
             handler.send_error(409)
         return True
 
-    def issue(self, work, rb, origin, env, peer_cli, recipient_alias, *, end_state=None, watch_wake=False):
+    def issue(self, work, rb, origin, env, peer_cli, recipient_alias, *,
+              end_state=None, watch_wake=False, check_in=False):
         private, queue = work / "coordinator", work / "coordinator-queue"
         private.mkdir(mode=0o700)
         queue.mkdir(mode=0o700)
@@ -176,7 +191,46 @@ class CoordinatorExchange:
             verify_cycles([*recipient[:-1], wrong_binding], {"state": "unavailable"}, 1, "dispatcher-unavailable.log")
             require(self.notice_attempts == 2 and (queue / DATABASE).read_bytes() == before,
                     "Recurring observation altered or resent the grant while the recipient was paused")
-        return observed
+
+        def verify_check_in():
+            grant_id = grant["grant_id"]
+            deadline = timestamp(4)
+            armed = run(*invoke, "--arm-grant-check-in", grant_id, "--check-in-at", deadline, *recipient)
+            require(armed["grant_id"] == grant_id and armed["state"] == "armed" and self.check_in_attempts == 0,
+                    "The due check-in could not be scoped to its exact native pair.")
+            with process([*invoke, "--watch", *recipient], coordinator_env, work / "dispatcher-check-in.log") as child:
+                def delivered():
+                    status = run(*coordinator, "--status")
+                    report = status["observation"]
+                    if not status["writer_active"] or not status["fresh"] or report["pid"] != child.pid:
+                        return None
+                    check = report["grant_check_in"]
+                    return check if check["state"] == "delivered" and check["grant_id"] == grant_id else None
+
+                result = wait_for(delivered, "the current check-in to recover its first receipt", timeout=22)
+                child.terminate()
+                require(child.wait(timeout=8) == 0, "The due check-in dispatcher did not stop cleanly.")
+            saved = run(*invoke, "--inspect-grant-check-in", grant_id, *recipient)
+            notice_id = result["delivery_message_id"]
+            require(saved == result and self.check_in_attempts == 2 and notice_id == self.check_in_notice["message_id"]
+                    and self.notice_attempts == 2, "The check-in lost its idempotent delivery or resent the grant.")
+            body = json.loads(self.check_in_payload["body"])
+            require(body == {"type": CHECK_IN_TYPE, "grant_id": grant_id,
+                             "grant_notice": self.notice["message_id"], "due_at": armed["due_at"],
+                             "expires_at": grant["expected_end"]},
+                    "The native check-in notice did not retain the exact grant and original receipt.")
+
+            def verify_release():
+                released = run(*host, "release", grant_id)
+                require(released["request"]["state"] == "released", "The fixture failed to retire the grant.")
+                closed = run(*invoke, "--inspect-grant-check-in", grant_id, *recipient)
+                require(closed["state"] == "released" and closed["delivery_message_id"] == notice_id,
+                        "Release lost the confirmed native check-in message.")
+                verify_ended_launch(work, env, {**observed, "grant_state": "released"})
+
+            return notice_id, verify_release
+
+        return observed, verify_check_in if check_in else None
 
 
 def verify_ended_launch(work, env, grant):

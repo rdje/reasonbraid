@@ -58096,7 +58096,7 @@ silently promoted.
                   authority, ordering, schema migration, and replay across
                   later grants. The local queue regression also passed.
               - ID: `PEER-COLLAB.6.6.1.2.2.3.2`
-                Status: `active` — connect a current grant to the authorized check-in.
+                Status: `done` — connected a current grant to the authorized check-in and qualified native wake.
                 Owner: engineering after holder report acceptance.
                 Acceptance: bind scheduling and cancellation to the exact grant
                   and eligible paired session. Keep the existing consent and expiry checks.
@@ -58128,12 +58128,17 @@ silently promoted.
                     through the original exact idempotency key and saved
                     one receipt through release.
                 - ID: `PEER-COLLAB.6.6.1.2.2.3.2.3`
-                  Status: `pending` — qualify a real due check-in through the linked mailbox and native wake path.
-                  Owner: engineering, end-to-end fixture before production coordinator dispatch.
+                  Status: `done` — qualified a real due check-in through the linked mailbox and native wake path.
+                  Owner: engineering, REASONBRAID-REPAIR-2351 after clean `85ee2faf4`.
                   Acceptance: exercise a due check-in through the recurring
                     dispatcher, rebuilt CLI and isolated stock Codex worker.
                     Match the exact notice, native receipt and completed turn.
                     Verify a released or expired grant grants no launch authority.
+                  Evidence: the first check-in delivery queued its message
+                    and lost the response. A recurring pass settled the
+                    same notice. The original attached Codex thread completed
+                    one turn for the grant and one for the check-in, and a
+                    released grant subsequently held the launcher.
             - ID: `PEER-COLLAB.6.6.1.2.2.4`
               Status: `done` — verified accepted intake replay after mailbox acknowledgement.
               Owner: engineering, REASONBRAID-REPAIR-2240 after clean `2d216c772`.
@@ -58504,6 +58509,14 @@ silently promoted.
                 mailbox route. Preserve authority checks on registration
                 and refuse a different job or queue. Test exact native
                 shutdown after a fixture mailbox's route becomes unavailable.
+          - ID: `PEER-COLLAB.6.6.1.3.5`
+            Status: `pending` — establish the exact production coordinator canary scope.
+            Owner: engineering, production queue and authorized coordinator rollout.
+            Acceptance: verify the authorized coordinator enrollment,
+              project-local queue and current pressure writer before
+              preparing one live dispatcher canary. Preserve the existing
+              production watcher and avoid touching other projects'
+              worktrees or mailboxes during the scope check.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59006,7 +59019,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.2.2.3.2.3` | `pending` | Qualify a due check-in through the linked mailbox and stock native watcher. |
+| 1 | `PEER-COLLAB.6.6.1.3.5` | `pending` | Establish the exact production coordinator mailbox and pressure queue for one canary. |
+| 1ops107 | `PEER-COLLAB.6.6.1.2.2.3.2.3` | `done` | Verified linked grant and check-in wakes, exact receipt recovery and the released launch hold. |
 | 1ops106 | `PEER-COLLAB.6.6.1.2.2.3.2.2` | `done` | Scoped the recurring dispatcher to one current grant and recovered a due check-in receipt. |
 | 1ops105 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.3` | `done` | Retained the watchdog source for explicit debugging and removed its product recovery command. |
 | 1ops104 | `PEER-COLLAB.6.6.1.2.2.3.2.1` | `done` | Armed, inspected and cancelled a durable check-in under the exact grant and saved pairing. |
@@ -108599,3 +108613,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — A read-only early pass preserved the previous queue version. Cancellation between the pairing read and final decision prevented dispatch. Release preserved the accepted receipt, and a later poll did not send a duplicate. The existing `deploy/probe_codex_terminal_connection.py --coordinator-wake dispatcher` passed two scoped native observations and verified the original recipient option error. The private mailbox result path was normalized to a checkout-relative value.
 - [x] **LOCKSTEP** — The CLI chapter records the existing recipient scope, recurring status, exact receipt and independent launch checks. The network health task records the director's event projection and source-silence requirement.
 - Commit: REASONBRAID-REPAIR-2350 (leaf PEER-COLLAB.6.6.1.2.2.3.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.2.2.3.2.3
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2351 | Verify due check-in delivery with stock Codex
+- Behavior: The linked coordinator fixture queued a due check-in under the existing grant and paired recipient. It recovered a lost response and matched one exact receipt to one completed turn on the same live fixture thread.
+- Limits: The model and mailbox endpoints were isolated. The production coordinator rollout retains a dedicated canary task.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The recurring delivery path had been tested with fixture transport responses. It needed to run through the checkout CLI and a stock harness paired by the ordinary host profile.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake check-in` passed. The first response was lost after queueing. The dispatcher retried the same payload and the exact durable inspection matched its delivered status. Both exact messages settled on separate completed turns in the original attached Codex thread.
+- [x] **NO REGRESSION** — The first grant notice and its wake remained intact. The saved enrollment and worker identity were preserved. Release retained the check-in receipt and the trusted launcher held the exact late attempt.
+- [x] **LOCKSTEP** — The CLI chapter records the exercised native scope, exact receipt behavior and remaining production canary.
+- Commit: REASONBRAID-REPAIR-2351 (leaf PEER-COLLAB.6.6.1.2.2.3.2.3).

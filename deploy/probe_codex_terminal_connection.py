@@ -338,6 +338,7 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
     coordinated = coordinator_wake is not None
     missing_profile = coordinator_wake == "missing-profile"
     watch_wake = coordinator_wake == "dispatcher"
+    check_in = coordinator_wake == "check-in"
     end_state = coordinator_wake if coordinator_wake in {"released", "overdue"} else None
     held_for_pause = coordinator_wake == "paused" or watch_wake or end_state is not None
     exchange = CoordinatorExchange(role, sender, tenant) if coordinated else None
@@ -481,15 +482,19 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                     require(len(initial) == 1 and initial[0].get("turnId"), "Expected one original busy Codex turn")
                     busy_turn = initial[0]["turnId"]
                 messages, turns = set(), set()
-                arrival_count = 2 if retained and not coordinated else 1
-                for _ in range(arrival_count):
+                arrival_count = 2 if check_in or (retained and not coordinated) else 1
+                check_in_control = verify_check_in_release = None
+                for position in range(arrival_count):
                     received_from = len(records)
                     sent_at = datetime.now(timezone.utc)
                     if exchange is None:
                         notice = arrive()
+                    elif position == 1:
+                        notice, verify_check_in_release = check_in_control()
                     else:
-                        grant = exchange.issue(work, rb, mailbox, env, run, name,
-                                               end_state=end_state, watch_wake=watch_wake)
+                        grant, check_in_control = exchange.issue(work, rb, mailbox, env, run, name,
+                                                                 end_state=end_state, watch_wake=watch_wake,
+                                                                 check_in=check_in)
                         notice, wake = grant["delivery"]["notice_message"], grant["wake"]
                         require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
                                 "The grant diagnostic did not observe the live recipient listener")
@@ -555,6 +560,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
                         require([event["turnId"] for event in finished_turns] == [busy_turn, completed[0]["turnId"]]
                                 and records.index(finished_turns[0]) < records.index(started[0]),
                                 "The wake did not follow completion of the original turn")
+                if verify_check_in_release is not None:
+                    verify_check_in_release()
                 require(any(WAKE in row["body"] for row in provider_posts(requests)),
                         "The stock thread did not execute the fixed inbox check")
                 inbox = json.loads(run("inbox", "--as", name, "--json"))
@@ -578,6 +585,8 @@ def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coor
         print("The retried coordinator grant held during the original turn and settled one wake after it completed.")
     elif watch_wake:
         print("The dispatcher reported the same confirmed notice and paused Codex route in two fresh cycles.")
+    elif check_in:
+        print("The recurring coordinator recovered the due check-in receipt, woke the exact idle Codex thread once, and held a released launch.")
     elif end_state is not None:
         print(f"The exact {end_state} grant settled one inbox-check wake and held the late workload start.")
     elif coordinated:
@@ -597,8 +606,8 @@ def main():
     mode.add_argument("--enrolled-wake", action="store_true", help="verify first host enrollment wakes stock Codex")
     mode.add_argument("--retained-wake", action="store_true", help="verify two stock Codex wakes after host recovery")
     mode.add_argument("--coordinator-wake", nargs="?", const="ready",
-                      choices=("ready", "paused", "missing-profile", "busy", "released", "overdue", "dispatcher"),
-                      help="verify one native wake from a coordinator grant with the selected starting route and grant state")
+                      choices=("ready", "paused", "missing-profile", "busy", "released", "overdue", "dispatcher", "check-in"),
+                      help="verify native wake from a coordinator grant or due check-in")
     args = parser.parse_args()
     require(args.codex is not None, "Install Codex or pass --codex")
     work = Path(mkdtemp(prefix="cx-", dir=local_directory(ROOT, "target")))

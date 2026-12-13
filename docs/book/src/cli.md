@@ -4855,6 +4855,12 @@ the server queued the reminder. The existing managed wake observation
 reports what the listener and harness did with it. Starting work still
 requires the current grant and the normal launcher checks.
 
+In the linked stock Codex fixture, the coordinator retried after losing
+the first send response and recovered the original check-in receipt. The
+same idle Codex thread completed one turn for that reminder. Retiring the
+grant preserved the receipt and prevented a subsequent launch under
+that grant. Production coordinator activation has separate checks.
+
 #### Apply and acknowledge a coordinator inbox page
 
 Use the saved coordinator mailbox and approved roles to process the oldest

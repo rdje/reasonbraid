@@ -321,12 +321,12 @@ A first production canary has a dedicated `reasonbraid-host-coordinator`
 mailbox and the existing ReasonBraid role as its sole allowed requester.
 The signed bundle uses a private checkout-local queue and an 86% admission
 cap. The exact queue and saved mailbox passed scope verification. At
-the last registration check, launchd had started the pressure helper.
-macOS requested Removable Volumes access for this bundle and pressure
-health still had no sample. The dispatcher remained unregistered and the
-existing managed watcher stayed loaded. Wait for a fresh pressure sample
-before registering the dispatcher, then check for its fresh active writer
-before using the canary for real work.
+activation, macOS Removable Volumes approval allowed the existing pressure
+helper to publish fresh samples. The matching dispatcher registered and
+reported an active writer and advancing observations on the same queue.
+Its first verified mailbox scan completed with an empty queue. The separate
+managed watcher stayed ready. A bounded request, workload launch and release
+are the next production checks before widening the rollout.
 
 #### Prepare the named mailbox watcher
 

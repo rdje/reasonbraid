@@ -728,7 +728,10 @@ and left it stopped while mail arrived. Resuming that session restored the
 listener and exposed the queued message. Closing another DSH session,
 dropping the transport and a rejected resume preserved the listener's
 original registration. Reopening after an operator stop preserved the stop.
-The lifecycle probe issued no model request.
+The host catalog classified exact ACP close as intentional exit, exact
+resume and transport EOF as healthy, and a retained operator stop as host
+attention. It kept the native session ID private. The lifecycle probe issued
+no model request.
 [DSH ACP contract](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/acp/acp/README.md#protocol-contract).
 
 ```bash

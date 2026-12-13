@@ -388,12 +388,33 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
                 "The frontend replay duplicated or changed the first ACP refusal observation")
         return
 
+    catalog = work / "acp-owner-catalog.json"
+    write_private(catalog, {"enrollments": [{
+        "working_directory": workspace.relative_to(ROOT).as_posix(),
+        "state_directory": (work / "mailbox").relative_to(ROOT).as_posix(),
+        "role": ROLE, "native_session": f"dsh:{session}",
+    }]})
+    catalog_env = {**env, "PATH": f"{launcher.parent}{os.pathsep}{env['PATH']}"}
+
+    def verify_catalog(compliance, supervision, lifecycle):
+        command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--check-health",
+                   "--catalog", catalog.relative_to(ROOT).as_posix()]
+        result = subprocess.run(command, cwd=ROOT, env=catalog_env, text=True, capture_output=True, timeout=15)
+        healthy = compliance == "healthy"
+        require(result.returncode == (0 if healthy else 1), result.stderr or result.stdout)
+        row, = json.loads(result.stdout)["enrollments"]
+        require(row["ok"] == healthy and row["role"] == ROLE and session not in result.stdout
+                and row["native_pairing"]["state"] == "matching" and row["supervision"]["state"] == supervision
+                and row["lifecycle"]["state"] == lifecycle and row["compliance"]["state"] == compliance,
+                f"Unexpected lifecycle or compliance in the DSH ACP catalog: {row}")
+
     with connected("transport-loss") as native:
         reopen(native)
         other = native.call("session/new", scope)["sessionId"]
         native.call("session/close", {"sessionId": other})
         require(ready() == registration, "Closing a different DSH session changed the listener")
     require(ready() == registration, "Closing the ACP transport changed the listener")
+    verify_catalog("healthy", "supervised", "clear")
 
     with connected("explicit-close") as native:
         reopen(native)
@@ -403,10 +424,12 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
         wait_for(lambda: released(registration), "release of the listener after explicit ACP close")
     queued = arrive()
     require(released(registration), "A queued message overrode the retained DSH exit")
+    verify_catalog("intentional_exit", "absent", "expected_session_exit")
 
     with connected("exact-return") as native:
         reopen(native)
         replacement = wait_for(lambda: ready(registration), "an exact replacement DSH listener")
+        verify_catalog("healthy", "supervised", "clear")
         result = subprocess.run([str(launcher), "mailbox", "inbox", "--as", ROLE, "--json"], cwd=workspace,
                                 env=env, text=True, capture_output=True, timeout=8, check=True)
         inbox = json.loads(result.stdout)
@@ -419,6 +442,7 @@ def probe_owner(launcher, work, env, scope, session, status, arrive, requests, m
         reopen(native)
         require(not status()["owned"] and status().get("session_exit") is None,
                 "An ACP resume undid a manual listener stop")
+    verify_catalog("host_attention", "absent", "retained_stop")
     require(requests.empty(), "The DSH lifecycle started unexpected model work")
 
 

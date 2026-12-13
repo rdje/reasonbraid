@@ -54120,6 +54120,14 @@ silently promoted.
                 terminal once while its configured `Stop` hook awaited the
                 exact mailbox message. A second arrival at the idle prompt
                 remained a mailbox delivery only.
+            - ID: `PEER-COLLAB.7.3.1.9.5.2`
+              Status: `pending` — check the released Kimi idle-wake interface before fleet rollout.
+              Owner: engineering, exact upstream dependency after stock lifecycle qualification.
+              Acceptance: verify the current published upstream issue and
+                released terminal contract. If a supported idle input route
+                is available, qualify it through an isolated existing-stock
+                session. Otherwise record the exact upstream condition that
+                still prevents transparent idle wake.
           - ID: `PEER-COLLAB.7.3.1.9.6`
             Status: `done` — support recurring wake in DeepSeek Harness.
             Owner: engineering, DSH paired runtime.
@@ -57773,13 +57781,17 @@ silently promoted.
                           Run the focused `dsh_acp_owner` correlation controls
                           if needed to isolate an ambiguous request case.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4`
-                  Status: `active` — qualify cleanup and resumed delivery across all five harnesses.
+                  Status: `done` — qualified the supported cleanup and resumed-delivery routes across all five harnesses.
                   Owner: engineering, focused native verification after all adapters.
                   Acceptance: exercise quit, crash, reconnect, late exit, and
                     resume in each stock harness. Confirm that only the session's
                     listener is released, expected offline does not trigger a
                     compliance reminder, and the same mailbox receives queued
                     arrivals on verified reattachment within their retention.
+                  Scope: verified stock Codex, Pi, Claude Code, Kimi Code
+                    and DSH ACP catalog behavior. Native DSH Web and Desktop
+                    departure signals and live fleet rollout retain their
+                    existing separate owners and triggers.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.1`
                     Status: `done` — qualified exact Codex listener exit and resume.
                     Owner: engineering, REASONBRAID-REPAIR-2358 after clean `86ce126ff`.
@@ -57841,13 +57853,18 @@ silently promoted.
                       Switching and quitting another session preserved the
                       original healthy listener.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.5`
-                    Status: `pending` — qualify exact DSH ACP listener close and resume in the host catalog.
-                    Owner: engineering, next focused stock harness verification.
+                    Status: `done` — qualified exact DSH ACP listener close and resume in the host catalog.
+                    Owner: engineering, REASONBRAID-REPAIR-2362 after clean `ae2db8a6f`.
                     Acceptance: exercise a disposable linked DSH ACP owner.
                       Verify expected offline after authenticated close,
                       exact resumed queued mail and preserved recovery
                       state on transport loss. Keep the separately owned
                       native Web and Desktop departure limits explicit.
+                    Evidence: stock ACP explicit close reported intentional
+                      exit. Exact resume restored one healthy listener and
+                      queued mail. EOF preserved healthy ownership. A
+                      manual stop remained in effect and was classified
+                      for host attention after reconnect.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
@@ -59177,7 +59194,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.5` | `pending` | Qualify exact DSH ACP close and resumed delivery in the host catalog. |
+| 1 | `PEER-COLLAB.7.3.1.9.5.2` | `pending` | Verify whether the released Kimi terminal exposes the supported idle wake path required for rollout. |
+| 1ops118 | `PEER-COLLAB.7.3.1.9.7.4.5.4.5` | `done` | Verified exact DSH ACP close, resumed mail, EOF preservation, and retained manual stop in catalog health. |
 | 1ops117 | `PEER-COLLAB.7.3.1.9.7.4.5.4.4` | `done` | Verified Kimi `/exit`, `/quit`, exact resumed mail, and healthy catalog state after an unrelated exit. |
 | 1ops116 | `PEER-COLLAB.7.3.1.9.7.4.5.4.3` | `done` | Verified both Claude Code exit aliases, exact resumed mail, and healthy catalog state after abrupt loss. |
 | 1ops115 | `PEER-COLLAB.7.3.1.9.7.4.5.4.2` | `done` | Verified Pi intentional exit, exact resumed mail, and healthy catalog state after abrupt loss. |
@@ -108913,3 +108931,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The resumed worker ignored the stale callback, the paused wake grant stayed paused and a manual stop still held after recovery of a partial launch update. The catalog omitted native session IDs.
 - [x] **LOCKSTEP** — The lifecycle chapter records the checked versions, prompt ordering, compliance results and preserved terminal paths.
 - Commit: REASONBRAID-REPAIR-2361 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.4.5
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2362 | Qualify stock DSH ACP close and resume in the host catalog
+- Behavior: The linked ACP lifecycle probe verifies host health after a different session closes and the transport disconnects, intentional offline after exact owner close, and a healthy replacement on exact resume. Operator stop remains held and is visible as host attention.
+- Limits: Stock DSH 0.2.2-rc.5 ACP with isolated owner, loopback mailbox and provider. Native Web and Desktop departure and wider live activation remain under their existing owners.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing stock ACP control checked native ownership and listener transitions. The catalog health path that decides reminder eligibility needed exact stock lifecycle evidence.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --owner-lifecycle` passed. Verified explicit close reports intentional exit, exact resume reports healthy with the original queued message, and clean transport EOF preserves the same healthy registration.
+- [x] **NO REGRESSION** — Another native session and a rejected resume preserved the listener. A manual stop still held after reconnect. The catalog omitted native session IDs and the lifecycle path made no model request.
+- [x] **LOCKSTEP** — The harness chapter records the checked ACP scope, compliance states and queued delivery. The five supported lifecycle checks are recorded, and idle Kimi wake retains its upstream dependency.
+- Commit: REASONBRAID-REPAIR-2362 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.5).

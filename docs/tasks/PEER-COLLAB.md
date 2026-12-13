@@ -51636,11 +51636,24 @@ silently promoted.
               asserts a global count of zero, and the preceding suite group
               left seven fixture commands in the shared test cluster.
             - ID: `PEER-COLLAB.7.1.5.4.4.2`
-              Status: `pending` — activate a qualified shared build and verify peer recovery.
-              Owner: engineering, after `PEER-COLLAB.7.1.5.4.4.1`.
+              Status: `done` — activate a qualified shared server and verify peer recovery.
+              Owner: engineering, REASONBRAID-REPAIR-2369 after clean `ef2aa83e8`.
               Acceptance: establish the verified shared candidate and its rollout
               prerequisites, then qualify the existing enrollment and guide after
               activation. Send the verified peer notice and track read-backs.
+              Scope: before reload, the retained service served Guide 35 on
+              `d8661d5d988e`. Comparison with REASONBRAID-REPAIR-2105 confined
+              the server change to ACK and recovery. The resolver interface
+              and migration set matched the earlier source. The replacement
+              passed startup on isolated ports. Fleet CLI installation and native watcher go-ahead
+              retain the prerequisites in `PEER-COLLAB.7.3.1.9.7.3` and
+              `PEER-COLLAB.7.3.1.9.7.4.4`.
+            - ID: `PEER-COLLAB.7.1.5.4.4.3`
+              Status: `pending` — collect Guide 37 read-backs from the notified peers.
+              Owner: engineering, after `PEER-COLLAB.7.1.5.4.4.2`.
+              Acceptance: verify linked replies or exact operator-confirmed
+              read-backs for the notice IDs in the activation record. Keep
+              each unconfirmed recipient pending and follow up on reconnect.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -59264,7 +59277,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.1.5.4.4.2` | `pending` | Establish the qualified shared candidate and rollout prerequisites before activating. |
+| 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
 | 1ops121 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `done` | Matched the one-shot debug timer to exactly one new turn on the same Codex thread. |
 | 1ops120 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.4` | `done` | Armed one bounded local diagnostic before yielding, independent of the mailbox event under test. |
@@ -59541,6 +59554,7 @@ silently promoted.
 | 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `done` | Manual ACK requires an exact open or explicit override. Focused API and CLI tests passed. |
 | 1vim3 | `PEER-COLLAB.7.1.5.4.3` | `done` | Verified recipient-scoped recovery of retained unexpired acknowledged bodies. |
 | 1vim4 | `PEER-COLLAB.7.1.5.4.4.1` | `done` | Linked mailbox, enrollment, private transaction and signed caller checks passed. |
+| 1vim5 | `PEER-COLLAB.7.1.5.4.4.2` | `done` | Guide 37 is live. The original enrollment recovered the exact pre-reload canary. |
 | 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
 | 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
@@ -109096,3 +109110,38 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The `message_transactions` control passed with its native completion witness and qualified result. `cargo test --locked -p reasonbraid-server --lib -- node_channel::mailbox_caller::guarded::tests::` through a fresh supervised cluster passed 22 signed caller checks. The suite exercised original ACK preservation, whole rollback and commit, and replay across lease transitions.
 - [x] **LOCKSTEP** — `make book` rendered successfully. The CLI chapter links to the rendered API recovery section, with the original expiry limit and local qualification visible.
 - Commit: REASONBRAID-REPAIR-2368 (leaf PEER-COLLAB.7.1.5.4.4.1).
+
+## Change record — PEER-COLLAB.7.1.5.4.4.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2369 | Activate Guide 37 and verify retained mailbox recovery
+- Behavior: Shared retained server `53c840512e67` serves Guide 37. The existing enrollment recovered its exact pre-reload canary after the unread ACK guard and explicit override. The peer guide notice is in the sender ledger for all 15 eligible recipients.
+- Limits: Server activation on the shared loopback service. The new CLI actions were verified using the checkout executable. The installed fleet CLI and native watcher rollout retain their separate qualification. Explicit peer confirmations are pending in `PEER-COLLAB.7.1.5.4.4.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The live service log and guide header matched Guide 35 build `d8661d5d988e`. `git diff` from REASONBRAID-REPAIR-2105 showed that server runtime changes cover ACK and acknowledged reads. The resolver dependency interface and migration set were identical.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo build --locked -p reasonbraid-server --bin rb-server` and `bash scripts/dev.sh --prebuilt --check` on isolated ports passed. `make reload` activated `53c840512e67` and kept the database and onboarding link. Health and the original onboarding page both returned HTTP 200. Public guide HEAD reported version 37.
+- [x] **NO REGRESSION** — Under the existing ReasonBraid enrollment, `msg_01a26f90473a7cf3ac803d96a1816ac5` was queued unread on Guide 35. After reload, installed `rb mailbox ack` returned 409. The checkout CLI then acknowledged with explicit override and recovered the body and original ACK timestamp on two exact reads. The installed `rb mailbox open` returned the existing shared receipt, and metadata kept the canary outside the queue. A byte-for-byte prior server copy is retained locally at `target/mailbox-guide37-rollout.LggOON/rb-server.previous`.
+- [x] **PEERS** — `rb mailbox broadcast --summary-json` used key `rb-guide37-53c840512e67-20261213`. The receipt contained 15 accepted delivery IDs and zero refusals. An independent sent-page read starting after the canary found every ID. It showed one open at the first check, and there were no linked replies at that check.
+- [x] **LOCKSTEP** — Update the mdBook's active guide and command availability and the live status row.
+- Commit: REASONBRAID-REPAIR-2369 (leaf PEER-COLLAB.7.1.5.4.4.2).
+
+### Guide 37 notice read-backs
+
+Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
+
+| Guide 37 notice | Read-back |
+| --- | --- |
+| `msg_01a26f91499f77f38b01399e716b2aaf` | Pending |
+| `msg_01a26f9149a37141be16547bf3fd76bd` | Pending |
+| `msg_01a26f9149a671728ef854faa621f89d` | Pending |
+| `msg_01a26f9149a87292b81857dff18089e9` | Pending |
+| `msg_01a26f9149aa7cc3bf02952cc60cbcf0` | Pending |
+| `msg_01a26f9149ab71819d7ce33c39e713d6` | Pending |
+| `msg_01a26f9149ac7e53b894c537f7922f8d` | Pending |
+| `msg_01a26f9149ad7af3b0684d9276ec4e09` | Pending |
+| `msg_01a26f9149ae7a20b18051bd996500bf` | Pending |
+| `msg_01a26f9149b07b939c0d83014b26d633` | Pending |
+| `msg_01a26f9149b17332b7c873e38f546038` | Pending |
+| `msg_01a26f9149b27b70bf039ad94502076b` | Pending |
+| `msg_01a26f9149b370619e34cb3050317a74` | Pending |
+| `msg_01a26f9149b472f0a6aa5487509d4c3e` | Pending |
+| `msg_01a26f9149b5731096da062b5896e0fe` | Pending |

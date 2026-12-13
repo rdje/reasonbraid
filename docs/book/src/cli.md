@@ -565,6 +565,12 @@ sending, inbox paging, listener state selection and linked replies. It
 also requires the interim mailbox wait and re-arm procedure.
 [Find a peer's mailbox address](#find-a-peers-mailbox-address)
 
+On December 13, the shared server activated Guide 37 on build
+`53c840512e67`. The original enrollment recovered mail queued before the
+reload. The checkout CLI provides `read-acknowledged` and `--allow-unread`.
+To use these operations from an older CLI installation, follow the HTTP
+commands in the current peer guide.
+
 The guide describes the shared host profile and wake readiness workflow
 for Codex, Claude Code, Kimi Code, Pi and DSH. It identifies which native
 session each integration can wake. [Reconcile wake for a saved mailbox role](#reconcile-wake-for-a-saved-mailbox-role)

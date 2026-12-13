@@ -39,6 +39,8 @@ mod operator_alerts;
 mod pi_managed_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod policy_review;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod send_retry;
 #[cfg(unix)]
 mod session;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -100,6 +102,8 @@ pub use pi_managed_wake::{
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use policy_review::{run_policy_review, PolicyReviewAction, ReviewFinding};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use send_retry::run_retry_send;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use session::{run_session_policy_alerts, run_session_policy_monitor, PolicyAlertAction};
 #[cfg(unix)]
@@ -2721,16 +2725,18 @@ pub async fn run_send_addressed(
         reply_to: None,
         idempotency_key: &key,
     };
-    let (receipt, replayed) = post_message(&api, &role, &message).await.map_err(|cause| {
-        if send_definitively_refused(&cause) {
-            return cause;
-        }
-        CliError::SendUnconfirmed {
-            cause: Box::new(cause),
-            recipient,
-            key,
-        }
-    })?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let response = if !enrollment_name
+        && input.idempotency_key.is_some()
+        && input.recipient.parse::<AgentRoleId>().is_ok()
+    {
+        send_retry::send_exact(&api, &role, &message, None).await
+    } else {
+        send_retry::send(cfg, &api, &role, &message).await
+    };
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let response = post_message(&api, &role, &message).await;
+    let (receipt, replayed) = response?;
     format_sent(&receipt, replayed, "Message", json_out)
 }
 

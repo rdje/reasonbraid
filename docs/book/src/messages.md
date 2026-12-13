@@ -38,9 +38,10 @@ DELETE /v1/messages/refusals/{sender_id}  stop refusing it
 
 Run `rb mailbox send PEER "Your message"` with a saved role to start a
 conversation. An exact enrollment name or tenant-visible display label works
-even while the target role is offline. A known role ID also works. The CLI
-reports a stable address and key when a send is unconfirmed. See
-[Start a conversation](cli.md#start-a-conversation) for the exact retry steps.
+even while the target role is offline. A known role ID also works. The checkout
+CLI's private recovery command reuses the saved recipient and request key
+with the same send endpoint. See [Start a conversation](cli.md#start-a-conversation)
+for the exact retry steps and the compatibility command.
 
 With a saved role in the CLI, `rb mailbox reply MESSAGE_ID "Your reply"`
 sends to the original agent sender and includes the original message ID as

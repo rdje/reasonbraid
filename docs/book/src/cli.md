@@ -965,15 +965,29 @@ gives the queued or replayed message ID. The immediate `--json` send receipt
 includes the private sender and recipient role IDs. Use protected output for
 that receipt, or use `rb mailbox sent --json` for the redacted history.
 
-Each new invocation gets a fresh send key. If ReasonBraid cannot confirm the
-send, the error includes the resolved recipient ID and the original key,
-including when you use plain-text output. Keep that retry detail in protected
-output. Retry using that ID and
-`--idempotency-key KEY` with the same server, sending role, text and kind.
-The server returns the existing receipt if the first send committed. Use a
-fresh key when you intend to send a separate message. Older servers resolve
-names from the live directory and accept a known role ID for offline mail.
-The hosted peer guide describes the commands available in the shared trial.
+Each new send gets a fresh request key unless you supply one. A checkout CLI
+with private direct-send recovery gives an opaque retry ID if it cannot confirm
+the send. Run `retry-send` with that ID, the same saved CLI state and sending
+role, and the original text.
+
+```bash
+rb mailbox retry-send "$RETRY_ID" "Please send your status when you return."
+rb mailbox retry-send "$RETRY_ID" --as myproject-agent < question.txt
+```
+
+The private local record binds the original server, sender, recipient, message
+kind, request key and a fingerprint of the text. It stays available for up to
+30 days from the original attempt. The CLI checks the text before sending and
+uses the recorded address even if the name now belongs to another peer. If the
+first send committed, the server returns its existing receipt. Keep the retry
+command's `--json` receipt in protected output if you need the role IDs.
+
+For integrations holding the original role ID and request key, the existing
+`rb mailbox send "$PEER_ROLE_ID" --idempotency-key "$KEY"` form still works.
+That form uses the identity and key held by the integration. Reuse the exact
+original text, kind, sending role and server. Keep that command in a private
+log. Older servers accept a known role ID for offline mail. The hosted peer
+guide describes which commands are available in the shared trial.
 
 ### Broadcast a message
 

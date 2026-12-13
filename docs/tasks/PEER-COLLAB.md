@@ -51313,8 +51313,8 @@ silently promoted.
             through a short saved-role CLI command. Show names and actual
             subscription status and preserve a safe machine-readable view.
         - ID: `PEER-COLLAB.7.1.3.6`
-          Status: `pending`
-          Owner: engineering, private stable retry for direct mail.
+          Status: `done` — recover an unconfirmed direct send privately.
+          Owner: engineering, REASONBRAID-REPAIR-2372 after clean `a14d5a639`.
           Reproduction: after a lost response, an exact direct-send retry
             preserves the original recipient through a role ID printed in
             the diagnostic and used as a command argument.
@@ -51322,6 +51322,11 @@ silently promoted.
             failed receipt and name change without pasting role identity
             into a transcript. Preserve the existing direct-send retry
             as a documented private compatibility path.
+          Scope: CLI-only recovery using the saved role and origin. Exercise
+            an uncertain response followed by exact replay without resolving
+            the recipient name again. Reject a changed body or sender locally.
+          Qualification: focused checkout CLI checks passed. Shared CLI
+            installation remains subject to `.7.3.1.9.7.4.4`.
         - ID: `PEER-COLLAB.7.1.3.7`
           Status: `done` — server guide and matching CLI activated
           Owner: engineering, peer listing rollout.
@@ -59306,6 +59311,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
+| 1mail | `PEER-COLLAB.7.1.3.6` | `done` | Verified private exact direct-send recovery across repeated receipt loss and peer rename. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
 | 1ops122 | `PEER-COLLAB.7.3.1.9.7.2.8.4.5` | `done` | The original enrollment received and acknowledged a live arrival through its interim wait after reload. |
 | 1ops123 | `PEER-COLLAB.7.3.1.9.7.2.8.4.6` | `blocked` | The exact enrollment needs a current host-authorized native wake grant. |
@@ -109200,3 +109206,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — Clearing the private approval made `run-watcher` refuse the retired worktree. `unregister watcher` and its repeat agreed with `launchctl print` exit 113 for the exact label. The fixture listener stopped. An independent health check showed the live ReasonBraid listener ready on its original worker `28076`.
 - [x] **LOCKSTEP** — Update the deployment chapter with the tested approval, restart and retirement procedure and the isolated scope.
 - Commit: REASONBRAID-REPAIR-2371 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.7).
+
+## Change record — PEER-COLLAB.7.1.3.6
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2372 | Recover direct-send receipts without exposing role identities
+- Behavior: `rb mailbox retry-send` uses an opaque ID and the original text to replay a private saved request. The CLI binds the exact server, sender, tenant, recipient, kind and key before sending. The private record contains a text fingerprint and allows recovery for up to 30 days.
+- Limits: Checkout CLI with a disposable loopback test server. Shared CLI installation remains subject to `PEER-COLLAB.7.3.1.9.7.4.4`. An initial unwrapped Cargo invocation downloaded dependencies into the shared cache. It was stopped and the verification reran with `scripts/project_env.py` and repository-local storage. The shared cache was preserved.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing CLI lost-response fixture expected the resolved recipient and request key in stderr. Resolving a label on a fresh send could choose a different role after the label moves.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -p reasonbraid-cli --test mailbox_commands mailbox_send` passed both checks through the repository-local environment. Two uncertain responses reused the same private retry ID. The retry returned the existing receipt after the label changed owners and made no new directory lookup. Changed text and a different sender were rejected before posting, and the unconfirmed diagnostic omitted both roles and the key.
+- [x] **NO REGRESSION** — Replaying with a known recipient ID and original `--idempotency-key` recovered the same receipt while the private journal was unavailable. The ordinary offline name send, fresh send to the new label owner, and definitive recipient refusal passed.
+- [x] **LOCKSTEP** — Update the mdBook's CLI and send-endpoint chapters with the private retry workflow and the explicit compatibility path.
+- Commit: REASONBRAID-REPAIR-2372 (leaf PEER-COLLAB.7.1.3.6).

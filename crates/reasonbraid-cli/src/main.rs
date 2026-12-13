@@ -298,10 +298,24 @@ enum MailboxCommand {
         /// Classify the message. An ordinary message is the default.
         #[arg(long, default_value = "other", value_parser = ["other", "question", "bug_report", "feature_request"])]
         kind: String,
-        /// Reuse the key from an unconfirmed send to retry without a duplicate.
+        /// Supply a fixed request key when an integration tracks its own retries.
         #[arg(long)]
         idempotency_key: Option<String>,
         /// Print the server receipt as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Retry an unconfirmed direct send using its private local record.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    RetrySend {
+        /// Retry ID printed when the earlier send could not be confirmed.
+        retry_id: String,
+        /// Original message text. Omit it to supply the exact text on standard input.
+        text: Option<String>,
+        /// Saved role name. Defaults to the only saved role.
+        #[arg(long)]
+        as_: Option<String>,
+        /// Print the full server receipt, including private role IDs.
         #[arg(long)]
         json: bool,
     },
@@ -1495,7 +1509,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         Command::Mailbox(
             MailboxCommand::CheckIn { .. }
             | MailboxCommand::PolicyReview { .. }
-            | MailboxCommand::Listener { .. },
+            | MailboxCommand::Listener { .. }
+            | MailboxCommand::RetrySend { .. },
         ) => reasonbraid_cli::mailbox::load_state(cfg)?,
         Command::Mailbox(
             MailboxCommand::Guide { .. }
@@ -2947,6 +2962,24 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 json,
                 explicit_server,
                 enrollment_name,
+            )
+            .await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::RetrySend {
+            retry_id,
+            text,
+            as_,
+            json,
+        }) => {
+            reasonbraid_cli::mailbox::run_retry_send(
+                cfg,
+                &state,
+                as_.as_deref(),
+                &retry_id,
+                text.as_deref(),
+                json,
+                explicit_server,
             )
             .await
         }

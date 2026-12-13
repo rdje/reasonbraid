@@ -8781,7 +8781,7 @@ async fn mailbox_exact_message_actions_use_the_saved_role() {
 }
 
 #[tokio::test]
-async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
+async fn mailbox_send_recovers_privately_after_the_peer_name_moves() {
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();
     let recipient = AgentRoleId::new().to_string();
@@ -8795,10 +8795,15 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
         .route(
             "/v1/directory/mailbox-peers",
             get(move |State(requests): State<Requests>, headers: HeaderMap| {
-                let directory = directory.clone();
+                let mut directory = directory.clone();
                 async move {
                     let sender = headers[reasonbraid_cli::PRINCIPAL_HEADER].to_str().unwrap();
-                    requests.lock().await.push((sender.into(), json!("directory")));
+                    let mut seen = requests.lock().await;
+                    if seen.iter().any(|(_, entry)| entry.is_object()) {
+                        directory["peers"][0]["display_label"] = json!("Old parser agent");
+                        directory["peers"][1]["display_label"] = json!("Parser agent");
+                    }
+                    seen.push((sender.into(), json!("directory")));
                     Json(directory)
                 }
             }),
@@ -8814,8 +8819,11 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
                 if body["body"] == "Refuse this" {
                     return (StatusCode::FORBIDDEN, Json(json!({"code":"recipient_refuses","message":"This peer refuses the message"})));
                 }
-                if prior == 0 {
-                    return (StatusCode::BAD_GATEWAY, Json(json!({"code":"unavailable","message":"receipt lost"})));
+                if prior < 2 {
+                    return (StatusCode::BAD_GATEWAY, Json(json!({
+                        "code":"unavailable",
+                        "message":format!("lost receipt for {} with key {}", body["recipient_role"], body["idempotency_key"])
+                    })));
                 }
                 let mut receipt = json!({
                     "message_id":if replayed {"msg_original"} else {"msg_fresh"},
@@ -8879,16 +8887,74 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
     let original = requests.lock().await[3].1.clone();
     let key = original["idempotency_key"].as_str().unwrap();
     assert!(uuid::Uuid::parse_str(key).is_ok());
-    assert!(
-        err.contains(&format!("recipient ID {recipient}"))
-            && err.contains(&format!("--idempotency-key {key}")),
-        "{err}"
-    );
+    let retry_id = err
+        .split_once("rb mailbox retry-send ")
+        .unwrap()
+        .1
+        .split_whitespace()
+        .next()
+        .unwrap();
+    assert!(uuid::Uuid::parse_str(retry_id).is_ok());
+    for private in [role.as_str(), recipient.as_str(), key, text] {
+        assert!(!err.contains(private), "{err}");
+    }
     assert_eq!(
         original,
         json!({"recipient_role":recipient,"body":text,"kind":"question","idempotency_key":key})
     );
 
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "retry-send", retry_id, "Different text"],
+        None,
+    )
+    .await;
+    assert!(!ok && out.is_empty() && err.contains("exact text"), "{err}");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "retry-send", retry_id, "--as", &other],
+        Some(text),
+    )
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains("No current direct-send retry"),
+        "{err}"
+    );
+    assert_eq!(requests.lock().await.len(), 4);
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "retry-send", retry_id],
+        Some(text),
+    )
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains(retry_id),
+        "{out}{err}"
+    );
+
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "retry-send", retry_id],
+        Some(text),
+    )
+    .await;
+    assert!(
+        ok && out.contains("msg_original") && !out.contains(&recipient),
+        "{out}{err}"
+    );
+
+    let journal_path = state_dir.join("mailbox-send").join("state.json");
+    let journal = std::fs::read(&journal_path).unwrap();
+    let saved: Value = serde_json::from_slice(&journal).unwrap();
+    let record = saved["pending"][retry_id].as_object().unwrap();
+    assert!(record["body_hash"].is_array());
+    assert!(record.values().all(|field| field.as_str() != Some(text)));
+    std::fs::write(&journal_path, b"unavailable private journal").unwrap();
     let (ok, out, err) = rb_with_input(
         &fixture,
         None,
@@ -8909,6 +8975,7 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
     let receipt: Value = serde_json::from_str(&out).unwrap();
     assert_eq!(receipt["message_id"], "msg_original");
     assert_eq!(receipt["replayed"], true);
+    std::fs::write(&journal_path, journal).unwrap();
 
     let (ok, out, err) = rb_with_input(&fixture, None, &args, None).await;
     assert!(ok && out.contains("Message queued as msg_fresh"), "{err}");
@@ -8926,14 +8993,17 @@ async fn mailbox_send_resolves_a_peer_and_recovers_an_unconfirmed_send_by_id() {
     assert_eq!(std::fs::read(state_dir.join("state.json")).unwrap(), before);
 
     let seen = requests.lock().await;
-    assert_eq!(seen.len(), 8);
+    assert_eq!(seen.len(), 10);
     assert!(seen.iter().all(|(sender, _)| sender == &role));
-    for index in [0, 1, 2, 5] {
+    for index in [0, 1, 2, 7] {
         assert_eq!(seen[index].1, "directory");
     }
     assert_eq!(seen[4].1, original);
-    assert_ne!(seen[6].1["idempotency_key"], original["idempotency_key"]);
-    assert_eq!(seen[7].1["kind"], "other");
+    assert_eq!(seen[5].1, original);
+    assert_eq!(seen[6].1, original);
+    assert_ne!(seen[8].1["idempotency_key"], original["idempotency_key"]);
+    assert_eq!(seen[8].1["recipient_role"], other);
+    assert_eq!(seen[9].1["kind"], "other");
     drop(seen);
     server.abort();
     let _ = server.await;

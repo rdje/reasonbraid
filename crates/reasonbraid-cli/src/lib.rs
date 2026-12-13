@@ -204,8 +204,7 @@ pub enum CliError {
     Usage(String),
     SendUnconfirmed {
         cause: Box<CliError>,
-        recipient: String,
-        key: String,
+        retry_id: Option<String>,
     },
     BroadcastUnconfirmed {
         cause: Box<CliError>,
@@ -235,13 +234,14 @@ impl fmt::Display for CliError {
             CliError::State(detail) => write!(f, "state error: {detail}"),
             CliError::Usage(detail) => write!(f, "{detail}"),
             CliError::SendUnconfirmed {
-                cause,
-                recipient,
-                key,
+                retry_id: Some(retry_id), ..
             } => write!(
                 f,
-                "Could not confirm the send. {cause}\nFor a safe retry, keep the same server, sending role, text and kind. Use recipient ID {recipient} and --idempotency-key {}.",
-                key.escape_debug()
+                "Could not confirm the send.\nUse rb mailbox retry-send {retry_id} with the same CLI state, sending role, server and exact text."
+            ),
+            CliError::SendUnconfirmed { retry_id: None, .. } => write!(
+                f,
+                "Could not confirm the send.\nRepeat the exact request with your original recipient ID, request key, sending role, server, kind and text."
             ),
             CliError::BroadcastUnconfirmed { cause, key } => write!(
                 f,

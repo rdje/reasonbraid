@@ -5430,6 +5430,18 @@ something is open:
  inspect ambiguous --as alice
 ```
 
+After reviewing the evidence, a tenant administrator can record a verdict for
+the exact attempt. Select `completed` or `failed_known` and give the reason.
+
+```bash
+rb node adjudicate --node nod_… --attempt patt_… --verdict failed_known \
+  --reason "provider console shows no request for this operation" --as alice --json
+```
+
+The receipt identifies the node, attempt and verdict. An `applied_by_node`
+value of `false` means the node still needs to receive the verdict during
+reconciliation.
+
 See [ambiguous attempts on the operator surface](node-channel.md#ambiguous-attempts-on-the-operator-surface).
 
 The resolution-refusal surface (`SIGNOFF-REPAIR.4.6.1.2`; ROADMAP §18.5 *resolver

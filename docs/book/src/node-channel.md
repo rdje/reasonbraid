@@ -1142,9 +1142,17 @@ closure and budget settlement. For example, a `failed_known` verdict releases
 the hold when the server prepares the first reply. If that reply is lost, the
 node applies `failed_known` from the next successful reply to its journal.
 
-From the CLI: `rb inspect ambiguous --as alice` (add `--json` for the raw
-response). There is no CLI verb for the adjudication yet; the route is the
-surface.
+Use `rb inspect ambiguous --as alice --json` to identify the exact node and
+attempt. Record an explicit verdict and the evidence supporting that verdict.
+
+```bash
+rb node adjudicate --node nod_… --attempt patt_… --verdict failed_known \
+  --reason "provider console shows no request for this operation" --as alice
+```
+
+The CLI records the verdict through the same audited endpoint and reports
+whether the node has applied it. Add `--json` for the receipt body or
+`--tenant` when the selected principal has no saved tenant.
 
 The [foreign-caller retirement baseline](authority.md#adjudications-caller-lifetime-baseline)
 qualifies two remaining caller-lifetime races on the unchanged writer. It uses

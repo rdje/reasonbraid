@@ -14,14 +14,14 @@ use reasonbraid_cli::{
         run_reply, run_send_addressed, BroadcastInput, BroadcastOutput, MessageAction, ReplyInput,
         SendInput,
     },
-    resolve_agent, resolve_principal, run_boundary_revoke, run_breaker_arm, run_breaker_reset,
-    run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous, run_inspect_boundaries,
-    run_inspect_breakers, run_inspect_budget, run_inspect_grants, run_inspect_incarnations,
-    run_inspect_incidents, run_inspect_node_inbox, run_inspect_refusals, run_inspect_runs,
-    run_inspect_thread, run_inspect_threads, run_inspect_usage, run_issue_node_token,
-    run_prune_node_inbox, run_quarantine_command, run_replay_command, run_revoke_node,
-    run_thread_create_named, run_thread_verb, BudgetArgs, Config, CreateProfileArgs, PrincipalRef,
-    StateFile, ThreadVerbArgs,
+    resolve_agent, resolve_principal, run_adjudicate_attempt, run_boundary_revoke, run_breaker_arm,
+    run_breaker_reset, run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous,
+    run_inspect_boundaries, run_inspect_breakers, run_inspect_budget, run_inspect_grants,
+    run_inspect_incarnations, run_inspect_incidents, run_inspect_node_inbox, run_inspect_refusals,
+    run_inspect_runs, run_inspect_thread, run_inspect_threads, run_inspect_usage,
+    run_issue_node_token, run_prune_node_inbox, run_quarantine_command, run_replay_command,
+    run_revoke_node, run_thread_create_named, run_thread_verb, BudgetArgs, Config,
+    CreateProfileArgs, NodeAdjudicationInput, PrincipalRef, StateFile, ThreadVerbArgs,
 };
 use serde_json::json;
 use std::time::Duration;
@@ -952,6 +952,28 @@ enum NodeCommand {
         /// Why the duplicate risk is accepted; only with `--allow-possible-duplicate`.
         #[arg(long)]
         reason: Option<String>,
+        /// The acting principal (a state-file name or a raw hpr_…/rol_… id).
+        #[arg(long)]
+        as_: Option<String>,
+        #[arg(long)]
+        tenant: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Record a verdict for an ambiguous attempt for the node to apply on reconciliation.
+    Adjudicate {
+        /// The node that reported the ambiguous attempt.
+        #[arg(long)]
+        node: String,
+        /// The original ambiguous attempt ID.
+        #[arg(long)]
+        attempt: String,
+        /// The observed outcome of the attempt.
+        #[arg(long, value_parser = ["completed", "failed_known"])]
+        verdict: String,
+        /// The evidence or reason supporting the verdict.
+        #[arg(long)]
+        reason: String,
         /// The acting principal (a state-file name or a raw hpr_…/rol_… id).
         #[arg(long)]
         as_: Option<String>,
@@ -3237,6 +3259,35 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 &node,
                 &command,
                 duplicate.as_deref(),
+                json,
+            )
+            .await
+        }
+        Command::Node(NodeCommand::Adjudicate {
+            node,
+            attempt,
+            verdict,
+            reason,
+            as_,
+            tenant,
+            json,
+        }) => {
+            let principal = acting_principal(&state, as_.as_deref())?;
+            let tenant = tenant.or(principal.tenant.clone()).ok_or_else(|| {
+                reasonbraid_cli::CliError::usage(
+                    "cannot determine the tenant — pass --tenant".to_string(),
+                )
+            })?;
+            run_adjudicate_attempt(
+                cfg,
+                &principal,
+                NodeAdjudicationInput {
+                    tenant_id: &tenant,
+                    node_id: &node,
+                    attempt_id: &attempt,
+                    verdict: &verdict,
+                    reason: &reason,
+                },
                 json,
             )
             .await

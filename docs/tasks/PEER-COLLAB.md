@@ -51771,6 +51771,19 @@ silently promoted.
           argument parser. The corrected direct check passed. The coordinator
           held the original integration check for headroom. It admitted the
           single-binary workload after the ungranted request was withdrawn.
+      - ID: `PEER-COLLAB.7.2.4`
+        Status: `done` — expose recorded attempt adjudication in the CLI.
+        Owner: engineering, REASONBRAID-REPAIR-2387 after clean `6df75137e`.
+        Scope: the server exposes the audited node attempt adjudication
+          route, but the CLI currently stops at viewing ambiguous attempts.
+        Acceptance: submit the explicit node, attempt, verdict and reason
+          through the existing tenant-bound operator path. Preserve the
+          server's verdict receipt and explain that node reconciliation is
+          pending. Verify normal CLI routing and conflicts on a local test
+          origin without acting on a live attempt.
+        Verification: the rebuilt CLI passed the isolated process test with
+          both verdicts, a matching receipt, the server's conflict, and an
+          unrelated receipt. The coordinator released the exact test grant.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109616,3 +109629,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 | `specforge-kimi-code-session` | `msg_01a27158728f7f03afac168ba782c85f` | Pending |
 | `specforge-kimi-main` | `msg_01a271587293706183da3d45dbe2aa10` | Pending |
 | `stitchcad-codex-pnt-20261202` | `msg_01a27158729775a38c3a2492d4208f6e` | Pending |
+
+## Change record — PEER-COLLAB.7.2.4
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2387 | Expose node attempt adjudication in the CLI
+- Behavior: `rb node adjudicate` submits the exact node, attempt, verdict and reason through the audited tenant-admin route. Text reports whether node reconciliation is pending. JSON retains the server receipt.
+- Limits: The test runs the real CLI against a disposable loopback router. Live node adjudication and later broad verification remain outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The operator CLI could list ambiguous node attempts. Recording an adjudication required a separate admin API call.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-cli --test node_admin_commands` passed the real process control. The final fixture uses the saved human principal format and the normal explicit server option.
+- [x] **NO REGRESSION** — The test checks the exact saved tenant and operator, both verdicts, pending reconciliation, the server conflict and refusal of a mismatched receipt. The existing tenant-admin route keeps its authority and audit behavior.
+- [x] **LOCKSTEP** — Update the CLI and node-channel chapters with the new command and the separate node application step.
+- Commit: REASONBRAID-REPAIR-2387 (leaf PEER-COLLAB.7.2.4).

@@ -1442,6 +1442,63 @@ pub async fn run_replay_command(
     ))
 }
 
+#[derive(Serialize)]
+pub struct NodeAdjudicationInput<'a> {
+    pub tenant_id: &'a str,
+    pub node_id: &'a str,
+    pub attempt_id: &'a str,
+    pub verdict: &'a str,
+    pub reason: &'a str,
+}
+
+#[derive(Deserialize)]
+struct NodeAdjudicationReceipt {
+    node_id: String,
+    attempt_id: String,
+    verdict: String,
+    adjudicated_at: String,
+    applied_by_node: bool,
+}
+
+/// Submit a verdict through the audited tenant-admin route.
+pub async fn run_adjudicate_attempt(
+    cfg: &Config,
+    principal: &PrincipalRef,
+    input: NodeAdjudicationInput<'_>,
+    json_out: bool,
+) -> Result<String, CliError> {
+    let client = ApiClient::for_base(&cfg.server_base)?;
+    let response = client
+        .post_admin(
+            &principal.id,
+            "/v1/admin/nodes/ambiguous-attempts/adjudicate",
+            json!(&input),
+        )
+        .await?;
+    let receipt = NodeAdjudicationReceipt::deserialize(&response)
+        .map_err(|error| CliError::Malformed(format!("adjudication receipt: {error}")))?;
+    if receipt.node_id != input.node_id
+        || receipt.attempt_id != input.attempt_id
+        || receipt.verdict != input.verdict
+    {
+        return Err(CliError::Malformed(
+            "adjudication receipt does not match the submitted node, attempt and verdict".into(),
+        ));
+    }
+    if json_out {
+        return or_json(&response, true);
+    }
+    let reconciliation = if receipt.applied_by_node {
+        "The node has applied the verdict."
+    } else {
+        "Awaiting node reconciliation."
+    };
+    Ok(format!(
+        "recorded {} for attempt {} on node {} at {}. {reconciliation}",
+        receipt.verdict, receipt.attempt_id, receipt.node_id, receipt.adjudicated_at
+    ))
+}
+
 /// Inspect one node's inbox (`.1.2.3`): delivery + quarantine facts per row.
 pub async fn run_inspect_node_inbox(
     cfg: &Config,

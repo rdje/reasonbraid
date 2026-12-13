@@ -32,7 +32,8 @@ PROTECTED_TURN_SCHEMA_VERSION = 7
 MANAGED_LAUNCH_SCHEMA_VERSION = 8
 LAUNCH_RECOVERY_SCHEMA_VERSION = 9
 LAUNCH_COMPLETION_SCHEMA_VERSION = 10
-SCHEMA_VERSION = LAUNCH_COMPLETION_SCHEMA_VERSION
+GRANT_CHECK_IN_SCHEMA_VERSION = 11
+SCHEMA_VERSION = GRANT_CHECK_IN_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -118,6 +119,15 @@ CREATE TABLE launch_recovery (
     workload_pgid INTEGER CHECK(workload_pgid > 0),
     recovered_at INTEGER,
     CHECK((recovered_at IS NULL) = (workload_pgid IS NULL))
+)
+"""
+GRANT_CHECK_INS = """
+CREATE TABLE grant_check_ins (
+    grant_id TEXT PRIMARY KEY NOT NULL REFERENCES requests(grant_id),
+    recipient_binding TEXT NOT NULL CHECK(length(recipient_binding) = 64),
+    session_digest TEXT NOT NULL CHECK(length(session_digest) = 64),
+    due_at INTEGER NOT NULL CHECK(due_at >= 0),
+    cancelled INTEGER NOT NULL DEFAULT 0 CHECK(cancelled IN (0, 1))
 )
 """
 HELD = "grant_id IS NOT NULL AND released_at IS NULL"
@@ -288,6 +298,8 @@ def queue_database(state_dir, *, change, create=False, initialize=False, expecte
                                 db.execute(LAUNCH_RECOVERY)
                             if version < LAUNCH_COMPLETION_SCHEMA_VERSION:
                                 db.execute("ALTER TABLE launch_recovery ADD COLUMN exit_code INTEGER")
+                            if version < GRANT_CHECK_IN_SCHEMA_VERSION:
+                                db.execute(GRANT_CHECK_INS)
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")

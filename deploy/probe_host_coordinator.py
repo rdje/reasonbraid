@@ -116,6 +116,7 @@ def probe_prestart(run, database, grant, now):
 def probe_pressure_retention(run, database, now):
     holders = run("status", now=now)["holders"]
     with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE grant_check_ins")
         db.execute("DROP TABLE launch_recovery")
         db.execute("DROP TABLE managed_launch")
         db.execute("DROP TABLE protected_turn")
@@ -334,6 +335,7 @@ def probe_reservation_wait(run, submission, now):
 
 def probe_protected_turn(run, submission, database, now):
     with closing(sqlite3.connect(database)) as db, db:
+        db.execute("DROP TABLE grant_check_ins")
         db.execute("DROP TABLE launch_recovery")
         db.execute("DROP TABLE managed_launch")
         db.execute("DROP TABLE protected_turn")
@@ -405,6 +407,7 @@ def probe_protected_turn(run, submission, database, now):
 
 def probe_trusted_launch(run, command, submission, work, env, now):
     with closing(sqlite3.connect(work / DATABASE)) as db, db:
+        db.execute("DROP TABLE grant_check_ins")
         db.execute("DROP TABLE launch_recovery")
         db.execute("DROP TABLE managed_launch")
         db.execute(f"PRAGMA user_version = {PROTECTED_TURN_SCHEMA_VERSION}")
@@ -828,6 +831,7 @@ while not finish.exists() and time.monotonic() - started_at < 20:
                 require(call(*recover, store=copied)["reason"] == "store_scope_changed",
                         "A copied queue inherited the original launch authority")
                 with closing(sqlite3.connect(copied / DATABASE)) as db, db:
+                    db.execute("DROP TABLE grant_check_ins")
                     db.execute("DROP TABLE launch_recovery")
                     db.execute("PRAGMA user_version = 8")
                 require(call("status", "--request", request, store=copied)["managed_launch"]["observed_pid"] == group

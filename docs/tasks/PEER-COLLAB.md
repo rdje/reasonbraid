@@ -58087,10 +58087,29 @@ silently promoted.
                   authority, ordering, schema migration, and replay across
                   later grants. The local queue regression also passed.
               - ID: `PEER-COLLAB.6.6.1.2.2.3.2`
-                Status: `pending` — connect a current grant to the authorized check-in.
+                Status: `active` — connect a current grant to the authorized check-in.
                 Owner: engineering after holder report acceptance.
                 Acceptance: bind scheduling and cancellation to the exact grant
                   and eligible paired session. Keep the existing consent and expiry checks.
+                - ID: `PEER-COLLAB.6.6.1.2.2.3.2.1`
+                  Status: `done` — attached one durable check-in time to an exact current grant.
+                  Owner: engineering, REASONBRAID-REPAIR-2348 after clean `88cee6070`.
+                  Acceptance: through the coordinator mailbox CLI, arm,
+                    inspect and cancel a check-in scoped to a verified grant
+                    holder and saved native session. Persist only the
+                    session digest and exact mailbox binding. Preserve
+                    exact replay and refuse stale or released grants.
+                  Evidence: the normal coordinator CLI accepted a checked
+                    pairing and preserved the original grant and check-in
+                    through exact retries. Read-only inspection preserved
+                    an older queue. Release, expiry, a changed pairing
+                    and stale cancellation left the successor untouched.
+                - ID: `PEER-COLLAB.6.6.1.2.2.3.2.2`
+                  Status: `pending` — dispatch one due check-in under the current grant and pairing.
+                  Owner: engineering, recurring coordinator and managed wake.
+                  Acceptance: independently dispatch a due, uncancelled
+                    check-in after revalidating its exact live authority.
+                    Preserve expiry and recovery without a duplicate wake.
             - ID: `PEER-COLLAB.6.6.1.2.2.4`
               Status: `done` — verified accepted intake replay after mailbox acknowledgement.
               Owner: engineering, REASONBRAID-REPAIR-2240 after clean `2d216c772`.
@@ -58955,7 +58974,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.2.2.3.2` | `pending` | Connect an exact coordinator grant to the authorized check-in route. |
+| 1 | `PEER-COLLAB.6.6.1.2.2.3.2.2` | `pending` | Dispatch one due coordinator check-in only under the current grant and pairing. |
+| 1ops104 | `PEER-COLLAB.6.6.1.2.2.3.2.1` | `done` | Armed, inspected and cancelled a durable check-in under the exact grant and saved pairing. |
 | 1ops103 | `PEER-COLLAB.7.3.1.9.7.4.4.8.2` | `done` | The named native canary owns exactly one live scope and kept the existing ready listener. |
 | 1ops102 | `PEER-COLLAB.7.3.1.9.7.4.4.8.1` | `done` | Adopted the existing live mailbox through one exact foreground scope, then retired the controller. |
 | 1ops101 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2` | `done` | Confirmed live repeat and continuation settlement, acknowledgments and an automatic return to work. |
@@ -108509,3 +108529,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native status, the single binding record and the watcher report agreed at 00:29:03 UTC. Worker PID `28076` and supervisor PID `28072` retained the ready stream. No other worktree entered the approved scope. Scoped rollback uses `unregister fleet` from the exact retained app.
 - [x] **LOCKSTEP** — CLI and deployment describe the live canary, first-start volume prompt, exact rollback and the remaining fleet scope.
 - Commit: REASONBRAID-REPAIR-2347 (leaf PEER-COLLAB.7.3.1.9.7.4.4.8.2).
+
+## Change record — PEER-COLLAB.6.6.1.2.2.3.2.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2348 | Bind one durable check-in to its exact coordinator grant
+- Behavior: The coordinator mailbox CLI can arm, inspect and cancel a check-in for one exact grant under its pinned origin and recipient. Arm requires a delivered current grant, an eligible paired native session and a time inside the original window. The queue retains the recipient binding and session digest in a grant-scoped record.
+- Limits: This slice persists the authorized times and cancellations. The next leaf owns actual native delivery of due check-ins. Scope changes and session rotations cannot overwrite the saved terms of a grant.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous local check-in record was independent of the authoritative grant. The coordinator already owns exact grant revisions and delivered notices, and the saved enrollment health API supplies the native session digest.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py --grant-check-in` passed. The CLI refused the wrong binding, a changed session, a time outside the grant and a released or expired grant. It preserved authorized arm, inspection, exact replay and cancellation.
+- [x] **NO REGRESSION** — Read-only inspection left a schema 10 queue byte-identical. An authorized write added the grant check-in table in place. Cancelling a prior grant left the successor's record armed and an exact retry kept cancellation in force.
+- [x] **LOCKSTEP** — The CLI chapter gives the exact schedule and cancellation commands, output states and pending native delivery scope.
+- Commit: REASONBRAID-REPAIR-2348 (leaf PEER-COLLAB.6.6.1.2.2.3.2.1).

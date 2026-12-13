@@ -17,8 +17,9 @@ import sys
 import time
 from uuid import UUID, uuid4
 
-from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_REPORTS_SCHEMA_VERSION, MAILBOX_REQUESTS_SCHEMA_VERSION,
-                             STATE_DIRECTORY, UNSAFE_PRESSURE, bind_mailbox_request, change_grant,
+from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_SCHEMA_VERSION, GRANT_REPORTS_SCHEMA_VERSION,
+                             MAILBOX_REQUESTS_SCHEMA_VERSION, STATE_DIRECTORY, UNSAFE_PRESSURE,
+                             bind_mailbox_request, change_grant,
                              coordinator_directory_fingerprint, coordinator_scope, coordinator_writer, describe,
                              enrolled_role, grant, grant_row, held_grants, identifier,
                              last_pressure, launch_recovery, managed_launch, native_boot_session, native_memory,
@@ -392,6 +393,88 @@ def grant_wake_report(current, notice_id, wake):
             "expected_end": current["expected_end"],
             "delivery": {"state": "confirmed" if notice_id is not None else "unconfirmed", "notice_message": notice_id},
             "wake": wake}
+
+
+def paired_check_in_session(executable, alias, recipient, env):
+    command = [str(executable), "mailbox", "listener", "health", "--expect-enrolled-session", f"--as={alias}"]
+    try:
+        result = subprocess.run(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=5, check=True)
+        report = json.loads(result.stdout, object_pairs_hook=unique_fields)
+        expectation = report["enrollment_expectation"]
+        session = expectation["session_digest"]
+        if (report["binding"] == recipient["binding"] and expectation["state"] == "verified"
+                and report["lifecycle"]["state"] == "clear" and report["native_pairing"]["state"] == "matching"
+                and re.fullmatch(r"[a-f0-9]{64}", session)):
+            return session
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        pass
+    raise ValueError("The exact recipient does not have a verified eligible native pairing.")
+
+
+def saved_check_in(db, grant_id):
+    if db.execute("PRAGMA user_version").fetchone()[0] < GRANT_CHECK_IN_SCHEMA_VERSION:
+        return None
+    return db.execute("SELECT * FROM grant_check_ins WHERE grant_id = ?", (grant_id,)).fetchone()
+
+
+def check_in_status(grant, check_in, now):
+    if check_in is None:
+        return {"grant_id": grant["grant_id"], "state": "unarmed"}
+    if check_in["cancelled"]:
+        state = "cancelled"
+    elif grant["released_at"] is not None:
+        state = "released"
+    elif now >= grant["expected_end"]:
+        state = "expired"
+    elif now >= check_in["due_at"]:
+        state = "due"
+    else:
+        state = "armed"
+    return {"grant_id": grant["grant_id"], "state": state,
+            "due_at": check_in["due_at"], "expires_at": grant["expected_end"]}
+
+
+def grant_check_in(args, state_directory, verify):
+    grant_id = args.arm_grant_check_in or args.cancel_grant_check_in or args.inspect_grant_check_in
+    change = args.inspect_grant_check_in is None
+    with (pinned_mailbox(args, "grant check-in") as (_, coordinator, _, check_coordinator),
+          pinned_recipient(args, coordinator, "grant check-in") as (executable, recipient, env, check_recipient)):
+        session = None
+        if args.arm_grant_check_in:
+            session = paired_check_in_session(executable, args.recipient_mailbox, recipient, env)
+        with queue_database(state_directory, change=change, check_identity=verify) as db:
+            active = grant_row(db, grant_id)
+            if active is None or active["role"] != recipient["role_id"]:
+                raise ValueError("The recipient does not match the exact host grant.")
+            if db.execute("PRAGMA user_version").fetchone()[0] < MAILBOX_REQUESTS_SCHEMA_VERSION:
+                raise ValueError("The exact host grant has no verified coordinator mailbox source.")
+            source = grant_source(db, active, coordinator, args.allow_role)
+            existing = saved_check_in(db, grant_id)
+            if existing is not None and existing["recipient_binding"] != recipient["binding"]:
+                raise ValueError("The check-in belongs to a different verified mailbox binding.")
+            check_coordinator()
+            check_recipient()
+            now = int(time.time())
+            if args.arm_grant_check_in:
+                due_at = args.check_in_at
+                if (active["released_at"] is not None or now >= active["expected_end"]
+                        or not active["granted_at"] <= due_at < active["expected_end"]
+                        or source["notice_message_id"] is None):
+                    raise ValueError("The check-in requires a current grant, a delivered notice, and a time inside the grant.")
+                if existing is None:
+                    if due_at < now:
+                        raise ValueError("An unarmed check-in cannot be scheduled in the past.")
+                    db.execute("INSERT INTO grant_check_ins (grant_id, recipient_binding, session_digest, due_at) "
+                               "VALUES (?, ?, ?, ?)", (grant_id, recipient["binding"], session, due_at))
+                elif (existing["session_digest"], existing["due_at"]) != (session, due_at):
+                    raise ValueError("The grant already has a check-in for different terms.")
+            elif args.cancel_grant_check_in:
+                if existing is None:
+                    raise ValueError("The exact grant has no check-in to cancel.")
+                if not existing["cancelled"]:
+                    db.execute("UPDATE grant_check_ins SET cancelled = 1 WHERE grant_id = ?", (grant_id,))
+            return check_in_status(active, saved_check_in(db, grant_id), now)
 
 
 def saved_completion(db, grant_id):
@@ -895,7 +978,7 @@ def watch_dispatcher(args, state_directory, read_memory, read_boot, ticks):
 
 
 def add_recipient_scope_options(parser):
-    parser.add_argument("--recipient-mailbox", help="saved recipient role name for the wake inspection")
+    parser.add_argument("--recipient-mailbox", help="saved role name for the verified recipient route")
     parser.add_argument("--recipient-state-dir", help="private recipient state relative to the checkout")
     parser.add_argument("--recipient-binding", type=binding_digest, help="verified recipient mailbox binding")
 
@@ -908,6 +991,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("--deliver-grant", type=identifier, help="deliver the exact current grant")
     operation.add_argument("--apply-report", type=message_id, help="apply an exact holder reply")
     operation.add_argument("--inspect-grant-wake", type=identifier, help="inspect delivery and wake state for an exact grant")
+    operation.add_argument("--arm-grant-check-in", type=identifier, help="arm a check-in for an exact current grant")
+    operation.add_argument("--cancel-grant-check-in", type=identifier, help="cancel the check-in for an exact grant")
+    operation.add_argument("--inspect-grant-check-in", type=identifier, help="inspect a check-in for an exact grant")
     operation.add_argument("--schedule-once", action="store_true", help="schedule and deliver at most one exact grant")
     operation.add_argument("--intake-once", action="store_true", help="apply and acknowledge one coordinator inbox page")
     operation.add_argument("--watch", action="store_true", help="run recurring intake and scheduling as one dispatcher")
@@ -927,15 +1013,19 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")
     parser.add_argument("--after", help="resume the coordinator inbox pass after this cursor")
+    parser.add_argument("--check-in-at", type=offset_timestamp, help="time of the check-in with an explicit UTC offset")
     args = parser.parse_args(argv)
     if not args.status and not all((args.mailbox, args.mailbox_state_dir, args.binding, args.allow_role)):
         parser.error("mailbox operations require --mailbox, --mailbox-state-dir, --binding and --allow-role")
     recipient_options = (args.recipient_mailbox, args.recipient_state_dir, args.recipient_binding)
     has_recipient_options = any(option is not None for option in recipient_options)
-    if (args.inspect_grant_wake or has_recipient_options) and not all(recipient_options):
-        parser.error("wake inspection requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
-    if not (args.inspect_grant_wake or args.watch or args.verify_scope) and has_recipient_options:
-        parser.error("recipient mailbox options require --inspect-grant-wake, --watch or --verify-scope")
+    check_in = args.arm_grant_check_in or args.cancel_grant_check_in or args.inspect_grant_check_in
+    if (args.inspect_grant_wake or check_in or has_recipient_options) and not all(recipient_options):
+        parser.error("recipient scope requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
+    if not (args.inspect_grant_wake or check_in or args.watch or args.verify_scope) and has_recipient_options:
+        parser.error("recipient mailbox options require wake inspection, grant check-in, --watch or --verify-scope")
+    if bool(args.arm_grant_check_in) != (args.check_in_at is not None):
+        parser.error("--arm-grant-check-in requires --check-in-at, which is only valid when arming")
     if args.ownership_state_dir is not None and not (args.watch or args.verify_scope):
         parser.error("--ownership-state-dir requires --watch or --verify-scope")
     if args.if_ownership_state is not None and args.ownership_state_dir is None:
@@ -969,6 +1059,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         elif args.inspect_grant_wake:
             with pin_queue_identity() as (verify, _):
                 result = inspect_grant_wake(args, args.state_dir, verify)
+        elif check_in:
+            with pin_queue_identity() as (verify, _):
+                result = grant_check_in(args, args.state_dir, verify)
         elif args.deliver_grant:
             result = deliver(args, args.state_dir)
         else:

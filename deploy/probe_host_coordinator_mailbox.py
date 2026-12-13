@@ -5,9 +5,11 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from contextlib import closing, contextmanager, ExitStack, nullcontext
+from contextlib import closing, contextmanager, ExitStack, nullcontext, redirect_stderr, redirect_stdout
+from datetime import datetime, timezone
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import StringIO
 from pathlib import Path
 import plistlib
 import re
@@ -18,11 +20,13 @@ from tempfile import mkdtemp
 from threading import Barrier, Event, Thread
 from time import monotonic_ns, time
 from types import SimpleNamespace
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from coordinate_host import (DATABASE, HELD, LAUNCH_RECOVERY_SCHEMA_VERSION, MAILBOX_REQUESTS,
-                             PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE, bind_mailbox_request, cancel,
+import coordinate_host_mailbox as adapter
+from coordinate_host import (DATABASE, HELD, LAUNCH_COMPLETION_SCHEMA_VERSION, LAUNCH_RECOVERY_SCHEMA_VERSION,
+                             MAILBOX_REQUESTS, PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE, bind_mailbox_request, cancel,
                              change_grant, clear_claim, coordinator_directory_fingerprint, describe_pressure,
                              grant, native_boot_session, pin_queue_identity, queue_database, record_pressure,
                              sample_host_memory, status, submit)
@@ -68,8 +72,111 @@ raise SystemExit(launcher.main(arguments,
 """
 
 
+def probe_grant_check_in(work):
+    queue = work.relative_to(ROOT).as_posix()
+    now = int(time())
+    coordinator = {"binding": "a" * 64, "role_id": f"rol_{uuid4()}", "tenant_id": f"ten_{uuid4()}",
+                   "server": "http://127.0.0.1:4310"}
+    holder = {**coordinator, "binding": "b" * 64, "role_id": f"rol_{uuid4()}"}
+    pairing = {"binding": holder["binding"], "enrollment_expectation": {
+        "state": "verified", "session_digest": "c" * 64}, "lifecycle": {"state": "clear"},
+        "native_pairing": {"state": "matching"}}
+    env = {"REASONBRAID_CLI_STATE": queue}
+    checks = []
+
+    @contextmanager
+    def mailbox_scope(args, operation, *, mailbox_kind="coordinator"):
+        expected = holder if mailbox_kind == "recipient" else coordinator
+        if args.binding != expected["binding"]:
+            raise ValueError(f"The saved {mailbox_kind} mailbox does not match the pinned binding.")
+        yield Path("rb"), expected, env, lambda: checks.append(mailbox_kind)
+
+    def cli_health(command, **options):
+        require(command[1:5] == ["mailbox", "listener", "health", "--expect-enrolled-session"],
+                "The coordinator did not inspect the enrolled native pairing.")
+        require(options["env"] == env, "The coordinator used a different saved recipient store.")
+        return SimpleNamespace(stdout=json.dumps(pairing))
+
+    def issue(at):
+        request = SimpleNamespace(request_id=str(uuid4()), role=holder["role_id"],
+                                  duration_seconds=180, peak_bytes=2**20, earliest=0, pausable=True, shared=False)
+        with queue_database(queue, change=True, create=True) as db:
+            submit(db, request, at)
+            bind_mailbox_request(db, request.request_id, f"msg_{uuid4().hex}", coordinator)
+            decision = grant(db, 86, at, lambda: Memory(16 * 1024**3, 8 * 1024**3, "fixture"), lambda: at)
+            require(decision["decision"] == "granted", "The fixture failed to issue a grant.")
+            db.execute("UPDATE mailbox_requests SET notice_message_id = ? WHERE request_id = ?",
+                       (f"msg_{uuid4().hex}", request.request_id))
+        return decision["request"]["grant_id"]
+
+    def invoke(*args, expected_error=None, recipient_binding=holder["binding"]):
+        command = ["--mailbox", "coordinator", "--mailbox-state-dir", queue, "--binding", coordinator["binding"],
+                   "--allow-role", holder["role_id"], "--recipient-mailbox", "peer", "--recipient-state-dir", queue,
+                   "--recipient-binding", recipient_binding, *args]
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as error:
+            try:
+                status = adapter.main(command, state_directory=queue)
+            except SystemExit as failure:
+                require(expected_error is not None and failure.code == 2 and expected_error in error.getvalue(),
+                        error.getvalue())
+                return
+        require(expected_error is None and status == 0, "The command should have refused.")
+        return json.loads(out.getvalue())
+
+    def clock_at(value):
+        return datetime.fromtimestamp(value, timezone.utc).isoformat()
+
+    first = issue(now)
+    with closing(sqlite3.connect(work / DATABASE)) as db, db:
+        db.execute("DROP TABLE grant_check_ins")
+        db.execute(f"PRAGMA user_version = {LAUNCH_COMPLETION_SCHEMA_VERSION}")
+    prior = (work / DATABASE).read_bytes()
+    due = clock_at(now + 50)
+    child = SimpleNamespace(run=cli_health, DEVNULL=subprocess.DEVNULL, SubprocessError=subprocess.SubprocessError)
+    with patch.object(adapter, "pinned_mailbox", mailbox_scope), patch.object(adapter, "subprocess", child):
+        require(invoke("--inspect-grant-check-in", first)["state"] == "unarmed"
+                and (work / DATABASE).read_bytes() == prior, "Read-only inspection migrated the queue.")
+        pairing["native_pairing"]["state"] = "different"
+        invoke("--arm-grant-check-in", first, "--check-in-at", due, expected_error="eligible native pairing")
+        pairing["native_pairing"]["state"] = "matching"
+        invoke("--arm-grant-check-in", first, "--check-in-at", clock_at(now + 180),
+               expected_error="time inside the grant")
+        armed = invoke("--arm-grant-check-in", first, "--check-in-at", due)
+        require(armed == {"grant_id": first, "state": "armed", "due_at": now + 50, "expires_at": now + 180},
+                "The check-in did not keep the exact grant window.")
+        require(invoke("--arm-grant-check-in", first, "--check-in-at", due) == armed
+                and invoke("--inspect-grant-check-in", first) == armed, "Exact retry changed the check-in.")
+        invoke("--inspect-grant-check-in", first, recipient_binding="d" * 64,
+               expected_error="pinned binding")
+        pairing["enrollment_expectation"]["session_digest"] = "d" * 64
+        invoke("--arm-grant-check-in", first, "--check-in-at", due, expected_error="different terms")
+        pairing["enrollment_expectation"]["session_digest"] = "c" * 64
+        with queue_database(queue, change=True) as db:
+            change_grant(db, "release", first, now + 5)
+        require(invoke("--inspect-grant-check-in", first)["state"] == "released", "Release left a check-in eligible.")
+        invoke("--arm-grant-check-in", first, "--check-in-at", due, expected_error="requires a current grant")
+        second = issue(now + 5)
+        require(invoke("--arm-grant-check-in", second, "--check-in-at", due)["state"] == "armed",
+                "The released grant prevented a new check-in.")
+        with patch.object(adapter, "time", SimpleNamespace(time=lambda: now + 185)):
+            require(invoke("--inspect-grant-check-in", second)["state"] == "expired",
+                    "The check-in remained eligible at the end of its grant.")
+            invoke("--arm-grant-check-in", second, "--check-in-at", due,
+                   expected_error="requires a current grant")
+        require(invoke("--cancel-grant-check-in", first)["state"] == "cancelled"
+                and invoke("--inspect-grant-check-in", second)["state"] == "armed",
+                "A previous grant cancellation affected its successor.")
+        cancelled = invoke("--cancel-grant-check-in", second)
+        require(invoke("--arm-grant-check-in", second, "--check-in-at", due) == cancelled
+                and invoke("--cancel-grant-check-in", second) == cancelled,
+                "A cancelled check-in was rearmed or changed on retry.")
+    require("coordinator" in checks and "recipient" in checks, "Both mailbox bindings must be rechecked.")
+    print("GRANT-CHECK-IN: durable exact arm, pairing fence, legacy read, release and cancellation passed.")
+
+
 def restore_single_grant_schema(path, version):
     with closing(sqlite3.connect(path)) as db, db:
+        db.execute("DROP TABLE grant_check_ins")
         db.execute("DROP TABLE launch_recovery")
         db.execute("DROP TABLE managed_launch")
         db.execute("DROP TABLE protected_turn")
@@ -1025,6 +1132,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                             child.wait(timeout=5)
 
             with closing(sqlite3.connect(departure_queue / DATABASE)) as db, db:
+                db.execute("DROP TABLE grant_check_ins")
                 db.execute("ALTER TABLE launch_recovery DROP COLUMN exit_code")
                 db.execute(f"PRAGMA user_version = {LAUNCH_RECOVERY_SCHEMA_VERSION}")
             with queue_database(ack_queue, change=False) as db:
@@ -1528,11 +1636,16 @@ if __name__ == "__main__":
                       help="qualify a separate registered mailbox publisher with the registered dispatcher")
     mode.add_argument("--foreground-owner-registry", action="store_true",
                       help="qualify the same runtime handoff without login registration")
+    mode.add_argument("--grant-check-in", action="store_true", help="qualify the exact stored grant check-in")
     args = parser.parse_args()
     registered = args.reconcile_native_dispatcher or args.native_owner_registry
     if (args.native_dispatcher or registered or args.foreground_owner_registry) and sys.platform != "darwin":
         parser.error("The native dispatcher probe requires macOS.")
     os.umask(0o077)
-    probe(Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target"))),
-          args.native_dispatcher or registered or args.foreground_owner_registry, registered_dispatcher=registered,
-          live_owner=args.native_owner_registry or args.foreground_owner_registry, foreground=args.foreground_owner_registry)
+    work = Path(mkdtemp(prefix="host-coordinator-mailbox.", dir=local_directory(ROOT, "target")))
+    if args.grant_check_in:
+        probe_grant_check_in(work)
+    else:
+        probe(work, args.native_dispatcher or registered or args.foreground_owner_registry,
+              registered_dispatcher=registered, live_owner=args.native_owner_registry or args.foreground_owner_registry,
+              foreground=args.foreground_owner_registry)

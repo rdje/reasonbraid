@@ -4830,7 +4830,33 @@ acknowledgement or a later grant. A second report cannot replace the first,
 and a late reply cannot act on a newer holder. If the dispatcher already
 released the grant after verified completion, it records a valid linked
 reply against the original released grant and preserves its timestamps.
-Qualified check-ins for queue grants remain in development.
+
+#### Schedule a check-in for an exact grant
+
+The coordinator can save a check-in time for a delivered grant whose
+holder has a verified mailbox binding and an eligible paired native
+session. Use the same coordinator queue and mailbox scope used to
+deliver the grant. Specify a time with an explicit UTC offset before the
+grant expires.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --arm-grant-check-in "$GRANT_ID" \
+  --check-in-at "$CHECK_IN_TIME" \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$COORDINATOR_BINDING" --allow-role "$PEER_ROLE_ID" \
+  --recipient-mailbox "$PEER_MAILBOX" --recipient-state-dir "$PEER_STATE_DIR" \
+  --recipient-binding "$PEER_BINDING"
+```
+
+Use the same scopes with `--inspect-grant-check-in "$GRANT_ID"` or
+`--cancel-grant-check-in "$GRANT_ID"` and omit `--check-in-at`. Exact
+replay preserves the saved schedule. A different time or paired session
+for an armed grant requires a new grant revision. Replaying a cancelled
+check-in leaves it cancelled, and its cancellation leaves a successor
+grant untouched. Inspection reports the check-in time, grant expiration,
+and one of `unarmed`, `armed`, `due`, `expired`, `released` or
+`cancelled`. The time fields use UTC Unix seconds. Delivery of due grant
+check-ins through the coordinator remains pending.
 
 #### Apply and acknowledge a coordinator inbox page
 

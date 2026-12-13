@@ -4834,9 +4834,26 @@ replay preserves the saved schedule. A different time or paired session
 for an armed grant requires a new grant revision. Replaying a cancelled
 check-in leaves it cancelled, and its cancellation leaves a successor
 grant untouched. Inspection reports the check-in time, grant expiration,
-and one of `unarmed`, `armed`, `due`, `expired`, `released` or
-`cancelled`. The time fields use UTC Unix seconds. Delivery of due grant
-check-ins through the coordinator remains pending.
+and one of `unarmed`, `armed`, `due`, `delivered`, `expired`,
+`released` or `cancelled`. The time fields use UTC Unix seconds.
+An accepted delivery includes `delivery_message_id`, which remains
+available after release or expiry.
+
+Run the recurring dispatcher with the coordinator and recipient
+options above. Replace `--arm-grant-check-in "$GRANT_ID"` and
+`--check-in-at "$CHECK_IN_TIME"` with `--watch`. Each pass can send
+one due reminder for that configured recipient. The dispatcher checks the
+exact grant, recipient binding and current native session before sending.
+Cancellation and expiry close the schedule. If the send times out, the
+next eligible pass retries with the same message key.
+
+The dispatch status record includes `grant_check_in` for the configured
+recipient. A held report identifies a pairing change, unavailable pairing
+or unavailable coordinator inbox. An unconfirmed report means the
+dispatcher still needs the send receipt. A delivered report confirms
+the server queued the reminder. The existing managed wake observation
+reports what the listener and harness did with it. Starting work still
+requires the current grant and the normal launcher checks.
 
 #### Apply and acknowledge a coordinator inbox page
 

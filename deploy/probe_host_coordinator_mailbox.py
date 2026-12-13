@@ -25,12 +25,12 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import coordinate_host_mailbox as adapter
-from coordinate_host import (DATABASE, HELD, LAUNCH_COMPLETION_SCHEMA_VERSION, LAUNCH_RECOVERY_SCHEMA_VERSION,
+from coordinate_host import (DATABASE, GRANT_CHECK_IN_SCHEMA_VERSION, HELD, LAUNCH_COMPLETION_SCHEMA_VERSION, LAUNCH_RECOVERY_SCHEMA_VERSION,
                              MAILBOX_REQUESTS, PRESSURE_MAX_GAP_SECONDS, SCHEMA_VERSION, TABLE, bind_mailbox_request, cancel,
                              change_grant, clear_claim, coordinator_directory_fingerprint, describe_pressure,
                              grant, native_boot_session, pin_queue_identity, queue_database, record_pressure,
                              sample_host_memory, status, submit)
-from coordinate_host_mailbox import GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
+from coordinate_host_mailbox import CHECK_IN_TYPE, GRANT_TYPE, REPORT_TYPE, REQUEST_TYPE, request_terms
 from guard_startup_diagnostic import Memory
 from mailbox_host_ownership import (WAKE_OBSERVATION_MAX_AGE_SECONDS, hold_mailbox_claim, locked_owner_record,
                                     open_ownership_store, publish_owned_wake, wake_observation_name)
@@ -83,6 +83,9 @@ def probe_grant_check_in(work):
         "native_pairing": {"state": "matching"}}
     env = {"REASONBRAID_CLI_STATE": queue}
     checks = []
+    sent = {}
+    attempts = []
+    after_health = None
 
     @contextmanager
     def mailbox_scope(args, operation, *, mailbox_kind="coordinator"):
@@ -91,11 +94,25 @@ def probe_grant_check_in(work):
             raise ValueError(f"The saved {mailbox_kind} mailbox does not match the pinned binding.")
         yield Path("rb"), expected, env, lambda: checks.append(mailbox_kind)
 
-    def cli_health(command, **options):
-        require(command[1:5] == ["mailbox", "listener", "health", "--expect-enrolled-session"],
-                "The coordinator did not inspect the enrolled native pairing.")
+    def mailbox_cli(command, **options):
         require(options["env"] == env, "The coordinator used a different saved recipient store.")
-        return SimpleNamespace(stdout=json.dumps(pairing))
+        if command[1:5] == ["mailbox", "listener", "health", "--expect-enrolled-session"]:
+            if after_health is not None:
+                after_health()
+            return SimpleNamespace(stdout=json.dumps(pairing))
+        require(command[1:4] == ["mailbox", "send", holder["role_id"]],
+                "The coordinator did not send through the exact recipient route.")
+        key = next(value.removeprefix("--idempotency-key=") for value in command
+                   if value.startswith("--idempotency-key="))
+        body = json.loads(options["input"])
+        attempts.append((key, body))
+        if key not in sent:
+            sent[key] = f"msg_{uuid4().hex}"
+            raise subprocess.TimeoutExpired(command, options["timeout"])
+        return SimpleNamespace(returncode=0, stdout=json.dumps({
+            "message_id": sent[key], "sender_id": coordinator["role_id"], "recipient_role": holder["role_id"],
+            "kind": "other", "reply_to": None, "replayed": True,
+        }))
 
     def issue(at):
         request = SimpleNamespace(request_id=str(uuid4()), role=holder["role_id"],
@@ -126,13 +143,30 @@ def probe_grant_check_in(work):
     def clock_at(value):
         return datetime.fromtimestamp(value, timezone.utc).isoformat()
 
+    def one_dispatch(at, *, inbox_error=None):
+        args = SimpleNamespace(max_used_percent=None, if_queue=None, mailbox="coordinator", mailbox_state_dir=queue,
+                               binding=coordinator["binding"], allow_role=[holder["role_id"]], rb_path=None,
+                               recipient_mailbox="peer", recipient_state_dir=queue, recipient_binding=holder["binding"],
+                               ownership_state_dir=None)
+        published = []
+        intake = {"next": None}
+        with (patch.object(adapter, "time", SimpleNamespace(time=lambda: at)),
+              patch.object(adapter, "intake_once", return_value=intake, side_effect=inbox_error),
+              patch.object(adapter, "schedule_once", return_value={"decision": "idle"}),
+              patch.object(adapter, "dispatch_grant_wake", return_value={"state": "observed"}),
+              patch.object(adapter, "publish_dispatch_status", side_effect=lambda _, __, row: published.append(row)),
+              redirect_stdout(StringIO())):
+            adapter.dispatch(args, queue, None, lambda: "fixture", lambda: at, lambda: bool(published))
+        require(len(published) == 1, "The dispatcher did not publish its check-in decision.")
+        return published[0]["grant_check_in"]
+
     first = issue(now)
     with closing(sqlite3.connect(work / DATABASE)) as db, db:
         db.execute("DROP TABLE grant_check_ins")
         db.execute(f"PRAGMA user_version = {LAUNCH_COMPLETION_SCHEMA_VERSION}")
     prior = (work / DATABASE).read_bytes()
     due = clock_at(now + 50)
-    child = SimpleNamespace(run=cli_health, DEVNULL=subprocess.DEVNULL, SubprocessError=subprocess.SubprocessError)
+    child = SimpleNamespace(run=mailbox_cli, DEVNULL=subprocess.DEVNULL, SubprocessError=subprocess.SubprocessError)
     with patch.object(adapter, "pinned_mailbox", mailbox_scope), patch.object(adapter, "subprocess", child):
         require(invoke("--inspect-grant-check-in", first)["state"] == "unarmed"
                 and (work / DATABASE).read_bytes() == prior, "Read-only inspection migrated the queue.")
@@ -170,8 +204,69 @@ def probe_grant_check_in(work):
         require(invoke("--arm-grant-check-in", second, "--check-in-at", due) == cancelled
                 and invoke("--cancel-grant-check-in", second) == cancelled,
                 "A cancelled check-in was rearmed or changed on retry.")
+        require(one_dispatch(now + 50)["state"] == "no_due_check_in" and not attempts,
+                "A released or cancelled schedule was sent.")
+        with queue_database(queue, change=True) as db:
+            change_grant(db, "release", second, now + 6)
+        third = issue(now + 7)
+        require(invoke("--arm-grant-check-in", third, "--check-in-at", due)["state"] == "armed",
+                "The check-in was not scheduled for delivery.")
+        with closing(sqlite3.connect(work / DATABASE)) as db, db:
+            db.execute("DROP INDEX one_grant_check_in_delivery")
+            db.execute("ALTER TABLE grant_check_ins DROP COLUMN delivery_message_id")
+            db.execute(f"PRAGMA user_version = {GRANT_CHECK_IN_SCHEMA_VERSION}")
+        legacy = (work / DATABASE).read_bytes()
+        require(one_dispatch(now + 49)["state"] == "no_due_check_in" and not attempts
+                and (work / DATABASE).read_bytes() == legacy, "An early pass delivered or migrated an armed check-in.")
+        pairing["native_pairing"]["state"] = "different"
+        require(one_dispatch(now + 50) == {"state": "held", "reason": "pairing_unavailable", "grant_id": third}
+                and not attempts, "The dispatcher sent through an unavailable pairing.")
+        pairing["native_pairing"]["state"] = "matching"
+        pairing["enrollment_expectation"]["session_digest"] = "d" * 64
+        require(one_dispatch(now + 50) == {"state": "held", "reason": "pairing_changed", "grant_id": third}
+                and not attempts, "The dispatcher sent to a different paired session.")
+        pairing["enrollment_expectation"]["session_digest"] = "c" * 64
+        require(one_dispatch(now + 50, inbox_error=ValueError("inbox unavailable"))
+                == {"state": "held", "reason": "inbox_unavailable"} and not attempts,
+                "The dispatcher sent while it could not read coordinator reports.")
+        require(one_dispatch(now + 50) == {"state": "unconfirmed", "grant_id": third}
+                and len(attempts) == 1, "The dispatcher claimed a timed-out delivery was confirmed.")
+        delivered = one_dispatch(now + 51)
+        require(delivered["state"] == "delivered" and delivered["delivery_message_id"] == next(iter(sent.values()))
+                and len(attempts) == 2 and attempts[0] == attempts[1] and len(sent) == 1,
+                "Restarted delivery changed the exact message or created a duplicate.")
+        key, body = attempts[0]
+        require(key == f"host-check-in-v1-{third}" and body["type"] == CHECK_IN_TYPE
+                and body["grant_id"] == third and body["due_at"] == now + 50 and body["expires_at"] == now + 187,
+                "The reminder did not carry its exact grant and expiry.")
+        require(invoke("--inspect-grant-check-in", third) == delivered
+                and one_dispatch(now + 52)["state"] == "no_due_check_in" and len(attempts) == 2,
+                "The dispatcher repeated an already confirmed delivery.")
+        with queue_database(queue, change=True) as db:
+            change_grant(db, "release", third, now + 52)
+        final = invoke("--inspect-grant-check-in", third)
+        require(final["state"] == "released" and final["delivery_message_id"] == delivered["delivery_message_id"],
+                "Release lost the confirmed check-in receipt.")
+        fourth = issue(now + 53)
+        require(invoke("--arm-grant-check-in", fourth, "--check-in-at", clock_at(now + 55))["state"] == "armed",
+                "The expiry control could not schedule its check-in.")
+        require(one_dispatch(now + 233)["state"] == "no_due_check_in" and len(attempts) == 2,
+                "The dispatcher sent a check-in at its grant expiry.")
+        with queue_database(queue, change=True) as db:
+            change_grant(db, "release", fourth, now + 233)
+        fifth = issue(now + 235)
+        require(invoke("--arm-grant-check-in", fifth, "--check-in-at", clock_at(now + 240))["state"] == "armed",
+                "The cancellation race control could not schedule its check-in.")
+
+        def cancel_after_observation():
+            with queue_database(queue, change=True) as db:
+                db.execute("UPDATE grant_check_ins SET cancelled = 1 WHERE grant_id = ?", (fifth,))
+
+        after_health = cancel_after_observation
+        require(one_dispatch(now + 240)["state"] == "no_due_check_in" and len(attempts) == 2,
+                "The dispatcher sent after a cancellation raced its pairing read.")
     require("coordinator" in checks and "recipient" in checks, "Both mailbox bindings must be rechecked.")
-    print("GRANT-CHECK-IN: durable exact arm, pairing fence, legacy read, release and cancellation passed.")
+    print("GRANT-CHECK-IN: exact schedule, due dispatch, pairing fence, timeout replay, expiry and cancellation passed.")
 
 
 def restore_single_grant_schema(path, version):

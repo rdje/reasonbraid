@@ -33,7 +33,8 @@ MANAGED_LAUNCH_SCHEMA_VERSION = 8
 LAUNCH_RECOVERY_SCHEMA_VERSION = 9
 LAUNCH_COMPLETION_SCHEMA_VERSION = 10
 GRANT_CHECK_IN_SCHEMA_VERSION = 11
-SCHEMA_VERSION = GRANT_CHECK_IN_SCHEMA_VERSION
+GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION = 12
+SCHEMA_VERSION = GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -300,6 +301,10 @@ def queue_database(state_dir, *, change, create=False, initialize=False, expecte
                                 db.execute("ALTER TABLE launch_recovery ADD COLUMN exit_code INTEGER")
                             if version < GRANT_CHECK_IN_SCHEMA_VERSION:
                                 db.execute(GRANT_CHECK_INS)
+                            if version < GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION:
+                                db.execute("ALTER TABLE grant_check_ins ADD COLUMN delivery_message_id TEXT")
+                                db.execute("CREATE UNIQUE INDEX one_grant_check_in_delivery "
+                                           "ON grant_check_ins(delivery_message_id) WHERE delivery_message_id IS NOT NULL")
                             version = SCHEMA_VERSION
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")

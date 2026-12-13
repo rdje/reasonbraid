@@ -17,7 +17,8 @@ import sys
 import time
 from uuid import UUID, uuid4
 
-from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_SCHEMA_VERSION, GRANT_REPORTS_SCHEMA_VERSION,
+from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION,
+                             GRANT_CHECK_IN_SCHEMA_VERSION, GRANT_REPORTS_SCHEMA_VERSION,
                              MAILBOX_REQUESTS_SCHEMA_VERSION, STATE_DIRECTORY, UNSAFE_PRESSURE,
                              bind_mailbox_request, change_grant,
                              coordinator_directory_fingerprint, coordinator_scope, coordinator_writer, describe,
@@ -34,6 +35,7 @@ from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
 GRANT_TYPE = "reasonbraid.host.grant.v1"
 REPORT_TYPE = "reasonbraid.host.report.v1"
+CHECK_IN_TYPE = "reasonbraid.host.check-in.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
 OPTIONAL_FIELDS = {"earliest", "pausable", "shared"}
 INBOX_PASS_SECONDS = 15
@@ -260,6 +262,19 @@ def admit(args, state_directory):
     return result
 
 
+def send_coordinator_message(executable, authority, role, key, body, env, timeout):
+    command = [str(executable), "mailbox", "send", role, f"--as={authority['role_id']}",
+               f"--server={authority['server']}", "--kind=other", f"--idempotency-key={key}", "--json"]
+    result = subprocess.run(command, cwd=ROOT, env=env, input=json.dumps(body, sort_keys=True),
+                            capture_output=True, text=True, timeout=timeout)
+    receipt = json.loads(result.stdout, object_pairs_hook=unique_fields) if result.returncode == 0 else None
+    if (not isinstance(receipt, dict) or receipt.get("sender_id") != authority["role_id"]
+            or receipt.get("recipient_role") != role or receipt.get("kind") != "other"
+            or "reply_to" not in receipt or receipt["reply_to"] is not None):
+        raise ValueError("The receipt did not match the coordinator message.")
+    return message_id(receipt.get("message_id")), receipt.get("replayed") is True
+
+
 def send_grant(executable, authority, active, source_message, env):
     remaining = active["expected_end"] - time.time()
     if remaining <= 0:
@@ -272,17 +287,9 @@ def send_grant(executable, authority, active, source_message, env):
     admission = json.loads(active["admission"])
     if requires_trusted_start(admission):
         body["trusted_launcher_required"] = True
-    command = [str(executable), "mailbox", "send", active["role"], f"--as={authority['role_id']}",
-               f"--server={authority['server']}", "--kind=other", f"--idempotency-key=host-grant-v1-{grant_id}", "--json"]
     try:
-        result = subprocess.run(command, cwd=ROOT, env=env, input=json.dumps(body, sort_keys=True),
-                                capture_output=True, text=True, timeout=min(remaining, 10))
-        receipt = json.loads(result.stdout, object_pairs_hook=unique_fields) if result.returncode == 0 else None
-        if (not isinstance(receipt, dict) or receipt.get("sender_id") != authority["role_id"]
-                or receipt.get("recipient_role") != active["role"] or receipt.get("kind") != "other"
-                or "reply_to" not in receipt or receipt["reply_to"] is not None):
-            raise ValueError("The receipt did not match the grant notice.")
-        return message_id(receipt.get("message_id")), receipt.get("replayed") is True
+        return send_coordinator_message(executable, authority, active["role"], f"host-grant-v1-{grant_id}",
+                                        body, env, min(remaining, 10))
     except (OSError, ValueError, argparse.ArgumentTypeError, subprocess.SubprocessError) as error:
         raise ValueError("Grant notice delivery is unconfirmed. Retry the same grant.") from error
 
@@ -421,18 +428,24 @@ def saved_check_in(db, grant_id):
 def check_in_status(grant, check_in, now):
     if check_in is None:
         return {"grant_id": grant["grant_id"], "state": "unarmed"}
+    delivery = dict(check_in).get("delivery_message_id")
     if check_in["cancelled"]:
         state = "cancelled"
     elif grant["released_at"] is not None:
         state = "released"
     elif now >= grant["expected_end"]:
         state = "expired"
+    elif delivery is not None:
+        state = "delivered"
     elif now >= check_in["due_at"]:
         state = "due"
     else:
         state = "armed"
-    return {"grant_id": grant["grant_id"], "state": state,
-            "due_at": check_in["due_at"], "expires_at": grant["expected_end"]}
+    report = {"grant_id": grant["grant_id"], "state": state,
+              "due_at": check_in["due_at"], "expires_at": grant["expected_end"]}
+    if delivery is not None:
+        report["delivery_message_id"] = delivery
+    return report
 
 
 def grant_check_in(args, state_directory, verify):
@@ -475,6 +488,76 @@ def grant_check_in(args, state_directory, verify):
                 if not existing["cancelled"]:
                     db.execute("UPDATE grant_check_ins SET cancelled = 1 WHERE grant_id = ?", (grant_id,))
             return check_in_status(active, saved_check_in(db, grant_id), now)
+
+
+def due_check_in(db, coordinator, recipient, now, *, session=None):
+    if db is None:
+        return None
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    if version < GRANT_CHECK_IN_SCHEMA_VERSION:
+        return None
+    where = [
+        "r.role = ?", "c.recipient_binding = ?", "s.mailbox_binding = ?", "s.coordinator_role = ?",
+        "s.tenant_id = ?", "s.notice_message_id IS NOT NULL", "r.released_at IS NULL",
+        "r.expected_end > ?", "c.due_at <= ?", "c.due_at >= r.granted_at", "c.cancelled = 0",
+    ]
+    parameters = [recipient["role_id"], recipient["binding"], coordinator["binding"], coordinator["role_id"],
+                  coordinator["tenant_id"], now, now]
+    if version >= GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION:
+        where.append("c.delivery_message_id IS NULL")
+    if session is not None:
+        where.append("c.session_digest = ?")
+        parameters.append(session)
+    return db.execute(
+        "SELECT c.* FROM grant_check_ins AS c JOIN requests AS r ON r.grant_id = c.grant_id "
+        "JOIN mailbox_requests AS s ON s.request_id = r.request_id "
+        "WHERE " + " AND ".join(where) + " ORDER BY c.due_at, r.position LIMIT 1", parameters,
+    ).fetchone()
+
+
+def dispatch_grant_check_in(args, state_directory, verify):
+    try:
+        with (pinned_mailbox(args, "grant check-in dispatch") as (sender, coordinator, sender_env, check_coordinator),
+              pinned_recipient(args, coordinator, "grant check-in dispatch") as (receiver, recipient, receiver_env,
+                                                                                 check_recipient)):
+            with queue_database(state_directory, change=False, check_identity=verify) as db:
+                pending = due_check_in(db, coordinator, recipient, int(time.time()))
+            if pending is None:
+                return {"state": "no_due_check_in"}
+            try:
+                session = paired_check_in_session(receiver, args.recipient_mailbox, recipient, receiver_env)
+            except ValueError:
+                return {"state": "held", "reason": "pairing_unavailable", "grant_id": pending["grant_id"]}
+            with queue_database(state_directory, change=True, check_identity=verify) as db:
+                current = due_check_in(db, coordinator, recipient, int(time.time()), session=session)
+                if current is None:
+                    changed = due_check_in(db, coordinator, recipient, int(time.time()))
+                    if changed is not None:
+                        return {"state": "held", "reason": "pairing_changed", "grant_id": changed["grant_id"]}
+                    return {"state": "no_due_check_in"}
+                grant_id = current["grant_id"]
+                grant = grant_row(db, grant_id)
+                source = grant_source(db, grant, coordinator, args.allow_role)
+                check_recipient()
+                check_coordinator()
+                remaining = grant["expected_end"] - time.time()
+                if remaining <= 0:
+                    return {"state": "no_due_check_in"}
+                body = {"type": CHECK_IN_TYPE, "grant_id": grant_id, "grant_notice": source["notice_message_id"],
+                        "due_at": current["due_at"], "expires_at": grant["expected_end"]}
+                try:
+                    delivery, _ = send_coordinator_message(sender, coordinator, recipient["role_id"],
+                                                           f"host-check-in-v1-{grant_id}", body, sender_env,
+                                                           min(remaining, 5))
+                    check_coordinator()
+                    check_recipient()
+                except OPERATION_ERRORS:
+                    return {"state": "unconfirmed", "grant_id": grant_id}
+                db.execute("UPDATE grant_check_ins SET delivery_message_id = ? WHERE grant_id = ?",
+                           (delivery, grant_id))
+                return check_in_status(grant, saved_check_in(db, grant_id), int(time.time()))
+    except OPERATION_ERRORS:
+        return {"state": "unavailable"}
 
 
 def saved_completion(db, grant_id):
@@ -948,6 +1031,11 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
             result = {"state_dir": scope, "mailbox": args.mailbox, "intake": intake, "scheduling": scheduling}
             if args.recipient_mailbox is not None:
                 result["grant_wake"] = dispatch_grant_wake(args, scope, verify)
+                if not stopping():
+                    result["grant_check_in"] = (
+                        {"state": "held", "reason": "inbox_unavailable"} if "error" in intake
+                        else dispatch_grant_check_in(args, scope, verify)
+                    )
             if args.ownership_state_dir is not None:
                 result["grant_wake_observations"] = dispatch_registry_wake(args, scope, verify, boot, ticks)
             require_writer()
@@ -1021,7 +1109,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     has_recipient_options = any(option is not None for option in recipient_options)
     check_in = args.arm_grant_check_in or args.cancel_grant_check_in or args.inspect_grant_check_in
     if (args.inspect_grant_wake or check_in or has_recipient_options) and not all(recipient_options):
-        parser.error("recipient scope requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
+        operation_name = "grant check-in" if check_in else "wake inspection"
+        parser.error(f"{operation_name} requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
     if not (args.inspect_grant_wake or check_in or args.watch or args.verify_scope) and has_recipient_options:
         parser.error("recipient mailbox options require wake inspection, grant check-in, --watch or --verify-scope")
     if bool(args.arm_grant_check_in) != (args.check_in_at is not None):

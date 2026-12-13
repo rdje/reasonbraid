@@ -55507,7 +55507,7 @@ silently promoted.
                   Claude Code 2.1.335 first-enrollment wake passed. Shared
                   activation remains in the parent.
                 - ID: `PEER-COLLAB.7.3.1.9.7.3.2.1`
-                  Status: `done` — verify the rebuilt Claude Code first owner and stock first wake.
+                  Status: `done` — verified the rebuilt Claude Code first owner and stock first wake. Fixture teardown remains in `.7.3.1.9.7.3.2.1.2`.
                   Owner: engineering, REASONBRAID-REPAIR-2141 after clean `e14a919ff`.
                   Acceptance: exercise the linked first owner and
                     revocation control. Use a fresh stock enrollment and
@@ -55518,6 +55518,26 @@ silently promoted.
                     and distinguished invalid grant data from an absent
                     file. The stock probe completed the first eligible
                     wake with the enrolled owner and listener.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.3.2.1.1`
+                    Status: `done` — retire one detached Claude fixture owner.
+                    Owner: engineering, REASONBRAID-REPAIR-2374 after clean `b0eb2ed89`.
+                    Reproduction: the handoff census found the December 10
+                      fixture's detached recovery owner, headless session and
+                      activity follower. The exact fixture listener and its
+                      loopback provider were already absent. Its local grant
+                      was inactive while the native owner remained running.
+                    Acceptance: verify the exact private fixture and process
+                      identities, retire only those processes, and confirm the
+                      shared watcher and service retain their prior ownership.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.3.2.1.2`
+                    Status: `pending` — close detached native children in Claude fixture teardown.
+                    Owner: engineering, test fixture lifecycle before further stock trials.
+                    Impact: an isolated trial can keep a detached recovery
+                      owner alive after its listener and provider close.
+                    Acceptance: reproduce teardown with a detached owner and
+                      close the exact process family in success and failure
+                      paths. Retain normal independent native ownership in
+                      the live product. Verify through the existing probe.
               - ID: `PEER-COLLAB.7.3.1.9.7.3.3`
                 Status: `done` — qualify the rebuilt Kimi Code enrollment path.
                 Owner: engineering, coordinated compiler window.
@@ -59325,6 +59345,8 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
+| 1ops126 | `PEER-COLLAB.7.3.1.9.7.3.2.1.1` | `done` | Verified and retired the exact detached native owner in the expired Claude fixture. |
+| 1ops127 | `PEER-COLLAB.7.3.1.9.7.3.2.1.2` | `pending` | Prevent detached native owners from surviving the disposable Claude probe. |
 | 1ops125 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3` | `done` | Verified reuse of the unchanged original host app across preparation retries. |
 | 1mail | `PEER-COLLAB.7.1.3.6` | `done` | Verified private exact direct-send recovery across repeated receipt loss and peer rename. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
@@ -109245,3 +109267,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The focused check refused a changed cap, an absolute argument, a copied bundle and a tampered signature. Reuse refused the earlier signed watcher after its exact worktree approval had been retired. Opening the fixed app name through its verified parent preserves the private store's component rules for caller-supplied paths.
 - [x] **LOCKSTEP** — Add the same-app preparation procedure and the scope of native consent to the deployment chapter.
 - Commit: REASONBRAID-REPAIR-2373 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.2.1.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2374 | Retire the exact expired Claude fixture owner
+- Behavior: Retired the detached owner, native Claude process and activity follower from the December 10 isolated trial. The native process exits independently of the mailbox listener.
+- Limits: Remediation of one exact past fixture. Automatic teardown coverage is scheduled in `PEER-COLLAB.7.3.1.9.7.3.2.1.2`. Shared services and other worktrees remained in service.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The census found a reparented `claude-recover` wrapper, its native Claude child and an activity follower after the disposable listener and loopback provider had exited. The managed recovery wrapper uses a separate process group and retains native input through listener departure. The fixture teardown stops its foreground terminal and listener but does not own that detached group.
+- [x] **ADDRESSED / FOCUSED CHECK** — Match the three process arguments, parent and group relations, start times and private opened files. The saved scope's exact session and native PID matched the fixture record. Signal the exact follower and native process in that scope. All three original processes disappeared, and both test ports were absent. The native fixture owner recorded its unsuccessful exit with its grant inactive.
+- [x] **NO REGRESSION** — The separate shared ReasonBraid watcher reported ready before and after the operation on worker `28076`. The retained service answered `GET /v1/health` with HTTP 200 after cleanup.
+- [x] **LOCKSTEP** — Document independent wake and native ownership in the Claude Code harness chapter and track automated fixture teardown as the next executable slice.
+- Commit: REASONBRAID-REPAIR-2374 (leaf PEER-COLLAB.7.3.1.9.7.3.2.1.1).

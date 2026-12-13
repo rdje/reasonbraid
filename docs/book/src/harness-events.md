@@ -337,6 +337,13 @@ can bind the private grant before the first managed owner starts. The
 launcher uses that exact session UUID. Delivery readiness and the native
 owner's admission are reported independently.
 
+A recovered native session has an independent lifetime. In a December 10
+isolated test, the native owner and its activity follower stayed alive after
+the mailbox listener and synthetic provider had stopped. The saved grant
+was inactive when the test processes were found and retired. Use
+`rb mailbox listener status --harness --stream --owner` to see those states
+for the selected saved role.
+
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_managed_mailbox_wake.py
 ```

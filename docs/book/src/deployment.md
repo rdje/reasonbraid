@@ -401,7 +401,12 @@ enrollment. A one-entry approval catalog let the named controller adopt
 the existing ready listener and publish its scoped wake observation.
 Stopping the foreground controller left that listener running with the
 same owner. This run established the exact scope for the first production
-canary. Its native login registration remains pending.
+canary. The same signed app is now registered for that one enrollment.
+macOS prompted for removable-volume access on its first native start.
+After the access decision, launchd's fleet process acquired the exact
+registry lease, published a fresh wake observation and kept the existing
+ready mailbox worker. To roll back the canary, use `unregister fleet`
+from the original app. Wider fleet deployment remains pending.
 [Combined native fixture](#verify-the-named-host-services-together)
 
 #### Verify the named host services together

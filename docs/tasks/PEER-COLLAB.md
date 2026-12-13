@@ -57258,7 +57258,7 @@ silently promoted.
                     settlements through the same managed worker, native lease
                     return between wakes, and unchanged saved enrollment.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.8`
-                  Status: `active` — prepare the production watcher canary for ReasonBraid's exact enrollment.
+                  Status: `done` — verified production watcher custody for ReasonBraid's exact enrollment.
                   Owner: engineering, staged activation through the verified named host service.
                   Acceptance: establish the exact production role, service
                     build, saved store, approval catalog and listener owner
@@ -57282,11 +57282,17 @@ silently promoted.
                       teardown cleared the fleet lease and preserved the
                       listener. Native registration stayed absent.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.4.8.2`
-                    Status: `pending` — activate the single approved canary through its native login service.
-                    Owner: engineering, exact Service Management registration after foreground custody.
+                    Status: `done` — activated the single approved canary through its native login service.
+                    Owner: engineering, REASONBRAID-REPAIR-2347 after clean `63cd6f88e`.
                     Acceptance: establish native readiness and one exact
                       worker, with the original approval catalog and a
                       bounded registration check and rollback.
+                    Evidence: the named app registered one native fleet
+                      process. macOS requested removable-volume access for
+                      that exact app and the watcher subsequently obtained
+                      its private registry lease. It published fresh wake
+                      evidence for the original ready listener. The canary
+                      remains registered with one approved enrollment.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -58949,7 +58955,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.8.2` | `pending` | Qualify native registration of the exact one-role production canary after verified foreground custody. |
+| 1 | `PEER-COLLAB.6.6.1.2.2.3.2` | `pending` | Connect an exact coordinator grant to the authorized check-in route. |
+| 1ops103 | `PEER-COLLAB.7.3.1.9.7.4.4.8.2` | `done` | The named native canary owns exactly one live scope and kept the existing ready listener. |
 | 1ops102 | `PEER-COLLAB.7.3.1.9.7.4.4.8.1` | `done` | Adopted the existing live mailbox through one exact foreground scope, then retired the controller. |
 | 1ops101 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2` | `done` | Confirmed live repeat and continuation settlement, acknowledgments and an automatic return to work. |
 | 1ops100 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1` | `done` | Verified immutable event and timer outcomes and armed the revised watchdog. |
@@ -108490,3 +108497,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The exact mailbox worker, registration and binding matched before, during and after the foreground check. The original supervisor stayed live. The foreground controller exited successfully and released its fleet lease. The app returned `not_found` for native registration throughout.
 - [x] **LOCKSTEP** — The deployment chapter describes the live foreground check and keeps native canary registration pending.
 - Commit: REASONBRAID-REPAIR-2346 (leaf PEER-COLLAB.7.3.1.9.7.4.4.8.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.8.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2347 | Activate the exact native watcher canary
+- Behavior: The same signed app registered one foreground-qualified worktree through the macOS login service. It acquired its dedicated registry lease and published the current live wake observation while the original listener kept custody.
+- Limits: Exactly one existing ReasonBraid enrollment is active under this canary. Other peers, full host reboot and stock already-open Kimi terminal wake retain their own tasks.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first native process was running without a registry lease. A local process sample put it in the checkout-directory open, and the exact macOS privacy record showed a removable-volume prompt for this bundle. The operator reported a ReasonBraid Host pop-up. The native process proceeded after the recorded decision.
+- [x] **ADDRESSED / FOCUSED CHECK** — The signed app returned `enabled` from `register fleet`. `launchctl print` confirmed its exact native PID `17088`. `health fleet` reported one approved and one reachable scope with an active lease. Fresh reports recorded the role as owned, ready and publishing wake evidence by 00:27:52 UTC.
+- [x] **NO REGRESSION** — Native status, the single binding record and the watcher report agreed at 00:29:03 UTC. Worker PID `28076` and supervisor PID `28072` retained the ready stream. No other worktree entered the approved scope. Scoped rollback uses `unregister fleet` from the exact retained app.
+- [x] **LOCKSTEP** — CLI and deployment describe the live canary, first-start volume prompt, exact rollback and the remaining fleet scope.
+- Commit: REASONBRAID-REPAIR-2347 (leaf PEER-COLLAB.7.3.1.9.7.4.4.8.2).

@@ -2472,7 +2472,10 @@ follow their normal lifecycle. The isolated fixture retained an existing
 listener through watcher replacement and preserved its explicit stop through
 controller restart. The prepared ReasonBraid Host bundle also supports this
 controller. A combined macOS fixture verified native launch, restart and
-removal with one isolated worktree. Production activation remains pending.
+removal with one isolated worktree. The
+[production canary](deployment.md#prepare-the-named-macos-fleet-controller)
+is running for ReasonBraid's own enrollment and retains its original
+mailbox listener. Wider fleet activation remains pending.
 [Named macOS fleet controller](deployment.md#prepare-the-named-macos-fleet-controller)
 
 #### Start the fleet reconciler at macOS login

@@ -5280,7 +5280,20 @@ verification remain separate work.
 
 ## Node administration
 
-The node-side of the vertical slice is administered with one verb (`.1.2.1`):
+List the tenant's nodes with `rb node presence`. The text view shows the
+server's state, last observation, lease expiry, undelivered backlog and route.
+It also shows any hold or route refusal. An enrolled node without a recorded
+lease shows `unrecorded` for both dates. Add `--json` for the full listing or
+`--tenant` when the selected principal has no saved tenant.
+
+```bash
+rb node presence --as alice
+rb node presence --as alice --json
+```
+
+The presence listing requires `tenant_admin`. See [presence and leases](node-channel.md#presence-and-leases).
+
+Issue a node enrollment token with `rb node issue-token` (`.1.2.1`).
 
 ```text
 $ rb node issue-token --node rol_… --host-claim dev-host --as alice --tenant ten_… --json
@@ -5302,8 +5315,7 @@ node id or the `rol_…` agent-role wire id the dev profile serves (one node, on
 role). Issuance is a `tenant_admin`-authorized, audited decision; a re-issue
 while an unused token is outstanding is a typed 409.
 
-The inbox hardening verbs (`.1.2.3`) complete the node-admin surface — all
-`tenant_admin`-authorized and audited:
+The inbox hardening verbs (`.1.2.3`) require `tenant_admin` and are audited.
 
 ```text
 $ rb node quarantine --node rol_… --command work_evt_… --reason "poison payload" --as alice

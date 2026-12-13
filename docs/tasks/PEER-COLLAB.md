@@ -51823,6 +51823,19 @@ silently promoted.
           refusals and the raw JSON response. Verify with both consumed cases.
         Verification: both focused inbox formatter tests passed. The new
           control distinguishes a refusal from null and omitted refusal fields.
+      - ID: `PEER-COLLAB.7.2.8`
+        Status: `done` — expose tenant-wide node presence in the CLI.
+        Owner: engineering, REASONBRAID-REPAIR-2391 after clean `70609590a`.
+        Reproduction: the audited `GET /v1/admin/nodes/presence` route
+          lists the tenant's nodes and their lease, hold and routing facts.
+          `rb node` offers inbox inspection but no equivalent presence read.
+        Acceptance: expose the existing tenant-bound read as `rb node presence`.
+          List server-derived state, recorded lease dates, holds, backlog and
+          routes including refusals. Preserve the full JSON response. Verify
+          the actual CLI with known offline nodes with and without a lease.
+        Verification: both actual CLI tests passed on an owned loopback
+          origin. Presence covered expired and missing leases, a hold,
+          backlog, a closed route, saved and explicit tenants and raw JSON.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109716,3 +109729,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The refusal line is scoped to the exact row. Null and omitted refusal fields retain their original text. The delivery, quarantine and legacy acknowledgement checks also passed. Raw JSON uses the existing response path.
 - [x] **LOCKSTEP** — Update the CLI example and node-channel explanation of physical consumption and domain refusal.
 - Commit: REASONBRAID-REPAIR-2390 (leaf PEER-COLLAB.7.2.7).
+
+## Change record — PEER-COLLAB.7.2.8
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2391 | Expose tenant-wide node presence in the CLI
+- Behavior: `rb node presence` shows the server-derived state of enrolled nodes with their lease dates, holds, backlog and routing facts. `--json` retains the full response.
+- Limits: The test runs the real CLI against a disposable loopback router. Live node lease calculation and broad product verification are outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The audited tenant-wide presence route already exposed offline enrolled nodes and their lease history. The `rb node` command group included an inbox read but offered no presence read.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-cli --test node_admin_commands` passed both real CLI controls.
+- [x] **NO REGRESSION** — The presence control checks saved and explicit tenant selection, a pair of offline nodes with different lease histories, hold and routing output, an empty listing and unmodified JSON. The shared loopback operator fixture also passed the adjudication control.
+- [x] **LOCKSTEP** — Document the presence command and its tenant-admin authority in the CLI and node-channel chapters.
+- Commit: REASONBRAID-REPAIR-2391 (leaf PEER-COLLAB.7.2.8).

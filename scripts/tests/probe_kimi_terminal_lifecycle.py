@@ -59,10 +59,20 @@ def send(pty, line):
     os.write(pty.master, b"\r")
 
 
-def wait_for_input(pty):
-    # The resume hook can fire while Kimi is still restoring its terminal.
+def wait_for_input(pty, *, after_session=None):
+    # Lifecycle hooks can fire before Kimi can accept terminal input.
     transcript = Path(pty.transcript.name)
-    wait_for(lambda: b" > \x1b[7m" in transcript.read_bytes(), "the resumed Kimi input prompt", pty)
+
+    def prompt_ready():
+        output = transcript.read_bytes()
+        if after_session is not None:
+            marker = f"Started a new session ({after_session}).".encode()
+            _, matched, output = output.rpartition(marker)
+            if not matched:
+                return False
+        return b" > \x1b[7m" in output
+
+    wait_for(prompt_ready, "the ready Kimi input prompt", pty)
 
 
 def probe(binary, work, model, mode):
@@ -143,6 +153,7 @@ def probe(binary, work, model, mode):
 
         replacement = wait_for(switched, "the native in-process session switch", pty)
         require(pty.process.poll() is None, "Kimi Code /new exited the terminal")
+        wait_for_input(pty, after_session=replacement)
         send(pty, BASELINE)
         wait_for(lambda: any(event["hook_event_name"] == "Stop" and event["session_id"] == replacement
                              for event in events()), "the new session's first fixture turn", pty)
@@ -230,6 +241,21 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
         return not report["owned"] and report.get("session_exit") == {
             "registration": registration, "native": {"harness": "kimi", "session": session},
         }
+
+    catalog = work / "host-mailboxes.json"
+
+    def verify_catalog(compliance, supervision, lifecycle):
+        command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--check-health",
+                   "--catalog", catalog.relative_to(ROOT).as_posix()]
+        catalog_env = {**env, "PATH": f"{rb.parent}{os.pathsep}{env['PATH']}"}
+        result = subprocess.run(command, cwd=ROOT, env=catalog_env, text=True, capture_output=True, timeout=15)
+        healthy = compliance == "healthy"
+        require(result.returncode == (0 if healthy else 1), result.stderr or result.stdout)
+        row, = json.loads(result.stdout)["enrollments"]
+        require(row["ok"] == healthy and row["role"] == ROLE and session not in result.stdout
+                and row["native_pairing"]["state"] == "matching" and row["supervision"]["state"] == supervision
+                and row["lifecycle"]["state"] == lifecycle and row["compliance"]["state"] == compliance,
+                f"Unexpected lifecycle or compliance in the Kimi Code catalog: {row}")
 
     def completed(message):
         report = status()
@@ -354,6 +380,10 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                     print("Stock Kimi Code first enrollment held mail while its terminal lived, then woke the saved session once.")
                 return
 
+            write_private(catalog, {"enrollments": [{
+                "working_directory": ".", "state_directory": state.relative_to(ROOT).as_posix(),
+                "role": ROLE, "native_session": f"kimi:{session}",
+            }]})
             binding = status()["owner"]["binding"]
             begin = len(events())
             with terminal(terminal_args, env, work / "linked-switch.tty") as pty:
@@ -364,11 +394,13 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                                                      and event["session_id"] != session), None),
                                        "the different Kimi session", pty)
                 require(ready() == registration, "A session switch stopped the listener")
+                wait_for_input(pty, after_session=new_session)
                 send(pty, BASELINE)
                 wait_for(lambda: any(event["hook_event_name"] == "Stop" and event["session_id"] == new_session
                                      for event in events()[begin:]), "the switched session's first fixture turn", pty)
                 leave(pty, "/quit", new_session)
             require(ready() == registration, "Quitting a switched Kimi session stopped the enrolled listener")
+            verify_catalog("healthy", "supervised", "clear")
 
             configure(mailbox)
             begin = len(events())
@@ -376,6 +408,7 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                 native_resume(pty, begin)
                 leave(pty, "/exit", session)
             wait_for(lambda: released(registration), "the exact Kimi listener's retained exit")
+            verify_catalog("intentional_exit", "absent", "expected_session_exit")
             print("The linked listener survived /new and quitting the new session, then stopped on the enrolled terminal exit.")
 
             message = arrive()
@@ -393,8 +426,10 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                             "client_type": "kimi_code_cli", "cwd": str(ROOT)}
                 cli("listener", "kimi-hook", "--as", ROLE, payload=json.dumps(old_exit))
                 require(status()["harness"]["state"] == "starting", "A stale launch callback changed the resumed session")
+                verify_catalog("healthy", "supervised", "clear")
                 leave(pty, "/quit", session)
             wait_for(lambda: released(replacement), "the resumed listener's recorded exit")
+            verify_catalog("intentional_exit", "absent", "expected_session_exit")
 
             # Model interruption after the new grant is durable but before the pairing is updated.
             saved_grant = work / "cli" / "listeners" / binding / "kimi-managed-wake" / "state.json"

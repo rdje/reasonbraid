@@ -1376,7 +1376,11 @@ listener forward. Quitting the enrolled terminal released it. Running the
 same host launcher reopened the enrolled session under a fresh launch UUID
 and exposed mail queued while it was closed. The fixture also recovered an
 interrupted launch update, ignored a stale callback and preserved a manual
-stop while reopening the terminal.
+stop while reopening the terminal. The linked catalog check passed on both
+versions. It reported intentional exit only for the enrolled session and
+reported a healthy listener after exact resume and after quitting a different
+session. The linked probe waits for the new session's terminal prompt after
+`/new` because the native session hook can arrive earlier.
 [Kimi Code hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks),
 [Kimi Code slash commands](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/slash-commands.html)
 

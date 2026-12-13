@@ -57820,13 +57820,34 @@ silently promoted.
                       restored a healthy listener and its queued message.
                       `/clear` and abrupt loss preserved healthy ownership.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.4`
-                    Status: `pending` — qualify exact Kimi Code listener exit and resume in the host catalog.
-                    Owner: engineering, next focused stock harness verification.
+                    Status: `done` — qualified exact Kimi Code listener exit and resume in the host catalog.
+                    Owner: engineering, REASONBRAID-REPAIR-2361 after clean `86b9ab7d3`.
                     Acceptance: exercise a disposable linked Kimi Code
                       terminal. Verify intentional exit, exact resumed mail
                       and healthy listener preservation when departing from
                       another session. Keep the known idle wake limitation
                       separate from the terminal lifecycle result.
+                    Reproduction: the linked stock probe can see the new
+                      `SessionStart` during `/new` before the new input
+                      prompt appears. It then types the fixture turn during
+                      terminal restoration and times out waiting for `Stop`.
+                    Impact: the linked lifecycle qualification can fail
+                      before the catalog even inspects the enrolled role.
+                    Repair: require the exact new session's visible prompt
+                      before sending the fixture input in either switch path.
+                    Evidence: both stock 2.9.0 and 2.10.0 passed. The
+                      catalog accepted only the enrolled session's quit,
+                      and the same session resumed healthy with queued mail.
+                      Switching and quitting another session preserved the
+                      original healthy listener.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.5`
+                    Status: `pending` — qualify exact DSH ACP listener close and resume in the host catalog.
+                    Owner: engineering, next focused stock harness verification.
+                    Acceptance: exercise a disposable linked DSH ACP owner.
+                      Verify expected offline after authenticated close,
+                      exact resumed queued mail and preserved recovery
+                      state on transport loss. Keep the separately owned
+                      native Web and Desktop departure limits explicit.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
@@ -59156,7 +59177,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.4` | `pending` | Qualify exact Kimi Code intentional exit and resumed delivery in the host catalog. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.5` | `pending` | Qualify exact DSH ACP close and resumed delivery in the host catalog. |
+| 1ops117 | `PEER-COLLAB.7.3.1.9.7.4.5.4.4` | `done` | Verified Kimi `/exit`, `/quit`, exact resumed mail, and healthy catalog state after an unrelated exit. |
 | 1ops116 | `PEER-COLLAB.7.3.1.9.7.4.5.4.3` | `done` | Verified both Claude Code exit aliases, exact resumed mail, and healthy catalog state after abrupt loss. |
 | 1ops115 | `PEER-COLLAB.7.3.1.9.7.4.5.4.2` | `done` | Verified Pi intentional exit, exact resumed mail, and healthy catalog state after abrupt loss. |
 | 1ops114 | `PEER-COLLAB.7.3.1.9.7.4.5.4.1` | `done` | Verified both stock Codex quit aliases, exact resumed mail, and the intentional-exit compliance state. |
@@ -108879,3 +108901,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native `/clear` and abrupt process loss retained the current worker and healthy catalog state. Reports omitted the native session ID. Fixture teardown used the exact saved role.
 - [x] **LOCKSTEP** — The lifecycle chapter describes the checked compliance outcomes and exact resumed delivery.
 - Commit: REASONBRAID-REPAIR-2360 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.3).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.4.4
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2361 | Qualify stock Kimi Code exit and resume in the host catalog
+- Behavior: The linked terminal control distinguishes intentional exit of the enrolled Kimi Code session from leaving a different session. It waits for the new session's exact usable terminal prompt before testing `/new`, then verifies the existing compliance classification and one restored queue.
+- Limits: Official stock Kimi Code 2.9.0 and 2.10.0 with isolated native terminal and loopback endpoints. No reminder was sent. Triggering an already-open idle Kimi terminal remains separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first linked run reproduced a fixture timeout after the `/new` hook. Its transcript showed the live new prompt arriving after the lifecycle signal. The previous probe sent its fixture input before that exact prompt. The host catalog checks had not run at the point of failure.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --linked` passed with stock 2.9.0 and the repository-local stock 2.10.0. The expected quit cases reported intentional exit, the unrelated quit left health intact, and exact resume delivered queued mail through one healthy worker.
+- [x] **NO REGRESSION** — The resumed worker ignored the stale callback, the paused wake grant stayed paused and a manual stop still held after recovery of a partial launch update. The catalog omitted native session IDs.
+- [x] **LOCKSTEP** — The lifecycle chapter records the checked versions, prompt ordering, compliance results and preserved terminal paths.
+- Commit: REASONBRAID-REPAIR-2361 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.4).

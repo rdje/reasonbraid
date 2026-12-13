@@ -46,7 +46,7 @@ enum Command {
         #[command(subcommand)]
         command: AuditCommand,
     },
-    /// Export one tenant as a sealed bundle, or verify a bundle offline.
+    /// Export and import sealed tenant bundles or verify them offline.
     Tenant {
         #[command(subcommand)]
         command: TenantCommand,

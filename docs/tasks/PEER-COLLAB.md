@@ -51705,6 +51705,25 @@ silently promoted.
           both help switches, omitted values for both port flags, the existing
           port constraints and invalid retention combinations with PostgreSQL
           tools unavailable. `bash -n scripts/dev.sh` passed.
+      - ID: `PEER-COLLAB.7.2.3`
+        Status: `done` — expose tenant import in site operator help.
+        Owner: engineering, REASONBRAID-REPAIR-2381 after clean `d7230f53a`.
+        Reproduction: the prepared `rb-site --help` advertises only tenant
+          export and verification. `rb-site tenant --help` already lists a
+          third command, import. Both help invocations exit successfully.
+        Acceptance: advertise the three existing operations in the main
+          group help. Verify the actual operator binary's help and prerequisite
+          messages. Keep the documented difference between offline verification
+          and database-backed transfer explicit.
+        Verification: build only `rb-site` with the locked, one-worker build.
+          The rebuilt command advertised all three actions at both help levels
+          and redacted a synthetic target credential. Offline verification
+          reported `bundle_unreadable` without a database. Import with its
+          required `--bundle` option reported `invalid_target` with no target.
+          The first invocation used a positional import path and hit the
+          argument parser. The corrected direct check passed. The coordinator
+          held the original integration check for headroom. It admitted the
+          single-binary workload after the ungranted request was withdrawn.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109460,3 +109479,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The original pair was absent after the retry, the database identity and exact released request were preserved, and the replacement admitted an ordinary request from the original role and delivered the matched grant notice. The first switch restored the original pair after a query-time comparison error. The retry compared the stable release record with the same signed candidate.
 - [x] **LOCKSTEP** — Update the deployment chapter with the active requester scope and keep both peer-originated checks pending on reconnect.
 - Commit: REASONBRAID-REPAIR-2380 (leaf PEER-COLLAB.6.6.1.3.9.2).
+
+## Change record — PEER-COLLAB.7.2.3
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2381 | Show tenant import in site operator help
+- Behavior: `rb-site --help` and `rb-site tenant --help` advertise export, import and offline verification together.
+- Limits: Verified public help and early target prerequisites with the rebuilt binary. Database-backed transfer is outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The tenant group help described export and offline verification while its existing subcommand list already included import.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -j1 -p reasonbraid-server --bin rb-site` passed. Both actual help entry points advertise import. `rustfmt --edition 2021 --check crates/reasonbraid-server/src/bin/rb-site.rs` passed.
+- [x] **NO REGRESSION** — The rebuilt binary hid a synthetic database credential in help, reached the offline file check without a target and returned `invalid_target` for import using the documented `--bundle` option.
+- [x] **LOCKSTEP** — The site authority chapter shows how to discover the three existing transfer operations and which require the operator connection.
+- Commit: REASONBRAID-REPAIR-2381 (leaf PEER-COLLAB.7.2.3).

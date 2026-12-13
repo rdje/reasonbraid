@@ -314,6 +314,10 @@ python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-server --b
 python3 -B scripts/project_env.py target/debug/rb-site --help
 ```
 
+Run `target/debug/rb-site tenant --help` to see the `export`, `verify` and
+`import` commands. Help and offline verification work without a database
+target. Export and import need an explicit operator database connection.
+
 `rb-site` neither starts a server nor applies migrations. Prepare the database
 schema through the deployment workflow first. The current SQLx build has no TLS
 transport, so this tool accepts only explicit numeric loopback hosts, an explicit

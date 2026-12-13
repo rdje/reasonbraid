@@ -5,17 +5,7 @@
 # disposable developer loop starts a fresh cluster. Retained mode keeps the
 # local database and the tenant bootstrap state together across starts.
 #
-# Usage:   make start                    (start with prepared binaries)
-#          make start-service            (start independently of the terminal)
-#          make reload                   (apply a prepared build to that service)
-#          make dev                      (build and start the dev loop)
-#          bash scripts/dev.sh --check   (self-verification beat: boot → probe
-#                                         → real CLI call → teardown → census)
-# Flags:   --port N     control-plane port (default 4310)
-#          --pg-port N  PostgreSQL port (default 55432)
-#          --prebuilt   run the existing program without invoking Cargo
-#          --retain-data  keep the prebuilt instance's database across starts
-# Env:     PG_BIN       (default: $(brew --prefix postgresql@16)/bin)
+# Run bash scripts/dev.sh --help for usage.
 #
 # SIGNOFF-REPAIR.11.3.3:
 #   · it waits for ITS OWN server — its process alive and the line rb-server
@@ -41,8 +31,36 @@ PREBUILT=0
 RETAIN_DATA=0
 while [ $# -gt 0 ]; do
     case "$1" in
-        --port) SERVER_PORT="$2"; shift 2 ;;
-        --pg-port) PG_PORT="$2"; shift 2 ;;
+        -h|--help)
+            cat <<'EOF'
+Usage: bash scripts/dev.sh [options]
+
+Start a local ReasonBraid server and PostgreSQL on loopback.
+
+  --port N       Control-plane port (default 4310).
+  --pg-port N    PostgreSQL port (default 55432).
+  --prebuilt     Use the prepared server and CLI binaries.
+  --check        Verify startup, CLI enrollment and teardown.
+  --retain-data  Keep local data across starts. Requires --prebuilt without --check.
+  -h, --help     Show this help and exit.
+
+PG_BIN can point to the PostgreSQL 16 binaries. The default uses Homebrew.
+Use make start for retained local data or make dev to build a disposable instance.
+EOF
+            exit 0
+            ;;
+        --port|--pg-port)
+            if [[ $# -lt 2 || $2 == --* || $2 == -h ]]; then
+                echo "dev.sh: $1 requires a port number." >&2
+                exit 2
+            fi
+            if [ "$1" = "--port" ]; then
+                SERVER_PORT="$2"
+            else
+                PG_PORT="$2"
+            fi
+            shift 2
+            ;;
         --check) CHECK_MODE=1; shift ;;
         --prebuilt) PREBUILT=1; shift ;;
         --retain-data) RETAIN_DATA=1; shift ;;

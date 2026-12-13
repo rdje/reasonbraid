@@ -1106,6 +1106,10 @@ python3 -B scripts/project_env.py cargo build --locked -j1 \
 
 `bash scripts/dev.sh --prebuilt --check` verifies the prepared startup, CLI
 enrollment and teardown. `bash scripts/dev.sh --check` includes the dev build.
+Run `bash scripts/dev.sh --help` to see the startup options without starting
+services. To check a prepared build on two unused loopback ports, run
+`bash scripts/dev.sh --prebuilt --check --port 14310 --pg-port 15432`.
+Both port flags require a number, and the two ports must differ.
 
 The loop waits for its own server, not for any answer on the port: if another
 program (another dev loop, say) already holds port 4310, the boot fails with the

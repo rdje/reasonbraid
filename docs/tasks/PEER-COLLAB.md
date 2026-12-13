@@ -51691,6 +51691,20 @@ silently promoted.
           The first commit-hook grant elapsed during the normal checks. The
           coordinator stopped the workload and released the reservation. Git
           retained the complete staged changes and no index lock.
+      - ID: `PEER-COLLAB.7.2.2`
+        Status: `done` — provide early developer launcher guidance.
+        Owner: engineering, REASONBRAID-REPAIR-2379 after clean `891c6e35a`.
+        Reproduction: the developer launcher treats `--help` as an unknown
+          flag. Its two port flags read their value before validating that
+          one is present, so a missing value reports a shell error.
+        Acceptance: render help and reject omitted port values before
+          checking binaries, creating storage or starting PostgreSQL. Retain
+          the existing valid port rules and the incompatible-mode refusal.
+          Verify the documented launcher with focused argument controls.
+        Verification: four developer launcher controls passed. They exercise
+          both help switches, omitted values for both port flags, the existing
+          port constraints and invalid retention combinations with PostgreSQL
+          tools unavailable. `bash -n scripts/dev.sh` passed.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109393,3 +109407,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The check read the current service, the original private scope and the tenant address roster. It preserved the exact current coordinator job and made no registration or permission changes.
 - [x] **LOCKSTEP** — Record the pending requester authorization in the deployment chapter and keep independent operator work available under `PEER-COLLAB.7.2`.
 - Commit: REASONBRAID-REPAIR-2378 (leaf PEER-COLLAB.6.6.1.3.9.1).
+
+## Change record — PEER-COLLAB.7.2.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2379 | Clarify developer launcher arguments
+- Behavior: The developer launcher prints its options with `--help` or `-h` and reports a missing port value before looking up tools or starting services.
+- Limits: The checks exercise argument handling with PostgreSQL tools unavailable. Successful database startup is outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The parser previously rejected `--help` and dereferenced the missing second argument for either port flag under shell nounset mode.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B -m unittest discover -s scripts/tests -p test_dev_arguments.py` passed four tests. `bash -n scripts/dev.sh` passed.
+- [x] **NO REGRESSION** — The controls cover range, distinctness and the existing retained-mode prerequisites through the normal launcher.
+- [x] **LOCKSTEP** — The book documents both the help entry point and the two-port verification invocation.
+- Commit: REASONBRAID-REPAIR-2379 (leaf PEER-COLLAB.7.2.2).

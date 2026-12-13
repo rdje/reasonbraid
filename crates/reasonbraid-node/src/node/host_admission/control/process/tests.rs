@@ -89,9 +89,15 @@ fn source_launch_spawn_error_retains_actual_stdio_until_explicit_cleanup() {
             error.kind(),
             io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
         ));
+        // The separate EOF check needs its own bound. Configure it while the
+        // peer is still held because macOS rejects this option after closure.
+        peer.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
     }
     drop(command.take());
-    for peer in [&mut control, &mut publisher] {
-        assert_eq!(peer.read(&mut [0; 1]).unwrap(), 0);
+    for (name, peer) in [("control", &mut control), ("publisher", &mut publisher)] {
+        let received = peer
+            .read(&mut [0; 1])
+            .unwrap_or_else(|error| panic!("{name} peer did not reach EOF after cleanup: {error}"));
+        assert_eq!(received, 0, "{name} peer received data after cleanup");
     }
 }

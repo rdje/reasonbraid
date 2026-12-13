@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REVIEW-2313"
+guest_action = "REASONBRAID-TOOLING-0019"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REVIEW-2313]
-leaf = "GENERATED-ARTIFACTS.6.38"
-reason = "Review the R2313 adapter contract, ordinary node supervisor and four node test inputs. Optional known-failure usage keeps the legacy reason-only JSON shape. The focused Claude result and local journal controls verify terminal settlement and conservative treatment of unmeasured counts. The protected guest entrypoint and review instruments retain their prior scope. Static indexed source review only."
+[reviews.REASONBRAID-TOOLING-0019]
+leaf = "DEV-TOOLING.7.2.1.3"
+reason = "Review the source-launch test change against R2313. The test still observes failed spawn, holds both original sockets before cleanup, and requires EOF after dropping the owned command. A separate bounded EOF read eliminates the documented test timing failure. The two-thread host-admission group passed 48 tests. The production inputs, review instruments, and mailbox review markers match the previous scope. This review covers the indexed test change."

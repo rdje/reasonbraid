@@ -1712,23 +1712,41 @@ preserving their existing commands, environment, diagnostics and exit status.
     REASONBRAID-TOOLING-0018.
 
 - ID: `DEV-TOOLING.7.2.1.3`
-  Status: `pending` — diagnose node socket closure under workspace execution.
-  Owner: engineering, follow the CLI fixture repair and precede the next gate.
+  Status: `done` — verify node socket closure with a separate EOF bound.
+  Owner: engineering, REASONBRAID-TOOLING-0019 after clean `edbebcac9`.
   Reproduction: `source_launch_spawn_error_retains_actual_stdio_until_explicit_cleanup`
     received `WouldBlock` in its post-cleanup EOF assertion in the pinned
     workspace run. Both source process tests passed when run together in
-    isolation from the same binary. Immediate post-cleanup timing and actual
-    handle retirement need to be distinguished before changing the control.
+    isolation from the same binary. The original two-thread host-admission
+    control group reproduced the failure with 47 passed and two ignored.
+    Immediate post-cleanup timing and actual handle retirement need to be
+    distinguished before changing the control.
   Acceptance: establish the cause with original-node commands, preserve the
     pre-cleanup hold and the post-cleanup EOF requirement, and verify any
     repair with the smallest meaningful test of concurrent execution.
+  Previous-run cleanup: the failed worktree storage fixture left its own
+    detached listener supervisor and worker running after the origin exited.
+    The ordinary stop command released the exact fixture binding. Both fixture
+    processes exited and the shared live watcher stayed present. The fixture
+    repair in `.7.2.1.2` now checks ownership release during each passing test.
+  Verification: the two-thread host-admission control group passed 48 tests
+    with two existing ignored. Commit: REASONBRAID-TOOLING-0019.
+
+  Discussion capture (DBIQNP, 2026-12-13): The director expects an external
+    client to discover always-on and one-shot ReasonBraid process instances and
+    query available process evidence through the API or MCP. The proposed
+    acceptance check compares both interfaces from a separate client for a
+    running service and a completed job, with the same authority, source and
+    observation time and an explicit account of stale, withheld or missing
+    information. This belongs to the existing proposal assessment in
+    `SIGNOFF-REPAIR.6.4`. Workspace verification remains the active work.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `DEV-TOOLING.7.2.1` | `pending` | Run the actual migrated workspace check after focused parity. |
-| 1e | `DEV-TOOLING.7.2.1.3` | `pending` | Diagnose the node process test's delayed post-cleanup EOF. |
+| 1e | `DEV-TOOLING.7.2.1.3` | `done` | Verify both original sockets reach EOF after fixture cleanup. |
 | 1d | `DEV-TOOLING.7.2.1.2` | `done` | Four mailbox controls and the adjacent Codex wake check pass. |
 | 1c | `DEV-TOOLING.7.2.1.1` | `done` | Strict CLI lint and the linked stock Codex control passed. |
 | 1b | `DEV-TOOLING.7.2` | `done` | Verified command, environment and failure parity for the workspace check migration. |
@@ -1871,3 +1889,16 @@ preserving their existing commands, environment, diagnostics and exit status.
 - [x] **NO REGRESSION** — The Codex controls require safe admission and exact receipt correlation via metadata. The caller fixture confirms one identity check, a metadata-only listener check and exactly two command body reads, then awaits release of fixture listener ownership. The Kimi control verifies the original launch ID and SIGKILL, binds the observed replacement UUID to the same session's child record and requires actual child departure when the launcher exits first.
 - [x] **LOCKSTEP** — Update the building annex and resume pointer. Retain the separate node investigation in `DEV-TOOLING.7.2.1.3` and the complete rerun in `DEV-TOOLING.7.2.1`.
 - Commit: REASONBRAID-TOOLING-0018 (leaf DEV-TOOLING.7.2.1.2).
+
+## Change record — DEV-TOOLING.7.2.1.3
+
+- Change record: 2026-12-13 | REASONBRAID-TOOLING-0019 | Give the node cleanup control a separate EOF deadline
+- Behavior: The source-launch fixture still verifies the actual failed command holds both original socket peers before cleanup. It sets a one-second bound for the distinct post-cleanup EOF check before dropping that command.
+- Limits: Fixture-only change, measured under the two-thread macOS control group. The complete workspace verification remains open.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The unchanged control failed in the workspace run and the exact 50-test host-admission control group, though both process tests passed in isolation. Four measured repeat runs exceeded the fixture's reused 30 ms read timeout and both peers reached EOF in 38–61 ms after drop. The first attempted fix set the timeout after dropping the command and received `EINVAL`. A local anonymous socket-pair check confirmed the socket option succeeds while the other endpoint is held and fails after peer closure on this host.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo fmt -p reasonbraid-node -- --check` and `cargo test --locked -p reasonbraid-node --lib node::host_admission::control::` under `scripts/project_env.py` passed with two test threads. The group passed 48 tests with two existing ignored and no failures.
+- [x] **NO REGRESSION** — Still require `NotFound` and no child, both actual sockets held while the original command remains owned, and EOF on both only after the explicit cleanup. The companion native stdio and descriptor isolation control passed. The previous failed worktree test's exact listener also released ownership via its ordinary stop command.
+- [x] **SCOPED SOURCE REVIEW** — The initial commit hook named the fixture as the only changed guest-action premise. Reviewed the exact staged Rust change against the prior review and confirmed the two review instruments and all other Node sources matched. Advance only the guest-action marker in `.doctrine/source_reviews.toml`. The two mailbox reviews and their scope stay at their existing marker. This records the static fixture review.
+- [x] **LOCKSTEP** — Update the building annex and resume pointer. Retain the complete workspace rerun in `DEV-TOOLING.7.2.1`.
+- Commit: REASONBRAID-TOOLING-0019 (leaf DEV-TOOLING.7.2.1.3).

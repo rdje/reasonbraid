@@ -890,8 +890,10 @@ workspace rerun after the paired Codex lint repair passed formatting, strict
 lint, both locked builds, and the browser round-trip and console tests.
 The test runner reported failures in the mailbox integration fixtures and in
 a node test waiting for socket closure. The four repaired mailbox controls
-and an adjacent Codex wake check passed. The node control passed in isolation.
-The complete run stays open in `DEV-TOOLING.7.2.1`.
+and an adjacent Codex wake check passed. The node host-admission controls
+also passed with the repaired fixture. It now uses separate deadlines for
+checking the sockets are held before cleanup and for observing EOF afterward.
+The next complete workspace run stays open in `DEV-TOOLING.7.2.1`.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation

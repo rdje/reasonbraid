@@ -336,8 +336,12 @@ notice arrived through the interim mailbox wait.
 For the live Codex wake check, a short wake window authorized only notices
 from this coordinator on the existing paired thread. The watcher reported
 `thread_held` after the sole matching grant notice arrived during an active
-turn. The notice stayed queued. The next check verifies that the same
-thread completes an inbox check after it becomes idle.
+turn. When the original turn ended, the existing watcher started one
+inbox-check turn on the same thread. That turn completed and the watcher
+settled the exact notice. The notice was acknowledged and the unstarted
+reservation was released before its deadline. This verifies the live route
+for the single approved ReasonBraid enrollment. Wider rollout still
+requires its own qualification.
 
 #### Prepare the named mailbox watcher
 

@@ -57780,6 +57780,15 @@ silently promoted.
                     listener is released, expected offline does not trigger a
                     compliance reminder, and the same mailbox receives queued
                     arrivals on verified reattachment within their retention.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.1`
+                    Status: `pending` — qualify exact Codex listener exit and resume.
+                    Owner: engineering, first focused stock harness verification.
+                    Acceptance: use a disposable enrolled Codex session through
+                      the normal terminal and mailbox entry points. Confirm an
+                      intentional exit releases that listener, a departure
+                      without confirmed exit keeps the appropriate recovery
+                      state, and reattachment restores one worker that receives
+                      queued mail. Keep the existing live ReasonBraid session.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
@@ -58573,7 +58582,7 @@ silently promoted.
               request and original notice. Local receipts are under
               `.project-data/host-coordinator/canary-r2355/`.
           - ID: `PEER-COLLAB.6.6.1.3.8`
-            Status: `active` — link the live canary's exact sender to a paired idle Codex wake.
+            Status: `done` — linked the live canary's exact sender to a paired idle Codex wake.
             Owner: engineering, after clean `20e7bb79c`.
             Acceptance: use a narrowly scoped grant for the dedicated
               coordinator sender and the existing ReasonBraid pairing.
@@ -58594,13 +58603,19 @@ silently promoted.
                 exact Codex thread was running. Private scope and receipts
                 are in `.project-data/host-coordinator/canary-r2356/`.
             - ID: `PEER-COLLAB.6.6.1.3.8.2`
-              Status: `pending` — verify the exact native wake after the original turn yields.
-              Owner: engineering, after the verified busy-hold checkpoint.
+              Status: `done` — verified the exact native wake after the original turn yielded.
+              Owner: engineering, REASONBRAID-REPAIR-2357 after clean `2669b1bc4`.
               Acceptance: verify the exact managed receipt and completed
                 inbox-check turn, acknowledge the matching message, close
                 the unstarted reservation and re-arm one interim wait.
                 If it expires or the wake is held, retain the exact evidence
                 and diagnose that state before claiming success.
+              Evidence: one managed client submission for the grant notice
+                matched the native input and its completed turn. The same
+                message settled and was acknowledged. The exact reservation
+                closed before its deadline with no recorded start. The
+                diagnostic continuation was processed and one interim wait
+                was restored.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59103,7 +59118,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.8.2` | `pending` | Observe managed wake settlement on the exact thread after the original turn yields. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.1` | `pending` | Qualify intentional Codex exit, abrupt departure and queued delivery on exact resume. |
+| 1ops113 | `PEER-COLLAB.6.6.1.3.8.2` | `done` | Verified live Codex wake settlement, acknowledgement and release of its unstarted reservation. |
 | 1ops112 | `PEER-COLLAB.6.6.1.3.8.1` | `done` | Verified the exact production coordinator notice stayed queued while its paired Codex thread was busy. |
 | 1ops111 | `PEER-COLLAB.6.6.1.3.7` | `done` | Verified live intake, grant, trusted workload, early release and the late-launch hold. |
 | 1ops110 | `PEER-COLLAB.6.6.1.3.6.2` | `done` | Verified advancing pressure and dispatcher observations and preserved the separate mailbox watcher. |
@@ -108774,3 +108790,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The interim wait returned the single same notice and exited. The exact notice was left queued for managed settlement, and both production coordinator roles and the watcher retain their existing custody.
 - [x] **LOCKSTEP** — The deployment chapter records the actual hold and the pending live settlement test.
 - Commit: REASONBRAID-REPAIR-2356 (leaf PEER-COLLAB.6.6.1.3.8.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.8.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2357 | Verify the live coordinator wakes its paired Codex thread
+- Behavior: The existing managed watcher submitted the queued coordinator notice after the original turn yielded. Its client submission matched one native inbox-check input on the exact paired thread. That turn completed, the same notice settled, and the unstarted reservation was released before deadline.
+- Limits: This qualifies the single approved ReasonBraid Codex enrollment and the dedicated coordinator. The one-shot diagnostic observed completion and cleaned up the test; wider fleet and cross-harness rollout remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous checkpoint established the exact sender and held the one eligible notice while the original turn was busy. The live behavior still needed a native result matched to that notice.
+- [x] **ADDRESSED / FOCUSED CHECK** — The submitted managed receipt matched one native user input by client ID, and the diagnostic saw that same turn ID complete. The exact index reported settlement and the mailbox returned an acknowledgement. Queue read-back verified the matching grant released before deadline without a recorded start.
+- [x] **NO REGRESSION** — The existing dispatcher retained an active fresh writer. The interim wait returned only the diagnostic continuation. Its handled notice was acknowledged and exactly one wait was restored against the empty inbox.
+- [x] **LOCKSTEP** — The deployment chapter describes the live paired result, exact reservation release and the one-enrollment rollout boundary.
+- Commit: REASONBRAID-REPAIR-2357 (leaf PEER-COLLAB.6.6.1.3.8.2).

@@ -2319,7 +2319,9 @@ binaries and Python bytecode under `scripts/` and `deploy/`. Record a
 zero-removal review when no verified deletion candidates remain. Find the
 latest result in
 `docs/ARTIFACT_CLEANUP.md`.
-The December 12 review recorded zero removals.
+The December 13 review removed six disposable host app preparation test
+directories containing 15 files. The previously approved watcher app and
+both compiler layouts were preserved.
 
 An empty diagnostic file qualifies only when its producer is known, the
 fixture is complete, the file has no open handles, and no retained record

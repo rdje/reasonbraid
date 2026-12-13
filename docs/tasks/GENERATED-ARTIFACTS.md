@@ -1557,6 +1557,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     macOS fixtures, generated evidence and the build caches. Record the
     measured disposition and resume operator alert dispatch.
 
+- ID: `GENERATED-ARTIFACTS.5.8.13`
+  Status: `done` — perform the December 13 daily artifact review.
+  Owner: engineering, REASONBRAID-CLEANUP-0040 after clean `905dcf14b`.
+  Acceptance: check both Cargo layouts, local logs, binaries and project
+    Python bytecode. Remove the app-reuse check's disposable build copies
+    and empty queues only after proving the paths are ignored, uncited and
+    unused. Preserve the earlier approved watcher app and compiler outputs.
+    Confirm exact residue and update the dated record and building annex.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4715,6 +4724,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
+| 1a6 | `GENERATED-ARTIFACTS.5.8.13` | `done` | Verified daily artifact counts and removed six unused app-reuse test roots. |
 | 1a5 | `GENERATED-ARTIFACTS.5.8.12` | `done` | The daily review preserved active state, prepared fixtures and both compiler layouts. |
 | 1a4 | `GENERATED-ARTIFACTS.5.8.11` | `done` | The daily review removed three verified empty Pi fixture logs and preserved six neighboring diagnostics. |
 | 1a0 | `GENERATED-ARTIFACTS.5.8.7` | `done` | The targeted compiler cleanup and protected-file verification pass. |
@@ -9654,3 +9664,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / FOCUSED CHECK** — The owning slice records the passing `cargo test` adapter terminal result and node SQLite failure journal controls. `python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py` verified the exact index against this authored review across 663 source inputs.
 - [x] **LOCKSTEP** — Keep the full product evidence in the owning leaf and the static review here. The adapter book distinguishes the source baseline from actual guest qualification.
 - Commit: supporting static review for REASONBRAID-REPAIR-2313 (leaf PEER-COLLAB.7.3.1.2.6.6.3.2.5.3.3.2.3.2).
+
+## Change record — GENERATED-ARTIFACTS.5.8.13
+
+- Change record: 2026-12-13 | REASONBRAID-CLEANUP-0040 | Retire disposable host app preparation artifacts
+- Behavior: The daily review removed six owned app-reuse test roots containing 15 regular files and 596,289 logical bytes. The earlier approved watcher app kept its original directory identity.
+- Limits: Two test app builds, their tampered test copy and three empty queues. Existing compiler sessions, historical diagnostics and the shared Cargo cache were left in place.
+- Documentation: current
+- [x] **FOCUSED CHECK** — Counted 30 legacy and 258 current incremental `.bin` files. The other four Cargo directories had no `.bin` or `.log` files. No bytecode was present under `scripts/` or `deploy/`. Top-level `target` had 2,476 logs, including 377 empty ones, and one historical `.bin`.
+- [x] **DISPOSITION** — Verified six exact same-volume, ignored and uncited roots from `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3`. Each was owned and had no open handles. Both exact launchd labels returned exit 113 before and after disposal. The six roots were absent and the earlier approved app's directory identity matched after cleanup.
+- [x] **LOCKSTEP** — Replace the last cleanup entry, update the building annex, and retain the Guide 37 frontier in `MEMORY.md`.
+- Commit: REASONBRAID-CLEANUP-0040 (leaf GENERATED-ARTIFACTS.5.8.13).

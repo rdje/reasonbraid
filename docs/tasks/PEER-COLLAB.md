@@ -57258,7 +57258,7 @@ silently promoted.
                     settlements through the same managed worker, native lease
                     return between wakes, and unchanged saved enrollment.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.4.8`
-                  Status: `pending` — prepare the production watcher canary for ReasonBraid's exact enrollment.
+                  Status: `active` — prepare the production watcher canary for ReasonBraid's exact enrollment.
                   Owner: engineering, staged activation through the verified named host service.
                   Acceptance: establish the exact production role, service
                     build, saved store, approval catalog and listener owner
@@ -57267,6 +57267,26 @@ silently promoted.
                     second worker or any changes to other worktrees. Retain
                     the current local listener and a scoped rollback until
                     the actual production handoff is qualified.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.4.8.1`
+                    Status: `done` — verified foreground custody of the existing live mailbox.
+                    Owner: engineering, REASONBRAID-REPAIR-2346 after clean `7664ed27b`.
+                    Acceptance: prepare one private catalog for the verified
+                      ReasonBraid role, build the named fleet app, and verify
+                      one foreground watcher adopts the current listener and
+                      publishes exact ownership. Retire that controller and
+                      confirm the listener remains ready. Preserve the app
+                      and approved scope for subsequent native registration.
+                    Evidence: the named foreground controller held one
+                      reachable approval, adopted the existing ready owner
+                      and published an exact wake observation. Foreground
+                      teardown cleared the fleet lease and preserved the
+                      listener. Native registration stayed absent.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.4.8.2`
+                    Status: `pending` — activate the single approved canary through its native login service.
+                    Owner: engineering, exact Service Management registration after foreground custody.
+                    Acceptance: establish native readiness and one exact
+                      worker, with the original approval catalog and a
+                      bounded registration check and rollback.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -58929,7 +58949,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.8` | `pending` | Prepare the next production watcher canary using ReasonBraid's exact existing enrollment. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.8.2` | `pending` | Qualify native registration of the exact one-role production canary after verified foreground custody. |
+| 1ops102 | `PEER-COLLAB.7.3.1.9.7.4.4.8.1` | `done` | Adopted the existing live mailbox through one exact foreground scope, then retired the controller. |
 | 1ops101 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2` | `done` | Confirmed live repeat and continuation settlement, acknowledgments and an automatic return to work. |
 | 1ops100 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1` | `done` | Verified immutable event and timer outcomes and armed the revised watchdog. |
 | 1ops99 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.1` | `done` | Verified recovery holds and armed the independent exact watchdog. |
@@ -108457,3 +108478,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The original worker and supervisor kept the ready stream. The resume message opened an exact third turn without a timed recovery or manual prompt. The cleanup watchdog was armed independently for that receipt and restoration of one interim wait.
 - [x] **LOCKSTEP** — The harness chapter records the live repeat, follow-up, acknowledgments and scoped fleet limitations.
 - Commit: REASONBRAID-REPAIR-2345 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.4.8.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2346 | Verify foreground custody of the live watcher canary
+- Behavior: The signed fleet controller used a private one-entry approval catalog on the project volume. It adopted the existing supervised ReasonBraid role, recorded exact host ownership and published a native wake observation.
+- Limits: Foreground operation qualified only the existing ReasonBraid enrollment. Native login activation and the rest of the fleet retain separate acceptance.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The stock Codex repeat was confirmed, but named fleet ownership had only been checked with isolated enrollments. The live saved store contains exactly one verified role with a matching native pairing and a ready listener.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py` with the exact canary catalog, report and owner registry produced a signed fleet-only app. `health fleet` reported one approved and one reachable worktree. `run-fleet` took the registry lease, produced a watching scope and reported the live role as `owned` with its wake evidence `published` at 00:19:47 UTC.
+- [x] **NO REGRESSION** — The exact mailbox worker, registration and binding matched before, during and after the foreground check. The original supervisor stayed live. The foreground controller exited successfully and released its fleet lease. The app returned `not_found` for native registration throughout.
+- [x] **LOCKSTEP** — The deployment chapter describes the live foreground check and keeps native canary registration pending.
+- Commit: REASONBRAID-REPAIR-2346 (leaf PEER-COLLAB.7.3.1.9.7.4.4.8.1).

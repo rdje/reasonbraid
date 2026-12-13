@@ -396,7 +396,13 @@ asking macOS to launch. Removal can still use the original app after the
 approval catalog has been retired. The named bundle passed the foreground
 test with two isolated worktrees. It also passed native launch, restart
 and removal with one isolated worktree in the combined app. Production
-rollout remains pending. [Combined native fixture](#verify-the-named-host-services-together)
+readiness also has a foreground check against ReasonBraid's own live
+enrollment. A one-entry approval catalog let the named controller adopt
+the existing ready listener and publish its scoped wake observation.
+Stopping the foreground controller left that listener running with the
+same owner. This run established the exact scope for the first production
+canary. Its native login registration remains pending.
+[Combined native fixture](#verify-the-named-host-services-together)
 
 #### Verify the named host services together
 

@@ -55237,7 +55237,7 @@ silently promoted.
                         confirmed the completed native turn, acknowledged
                         the exact test and re-armed one interim wait.
                   - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4`
-                    Status: `active` — retain verified live wake follow-up and check the independent native timeout.
+                    Status: `done` — verified live wake follow-up and the independent native timeout.
                     Owner: engineering, idle continuation and stall diagnosis for the current ReasonBraid thread.
                     Reproduction: after the first live wake settled at
                       22:50:36 UTC, the read-only observer exited and no
@@ -55327,13 +55327,17 @@ silently promoted.
                         uses no mailbox operation during timeout recovery.
                         The original watcher and interim wait stayed ready.
                     - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5`
-                      Status: `pending` — verify the one-shot native timeout result.
-                      Owner: engineering, after the debug observer is armed.
+                      Status: `done` — the one-shot timeout began exactly one turn on the same Codex thread.
+                      Owner: engineering, REASONBRAID-REPAIR-2365 after clean `a8484ed0d`.
                       Acceptance: match the next turn to the recorded winner
                         and queue receipt. If ordinary progress won, verify
                         cancellation without a second submission. If the
                         timer won, identify the exact diagnostic input in
                         the same thread. Preserve the Kimi rollout blocker.
+                      Evidence: the timer won after 45.022 seconds. Its
+                        submission matched the sole new native turn by
+                        client ID. The preceding turn had completed, the
+                        native queue was empty, and the observer exited 0.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -59232,8 +59236,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `pending` | Verify whether ordinary progress or the armed native debug timer resumed this exact Codex thread. |
-| 1kimiupstream | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
+| 1 | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
+| 1ops121 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `done` | Matched the one-shot debug timer to exactly one new turn on the same Codex thread. |
 | 1ops120 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.4` | `done` | Armed one bounded local diagnostic before yielding, independent of the mailbox event under test. |
 | 1ops119 | `PEER-COLLAB.7.3.1.9.5.2` | `done` | Verified open upstream issue and absent channel capability on stock Kimi Code 2.10.0. |
 | 1ops118 | `PEER-COLLAB.7.3.1.9.7.4.5.4.5` | `done` | Verified exact DSH ACP close, resumed mail, EOF preservation, and retained manual stop in catalog health. |
@@ -109008,3 +109012,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The fallback mailbox wait retained its original process, the managed watcher stayed ready, and the diagnostic files are ignored and checkout-local. The Kimi upstream gate remains owned.
 - [x] **LOCKSTEP** — Captured the private diagnostic scope and next check in the task tree and bounded resume pointer.
 - Commit: REASONBRAID-REPAIR-2364 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.4).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.4.5
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2365 | Verify the session debug timeout starts one Codex turn
+- Behavior: The independent observer armed at 11:32:56 UTC and released at 11:33:41 UTC. The journal attributed the wake to the timer after 45.022 seconds. Codex accepted one submission and began the matching turn on the same thread.
+- Limits: This run exercised the timeout branch on the local Codex thread. The recorded native turn was in progress when checked. Fleet wake and the upstream Kimi dependency retain their own acceptance checks.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous idle wait lacked a timer. The new one-shot debugging observer starts its deadline at verified native idle.
+- [x] **ADDRESSED / FOCUSED CHECK** — The journal recorded one attempt and receipt with the same client ID. Scoped native history contained exactly one matching input after the completed baseline turn, and the native input queue was empty. The observer exited 0.
+- [x] **NO REGRESSION** — The original interim mailbox wait was still running and the mailbox returned zero pending messages. Generated diagnostic records stayed checkout-local and ignored.
+- [x] **LOCKSTEP** — The task tree and resume pointer record this diagnostic. The operator book's product behavior remains current.
+- Commit: REASONBRAID-REPAIR-2365 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.5).

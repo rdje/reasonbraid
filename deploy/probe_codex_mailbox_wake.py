@@ -279,7 +279,7 @@ def isolate_codex(work, provider, *, cooperative_wait=False):
     }
 
 
-def prepare_probe(codex, work, provider, mailbox, role, sender, *, cooperative_wait=False):
+def prepare_probe(codex, work, provider, mailbox, role, sender, *, cooperative_wait=False, tenant=None):
     endpoint = work / "s"
     workspace = work / "workspace"
     workspace.mkdir(mode=0o700)
@@ -302,7 +302,7 @@ def prepare_probe(codex, work, provider, mailbox, role, sender, *, cooperative_w
     snapshot = state / "state.json"
     snapshot.write_text(json.dumps({
         "version": 1, "threads": {}, "principals": {
-            "wake-probe": {"id": role, "kind": "role", "tenant": f"ten_{uuid4()}"},
+            "wake-probe": {"id": role, "kind": "role", "tenant": tenant or f"ten_{uuid4()}"},
         },
     }))
     snapshot.chmod(0o600)

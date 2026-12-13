@@ -57773,7 +57773,7 @@ silently promoted.
                           Run the focused `dsh_acp_owner` correlation controls
                           if needed to isolate an ambiguous request case.
                 - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4`
-                  Status: `pending` — qualify cleanup and resumed delivery across all five harnesses.
+                  Status: `active` — qualify cleanup and resumed delivery across all five harnesses.
                   Owner: engineering, focused native verification after all adapters.
                   Acceptance: exercise quit, crash, reconnect, late exit, and
                     resume in each stock harness. Confirm that only the session's
@@ -57781,14 +57781,28 @@ silently promoted.
                     compliance reminder, and the same mailbox receives queued
                     arrivals on verified reattachment within their retention.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.1`
-                    Status: `pending` — qualify exact Codex listener exit and resume.
-                    Owner: engineering, first focused stock harness verification.
+                    Status: `done` — qualified exact Codex listener exit and resume.
+                    Owner: engineering, REASONBRAID-REPAIR-2358 after clean `86ce126ff`.
                     Acceptance: use a disposable enrolled Codex session through
                       the normal terminal and mailbox entry points. Confirm an
                       intentional exit releases that listener, a departure
                       without confirmed exit keeps the appropriate recovery
                       state, and reattachment restores one worker that receives
                       queued mail. Keep the existing live ReasonBraid session.
+                      Check the host health view during intentional offline
+                      and exact resume because compliance uses that view.
+                    Evidence: the linked stock terminal restored one worker
+                      and the queued notice. The host catalog reported
+                      intentional exit for both quit aliases and healthy
+                      after abrupt client loss and exact quiet resume.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.2`
+                    Status: `pending` — qualify exact Pi listener exit and resume in the host catalog.
+                    Owner: engineering, next focused stock harness verification.
+                    Acceptance: run the existing linked catalog control.
+                      Verify intentional Pi exit, exact session return,
+                      queued delivery and preserved abrupt recovery. Confirm
+                      the catalog classifies both departure and resumed
+                      subscription without disclosing native session IDs.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
@@ -59118,7 +59132,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.1` | `pending` | Qualify intentional Codex exit, abrupt departure and queued delivery on exact resume. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.2` | `pending` | Qualify exact Pi intentional exit and resumed delivery in the host catalog. |
+| 1ops114 | `PEER-COLLAB.7.3.1.9.7.4.5.4.1` | `done` | Verified both stock Codex quit aliases, exact resumed mail, and the intentional-exit compliance state. |
 | 1ops113 | `PEER-COLLAB.6.6.1.3.8.2` | `done` | Verified live Codex wake settlement, acknowledgement and release of its unstarted reservation. |
 | 1ops112 | `PEER-COLLAB.6.6.1.3.8.1` | `done` | Verified the exact production coordinator notice stayed queued while its paired Codex thread was busy. |
 | 1ops111 | `PEER-COLLAB.6.6.1.3.7` | `done` | Verified live intake, grant, trusted workload, early release and the late-launch hold. |
@@ -108802,3 +108817,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The existing dispatcher retained an active fresh writer. The interim wait returned only the diagnostic continuation. Its handled notice was acknowledged and exactly one wait was restored against the empty inbox.
 - [x] **LOCKSTEP** — The deployment chapter describes the live paired result, exact reservation release and the one-enrollment rollout boundary.
 - Commit: REASONBRAID-REPAIR-2357 (leaf PEER-COLLAB.6.6.1.3.8.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.4.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2358 | Qualify stock Codex exit and resume in the host catalog
+- Behavior: The linked stock Codex lifecycle probe saves the fixture role through ordinary mailbox connect and checks its lifecycle in the actual host catalog. Abrupt terminal loss leaves the original supervised worker healthy. Both `/exit` and `/quit` classify the exact saved session as intentional exit. A quiet return to that same thread restores one healthy listener and sees its queued mail.
+- Limits: Stock Codex 0.175.0 with isolated native App Server, provider and mailbox. The check exercises compliance classification without sending any reminder. The live enrollment and installed harness are untouched.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The linked native control already checked worker identity, but it did not exercise the host catalog state that determines compliance. The added observations use the real saved binding and the existing classifier.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` passed. The linked launcher covered a supervisor gap on `/exit`, a replacement worker on `/quit`, an abrupt client loss and quiet same-thread return. The expected offline state stayed outside reminder eligibility and the client read the queued message on return.
+- [x] **NO REGRESSION** — Catalog inspection omitted raw session IDs. The probe preserved its App Server, observed no extra model turn, and removed only its disposable listener and supervisor.
+- [x] **LOCKSTEP** — The lifecycle chapter records the exercised catalog classification and exact resumed-mail behavior.
+- Commit: REASONBRAID-REPAIR-2358 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.1).

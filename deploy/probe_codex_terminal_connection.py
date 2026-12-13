@@ -228,9 +228,9 @@ def probe(codex, work, port, requests):
 
 
 def linked_probe(codex, rb, work, port, requests):
-    role, sender = f"rol_{uuid4()}", f"rol_{uuid4()}"
-    with mailbox_fixture(role, sender) as (mailbox, arrive, _):
-        grant, env = prepare_probe(codex, work, port, mailbox, role, sender)
+    role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
+    with mailbox_fixture(role, sender, enrollment=("wake-probe", tenant)) as (mailbox, arrive, _):
+        grant, env = prepare_probe(codex, work, port, mailbox, role, sender, tenant=tenant)
         workspace = work / "workspace"
         native = work / "codex"
         env.update(TERM="xterm-256color", PATH=str(codex.parent) + os.pathsep + env["PATH"])
@@ -240,6 +240,14 @@ def linked_probe(codex, rb, work, port, requests):
         session = grant["pairing"]["thread_id"]
         selected = ["--as", "wake-probe"]
         base = [rb, "mailbox"]
+        catalog = work / "linked-host-catalog.json"
+        catalog.write_text(json.dumps({"enrollments": [{
+            "working_directory": workspace.relative_to(ROOT).as_posix(),
+            "state_directory": (work / "mailbox").relative_to(ROOT).as_posix(),
+            "role": "wake-probe",
+            "native_session": f"codex:{session}",
+        }]}), encoding="utf-8")
+        catalog_env = {**env, "PATH": f"{rb.parent}{os.pathsep}{env['PATH']}"}
 
         def run(*parts, data=None):
             child = subprocess.run([*base, *parts, *selected], cwd=workspace, env=env, input=data,
@@ -249,6 +257,19 @@ def linked_probe(codex, rb, work, port, requests):
 
         def status():
             return json.loads(run("listener", "status", "--stream", "--owner"))
+
+        def verify_catalog(compliance, supervision, lifecycle):
+            result = subprocess.run([sys.executable, "-B", "deploy/supervise_mailboxes.py", "--check-health",
+                                     "--catalog", catalog.relative_to(ROOT).as_posix()],
+                                    cwd=ROOT, env=catalog_env, text=True, capture_output=True, timeout=15)
+            healthy = compliance == "healthy"
+            require(result.returncode == (0 if healthy else 1),
+                    f"The Codex catalog did not report the expected {compliance} result: {result.stderr}")
+            row, = json.loads(result.stdout)["enrollments"]
+            require(row["ok"] == healthy and row["role"] == "wake-probe" and session not in result.stdout
+                    and row["native_pairing"]["state"] == "matching" and row["supervision"]["state"] == supervision
+                    and row["lifecycle"]["state"] == lifecycle and row["compliance"]["state"] == compliance,
+                    f"Unexpected lifecycle or compliance in the Codex catalog: {row}")
 
         def ready(previous=None):
             report = status()
@@ -280,6 +301,7 @@ def linked_probe(codex, rb, work, port, requests):
         baseline = len(requests)
         endpoint = Path(grant["pairing"]["socket"])
         with app_server(codex, env, work, endpoint, "linked-daemon") as daemon:
+            run("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--save-only", data=f"{role}\n")
             run("wake", "codex-configure", "--daemon-state", str(native.relative_to(ROOT)), data=json.dumps(grant))
             supervisor_args = [*base, "listener", "supervise", "--activity", "quiet", *selected]
             with process(supervisor_args, env, work / "linked-listener.log", cwd=workspace) as supervisor:
@@ -291,6 +313,7 @@ def linked_probe(codex, rb, work, port, requests):
                         tui.kill_group()
                         tui.process.wait(timeout=5)
                     require(ready() == initial, "Abrupt client loss stopped the listener")
+                    verify_catalog("healthy", "supervised", "clear")
 
                     trace = work / "linked-exit.tty"
                     with terminal(command, env, trace, cwd=workspace) as tui:
@@ -314,22 +337,25 @@ def linked_probe(codex, rb, work, port, requests):
                             supervisor.send_signal(signal.SIGCONT)
                     require(supervisor.wait(timeout=8) == 0 and released(departed),
                             "The supervisor restarted a worker after the retained Codex departure")
+                    verify_catalog("intentional_exit", "absent", "expected_session_exit")
 
                     trace = work / "linked-quit.tty"
                     with terminal(command, env, trace, cwd=workspace) as tui:
                         wait_for_history(tui, trace)
                         replacement = wait_for(lambda: ready(initial), "the paired listener on quiet Codex return", tui)
+                        verify_catalog("healthy", "supervised", "clear")
                         inbox = json.loads(run("inbox", "--json"))
                         require(queued in [message["message_id"] for message in inbox["messages"]],
                                 "The reopened Codex mailbox lost its queued message")
                         leave(tui, "/quit")
                     wait_for(lambda: released(replacement), "the replacement listener's retained exit")
+                    verify_catalog("intentional_exit", "absent", "expected_session_exit")
                     require(daemon.poll() is None and len(requests) == baseline,
                             "The terminal lifecycle stopped its App Server or started model work")
                 finally:
                     run("listener", "stop")
                     wait_for(drained, "the fixture listener and supervisor to stop")
-    print("The linked Codex terminal stopped the exact supervisor gap, restored queued mail, and preserved abrupt loss.")
+    print("The linked Codex terminal restored queued mail and kept verified exit outside the catalog reminder state.")
 
 
 def enrolled_wake_probe(codex, rb, work, port, requests, *, retained=False, coordinator_wake=None, busy_responses=None):

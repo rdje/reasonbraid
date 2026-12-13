@@ -1289,7 +1289,10 @@ Use `--linked` with the rebuilt checkout `rb` to exercise listener release
 and restore through the paired launcher. That probe holds the test supervisor
 between workers for `/exit`, then opens the same conversation and checks that
 the replacement can read queued mail. It exercises `/quit` with the replacement
-worker running.
+worker running. The linked host catalog reports both exits as intentional
+departure and keeps them outside reminder eligibility. It reports a healthy
+listener after abrupt client loss and after the exact quiet return, and keeps
+the native session ID private.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py

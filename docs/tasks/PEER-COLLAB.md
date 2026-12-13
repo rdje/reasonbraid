@@ -51757,7 +51757,7 @@ silently promoted.
               each known trial result its actual scope and retain a
               separate live implementation and qualification path.
           - ID: `PEER-COLLAB.7.3.1.2.4`
-            Status: `pending`
+            Status: `blocked` — await the supported Claude Code inbox posting contract.
             Owner: engineering, Claude Code native session inbox trial.
             Acceptance: with one opted-in running Claude Code session,
               connect the existing mailbox push to that session's published
@@ -51765,6 +51765,17 @@ silently promoted.
               yields an authenticated mailbox action. Keep the receiver's
               inbound settings and permissions in force. Document the
               actual result before declaring native support.
+            Blocker: Anthropic documents socket discovery and inbound
+              controls, and [issue #103048](https://github.com/anthropics/claude-code/issues/103048)
+              remains open for message format and external sender behavior.
+              Resume when the vendor publishes the posting contract or a
+              supported local client.
+            - ID: `PEER-COLLAB.7.3.1.2.4.1`
+              Status: `done` — verify the public native inbox contract boundary.
+              Owner: engineering, REASONBRAID-REPAIR-2376 after clean `4bb7b8232`.
+              Acceptance: verify the official reference and canonical
+                upstream issue, and reflect current availability and
+                the resumption condition in the harness chapter.
           - ID: `PEER-COLLAB.7.3.1.2.5`
             Status: `done` — R1691 documented read-only session queries
             Owner: REASONBRAID-REPAIR-1691 after clean `d874b399`.
@@ -59345,6 +59356,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
+| 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
 | 1ops126 | `PEER-COLLAB.7.3.1.9.7.3.2.1.1` | `done` | Verified and retired the exact detached native owner in the expired Claude fixture. |
 | 1ops127 | `PEER-COLLAB.7.3.1.9.7.3.2.1.2` | `done` | Verified detached native cleanup on both outcomes of the disposable Claude probe. |
 | 1ops125 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3` | `done` | Verified reuse of the unchanged original host app across preparation retries. |
@@ -59744,7 +59756,7 @@ silently promoted.
 | 1s | `PEER-COLLAB.7.1.3.10.2` | `done` | Installed the native sent receipt CLI and verified SpecForge read-back. |
 | 1z | `PEER-COLLAB.7.3.1.2.2` | `done` | Verified one paired FSMGen idle wake and authenticated mailbox reply. |
 | 1y | `PEER-COLLAB.7.3.1.2.6.4` | `done` | Verified a metadata-only observation against the paired FSMGen thread. |
-| 1x | `PEER-COLLAB.7.3.1.2.4` | `pending` | Qualify Claude Code's native local inbox for an enrolled role. |
+| 1x | `PEER-COLLAB.7.3.1.2.4` | `blocked` | The Claude Code vendor has yet to document the supported post format or local send client. |
 | 1t | `PEER-COLLAB.4.6.2.7.5.3.8` | `active` | Finish explicit version 20 read-back after live CLI and guide activation. |
 | 1h | `PEER-COLLAB.4.6.2.7.5.3.9` | `active` | Finish read-back for the build that exposes the public version header. |
 | 1i | `PEER-COLLAB.4.6.2.7.5.3.10` | `active` | Follow up with remaining peers after SpecForge and LinkedSpec verify the guide CLI. |
@@ -109291,3 +109303,14 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — Run the ordinary stock probe with the same checkout launcher. Both exit aliases, same-role resume with retained mail, clear and abrupt-loss supervision passed. The fixture held no open handles after completion.
 - [x] **LOCKSTEP** — Document both detached teardown paths in the Claude Code harness chapter and close the fixture lifecycle follow-up.
 - Commit: REASONBRAID-REPAIR-2375 (leaf PEER-COLLAB.7.3.1.9.7.3.2.1.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.4.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2376 | Verify the Claude Code local inbox posting boundary
+- Behavior: The native inbox trial remains blocked until its vendor provides a supported sender contract. The verified managed Claude Code wake remains covered by the mod's prompt API.
+- Limits: Official documentation, public issue state, and stock CLI help verification. The local inbox trial still requires one authorized receiving session and evidence of an exact enrolled mailbox action.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The vendor describes endpoint discovery, own-session authentication and inbound policy. The posting message format and supported external sender behavior required by this trial remain open. [Session inbox reference](https://code.claude.com/docs/en/cross-session-messaging)
+- [x] **ADDRESSED / FOCUSED CHECK** — `claude --version` reported stock 2.1.335 and `claude --help` contained no direct inbox sender. Anthropic closed the secondary documentation request as a duplicate, and the canonical issue was still open when checked on December 13. [Issue #103048](https://github.com/anthropics/claude-code/issues/103048)
+- [x] **LOCKSTEP** — Mark the local socket trial blocked until a supported message contract or client is published. Keep the active managed prompt route and the native inbox trial distinct in the harness chapter.
+- Commit: REASONBRAID-REPAIR-2376 (leaf PEER-COLLAB.7.3.1.2.4.1).

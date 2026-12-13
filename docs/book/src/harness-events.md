@@ -302,6 +302,12 @@ session. Use the hook or managed stream above to receive lifecycle events
 **from** Claude Code. [Session inbox](https://code.claude.com/docs/en/cross-session-messaging),
 [Channels](https://code.claude.com/docs/en/channels)
 
+The ReasonBraid trial for direct posting to the local inbox awaits a
+supported message format and external sender contract. Claude Code's
+public reference covers socket discovery and inbound controls. The verified
+managed wake below uses Claude Code's mod prompt API.
+[Anthropic issue #103048](https://github.com/anthropics/claude-code/issues/103048)
+
 ### Native Claude Code wake admission
 
 A Claude Code mod can use `$.prompt.submit` to submit a fixed inbox check

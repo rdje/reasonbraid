@@ -382,8 +382,13 @@ supervisor's exit status, including `1` when it is waiting for the saved
 store. This inspection leaves the report and compliance ledger alone.
 `run-watcher` runs the supervisor in the foreground. An isolated fixture
 confirmed that a restarted watcher kept an existing listener and respected
-an operator stop. Native watcher activation remains pending. To qualify a
-macOS registration, use `register watcher` and check its exact health.
+an operator stop. On December 13, a signed isolated app also passed native
+login registration after removable-volume approval. The check used the same
+prepared bundle after approval. Launchd restarted its watcher and the
+original listener kept ownership with a healthy, paused fixture pairing.
+Removing the fixture's worktree approval refused a new start. Unregistering
+from the original bundle removed the exact login job. Fleet-wide activation
+and host reboot have separate qualification.
 
 #### Prepare the named macOS fleet controller
 

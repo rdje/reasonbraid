@@ -56041,13 +56041,24 @@ silently promoted.
                           host rollout. Keep native approval and live changes
                           under their respective owners.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.7`
-                        Status: `pending` — qualify named watcher login startup and retirement.
-                        Owner: engineering, private watcher Service Management qualification.
+                        Status: `done` — qualify named watcher login startup and retirement.
+                        Owner: engineering, REASONBRAID-REPAIR-2371 after clean `0e1332c4a`.
                         Acceptance: register one isolated named watcher,
                           verify the exact bundle and healthy worktree report
                           after native restart, and demonstrate removal after
                           retiring the approval entry. Keep native volume
                           consent and the live fleet's state separate.
+                        First native attempt: registration was enabled and
+                          the exact signed process did not publish a report
+                          before the deadline. The host privacy log recorded
+                          the removable-volume prompt and approval for that
+                          bundle after the timeout. The fixture removed its
+                          exact job. Reuse the same prepared app for retry.
+                        The approved retry published its enrollment recovery
+                          report. The initial readiness predicate also
+                          required native pairing, which the isolated mailbox
+                          had no configured profile to prove. Use a paused
+                          fixture pairing without changing native consent.
                       - ID: `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.8`
                         Status: `done` — verified foreground fleet supervision, exact child retirement and controller recovery.
                         Owner: engineering, REASONBRAID-REPAIR-2290 after clean `67de712d1`.
@@ -59298,6 +59309,7 @@ silently promoted.
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
 | 1ops122 | `PEER-COLLAB.7.3.1.9.7.2.8.4.5` | `done` | The original enrollment received and acknowledged a live arrival through its interim wait after reload. |
 | 1ops123 | `PEER-COLLAB.7.3.1.9.7.2.8.4.6` | `blocked` | The exact enrollment needs a current host-authorized native wake grant. |
+| 1ops124 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.7` | `done` | Verified isolated native watcher startup, restart with the same listener, and exact retirement. |
 | 1ops121 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `done` | Matched the one-shot debug timer to exactly one new turn on the same Codex thread. |
 | 1ops120 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.4` | `done` | Armed one bounded local diagnostic before yielding, independent of the mailbox event under test. |
 | 1ops119 | `PEER-COLLAB.7.3.1.9.5.2` | `done` | Verified open upstream issue and absent channel capability on stock Kimi Code 2.10.0. |
@@ -109176,3 +109188,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The original worker and pairing stayed ready with the expired-grant hold. One re-armed bounded wait returned an empty page on completion. No peer worktree or wake grant was modified.
 - [x] **LOCKSTEP** — Record the active-turn result and remaining native authorization in the harness chapter and frontier.
 - Commit: REASONBRAID-REPAIR-2370 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.7
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2371 | Verify named watcher login restart and retirement
+- Behavior: The signed native watcher reported the exact approved worktree healthy with a paused Pi fixture pairing. Launchd restarted the named job and preserved the original listener. Removing the fixture approval prevented a new start, and unregistering removed its exact native label.
+- Limits: One isolated worktree, loopback mailbox and paused fixture pairing. The native test used the original app after the director approved its removable-volume prompt. Fleet deployment and host reboot remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first `register watcher` reported enabled, but the job produced no report before timeout. The exact macOS privacy event named the fixture bundle and recorded removable-volume approval after the timeout. The same approved bundle then published recovery evidence. A paused Pi fixture supplied the separate native pairing evidence required by `health watcher`.
+- [x] **ADDRESSED / FOCUSED CHECK** — The probe reused the native registration control from `deploy/probe_named_macos_host_service.py` for the one signed watcher prepared by `deploy/build_macos_host_service.py`. `ReasonBraidHost health watcher` reported the exact worktree and a matching pairing. `launchctl kill SIGTERM` changed the verified job PID from `19597` to `25272` and preserved the same ready listener.
+- [x] **NO REGRESSION** — Clearing the private approval made `run-watcher` refuse the retired worktree. `unregister watcher` and its repeat agreed with `launchctl print` exit 113 for the exact label. The fixture listener stopped. An independent health check showed the live ReasonBraid listener ready on its original worker `28076`.
+- [x] **LOCKSTEP** — Update the deployment chapter with the tested approval, restart and retirement procedure and the isolated scope.
+- Commit: REASONBRAID-REPAIR-2371 (leaf PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.7).

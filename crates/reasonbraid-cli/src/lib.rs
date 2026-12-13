@@ -594,6 +594,17 @@ impl ApiClient {
         self.parse(response).await
     }
 
+    async fn read_node_presence(&self, principal: &str, node_id: &str) -> Result<Value, CliError> {
+        let response = self
+            .http
+            .get(format!("{}/v1/nodes/presence", self.base))
+            .header(PRINCIPAL_HEADER, principal)
+            .query(&[("node_id", node_id)])
+            .send()
+            .await?;
+        self.parse(response).await
+    }
+
     /// Prune DELIVERED inbox rows older than a retention window (`.1.2.3`) —
     /// an explicit, measured operator action.
     pub async fn prune_node_inbox(&self, principal: &str, body: Value) -> Result<Value, CliError> {
@@ -1612,32 +1623,60 @@ pub async fn run_inspect_node_presence(
         "tenant {tenant}'s enrolled nodes ({}):\n",
         listing.nodes.len()
     );
-    for row in listing.nodes {
-        out.push_str(&format!(
-            "  {} — {} — last seen {} — lease expires {}\n",
-            row.node_id,
-            row.state,
-            row.last_seen_at.as_deref().unwrap_or("unrecorded"),
-            row.lease_expires_at.as_deref().unwrap_or("unrecorded"),
-        ));
-        if let Some(hold) = row.hold {
-            out.push_str(&format!("    hold: {hold}\n"));
-        }
-        if let Some(backlog) = row.backlog {
-            out.push_str(&format!(
-                "    undelivered backlog: {}/{}\n",
-                backlog.undelivered, backlog.cap,
-            ));
-        }
-        if let Some(route) = row.route {
-            let region = row.region.as_deref().unwrap_or("unassigned");
-            out.push_str(&format!("    route: {route} (region {region})\n"));
-        }
-        if let Some(refusal) = row.route_refusal {
-            out.push_str(&format!("    route refusal: {refusal}\n"));
-        }
+    for row in &listing.nodes {
+        write_node_presence_row(&mut out, row, "  ");
     }
     Ok(out)
+}
+
+/// Read a known node in the acting principal's tenant.
+pub async fn run_inspect_one_node_presence(
+    cfg: &Config,
+    principal: &PrincipalRef,
+    node_id: &str,
+    json_out: bool,
+) -> Result<String, CliError> {
+    let client = ApiClient::for_base(&cfg.server_base)?;
+    let response = client.read_node_presence(&principal.id, node_id).await?;
+    let row = NodePresenceRow::deserialize(&response)
+        .map_err(|error| CliError::Malformed(format!("node presence: {error}")))?;
+    if row.node_id != node_id {
+        return Err(CliError::Malformed(
+            "node presence does not match the requested node".into(),
+        ));
+    }
+    if json_out {
+        return or_json(&response, true);
+    }
+    let mut out = String::new();
+    write_node_presence_row(&mut out, &row, "");
+    Ok(out)
+}
+
+fn write_node_presence_row(out: &mut String, row: &NodePresenceRow, indent: &str) {
+    out.push_str(&format!(
+        "{indent}{} — {} — last seen {} — lease expires {}\n",
+        row.node_id,
+        row.state,
+        row.last_seen_at.as_deref().unwrap_or("unrecorded"),
+        row.lease_expires_at.as_deref().unwrap_or("unrecorded"),
+    ));
+    if let Some(hold) = &row.hold {
+        out.push_str(&format!("{indent}  hold: {hold}\n"));
+    }
+    if let Some(backlog) = &row.backlog {
+        out.push_str(&format!(
+            "{indent}  undelivered backlog: {}/{}\n",
+            backlog.undelivered, backlog.cap,
+        ));
+    }
+    if let Some(route) = &row.route {
+        let region = row.region.as_deref().unwrap_or("unassigned");
+        out.push_str(&format!("{indent}  route: {route} (region {region})\n"));
+    }
+    if let Some(refusal) = &row.route_refusal {
+        out.push_str(&format!("{indent}  route refusal: {refusal}\n"));
+    }
 }
 
 /// Prune finished inbox rows older than `min_age_seconds` (`.1.2.3`): an

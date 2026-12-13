@@ -676,11 +676,12 @@ placed), `route` (`open` or `closed`) and `route_refusal`, which names why a clo
 route refuses. The route is decided by the same check dispatch asks, so a node shown
 `closed` is one no work is handed to (see [site authority](site-authority.md)).
 
-Run `rb node presence --as alice` to list the enrolled nodes through this same
-admin route. An offline node can have expired lease dates or show `unrecorded`
-for both dates if no lease was recorded. The CLI shows the server's backlog and
-any hold or route refusal beside that state. Add `--json` to keep the full
-response body for automation.
+Run `rb node presence --node nod_… --as reviewer` to read one node in the
+acting principal's tenant. Run `rb node presence --as alice` for the
+administrator's listing, which includes backlog and routing details. An
+offline node can have expired lease dates or show `unrecorded` for both dates
+if no lease was recorded. Both modes show a hold when the server reports one.
+Add `--json` to keep the full response body for automation.
 
 `online` is **derived from the lease expiry clock** — the database's, the same
 one that wrote the expiry — never a stored flag, so a crashed process cannot

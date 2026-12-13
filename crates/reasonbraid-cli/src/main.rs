@@ -18,11 +18,11 @@ use reasonbraid_cli::{
     run_breaker_reset, run_enroll_with_recovery, run_grant_revoke, run_inspect_ambiguous,
     run_inspect_boundaries, run_inspect_breakers, run_inspect_budget, run_inspect_grants,
     run_inspect_incarnations, run_inspect_incidents, run_inspect_node_inbox,
-    run_inspect_node_presence, run_inspect_refusals, run_inspect_runs, run_inspect_thread,
-    run_inspect_threads, run_inspect_usage, run_issue_node_token, run_prune_node_inbox,
-    run_quarantine_command, run_replay_command, run_revoke_node, run_thread_create_named,
-    run_thread_verb, BudgetArgs, Config, CreateProfileArgs, NodeAdjudicationInput, PrincipalRef,
-    StateFile, ThreadVerbArgs,
+    run_inspect_node_presence, run_inspect_one_node_presence, run_inspect_refusals,
+    run_inspect_runs, run_inspect_thread, run_inspect_threads, run_inspect_usage,
+    run_issue_node_token, run_prune_node_inbox, run_quarantine_command, run_replay_command,
+    run_revoke_node, run_thread_create_named, run_thread_verb, BudgetArgs, Config,
+    CreateProfileArgs, NodeAdjudicationInput, PrincipalRef, StateFile, ThreadVerbArgs,
 };
 use serde_json::json;
 use std::time::Duration;
@@ -1013,11 +1013,15 @@ enum NodeCommand {
         #[arg(long)]
         json: bool,
     },
-    /// List the tenant's nodes with presence, lease, backlog and routing facts.
+    /// Read one node's presence or list the tenant's enrolled nodes.
     Presence {
+        /// Read this known node in the acting principal's tenant.
+        #[arg(long, conflicts_with = "tenant")]
+        node: Option<String>,
         /// The acting principal (a state-file name or a raw hpr_…/rol_… id).
         #[arg(long)]
         as_: Option<String>,
+        /// Select the tenant for the administrator's listing.
         #[arg(long)]
         tenant: Option<String>,
         #[arg(long)]
@@ -3317,9 +3321,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             })?;
             run_inspect_node_inbox(cfg, &principal, &tenant, &node, json).await
         }
-        Command::Node(NodeCommand::Presence { as_, tenant, json }) => {
+        Command::Node(NodeCommand::Presence {
+            node,
+            as_,
+            tenant,
+            json,
+        }) => {
             let principal = acting_principal(&state, as_.as_deref())?;
-            run_inspect_node_presence(cfg, &principal, tenant.as_deref(), json).await
+            match node {
+                Some(node) => run_inspect_one_node_presence(cfg, &principal, &node, json).await,
+                None => run_inspect_node_presence(cfg, &principal, tenant.as_deref(), json).await,
+            }
         }
         Command::Node(NodeCommand::Prune {
             node,

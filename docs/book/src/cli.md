@@ -5293,6 +5293,16 @@ rb node presence --as alice --json
 
 The presence listing requires `tenant_admin`. See [presence and leases](node-channel.md#presence-and-leases).
 
+An enrolled principal can read a known node in its own tenant by naming it.
+The server selects the tenant from the principal. Use `--tenant` only for the
+administrator's listing. An unknown or out-of-tenant node returns
+`404 unknown_node`.
+
+```bash
+rb node presence --node nod_… --as reviewer
+rb node presence --node nod_… --as reviewer --json
+```
+
 The live operator check used the saved ReasonBraid peer enrollment for
 `rb node presence` and `rb inspect ambiguous`. Both returned `403 unauthorized`
 with a recorded authorization decision. Use a tenant administrator for these

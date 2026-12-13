@@ -51871,6 +51871,19 @@ silently promoted.
             runner's database and test workload under the coordinator window,
             including expiry and ordinary exit. Preserve the runner's
             same-volume cluster identity checks. Resume `.7.2.10` afterward.
+      - ID: `PEER-COLLAB.7.2.11`
+        Status: `done` — read an exact own-tenant node through the CLI.
+        Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
+        Reproduction: the server offers `GET /v1/nodes/presence` for the node
+          a caller names in its tenant. The CLI exposes the tenant-admin
+          listing alone, so a saved peer cannot use the single-node route.
+        Acceptance: `rb node presence --node …` uses the caller-bound route,
+          preserves the returned state, lease dates, hold and JSON, and surfaces
+          the server's `404 unknown_node`. Keep the tenant-wide admin route.
+          Verify both through the actual CLI and a disposable loopback router.
+        Verification: all three real CLI controls passed. The one-node test
+          uses the current saved-role version with a bound origin. An initial
+          fixture with an older state version was correctly refused.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109788,3 +109801,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The reads preserved the existing enrollment and scope. No live adjudication or authority change was issued. The coordinator released the window before expiry. Source tracing established that the normal PostgreSQL runner starts independent sessions while the grant launcher tracks one process group.
 - [x] **LOCKSTEP** — Document the live read refusal and the PostgreSQL qualification prerequisite. Route the full positive check and the custody repair to their owned follow-up.
 - Commit: REASONBRAID-REPAIR-2392 (leaf PEER-COLLAB.7.2.9).
+
+## Change record — PEER-COLLAB.7.2.11
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2393 | Read exact node presence as an enrolled peer
+- Behavior: `rb node presence --node` reads one named node through the acting principal's tenant. It shows the server's state, lease dates and hold, or preserves the full response with `--json`.
+- Limits: The test uses the real CLI and an owned loopback router. Positive qualification against the PostgreSQL-backed product remains tracked under `PEER-COLLAB.7.2.10`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The CLI previously exposed only the `tenant_admin` presence listing. The own-tenant one-node route was available through HTTP and had no CLI path.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-cli --test node_admin_commands` passed three real CLI tests after the saved role fixture used the current state version.
+- [x] **NO REGRESSION** — The exact read sends the saved role and only the node query. The test verifies the hold and lease dates, unchanged JSON, the typed `404 unknown_node`, and refusal to combine an exact node with a tenant override. The administration listing and adjudication tests also passed.
+- [x] **LOCKSTEP** — Document both presence modes and the one-node authorization boundary in the CLI and node-channel chapters.
+- Commit: REASONBRAID-REPAIR-2393 (leaf PEER-COLLAB.7.2.11).

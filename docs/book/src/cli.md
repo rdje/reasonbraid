@@ -5311,16 +5311,20 @@ quarantined command work_evt_… in node rol_…'s inbox (…)
 
 $ rb node inbox --node rol_… --as alice
 node rol_…'s inbox (3 rows):
-  #1 work_evt_… — delivered
-  #2 work_evt_… — QUARANTINED (poison payload)
-  #3 work_evt_… — undelivered
+  #1 work_evt_… — transport_received (transport acknowledged)
+  #2 work_evt_… — dead_lettered (no transport acknowledgement) — QUARANTINED (poison payload)
+  #3 work_evt_… — queued (no transport acknowledgement)
 
 $ rb node prune --node rol_… --min-age-seconds 604800 --as alice
 pruned 2 row(s) from node rol_…'s inbox — 2 delivered, 0 expired undelivered, 0 revoked undelivered (before 5, after 3, cutoff …)
 ```
 
-A quarantined command is never re-delivered (the reason rides the row). Pruning
-deletes three classes of finished row older than the window — those the node
+A quarantined command is never re-delivered (the reason rides the row). The
+inbox shows the current delivery state and transport acknowledgement together.
+For example, `revoked (transport acknowledged)` shows both the revoked grant
+and the node's transport receipt. Use `--json` for the full listing.
+
+Pruning deletes three classes of finished row older than the window — those the node
 acknowledged holding, and those never delivered because the grant admitting them
 expired or was revoked — and **names which class it removed**, because
 *delivered* is a false word for work that was never handed over. Each class is

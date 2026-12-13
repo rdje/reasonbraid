@@ -1610,8 +1610,13 @@ These operator actions harden the per-node inbox (on the control API,
   native boundary, admission receipts and recovery behavior.
 - **Inspection** (`rb node inbox --node …`): every row's delivery +
   quarantine facts, in cursor order — **for the tenant you name, and only that
-  tenant**. The inspection is admitted on the tenant in the request, which
-  proves you administer *that tenant*; until `SIGNOFF-REPAIR.3.5.3` it then
+  tenant**. The text view shows the server's `delivery_state`, transport
+  acknowledgement, and any quarantine reason on the same row. This exposes
+  cases such as a command acknowledged before quarantine. With an older
+  server response that omits `delivery_state`, the CLI shows delivered or
+  undelivered from the acknowledgement. The inspection is admitted on the
+  tenant in the request, which proves you administer *that tenant*. Until
+  `SIGNOFF-REPAIR.3.5.3` it then
   selected rows by node id alone, so an administrator of any tenant read
   whatever rows the node held. Measured before the repair: a foreign
   administrator received another tenant's command ids, thread ids, delivery

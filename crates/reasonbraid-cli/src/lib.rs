@@ -1514,7 +1514,14 @@ pub async fn run_inspect_node_inbox(
     if json_out {
         return or_json(&response, true);
     }
-    let rows = response["rows"].as_array().cloned().unwrap_or_default();
+    Ok(format_node_inbox(node_id, &response))
+}
+
+fn format_node_inbox(node_id: &str, response: &Value) -> String {
+    let rows = response["rows"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default();
     let mut out = format!(
         "node {}'s inbox ({} row{}):\n",
         node_id,
@@ -1524,19 +1531,26 @@ pub async fn run_inspect_node_inbox(
     for row in rows {
         let cursor = row["cursor"].as_i64().unwrap_or(0);
         let command = row["command_id"].as_str().unwrap_or("?");
-        let acked = if row["acknowledged_at"].is_null() {
-            "undelivered"
-        } else {
-            "delivered"
-        };
-        match row["quarantine_reason"].as_str() {
-            Some(reason) => {
-                out.push_str(&format!("  #{cursor} {command} — QUARANTINED ({reason})\n"))
+        let acknowledged = !row["acknowledged_at"].is_null();
+        let delivery = match row["delivery_state"].as_str() {
+            Some(state) => {
+                let receipt = if acknowledged {
+                    "transport acknowledged"
+                } else {
+                    "no transport acknowledgement"
+                };
+                format!("{state} ({receipt})")
             }
-            None => out.push_str(&format!("  #{cursor} {command} — {acked}\n")),
+            None if acknowledged => "delivered".into(),
+            None => "undelivered".into(),
+        };
+        out.push_str(&format!("  #{cursor} {command} — {delivery}"));
+        if let Some(reason) = row["quarantine_reason"].as_str() {
+            out.push_str(&format!(" — QUARANTINED ({reason})"));
         }
+        out.push('\n');
     }
-    Ok(out)
+    out
 }
 
 /// Prune finished inbox rows older than `min_age_seconds` (`.1.2.3`): an
@@ -2100,6 +2114,31 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn node_inbox_preserves_delivery_acknowledgement_and_quarantine_facts() {
+        let body = serde_json::json!({"rows": [
+            {"cursor": 1, "command_id": "work_evt_1", "delivery_state": "queued"},
+            {"cursor": 2, "command_id": "work_evt_2", "delivery_state": "revoked",
+             "acknowledged_at": "2026-12-13T21:40:00Z"},
+            {"cursor": 3, "command_id": "work_evt_3", "delivery_state": "dead_lettered",
+             "acknowledged_at": "2026-12-13T21:40:00Z", "quarantine_reason": "invalid input"},
+            {"cursor": 4, "command_id": "work_evt_4", "acknowledged_at": "2026-12-13T21:40:00Z"},
+            {"cursor": 5, "command_id": "work_evt_5", "acknowledged_at": null},
+        ]});
+
+        assert_eq!(
+            format_node_inbox("nod_1", &body),
+            concat!(
+                "node nod_1's inbox (5 rows):\n",
+                "  #1 work_evt_1 — queued (no transport acknowledgement)\n",
+                "  #2 work_evt_2 — revoked (transport acknowledged)\n",
+                "  #3 work_evt_3 — dead_lettered (transport acknowledged) — QUARANTINED (invalid input)\n",
+                "  #4 work_evt_4 — delivered\n",
+                "  #5 work_evt_5 — undelivered\n",
+            )
+        );
+    }
 
     /// The incident view prints one line per active incident.
     #[test]

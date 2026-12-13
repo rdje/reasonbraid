@@ -51797,6 +51797,20 @@ silently promoted.
           Verify the formatter with both adjudicated and undecided rows.
         Verification: both focused formatter tests passed. They cover the
           complete verdict, the undecided row and the empty listing.
+      - ID: `PEER-COLLAB.7.2.6`
+        Status: `done` — show actual delivery states in node inbox text.
+        Owner: engineering, REASONBRAID-REPAIR-2389 after clean `0aecffded`.
+        Reproduction: inspect a revoked, acknowledged command or a queued,
+          unacknowledged command. The CLI currently prints an acknowledgement
+          summary in place of `delivery_state`. For quarantine it drops the
+          acknowledgement summary as well. Text cannot distinguish why a
+          command stopped or whether the node acknowledged it before quarantine.
+        Acceptance: render the control plane's delivery state alongside
+          acknowledgement and quarantine. Preserve the legacy acknowledgement
+          summary for responses without `delivery_state`, the row order and
+          the raw JSON response. Focus the test on these distinct facts.
+        Verification: the exact formatter test passed queued, revoked with a
+          receipt, quarantined with a receipt and both legacy summary cases.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109666,3 +109680,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same two tests preserve the report, undecided and empty output and the existing action guidance. Raw JSON still follows the separate unformatted response path.
 - [x] **LOCKSTEP** — Update the CLI and node-channel chapters to show how to read pending adjudications without selecting JSON.
 - Commit: REASONBRAID-REPAIR-2388 (leaf PEER-COLLAB.7.2.5).
+
+## Change record — PEER-COLLAB.7.2.6
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2389 | Show actual delivery states in node inbox text
+- Behavior: `rb node inbox` renders the server's delivery state, transport acknowledgement and any quarantine reason together on each row.
+- Limits: The test uses the CLI formatter and the current and legacy response shapes. The server's state calculation, inbox authority and mutation paths are outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The CLI reduced the server's delivery ladder to the presence of a transport acknowledgement. Quarantined rows displayed the reason alone and obscured whether the command had also been acknowledged.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-cli --lib tests::node_inbox_preserves_delivery_acknowledgement_and_quarantine_facts -- --exact` passed.
+- [x] **NO REGRESSION** — The test checks exact cursor order and output for queued work, revoked and quarantined work with acknowledgement, and both acknowledgement summaries for older responses. JSON remains the unformatted server response.
+- [x] **LOCKSTEP** — Update the CLI example and node-channel inspection contract to show the three independent fields together.
+- Commit: REASONBRAID-REPAIR-2389 (leaf PEER-COLLAB.7.2.6).

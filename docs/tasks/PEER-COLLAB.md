@@ -58527,14 +58527,31 @@ silently promoted.
               watcher stayed loaded. The exact manifest is
               `.project-data/host-coordinator/prepared.json`.
           - ID: `PEER-COLLAB.6.6.1.3.6`
-            Status: `pending` — activate pressure and dispatch for the one-role coordinator canary.
-            Owner: engineering, after the exact production scope commit.
+            Status: `active` — activate pressure and dispatch for the one-role coordinator canary.
+            Owner: engineering, after clean `4a3cfb389`.
             Acceptance: load the prepared pressure job, verify its fresh
               samples and memory cap, then load the matching dispatcher.
               Require an active writer and a fresh observation from the
               same queue. Keep admission limited to the approved requester.
               Preserve the existing watcher canary and verify rollback from
               the original bundle if launch fails.
+            - ID: `PEER-COLLAB.6.6.1.3.6.1`
+              Status: `done` — registered the exact canary pressure service.
+              Owner: engineering, REASONBRAID-REPAIR-2353 after clean `4a3cfb389`.
+              Acceptance: verify the exact named launchd job and registration
+                before enabling dispatch. Confirm from native evidence whether
+                the job published or requires operator approval.
+              Evidence: registration reported enabled and launchd started the
+                prepared helper. macOS requested Removable Volumes access for
+                the new bundle, and pressure health still had no observation.
+                Dispatch remained unregistered.
+            - ID: `PEER-COLLAB.6.6.1.3.6.2`
+              Status: `blocked` — await Removable Volumes approval and verify both services.
+              Owner: engineering, after macOS accepts access for the prepared bundle.
+              Acceptance: observe a fresh pressure sample and the 86% admission
+                configuration, then register the matching dispatcher. Require
+                an active writer and a fresh observation, preserve the original
+                watcher and keep the requester allowlist exact.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59037,7 +59054,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.6` | `pending` | Activate the exact canary's pressure writer and self-only dispatcher. |
+| 1 | `PEER-COLLAB.6.6.1.3.6.2` | `blocked` | The pressure job awaits macOS volume approval before fresh health and dispatcher activation can be verified. |
+| 1ops109 | `PEER-COLLAB.6.6.1.3.6.1` | `done` | Registered the exact native pressure job and confirmed the volume approval request. |
 | 1ops108 | `PEER-COLLAB.6.6.1.3.5` | `done` | Verified the signed live coordinator canary bound to one requester and an empty private queue. |
 | 1ops107 | `PEER-COLLAB.6.6.1.2.2.3.2.3` | `done` | Verified linked grant and check-in wakes, exact receipt recovery and the released launch hold. |
 | 1ops106 | `PEER-COLLAB.6.6.1.2.2.3.2.2` | `done` | Scoped the recurring dispatcher to one current grant and recovered a due check-in receipt. |
@@ -108656,3 +108674,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Verification rejected a different queue fingerprint and left the new queue database absent. The existing watcher fleet job stayed loaded and a repeat mailbox check found no peer coordination mail.
 - [x] **LOCKSTEP** — The deployment chapter records the prepared scope, admission cap and activation prerequisites.
 - Commit: REASONBRAID-REPAIR-2352 (leaf PEER-COLLAB.6.6.1.3.5).
+
+## Change record — PEER-COLLAB.6.6.1.3.6.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2353 | Register the exact coordinator pressure service
+- Behavior: The prepared ReasonBraid Host bundle registered its pressure service with Service Management. The exact launchd job entered running state. The independent watcher fleet stayed loaded.
+- Limits: macOS requested Removable Volumes approval for this specific bundle. The pressure sample is pending, the dispatcher remains unregistered, and no canary work was admitted.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The signed coordinator bundle has a separate native identity from the running watcher. Its pressure helper needs approval to open its queue on the repository volume.
+- [x] **ADDRESSED / FOCUSED CHECK** — The original helper reported `enabled` after registration. The exact launchd lookup reported one running process. Named pressure health reported no sample. The native privacy log identified a Removable Volumes prompt for the exact prepared bundle at 01:54:49 UTC.
+- [x] **NO REGRESSION** — The dispatcher was absent and the existing watcher fleet remained loaded. The own-role inbox contained only the previous self-addressed resume notice.
+- [x] **LOCKSTEP** — The deployment chapter distinguishes an enabled registration from fresh pressure and describes the current canary checkpoint.
+- Commit: REASONBRAID-REPAIR-2353 (leaf PEER-COLLAB.6.6.1.3.6.1).

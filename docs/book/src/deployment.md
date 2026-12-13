@@ -321,10 +321,12 @@ A first production canary has a dedicated `reasonbraid-host-coordinator`
 mailbox and the existing ReasonBraid role as its sole allowed requester.
 The signed bundle uses a private checkout-local queue and an 86% admission
 cap. The exact queue and saved mailbox passed scope verification. At
-preparation, launchd reported both jobs absent, the pressure sample was
-empty, and the dispatcher had no writer. The existing managed watcher
-stayed loaded. Check both jobs' health after registration before using the
-canary for real work.
+the last registration check, launchd had started the pressure helper.
+macOS requested Removable Volumes access for this bundle and pressure
+health still had no sample. The dispatcher remained unregistered and the
+existing managed watcher stayed loaded. Wait for a fresh pressure sample
+before registering the dispatcher, then check for its fresh active writer
+before using the canary for real work.
 
 #### Prepare the named mailbox watcher
 

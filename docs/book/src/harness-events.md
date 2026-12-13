@@ -541,7 +541,12 @@ cannot start another continuation from it. The next arrival, after the
 terminal reached its ordinary idle prompt, stayed queued without starting
 a turn. Host provisioning of supported cooperative waits is tracked
 separately. External input to an already-idle stock terminal remains in
-the upstream request. [Kimi Code hook events](https://moonshotai.github.io/kimi-code/en/customization/hooks#event-reference), [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232)
+the open upstream request. In the stock 2.10.0 recheck, the public
+`kimi session` command exposed listing. The same idle-terminal MCP test
+sent two notifications in each of the default, channel opt-in and master
+experimental opt-in profiles. All three profiles completed their baseline
+turn and advertised no channel support. Neither notification started a
+turn in any profile. [Kimi Code hook events](https://moonshotai.github.io/kimi-code/en/customization/hooks#event-reference), [Kimi Code release notes](https://github.com/MoonshotAI/kimi-code/releases), [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232)
 
 The [host enrollment profile](cli.md#enable-automatic-wake-for-a-saved-kimi-code-session)
 can install the lifecycle pairing and the grant for saved-session wake.

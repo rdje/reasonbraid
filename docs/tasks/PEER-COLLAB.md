@@ -53144,6 +53144,9 @@ silently promoted.
                     Acceptance: prove two exact arrivals in the same live
                       idle session, preserve busy and approval states, and
                       verify the authorized route with `rb-debug-kimi-main`.
+                    Current evidence: the official stock 2.10.0 repeat in
+                      `PEER-COLLAB.7.3.1.9.5.2` found no advertised channel
+                      and no native turn for any of the six notifications.
                 - ID: `PEER-COLLAB.7.3.1.5.4.2.2.2`
                   Status: `done` — qualify a managed Kimi Code CLI wake.
                   Owner: REASONBRAID-REPAIR-1991, after clean `0a4a200c`.
@@ -54121,13 +54124,21 @@ silently promoted.
                 exact mailbox message. A second arrival at the idle prompt
                 remained a mailbox delivery only.
             - ID: `PEER-COLLAB.7.3.1.9.5.2`
-              Status: `pending` — check the released Kimi idle-wake interface before fleet rollout.
-              Owner: engineering, exact upstream dependency after stock lifecycle qualification.
+              Status: `done` — confirmed the released Kimi idle-wake dependency for fleet rollout.
+              Owner: engineering, REASONBRAID-REPAIR-2363 after clean `f63463413`.
               Acceptance: verify the current published upstream issue and
                 released terminal contract. If a supported idle input route
                 is available, qualify it through an isolated existing-stock
                 session. Otherwise record the exact upstream condition that
                 still prevents transparent idle wake.
+              Focus: exercise the existing MCP channel probe on the locally
+                staged official 2.10.0 release. The prior 2.9.0 result did
+                not advertise the channel under any tested profile.
+              Evidence: upstream issue #4232 remained open. The 2.10.0
+                public session command exports listing only, and the same
+                stock MCP probe observed zero new idle turns in each of three
+                profiles. Rollout still depends on a released interface that
+                delivers to the existing interactive terminal.
           - ID: `PEER-COLLAB.7.3.1.9.6`
             Status: `done` — support recurring wake in DeepSeek Harness.
             Owner: engineering, DSH paired runtime.
@@ -59194,7 +59205,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.5.2` | `pending` | Verify whether the released Kimi terminal exposes the supported idle wake path required for rollout. |
+| 1 | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
+| 1ops119 | `PEER-COLLAB.7.3.1.9.5.2` | `done` | Verified open upstream issue and absent channel capability on stock Kimi Code 2.10.0. |
 | 1ops118 | `PEER-COLLAB.7.3.1.9.7.4.5.4.5` | `done` | Verified exact DSH ACP close, resumed mail, EOF preservation, and retained manual stop in catalog health. |
 | 1ops117 | `PEER-COLLAB.7.3.1.9.7.4.5.4.4` | `done` | Verified Kimi `/exit`, `/quit`, exact resumed mail, and healthy catalog state after an unrelated exit. |
 | 1ops116 | `PEER-COLLAB.7.3.1.9.7.4.5.4.3` | `done` | Verified both Claude Code exit aliases, exact resumed mail, and healthy catalog state after abrupt loss. |
@@ -108943,3 +108955,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Another native session and a rejected resume preserved the listener. A manual stop still held after reconnect. The catalog omitted native session IDs and the lifecycle path made no model request.
 - [x] **LOCKSTEP** — The harness chapter records the checked ACP scope, compliance states and queued delivery. The five supported lifecycle checks are recorded, and idle Kimi wake retains its upstream dependency.
 - Commit: REASONBRAID-REPAIR-2362 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.5).
+
+## Change record — PEER-COLLAB.7.3.1.9.5.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2363 | Verify the released Kimi idle-wake dependency
+- Behavior: Rechecked the released Kimi terminal interface and the existing idle-wake candidate against stock 2.10.0. The rollout dependency remains in `PEER-COLLAB.7.3.1.5.4.2.2.1.2` with its exact next trigger.
+- Limits: Official 2.10.0 binary, controlled local stdio MCP server and synthetic provider. Each of three profiles ran two distinct notifications after a completed baseline. The supported saved-session and terminal lifecycle paths retain their existing qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — [Upstream issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232) remains open. [Issue #4112](https://github.com/MoonshotAI/kimi-code/issues/4112) is marked completed. Public `kimi session --help` on the [2.10.0 release](https://github.com/MoonshotAI/kimi-code/releases) lists only `list` as an operation. The candidate [MCP channel issue #2431](https://github.com/MoonshotAI/kimi-code/issues/2431) is open and the released terminal needed direct verification.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_channel.py --kimi <checkout-local stock 2.10.0 binary>` exited 0. Default, channel-specific opt-in and master experimental opt-in advertised no channel and completed only their user baseline turn after both notifications. No test marker reached a model turn.
+- [x] **NO REGRESSION** — All three exact isolated terminals completed their ordinary baseline and stayed alive. The master experiment issued an additional model request without another turn. No live peer enrollment or system install was changed.
+- [x] **LOCKSTEP** — The mdBook records the released CLI and isolated idle-wake result, and keeps saved-session recovery distinct from the gate for already-open idle terminals.
+- Commit: REASONBRAID-REPAIR-2363 (leaf PEER-COLLAB.7.3.1.9.5.2).

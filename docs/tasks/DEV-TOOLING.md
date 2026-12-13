@@ -1635,7 +1635,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-DOC-0297; exact commit through Git.
 
 - ID: `DEV-TOOLING.7`
-  Status: `pending`
+  Status: `active`
   Priority: P2, scheduled gradual migration after the P1 engine repairs.
   Goal: adopt further workflow orchestration one verified command at a time.
   Children: DEV-TOOLING.7.1, DEV-TOOLING.7.2.
@@ -1646,8 +1646,8 @@ preserving their existing commands, environment, diagnostics and exit status.
     equivalent; direct make book and pre-Cargo environment launchers stay direct.
 
 - ID: `DEV-TOOLING.7.1`
-  Status: `pending`
-  Owner: repo-local contributor workflow; scheduled by TOOLING0014.
+  Status: `done` — verified opt-in check delegation.
+  Owner: engineering, REASONBRAID-TOOLING-0015 after clean `6cf2c6aac`.
   Goal: add opt-in cargo xtask check delegating the existing make check workflow,
     without changing Make's current recipe or moving its process ownership.
   Acceptance: read current Make/check/test/browser contracts; preserve argv,
@@ -1656,8 +1656,8 @@ preserving their existing commands, environment, diagnostics and exit status.
     meaningful command controls and book sync. Real full gate at a significant
     milestone/before push, not a new full gate for every small migration.
   Trigger: parent .7 activation, then clean/native handoff before implementation.
-  Verification: pending.
-  Commit: pending.
+  Verification: focused command controls and the actual Cargo alias passed.
+  Commit: REASONBRAID-TOOLING-0015.
 
 - ID: `DEV-TOOLING.7.2`
   Status: `pending`
@@ -1678,8 +1678,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.7.1` | `pending` | Prune and adjudication are complete. Next tooling slice is opt-in check delegation when higher-priority product work allows. |
-| 2 | `DEV-TOOLING.7.2` | `pending` | After .7.1, single check orchestration owner |
+| 1 | `DEV-TOOLING.7.2` | `pending` | Verify parity before moving the check sequence into one Rust owner. |
+| 1a | `DEV-TOOLING.7.1` | `done` | Verified opt-in delegation to the existing Make check from the checkout root. |
 
 ## Decisions
 
@@ -1770,3 +1770,15 @@ preserving their existing commands, environment, diagnostics and exit status.
 ## Changelog
 
 - `2026-10-23`: own the authorized adoption after clean R0756 closure.
+
+## Change record — DEV-TOOLING.7.1
+
+- Change record: 2026-12-13 | REASONBRAID-TOOLING-0015 | Delegate opt-in xtask checks to Make
+- Behavior: `cargo xtask check` finds the checkout root, invokes `make check`, and preserves output and status. Make owns the verification sequence.
+- Limits: Focused xtask tests and a stand-in Make command through the actual Cargo alias. The full workspace gate and browser run remain under the ordinary qualification workflow.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The initial Cargo task runner supported API reference, book and combined docs only. The scheduled opt-in contributor entry had no check dispatch.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo fmt -p reasonbraid-xtask -- --check`, `cargo clippy --locked -p reasonbraid-xtask --all-targets --all-features -- -D warnings`, and `cargo test --locked -p reasonbraid-xtask --test commands` passed under `scripts/project_env.py`. The command control observed one `make check` from a nested caller, checkout-root dispatch, stdout and stderr, success, failure status 37, and termination status 143. The control refused an extra argument before Make started.
+- [x] **NO REGRESSION** — The normal `cargo xtask check` alias invoked a disposable Make stand-in with exactly `check`, the checkout root, and the repository-local Cargo store, then returned its status 37. The existing book command controls passed and the Makefile matched the prior commit.
+- [x] **LOCKSTEP** — Update the building annex and CI command reference. Advance to `DEV-TOOLING.7.2` before changing the verification sequence.
+- Commit: REASONBRAID-TOOLING-0015 (leaf DEV-TOOLING.7.1).

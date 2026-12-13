@@ -859,6 +859,7 @@ package store and temporary files also stay on the repository volume:
 python3 -B scripts/project_env.py cargo xtask help
 python3 -B scripts/project_env.py cargo xtask api
 python3 -B scripts/project_env.py cargo xtask book
+python3 -B scripts/project_env.py cargo xtask check
 python3 -B scripts/project_env.py cargo xtask docs
 make book
 make docs
@@ -874,16 +875,15 @@ build-directory lock. This lets the book render during a Rust build; the Cargo
 entry point can wait for that lock before its task starts. Both routes keep
 renderer diagnostics visible and return a failure when rendering fails.
 
-Keep using the existing Make and script commands for other workflows. Each
-later migration needs its own behavior and failure checks before replacing an
-entry point. The API task builds the Rust library reference; the docs task
-builds the book and its complete linked reference together.
-The next scheduled migration is an opt-in `cargo xtask check` delegating the
-existing checks after the current P1 prune/adjudication repairs. It is planned,
-not implemented. A later slice may move that orchestration into Rust only after
-command, environment, failure and browser/database boundaries are verified.
-Owners and activation conditions are in `docs/tasks/DEV-TOOLING.md`. Standalone
-book rendering and pre-Cargo environment setup retain their direct entry points.
+The API task builds the Rust library reference. The docs task builds the book
+and its complete linked reference together.
+
+The opt-in `cargo xtask check` runs `make check` from the checkout root and
+returns Make's exit status. It displays the same compiler, lint and test
+diagnostics and uses the existing pinned browser runner. The Make entry point
+continues to own the sequence. A later migration covers Rust ownership of that
+sequence and its browser and database boundaries. Owners and activation
+conditions are in `docs/tasks/DEV-TOOLING.md`.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation

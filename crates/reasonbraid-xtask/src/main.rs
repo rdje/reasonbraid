@@ -13,6 +13,7 @@ Usage: python3 -B scripts/project_env.py cargo xtask <task>\n\
 Tasks:\n\
   api     Build a fresh Rust library reference and derived index\n\
   book    Build the mdBook with the existing local environment\n\
+  check   Run the existing Make check workflow\n\
   docs    Build the book and complete linked Rust API reference\n\
   help    Show this help\n";
 
@@ -53,7 +54,7 @@ fn run() -> Result<ExitCode, String> {
             print!("{HELP}");
             return Ok(ExitCode::SUCCESS);
         }
-        [task] if task == "book" || task == "api" || task == "docs" => {}
+        [task] if task == "book" || task == "api" || task == "docs" || task == "check" => {}
         _ => {
             eprintln!("xtask: unknown task or extra arguments\n\n{HELP}");
             return Ok(ExitCode::from(2));
@@ -67,6 +68,14 @@ fn run() -> Result<ExitCode, String> {
     }
     if args[0] == "docs" {
         return book_reference::build(&root);
+    }
+    if args[0] == "check" {
+        let status = Command::new("make")
+            .arg("check")
+            .current_dir(root)
+            .status()
+            .map_err(|error| format!("start make check: {error}"))?;
+        return Ok(exit_code(status));
     }
     build_book(&root)
 }

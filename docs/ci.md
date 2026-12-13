@@ -212,6 +212,7 @@ qualify the later code.
 ## Commands
 
 - `make check` — format, strict all-target/all-feature lint, then `make test`.
+- `python3 -B scripts/project_env.py cargo xtask check` — optional contributor entry point for the same Make workflow.
 - `make test` — locked workspace binary build, then locked workspace tests through
   the pinned browser launcher below. Requires network access to the official archive.
 - `make gate` — the doctrine enforcer (`scripts/check_doctrines.sh`).

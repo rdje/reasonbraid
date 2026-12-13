@@ -340,17 +340,11 @@ Both fixture registrations were removed. macOS reported the dispatcher
 unregistered before its launchd entry disappeared. The helper now waits
 for the exact dispatcher to depart before removing its pressure service.
 
-A first production canary has a dedicated `reasonbraid-host-coordinator`
+A first production canary used a dedicated `reasonbraid-host-coordinator`
 mailbox and the existing ReasonBraid role as its sole allowed requester.
-The December 13 dispatcher and tenant directory checks found that the
-RGX and PGEN enrollments still need requester authorization for this
-coordinator. Their ordinary peer messaging remains available for
-collaboration. Shared-host access, start time and duration go through the
-coordinator, which admits each eligible job separately. The rollout check
-is tracked under `PEER-COLLAB.6.6.1.3.9`.
-The signed bundle uses a private checkout-local queue and an 86% admission
-cap. The exact queue and saved mailbox passed scope verification. At
-activation, macOS Removable Volumes approval allowed the existing pressure
+The initial bundle used a private checkout-local queue and an 86% admission
+cap. The exact queue and saved mailbox passed scope verification. At its
+activation, macOS Removable Volumes approval allowed the pressure
 helper to publish fresh samples. The matching dispatcher registered and
 reported an active writer and advancing observations on the same queue.
 Its first verified mailbox scan completed with an empty queue. The separate
@@ -368,9 +362,20 @@ from this coordinator on the existing paired thread. The watcher reported
 turn. When the original turn ended, the existing watcher started one
 inbox-check turn on the same thread. That turn completed and the watcher
 settled the exact notice. The notice was acknowledged and the unstarted
-reservation was released before its deadline. This verifies the live route
-for the single approved ReasonBraid enrollment. Wider rollout still
-requires its own qualification.
+reservation was released before its deadline. This verified the live Codex
+wake route for the original ReasonBraid enrollment.
+
+On December 13, a signed replacement added the authorized enrollments
+`rgx-codex-pnt-20261206` and `pgen-16`. Its pressure and dispatcher jobs use
+the same queue, mailbox bindings, owner registry and 86% cap. The original
+role received a grant through the replacement. The first independent
+requests from RGX and PGEN still need verification on reconnect under
+`PEER-COLLAB.6.6.1.3.9.3`.
+
+Send requests for shared-host access, start time and duration directly to
+`reasonbraid-host-coordinator`. It decides admission for each job and
+returns the exact grant when eligible. Peers can exchange ReasonBraid
+messages for other collaboration and synchronization.
 
 #### Prepare the named mailbox watcher
 

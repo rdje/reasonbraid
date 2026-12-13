@@ -58894,17 +58894,16 @@ silently promoted.
                 diagnostic continuation was processed and one interim wait
                 was restored.
           - ID: `PEER-COLLAB.6.6.1.3.9`
-            Status: `blocked` — await approval for two exact coordinator requesters.
+            Status: `active` — verify the two authorized requesters on reconnect.
             Owner: engineering, scoped rollout for RGX and PGEN before shared-host work.
-            Reproduction: the live dispatcher runs with a single allowed
+            Reproduction: the original live dispatcher accepted one
               requester, the existing ReasonBraid enrollment. The tenant
-              directory resolves RGX to `rgx-codex-pnt-20261206` and PGEN
+              directory resolved RGX to `rgx-codex-pnt-20261206` and PGEN
               to `pgen-16`. No second dispatcher was visible in the host
               process census.
-            Blocker: the current approved production scope covers one role.
-              Await the director's authorization to accept scheduling requests
-              from the two exact enrollments. Retain the current allocation
-              authority and 86% admission cap.
+            Authority: on 2026-12-13 the director authorized both exact
+              enrollments as requesters and said they return on December 14.
+              Retain the current allocation authority and 86% admission cap.
             Acceptance: qualify the two exact requesters, preserve the current
               queue, prior grants and release history, and verify that each
               eligible request still goes through ordinary coordinator
@@ -58919,6 +58918,36 @@ silently promoted.
                 The tenant directory separately resolved both pending peer
                 enrollments. No request or registration changed during this
                 check.
+            - ID: `PEER-COLLAB.6.6.1.3.9.2`
+              Status: `done` — install the exact authorized requester scope.
+              Owner: engineering, REASONBRAID-REPAIR-2380 after clean `03ea28578`.
+              Acceptance: verify both canonical enrollments and seal a new
+                signed bundle with only those additions. Preserve the same
+                queue, mailbox, pressure cap, recipient scope and registry.
+                Preserve the exact old bundle for rollback. Change the named
+                jobs only with the queue idle. Verify fresh new pressure and
+                dispatch observations, retained history, and normal admission
+                for the existing ReasonBraid requester.
+              Verification: the exact enrollments resolved independently.
+                Both native jobs now run from the verified replacement with
+                the same queue, pressure cap and mailbox bindings. The active
+                dispatcher accepted and delivered an exact grant notice for
+                the existing ReasonBraid requester.
+                The first cutover rolled back after the local check compared a
+                changing status-query timestamp. The original jobs recovered.
+                Two reads proved that the query time was the only difference.
+                The retry reused the original candidate and verified the
+                stable release record and unchanged queue database identity.
+                The initial preflight also preserved one retained mailbox
+                item that the coordinator parser confirmed was unrelated to
+                scheduling. Private manifests and receipts are under
+                `.project-data/host-coordinator/rollout-r2380/`.
+            - ID: `PEER-COLLAB.6.6.1.3.9.3`
+              Status: `pending` — verify each returning peer's first independent request.
+              Owner: engineering, after `PEER-COLLAB.6.6.1.3.9.2` and peer reconnect.
+              Acceptance: correlate each peer's own mailbox request to the
+                coordinator's exact admission and notice if eligible. Preserve
+                separate grants and track the exact claimed or settled state.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59422,7 +59451,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.2` | `active` | Continue documented operator command verification after backup and restore. |
-| 1coordinator | `PEER-COLLAB.6.6.1.3.9` | `blocked` | Await authority for RGX and PGEN to request shared-host time. |
+| 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
 | 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
@@ -109419,3 +109448,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The controls cover range, distinctness and the existing retained-mode prerequisites through the normal launcher.
 - [x] **LOCKSTEP** — The book documents both the help entry point and the two-port verification invocation.
 - Commit: REASONBRAID-REPAIR-2379 (leaf PEER-COLLAB.7.2.2).
+
+## Change record — PEER-COLLAB.6.6.1.3.9.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2380 | Activate the authorized RGX and PGEN coordinator scope
+- Behavior: The dedicated coordinator now admits requests from the original ReasonBraid role and the exact authorized `rgx-codex-pnt-20261206` and `pgen-16` enrollments. The same 86% cap and per-request admission apply.
+- Limits: The director expects both peers to return December 14. Their first independent requests remain pending under `PEER-COLLAB.6.6.1.3.9.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The initial live bundle allowed only the original role. The director authorized the two verified additions and retained coordinator control for every allocation.
+- [x] **ADDRESSED / FOCUSED CHECK** — Verify both exact directory resolutions and compare sealed configuration, signatures, queue scope, recipient binding and registry. The exact new native pressure and dispatcher processes published fresh observations, and the active pressure report used 86%.
+- [x] **NO REGRESSION** — The original pair was absent after the retry, the database identity and exact released request were preserved, and the replacement admitted an ordinary request from the original role and delivered the matched grant notice. The first switch restored the original pair after a query-time comparison error. The retry compared the stable release record with the same signed candidate.
+- [x] **LOCKSTEP** — Update the deployment chapter with the active requester scope and keep both peer-originated checks pending on reconnect.
+- Commit: REASONBRAID-REPAIR-2380 (leaf PEER-COLLAB.6.6.1.3.9.2).

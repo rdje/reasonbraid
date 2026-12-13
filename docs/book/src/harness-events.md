@@ -2107,8 +2107,17 @@ watchdog can make one exact recovery attempt. It
 uses the original grant and leaves an existing pending or quota-held
 receipt with its original owner. The recovery command checks lifecycle
 and native idle admission before submitting the standard inbox check.
-Live repeat and follow-up settlement are still being verified.
 [Recover a specific Codex wake](cli.md#recover-a-specific-codex-wake)
+
+The repeat and its follow-up both settled on the same live Codex thread
+and original ready listener. Native history matched each saved client
+receipt to one completed turn. The journal recorded ordinary idle,
+managed receipt and settlement as the confirming events for both wakes.
+Each test message was acknowledged after settlement. The host then
+queued a resume notice, which opened a third turn on the same thread.
+The tests used the one self-addressed mailbox under its scoped grant.
+Fleet activation and already-open stock Kimi terminal wake have separate
+qualification requirements.
 
 For example, a normal repeat records `native_idle`, `managed_receipt`
 and `managed_settlement` as three separate event outcomes. If no managed

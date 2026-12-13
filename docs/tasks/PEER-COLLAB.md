@@ -55218,7 +55218,7 @@ silently promoted.
                         confirmed the completed native turn, acknowledged
                         the exact test and re-armed one interim wait.
                   - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4`
-                    Status: `active` — provide a bounded independent follow-up for the live Codex wake test.
+                    Status: `done` — verified the bounded independent follow-up for the live Codex wake test.
                     Owner: engineering, idle continuation and stall diagnosis for the current ReasonBraid thread.
                     Reproduction: after the first live wake settled at
                       22:50:36 UTC, the read-only observer exited and no
@@ -55246,7 +55246,7 @@ silently promoted.
                         message or an existing pending receipt. Arm a
                         live watchdog and document the rule for future waits.
                     - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2`
-                      Status: `active` — verify the independent watchdog completes the live repeat and continuation.
+                      Status: `done` — verified independent live repeat and continuation settlement.
                       Owner: engineering, exact hosted Codex application evidence.
                       Acceptance: consume the watchdog journal and match
                         the exact native turns and managed receipts.
@@ -55265,16 +55265,20 @@ silently promoted.
                           timer winner rechecks authority before recovery.
                           Verify both outcomes, then arm the revised process.
                       - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2`
-                        Status: `active` — verify the live repeat and continuation using the recorded wake causes.
-                        Owner: engineering, live journal and exact Codex receipts.
+                        Status: `done` — verified the live repeat and continuation using the recorded wake causes.
+                        Owner: engineering, REASONBRAID-REPAIR-2345 after clean `7e647afd8`.
                         Acceptance: distinguish event and timer outcomes at
                           the next action and confirm native delivery and
                           receipt settlement in the journal and mailbox.
-                        Resume: watchdog PID `54732` armed at 23:54:28 UTC
-                          on December 12 through 00:08:28 UTC on December
-                          13. Read the journal
-                          `target/reasonbraid-live-codex._57tv08n/follow-up-watchdog-outcome.jsonl`.
-                          The first wait expects native idle.
+                        Evidence: the repeat settled at 00:06:08 UTC and
+                          the continuation at 00:07:36 UTC on December 13.
+                          All six waits resolved by their expected events.
+                          Both exact native turns completed on the original
+                          thread and both messages were acknowledged after
+                          receipt settlement. The finalizer queued a new
+                          resume notice for the next turn. Its receipt
+                          cleanup and interim wait are tracked in the
+                          active resume pointer.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -57253,6 +57257,16 @@ silently promoted.
                     existing role and saved native profile. Verify two exact
                     settlements through the same managed worker, native lease
                     return between wakes, and unchanged saved enrollment.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.4.8`
+                  Status: `pending` — prepare the production watcher canary for ReasonBraid's exact enrollment.
+                  Owner: engineering, staged activation through the verified named host service.
+                  Acceptance: establish the exact production role, service
+                    build, saved store, approval catalog and listener owner
+                    with read-only checks. Verify that the named fleet can
+                    take custody through the existing binding without a
+                    second worker or any changes to other worktrees. Retain
+                    the current local listener and a scoped rollback until
+                    the actual production handoff is qualified.
               - ID: `PEER-COLLAB.7.3.1.9.7.4.5`
                 Status: `active` — release listener resources on a verified intentional harness exit.
                 Owner: engineering, host monitoring and enrollment lifecycle.
@@ -58915,7 +58929,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2` | `active` | Verify exact repeat and continuation settlement and their recorded wait outcomes after the native turn yields. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.4.8` | `pending` | Prepare the next production watcher canary using ReasonBraid's exact existing enrollment. |
+| 1ops101 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2` | `done` | Confirmed live repeat and continuation settlement, acknowledgments and an automatic return to work. |
 | 1ops100 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1` | `done` | Verified immutable event and timer outcomes and armed the revised watchdog. |
 | 1ops99 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.1` | `done` | Verified recovery holds and armed the independent exact watchdog. |
 | 1ops98 | `PEER-COLLAB.7.3.1.9.7.2.8.4.3.2` | `done` | The original worker settled the exact live wake, and the message was acknowledged after checking native completion. |
@@ -108430,3 +108445,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The exact prior watchdog was replaced before dispatch. The existing managed grant, listener and interim route stayed in service. No live message was sent while the turn was active.
 - [x] **LOCKSTEP** — The bootstrap and book describe the one-time release cause, the timer cancellation and the guarded recovery branch.
 - Commit: REASONBRAID-REPAIR-2344 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2345 | Verify the live Codex repeat and independent continuation
+- Behavior: The watchdog observed two distinct live turns and their exact settlements, then the finalizer queued a notice that opened a third turn. Both tests used the same saved Codex thread, live enrolled role and original ready listener. Both test messages were acknowledged after settlement.
+- Limits: The test used the existing self-addressed grant. Fleet activation, already-open stock Kimi idle wake and reboot qualification retain their own tasks.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first receipt observer had ended before scheduling the continuation. This run explicitly armed the next idle event before yielding and tracked each actual release cause.
+- [x] **ADDRESSED / FOCUSED CHECK** — The original independent watchdog recorded six expected-event releases, repeat settlement at 00:06:08 UTC and follow-up settlement at 00:07:36 UTC. A read-only native history query matched each managed client ID to one completed turn in the exact paired thread. The mailbox returned acknowledged receipts for both test messages.
+- [x] **NO REGRESSION** — The original worker and supervisor kept the ready stream. The resume message opened an exact third turn without a timed recovery or manual prompt. The cleanup watchdog was armed independently for that receipt and restoration of one interim wait.
+- [x] **LOCKSTEP** — The harness chapter records the live repeat, follow-up, acknowledgments and scoped fleet limitations.
+- Commit: REASONBRAID-REPAIR-2345 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.2.2).

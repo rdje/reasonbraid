@@ -1319,11 +1319,11 @@ catalog across the same native lifecycle.
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py --catalog-health
 ```
 
-The option checks that the original worker is supervised, the catalog
-retains the exact session exit after `/quit`, and the same Pi session
-registers a healthy replacement on reopen. It also checks a different
-session expectation and keeps the raw session IDs out of the report.
-The option is implemented and its linked replay is pending.
+The linked check passed on stock Pi 1.8.0. The catalog classified `/quit`
+as intentional exit and a different expected session as host attention.
+The same session registered a healthy replacement on reopen and received
+the queued mail. After `/reload` and abrupt process loss, the replacement
+remained healthy. The catalog kept the native session IDs private.
 
 A separate stock Pi control exercised an orderly exit during a simulated
 supervisor gap. The managed follower supplied the held generation, last

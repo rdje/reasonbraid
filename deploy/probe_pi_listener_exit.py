@@ -252,7 +252,8 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False, terminal_failur
         row, = json.loads(result.stdout)["enrollments"]
         assert row["role"] == ROLE_NAME
         assert result.returncode == (0 if row["ok"] else 1)
-        return row["ok"], row["supervision"]["state"], row["native_pairing"]["state"], row["lifecycle"]["state"]
+        return (row["ok"], row["supervision"]["state"], row["native_pairing"]["state"],
+                row["lifecycle"]["state"], row["compliance"]["state"])
 
     def observed(kind, reason):
         events = audit.read_text().splitlines() if audit.exists() else []
@@ -275,7 +276,7 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False, terminal_failur
     args = [pi, "--offline", "--approve", "--no-extensions", "--no-mcp", "--no-tools",
             "--no-context-files", "--provider", "fixture", "--model", "fixture", "--thinking", "off",
             "--session", str(session_file), "--extension", str(extension)]
-    running_health = (True, "supervised", "matching", "clear")
+    running_health = (True, "supervised", "matching", "clear", "healthy")
     try:
         cli("connect", f"{base}/onboarding?tenant_id={TENANT_ID}", "--enroll", ROLE_NAME)
         assert set(json.loads(state_path.read_text())["principals"]) == {ROLE_NAME, "another-saved-role"}
@@ -318,8 +319,10 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False, terminal_failur
             print("PI-TERMINAL-FAILURE: the paired owner distinguished error from abort and retained the outcome after quit.", flush=True)
             return
         if check_catalog:
-            assert inspect_catalog() == (False, "absent", "matching", "expected_session_exit")
-            assert inspect_catalog(str(uuid.uuid4())) == (False, "absent", "mismatched", "different_session_exit")
+            assert inspect_catalog() == (False, "absent", "matching", "expected_session_exit", "intentional_exit")
+            assert inspect_catalog(str(uuid.uuid4())) == (
+                False, "absent", "mismatched", "different_session_exit", "host_attention",
+            )
             assert stopped(first), "Catalog inspection changed the retained stop"
 
         server.waiting = {"message_id": MESSAGE_ID, "sender_id": SENDER_ID, "kind": "question",
@@ -339,6 +342,8 @@ def run_probe(server, directory, rb, pi, *, check_catalog=False, terminal_failur
             reopened.process.kill()
             reopened.process.wait(timeout=5)
             assert observed("session_shutdown", "quit") == 1 and ready() == second
+            if check_catalog:
+                assert inspect_catalog() == running_health and ready() == second
             print("Reload and abrupt loss preserved the active listener generation.", flush=True)
     finally:
         cli("listener", "stop", "--as", ROLE_NAME)

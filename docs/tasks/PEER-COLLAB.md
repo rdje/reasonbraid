@@ -57796,13 +57796,25 @@ silently promoted.
                       intentional exit for both quit aliases and healthy
                       after abrupt client loss and exact quiet resume.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.2`
-                    Status: `pending` — qualify exact Pi listener exit and resume in the host catalog.
-                    Owner: engineering, next focused stock harness verification.
+                    Status: `done` — qualified exact Pi listener exit and resume in the host catalog.
+                    Owner: engineering, REASONBRAID-REPAIR-2359 after clean `d653a95b6`.
                     Acceptance: run the existing linked catalog control.
                       Verify intentional Pi exit, exact session return,
                       queued delivery and preserved abrupt recovery. Confirm
                       the catalog classifies both departure and resumed
                       subscription without disclosing native session IDs.
+                    Evidence: the linked stock run classified exact `/quit`
+                      as intentional exit, a different pairing as host
+                      attention, and the same session as healthy after
+                      resume and abrupt loss. Queued mail remained available.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.3`
+                    Status: `pending` — qualify exact Claude Code listener exit and resume in the host catalog.
+                    Owner: engineering, next focused stock harness verification.
+                    Acceptance: exercise a disposable linked Claude Code
+                      enrollment through its supported exit and native
+                      resume path. Verify that the exact expected departure
+                      stays outside reminder eligibility and resumed queued
+                      delivery continues through one supervised listener.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
@@ -59132,7 +59144,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.2` | `pending` | Qualify exact Pi intentional exit and resumed delivery in the host catalog. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.3` | `pending` | Qualify exact Claude Code intentional exit and resumed delivery in the host catalog. |
+| 1ops115 | `PEER-COLLAB.7.3.1.9.7.4.5.4.2` | `done` | Verified Pi intentional exit, exact resumed mail, and healthy catalog state after abrupt loss. |
 | 1ops114 | `PEER-COLLAB.7.3.1.9.7.4.5.4.1` | `done` | Verified both stock Codex quit aliases, exact resumed mail, and the intentional-exit compliance state. |
 | 1ops113 | `PEER-COLLAB.6.6.1.3.8.2` | `done` | Verified live Codex wake settlement, acknowledgement and release of its unstarted reservation. |
 | 1ops112 | `PEER-COLLAB.6.6.1.3.8.1` | `done` | Verified the exact production coordinator notice stayed queued while its paired Codex thread was busy. |
@@ -108829,3 +108842,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Catalog inspection omitted raw session IDs. The probe preserved its App Server, observed no extra model turn, and removed only its disposable listener and supervisor.
 - [x] **LOCKSTEP** — The lifecycle chapter records the exercised catalog classification and exact resumed-mail behavior.
 - Commit: REASONBRAID-REPAIR-2358 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.4.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2359 | Qualify stock Pi exit and resume in the host catalog
+- Behavior: The linked Pi catalog check verifies intentional exit and host attention as actual compliance decisions. The exact resumed session and its retained worker after abrupt loss both report healthy.
+- Limits: Stock Pi 1.8.0 with isolated native terminal and loopback mailbox. No actual reminder or model request was needed. Wider live rollout remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing Pi option read the native lifecycle and supervision fields but had not verified the resulting compliance decision against the linked stock harness.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_listener_exit.py --catalog-health` passed. The original worker released on `/quit`, another session was marked for host attention, and reopening the same session restored the queued message and healthy worker.
+- [x] **NO REGRESSION** — Native `/reload` and abrupt process loss preserved that worker generation. The host catalog stayed healthy and omitted the native IDs. Fixture teardown used the exact saved role.
+- [x] **LOCKSTEP** — The lifecycle chapter records the checked compliance outcomes and resumed mail.
+- Commit: REASONBRAID-REPAIR-2359 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.2).

@@ -130,6 +130,20 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
     command = [*base, "listener", "claude-terminal", "--as", ROLE, "--config-dir", str(profile.relative_to(ROOT))]
     state = work / "cli"
     snapshot = state / "state.json"
+    catalog = work / "host-mailboxes.json"
+
+    def verify_catalog(compliance, supervision, lifecycle):
+        command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--check-health",
+                   "--catalog", catalog.relative_to(ROOT).as_posix()]
+        result = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=15)
+        healthy = compliance == "healthy"
+        require(result.returncode == (0 if healthy else 1), result.stderr or result.stdout)
+        row, = json.loads(result.stdout)["enrollments"]
+        require(row["ok"] == healthy and row["role"] == ROLE and session not in result.stdout
+                and row["native_pairing"]["state"] == "matching" and row["supervision"]["state"] == supervision
+                and row["lifecycle"]["state"] == lifecycle and row["compliance"]["state"] == compliance,
+                f"Unexpected lifecycle or compliance in the Claude Code catalog: {row}")
+
     supervisor = ExitStack()
     try:
         if retained:
@@ -213,16 +227,23 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             print("Stock Claude Code first enrollment woke the exact idle conversation once and retained the queued mail.")
             return
 
+        write_private(catalog, {"enrollments": [{
+            "working_directory": ".", "state_directory": state.relative_to(ROOT).as_posix(),
+            "role": ROLE, "native_session": f"claude:{session}",
+        }]})
+        verify_catalog("intentional_exit", "absent", "expected_session_exit")
         message = arrive()
         transcript = work / "reopened.tty"
         with terminal(command, env, transcript) as pty:
             second = wait_for(lambda: ready(first), "the replacement listener", pty)
             wait_for_terminal(pty, transcript)
             require(status()["claude_terminal"]["session_id"] == session, "resume changed the enrolled session")
+            verify_catalog("healthy", "supervised", "clear")
             messages = json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"]
             require(any(item["message_id"] == message for item in messages), "queued mail is missing on resume")
             leave(pty, "/quit")
         wait_for(lambda: released(second), "the replacement listener's exit registration")
+        verify_catalog("intentional_exit", "absent", "expected_session_exit")
         print("Claude Code /exit and /quit released their exact listeners. Resume restored the same mailbox and queued mail.")
 
         transcript = work / "clear.tty"
@@ -235,6 +256,7 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             pty.kill_group()
             pty.process.wait(timeout=5)
             require(ready() == third, "abrupt terminal loss changed the listener")
+        verify_catalog("healthy", "supervised", "clear")
         print("Claude Code /clear and abrupt process loss preserved the active listener generation.")
     finally:
         try:

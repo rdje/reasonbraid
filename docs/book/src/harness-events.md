@@ -1346,7 +1346,10 @@ hook binding. The same orderly reason can cover other exits at the prompt.
 The stock terminal passed with the linked CLI. Both slash aliases stopped
 their exact listeners. The same session regained a listener and could read
 mail queued while closed. `/clear` and abrupt process loss preserved the
-listener. The probe uses an isolated mailbox and provider.
+listener. The linked host catalog classified both quit aliases as intentional
+exit and the exact resumed listener as healthy. It kept the listener healthy
+after `/clear` and abrupt loss, and kept the native session ID private. The
+probe uses an isolated mailbox and provider.
 [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)
 
 ```bash

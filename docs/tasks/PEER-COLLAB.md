@@ -57808,13 +57808,25 @@ silently promoted.
                       attention, and the same session as healthy after
                       resume and abrupt loss. Queued mail remained available.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.3`
-                    Status: `pending` — qualify exact Claude Code listener exit and resume in the host catalog.
-                    Owner: engineering, next focused stock harness verification.
+                    Status: `done` — qualified exact Claude Code listener exit and resume in the host catalog.
+                    Owner: engineering, REASONBRAID-REPAIR-2360 after clean `b89722aca`.
                     Acceptance: exercise a disposable linked Claude Code
                       enrollment through its supported exit and native
                       resume path. Verify that the exact expected departure
                       stays outside reminder eligibility and resumed queued
                       delivery continues through one supervised listener.
+                    Evidence: both linked stock exit aliases produced the
+                      expected intentional exit decision. Exact resume
+                      restored a healthy listener and its queued message.
+                      `/clear` and abrupt loss preserved healthy ownership.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.4.5.4.4`
+                    Status: `pending` — qualify exact Kimi Code listener exit and resume in the host catalog.
+                    Owner: engineering, next focused stock harness verification.
+                    Acceptance: exercise a disposable linked Kimi Code
+                      terminal. Verify intentional exit, exact resumed mail
+                      and healthy listener preservation when departing from
+                      another session. Keep the known idle wake limitation
+                      separate from the terminal lifecycle result.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
@@ -59144,7 +59156,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.3` | `pending` | Qualify exact Claude Code intentional exit and resumed delivery in the host catalog. |
+| 1 | `PEER-COLLAB.7.3.1.9.7.4.5.4.4` | `pending` | Qualify exact Kimi Code intentional exit and resumed delivery in the host catalog. |
+| 1ops116 | `PEER-COLLAB.7.3.1.9.7.4.5.4.3` | `done` | Verified both Claude Code exit aliases, exact resumed mail, and healthy catalog state after abrupt loss. |
 | 1ops115 | `PEER-COLLAB.7.3.1.9.7.4.5.4.2` | `done` | Verified Pi intentional exit, exact resumed mail, and healthy catalog state after abrupt loss. |
 | 1ops114 | `PEER-COLLAB.7.3.1.9.7.4.5.4.1` | `done` | Verified both stock Codex quit aliases, exact resumed mail, and the intentional-exit compliance state. |
 | 1ops113 | `PEER-COLLAB.6.6.1.3.8.2` | `done` | Verified live Codex wake settlement, acknowledgement and release of its unstarted reservation. |
@@ -108854,3 +108867,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Native `/reload` and abrupt process loss preserved that worker generation. The host catalog stayed healthy and omitted the native IDs. Fixture teardown used the exact saved role.
 - [x] **LOCKSTEP** — The lifecycle chapter records the checked compliance outcomes and resumed mail.
 - Commit: REASONBRAID-REPAIR-2359 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.4.3
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2360 | Qualify stock Claude Code exit and resume in the host catalog
+- Behavior: The linked terminal control now reads the host catalog for both intentional exit aliases, exact resume and abrupt terminal loss. It verifies the real compliance decision alongside the exact listener and queued-mail checks.
+- Limits: Stock Claude Code 2.1.335 with isolated configuration, terminal and loopback mailbox and provider. Compliance was inspected without sending reminders. Shared rollout remains pending.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The stock Claude Code lifecycle probe had native worker and message checks, but no linked report of host compliance. The added observations use the same enrolled fixture and normal catalog command.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py` passed. Both `/exit` and `/quit` reported intentional exit, and the same session's reopened listener reported healthy and received queued mail.
+- [x] **NO REGRESSION** — Native `/clear` and abrupt process loss retained the current worker and healthy catalog state. Reports omitted the native session ID. Fixture teardown used the exact saved role.
+- [x] **LOCKSTEP** — The lifecycle chapter describes the checked compliance outcomes and exact resumed delivery.
+- Commit: REASONBRAID-REPAIR-2360 (leaf PEER-COLLAB.7.3.1.9.7.4.5.4.3).

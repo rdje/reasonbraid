@@ -216,6 +216,60 @@ async fn pending_lists_inflight_attempts_and_unacked_events() {
     assert_eq!(events[0]["event_id"], "evt_pending");
 }
 
+#[tokio::test]
+async fn events_selects_the_exact_original_even_after_acknowledgement() {
+    let fixture = journal_fixture("cli-event-by-id");
+    let path = fixture.join("node.db");
+    let journal = Journal::open(&path).await.unwrap();
+    let operation = seed_operation(&journal, "event_lookup").await;
+    let original = json!({"event_type": "contribution.ready", "detail": "original body"});
+    journal
+        .record_outgoing_event("evt_original", &operation, &original, now())
+        .await
+        .unwrap();
+    journal
+        .record_outgoing_event("evt_other", &operation, &json!({"other": true}), now())
+        .await
+        .unwrap();
+    assert!(journal
+        .acknowledge_event("evt_original", "c2", now())
+        .await
+        .unwrap());
+    drop(journal);
+
+    let before = std::fs::read(&path).unwrap();
+    let run = |options: &[&str]| {
+        Command::new(BIN)
+            .arg("events")
+            .arg(&path)
+            .args(options)
+            .output()
+            .unwrap()
+    };
+
+    let out = run(&["--json"]);
+    assert!(out.status.success());
+    let all: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let all = all["events"].as_array().unwrap();
+    assert_eq!(all.len(), 2);
+    let expected = all
+        .iter()
+        .find(|event| event["event_id"] == "evt_original")
+        .unwrap();
+    assert_eq!(expected["payload"], original.to_string());
+
+    let out = run(&["--event-id", "evt_original", "--json"]);
+    assert!(out.status.success());
+    let selected: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(selected, json!({"events": [expected]}));
+
+    let out = run(&["--event-id", "evt_missing", "--json"]);
+    assert!(!out.status.success());
+    assert!(out.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("event `evt_missing` not found"));
+    assert_eq!(before, std::fs::read(&path).unwrap());
+}
+
 /// `ambiguous` lists outcome_unknown attempts with their before/after boundary
 /// history — the evidence an operator needs to adjudicate or trigger a status lookup.
 #[tokio::test]

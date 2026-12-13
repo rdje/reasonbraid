@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-2383"
+guest_action = "REASONBRAID-REPAIR-2386"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-2383]
-leaf = "PHASE-0.3.1.1"
-reason = "Review the two journal CLI source changes against TOOLING0020. The optional JSON view uses the same read-only connection and health and count queries as the existing text view. The journal control checks the exact JSON contract and unchanged file bytes. All six journal CLI tests pass. No execution, journal transition or admission logic changes. Actual protected action-profile qualification remains separate."
+[reviews.REASONBRAID-REPAIR-2386]
+leaf = "PHASE-0.6.2.1"
+reason = "Review the two journal CLI changes against R2383. The exact event option uses the existing read-only outgoing event query and the existing display projection. The fixture compares the original acknowledged event with its complete listing entry, checks a missing ID refusal, and verifies unchanged journal bytes. All seven journal CLI tests pass. Runtime selection, dispatch and acknowledgement logic retain their existing scope."

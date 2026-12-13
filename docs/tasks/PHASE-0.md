@@ -295,6 +295,18 @@ that constrain Phase 1. Phase 0 does not implement the product.
   Verification: recorded below
   Commit: `REASONBRAID-PHASE0-0023`
 
+- ID: `PHASE-0.6.2.1`
+  Status: `done` — read one original outgoing journal event by exact ID.
+  Owner: engineering, REASONBRAID-REPAIR-2386 after clean `6343e2eb8`.
+  Acceptance: expose the journal's existing exact event lookup from
+    `rb-journal events`. Keep the full listing as the default. Verify an
+    acknowledged event remains inspectable with its original payload, a
+    missing ID refuses, and the CLI leaves the journal file unchanged.
+  Verification: the original binary rejected `--event-id`. The rebuilt
+    `journal_cli` suite passed all seven tests. An acknowledged event
+    matched its original payload and its complete listing entry. A missing
+    ID returned an error, and the file remained byte-identical.
+
 ### WP7 — Small deliberation/routing benchmark (`KICKOFF` issue 14)
 
 - ID: `PHASE-0.7`
@@ -1317,3 +1329,16 @@ temp-dir rename — no behavior change. All other touched files are non-code.
 - [x] **PREMISE REVIEW** — The hook detected the two changed inputs. Both changes use the existing read-only queries and local test fixtures. The 8 MiB task reader refused the original 9,992,155-byte task file. Verify the journal owner fits the bound and restore the exact tested feature on a clean Git boundary. `PEER-COLLAB.8` retains the general containment work.
 - [x] **LOCKSTEP** — Document the output and how to extract integrity and ambiguity data in the node journal chapter.
 - Commit: REASONBRAID-REPAIR-2383 (leaf PHASE-0.3.1.1).
+
+## Change record — PHASE-0.6.2.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2386 | Inspect one original outgoing journal event
+- Behavior: `rb-journal events --event-id` reads one original event from the journal, including after acknowledgement. Both text and JSON preserve the existing event payload and emission fields. An unknown ID returns an error.
+- Limits: The option uses the existing exact read-only query and changes no event, acknowledgement or reconciliation state.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The shipped event view only listed every event, so an operator had to scan the entire output to inspect an event named in a delivery or reconciliation record.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --test journal_cli` passed all seven tests. The selected acknowledged event matched its complete listing entry and its original payload.
+- [x] **NO REGRESSION** — The full listing exposed both fixture events, an unknown ID returned the expected error, and the journal file bytes were unchanged. Existing health, read-only and live-writer controls also passed.
+- [x] **PREMISE REVIEW** — Review the exact CLI and fixture inputs under this bounded task owner. Both use the existing journal lookup and output paths.
+- [x] **LOCKSTEP** — Document the exact-ID option and its JSON output in the node journal chapter.
+- Commit: REASONBRAID-REPAIR-2386 (leaf PHASE-0.6.2.1).

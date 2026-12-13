@@ -62,6 +62,9 @@ enum Cmd {
         /// Emit machine-readable JSON instead of the human-readable listing.
         #[arg(long)]
         json: bool,
+        /// Read one event by its original ID.
+        #[arg(long)]
+        event_id: Option<String>,
     },
 }
 
@@ -82,7 +85,11 @@ async fn run(cli: Cli) -> Result<(), JournalError> {
         Cmd::Inspect { path, json } => inspect(&path, json).await,
         Cmd::Pending { path, json } => pending(&path, json).await,
         Cmd::Ambiguous { path, json } => ambiguous(&path, json).await,
-        Cmd::Events { path, json } => events(&path, json).await,
+        Cmd::Events {
+            path,
+            json,
+            event_id,
+        } => events(&path, json, event_id.as_deref()).await,
     }
 }
 
@@ -180,9 +187,12 @@ async fn pending(path: &PathBuf, json: bool) -> Result<(), JournalError> {
     Ok(())
 }
 
-async fn events(path: &PathBuf, json: bool) -> Result<(), JournalError> {
+async fn events(path: &PathBuf, json: bool, event_id: Option<&str>) -> Result<(), JournalError> {
     let journal = Journal::open_readonly(path).await?;
-    let emitted = journal.emitted_events().await?;
+    let emitted = match event_id {
+        Some(id) => vec![journal.outgoing_event(id).await?],
+        None => journal.emitted_events().await?,
+    };
 
     if json {
         println!("{}", serde_json::json!({ "events": emitted }));

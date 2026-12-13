@@ -51709,7 +51709,8 @@ silently promoted.
         Test prerequisite messages and safe recovery through each normal
         operator entry point.
       Product follow-through: `PHASE-0.3.1.1` implements and verifies JSON
-        journal inspection under the original bounded journal owner.
+        journal inspection, and `PHASE-0.6.2.1` implements and verifies exact
+        outgoing event lookup under the original bounded journal owners.
       Shared-host scope: additional projects wait for an actual scheduling
         need. Match each sender to its saved enrollment before any requester
         change. The three approved role IDs remain the active scope.

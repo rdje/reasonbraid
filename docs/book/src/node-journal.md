@@ -1945,6 +1945,18 @@ The boundary history is the evidence an operator needs to decide between a
 status lookup (proof) and adjudication. Both list views also support `--json`
 for scripting.
 
+Use `rb-journal events` to inspect outgoing events, including acknowledged
+events. When a delivery or reconciliation record names an original event,
+look up that event directly by ID.
+
+```bash
+rb-journal events node.db --event-id evt_... --json
+```
+
+The JSON `events` array contains the selected event with its original
+payload and emission metadata. A missing ID exits with an error. Omit
+`--event-id` to list all emitted events.
+
 ## Honest limits (Phase 0)
 
 - This is a development profile: disk-full behaviour, checkpoint policy,

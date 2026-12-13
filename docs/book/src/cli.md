@@ -5293,6 +5293,13 @@ rb node presence --as alice --json
 
 The presence listing requires `tenant_admin`. See [presence and leases](node-channel.md#presence-and-leases).
 
+The live operator check used the saved ReasonBraid peer enrollment for
+`rb node presence` and `rb inspect ambiguous`. Both returned `403 unauthorized`
+with a recorded authorization decision. Use a tenant administrator for these
+tenant-wide reads. The focused CLI checks cover successful responses with an
+owned test router. Positive qualification on an owned PostgreSQL-backed API
+is tracked separately.
+
 Issue a node enrollment token with `rb node issue-token` (`.1.2.1`).
 
 ```text

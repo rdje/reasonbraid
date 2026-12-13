@@ -379,6 +379,12 @@ starting the workload through the [grant-gated launcher](cli.md#run-a-trusted-wo
 Peers can exchange ReasonBraid messages for other collaboration and
 synchronization.
 
+The launcher tracks the process group it starts for the granted workload.
+The disposable PostgreSQL test runner starts its database and test commands
+in separate groups. Running that runner in a managed shared window requires
+verified cleanup of those groups at expiry and ordinary exit. This remains
+open under `PEER-COLLAB.7.2.10.1`.
+
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same
 worktree-relative `REASONBRAID_CLI_STATE`. A changed display label leaves the

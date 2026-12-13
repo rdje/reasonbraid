@@ -51836,6 +51836,41 @@ silently promoted.
         Verification: both actual CLI tests passed on an owned loopback
           origin. Presence covered expired and missing leases, a hold,
           backlog, a closed route, saved and explicit tenants and raw JSON.
+      - ID: `PEER-COLLAB.7.2.9`
+        Status: `done` — verify the live read path with the saved enrollment.
+        Owner: engineering, REASONBRAID-REPAIR-2392 after clean `2ea58a0a7`.
+        Acceptance: use the rebuilt CLI and the project's existing enrolled
+          principal to reach the live presence and ambiguous-attempt reads.
+          Record whether the existing authority admits each exact request.
+          Keep any real outcome and the disposable fixture checks distinct.
+          Run no live adjudication or authority change.
+        Verification: the rebuilt CLI received a typed `403 unauthorized`
+          with a durable admission record from both live reads. Both stdout
+          captures were empty. The coordinator released the exact grant.
+      - ID: `PEER-COLLAB.7.2.10`
+        Status: `blocked` — qualify the positive operator flow on an owned API
+          and PostgreSQL instance once the managed runner can prove custody.
+        Owner: repo-local engineering, node operator qualification.
+        Blocker: `PEER-COLLAB.7.2.10.1` owns the lifecycle gap. The real
+          operator control needs a disposable database and the shared-host
+          launcher must still own its workload at expiry.
+        Acceptance: connect the real CLI to the actual API in an owned fixture,
+          verify enrolled node presence and inbox facts, record an exact
+          ambiguity verdict, and observe its application on node reconciliation.
+        - ID: `PEER-COLLAB.7.2.10.1`
+          Status: `pending` — qualify PostgreSQL runner custody under a grant.
+          Owner: repo-local engineering. Priority: blocker for live PostgreSQL
+            qualification on the coordinator-managed host.
+          Reproduction: `scripts/run_pg_tests.py` starts the database and test
+            commands with `start_new_session=True`. `deploy/run_host_grant.py`
+            tracks a single group and calls its kill-and-reap helper with zero
+            grace at the deadline. The running database and test groups would
+            be outside that tracked group. This path was traced without
+            starting a database under an unverified reservation.
+          Acceptance: prove exact ownership and verified termination of the
+            runner's database and test workload under the coordinator window,
+            including expiry and ordinary exit. Preserve the runner's
+            same-volume cluster identity checks. Resume `.7.2.10` afterward.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109741,3 +109776,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The presence control checks saved and explicit tenant selection, a pair of offline nodes with different lease histories, hold and routing output, an empty listing and unmodified JSON. The shared loopback operator fixture also passed the adjudication control.
 - [x] **LOCKSTEP** — Document the presence command and its tenant-admin authority in the CLI and node-channel chapters.
 - Commit: REASONBRAID-REPAIR-2391 (leaf PEER-COLLAB.7.2.8).
+
+## Change record — PEER-COLLAB.7.2.9
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2392 | Verify live authority on node operator reads
+- Behavior: The rebuilt CLI reaches the live node presence and ambiguous-attempt routes using the saved ReasonBraid enrollment. Both routes return an audited `403 unauthorized` for that role.
+- Limits: This qualifies the live denial path. Positive application remains pending under `PEER-COLLAB.7.2.10`, with PostgreSQL runner custody owned by `.7.2.10.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The new CLI controls used a loopback test router. The live administrative routes require tenant authority, and the managed PostgreSQL runner and grant launcher use different process ownership boundaries.
+- [x] **ADDRESSED / FOCUSED CHECK** — `rb node presence --as reasonbraid-codex-main --json` and `rb inspect ambiguous --as reasonbraid-codex-main --json` reached the live API under one exact coordinator grant. Each returned `403 unauthorized` naming its authorization record and emitted zero stdout bytes.
+- [x] **NO REGRESSION** — The reads preserved the existing enrollment and scope. No live adjudication or authority change was issued. The coordinator released the window before expiry. Source tracing established that the normal PostgreSQL runner starts independent sessions while the grant launcher tracks one process group.
+- [x] **LOCKSTEP** — Document the live read refusal and the PostgreSQL qualification prerequisite. Route the full positive check and the custody repair to their owned follow-up.
+- Commit: REASONBRAID-REPAIR-2392 (leaf PEER-COLLAB.7.2.9).

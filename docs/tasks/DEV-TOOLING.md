@@ -1681,6 +1681,11 @@ preserving their existing commands, environment, diagnostics and exit status.
     commit with available host headroom and conservative concurrency. Consume
     the actual format, strict lint, locked builds and pinned browser result.
     Record any failing stage and preserve prerequisite or release limits.
+  Second run on `449418d2d`: formatting, strict lint and both locked builds
+    passed. The pinned-browser workspace run completed; Make returned 2
+    after the test runner returned 101 for two test targets. Four CLI mailbox
+    failures and one node socket-closure failure are owned below. The browser
+    round-trip and console browser tests passed. `DATABASE_URL` was unset.
 
 - ID: `DEV-TOOLING.7.2.1.1`
   Status: `done` — repaired strict lint failures in the paired Codex adapter.
@@ -1692,11 +1697,39 @@ preserving their existing commands, environment, diagnostics and exit status.
     admission and terminal observation, and pass focused CLI lint and Codex
     checks. Retry the workspace gate under `DEV-TOOLING.7.2.1` after commit.
 
+- ID: `DEV-TOOLING.7.2.1.2`
+  Status: `done` — repaired the four CLI mailbox integration fixtures.
+  Owner: engineering, REASONBRAID-TOOLING-0018.
+  Reproduction: `make check` on `449418d2d` failed both Codex watcher tests
+    when their origin lacked the metadata route, the worktree storage fixture
+    counted seven body reads instead of two, and the Kimi terminal fixture
+    rejected the launch ID assigned by exact-session recovery after SIGKILL.
+  Acceptance: restore the failed controls against current public contracts,
+    including metadata-only watching, exact worktree storage and verified
+    same-session reopening. Run the four affected integration tests.
+  Verification: all four repaired controls and the adjacent ordinary idle or
+    saved Codex turn control passed in the same focused run. Commit:
+    REASONBRAID-TOOLING-0018.
+
+- ID: `DEV-TOOLING.7.2.1.3`
+  Status: `pending` — diagnose node socket closure under workspace execution.
+  Owner: engineering, follow the CLI fixture repair and precede the next gate.
+  Reproduction: `source_launch_spawn_error_retains_actual_stdio_until_explicit_cleanup`
+    received `WouldBlock` in its post-cleanup EOF assertion in the pinned
+    workspace run. Both source process tests passed when run together in
+    isolation from the same binary. Immediate post-cleanup timing and actual
+    handle retirement need to be distinguished before changing the control.
+  Acceptance: establish the cause with original-node commands, preserve the
+    pre-cleanup hold and the post-cleanup EOF requirement, and verify any
+    repair with the smallest meaningful test of concurrent execution.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `DEV-TOOLING.7.2.1` | `pending` | Run the actual migrated workspace check after focused parity. |
+| 1e | `DEV-TOOLING.7.2.1.3` | `pending` | Diagnose the node process test's delayed post-cleanup EOF. |
+| 1d | `DEV-TOOLING.7.2.1.2` | `done` | Four mailbox controls and the adjacent Codex wake check pass. |
 | 1c | `DEV-TOOLING.7.2.1.1` | `done` | Strict CLI lint and the linked stock Codex control passed. |
 | 1b | `DEV-TOOLING.7.2` | `done` | Verified command, environment and failure parity for the workspace check migration. |
 | 1a | `DEV-TOOLING.7.1` | `done` | Verified opt-in delegation to the existing Make check from the checkout root. |
@@ -1826,3 +1859,15 @@ preserving their existing commands, environment, diagnostics and exit status.
 - [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-cli --test mailbox_commands host_connect_installs_a_codex_grant_and_preserves_a_pause` passed. The linked stock control via `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` restored queued mail and kept the verified exit outside catalog reminder eligibility.
 - [x] **LOCKSTEP** — Update the mdBook's verification outcome and retain the separate workspace gate owner.
 - Commit: REASONBRAID-TOOLING-0017 (leaf DEV-TOOLING.7.2.1.1).
+
+## Change record — DEV-TOOLING.7.2.1.2
+
+- Change record: 2026-12-13 | REASONBRAID-TOOLING-0018 | Restore mailbox workspace controls
+- Behavior: Use current metadata and Codex receipt shapes, retain a live worktree fixture stream, and exercise the Kimi terminal's exact-session reopen under its new launch identity. The changes are to test fixtures.
+- Limits: Four repaired controls and one adjacent Codex check passed with the built CLI and synthetic peers. The workspace run remains open, including the node socket closure follow-up.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Both watcher fixtures lacked the metadata endpoint and their summary turns omitted the required turn ID. In the worktree fixture, the metadata route's absence triggered the older-server fallback and the ready-only stream closed immediately, generating repeated body reads. The Kimi stub required the old launch UUID after an observed SIGKILL and refused the launcher-generated replacement.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -p reasonbraid-cli --test mailbox_commands -- codex_mailbox_w kimi_host_terminal_records_its_abrupt_child_exit mailbox_cli_uses_the_callers_ignored_worktree_storage` under `scripts/project_env.py` passed five tests. The first attempt exposed the missing Codex turn IDs after the metadata route was restored; both watcher controls passed with current receipt shapes.
+- [x] **NO REGRESSION** — The Codex controls require safe admission and exact receipt correlation via metadata. The caller fixture confirms one identity check, a metadata-only listener check and exactly two command body reads, then awaits release of fixture listener ownership. The Kimi control verifies the original launch ID and SIGKILL, binds the observed replacement UUID to the same session's child record and requires actual child departure when the launcher exits first.
+- [x] **LOCKSTEP** — Update the building annex and resume pointer. Retain the separate node investigation in `DEV-TOOLING.7.2.1.3` and the complete rerun in `DEV-TOOLING.7.2.1`.
+- Commit: REASONBRAID-TOOLING-0018 (leaf DEV-TOOLING.7.2.1.2).

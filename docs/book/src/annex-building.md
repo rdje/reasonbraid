@@ -886,9 +886,12 @@ browser runner. Its 5,400-second deadline covers test execution. Each stage
 uses the local environment launcher from the checkout root. Direct xtask
 invocation stops at the first failure and reports that stage's exit status.
 Command-order and failure checks passed with local stand-ins. The actual
-workspace run passed formatting and stopped at strict lint in the paired
-Codex adapter. Focused CLI lint and the linked stock Codex control pass with
-the repair. The workspace rerun is tracked under `DEV-TOOLING.7.2.1`.
+workspace rerun after the paired Codex lint repair passed formatting, strict
+lint, both locked builds, and the browser round-trip and console tests.
+The test runner reported failures in the mailbox integration fixtures and in
+a node test waiting for socket closure. The four repaired mailbox controls
+and an adjacent Codex wake check passed. The node control passed in isolation.
+The complete run stays open in `DEV-TOOLING.7.2.1`.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation

@@ -2025,7 +2025,7 @@ async fn check_codex_mailbox_watcher(managed: bool) {
     let origin_events = events.clone();
     let router = Router::new()
         .route(
-            "/v1/messages",
+            "/v1/messages/metadata",
             get(move |headers: HeaderMap| {
                 let messages = origin_messages.clone();
                 async move {
@@ -2178,7 +2178,7 @@ async fn check_codex_mailbox_watcher(managed: bool) {
     };
     let incoming = |kind| {
         json!({"message_id":EventId::new(),"sender_id":sender,"kind":kind,
-            "created_at":now,"body":"MAIL THAT MUST STAY IN THE MAILBOX"})
+            "created_at":now})
     };
     let changed = Some("event: mailbox_changed\ndata: {}\n\n");
 
@@ -2237,9 +2237,11 @@ async fn check_codex_mailbox_watcher(managed: bool) {
                     "thread/turns/list" if request["params"]["itemsView"] == "summary" => {
                         let data: Vec<_> = history
                             .iter()
+                            .enumerate()
                             .rev()
-                            .map(|(client_id, finished)| {
-                                json!({"status":if *finished { "completed" } else { "inProgress" },
+                            .map(|(index, (client_id, finished))| {
+                                json!({"id":format!("wake-turn-{index}"),
+                                    "status":if *finished { "completed" } else { "inProgress" },
                                 "items":[{"type":"userMessage","clientId":client_id}]})
                             })
                             .collect();
@@ -6696,15 +6698,16 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
 
     let home = fixture.0.join("kimi-home");
     let binary = fixture.0.join("kimi");
+    let first_child_launch = fixture.0.join("first-child-launch");
+    let reopened_child_launch = fixture.0.join("reopened-child-launch");
     std::fs::create_dir(&home).unwrap();
     std::fs::write(
         &binary,
         concat!(
             "#!/bin/sh\n",
             "test \"$1\" = --session && test \"$2\" = session_fixture || exit 99\n",
-            "test \"$REASONBRAID_KIMI_LAUNCH_ID\" = \"$RB_TEST_KIMI_LAUNCH_ID\" || exit 99\n",
+            "printf '%s\\n' \"$REASONBRAID_KIMI_LAUNCH_ID\" > \"$RB_TEST_KIMI_OBSERVED\" || exit 98\n",
             "if test -n \"$RB_TEST_KIMI_RELEASE\"; then\n",
-            "    : > \"$RB_TEST_KIMI_STARTED\"\n",
             "    count=0\n",
             "    while test ! -f \"$RB_TEST_KIMI_RELEASE\" && test -d \"${RB_TEST_KIMI_RELEASE%/*}\" && test \"$count\" -lt 600; do\n",
             "        count=$((count + 1))\n",
@@ -6718,22 +6721,20 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
     .unwrap();
     std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o700)).unwrap();
     let launch = uuid::Uuid::now_v7().to_string();
-    let command = |launch: &str| {
+    let command = || {
         let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"));
         let mut path = vec![fixture.0.clone()];
         path.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
         command
             .env("PATH", std::env::join_paths(path).unwrap())
-            .env("RB_TEST_KIMI_LAUNCH_ID", launch)
-            .env("REASONBRAID_KIMI_LAUNCH_ID", launch)
+            .env("RB_TEST_KIMI_OBSERVED", &first_child_launch)
+            .env("REASONBRAID_KIMI_LAUNCH_ID", &launch)
             .env("REASONBRAID_CLI_STATE", fixture.0.join("state"))
             .env("REASONBRAID_SERVER", &base)
-            .env_remove("RB_TEST_KIMI_RELEASE")
-            .env_remove("RB_TEST_KIMI_STARTED");
+            .env_remove("RB_TEST_KIMI_RELEASE");
         command
     };
-    let invoke =
-        async |args: &[&str], input: Option<&str>| run_rb(command(&launch), args, input).await;
+    let invoke = async |args: &[&str], input: Option<&str>| run_rb(command(), args, input).await;
     let link = format!("{base}/onboarding?tenant_id={tenant}");
     let role_input = format!("{owner}\n");
     let (ok, _, err) = invoke(
@@ -6767,6 +6768,10 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
     let terminal = ["mailbox", "listener", "kimi-terminal"];
     let (ok, _, err) = invoke(&terminal, None).await;
     assert!(!ok && err.contains("SIGKILL"), "{err}");
+    assert_eq!(
+        std::fs::read_to_string(&first_child_launch).unwrap().trim(),
+        launch
+    );
     let (ok, out, err) = invoke(&["mailbox", "listener", "status", "--harness"], None).await;
     assert!(ok, "{err}");
     let status: Value = serde_json::from_str(&out).unwrap();
@@ -6774,36 +6779,10 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
     assert_eq!(status["harness"]["source"], "host_process_exit");
     assert_eq!(status["harness"]["wake"]["state"], "session_closed");
 
-    let (ok, _, err) = invoke(&terminal, None).await;
-    assert!(!ok && err.contains("fresh host launch UUID"), "{err}");
-
-    let second_launch = uuid::Uuid::now_v7().to_string();
-    let (ok, _, err) = run_rb(
-        command(&second_launch),
-        &[
-            "mailbox",
-            "connect",
-            &link,
-            "--save-only",
-            "--kimi-session",
-            "session_fixture",
-        ],
-        Some(&role_input),
-    )
-    .await;
-    assert!(ok, "{err}");
-    let (ok, _, err) = run_rb(
-        command(&second_launch),
-        &["mailbox", "wake", "kimi-configure"],
-        Some(&grant),
-    )
-    .await;
-    assert!(ok, "{err}");
-    let started = fixture.0.join("child-started");
     let release = fixture.0.join("release-child");
-    let mut launcher = command(&second_launch)
+    let mut launcher = command()
         .args(terminal)
-        .env("RB_TEST_KIMI_STARTED", &started)
+        .env("RB_TEST_KIMI_OBSERVED", &reopened_child_launch)
         .env("RB_TEST_KIMI_RELEASE", &release)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -6811,13 +6790,6 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
         .kill_on_drop(true)
         .spawn()
         .unwrap();
-    tokio::time::timeout(Duration::from_secs(8), async {
-        while !started.is_file() {
-            tokio::time::sleep(Duration::from_millis(25)).await;
-        }
-    })
-    .await
-    .expect("fixture terminal did not start");
     let binding = std::fs::read_dir(fixture.0.join("state/listeners"))
         .unwrap()
         .next()
@@ -6827,11 +6799,19 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
     let identity = binding.join("kimi-terminal-child/state.json");
     let captured = tokio::time::timeout(Duration::from_secs(5), async {
         loop {
+            let observed = std::fs::read_to_string(&reopened_child_launch)
+                .ok()
+                .and_then(|id| uuid::Uuid::parse_str(id.trim()).ok());
             let record = std::fs::read(&identity)
                 .ok()
                 .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
-            if record.is_some_and(|record| record["launch_id"] == second_launch) {
-                break;
+            if let Some(observed) = observed {
+                let observed = observed.to_string();
+                if record.is_some_and(|record| {
+                    record["launch_id"] == observed && record["session_id"] == "session_fixture"
+                }) {
+                    break observed;
+                }
             }
             tokio::time::sleep(Duration::from_millis(25)).await;
         }
@@ -6840,17 +6820,15 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
     launcher.kill().await.unwrap();
 
     let wake_status = async || {
-        let (ok, out, err) = run_rb(
-            command(&second_launch),
-            &["mailbox", "listener", "status", "--harness"],
-            None,
-        )
-        .await;
+        let (ok, out, err) = invoke(&["mailbox", "listener", "status", "--harness"], None).await;
         assert!(ok, "{err}");
         serde_json::from_str::<Value>(&out).unwrap()["harness"]["wake"].clone()
     };
-    assert_eq!(wake_status().await["state"], "awaiting_close");
+    let live_child = wake_status().await;
     std::fs::write(&release, "").unwrap();
+    let second_launch = captured.expect("launcher did not publish the reopened child identity");
+    assert_ne!(second_launch, launch);
+    assert_eq!(live_child["state"], "awaiting_close");
     let departed = tokio::time::timeout(Duration::from_secs(5), async {
         loop {
             let wake = wake_status().await;
@@ -6862,7 +6840,6 @@ async fn kimi_host_terminal_records_its_abrupt_child_exit() {
     })
     .await
     .expect("the exact terminal departure should be visible after launcher loss");
-    assert!(captured.is_ok(), "launcher did not publish child identity");
     assert_eq!(departed["close_source"], "host_process_departure");
     server.abort();
 }
@@ -8468,6 +8445,9 @@ async fn role_listener_supervisor_recovers_its_worker_and_honors_stop() {
 
 #[tokio::test]
 async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
+    use axum::body::Body;
+    use futures_util::{stream, StreamExt};
+
     let fixture = Fixture::new();
     let worktree = fixture.0.join("caller");
     let cwd = worktree.join("src/work");
@@ -8496,6 +8476,21 @@ async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
     let router = Router::new()
         .route("/v1/messages", get(role_inbox))
         .route(
+            "/v1/messages/metadata",
+            get(
+                |State(requests): State<Requests>, headers: HeaderMap| async move {
+                    requests.lock().await.push((
+                        headers[reasonbraid_cli::PRINCIPAL_HEADER]
+                            .to_str()
+                            .unwrap()
+                            .into(),
+                        json!("metadata"),
+                    ));
+                    Json(json!({"messages": [], "next": null}))
+                },
+            ),
+        )
+        .route(
             "/v1/messages/identity",
             get(move |headers: HeaderMap| {
                 let binding = binding.clone();
@@ -8515,9 +8510,11 @@ async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
         .route(
             "/v1/messages/events",
             get(|| async {
+                let ready =
+                    Ok::<_, std::io::Error>(Bytes::from_static(b"event: ready\ndata: {}\n\n"));
                 (
                     [(header::CONTENT_TYPE, "text/event-stream")],
-                    "event: ready\ndata: {}\n\n",
+                    Body::from_stream(stream::iter([ready]).chain(stream::pending())),
                 )
             }),
         )
@@ -8565,20 +8562,51 @@ async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
     assert!(!cwd.join(ignored).exists());
     let store = worktree.join(ignored).join("state.json");
     let saved = std::fs::read(&store).unwrap();
-    let (ok, out, err) = run_rb(cli(&worktree, ignored), &["mailbox", "inbox"], None).await;
-    assert!(ok && out.contains("Can we build now?"), "{err}");
-    let (ok, out, err) = run_rb(
+    let inbox = run_rb(cli(&worktree, ignored), &["mailbox", "inbox"], None).await;
+    let wait = run_rb(
         cli(&cwd, ignored),
         &["mailbox", "wait", "--seconds", "4"],
         None,
     )
     .await;
-    assert!(ok && out.contains("Can we build now?"), "{err}");
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        let (stopped, response, error) =
+            run_rb(cli(&cwd, ignored), &["mailbox", "listener", "stop"], None).await;
+        assert!(stopped, "{error}");
+        assert_eq!(
+            serde_json::from_str::<Value>(&response).unwrap()["stop_requested"],
+            true
+        );
+        tokio::time::timeout(Duration::from_secs(8), async {
+            loop {
+                let (ok, output, error) = run_rb(
+                    cli(&cwd, ignored),
+                    &["mailbox", "listener", "status", "--owner"],
+                    None,
+                )
+                .await;
+                assert!(ok, "{error}");
+                let report: Value = serde_json::from_str(&output).unwrap();
+                if report["owned"] == false && report["supervisor_gap"].is_null() {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(30)).await;
+            }
+        })
+        .await
+        .expect("the worktree's listener did not release its ownership");
+    }
+    for (ok, out, err) in [inbox, wait] {
+        assert!(ok && out.contains("Can we build now?"), "{err}");
+    }
     assert_eq!(std::fs::read(&store).unwrap(), saved);
     assert_eq!(
         *requests.lock().await,
         [
             (role.clone(), json!("identity")),
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            (role.clone(), json!("metadata")),
             (role.clone(), json!("limit=20")),
             (role, json!("limit=20")),
         ]

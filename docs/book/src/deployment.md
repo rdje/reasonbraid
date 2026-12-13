@@ -317,6 +317,15 @@ Both fixture registrations were removed. macOS reported the dispatcher
 unregistered before its launchd entry disappeared. The helper now waits
 for the exact dispatcher to depart before removing its pressure service.
 
+A first production canary has a dedicated `reasonbraid-host-coordinator`
+mailbox and the existing ReasonBraid role as its sole allowed requester.
+The signed bundle uses a private checkout-local queue and an 86% admission
+cap. The exact queue and saved mailbox passed scope verification. At
+preparation, launchd reported both jobs absent, the pressure sample was
+empty, and the dispatcher had no writer. The existing managed watcher
+stayed loaded. Check both jobs' health after registration before using the
+canary for real work.
+
 #### Prepare the named mailbox watcher
 
 The named app can supervise one worktree approved in the private

@@ -58510,13 +58510,31 @@ silently promoted.
                 and refuse a different job or queue. Test exact native
                 shutdown after a fixture mailbox's route becomes unavailable.
           - ID: `PEER-COLLAB.6.6.1.3.5`
-            Status: `pending` — establish the exact production coordinator canary scope.
-            Owner: engineering, production queue and authorized coordinator rollout.
+            Status: `done` — verified the exact production coordinator canary scope.
+            Owner: engineering, REASONBRAID-REPAIR-2352 after clean `8700b1d6b`.
             Acceptance: verify the authorized coordinator enrollment,
               project-local queue and current pressure writer before
               preparing one live dispatcher canary. Preserve the existing
               production watcher and avoid touching other projects'
               worktrees or mailboxes during the scope check.
+            First scope: a dedicated service mailbox in the existing local
+              tenant, with the enrolled ReasonBraid role as the sole allowed
+              test requester. Keep its saved state and queue on this volume.
+              Record and verify the prepared scope before a separate launch.
+            Evidence: the dedicated mailbox and signed bundle verified against
+              the production tenant, one allowed requester and the exact
+              private queue. Both new services were absent and the existing
+              watcher stayed loaded. The exact manifest is
+              `.project-data/host-coordinator/prepared.json`.
+          - ID: `PEER-COLLAB.6.6.1.3.6`
+            Status: `pending` — activate pressure and dispatch for the one-role coordinator canary.
+            Owner: engineering, after the exact production scope commit.
+            Acceptance: load the prepared pressure job, verify its fresh
+              samples and memory cap, then load the matching dispatcher.
+              Require an active writer and a fresh observation from the
+              same queue. Keep admission limited to the approved requester.
+              Preserve the existing watcher canary and verify rollback from
+              the original bundle if launch fails.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59019,7 +59037,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.5` | `pending` | Establish the exact production coordinator mailbox and pressure queue for one canary. |
+| 1 | `PEER-COLLAB.6.6.1.3.6` | `pending` | Activate the exact canary's pressure writer and self-only dispatcher. |
+| 1ops108 | `PEER-COLLAB.6.6.1.3.5` | `done` | Verified the signed live coordinator canary bound to one requester and an empty private queue. |
 | 1ops107 | `PEER-COLLAB.6.6.1.2.2.3.2.3` | `done` | Verified linked grant and check-in wakes, exact receipt recovery and the released launch hold. |
 | 1ops106 | `PEER-COLLAB.6.6.1.2.2.3.2.2` | `done` | Scoped the recurring dispatcher to one current grant and recovered a due check-in receipt. |
 | 1ops105 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.3` | `done` | Retained the watchdog source for explicit debugging and removed its product recovery command. |
@@ -108625,3 +108644,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The first grant notice and its wake remained intact. The saved enrollment and worker identity were preserved. Release retained the check-in receipt and the trusted launcher held the exact late attempt.
 - [x] **LOCKSTEP** — The CLI chapter records the exercised native scope, exact receipt behavior and remaining production canary.
 - Commit: REASONBRAID-REPAIR-2351 (leaf PEER-COLLAB.6.6.1.2.2.3.2.3).
+
+## Change record — PEER-COLLAB.6.6.1.3.5
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2352 | Verify the prepared production coordinator canary scope
+- Behavior: Enrolled a dedicated local coordinator service mailbox and prepared the named macOS pressure and dispatcher bundle for its private queue. Only the existing ReasonBraid role may request capacity. The preparation uses the 86% admission cap and the existing owner registry.
+- Limits: The pressure and dispatcher registrations are still absent. No live coordination requests or grants ran. Activation and live verification are tracked in the next leaf.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The local production tenant had no dedicated coordinator mailbox and there was no active production queue. The existing watcher serves one enrolled ReasonBraid role separately.
+- [x] **ADDRESSED / FOCUSED CHECK** — The saved coordinator identity matched the live tenant. The exact signed bundle's scope verifier checked one allowed requester, the paired native route and owner registry. Signature verification passed. Both service health reports and exact native lookups confirmed absence.
+- [x] **NO REGRESSION** — Verification rejected a different queue fingerprint and left the new queue database absent. The existing watcher fleet job stayed loaded and a repeat mailbox check found no peer coordination mail.
+- [x] **LOCKSTEP** — The deployment chapter records the prepared scope, admission cap and activation prerequisites.
+- Commit: REASONBRAID-REPAIR-2352 (leaf PEER-COLLAB.6.6.1.3.5).

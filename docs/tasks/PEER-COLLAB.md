@@ -51659,12 +51659,38 @@ silently promoted.
               Acceptance: verify linked replies or exact operator-confirmed
               read-backs for the notice IDs in the activation record. Keep
               each unconfirmed recipient pending and follow up on reconnect.
+              2026-12-13 recheck: all 15 exact notices queued, one opened,
+              zero acknowledged and zero linked replies. This was a ledger read.
     - ID: `PEER-COLLAB.7.2`
-      Status: `pending`
+      Status: `active`
       Goal: review the documented startup, site and node administration,
         journal, reconciliation, backup, restore and release commands.
         Test prerequisite messages and safe recovery through each normal
         operator entry point.
+      - ID: `PEER-COLLAB.7.2.1`
+        Status: `done` — verified documented backup and restore on disposable data.
+        Owner: engineering, REASONBRAID-REPAIR-2377 after clean `10d1aeda0`.
+        Reproduction: the pre-mutation recovery control uses direct PostgreSQL
+          child arguments with the database URL. It bypasses the documented
+          scripts and their environment-only connection handling. The
+          supervised test cluster uses an exact passwordless local URL.
+        Acceptance: pass the actual backup and restore scripts through the
+          isolated pre-mutation recovery control. Preserve the exact restored
+          data assertion, guarded database creation and removal, intact
+          receipts and fixture teardown. Qualify through `backup_restore`
+          against the repository-local PostgreSQL runner.
+        Verification: both selected PostgreSQL tests passed and the runner
+          stopped and removed its owned cluster.
+        Shared-host coordination: the ReasonBraid coordinator owns who can
+          use the shared host, when the work can start and for how long.
+          Peer messages remain available for other collaboration. The live
+          coordinator granted a five-minute shared window for the book
+          render. The trusted launcher recorded exit zero and the dispatcher
+          released the grant before its deadline. The exact notice was
+          acknowledged after release.
+          The first commit-hook grant elapsed during the normal checks. The
+          coordinator stopped the workload and released the reservation. Git
+          retained the complete staged changes and no index lock.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -59355,7 +59381,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
+| 1 | `PEER-COLLAB.7.2` | `active` | Continue documented operator command verification after backup and restore. |
+| 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
+| 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
 | 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
 | 1ops126 | `PEER-COLLAB.7.3.1.9.7.3.2.1.1` | `done` | Verified and retired the exact detached native owner in the expired Claude fixture. |
 | 1ops127 | `PEER-COLLAB.7.3.1.9.7.3.2.1.2` | `done` | Verified detached native cleanup on both outcomes of the disposable Claude probe. |
@@ -109314,3 +109342,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **ADDRESSED / FOCUSED CHECK** — `claude --version` reported stock 2.1.335 and `claude --help` contained no direct inbox sender. Anthropic closed the secondary documentation request as a duplicate, and the canonical issue was still open when checked on December 13. [Issue #103048](https://github.com/anthropics/claude-code/issues/103048)
 - [x] **LOCKSTEP** — Mark the local socket trial blocked until a supported message contract or client is published. Keep the active managed prompt route and the native inbox trial distinct in the harness chapter.
 - Commit: REASONBRAID-REPAIR-2376 (leaf PEER-COLLAB.7.3.1.2.4.1).
+
+## Change record — PEER-COLLAB.7.2.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2377 | Verify the documented backup and restore commands
+- Behavior: The pre-mutation recovery control runs `scripts/backup.sh` and `scripts/restore.sh`. The connection reaches the scripts through environment variables, and the fixture requires one produced dump, a restore into its isolated target and recovery of the original budget row.
+- Limits: Two live tests against the supervised disposable PostgreSQL cluster. The production scripts and developer-profile recovery scope retain their current contract.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first recovery control launched PostgreSQL directly and carried the database URL in its child arguments. The approved local fixture uses a passwordless URL. Moving the control onto the operator scripts also exercises their receipt and target verification in the actual mutation-and-recovery sequence.
+- [x] **ADDRESSED / FOCUSED CHECK** — `env -u DATABASE_URL CARGO_BUILD_JOBS=1 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py backup_restore` passed both tests. The runner stopped and removed its owned cluster. The first test recovered the exact seeded budget after it was deleted from the source fixture.
+- [x] **NO REGRESSION** — The second test verified generated receipts, rejection of a populated target and the live database, refusal to restore a truncated dump, and the server's recovery verdict. The recovery control still drops its exact target on the guarded source connection and verifies fixture-directory removal.
+- [x] **LOCKSTEP** — Update the deployment chapter's example and evidence and record the next operator task in the resume pointer. Retain the Guide 37 notices pending and use the coordinator exclusively for shared-host scheduling.
+- Commit: REASONBRAID-REPAIR-2377 (leaf PEER-COLLAB.7.2.1).

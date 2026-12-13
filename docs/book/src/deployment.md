@@ -759,11 +759,12 @@ createdb reasonbraid_restored           # an ISOLATED target database
 BACKUP_FILE=… RESTORE_DATABASE_URL=… bash scripts/restore.sh
 ```
 
-The dev-profile dump is plaintext (`PHASE-2.4.5`, `deferred` until a profile
-above the Developer profile is deployed; first deferred in the `.4.3` record), and the guard runs the restore EXERCISE on every
-pass: the `backup_restore` suite seeds rows, takes a real `pg_dump`, mutates
-the live database, restores into an isolated database, and asserts the
-pre-mutation state came back.
+The dev-profile dump is plaintext (`PHASE-2.4.5`, deferred until a profile
+above the Developer profile is deployed). The `backup_restore` suite uses
+these same operator scripts on a supervised disposable PostgreSQL cluster.
+It backs up seeded data, mutates the source fixture, and verifies that the
+isolated restore contains the pre-mutation data. It also checks the server's
+recovery verdict and verifies that the restore script refuses a truncated dump.
 
 ⚠️ **Recovery is to the last dump, not to a chosen moment.** The roadmap asks for
 point-in-time recovery (§17.5: *base backups plus point-in-time recovery logs*;

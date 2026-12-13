@@ -1,8 +1,8 @@
 //! Backup + restore exercise (`PHASE-2.4.1`; ROADMAP §17.5's last line: a
 //! backup that has never been restored is not a recovery control). The test
-//! seeds rows, takes a REAL pg_dump of the live database, MUTATES it, restores
-//! the dump into an ISOLATED database, and asserts the restored state matches
-//! the pre-mutation state — the restore is the proof, run in the guard.
+//! seeds rows in a disposable database, backs it up through the operator
+//! script, mutates it, and uses the restore script against a second database.
+//! The restored state must match the pre-mutation state.
 //! Skips offline (no DATABASE_URL) or when the pg_dump/pg_restore binaries are
 //! absent.
 
@@ -37,34 +37,6 @@ fn have_pg_tools() -> bool {
             .unwrap_or(false)
 }
 
-/// Split a postgres URL into its components; returns (user, host, port, dbname)
-/// for a URL like postgres://user@host:port/dbname.
-fn url_parts(url: &str) -> (Option<String>, String, Option<String>, String) {
-    let rest = url
-        .strip_prefix("postgres://")
-        .or_else(|| url.strip_prefix("postgresql://"))
-        .expect("a postgres URL");
-    let slash = rest.rfind('/').expect("a dbname component");
-    let mut authority = &rest[..slash];
-    let user = match authority.rfind('@') {
-        Some(at) => {
-            let u = authority[..at].to_string();
-            authority = &authority[at + 1..];
-            Some(u)
-        }
-        None => None,
-    };
-    // Split host[:port].
-    let (host, port) = match authority.rfind(':') {
-        Some(colon) => {
-            let port: u16 = authority[colon + 1..].parse().expect("a numeric port");
-            (&authority[..colon], Some(port.to_string()))
-        }
-        None => (authority, None),
-    };
-    (user, host.to_string(), port, rest[slash + 1..].to_string())
-}
-
 /// THE restore exercise: seed → dump → mutate → restore → assert.
 #[tokio::test]
 async fn a_backup_restores_into_an_isolated_database() {
@@ -77,8 +49,6 @@ async fn a_backup_restores_into_an_isolated_database() {
         eprintln!("SKIP: pg_dump/pg_restore not on PATH");
         return;
     }
-    let (user, host, port, dbname) = url_parts(&url);
-    let _ = dbname;
     sqlx::migrate!("../../migrations")
         .run(&pool)
         .await
@@ -103,7 +73,7 @@ async fn a_backup_restores_into_an_isolated_database() {
     .await
     .expect("seed budget");
 
-    // 2. The backup (the real pg_dump, the same command scripts/backup.sh runs).
+    // 2. Back up through the documented operator script.
     // §13: project data lives on the repository's own volume, never in an
     // ambient temporary directory. The directory name was also FIXED, so two
     // runs shared it, and a clock supplied the only uniqueness in the file
@@ -116,20 +86,25 @@ async fn a_backup_restores_into_an_isolated_database() {
     let run = uuid::Uuid::now_v7().simple().to_string();
     let fixture = reasonbraid_core::fixture::Fixture::create("backup-restore-controls", "exercise")
         .expect("the backup fixture");
-    let file = fixture.join("exercise.dump");
-    let dump = Command::new("pg_dump")
-        .args(["--format=custom", "--no-owner", "--file"])
-        .arg(&file)
-        .arg(&url)
-        .output()
-        .expect("pg_dump runs");
-    assert!(
-        dump.status.success(),
-        "pg_dump failed: {}",
-        String::from_utf8_lossy(&dump.stderr)
+    let (ok, output) = run_script(
+        "backup.sh",
+        &[
+            ("DATABASE_URL", &url),
+            (
+                "BACKUP_DIR",
+                fixture.path().to_str().expect("backup directory"),
+            ),
+        ],
     );
+    assert!(ok, "backup.sh: {output}");
+    let mut dumps = std::fs::read_dir(fixture.path())
+        .expect("read backup directory")
+        .map(|entry| entry.expect("read backup entry").path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "dump"));
+    let dump = dumps.next().expect("the backup script produced a dump");
+    assert!(dumps.next().is_none(), "expected one dump from the backup");
 
-    // 3. MUTATE the live database: the seeded rows go away.
+    // 3. Mutate the source fixture after the backup.
     sqlx::query("DELETE FROM budget_ceilings WHERE ceiling_id = 'ceil_restore'")
         .execute(&pool)
         .await
@@ -144,12 +119,8 @@ async fn a_backup_restores_into_an_isolated_database() {
 
     // 4. Restore into an ISOLATED database.
     let target = format!("reasonbraid_restore_{run}");
-    let target_url = match (&user, &port) {
-        (Some(user), Some(port)) => format!("postgres://{user}@{host}:{port}/{target}"),
-        (Some(user), None) => format!("postgres://{user}@{host}/{target}"),
-        (None, Some(port)) => format!("postgres://{host}:{port}/{target}"),
-        (None, None) => format!("postgres://{host}/{target}"),
-    };
+    let mut target_url = reqwest::Url::parse(&url).expect("validated PostgreSQL URL");
+    target_url.set_path(&format!("/{target}"));
     // CREATE/DROP run on the verified pool connection, so a reused TCP port
     // cannot redirect these administrative mutations to another cluster.
     // `target` contains only this fixed prefix and a v7 UUID in hex. ⚠️ If this
@@ -159,26 +130,18 @@ async fn a_backup_restores_into_an_isolated_database() {
         .execute(&pool)
         .await
         .expect("create the isolated restore database on the verified server");
-    let restore = Command::new("pg_restore")
-        .args([
-            "--clean",
-            "--if-exists",
-            "--no-owner",
-            "--exit-on-error",
-            "--dbname",
-            &target_url,
-        ])
-        .arg(&file)
-        .output()
-        .expect("pg_restore runs");
-    assert!(
-        restore.status.success(),
-        "pg_restore failed: {}",
-        String::from_utf8_lossy(&restore.stderr)
+    let (ok, output) = run_script(
+        "restore.sh",
+        &[
+            ("BACKUP_FILE", dump.to_str().expect("backup path")),
+            ("DATABASE_URL", &url),
+            ("RESTORE_DATABASE_URL", target_url.as_str()),
+        ],
     );
+    assert!(ok, "restore.sh: {output}");
 
     // 5. THE assertion: the restored database has the pre-mutation state.
-    let restored = PgPool::connect(&target_url)
+    let restored = PgPool::connect(target_url.as_str())
         .await
         .expect("connect to the restored database");
     let ceiling: (String, String) = sqlx::query_as(

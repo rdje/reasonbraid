@@ -58,7 +58,7 @@ enum ThreadRequest {
 }
 
 impl Attachment {
-    fn from_terminal(&mut self, text: &str, thread: &str) {
+    fn observe_terminal_frame(&mut self, text: &str, thread: &str) {
         let Ok(frame) = serde_json::from_str::<Value>(text) else {
             return;
         };
@@ -80,7 +80,7 @@ impl Attachment {
         }
     }
 
-    fn from_server(&mut self, text: &str, thread: &str, workspace: &Path) -> bool {
+    fn observe_server_frame(&mut self, text: &str, thread: &str, workspace: &Path) -> bool {
         let Ok(frame) = serde_json::from_str::<Value>(text) else {
             return false;
         };
@@ -132,7 +132,7 @@ async fn relay(
             native = backend.next() => {
                 let Some(Ok(message)) = native else { return false; };
                 let attached = match &message {
-                    Message::Text(text) => attachment.from_server(text, thread, workspace),
+                    Message::Text(text) => attachment.observe_server_frame(text, thread, workspace),
                     Message::Close(frame) => {
                         let _ = frontend.close(frame.clone()).await;
                         return false;
@@ -149,7 +149,7 @@ async fn relay(
             client = frontend.next() => {
                 let Some(Ok(message)) = client else { return false; };
                 match &message {
-                    Message::Text(text) => attachment.from_terminal(text, thread),
+                    Message::Text(text) => attachment.observe_terminal_frame(text, thread),
                     Message::Close(frame) => {
                         let deliberate = attachment.deliberate()
                             && frame.as_ref().is_none_or(|frame| frame.code == CloseCode::Normal);
@@ -178,7 +178,11 @@ async fn bridge(
 ) {
     let expected = format!("Bearer {secret}");
     while let Ok((stream, _)) = listener.accept().await {
-        let handshake = accept_hdr_async(stream, |request: &Request, response: Response| {
+        #[expect(
+            clippy::result_large_err,
+            reason = "Tungstenite requires an owned HTTP rejection response"
+        )]
+        let authorize = |request: &Request, response: Response| {
             if request
                 .headers()
                 .get(header::AUTHORIZATION)
@@ -190,7 +194,8 @@ async fn bridge(
             let mut denied = ErrorResponse::new(None);
             *denied.status_mut() = StatusCode::UNAUTHORIZED;
             Err(denied)
-        });
+        };
+        let handshake = accept_hdr_async(stream, authorize);
         let Ok(Ok(frontend)) = time::timeout(CONNECT_TIMEOUT, handshake).await else {
             continue;
         };

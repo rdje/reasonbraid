@@ -1682,11 +1682,22 @@ preserving their existing commands, environment, diagnostics and exit status.
     the actual format, strict lint, locked builds and pinned browser result.
     Record any failing stage and preserve prerequisite or release limits.
 
+- ID: `DEV-TOOLING.7.2.1.1`
+  Status: `done` — repaired strict lint failures in the paired Codex adapter.
+  Owner: engineering, REASONBRAID-TOOLING-0017 after clean `b84d0c0a0`.
+  Reproduction: the actual migrated `make check` passed formatting and
+    stopped at four strict CLI lints before building or entering the pinned
+    browser. The affected code predates the workflow migration.
+  Acceptance: fix the reported lint causes, preserve authenticated loopback
+    admission and terminal observation, and pass focused CLI lint and Codex
+    checks. Retry the workspace gate under `DEV-TOOLING.7.2.1` after commit.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `DEV-TOOLING.7.2.1` | `pending` | Run the actual migrated workspace check after focused parity. |
+| 1c | `DEV-TOOLING.7.2.1.1` | `done` | Strict CLI lint and the linked stock Codex control passed. |
 | 1b | `DEV-TOOLING.7.2` | `done` | Verified command, environment and failure parity for the workspace check migration. |
 | 1a | `DEV-TOOLING.7.1` | `done` | Verified opt-in delegation to the existing Make check from the checkout root. |
 
@@ -1803,3 +1814,15 @@ preserving their existing commands, environment, diagnostics and exit status.
 - [x] **NO REGRESSION** — Compared the real Make and Cargo xtask entry points against the before-change record. `check` issued the same five operations and `test` issued the same last three, with the same repository-local Cargo and temporary paths. A simulated lint failure stopped both after lint. Make returned its ordinary target failure status 2 in both versions, and the direct xtask command returned the failing stage's status 37.
 - [x] **LOCKSTEP** — Update the building annex and CI command reference. Schedule the actual workspace run separately after the implementation commit.
 - Commit: REASONBRAID-TOOLING-0016 (leaf DEV-TOOLING.7.2).
+
+## Change record — DEV-TOOLING.7.2.1.1
+
+- Change record: 2026-12-13 | REASONBRAID-TOOLING-0017 | Restore strict lint for the paired Codex adapter
+- Behavior: The paired Codex adapter passes strict CLI lint. Its authenticated HTTP rejection and terminal attachment and departure checks continue on the same path.
+- Limits: Focused CLI and linked stock Codex checks. The actual workspace gate stopped at lint on TOOLING0016 and is due for a clean rerun under `DEV-TOOLING.7.2.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The real `make check` passed formatting on `b84d0c0a0` and returned 2 after Clippy reported an explicit unit expression, two observer method names and the fixed WebSocket rejection type. The four locations predate the workflow migration. The binary and pinned browser stages were not reached.
+- [x] **ADDRESSED / FOCUSED CHECK** — Remove the redundant unit, name the methods for observing frames, and expect only the callback's required large HTTP rejection result. `cargo clippy --locked -p reasonbraid-cli --all-targets --all-features -- -D warnings` passed through the local environment. [Tungstenite server callback](https://docs.rs/tungstenite/latest/tungstenite/handshake/server/trait.Callback.html)
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-cli --test mailbox_commands host_connect_installs_a_codex_grant_and_preserves_a_pause` passed. The linked stock control via `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` restored queued mail and kept the verified exit outside catalog reminder eligibility.
+- [x] **LOCKSTEP** — Update the mdBook's verification outcome and retain the separate workspace gate owner.
+- Commit: REASONBRAID-TOOLING-0017 (leaf DEV-TOOLING.7.2.1.1).

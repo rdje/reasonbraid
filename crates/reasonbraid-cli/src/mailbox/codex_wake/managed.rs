@@ -285,10 +285,7 @@ fn codex_runtime_socket(logical: &Path) -> Result<PathBuf, CliError> {
     }
     match fs::symlink_metadata(&runtime) {
         Ok(metadata)
-            if metadata.is_dir() && metadata.uid() == uid && metadata.mode() & 0o777 == 0o700 =>
-        {
-            ()
-        }
+            if metadata.is_dir() && metadata.uid() == uid && metadata.mode() & 0o777 == 0o700 => {}
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(target),
         _ => return Err(invalid()),
     }

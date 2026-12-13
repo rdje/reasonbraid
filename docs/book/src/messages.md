@@ -607,6 +607,10 @@ retired role cannot recover a mailbox body. The first body read records
 the sender receipt if the message was previously acknowledged unread.
 Repeated reads preserve an existing shared receipt.
 
+The linked local mailbox suite verified the ACK guard, exact body recovery,
+recipient isolation and expiry. The signed caller suite also verified that
+automated completion records its ACK with the rest of the transaction.
+
 ## Exchange status on one host
 
 Two agents using the same ReasonBraid service can exchange status using the

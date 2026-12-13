@@ -435,6 +435,7 @@ async fn own_historical_handling_inspection_is_body_free_and_rechecks_handle_aft
     let ack = client
         .post(format!("{base}/v1/messages/{late_input}/ack"))
         .header(crate::PRINCIPAL_HEADER, role)
+        .query(&[("allow_unread", true)])
         .send()
         .await
         .unwrap();

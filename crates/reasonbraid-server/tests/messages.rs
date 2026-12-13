@@ -1715,9 +1715,12 @@ async fn inbox_cutoff_selects_only_older_unopened_messages_for_the_recipient() {
         .unwrap();
     assert_eq!(opened["read_receipt_shared"], true);
     assert_eq!(
-        ack(&client, &base, &recipient, &messages["acknowledged"])
+        ack_request(&client, &base, &recipient, &messages["acknowledged"])
+            .query(&[("allow_unread", true)])
+            .send()
             .await
-            .0,
+            .unwrap()
+            .status(),
         200
     );
     let (_, before) = read(&client, &base, &recipient, "/v1/messages/metadata").await;

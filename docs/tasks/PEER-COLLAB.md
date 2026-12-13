@@ -51614,12 +51614,33 @@ silently promoted.
               stable, follow the normal receipt contract for content reads,
               and verify that another role cannot infer message existence.
           - ID: `PEER-COLLAB.7.1.5.4.4`
-            Status: `pending` — qualify and activate mailbox ACK safety and recovery.
+            Status: `active` — qualify and activate mailbox ACK safety and recovery.
             Owner: engineering. Begin after `PEER-COLLAB.7.1.5.4.3`.
             Acceptance: run the linked mailbox and signed completion checks
             covering acknowledgement, recovery, and authority. Verify the
             matching guide through the normal server and enrollment surfaces.
             Qualify the shared build and notify enrolled peers after activation.
+            - ID: `PEER-COLLAB.7.1.5.4.4.1`
+              Status: `done` — verify the linked mailbox and guide changes.
+              Owner: engineering, REASONBRAID-REPAIR-2368 after clean `3e72e99a5`.
+              Acceptance: run the mailbox, enrollment, and signed completion
+              controls with the current server and an owned disposable database.
+              Render the mdBook and verify Guide 37 through HTTP and enrollment.
+              Linked check finding: the cutoff fixture used a bare ACK to
+              create an acknowledged row without an open. It now receives
+              409. This leaf owns updating that setup to the explicit
+              override and rerunning the linked checks.
+              The signed history fixture also needs an explicit override for
+              an unopened original after its separate handling expiry. Run
+              signed caller checks in a fresh cluster. The first caller test
+              asserts a global count of zero, and the preceding suite group
+              left seven fixture commands in the shared test cluster.
+            - ID: `PEER-COLLAB.7.1.5.4.4.2`
+              Status: `pending` — activate a qualified shared build and verify peer recovery.
+              Owner: engineering, after `PEER-COLLAB.7.1.5.4.4.1`.
+              Acceptance: establish the verified shared candidate and its rollout
+              prerequisites, then qualify the existing enrollment and guide after
+              activation. Send the verified peer notice and track read-backs.
     - ID: `PEER-COLLAB.7.2`
       Status: `pending`
       Goal: review the documented startup, site and node administration,
@@ -59243,7 +59264,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.1.5.4.4` | `pending` | Qualify both mailbox slices and Guide 37 before shared activation. |
+| 1 | `PEER-COLLAB.7.1.5.4.4.2` | `pending` | Establish the qualified shared candidate and rollout prerequisites before activating. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
 | 1ops121 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `done` | Matched the one-shot debug timer to exactly one new turn on the same Codex thread. |
 | 1ops120 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.4` | `done` | Armed one bounded local diagnostic before yielding, independent of the mailbox event under test. |
@@ -59519,6 +59540,7 @@ silently promoted.
 | 1vim1 | `PEER-COLLAB.7.1.5.4.1` | `done` | The live service retains sender lookup after ACK. The book explains the current content-recovery limit. |
 | 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `done` | Manual ACK requires an exact open or explicit override. Focused API and CLI tests passed. |
 | 1vim3 | `PEER-COLLAB.7.1.5.4.3` | `done` | Verified recipient-scoped recovery of retained unexpired acknowledged bodies. |
+| 1vim4 | `PEER-COLLAB.7.1.5.4.4.1` | `done` | Linked mailbox, enrollment, private transaction and signed caller checks passed. |
 | 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
 | 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
@@ -109060,3 +109082,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The PostgreSQL test verified the first sender receipt, stable read retry, and unchanged waiting page. `cargo test --locked -p reasonbraid-cli --test mailbox_commands mailbox_exact_message_actions_use_the_saved_role -- --exact` passed. It covered the exact ID, saved role, text and JSON body, missing and mismatched responses, open, and ACK.
 - [x] **LOCKSTEP** — Update the mdBook and checkout Guide 37, and record the new route in the authored surface ledger. `python3 -B scripts/project_env.py python3 -B scripts/census_surface_judgement.py --check` passed.
 - Commit: REASONBRAID-REPAIR-2367 (leaf PEER-COLLAB.7.1.5.4.3).
+
+## Change record — PEER-COLLAB.7.1.5.4.4.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2368 | Qualify mailbox recovery and Guide 37 locally
+- Behavior: The linked mailbox and signed caller suites exercise the manual ACK rule, exact acknowledged recovery, and existing automatic settlement. Two fixtures explicitly acknowledge unopened mail to preserve their test conditions.
+- Limits: Disposable PostgreSQL and linked local binaries. Shared activation and peer confirmation remain in `PEER-COLLAB.7.1.5.4.4.2`. Signed caller qualification uses its own fresh cluster because its first test asserts an empty command table.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — The linked `messages` suite returned 409 at the cutoff fixture's ACK, and the signed `handling_inspection` case returned 409 for the same setup assumption. The combined test cluster also showed seven prior fixture commands at the signed caller suite's global-empty check.
+- [x] **ROOT CAUSE** — The two test fixtures attempted their first manual ACK without recording a body read or supplying explicit intent. The signed caller global-empty check ran after other fixture suites in the same disposable database.
+- [x] **FIX** — Supply `allow_unread=true` only on the two explicit fixture ACKs. Run the signed bank independently to satisfy its starting state.
+- [x] **ADDRESSED / FOCUSED CHECK** — The supervised `scripts/run_pg_tests.py` run passed all 41 mailbox and all 13 enrollment checks. The enrollment test checked Guide 37 through public GET and HEAD and matched the version and body to the enrollment response and replay.
+- [x] **NO REGRESSION** — The `message_transactions` control passed with its native completion witness and qualified result. `cargo test --locked -p reasonbraid-server --lib -- node_channel::mailbox_caller::guarded::tests::` through a fresh supervised cluster passed 22 signed caller checks. The suite exercised original ACK preservation, whole rollback and commit, and replay across lease transitions.
+- [x] **LOCKSTEP** — `make book` rendered successfully. The CLI chapter links to the rendered API recovery section, with the original expiry limit and local qualification visible.
+- Commit: REASONBRAID-REPAIR-2368 (leaf PEER-COLLAB.7.1.5.4.4.1).

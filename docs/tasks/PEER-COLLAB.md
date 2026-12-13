@@ -58573,14 +58573,34 @@ silently promoted.
               request and original notice. Local receipts are under
               `.project-data/host-coordinator/canary-r2355/`.
           - ID: `PEER-COLLAB.6.6.1.3.8`
-            Status: `pending` — link the live canary's exact sender to a paired idle Codex wake.
-            Owner: engineering, after live grant release verification.
+            Status: `active` — link the live canary's exact sender to a paired idle Codex wake.
+            Owner: engineering, after clean `20e7bb79c`.
             Acceptance: use a narrowly scoped grant for the dedicated
               coordinator sender and the existing ReasonBraid pairing.
               Correlate one new coordinator receipt with one completed
               native inbox-check turn after the original thread is idle.
               Preserve the existing watcher's custody, close the canary
               reservation and leave other peers outside the scope.
+            - ID: `PEER-COLLAB.6.6.1.3.8.1`
+              Status: `done` — configured the exact wake route and verified the busy-thread hold.
+              Owner: engineering, REASONBRAID-REPAIR-2356 after clean `20e7bb79c`.
+              Acceptance: keep the current pairing and listener, replace
+                the expired wake window with a short grant for exactly the
+                dedicated coordinator sender, and capture the exact notice
+                and native hold while the original turn is running.
+              Evidence: the existing owned watcher kept a ready stream.
+                Its sole eligible mailbox notice was the new coordinator
+                grant, and `thread_held` followed that arrival while the
+                exact Codex thread was running. Private scope and receipts
+                are in `.project-data/host-coordinator/canary-r2356/`.
+            - ID: `PEER-COLLAB.6.6.1.3.8.2`
+              Status: `pending` — verify the exact native wake after the original turn yields.
+              Owner: engineering, after the verified busy-hold checkpoint.
+              Acceptance: verify the exact managed receipt and completed
+                inbox-check turn, acknowledge the matching message, close
+                the unstarted reservation and re-arm one interim wait.
+                If it expires or the wake is held, retain the exact evidence
+                and diagnose that state before claiming success.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59083,7 +59103,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.8` | `pending` | Link one live coordinator notice to the exact idle Codex pairing. |
+| 1 | `PEER-COLLAB.6.6.1.3.8.2` | `pending` | Observe managed wake settlement on the exact thread after the original turn yields. |
+| 1ops112 | `PEER-COLLAB.6.6.1.3.8.1` | `done` | Verified the exact production coordinator notice stayed queued while its paired Codex thread was busy. |
 | 1ops111 | `PEER-COLLAB.6.6.1.3.7` | `done` | Verified live intake, grant, trusted workload, early release and the late-launch hold. |
 | 1ops110 | `PEER-COLLAB.6.6.1.3.6.2` | `done` | Verified advancing pressure and dispatcher observations and preserved the separate mailbox watcher. |
 | 1ops109 | `PEER-COLLAB.6.6.1.3.6.1` | `done` | Registered the exact native pressure job and confirmed the volume approval request. |
@@ -108741,3 +108762,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Re-running the launcher under the released grant was held with reason `released`, created no second marker and preserved the request state. The original fallback wait returned the single notice. That notice was acknowledged and exactly one wait was re-armed.
 - [x] **LOCKSTEP** — The deployment chapter records the scoped production workload result and the remaining native-wake qualification.
 - Commit: REASONBRAID-REPAIR-2355 (leaf PEER-COLLAB.6.6.1.3.7).
+
+## Change record — PEER-COLLAB.6.6.1.3.8.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2356 | Verify the live coordinator notice waits for Codex idle
+- Behavior: Replaced the expired test wake window with a 30-minute grant for the exact dedicated coordinator sender and `other` on the existing paired Codex thread. The production dispatcher issued one grant from the sole authorized requester. The watcher held its eligible notice during the original turn.
+- Limits: The memory reservation has a bounded 15-minute window and no workload has started. The notice remains queued for the normal idle transition. This checkpoint verifies the busy-thread hold. Native submission and settlement remain to be observed.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first live workload used interim mailbox delivery while the old native wake profile was expired. The same saved pairing and existing coordinator support explicit sender scope.
+- [x] **ADDRESSED / FOCUSED CHECK** — The reconfigured watcher reported `watching`, with its ready owned stream preserved. The sole metadata candidate matched the dispatcher grant receipt. The observed `thread_held` followed its arrival, and the original paired thread reported `running` at that check.
+- [x] **NO REGRESSION** — The interim wait returned the single same notice and exited. The exact notice was left queued for managed settlement, and both production coordinator roles and the watcher retain their existing custody.
+- [x] **LOCKSTEP** — The deployment chapter records the actual hold and the pending live settlement test.
+- Commit: REASONBRAID-REPAIR-2356 (leaf PEER-COLLAB.6.6.1.3.8.1).

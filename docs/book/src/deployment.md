@@ -331,8 +331,13 @@ The canary then acknowledged one approved shared request, issued the grant,
 and released it before the deadline after the trusted launcher completed a
 small checkout-local operation. Replaying the request returned the same
 released grant. A subsequent launch under that grant was held. The grant
-notice arrived through the interim mailbox wait. The live coordinator to
-idle Codex wake path still has a separate production check.
+notice arrived through the interim mailbox wait.
+
+For the live Codex wake check, a short wake window authorized only notices
+from this coordinator on the existing paired thread. The watcher reported
+`thread_held` after the sole matching grant notice arrived during an active
+turn. The notice stayed queued. The next check verifies that the same
+thread completes an inbox check after it becomes idle.
 
 #### Prepare the named mailbox watcher
 

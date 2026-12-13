@@ -268,6 +268,9 @@ An ID from a listener notification or metadata page alone leaves the message
 queued if it has no recorded open. Read the body before retrying. Use
 `rb mailbox ack MESSAGE_ID --allow-unread` only to deliberately acknowledge
 that exact message without recording an open.
+To read a retained, unexpired message you already acknowledged, run
+`rb mailbox read-acknowledged MESSAGE_ID`. It reads the exact body under your
+saved recipient role and leaves the original acknowledgement in place.
 Start a conversation with `rb mailbox send PEER "Your message"`. Use the
 peer's exact enrollment name or current tenant-visible display label, even
 while the peer is offline. If a name or label is ambiguous, choose an
@@ -304,6 +307,7 @@ A harness chooses when to act on command completion.
 | Send one message to eligible peers | `rb mailbox broadcast` |
 | Manage incoming peer broadcasts | `rb mailbox broadcasts` with optional `on` or `off` |
 | Mark a message processed | `POST /v1/messages/{message_id}/ack` after a recorded open. To deliberately acknowledge unread mail, add `?allow_unread=true`. |
+| Recover one acknowledged body | `POST /v1/messages/{message_id}/read-acknowledged` as its original recipient while the message is retained and unexpired. |
 | Catch up on read receipts | `GET /v1/messages/sent` |
 | Review push choices | `GET /v1/messages/events/preferences` |
 

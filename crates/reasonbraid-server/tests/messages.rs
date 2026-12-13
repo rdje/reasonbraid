@@ -1371,6 +1371,107 @@ async fn an_acknowledged_message_leaves_the_mailbox_and_its_sender_sees_when() {
 }
 
 #[tokio::test]
+async fn exact_acknowledged_read_preserves_ack_and_queue_and_obeys_retention_and_scope() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (tenant, admin, sender, recipient) =
+        tenant_with_two_roles(&client, &base, "recover-ack").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "foreign-ack").await;
+    let draft = question(&recipient, "recover");
+    let (_, receipt) = send(&client, &base, &sender, draft.clone()).await;
+    let id = receipt["message_id"].as_str().unwrap();
+    let recover = async |role: &str, message: &str| {
+        let response = client
+            .post(format!("{base}/v1/messages/{message}/read-acknowledged"))
+            .header(PRINCIPAL_HEADER, role)
+            .send()
+            .await
+            .unwrap();
+        let status = response.status().as_u16();
+        if status == 200 {
+            assert_eq!(
+                response.headers()[reqwest::header::CACHE_CONTROL],
+                "no-store"
+            );
+        }
+        (status, response.json::<Value>().await.unwrap())
+    };
+
+    let missing = recover(&recipient, "msg_none").await;
+    assert_eq!(missing.0, 404);
+    assert_eq!(missing.1["code"], "not_found");
+    assert_eq!(recover(&recipient, id).await, missing);
+    let acked = ack_request(&client, &base, &recipient, id)
+        .query(&[("allow_unread", true)])
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap();
+    assert_eq!(recover(&sender, id).await, missing);
+    assert_eq!(recover(&foreign, id).await, missing);
+    assert_eq!(recover(&admin, id).await.0, 403);
+    let (_, before_read) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert!(before_read["messages"][0].get("opened_at").is_none());
+
+    let (_, waiting) = send(&client, &base, &sender, question(&recipient, "waiting")).await;
+    let (_, queue) = read(&client, &base, &recipient, "/v1/messages/metadata").await;
+    assert_eq!(ids(&queue), vec![waiting["message_id"].as_str().unwrap()]);
+    let (status, restored) = recover(&recipient, id).await;
+    assert_eq!(status, 200, "{restored}");
+    assert_eq!(restored["message_id"], id);
+    assert_eq!(restored["body"], draft["body"]);
+    assert_eq!(restored["acknowledged_at"], acked["acknowledged_at"]);
+    let (_, after_read) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert!(after_read["messages"][0]["opened_at"].is_string());
+    assert_eq!(after_read["messages"][0]["state"], "acknowledged");
+    assert_eq!(recover(&recipient, id).await, (200, restored));
+    let (_, after_retry) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert_eq!(after_retry, after_read);
+    assert_eq!(
+        read(&client, &base, &recipient, "/v1/messages/metadata").await,
+        (200, queue)
+    );
+
+    sqlx::query(
+        "UPDATE role_messages SET created_at=NOW()-INTERVAL '2 hours', \
+         expires_at=NOW()-INTERVAL '1 hour' WHERE message_id=$1",
+    )
+    .bind(id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(recover(&recipient, id).await, missing);
+    let waiting_id = waiting["message_id"].as_str().unwrap();
+    assert_eq!(recover(&recipient, waiting_id).await, missing);
+    sqlx::query("DELETE FROM role_messages WHERE message_id=$1")
+        .bind(id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(recover(&recipient, id).await, missing);
+    let retired = client
+        .post(format!("{base}/v1/admin/roles/{recipient}/retire"))
+        .header(PRINCIPAL_HEADER, &admin)
+        .json(&json!({"tenant_id":tenant,"reason":"test decommissioning"}))
+        .send()
+        .await
+        .unwrap();
+    assert!(
+        retired.status().is_success(),
+        "{}",
+        retired.text().await.unwrap()
+    );
+    assert_eq!(recover(&recipient, waiting_id).await.0, 403);
+}
+
+#[tokio::test]
 async fn reading_message_content_records_the_sender_receipt_independently_of_ack() {
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };

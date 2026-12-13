@@ -519,6 +519,36 @@ pub(crate) async fn record_content_reads(
     share_reads(transaction, tenant_id, recipient, &ids, at).await
 }
 
+/// Recover a single acknowledged body while it is retained and unexpired.
+/// The row lock ties the receipt and retention check to the body returned.
+pub(crate) async fn read_acknowledged(
+    transaction: &mut Transaction<'_, Postgres>,
+    tenant_id: &str,
+    recipient: &str,
+    message_id: &str,
+) -> Result<Option<Stored>, sqlx::Error> {
+    let message: Option<Stored> = sqlx::query_as(
+        "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
+         created_at, expires_at, acknowledged_at, thread_id FROM role_messages \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3 \
+           AND acknowledged_at IS NOT NULL FOR UPDATE",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(message_id)
+    .fetch_optional(&mut **transaction)
+    .await?;
+    let Some(message) = message else {
+        return Ok(None);
+    };
+    let at = crate::authority::transaction::database_now_utc_in_tx(transaction).await?;
+    if message.expires_at <= at {
+        return Ok(None);
+    }
+    share_reads(transaction, tenant_id, recipient, &[message_id], at).await?;
+    Ok(Some(message))
+}
+
 async fn share_reads(
     transaction: &mut Transaction<'_, Postgres>,
     tenant_id: &str,

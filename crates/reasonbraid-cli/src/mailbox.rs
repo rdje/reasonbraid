@@ -142,6 +142,13 @@ struct InboxMessage {
     body: String,
 }
 
+#[derive(Deserialize)]
+struct AcknowledgedInboxMessage {
+    #[serde(flatten)]
+    message: InboxMessage,
+    acknowledged_at: UtcTimestamp,
+}
+
 #[derive(Deserialize, Serialize)]
 struct SentPage {
     messages: Vec<SentReceipt>,
@@ -2117,6 +2124,45 @@ fn message_endpoint(
     Ok(endpoint)
 }
 
+/// Read one exact, retained acknowledged message under the saved recipient.
+pub async fn run_read_acknowledged(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    message_id: &str,
+    json_out: bool,
+    explicit_server: bool,
+) -> Result<String, CliError> {
+    let message = message_reference(message_id)?;
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let endpoint = message_endpoint(&api, &message, "read-acknowledged")?;
+    let response = api
+        .parse(
+            api.http
+                .post(endpoint)
+                .header(crate::PRINCIPAL_HEADER, &role.id)
+                .send()
+                .await?,
+        )
+        .await?;
+    let recovered = AcknowledgedInboxMessage::deserialize(&response)
+        .map_err(|error| CliError::Malformed(format!("acknowledged message: {error}")))?;
+    if recovered.message.message_id != message.as_str() {
+        return Err(CliError::Malformed(
+            "the acknowledged read returned a different message".into(),
+        ));
+    }
+    if json_out {
+        return or_json(&response, true);
+    }
+    let mut output = format!(
+        "Acknowledged at {}\n",
+        recovered.acknowledged_at.to_rfc3339()
+    );
+    write_inbox_message(&mut output, &recovered.message);
+    Ok(output)
+}
+
 /// Record receipt or completion for a message under the existing role.
 pub async fn run_message_action(
     cfg: &Config,
@@ -2972,22 +3018,26 @@ fn format_inbox(response: serde_json::Value, json_out: bool) -> Result<String, C
         return Ok("No waiting messages.\n".into());
     }
     let mut output = String::new();
-    for message in page.messages {
-        writeln!(
-            output,
-            "{} from {} ({})",
-            message.message_id.escape_debug(),
-            message.sender_id.escape_debug(),
-            message.kind.escape_debug(),
-        )
-        .expect("a String accepts writes");
-        for line in message.body.lines() {
-            writeln!(output, "  {}", line.escape_debug()).expect("a String accepts writes");
-        }
+    for message in &page.messages {
+        write_inbox_message(&mut output, message);
         output.push('\n');
     }
     append_cursor(&mut output, page.next);
     Ok(output)
+}
+
+fn write_inbox_message(output: &mut String, message: &InboxMessage) {
+    writeln!(
+        output,
+        "{} from {} ({})",
+        message.message_id.escape_debug(),
+        message.sender_id.escape_debug(),
+        message.kind.escape_debug(),
+    )
+    .expect("a String accepts writes");
+    for line in message.body.lines() {
+        writeln!(output, "  {}", line.escape_debug()).expect("a String accepts writes");
+    }
 }
 
 fn append_cursor(output: &mut String, cursor: Option<String>) {

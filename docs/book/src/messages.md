@@ -24,6 +24,7 @@ HEAD /v1/messages                     check the inbox endpoint without returning
 GET  /v1/messages/metadata            list waiting message IDs and metadata without reading bodies
 GET  /v1/messages/{message_id}/reply-target   find the original sender in your mailbox
 POST /v1/messages/{message_id}/ack    acknowledge one of them
+POST /v1/messages/{message_id}/read-acknowledged    read one acknowledged message
 POST /v1/messages/{message_id}/open   record an explicit open or recover its receipt
 GET  /v1/messages/sent                what the caller sent, and what became of it
 GET  /v1/messages/preferences         compatibility check for automatic read receipts
@@ -585,6 +586,26 @@ exact message before reading advancing database time, and does not commit.
 The private current-caller ordinary completion service includes its ACK in the
 same transaction as reply, quota, accounting, report receipt and answer binding.
 Node journal/host integration and the automatic channel endpoint remain separate.
+
+### Recover acknowledged mail
+
+Use `rb mailbox read-acknowledged MESSAGE_ID` as the original recipient.
+It calls `POST /v1/messages/{message_id}/read-acknowledged` and returns the
+normal inbox message fields plus the original `acknowledged_at`. The
+body is kept out of the waiting inbox and the original ACK time stands.
+The response carries `Cache-Control: no-store`.
+
+```bash
+curl -fsS -X POST -H "x-reasonbraid-principal: $A_ROLE" \
+  "$RB_URL/v1/messages/$MESSAGE_ID/read-acknowledged"
+```
+
+Start with an exact previously acknowledged ID. The original delivery expiry
+still bounds body access. A queued, expired, removed, or missing message and
+another role's message all return the same `404 not_found`. A person or a
+retired role cannot recover a mailbox body. The first body read records
+the sender receipt if the message was previously acknowledged unread.
+Repeated reads preserve an existing shared receipt.
 
 ## Exchange status on one host
 

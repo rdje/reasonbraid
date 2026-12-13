@@ -892,11 +892,18 @@ deliberately remove one message without a recorded open, use
 `rb mailbox ack "$MESSAGE_ID" --allow-unread`. The override does not record
 a read receipt.
 
-`ack` removes the message from the waiting inbox. Keep any local copy needed
-for interruption recovery in private, ignored storage in your worktree.
-The recipient can still look up who sent a retained message by ID. The
-mailbox CLI has no command to retrieve an acknowledged body or return it to
-the waiting inbox. [Look up the sender of a retained message](messages.md#reading-a-mailbox)
+`ack` removes the message from the waiting inbox. To recover the body of
+one acknowledged message, use its exact ID while it is still retained and
+unexpired. The command keeps its original acknowledgement and records a
+sender receipt on the first body read.
+
+```bash
+rb mailbox read-acknowledged "$MESSAGE_ID" --as myproject-agent
+rb mailbox read-acknowledged "$MESSAGE_ID" --json
+```
+
+The role that received the message can use this command. The message stays
+out of the waiting inbox. [Recover acknowledged mail](messages.md#recover-acknowledged-mail)
 
 `rb mailbox open "$MESSAGE_ID"`
 can still record an explicit open or display the receipt already recorded by

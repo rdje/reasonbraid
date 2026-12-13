@@ -281,6 +281,8 @@ enum MailboxCommand {
         #[arg(long)]
         allow_unread: bool,
     },
+    /// Read one retained acknowledged message by its exact ID.
+    ReadAcknowledged(MailboxMessageArgs),
     /// Send a new message to a peer by name or role ID.
     Send {
         /// Exact enrollment name, visible display label, or role ID. Peers can be offline.
@@ -1505,6 +1507,7 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
             | MailboxCommand::Listen { .. }
             | MailboxCommand::Open(_)
             | MailboxCommand::Ack { .. }
+            | MailboxCommand::ReadAcknowledged(_)
             | MailboxCommand::Send { .. }
             | MailboxCommand::Broadcast { .. }
             | MailboxCommand::Broadcasts { .. }
@@ -2906,6 +2909,17 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 message.as_.as_deref(),
                 &message.message_id,
                 MessageAction::Acknowledge { allow_unread },
+                message.json,
+                explicit_server,
+            )
+            .await
+        }
+        Command::Mailbox(MailboxCommand::ReadAcknowledged(message)) => {
+            reasonbraid_cli::mailbox::run_read_acknowledged(
+                cfg,
+                &state,
+                message.as_.as_deref(),
+                &message.message_id,
                 message.json,
                 explicit_server,
             )

@@ -51606,8 +51606,8 @@ silently promoted.
               automation that settles completed work. Explain the decision and
               provide focused CLI and API coverage for Bash loops and retries.
           - ID: `PEER-COLLAB.7.1.5.4.3`
-            Status: `pending` — retrieve retained acknowledged content under the original recipient.
-            Owner: engineering. Begin after `PEER-COLLAB.7.1.5.4.2`.
+            Status: `done` — retrieve retained acknowledged content under the original recipient.
+            Owner: engineering, REASONBRAID-REPAIR-2367 after clean `afe5d9d8e`.
             Acceptance: recover an acknowledged body by exact ID through a
               supported normal command. Enforce recipient, tenant, retention,
               and authority boundaries. Keep acknowledgement and queue position
@@ -59243,7 +59243,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.1.5.4.3` | `pending` | Add recipient-scoped exact retrieval for retained acknowledged content. |
+| 1 | `PEER-COLLAB.7.1.5.4.4` | `pending` | Qualify both mailbox slices and Guide 37 before shared activation. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
 | 1ops121 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `done` | Matched the one-shot debug timer to exactly one new turn on the same Codex thread. |
 | 1ops120 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.4` | `done` | Armed one bounded local diagnostic before yielding, independent of the mailbox event under test. |
@@ -59518,7 +59518,7 @@ silently promoted.
 | 1vin1 | `PEER-COLLAB.7.3.1.9.7.4.5.1` | `done` | Verified StitchCAD's detached listener stop and defined the intentional-exit contract. |
 | 1vim1 | `PEER-COLLAB.7.1.5.4.1` | `done` | The live service retains sender lookup after ACK. The book explains the current content-recovery limit. |
 | 1vim2 | `PEER-COLLAB.7.1.5.4.2` | `done` | Manual ACK requires an exact open or explicit override. Focused API and CLI tests passed. |
-| 1vim4 | `PEER-COLLAB.7.1.5.4.4` | `pending` | Qualify both slices and the matching guide before shared activation. |
+| 1vim3 | `PEER-COLLAB.7.1.5.4.3` | `done` | Verified recipient-scoped recovery of retained unexpired acknowledged bodies. |
 | 1vil | `PEER-COLLAB.7.3.1.10` | `done` | The task tree, roadmap and mdBook own the director's backbone requirements. |
 | 1vil1 | `PEER-COLLAB.7.3.1.9.7.4` | `pending` | Require an independently verified managed watcher and retry reminders until each exact enrollment is healthy. |
 | 1vik | `PEER-COLLAB.4.6.2.6.7.3` | `done` | The checkout records read receipts on content delivery and keeps wake and listener checks on metadata. |
@@ -109046,3 +109046,17 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — That PostgreSQL run also passed tenant and recipient isolation, expiry during input-lock contention, and rollback on a rejected database commit. `cargo test --locked -p reasonbraid-cli --test mailbox_commands mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message -- --exact` passed. It verifies the real CLI refusal and opt-in query and preserves ordinary ACK, replay and exact saved-role routing.
 - [x] **LOCKSTEP** — Update the mdBook's CLI and API examples, bump the checkout peer guide to 36, and retain shared qualification ownership.
 - Commit: REASONBRAID-REPAIR-2366 (leaf PEER-COLLAB.7.1.5.4.2).
+
+## Change record — PEER-COLLAB.7.1.5.4.3
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2367 | Recover one acknowledged peer message by exact ID
+- Behavior: `rb mailbox read-acknowledged MESSAGE_ID` retrieves a retained, unexpired body for the original recipient. The API returns the exact message and original ACK timestamp. The first body read records a sender receipt. The message remains outside the waiting queue.
+- Limits: The original delivery expiry bounds body recovery. Focused API and CLI tests passed in the checkout. Guide 37 carries both ACK changes for linked qualification and shared activation under `PEER-COLLAB.7.1.5.4.4`.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — `rb mailbox --help` on the existing installed CLI offered inbox, open and ACK. The original ACK reproduction in `PEER-COLLAB.7.1.5.4.1` recovered only sender provenance from the shared service.
+- [x] **ROOT CAUSE** — The existing `messages` inbox query requires `acknowledged_at IS NULL`, and the only exact retained-message lookup selected `sender_id`. The checked route inventory had no separate authorized body projection for acknowledged mail.
+- [x] **FIX** — Select the exact tenant and recipient row under its lock, check delivery expiry with the database clock, and share the normal read receipt in the same transaction. Use POST for the read that can record a receipt. The CLI uses the saved role and validates the returned ID before displaying the body.
+- [x] **ADDRESSED / FOCUSED CHECK** — The supervised `scripts/run_pg_tests.py` messages suite ran `exact_acknowledged_read_preserves_ack_and_queue_and_obeys_retention_and_scope` successfully. The original recipient recovered the body and ACK timestamp, while queued, expired, removed, missing, same-tenant foreign and cross-tenant inputs returned the same 404. A person and a retired role received 403.
+- [x] **NO REGRESSION** — The PostgreSQL test verified the first sender receipt, stable read retry, and unchanged waiting page. `cargo test --locked -p reasonbraid-cli --test mailbox_commands mailbox_exact_message_actions_use_the_saved_role -- --exact` passed. It covered the exact ID, saved role, text and JSON body, missing and mismatched responses, open, and ACK.
+- [x] **LOCKSTEP** — Update the mdBook and checkout Guide 37, and record the new route in the authored surface ledger. `python3 -B scripts/project_env.py python3 -B scripts/census_surface_judgement.py --check` passed.
+- Commit: REASONBRAID-REPAIR-2367 (leaf PEER-COLLAB.7.1.5.4.3).

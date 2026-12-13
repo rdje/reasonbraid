@@ -8588,7 +8588,7 @@ async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
 }
 
 #[tokio::test]
-async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message() {
+async fn mailbox_exact_message_actions_use_the_saved_role() {
     let fixture = Fixture::new();
     let role = AgentRoleId::new().to_string();
     let requests: Requests = Arc::default();
@@ -8633,6 +8633,19 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
                     json!({"message_id":message,"acknowledged_at":at,"state":"acknowledged","replayed":replayed}),
                 ),
             ),
+            (_, "read-acknowledged") => {
+                let returned = if message == "msg_mismatch" {
+                    "msg_other"
+                } else {
+                    &message
+                };
+                (
+                    StatusCode::OK,
+                    Json(
+                        json!({"message_id":returned,"sender_id":"sender","kind":"question","body":"First line\nSecond line\x1b","acknowledged_at":at}),
+                    ),
+                )
+            }
             _ => panic!("unexpected action"),
         }
     };
@@ -8711,6 +8724,40 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
     )
     .await;
     assert!(ok && out.starts_with("Acknowledged msg_unread"), "{err}");
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "read-acknowledged", message, "--as", "caller"],
+        None,
+    )
+    .await;
+    assert!(
+        ok && out.starts_with("Acknowledged at 2026-12-02T15:00:00+00:00"),
+        "{err}"
+    );
+    assert!(
+        out.contains("  First line\n  Second line\\u{1b}\n"),
+        "{out}"
+    );
+    let (ok, out, err) = rb_with_input(
+        &fixture,
+        None,
+        &["mailbox", "read-acknowledged", message, "--json"],
+        None,
+    )
+    .await;
+    assert!(ok, "{err}");
+    let recovered: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(recovered["message_id"], message);
+    assert_eq!(recovered["body"], "First line\nSecond line\x1b");
+    for (id, reason) in [
+        ("msg_missing", "404 not_found"),
+        ("msg_mismatch", "a different message"),
+    ] {
+        let (ok, out, err) =
+            rb_with_input(&fixture, None, &["mailbox", "read-acknowledged", id], None).await;
+        assert!(!ok && out.is_empty() && err.contains(reason), "{err}");
+    }
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);
     assert_eq!(
         *requests.lock().await,
@@ -8722,6 +8769,10 @@ async fn mailbox_open_and_ack_use_the_saved_role_and_preserve_the_exact_message(
             ("msg_missing", "ack", None),
             ("msg_unread", "ack", None),
             ("msg_unread", "ack", Some("allow_unread=true")),
+            (message, "read-acknowledged", None),
+            (message, "read-acknowledged", None),
+            ("msg_missing", "read-acknowledged", None),
+            ("msg_mismatch", "read-acknowledged", None),
         ]
         .map(|(message, action, query)| (role.clone(), json!([message, action, query])))
     );

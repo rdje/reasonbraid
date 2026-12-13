@@ -1058,6 +1058,10 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         )
         .route("/v1/messages/{message_id}/ack", post(acknowledge_message))
         .route(
+            "/v1/messages/{message_id}/read-acknowledged",
+            post(mailbox_receipts::read_acknowledged),
+        )
+        .route(
             "/v1/messages/{message_id}/open",
             post(mailbox_receipts::open),
         )
@@ -1372,7 +1376,7 @@ pub struct RoleOnboarding {
     instructions: &'static str,
 }
 
-pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 36;
+pub(crate) const ROLE_ONBOARDING_VERSION: u8 = 37;
 pub(crate) const ROLE_ONBOARDING_GUIDE: &str = include_str!("api/role-onboarding.md");
 
 fn role_onboarding(kind: &str) -> Option<RoleOnboarding> {

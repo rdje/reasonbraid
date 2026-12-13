@@ -4,10 +4,11 @@ use std::sync::Arc;
 
 use axum::{
     extract::{Path, State},
-    http::HeaderMap,
+    http::{header, HeaderMap},
+    response::IntoResponse,
     Json,
 };
-use reasonbraid_core::TenantId;
+use reasonbraid_core::{MailboxMessageRef, TenantId};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool, Postgres, Transaction};
@@ -66,6 +67,29 @@ pub(super) async fn open(
             "no message `{message_id}` in this mailbox"
         ))),
     }
+}
+
+pub(super) async fn read_acknowledged(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(message_id): Path<String>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let role = principal.id_string();
+    let missing = || {
+        ControlApiError::not_found("No retained acknowledged message with that ID in this mailbox.")
+    };
+    let message_id = MailboxMessageRef::new(message_id).map_err(|_| missing())?;
+    let mut transaction = begin_write(&state.pool, &tenant, &role).await?;
+    let message =
+        messages::read_acknowledged(&mut transaction, &tenant, &role, message_id.as_str())
+            .await?
+            .ok_or_else(missing)?;
+    transaction.commit().await?;
+    let mut delivery = message.delivery();
+    delivery["acknowledged_at"] = json!(message.acknowledged_at.map(|at| at.to_rfc3339()));
+    Ok(([(header::CACHE_CONTROL, "no-store")], Json(delivery)))
 }
 
 #[derive(Deserialize, Serialize)]

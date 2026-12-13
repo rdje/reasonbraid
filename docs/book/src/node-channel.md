@@ -1214,6 +1214,10 @@ example after the thread closed while the node held the work:
                       "message": "invalid Thread transition: `closed` -(contribute)-> rejected" } }
 ```
 
+`rb node inbox --node … --as alice` prints the refusal code and message below
+the corresponding `consumed` row. Rows with an absent or null `result_refusal`
+have only the delivery line. Add `--json` to read the structured refusal.
+
 A malformed report is different: it fails shape validation before a physical
 result claim or settlement. Its raw event is durably received, but an
 acknowledged command stays `transport_received` and still counts in flight.

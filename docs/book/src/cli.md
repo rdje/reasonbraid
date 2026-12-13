@@ -5324,6 +5324,15 @@ inbox shows the current delivery state and transport acknowledgement together.
 For example, `revoked (transport acknowledged)` shows both the revoked grant
 and the node's transport receipt. Use `--json` for the full listing.
 
+When a result reaches the server and the control plane refuses to apply it,
+the row keeps its `consumed` state and includes the reason from the control
+plane.
+
+```text
+  #4 work_evt_… — consumed (transport acknowledged)
+    Result refused (invalid_transition): invalid Thread transition: `closed` -(contribute)-> rejected
+```
+
 Pruning deletes three classes of finished row older than the window — those the node
 acknowledged holding, and those never delivered because the grant admitting them
 expired or was revoked — and **names which class it removed**, because

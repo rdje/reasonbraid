@@ -1549,6 +1549,11 @@ fn format_node_inbox(node_id: &str, response: &Value) -> String {
             out.push_str(&format!(" — QUARANTINED ({reason})"));
         }
         out.push('\n');
+        let refusal = &row["result_refusal"];
+        if let (Some(code), Some(message)) = (refusal["code"].as_str(), refusal["message"].as_str())
+        {
+            out.push_str(&format!("    Result refused ({code}): {message}\n"));
+        }
     }
     out
 }
@@ -2136,6 +2141,32 @@ mod tests {
                 "  #3 work_evt_3 — dead_lettered (transport acknowledged) — QUARANTINED (invalid input)\n",
                 "  #4 work_evt_4 — delivered\n",
                 "  #5 work_evt_5 — undelivered\n",
+            )
+        );
+    }
+
+    #[test]
+    fn node_inbox_distinguishes_a_result_refusal_from_other_consumed_rows() {
+        let body = serde_json::json!({"rows": [
+            {"cursor": 1, "command_id": "work_evt_1", "delivery_state": "consumed",
+             "acknowledged_at": "2026-12-13T21:40:00Z"},
+            {"cursor": 2, "command_id": "work_evt_2", "delivery_state": "consumed",
+             "acknowledged_at": "2026-12-13T21:40:00Z", "result_refusal": {
+                 "code": "invalid_transition",
+                 "message": "invalid Thread transition: `closed` -(contribute)-> rejected",
+             }},
+            {"cursor": 3, "command_id": "work_evt_3", "delivery_state": "consumed",
+             "acknowledged_at": "2026-12-13T21:40:00Z", "result_refusal": null},
+        ]});
+
+        assert_eq!(
+            format_node_inbox("nod_1", &body),
+            concat!(
+                "node nod_1's inbox (3 rows):\n",
+                "  #1 work_evt_1 — consumed (transport acknowledged)\n",
+                "  #2 work_evt_2 — consumed (transport acknowledged)\n",
+                "    Result refused (invalid_transition): invalid Thread transition: `closed` -(contribute)-> rejected\n",
+                "  #3 work_evt_3 — consumed (transport acknowledged)\n",
             )
         );
     }

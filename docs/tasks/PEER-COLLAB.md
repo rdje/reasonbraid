@@ -51811,6 +51811,18 @@ silently promoted.
           the raw JSON response. Focus the test on these distinct facts.
         Verification: the exact formatter test passed queued, revoked with a
           receipt, quarantined with a receipt and both legacy summary cases.
+      - ID: `PEER-COLLAB.7.2.7`
+        Status: `done` — surface domain refusals in node inbox text.
+        Owner: engineering, REASONBRAID-REPAIR-2390 after clean `0d17f869f`.
+        Reproduction: inspect two `consumed` rows, one with the server's
+          stored `result_refusal` and one without it. Their text displays the
+          same delivery and acknowledgement. Operators must use JSON to see
+          that the control plane refused one result.
+        Acceptance: show the exact refusal code and message for the affected
+          command. Preserve the delivery line, the quiet display for absent
+          refusals and the raw JSON response. Verify with both consumed cases.
+        Verification: both focused inbox formatter tests passed. The new
+          control distinguishes a refusal from null and omitted refusal fields.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109692,3 +109704,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The test checks exact cursor order and output for queued work, revoked and quarantined work with acknowledgement, and both acknowledgement summaries for older responses. JSON remains the unformatted server response.
 - [x] **LOCKSTEP** — Update the CLI example and node-channel inspection contract to show the three independent fields together.
 - Commit: REASONBRAID-REPAIR-2389 (leaf PEER-COLLAB.7.2.6).
+
+## Change record — PEER-COLLAB.7.2.7
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2390 | Surface domain refusals in node inbox text
+- Behavior: `rb node inbox` prints the control plane's stored refusal code and message below the affected command. Its physical delivery state still reads `consumed`.
+- Limits: Two focused formatter tests exercise the published response fields. The control plane's handling of work results is outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The CLI rendered the same delivery line for all consumed rows. The published `result_refusal` field appeared only in JSON output.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-cli --lib tests::node_inbox_` passed both selected tests.
+- [x] **NO REGRESSION** — The refusal line is scoped to the exact row. Null and omitted refusal fields retain their original text. The delivery, quarantine and legacy acknowledgement checks also passed. Raw JSON uses the existing response path.
+- [x] **LOCKSTEP** — Update the CLI example and node-channel explanation of physical consumption and domain refusal.
+- Commit: REASONBRAID-REPAIR-2390 (leaf PEER-COLLAB.7.2.7).

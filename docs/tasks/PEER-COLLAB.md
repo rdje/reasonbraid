@@ -58558,13 +58558,29 @@ silently promoted.
                 dispatcher read its dedicated mailbox with one approved
                 requester and the original managed watcher stayed ready.
           - ID: `PEER-COLLAB.6.6.1.3.7`
-            Status: `pending` — verify one bounded request through the live coordinator canary.
-            Owner: engineering, after the exact pair is active.
+            Status: `done` — verified one bounded request through the live coordinator canary.
+            Owner: engineering, REASONBRAID-REPAIR-2355 after clean `a2c749d9c`.
             Acceptance: request one short bounded window from the approved
               ReasonBraid role and match intake, held grant and delivery to
               the exact request. Exercise the trusted launcher on a harmless
               checkout-local workload, release the grant and verify that it
               cannot be reused. Keep other peers outside the canary.
+            Evidence: the dedicated coordinator acknowledged the sole
+              request and sent one scoped grant notice. The trusted launcher
+              started and completed the checkout-local operation, and the
+              dispatcher released the reservation before its deadline. A
+              late launch was held. Exact read-back matched the released
+              request and original notice. Local receipts are under
+              `.project-data/host-coordinator/canary-r2355/`.
+          - ID: `PEER-COLLAB.6.6.1.3.8`
+            Status: `pending` — link the live canary's exact sender to a paired idle Codex wake.
+            Owner: engineering, after live grant release verification.
+            Acceptance: use a narrowly scoped grant for the dedicated
+              coordinator sender and the existing ReasonBraid pairing.
+              Correlate one new coordinator receipt with one completed
+              native inbox-check turn after the original thread is idle.
+              Preserve the existing watcher's custody, close the canary
+              reservation and leave other peers outside the scope.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59067,7 +59083,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.6.6.1.3.7` | `pending` | Verify one bounded request, grant and release through the live coordinator. |
+| 1 | `PEER-COLLAB.6.6.1.3.8` | `pending` | Link one live coordinator notice to the exact idle Codex pairing. |
+| 1ops111 | `PEER-COLLAB.6.6.1.3.7` | `done` | Verified live intake, grant, trusted workload, early release and the late-launch hold. |
 | 1ops110 | `PEER-COLLAB.6.6.1.3.6.2` | `done` | Verified advancing pressure and dispatcher observations and preserved the separate mailbox watcher. |
 | 1ops109 | `PEER-COLLAB.6.6.1.3.6.1` | `done` | Registered the exact native pressure job and confirmed the volume approval request. |
 | 1ops108 | `PEER-COLLAB.6.6.1.3.5` | `done` | Verified the signed live coordinator canary bound to one requester and an empty private queue. |
@@ -108712,3 +108729,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — The independent fleet job stayed loaded and its original listener stream stayed ready. The retained native receipt confirmed settlement of the earlier self-addressed notice, which was acknowledged. Exactly one interim wait was armed after confirming the old wake grant had expired.
 - [x] **LOCKSTEP** — The deployment chapter records the active production scope and the remaining workload qualification.
 - Commit: REASONBRAID-REPAIR-2354 (leaf PEER-COLLAB.6.6.1.3.6.2).
+
+## Change record — PEER-COLLAB.6.6.1.3.7
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2355 | Verify a bounded production coordinator workload
+- Behavior: The live dedicated coordinator acknowledged the approved role's two-minute shared request with a 16 MiB reservation. The trusted launcher recorded the single bounded command's successful start and departure. The dispatcher released the reservation before the deadline.
+- Limits: The workload was a checkout-local marker operation. The native Codex wake grant was expired. The interim wait delivered the grant notice. No other peer and no unrelated task participated.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Both production canary writers had passed activation, and the workload path still needed an exact live request and released grant.
+- [x] **ADDRESSED / FOCUSED CHECK** — The sender receipt recorded request acknowledgement. The normal launcher created one marker and saved exit code 0. Status verified the exact grant released before deadline. The original delivery receipt matched the linked notice. Replaying intake for the acknowledged source returned the released request.
+- [x] **NO REGRESSION** — Re-running the launcher under the released grant was held with reason `released`, created no second marker and preserved the request state. The original fallback wait returned the single notice. That notice was acknowledged and exactly one wait was re-armed.
+- [x] **LOCKSTEP** — The deployment chapter records the scoped production workload result and the remaining native-wake qualification.
+- Commit: REASONBRAID-REPAIR-2355 (leaf PEER-COLLAB.6.6.1.3.7).

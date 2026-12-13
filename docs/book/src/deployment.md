@@ -325,8 +325,14 @@ activation, macOS Removable Volumes approval allowed the existing pressure
 helper to publish fresh samples. The matching dispatcher registered and
 reported an active writer and advancing observations on the same queue.
 Its first verified mailbox scan completed with an empty queue. The separate
-managed watcher stayed ready. A bounded request, workload launch and release
-are the next production checks before widening the rollout.
+managed watcher stayed ready.
+
+The canary then acknowledged one approved shared request, issued the grant,
+and released it before the deadline after the trusted launcher completed a
+small checkout-local operation. Replaying the request returned the same
+released grant. A subsequent launch under that grant was held. The grant
+notice arrived through the interim mailbox wait. The live coordinator to
+idle Codex wake path still has a separate production check.
 
 #### Prepare the named mailbox watcher
 

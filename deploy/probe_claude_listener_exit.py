@@ -2,12 +2,13 @@
 """Verify stock Claude Code enrolled wake, exit and resume with the linked CLI."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 import json
 import os
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -20,8 +21,71 @@ from probe_codex_mailbox_wake import mailbox_fixture, timestamp
 from probe_mailbox_host_supervisor import local_supervisor
 from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
+from stall_snapshot import process_tree
 
 ROLE = "fixture-claude"
+
+
+def fixture_processes():
+    result = subprocess.run(["ps", "-axww", "-o", "pid=,ppid=,lstart=,command="],
+                            capture_output=True, text=True, timeout=5, check=True)
+    processes = {}
+    for line in result.stdout.splitlines():
+        parts = line.split(None, 7)
+        if len(parts) == 8 and parts[0].isdigit() and parts[1].isdigit():
+            pid, parent, *identity, command = parts
+            processes[int(pid)] = {"pid": pid, "ppid": parent, "start": tuple(identity), "command": command}
+    require(os.getpid() in processes, "The fixture could not read its own process identity.")
+    return processes
+
+
+def detached_fixture_processes(work, rb):
+    processes = fixture_processes()
+    root_command = f"{rb} mailbox listener claude-recover --managed-grant "
+    # These are generated for this fixture alone and never used by shared roles.
+    plugin = f" --plugin-dir {work / 'plugin'} "
+    debug_log = f" --debug-file {work / 'native-debug.log'}"
+    detached = {}
+    for native in processes.values():
+        command = native["command"]
+        if (" --print --input-format stream-json " not in command
+                or plugin not in command or not command.endswith(debug_log)):
+            continue
+        parent = processes.get(int(native["ppid"]))
+        if (parent is None or not parent["command"].startswith(root_command)
+                or not parent["command"].endswith(f" --as {ROLE}")):
+            continue
+        for process in process_tree(list(processes.values()), int(parent["pid"])):
+            detached[int(process["pid"])] = process
+    return detached
+
+
+def stop_fixture_recovery(work, rb, detached):
+    detached.update(detached_fixture_processes(work, rb))
+    if not detached:
+        return
+
+    def matching():
+        current = fixture_processes()
+        return {pid for pid, row in detached.items() if pid in current
+                and (row["start"], row["command"]) == (current[pid]["start"], current[pid]["command"])}
+
+    def send(pid, sig):
+        if pid in matching():
+            with suppress(ProcessLookupError):
+                os.kill(pid, sig)
+
+    # Stop descendants first so the wrapper can reap its native child.
+    for pid, process in reversed(detached.items()):
+        if process["depth"] != "0":
+            send(pid, signal.SIGTERM)
+    try:
+        wait_for(lambda: not matching(), "the detached Claude fixture to exit", timeout=3)
+    except RuntimeError:
+        for pid in reversed(detached):
+            send(pid, signal.SIGKILL)
+        wait_for(lambda: not matching(), "the exact detached Claude fixture to stop", timeout=5)
+    print("The detached Claude fixture process family was retired.", flush=True)
 
 
 def prepare(work, claude, rb, session, sender, tenant, provider, mailbox, *, wake_enabled):
@@ -86,7 +150,7 @@ def accept_fixture_key(pty, transcript, profile):
 
 
 def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox, arrive, requests,
-          *, enrolled_history=None, retained=False, terminal_refusal=False):
+          *, enrolled_history=None, retained=False, terminal_refusal=False, detached_teardown=None):
     profile, env = prepare(work, claude, rb, session, sender, tenant, provider, mailbox,
                            wake_enabled=enrolled_history is not None)
     base = [str(rb), "mailbox"]
@@ -132,6 +196,11 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
     snapshot = state / "state.json"
     catalog = work / "host-mailboxes.json"
 
+    def stop_listener():
+        if snapshot.is_file():
+            cli("listener", "stop")
+            wait_for(lambda: status()["owned"] is False, "the fixture listener stopping")
+
     def verify_catalog(compliance, supervision, lifecycle):
         command = [sys.executable, "-B", "deploy/supervise_mailboxes.py", "--check-health",
                    "--catalog", catalog.relative_to(ROOT).as_posix()]
@@ -176,6 +245,17 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             provider_request(requests, "ordinary")
             wait_for(lambda: status()["claude_wake"]["admission"] == "idle", "ordinary admission settling", pty)
             require(status()["claude_terminal"]["session_id"] == session, "the launcher changed the enrolled session")
+            if detached_teardown:
+                pty.kill_group()
+                pty.process.wait(timeout=5)
+                wait_for(lambda: status()["claude_terminal"]["state"] == "departed", "the original fixture owner to depart")
+                arrive()
+                wait_for(lambda: len(detached_fixture_processes(work, rb)) >= 3, "the detached Claude fixture family")
+                require(ready() == first, "Recovery replaced the fixture's managed listener")
+                print("The isolated Claude trial started an exact detached recovery family.", flush=True)
+                if detached_teardown == "failure":
+                    raise RuntimeError("Injected fixture failure after detached Claude recovery.")
+                return
             if terminal_refusal:
                 require("last_refusal" not in status()["claude_terminal"], "an ordinary response appeared as a refusal")
                 pty.send("Read the fixture greeting")
@@ -259,12 +339,12 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
         verify_catalog("healthy", "supervised", "clear")
         print("Claude Code /clear and abrupt process loss preserved the active listener generation.")
     finally:
-        try:
-            supervisor.close()
-        finally:
-            if snapshot.is_file():
-                cli("listener", "stop")
-                wait_for(lambda: status()["owned"] is False, "the fixture listener stopping")
+        detached = {}
+        with ExitStack() as cleanup:
+            cleanup.callback(stop_fixture_recovery, work, rb, detached)
+            cleanup.callback(stop_listener)
+            cleanup.callback(supervisor.close)
+            detached.update(detached_fixture_processes(work, rb))
 
 
 def main():
@@ -273,6 +353,8 @@ def main():
     mode.add_argument("--enrolled-wake", action="store_true", help="verify the first enrolled idle wake")
     mode.add_argument("--retained-wake", action="store_true", help="verify recurring stock wakes after host recovery")
     mode.add_argument("--terminal-refusal", action="store_true", help="verify host projection of a terminal refusal")
+    mode.add_argument("--detached-teardown", choices=("success", "failure"),
+                      help="exercise cleanup of a detached stock recovery on either probe outcome")
     args = parser.parse_args()
     claude = shutil.which("claude")
     rb = ROOT / "target/debug/rb"
@@ -281,12 +363,12 @@ def main():
     os.umask(0o077)
     work = Path(tempfile.mkdtemp(prefix="claude-listener-exit.", dir=ROOT / "target"))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
-    enrolled_history = Event() if args.enrolled_wake or args.retained_wake else None
+    enrolled_history = Event() if args.enrolled_wake or args.retained_wake or args.detached_teardown else None
     with (provider_fixture(resumed_history=enrolled_history) as (provider, requests, _, _),
           mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _)):
         probe(work, rb, claude, str(uuid4()), role, sender, tenant, provider, mailbox, arrive, requests,
               enrolled_history=enrolled_history, retained=args.retained_wake,
-              terminal_refusal=args.terminal_refusal)
+              terminal_refusal=args.terminal_refusal, detached_teardown=args.detached_teardown)
 
 
 if __name__ == "__main__":

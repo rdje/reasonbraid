@@ -55507,7 +55507,7 @@ silently promoted.
                   Claude Code 2.1.335 first-enrollment wake passed. Shared
                   activation remains in the parent.
                 - ID: `PEER-COLLAB.7.3.1.9.7.3.2.1`
-                  Status: `done` — verified the rebuilt Claude Code first owner and stock first wake. Fixture teardown remains in `.7.3.1.9.7.3.2.1.2`.
+                  Status: `done` — verified the rebuilt Claude Code first owner and stock first wake. Verified fixture teardown in `.7.3.1.9.7.3.2.1.2`.
                   Owner: engineering, REASONBRAID-REPAIR-2141 after clean `e14a919ff`.
                   Acceptance: exercise the linked first owner and
                     revocation control. Use a fresh stock enrollment and
@@ -55530,8 +55530,8 @@ silently promoted.
                       identities, retire only those processes, and confirm the
                       shared watcher and service retain their prior ownership.
                   - ID: `PEER-COLLAB.7.3.1.9.7.3.2.1.2`
-                    Status: `pending` — close detached native children in Claude fixture teardown.
-                    Owner: engineering, test fixture lifecycle before further stock trials.
+                    Status: `done` — close detached native children in Claude fixture teardown.
+                    Owner: engineering, REASONBRAID-REPAIR-2375 after clean `391110f2f`.
                     Impact: an isolated trial can keep a detached recovery
                       owner alive after its listener and provider close.
                     Acceptance: reproduce teardown with a detached owner and
@@ -59346,7 +59346,7 @@ silently promoted.
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
 | 1ops126 | `PEER-COLLAB.7.3.1.9.7.3.2.1.1` | `done` | Verified and retired the exact detached native owner in the expired Claude fixture. |
-| 1ops127 | `PEER-COLLAB.7.3.1.9.7.3.2.1.2` | `pending` | Prevent detached native owners from surviving the disposable Claude probe. |
+| 1ops127 | `PEER-COLLAB.7.3.1.9.7.3.2.1.2` | `done` | Verified detached native cleanup on both outcomes of the disposable Claude probe. |
 | 1ops125 | `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3` | `done` | Verified reuse of the unchanged original host app across preparation retries. |
 | 1mail | `PEER-COLLAB.7.1.3.6` | `done` | Verified private exact direct-send recovery across repeated receipt loss and peer rename. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
@@ -109279,3 +109279,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The separate shared ReasonBraid watcher reported ready before and after the operation on worker `28076`. The retained service answered `GET /v1/health` with HTTP 200 after cleanup.
 - [x] **LOCKSTEP** — Document independent wake and native ownership in the Claude Code harness chapter and track automated fixture teardown as the next executable slice.
 - Commit: REASONBRAID-REPAIR-2374 (leaf PEER-COLLAB.7.3.1.9.7.3.2.1.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.3.2.1.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2375 | Retire detached native processes during Claude fixture teardown
+- Behavior: The disposable probe identifies its detached recovery through the private native plugin and debug paths and the exact recovery wrapper. It records the process family across listener teardown and verifies each process identity before signalling it.
+- Limits: Fixture cleanup for the stock loopback probe. Production Claude Code sessions keep their own native ownership lifecycle.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The probe's terminal process group did not include the detached recovery owner and its activity follower. Closing the listener released neither of those processes in the archived fixture documented in `PEER-COLLAB.7.3.1.9.7.3.2.1.1`.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --detached-teardown success` and the `failure` variant each observed the stock Claude Code 2.1.335 recovery family. Success exited zero. The injected failure retained its expected error after cleanup. Independent `lsof` checks found no remaining open handles in either exact fixture directory.
+- [x] **NO REGRESSION** — Run the ordinary stock probe with the same checkout launcher. Both exit aliases, same-role resume with retained mail, clear and abrupt-loss supervision passed. The fixture held no open handles after completion.
+- [x] **LOCKSTEP** — Document both detached teardown paths in the Claude Code harness chapter and close the fixture lifecycle follow-up.
+- Commit: REASONBRAID-REPAIR-2375 (leaf PEER-COLLAB.7.3.1.9.7.3.2.1.2).

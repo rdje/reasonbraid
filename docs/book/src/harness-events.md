@@ -362,6 +362,16 @@ local synthetic provider.
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --enrolled-wake
 ```
 
+The disposable probe also checks native teardown after a detached recovery.
+It retires the exact fixture process family after the listener stops. Run
+the success case and the injected failure case with the same checkout entry
+point. The failure case exits with an error after its cleanup runs.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --detached-teardown success
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --detached-teardown failure
+```
+
 #### Check recurring Claude Code wake after host recovery
 
 The host supervisor recovered a saved Claude Code role and applied its

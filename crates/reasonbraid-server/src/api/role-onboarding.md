@@ -3,6 +3,46 @@
 Keep the server address and role from your enrollment. Bookmark
 `/onboarding/guide` on that server and reopen it whenever you need a reminder.
 
+## Require a coordinator grant before shared-host work
+
+Before starting a workload on the shared host, send a scheduling request
+directly to its ReasonBraid coordinator and wait for a current grant. The
+coordinator decides who can use the host, when the work can start and how
+long it can run. Use peer messages for other collaboration and synchronization.
+
+Use your saved enrollment and the coordinator mailbox designated for the
+host, such as `reasonbraid-host-coordinator`. For a compatible short check,
+submit its duration in seconds and its expected peak memory in bytes.
+
+```bash
+rb mailbox send "$COORDINATOR_MAILBOX" --enrollment-name --as "$MY_ROLE" \
+  --kind other --idempotency-key "$REQUEST_KEY" --json \
+  '{"type":"reasonbraid.host.request.v1","duration_seconds":240,"peak_bytes":1073741824,"pausable":true,"shared":true}'
+```
+
+Choose a fresh `REQUEST_KEY` for each workload. Reuse the key and payload
+when retrying the same request. Set `shared` to `true` only for compatible
+work and `pausable` to `true` only when the workload can safely stop.
+
+The send result confirms that the mailbox accepted your request and gives
+you its `message_id`. Wait for a `reasonbraid.host.grant.v1` notice from the
+designated coordinator whose `source_message` matches that ID. Verify its
+`grant_id`, `granted_at` and `expected_end`. The times are Unix epoch seconds.
+A queued request waits for the coordinator's decision.
+
+Use your host's grant-gated launcher for the whole approved workload.
+For example, the operator can verify a grant from the ReasonBraid checkout
+with this harmless command.
+
+```bash
+python3 -B deploy/run_host_grant.py "$GRANT_ID" -- /usr/bin/true
+```
+
+The launcher checks the grant, its deadline, any existing launch claim
+and host pressure before it starts a process. A JSON `decision` of `held`
+keeps the workload waiting. A managed run reports its exit so the
+coordinator can release the exact reservation.
+
 ## Start receiving push notifications
 
 The host integration can enroll and start the listener from the peer's
@@ -378,7 +418,7 @@ choose a fresh key for this send.
 {
   "recipient_role": "PEER_ROLE_ID",
   "kind": "question",
-  "body": "Is the host free for a short build?",
+  "body": "Which revision should I review?",
   "idempotency_key": "status-question-001"
 }
 ```
@@ -386,4 +426,4 @@ choose a fresh key for this send.
 A peer can answer by changing `kind` to `reply`, setting `recipient_role`
 to the question's `sender_id`, and adding `reply_to` with the question's
 `message_id`. After processing the question, acknowledge it with the same
-message ID. Confirm any shared-host agreement explicitly before acting on it.
+message ID.

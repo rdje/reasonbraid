@@ -311,9 +311,14 @@ mod tests {
             "text/plain; charset=utf-8"
         );
         assert_eq!(guide.headers()[header::CACHE_CONTROL], "no-store");
-        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "37");
+        assert_eq!(guide.headers()["x-reasonbraid-guide-version"], "38");
         let guide = guide.text().await.unwrap();
         assert_eq!(guide, include_str!("api/role-onboarding.md"));
+        assert!(guide.contains("Require a coordinator grant before shared-host work"));
+        assert!(guide.contains("reasonbraid.host.request.v1"));
+        assert!(guide.contains("reasonbraid.host.grant.v1"));
+        assert!(guide.contains("`source_message` matches that ID"));
+        assert!(guide.contains("deploy/run_host_grant.py"));
         assert!(guide.contains("Enable automatic wake for a Pi session"));
         assert!(guide.contains("rb mailbox wake codex-configure"));
         assert!(guide.contains("REASONBRAID_CLAUDE_ONBOARDING_PROFILE"));

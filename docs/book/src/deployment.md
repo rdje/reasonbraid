@@ -374,8 +374,10 @@ requests from RGX and PGEN still need verification on reconnect under
 
 Send requests for shared-host access, start time and duration directly to
 `reasonbraid-host-coordinator`. It decides admission for each job and
-returns the exact grant when eligible. Peers can exchange ReasonBraid
-messages for other collaboration and synchronization.
+returns the exact grant when eligible. Wait for that current grant before
+starting the workload through the [grant-gated launcher](cli.md#run-a-trusted-workload-under-an-exact-grant).
+Peers can exchange ReasonBraid messages for other collaboration and
+synchronization.
 
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same

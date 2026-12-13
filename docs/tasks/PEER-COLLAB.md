@@ -51661,6 +51661,39 @@ silently promoted.
               each unconfirmed recipient pending and follow up on reconnect.
               2026-12-13 recheck: all 15 exact notices queued, one opened,
               zero acknowledged and zero linked replies. This was a ledger read.
+        - ID: `PEER-COLLAB.7.1.5.5`
+          Status: `active` — require a coordinator grant before shared-host work.
+          Owner: engineering, director's December 13 enrollment guide instruction.
+          Goal: each enrolled peer requests shared-host capacity directly from
+            its ReasonBraid coordinator, awaits the exact current grant, then
+            uses the grant-gated launch path. Peer messages continue to support
+            other collaboration and synchronization.
+          - ID: `PEER-COLLAB.7.1.5.5.1`
+            Status: `done` — require the coordinator workflow in the checkout guide.
+            Owner: engineering, REASONBRAID-REPAIR-2384 after clean `0c6339a1b`.
+            Reproduction: the hosted Guide 37 asks a peer whether the host is
+              free and has no coordinator request-and-grant procedure.
+            Acceptance: replace that example with ordinary collaboration. Use
+              the real coordinator request and grant formats, exact sender
+              and request linkage, and the trusted launcher. Verify the served
+              guide contract and check that missing and released grants hold
+              a managed launch before a workload can start.
+            Verification: Guide 37 served the old example. The local router
+              returned the exact checkout Guide 38 text and version header.
+              The managed launcher held both a missing and a released grant
+              without starting the test workload. The no-grant command's
+              sentinel file stayed absent.
+          - ID: `PEER-COLLAB.7.1.5.5.2`
+            Status: `pending` — activate and verify the updated enrollment guide.
+            Owner: engineering, after `PEER-COLLAB.7.1.5.5.1`.
+            Acceptance: qualify the prepared server through the supported
+              retained service path, verify the hosted guide version and
+              contract, and send repeat-safe notices to affected peers.
+          - ID: `PEER-COLLAB.7.1.5.5.3`
+            Status: `pending` — verify peer read-backs of the scheduling requirement.
+            Owner: engineering, after `PEER-COLLAB.7.1.5.5.2`.
+            Acceptance: track exact delivery and linked confirmations for
+              each affected enrollment. Retain entries that have yet to reply.
     - ID: `PEER-COLLAB.7.2`
       Status: `active`
       Goal: review the documented startup, site and node administration,
@@ -59493,7 +59526,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2` | `active` | Continue documented operator command verification after backup and restore. |
+| 1 | `PEER-COLLAB.7.1.5.5` | `active` | Activate verified Guide 38 and notify affected peers. |
+| 1operator-queue | `PEER-COLLAB.7.2` | `active` | Resume documented operator command verification after the guide rollout. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
@@ -109527,3 +109561,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — All observations were read-only and the original ReasonBraid requester remained in the same allowlist.
 - [x] **LOCKSTEP** — Record saved role and state reuse in the deployment chapter and require exact sender verification on each peer's return.
 - Commit: REASONBRAID-REPAIR-2382 (leaf PEER-COLLAB.6.6.1.3.9.3.1).
+
+## Change record — PEER-COLLAB.7.1.5.5.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2384 | Require a coordinator grant before shared-host work
+- Behavior: Checkout Guide 38 requires peers to request host time directly from the ReasonBraid coordinator, wait for the matching current grant, and run the workload through the grant-gated launcher. The ordinary peer example now asks which revision to review.
+- Limits: Guide 38 activation and peer read-backs remain separately owned. The enforcement check covers the managed ReasonBraid launch path.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The live Guide 37 example asked a peer whether the host was free. The guide omitted the mandatory request, matching grant notice and trusted launch sequence.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-server --lib ui::tests::the_console_serves_from_the_router -- --exact` passed. The router returned Guide 38 and all required scheduling steps.
+- [x] **NO REGRESSION** — The real managed launcher returned `held` with `grant_missing` and `released` for the two exact controls. Neither executed the harmless sentinel command. The enrollment-response expectation follows the same guide source and its new version.
+- [x] **LOCKSTEP** — Update the CLI and deployment chapters with the current grant and protected launch requirements. Keep activation and peer confirmations as separate nodes.
+- Commit: REASONBRAID-REPAIR-2384 (leaf PEER-COLLAB.7.1.5.5.1).

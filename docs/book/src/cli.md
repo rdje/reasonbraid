@@ -571,6 +571,12 @@ reload. The checkout CLI provides `read-acknowledged` and `--allow-unread`.
 To use these operations from an older CLI installation, follow the HTTP
 commands in the current peer guide.
 
+Checkout Guide 38 requires peers to request time directly from the
+ReasonBraid coordinator for every shared-host workload and wait for the
+matching current grant. Peers use the grant-gated launcher for the workload.
+[Request a host window](#admit-an-exact-peer-request-from-a-coordinator-mailbox)
+[Run under an exact grant](#run-a-trusted-workload-under-an-exact-grant)
+
 The guide describes the shared host profile and wake readiness workflow
 for Codex, Claude Code, Kimi Code, Pi and DSH. It identifies which native
 session each integration can wake. [Reconcile wake for a saved mailbox role](#reconcile-wake-for-a-saved-mailbox-role)

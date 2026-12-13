@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2383` — expose JSON journal inspection.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2` (`active`, qualify documented operator commands).
-- next_action: Update the enrollment guide and verify grant-gated shared-host launch as directed on December 13. Both authorized peer enrollments match the live coordinator by role ID. Verify each actual sender and first independent request under `.6.6.1.3.9.3` on reconnect, expected December 14. Consider other projects when they need capacity. Guide 37 read-backs remain pending under `.7.1.5.4.4.3`. Continue operator work under `.7.2` after the guide update.
+- latest_commit: `REASONBRAID-REPAIR-2384` — require a coordinator grant before shared-host work.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.1.5.5` (`active`, require coordinated shared-host scheduling).
+- next_action: Activate and verify checkout Guide 38 on the retained shared server under `.7.1.5.5.2`, then notify affected peers and track read-backs. RGX and PGEN match the live coordinator by role ID. Verify each sender and request on reconnect under `.6.6.1.3.9.3`. Consider other projects when they need capacity. Continue operator work under `.7.2` after the guide rollout.

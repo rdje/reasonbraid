@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the bounded, self-addressed live Codex wake qualification independently."""
+"""Explicit debugging tool for a bounded, self-addressed live Codex wake test."""
 
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -106,7 +106,6 @@ def run(root, args, until):
     receipts = listener / "wake-receipts" / scope
     pairing = json.dumps({**paired, "workspace": str(ROOT / paired["workspace"]),
                           "socket": str(ROOT / paired["socket"])})
-    revision = managed["revision"]
 
     def check_authority():
         if checked_health()["binding"] != binding or read(root, managed_file) != managed:
@@ -164,33 +163,30 @@ def run(root, args, until):
                 emit("observed", phase=phase, message_id=message, worker_status=worker_status,
                      pending_receipt=has_pending)
                 previous = observed
-            recovery_due = False
+            diagnostic_due = False
             at = now()
             if dispatch.released_by is None:
                 receipt = completed or (has_pending and pending["message_id"] == message)
-                recovery_due = dispatch.check(receipt, at) == "watchdog_timer"
+                diagnostic_due = dispatch.check(receipt, at) == "watchdog_timer"
             settled_by = settlement.check(completed, at)
             if settled_by == "expected_event":
                 break
             if settled_by == "watchdog_timer":
                 raise TimeoutError("The exact managed receipt did not settle")
-            if recovery_due:
+            if diagnostic_due:
                 check_authority()
                 require_time()
-                if has_pending or wake["state"] not in ("watching", "configured"):
-                    emit("recovery_held", phase=phase, message_id=message, reason="managed_receipt_or_grant")
-                elif native_state() != "idle":
-                    emit("recovery_held", phase=phase, message_id=message, reason="native_thread")
-                else:
-                    response = cli("wake", "codex-recover", "--revision", revision,
-                                   "--before", until.isoformat(), message)
-                    emit("recovery_attempt", phase=phase, message_id=message, status=response["status"])
+                emit("dispatch_timeout_diagnostic", phase=phase, message_id=message,
+                     wake_state=wake["state"], worker_status=worker_status,
+                     pending_receipt=has_pending, native_state=native_state())
             sleep(2)
         emit("settled", phase=phase, message_id=message)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--debug", required=True, action="store_true",
+                        help="explicitly select session debugging")
     parser.add_argument("--state", required=True, help="private checkout-relative CLI state")
     parser.add_argument("--profile", required=True, help="private checkout-relative wake profile")
     parser.add_argument("--settled-message", required=True, help="exact predecessor wake receipt")

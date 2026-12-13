@@ -55279,6 +55279,15 @@ silently promoted.
                           resume notice for the next turn. Its receipt
                           cleanup and interim wait are tracked in the
                           active resume pointer.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.4.3`
+                      Status: `done` — scoped the watchdog to session-local debugging.
+                      Owner: engineering, REASONBRAID-REPAIR-2349 after clean `59ec98353`.
+                      Acceptance: retain the watchdog source as explicit
+                        debugging tooling. Keep its temporary recovery
+                        command out of the shipped CLI and its diagnostic
+                        procedure out of the operator workflow. Preserve
+                        the managed watcher, native test evidence and
+                        coordinator work.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -58975,6 +58984,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.6.6.1.2.2.3.2.2` | `pending` | Dispatch one due coordinator check-in only under the current grant and pairing. |
+| 1ops105 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.3` | `done` | Retained the watchdog source for explicit debugging and removed its product recovery command. |
 | 1ops104 | `PEER-COLLAB.6.6.1.2.2.3.2.1` | `done` | Armed, inspected and cancelled a durable check-in under the exact grant and saved pairing. |
 | 1ops103 | `PEER-COLLAB.7.3.1.9.7.4.4.8.2` | `done` | The named native canary owns exactly one live scope and kept the existing ready listener. |
 | 1ops102 | `PEER-COLLAB.7.3.1.9.7.4.4.8.1` | `done` | Adopted the existing live mailbox through one exact foreground scope, then retired the controller. |
@@ -108541,3 +108551,15 @@ host_finish::bound_host_turn_finish_durable_before_local_and_exact_retry
 - [x] **NO REGRESSION** — Read-only inspection left a schema 10 queue byte-identical. An authorized write added the grant check-in table in place. Cancelling a prior grant left the successor's record armed and an exact retry kept cancellation in force.
 - [x] **LOCKSTEP** — The CLI chapter gives the exact schedule and cancellation commands, output states and pending native delivery scope.
 - Commit: REASONBRAID-REPAIR-2348 (leaf PEER-COLLAB.6.6.1.2.2.3.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.4.3
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2349 | Keep the temporary watchdog within session debugging
+- Behavior: The checkout watchdog requires explicit `--debug` selection, uses ordinary mailbox commands and records a bounded wait outcome. The rebuilt CLI contains the managed Codex wake route and omits the temporary recovery command. Debug logs stay in ignored local storage.
+- Limits: The qualification evidence and verified one-role watcher canary remain available. Coordinator grant check-in scheduling and its pending delivery slice retain their own scope.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The director clarified that the watchdog source must remain in the checkout for the agent's debugging. An earlier slice had exposed its diagnostic recovery command in the product CLI and book.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -j 1 -p reasonbraid-cli --bin rb` rebuilt the ordinary CLI. The rebuilt help omits the former watchdog command and lists the existing managed Codex operations. The checkout tool refuses invocation without `--debug` and verifies the exact live pairing with `--debug --check` without dispatch.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control` passed three exact stock wakes through the same fixture worker and native thread, including normal and abrupt daemon departure. The earlier live records still match the original ready listener.
+- [x] **LOCKSTEP** — The CLI removes the public debugging procedure. The harness chapter retains the measured live managed wake results and their exact deployment scope.
+- Commit: REASONBRAID-REPAIR-2349 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.4.3).

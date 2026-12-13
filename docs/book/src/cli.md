@@ -2753,26 +2753,6 @@ If the display reports a local-state error, check the managed worker with
 `rb mailbox wait` from the saved role to see waiting messages while you check
 the display's local store.
 
-### Recover a specific Codex wake
-
-The host can give an independent watchdog the saved role, the exact
-managed grant revision, one queued message ID, and an RFC 3339 deadline.
-From the paired worktree, the watchdog can make a single attempt through
-the managed receipt path.
-
-```bash
-rb mailbox wake codex-recover --as "${LOCAL_ROLE}" \
-  --revision "${GRANT_REVISION}" --before "${RECOVERY_DEADLINE}" "${MESSAGE_ID}"
-```
-
-`submitted` means Codex accepted the fixed inbox check. The managed
-listener still verifies settlement. `waiting_for_mail` means the exact
-message was unavailable for a new wake. `pending` leaves an existing
-receipt with the managed listener. `inactive_grant` covers an expired
-deadline, a changed or inactive grant, and a stopped listener.
-The [live Codex watchdog](harness-events.md#wake-codex-automatically-on-mailbox-arrival)
-uses this command for the fixed, self-addressed repeat test.
-
 ### Harness notifications
 
 ReasonBraid can keep messages in the mailbox while a harness receives a

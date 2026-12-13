@@ -406,18 +406,6 @@ enum MailboxWakeCommand {
     /// Request one inbox-check turn for an authorized Codex pairing from stdin.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     CodexOnce,
-    /// Recover one exact message using the current managed Codex wake grant.
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    CodexRecover {
-        /// Exact managed grant revision captured when the watchdog was armed.
-        #[arg(long)]
-        revision: uuid::Uuid,
-        /// Absolute recovery deadline as an RFC 3339 timestamp.
-        #[arg(long)]
-        before: reasonbraid_core::UtcTimestamp,
-        /// Exact authorized queued message.
-        message: String,
-    },
     /// Watch for eligible mailbox arrivals for an authorized Codex pairing from stdin.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     CodexWatch,
@@ -1991,25 +1979,6 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     &state,
                     as_.as_deref(),
                     explicit_server,
-                )
-                .await
-            }
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
-            MailboxWakeCommand::CodexRecover {
-                revision,
-                before,
-                message,
-            } => {
-                let message = reasonbraid_core::MailboxMessageRef::new(message)
-                    .map_err(|error| reasonbraid_cli::CliError::usage(error.to_string()))?;
-                reasonbraid_cli::mailbox::recover_codex_wake_once(
-                    cfg,
-                    &state,
-                    as_.as_deref(),
-                    explicit_server,
-                    revision,
-                    message,
-                    before,
                 )
                 .await
             }

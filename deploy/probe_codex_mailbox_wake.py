@@ -477,16 +477,6 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
         return run("wake", "codex-configure", "--daemon-state", str(directory),
                    input=json.dumps(dict(grant, paused=paused)))
 
-    def revision():
-        bindings = list((mailbox_state / "listeners").glob("*/codex-managed-wake/state.json"))
-        require(len(bindings) == 1, "Expected one scoped managed grant")
-        return json.loads(bindings[0].read_text())["revision"]
-
-    def recovery(message, grant_revision, deadline):
-        result = run("wake", "codex-recover", "--revision", grant_revision, "--before", deadline, message)
-        require(result.returncode == 0, f"Could not check the scoped recovery: {result.stderr}")
-        return json.loads(result.stdout)["status"]
-
     def observed_pids():
         return [int(line) for line in launches.read_text().splitlines()] if launches.exists() else []
 
@@ -544,25 +534,14 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
             ready = wait_for(lambda status: status["stream"] == "ready" and
                              (status.get("owner") or {}).get("worker") is not None, "ready managed listener")
             original_owner = ready["owner"]
-            first = arrive()
-            messages = {first}
+            messages = {arrive()}
             wait_for(lambda status: (status.get("codex_wake", {}).get("last_attempt") or {}).get("status")
                      == "inactive_grant", "the paused grant")
-            paused_revision = revision()
-            require(recovery(first, paused_revision, timestamp(60)) == "inactive_grant",
-                    "Scoped recovery used a paused grant")
             require(not observed_pids(), "A paused grant started a daemon")
             run_started = datetime.now(timezone.utc)
             resumed = configure(False)
             require(resumed.returncode == 0, f"Could not resume managed wake: {resumed.stderr}")
             settled(2, run_started, original_owner, messages)
-            active_revision = revision()
-            require(recovery(first, paused_revision, timestamp(60)) == "inactive_grant",
-                    "Scoped recovery used a replaced grant revision")
-            require(recovery(first, active_revision, timestamp(-1)) == "inactive_grant",
-                    "Scoped recovery used an expired watchdog")
-            require(recovery(first, active_revision, timestamp(60)) == "waiting_for_mail",
-                    "Scoped recovery replayed a settled message")
             for expected, how in ((3, signal.SIGTERM), (4, signal.SIGKILL)):
                 previous = observed_pids()
                 require(len(previous) == expected - 2, "Managed wake launched more than one daemon")

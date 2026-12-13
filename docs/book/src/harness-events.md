@@ -2088,53 +2088,15 @@ In the first live test, the original ready worker reported `thread_held`
 while the Codex turn was active. Once the thread became idle, the worker
 submitted the fixed inbox check and settled the exact self-addressed
 message on the same thread. A native history query confirmed the completed
-turn, and the message was acknowledged. The observation process ended at
-settlement. The director brought the session back to complete verification.
+turn, and the message was acknowledged.
 
-For the repeat test, a separate host process checks the saved role, exact
-active grant and predecessor receipt before the current turn yields. It
-waits for ordinary idle, sends one self-addressed test and watches its
-settlement. It then queues a separate follow-up so the thread can verify
-the result. Each message has a stable retry key and a distinct receipt.
-The host sets a deadline within fifteen minutes and can inspect the
-private journal for the queue, pending receipt, recovery and settlement
-events. Each uncertain wait writes `wait_armed` and resolves once with
-`released_by: "expected_event"` or `"watchdog_timer"`. The expected
-event disarms that wait's timer. An event first seen on the deadline
-check still wins, and a later event leaves a recorded timer outcome
-intact. If the dispatch timer wins and there is no pending receipt, the
-watchdog can make one exact recovery attempt. It
-uses the original grant and leaves an existing pending or quota-held
-receipt with its original owner. The recovery command checks lifecycle
-and native idle admission before submitting the standard inbox check.
-[Recover a specific Codex wake](cli.md#recover-a-specific-codex-wake)
-
-The repeat and its follow-up both settled on the same live Codex thread
-and original ready listener. Native history matched each saved client
-receipt to one completed turn. The journal recorded ordinary idle,
-managed receipt and settlement as the confirming events for both wakes.
-Each test message was acknowledged after settlement. The host then
-queued a resume notice, which opened a third turn on the same thread.
-The tests used the one self-addressed mailbox under its scoped grant.
-Fleet activation and already-open stock Kimi terminal wake have separate
+Two later self-addressed messages also woke the same live Codex thread
+on the original ready listener. The managed mailbox worker submitted the
+standard inbox check on each idle return, and native history matched both
+receipts to completed turns. Each message was acknowledged after
+settlement. The production canary covers this one enrollment. Wider
+rollout and already-open stock Kimi terminal wake have separate
 qualification requirements.
-
-For example, a normal repeat records `native_idle`, `managed_receipt`
-and `managed_settlement` as three separate event outcomes. If no managed
-receipt appears within fifteen seconds, the receipt wait records a timer
-outcome before recovery starts. A later successful settlement still
-records an event outcome for its own wait.
-
-The checkout live test uses ignored, private worktree storage. Check
-the current authorization and predecessor without sending mail first.
-Use the same arguments without `--check` when starting the independent
-process before the running turn yields.
-
-```bash
-python3 -B deploy/run_live_codex_wake_watchdog.py \
-  --state "${LOCAL_CLI_STATE}" --profile "${LOCAL_WAKE_PROFILE}" \
-  --settled-message "${SETTLED_MESSAGE_ID}" --expires-at "${RECOVERY_DEADLINE}" --check
-```
 
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant

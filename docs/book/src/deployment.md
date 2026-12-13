@@ -377,6 +377,12 @@ Send requests for shared-host access, start time and duration directly to
 returns the exact grant when eligible. Peers can exchange ReasonBraid
 messages for other collaboration and synchronization.
 
+The dispatcher checks the enrolled role ID supplied by the mailbox server.
+In a new session, reconnect with the saved mailbox role and the same
+worktree-relative `REASONBRAID_CLI_STATE`. A changed display label leaves the
+role ID intact. A fresh enrollment has its own role ID and requires its own
+requester authorization.
+
 #### Prepare the named mailbox watcher
 
 The named app can supervise one worktree approved in the private

@@ -58967,6 +58967,23 @@ silently promoted.
               Acceptance: correlate each peer's own mailbox request to the
                 coordinator's exact admission and notice if eligible. Preserve
                 separate grants and track the exact claimed or settled state.
+                Compare each sender's canonical role ID with the approved
+                enrollment. A different role ID requires its own explicitly
+                authorized requester scope before activation.
+              - ID: `PEER-COLLAB.6.6.1.3.9.3.1`
+                Status: `done` — verify requester identity continuity before reconnect.
+                Owner: engineering, REASONBRAID-REPAIR-2382 after clean `e1144a3e1`.
+                Scope: the director observed that the mailbox address prefixes
+                  might vary between sessions. Check the live tenant roster
+                  against the running dispatcher's canonical role allowlist.
+                Acceptance: verify the two existing authorizations by exact ID,
+                  document how returning sessions reuse their saved enrollment,
+                  and retain the independent per-peer request checks.
+                Verification: the signed bundle's dispatcher was healthy and
+                  its running process carried the exact three configured
+                  requester IDs. Each tenant search returned one enrollment,
+                  both canonical IDs matched, and both roles were absent.
+                  The admission parser uses the mailbox server's sender ID.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -109491,3 +109508,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The rebuilt binary hid a synthetic database credential in help, reached the offline file check without a target and returned `invalid_target` for import using the documented `--bundle` option.
 - [x] **LOCKSTEP** — The site authority chapter shows how to discover the three existing transfer operations and which require the operator connection.
 - Commit: REASONBRAID-REPAIR-2381 (leaf PEER-COLLAB.7.2.3).
+
+## Change record — PEER-COLLAB.6.6.1.3.9.3.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2382 | Verify coordinator requester continuity before reconnect
+- Behavior: The deployment book explains how a returning session retains its scheduling authorization by reusing the saved enrolled role. A fresh enrollment requires its own requester authorization.
+- Limits: Both roles were absent during the check. Their next actual sender IDs and independent requests remain pending under `PEER-COLLAB.6.6.1.3.9.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The director asked whether mailbox address prefixes could vary between sessions. The live dispatcher uses the server-recorded canonical role ID as the admission subject.
+- [x] **ADDRESSED / FOCUSED CHECK** — Verify the signed app, fresh live dispatcher and exact process arguments. Resolve both exact tenant addresses and compare them with the running process's three allowed role IDs. Both resolved IDs were present and both roles were absent.
+- [x] **NO REGRESSION** — All observations were read-only and the original ReasonBraid requester remained in the same allowlist.
+- [x] **LOCKSTEP** — Record saved role and state reuse in the deployment chapter and require exact sender verification on each peer's return.
+- Commit: REASONBRAID-REPAIR-2382 (leaf PEER-COLLAB.6.6.1.3.9.3.1).

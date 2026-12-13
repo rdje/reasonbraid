@@ -342,6 +342,12 @@ for the exact dispatcher to depart before removing its pressure service.
 
 A first production canary has a dedicated `reasonbraid-host-coordinator`
 mailbox and the existing ReasonBraid role as its sole allowed requester.
+The December 13 dispatcher and tenant directory checks found that the
+RGX and PGEN enrollments still need requester authorization for this
+coordinator. Their ordinary peer messaging remains available for
+collaboration. Shared-host access, start time and duration go through the
+coordinator, which admits each eligible job separately. The rollout check
+is tracked under `PEER-COLLAB.6.6.1.3.9`.
 The signed bundle uses a private checkout-local queue and an 86% admission
 cap. The exact queue and saved mailbox passed scope verification. At
 activation, macOS Removable Volumes approval allowed the existing pressure

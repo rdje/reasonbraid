@@ -58879,6 +58879,32 @@ silently promoted.
                 closed before its deadline with no recorded start. The
                 diagnostic continuation was processed and one interim wait
                 was restored.
+          - ID: `PEER-COLLAB.6.6.1.3.9`
+            Status: `blocked` — await approval for two exact coordinator requesters.
+            Owner: engineering, scoped rollout for RGX and PGEN before shared-host work.
+            Reproduction: the live dispatcher runs with a single allowed
+              requester, the existing ReasonBraid enrollment. The tenant
+              directory resolves RGX to `rgx-codex-pnt-20261206` and PGEN
+              to `pgen-16`. No second dispatcher was visible in the host
+              process census.
+            Blocker: the current approved production scope covers one role.
+              Await the director's authorization to accept scheduling requests
+              from the two exact enrollments. Retain the current allocation
+              authority and 86% admission cap.
+            Acceptance: qualify the two exact requesters, preserve the current
+              queue, prior grants and release history, and verify that each
+              eligible request still goes through ordinary coordinator
+              admission. Schedule activation with existing native custody and
+              any macOS approval the revised signed bundle requires.
+            - ID: `PEER-COLLAB.6.6.1.3.9.1`
+              Status: `done` — verify the live requester scope before reconnect.
+              Owner: engineering, REASONBRAID-REPAIR-2378 after clean `25e7dc064`.
+              Verification: match the fresh dispatcher report to its running
+                process and count its exact allowed requesters. The sole
+                recorded requester matches the saved ReasonBraid enrollment.
+                The tenant directory separately resolved both pending peer
+                enrollments. No request or registration changed during this
+                check.
         - ID: `PEER-COLLAB.6.6.1.4`
           Status: `pending` — admit overlapping host work within the physical memory ceiling.
           Owner: engineering, director's December 11 capacity rule, required for coordinator rollout.
@@ -59382,6 +59408,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.2` | `active` | Continue documented operator command verification after backup and restore. |
+| 1coordinator | `PEER-COLLAB.6.6.1.3.9` | `blocked` | Await authority for RGX and PGEN to request shared-host time. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
 | 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
@@ -109354,3 +109381,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 - [x] **NO REGRESSION** — The second test verified generated receipts, rejection of a populated target and the live database, refusal to restore a truncated dump, and the server's recovery verdict. The recovery control still drops its exact target on the guarded source connection and verifies fixture-directory removal.
 - [x] **LOCKSTEP** — Update the deployment chapter's example and evidence and record the next operator task in the resume pointer. Retain the Guide 37 notices pending and use the coordinator exclusively for shared-host scheduling.
 - Commit: REASONBRAID-REPAIR-2377 (leaf PEER-COLLAB.7.2.1).
+
+## Change record — PEER-COLLAB.6.6.1.3.9.1
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2378 | Verify the live coordinator requester scope
+- Behavior: The dedicated coordinator currently accepts shared-host requests from the existing ReasonBraid enrollment. RGX and PGEN have identifiable tenant enrollments and their requester authorization is pending.
+- Limits: Read-only dispatcher, native process census and exact directory checks. Activation requires its own authority and runtime verification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The production canary was registered with one exact allowed role. It is the only running dispatcher observed, so the two returning peers require an authorized requester route before scheduling host work.
+- [x] **ADDRESSED / FOCUSED CHECK** — Match the fresh report to the running dispatcher and confirm its sole allowed role equals the saved ReasonBraid principal. The directory searches returned exactly `rgx-codex-pnt-20261206` and `pgen-16`, respectively.
+- [x] **NO REGRESSION** — The check read the current service, the original private scope and the tenant address roster. It preserved the exact current coordinator job and made no registration or permission changes.
+- [x] **LOCKSTEP** — Record the pending requester authorization in the deployment chapter and keep independent operator work available under `PEER-COLLAB.7.2`.
+- Commit: REASONBRAID-REPAIR-2378 (leaf PEER-COLLAB.6.6.1.3.9.1).

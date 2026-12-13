@@ -2116,6 +2116,12 @@ settlement. The production canary covers this one enrollment. Wider
 rollout and already-open stock Kimi terminal wake have separate
 qualification requirements.
 
+After the December 13 retained-server reload, the same supervised
+ReasonBraid listener reported a ready stream and a matching native
+pairing. Its temporary wake grant had expired. An active-turn interim
+wait returned the exact self-addressed test message, which the role then
+acknowledged. The live idle path needs a current host-authorized grant.
+
 The host can give the managed mailbox listener the same grant as the
 one-shot command. From the saved role's worktree, use the example grant
 above and a socket in that worktree.

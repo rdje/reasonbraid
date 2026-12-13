@@ -55379,6 +55379,23 @@ silently promoted.
                         submission matched the sole new native turn by
                         client ID. The preceding turn had completed, the
                         native queue was empty, and the observer exited 0.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.5`
+                    Status: `done` — verify the interim mail wait after retained-server reload.
+                    Owner: engineering, REASONBRAID-REPAIR-2370 after clean `9f6f236c2`.
+                    Acceptance: keep the original supervised worker and
+                      matching native pairing. Verify one exact new arrival
+                      by the documented wait, then acknowledge that body.
+                      Preserve the paused source and expired installed grant.
+                  - ID: `PEER-COLLAB.7.3.1.9.7.2.8.4.6`
+                    Status: `blocked` — qualify the exact enrollment with a renewed host-authorized wake grant.
+                    Owner: engineering, after the host provisions the grant.
+                    Evidence: the saved host profile is paused and expired.
+                      The installed test grant expired at 10:01 UTC on
+                      December 13. A ready stream and matching pairing
+                      remain available for the documented interim wait.
+                    Acceptance: use a currently authorized host profile for
+                      the exact saved enrollment. Verify two ordinary idle
+                      arrivals and preserve existing stop and quota controls.
             - ID: `PEER-COLLAB.7.3.1.9.7.3`
               Status: `pending` — qualify wake parity and activate the shared build.
               Owner: engineering, native verification and rollout.
@@ -59279,6 +59296,8 @@ silently promoted.
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1 | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back and follow up on reconnect. |
 | 1kimi | `PEER-COLLAB.7.3.1.5.4.2.2.1.2` | `blocked` | The released Kimi terminal still needs a supported external input route for already-idle sessions. |
+| 1ops122 | `PEER-COLLAB.7.3.1.9.7.2.8.4.5` | `done` | The original enrollment received and acknowledged a live arrival through its interim wait after reload. |
+| 1ops123 | `PEER-COLLAB.7.3.1.9.7.2.8.4.6` | `blocked` | The exact enrollment needs a current host-authorized native wake grant. |
 | 1ops121 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.5` | `done` | Matched the one-shot debug timer to exactly one new turn on the same Codex thread. |
 | 1ops120 | `PEER-COLLAB.7.3.1.9.7.2.8.4.4.4` | `done` | Armed one bounded local diagnostic before yielding, independent of the mailbox event under test. |
 | 1ops119 | `PEER-COLLAB.7.3.1.9.5.2` | `done` | Verified open upstream issue and absent channel capability on stock Kimi Code 2.10.0. |
@@ -109145,3 +109164,15 @@ Each notice needs its own linked confirmation under `PEER-COLLAB.7.1.5.4.4.3`.
 | `msg_01a26f9149b370619e34cb3050317a74` | Pending |
 | `msg_01a26f9149b472f0a6aa5487509d4c3e` | Pending |
 | `msg_01a26f9149b5731096da062b5896e0fe` | Pending |
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.8.4.5
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2370 | Verify interim mail delivery after the retained-server reload
+- Behavior: The existing ReasonBraid enrollment received one marked live arrival on the documented interim wait. Its original supervised watcher continued to report a ready stream and matching native pairing.
+- Limits: The wait verifies active-turn delivery. The installed test wake grant expired at 10:01:51 UTC and the saved host profile is paused and expired. A current host-authorized grant and live idle qualification remain in `PEER-COLLAB.7.3.1.9.7.2.8.4.6`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — `rb mailbox listener health --expect-enrolled-session` and `rb mailbox listener status --stream --harness --owner` confirmed enrolled pairing, supervision, worker `28076`, a ready stream and `hold_reason: expired`. The prior interim process was absent in the host process census. The saved source and installed expiry matched the held state.
+- [x] **ADDRESSED / FOCUSED CHECK** — `rb mailbox wait --as reasonbraid-codex-main --seconds 60 --json` returned the complete exact self-addressed `msg_01a26f9d559978e293ac69b6920daddb`. The original role's ordinary ACK then succeeded.
+- [x] **NO REGRESSION** — The original worker and pairing stayed ready with the expired-grant hold. One re-armed bounded wait returned an empty page on completion. No peer worktree or wake grant was modified.
+- [x] **LOCKSTEP** — Record the active-turn result and remaining native authorization in the harness chapter and frontier.
+- Commit: REASONBRAID-REPAIR-2370 (leaf PEER-COLLAB.7.3.1.9.7.2.8.4.5).

@@ -1686,6 +1686,9 @@ preserving their existing commands, environment, diagnostics and exit status.
     after the test runner returned 101 for two test targets. Four CLI mailbox
     failures and one node socket-closure failure are owned below. The browser
     round-trip and console browser tests passed. `DATABASE_URL` was unset.
+  Third run on `ba9563675`: formatting, lint, locked builds, all 44 CLI
+    mailbox tests and the repaired node socket test passed. The pinned run
+    completed and reported one node reply-pipe test failure. See `.7.2.1.4`.
 
 - ID: `DEV-TOOLING.7.2.1.1`
   Status: `done` — repaired strict lint failures in the paired Codex adapter.
@@ -1741,11 +1744,38 @@ preserving their existing commands, environment, diagnostics and exit status.
     information. This belongs to the existing proposal assessment in
     `SIGNOFF-REPAIR.6.4`. Workspace verification remains the active work.
 
+- ID: `DEV-TOOLING.7.2.1.4`
+  Status: `done` — verify guest stdio closure under concurrency.
+  Owner: engineering, REASONBRAID-TOOLING-0020 after clean `ba9563675`.
+  Reproduction: the workspace run's source-bridge test received `WouldBlock`
+    reading its nonblocking reply pipe after the real child exited. The same
+    complete Node library passed when rerun separately with two threads.
+    The unchanged host-admission group with three threads reproduced that
+    EOF failure and a post-cleanup Unix socket timeout in the neighboring
+    failed-launch ownership test.
+  Acceptance: preserve the exact child wait, reply bytes, release of the
+    original writer, and failed-launch ownership assertions. Verify EOF with
+    a finite bound using the same concurrent host-admission controls.
+  Verification: the two repaired cases and the other host-admission controls
+    passed with three test threads (112 passed, two existing ignored).
+    Commit: REASONBRAID-TOOLING-0020.
+
+  Discussion capture (DBIQNP, 2026-12-13): Dynamic discovery must include
+    always-on components and instances started for newly enrolled peers.
+    External API and MCP clients should query each discovered instance's
+    current semantic state, events and retained outcome. For processes with
+    defined actions, advertise the actions available to the caller in the
+    current state through both interfaces. Invoke an action on the exact
+    instance, refuse stale targets and return an outcome receipt through the
+    same API and MCP contract. Review this under the existing
+    `SIGNOFF-REPAIR.6.4` proposal. Workspace verification continues.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `DEV-TOOLING.7.2.1` | `pending` | Run the actual migrated workspace check after focused parity. |
+| 1f | `DEV-TOOLING.7.2.1.4` | `done` | The three-thread group verified both guest subprocess stdio closures. |
 | 1e | `DEV-TOOLING.7.2.1.3` | `done` | Verify both original sockets reach EOF after fixture cleanup. |
 | 1d | `DEV-TOOLING.7.2.1.2` | `done` | Four mailbox controls and the adjacent Codex wake check pass. |
 | 1c | `DEV-TOOLING.7.2.1.1` | `done` | Strict CLI lint and the linked stock Codex control passed. |
@@ -1902,3 +1932,16 @@ preserving their existing commands, environment, diagnostics and exit status.
 - [x] **SCOPED SOURCE REVIEW** — The initial commit hook named the fixture as the only changed guest-action premise. Reviewed the exact staged Rust change against the prior review and confirmed the two review instruments and all other Node sources matched. Advance only the guest-action marker in `.doctrine/source_reviews.toml`. The two mailbox reviews and their scope stay at their existing marker. This records the static fixture review.
 - [x] **LOCKSTEP** — Update the building annex and resume pointer. Retain the complete workspace rerun in `DEV-TOOLING.7.2.1`.
 - Commit: REASONBRAID-TOOLING-0019 (leaf DEV-TOOLING.7.2.1.3).
+
+## Change record — DEV-TOOLING.7.2.1.4
+
+- Change record: 2026-12-13 | REASONBRAID-TOOLING-0020 | Bound guest stdio closure checks
+- Behavior: The fixed child fixture awaits EOF on the original nonblocking reply pipe for up to one second after consuming the child and its exact reply. The failed guest launch fixture configures a distinct one-second EOF check before dropping its original builder.
+- Limits: Fixture-only changes checked in the focused host-admission group with three threads. The complete workspace run still needs a clean rerun.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The pinned workspace run caught the source reply-pipe test expecting immediate EOF. The unchanged three-thread host-admission group reproduced that and a 20 ms post-cleanup expiry in the failed guest launch test. The measured run observed actual reply-pipe EOF after 51 ms and actual failed-launch control-socket EOF after 59 ms.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo fmt -p reasonbraid-node -- --check` and `cargo test --locked -p reasonbraid-node --lib node::host_admission::` with `RUST_TEST_THREADS=3` under `scripts/project_env.py` passed. The focused run finished with 112 passed and two existing ignored after removing temporary timing diagnostics.
+- [x] **NO REGRESSION** — Still consume the exact child status and reply, and require actual pipe EOF. The failed-launch control still requires `NotFound`, no child, both owned resources holding before cleanup, socket EOF after builder drop and `BrokenPipe` after the retained reader closes.
+- [x] **SCOPED SOURCE REVIEW** — Compare the two test-only diffs against the TOOLING0019 review, with the other node sources and review instruments equal. Advance the guest-action marker only. Existing mailbox markers remain in force.
+- [x] **LOCKSTEP** — Update the building annex and resume pointer. Retain the complete workspace rerun in `DEV-TOOLING.7.2.1`.
+- Commit: REASONBRAID-TOOLING-0020 (leaf DEV-TOOLING.7.2.1.4).

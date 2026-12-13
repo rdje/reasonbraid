@@ -159,7 +159,25 @@ mod tests {
         let mut body = [0; 5];
         publisher.reply.read_exact(&mut body).unwrap();
         assert_eq!(&body, b"reply");
-        assert_eq!(publisher.reply.read(&mut [0; 1]).unwrap(), 0);
+        // Keep the reply pipe nonblocking while allowing the EOF observation
+        // to finish under concurrent child startup and cleanup.
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            match publisher.reply.read(&mut [0; 1]) {
+                Ok(received) => {
+                    assert_eq!(received, 0, "unexpected data after the child's reply");
+                    break;
+                }
+                Err(error)
+                    if error.kind() == io::ErrorKind::WouldBlock && Instant::now() < deadline =>
+                {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(error) => {
+                    panic!("reply pipe did not reach EOF after the child exited: {error}")
+                }
+            }
+        }
         retained.check().unwrap();
         original.check().unwrap();
     }

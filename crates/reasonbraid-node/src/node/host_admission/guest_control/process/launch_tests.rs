@@ -28,9 +28,18 @@ fn original_guest_builder_failure_keeps_actual_control_and_reply_reader_until_cl
         io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
     ));
     writer.write_all(b"held reader").unwrap();
+    // macOS requires the EOF timeout to be set while the peer is held.
+    controller
+        .set_read_timeout(Some(Duration::from_secs(1)))
+        .unwrap();
     // Explicit failed-builder cleanup drops its actual original descriptors.
-    command.take();
-    assert_eq!(controller.read(&mut [0; 1]).unwrap(), 0);
+    drop(command.take());
+    assert_eq!(
+        controller
+            .read(&mut [0; 1])
+            .expect("control socket did not reach EOF after dropping the builder"),
+        0
+    );
     assert_eq!(
         writer.write(b"x").unwrap_err().kind(),
         io::ErrorKind::BrokenPipe

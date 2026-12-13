@@ -888,11 +888,12 @@ invocation stops at the first failure and reports that stage's exit status.
 Command-order and failure checks passed with local stand-ins. The actual
 workspace rerun after the paired Codex lint repair passed formatting, strict
 lint, both locked builds, and the browser round-trip and console tests.
-The test runner reported failures in the mailbox integration fixtures and in
-a node test waiting for socket closure. The four repaired mailbox controls
-and an adjacent Codex wake check passed. The node host-admission controls
-also passed with the repaired fixture. It now uses separate deadlines for
-checking the sockets are held before cleanup and for observing EOF afterward.
+The latest complete run passed all 44 mailbox integration tests and the
+repaired node socket test. It reported one other node test failure in a
+nonblocking guest reply pipe closure check. The repair preserves the exact
+child and reply assertions and bounds the EOF check. The neighboring failed
+guest launch fixture uses a separate deadline to observe closure after
+cleanup. The concurrent host-admission group passed both repairs.
 The next complete workspace run stays open in `DEV-TOOLING.7.2.1`.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 

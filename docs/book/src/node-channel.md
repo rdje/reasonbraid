@@ -1142,8 +1142,10 @@ closure and budget settlement. For example, a `failed_known` verdict releases
 the hold when the server prepares the first reply. If that reply is lost, the
 node applies `failed_known` from the next successful reply to its journal.
 
-Use `rb inspect ambiguous --as alice --json` to identify the exact node and
-attempt. Record an explicit verdict and the evidence supporting that verdict.
+Use `rb inspect ambiguous --as alice` to identify the exact node and attempt.
+An attempt with a recorded verdict shows the verdict, reason and timestamp
+while it awaits node reconciliation. Add `--json` for the original listing
+body. Record an explicit verdict and the evidence supporting it.
 
 ```bash
 rb node adjudicate --node nod_… --attempt patt_… --verdict failed_known \

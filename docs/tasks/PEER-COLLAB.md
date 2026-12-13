@@ -51784,6 +51784,19 @@ silently promoted.
         Verification: the rebuilt CLI passed the isolated process test with
           both verdicts, a matching receipt, the server's conflict, and an
           unrelated receipt. The coordinator released the exact test grant.
+      - ID: `PEER-COLLAB.7.2.5`
+        Status: `done` — show recorded verdicts in the ambiguous-attempt list.
+        Owner: engineering, REASONBRAID-REPAIR-2388 after clean `ea468709e`.
+        Reproduction: inspect a still-open attempt whose JSON contains
+          `operator_verdict`, `operator_reason` and `adjudicated_at`.
+          The text formatter renders the original report alone. An operator
+          needs JSON to see that a verdict already awaits the node.
+        Acceptance: show the exact verdict, reason and timestamp on that
+          attempt in plain text and mark it as awaiting reconciliation.
+          Keep the existing undecided and empty text output and raw JSON.
+          Verify the formatter with both adjudicated and undecided rows.
+        Verification: both focused formatter tests passed. They cover the
+          complete verdict, the undecided row and the empty listing.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -109641,3 +109654,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The test checks the exact saved tenant and operator, both verdicts, pending reconciliation, the server conflict and refusal of a mismatched receipt. The existing tenant-admin route keeps its authority and audit behavior.
 - [x] **LOCKSTEP** — Update the CLI and node-channel chapters with the new command and the separate node application step.
 - Commit: REASONBRAID-REPAIR-2387 (leaf PEER-COLLAB.7.2.4).
+
+## Change record — PEER-COLLAB.7.2.5
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2388 | Show recorded verdicts in the ambiguous-attempt list
+- Behavior: `rb inspect ambiguous` shows the exact operator verdict, recorded timestamp and reason for each open attempt awaiting node reconciliation.
+- Limits: Focused CLI formatter tests over the server's published listing fields. The server and node reconciliation behavior are outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The listing service exposes the verdict, reason and timestamp together. The text formatter read the original report fields and omitted all three adjudication fields.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-cli --lib the_ambiguous_attempt_view` passed both selected tests.
+- [x] **NO REGRESSION** — The same two tests preserve the report, undecided and empty output and the existing action guidance. Raw JSON still follows the separate unformatted response path.
+- [x] **LOCKSTEP** — Update the CLI and node-channel chapters to show how to read pending adjudications without selecting JSON.
+- Commit: REASONBRAID-REPAIR-2388 (leaf PEER-COLLAB.7.2.5).

@@ -5426,9 +5426,12 @@ the attempts the tenant's nodes reported as ambiguous and the server could not
 settle. It prints the safe actions, and the one act never to take, only when
 something is open:
 
-```text
- inspect ambiguous --as alice
+```bash
+rb inspect ambiguous --as alice
 ```
+
+If the operator has already recorded a verdict, the attempt shows that verdict,
+the recorded time and reason, and that it is awaiting node reconciliation.
 
 After reviewing the evidence, a tenant administrator can record a verdict for
 the exact attempt. Select `completed` or `failed_known` and give the reason.

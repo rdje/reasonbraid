@@ -2034,6 +2034,15 @@ fn format_ambiguous_attempts(tenant: &str, response: &Value) -> String {
             a["last_reported_at"].as_str().unwrap_or("?"),
             a["reason"].as_str().unwrap_or("?"),
         ));
+        if let (Some(verdict), Some(reason), Some(adjudicated_at)) = (
+            a["operator_verdict"].as_str(),
+            a["operator_reason"].as_str(),
+            a["adjudicated_at"].as_str(),
+        ) {
+            out.push_str(&format!(
+                "    Operator verdict {verdict} recorded at {adjudicated_at}. Awaiting node reconciliation.\n    Reason: {reason}\n"
+            ));
+        }
     }
     if attempts.is_empty() {
         return out;
@@ -2159,6 +2168,7 @@ mod tests {
         assert!(text.contains("patt_1 — node nod_1 — op op_1 — reported 2× since t0 (last t1)"));
         assert!(text.contains("provider_status_lookup (the node's operator): proves it"));
         assert!(text.contains("never: re-fire the provider call to check"));
+        assert!(!text.contains("Operator verdict"));
 
         let none = serde_json::json!({ "attempts": [], "safe_actions": open["safe_actions"] });
         let text = format_ambiguous_attempts(tenant, &none);
@@ -2166,6 +2176,22 @@ mod tests {
             text,
             format!("tenant {tenant}'s open ambiguous attempts (0):\n")
         );
+    }
+
+    #[test]
+    fn the_ambiguous_attempt_view_shows_an_operator_verdict_awaiting_reconciliation() {
+        let body = serde_json::json!({"attempts": [{
+            "attempt_id": "patt_1", "node_id": "nod_1", "operation_id": "op_1",
+            "report_count": 2, "first_reported_at": "t0", "last_reported_at": "t1",
+            "reason": "no server receipt for operation op_1",
+            "operator_verdict": "failed_known", "operator_reason": "provider audit shows no request",
+            "adjudicated_at": "2026-12-13T21:40:00.123456+00:00",
+        }]});
+
+        let text = format_ambiguous_attempts("ten_1", &body);
+        assert!(text.contains(
+            "no server receipt for operation op_1\n    Operator verdict failed_known recorded at 2026-12-13T21:40:00.123456+00:00. Awaiting node reconciliation.\n    Reason: provider audit shows no request\n"
+        ));
     }
 
     /// Names and raw ids resolve to the same principal; unknown names are a usage

@@ -600,6 +600,15 @@ enum MailboxListenerCommand {
         /// Compare the installed pairing with the saved host enrollment.
         #[arg(long)]
         expect_enrolled_session: bool,
+        /// Verify the checkout against this full commit ID.
+        #[arg(long, requires_all = ["expect_enrolled_session", "checkpoint_resume", "checkpoint_session_digest"])]
+        checkpoint_revision: Option<String>,
+        /// Path to the committed resume file, relative to the worktree root.
+        #[arg(long, requires = "checkpoint_revision")]
+        checkpoint_resume: Option<std::path::PathBuf>,
+        /// Session digest from the outgoing peer's handoff report.
+        #[arg(long, requires = "checkpoint_revision")]
+        checkpoint_session_digest: Option<String>,
     },
     /// Resolve the canonical role and server for a reserved mailbox binding.
     ReminderTarget {
@@ -2570,9 +2579,26 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 MailboxListenerCommand::Health {
                     expect_native_session,
                     expect_enrolled_session,
+                    checkpoint_revision,
+                    checkpoint_resume,
+                    checkpoint_session_digest,
                 },
         }) => {
-            if expect_enrolled_session {
+            if let (Some(revision), Some(resume_pointer), Some(session_digest)) = (
+                checkpoint_revision.as_deref(),
+                checkpoint_resume.as_deref(),
+                checkpoint_session_digest.as_deref(),
+            ) {
+                reasonbraid_cli::mailbox::run_listener_checkpoint_health(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    revision,
+                    resume_pointer,
+                    session_digest,
+                )
+            } else if expect_enrolled_session {
                 reasonbraid_cli::mailbox::run_listener_enrolled_health(
                     cfg,
                     &state,

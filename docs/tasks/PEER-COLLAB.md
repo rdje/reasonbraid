@@ -52453,7 +52453,7 @@ silently promoted.
                     The director postponed this visibility search.
                     Resume the investigation only when reprioritized.
               - ID: `PEER-COLLAB.7.3.1.2.6.3.6`
-                Status: `pending` — hand off a verified repository checkpoint between harnesses.
+                Status: `active` — hand off a verified repository checkpoint between harnesses.
                 Owner: engineering, allowance-triggered exit and worktree handoff after early warnings.
                 Director requirement, December 10: after an allowance
                   warning, wait for the peer to confirm the checkpoint is
@@ -52473,6 +52473,28 @@ silently promoted.
                   available for every supported harness and qualify each
                   automated route independently. Preserve pending mail and
                   retained stops while verifying departure.
+                - ID: `PEER-COLLAB.7.3.1.2.6.3.6.1`
+                  Status: `done` — verify the committed checkpoint for the exact saved pairing.
+                  Owner: engineering, REASONBRAID-REPAIR-2408 after clean `c7d852270`.
+                  Reproduction: `rb mailbox listener health --expect-enrolled-session`
+                    verifies the role and native pairing. It gives the operator
+                    no Git revision or committed resume evidence to check
+                    before accepting the peer's readiness report.
+                  Acceptance: optionally compare a reported committed revision
+                    and repository-relative resume file through the normal
+                    enrolled health command. Require the reported digest to
+                    match the exact saved and installed native pairing, a
+                    clean Git worktree and a tracked
+                    regular resume file. Report the verified revision and
+                    resume blob. Check stale revision, dirty checkout,
+                    absent or unsafe resume file and changed session scope.
+                    Later authorization, required-check evidence and actual
+                    departure remain in the parent handoff workflow.
+                  Qualification: the rebuilt CLI verified the clean original
+                    commit and resume blob in a linked worktree of this
+                    repository. It refused dirty and stale evidence and a
+                    changed native session. The linked Pi pairing control
+                    passed with the saved enrollment and normal wake path.
             - ID: `PEER-COLLAB.7.3.1.2.6.5`
               Status: `active` — typed stop identified, peer read-back pending
               Owner: engineering, paired Codex error diagnosis.
@@ -59844,6 +59866,7 @@ silently promoted.
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |
+| 1checkpoint | `PEER-COLLAB.7.3.1.2.6.3.6` | `active` | The checkpoint evidence passes. Bind the outgoing peer's exact readiness and preserve the separate exit consent. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
 | 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
@@ -110126,3 +110149,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The recurring status kept the next peer queued and its release forecast empty. The dispatcher's verified departure released the original grant and let the next peer advance exactly once. An ungranted request received no grant lifecycle fields. The preceding exclusive handoff and notice-retry controls passed, and the outer coordinator grant released before expiry.
 - [x] **LOCKSTEP** — Document the recurring status fields and the direct queue status command for use during an inbox outage.
 - Commit: REASONBRAID-REPAIR-2407 (leaf PEER-COLLAB.7.3.1.9.9.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.6.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2408 | Verify a reported checkpoint against its enrolled native pairing
+- Behavior: Enrolled listener health can verify the session digest, full Git commit and repository-relative resume path in a peer's handoff report. It checks the original committed nonempty file and worktree cleanliness, reads the pairing again, and returns the verified revision and resume blob with the same role binding. Existing health output remains available without the checkpoint options.
+- Limits: This is read-only checkpoint evidence for the warm checkout CLI. Required-check receipts, the outgoing peer's separate permission to exit, verified departure and new harness ownership remain with `PEER-COLLAB.7.3.1.2.6.3.6`. The live CLI and coordinator were unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing `rb mailbox listener health --expect-enrolled-session` could identify the enrolled session but the live binary rejected `--checkpoint-revision` before reading the worktree. The Git checkpoint and the pairing needed one consistent read through the checkout CLI.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo build --offline --locked --target-dir` for the private `reasonbraid-cli` binary exited 0 with one Cargo worker. The rebuilt `rb mailbox connect` and `rb mailbox listener health` verified a clean linked checkout and reported the exact `HEAD:MEMORY.md` blob from its loopback Pi enrollment. The CLI refused the previous revision, a different reported digest, a changed installed pairing, an untracked or modified file, an absent resume file, a directory and a parent path. Restoring the original pairing and checkout restored the same receipt.
+- [x] **NO REGRESSION** — `cargo test --offline --locked` for `reasonbraid-cli`, filtered to `host_connect_installs_a_pi_grant_for_only_the_exact_session`, passed one test in 9.12 seconds. The command retained the normal enrollment and wake behavior and refused checkpoint evidence from a different session digest. The disposable linked worktree and listener were removed, Git configuration was verified against its original values, and the exact grants released before expiry. `cargo fmt -p reasonbraid-cli -- --check` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the optional checkpoint flags, verified fields and handoff authority in the CLI and harness chapters.
+- Commit: REASONBRAID-REPAIR-2408 (leaf PEER-COLLAB.7.3.1.2.6.3.6.1).

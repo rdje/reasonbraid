@@ -268,8 +268,8 @@ pub(crate) fn load_mailbox(path: &std::path::Path) -> Result<StateFile, CliError
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) use unix::{
     mailbox_workspace_root, open_mailbox_worktree_input, read_mailbox_host_profile,
-    read_optional_mailbox_host_profile, require_ignored_mailbox_host_profile, MailboxRecord,
-    MailboxRecordReader, MailboxRecordScope,
+    read_optional_mailbox_host_profile, require_ignored_mailbox_host_profile,
+    verify_mailbox_checkpoint, MailboxRecord, MailboxRecordReader, MailboxRecordScope,
 };
 
 #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
@@ -455,6 +455,93 @@ mod unix {
             return Err(invalid(MAILBOX_WORKTREE_REQUIRED));
         }
         Ok(())
+    }
+
+    /// Check the caller's exact committed revision and return its resume blob.
+    pub(crate) fn verify_mailbox_checkpoint(
+        expected_revision: &str,
+        resume_pointer: &Path,
+    ) -> Result<String, CliError> {
+        if resume_pointer.as_os_str().is_empty()
+            || !resume_pointer
+                .components()
+                .all(|part| matches!(part, Component::Normal(_)))
+        {
+            return Err(invalid(
+                "The resume pointer must be relative to the worktree root.",
+            ));
+        }
+        let resume_pointer = resume_pointer
+            .to_str()
+            .ok_or_else(|| invalid("The resume pointer must be a UTF-8 path."))?;
+        let root = mailbox_workspace_root()?;
+        require_git_worktree(&root)?;
+        let inspect_git = |args: &[&str]| {
+            let result = worktree_git(&root)
+                .args([
+                    "--no-optional-locks",
+                    "--literal-pathspecs",
+                    "-c",
+                    "core.fsmonitor=false",
+                ])
+                .args(args)
+                .output()
+                .map_err(|error| failure("could not inspect the Git checkpoint", error))?;
+            if !result.status.success() {
+                return Err(invalid("Git could not inspect the handoff checkpoint."));
+            }
+            Ok(result.stdout)
+        };
+        let head = || inspect_git(&["rev-parse", "--verify", "HEAD"]);
+        let revision = head()?;
+        if revision.strip_suffix(b"\n") != Some(expected_revision.as_bytes()) {
+            return Err(invalid(
+                "The checkout no longer matches the reported full commit ID.",
+            ));
+        }
+        let entry = inspect_git(&["ls-tree", "-lz", expected_revision, "--", resume_pointer])?;
+        let resume_blob = std::str::from_utf8(&entry)
+            .ok()
+            .and_then(|entry| entry.strip_suffix('\0'))
+            .and_then(|entry| entry.split_once('\t'))
+            .filter(|(_, path)| *path == resume_pointer)
+            .and_then(|(metadata, _)| {
+                let mut fields = metadata.split_ascii_whitespace();
+                match (
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                    fields.next(),
+                ) {
+                    (Some("100644" | "100755"), Some("blob"), Some(blob), Some(size), None)
+                        if size.parse::<u64>().is_ok_and(|size| size > 0) =>
+                    {
+                        Some(blob.to_owned())
+                    }
+                    _ => None,
+                }
+            })
+            .ok_or_else(|| {
+                invalid("The exact commit must contain a nonempty regular resume file.")
+            })?;
+        if !inspect_git(&[
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=normal",
+            "--ignore-submodules=dirty",
+        ])?
+        .is_empty()
+        {
+            return Err(invalid("The worktree has uncommitted changes."));
+        }
+        if head()? != revision {
+            return Err(invalid(
+                "The committed revision changed while checking the handoff.",
+            ));
+        }
+        Ok(resume_blob)
     }
 
     fn require_ignored_state(root: &Path, relative: &Path) -> Result<(), CliError> {

@@ -1175,13 +1175,64 @@ pub fn run_listener_enrolled_health(
     selected_role: Option<&str>,
     explicit_server: bool,
 ) -> Result<String, CliError> {
-    use host_wake_expectation::Observation;
-
     let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
     let path = listener_path(cfg, &api, &role);
-    let observed = host_wake_expectation::observe(&path, &api, &role);
-    let mut health = listener_health(&path, &api, &role, observed.session())?;
-    let stable = if observed == host_wake_expectation::observe(&path, &api, &role) {
+    let health = enrolled_listener_health(&path, &api, &role)?;
+    Ok(format!("{health}\n"))
+}
+
+/// Verify worktree checkpoint evidence for the exact saved native pairing.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn run_listener_checkpoint_health(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    revision: &str,
+    resume_pointer: &std::path::Path,
+    session_digest: &str,
+) -> Result<String, CliError> {
+    let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
+    let path = listener_path(cfg, &api, &role);
+    let mut health = enrolled_listener_health(&path, &api, &role)?;
+    if health["enrollment_expectation"]["state"] != "verified"
+        || health["native_pairing"]["state"] != "matching"
+        || health["lifecycle"]["state"] != "clear"
+    {
+        return Err(CliError::state(
+            "Checkpoint verification requires the current enrolled native pairing.".into(),
+        ));
+    }
+    if health["enrollment_expectation"]["session_digest"].as_str() != Some(session_digest) {
+        return Err(CliError::state(
+            "The enrolled session differs from the session in the handoff report.".into(),
+        ));
+    }
+    let resume_blob = crate::state_store::verify_mailbox_checkpoint(revision, resume_pointer)?;
+    if enrolled_listener_health(&path, &api, &role)? != health {
+        return Err(CliError::state(
+            "The enrolled listener changed while checking the handoff checkpoint.".into(),
+        ));
+    }
+    health["handoff_checkpoint"] = json!({
+        "revision": revision,
+        "resume_pointer": resume_pointer,
+        "resume_blob": resume_blob,
+    });
+    Ok(format!("{health}\n"))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn enrolled_listener_health(
+    path: &std::path::Path,
+    api: &ApiClient,
+    role: &PrincipalRef,
+) -> Result<Value, CliError> {
+    use host_wake_expectation::Observation;
+
+    let observed = host_wake_expectation::observe(path, api, role);
+    let mut health = listener_health(path, api, role, observed.session())?;
+    let stable = if observed == host_wake_expectation::observe(path, api, role) {
         observed
     } else {
         health["lifecycle"] = json!({"state": "unverified"});
@@ -1191,7 +1242,7 @@ pub fn run_listener_enrolled_health(
         Observation::Unavailable
     };
     health["enrollment_expectation"] = stable.report();
-    Ok(format!("{health}\n"))
+    Ok(health)
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

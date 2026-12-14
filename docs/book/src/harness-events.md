@@ -1507,7 +1507,9 @@ confirmed Codex denial during a blocked wake, as described below.
 
 A planned allowance handoff will use an explicit readiness report from
 the outgoing peer, with its committed revision, clean worktree and
-durable resume pointer. The operator or an authorized ReasonBraid
+durable resume pointer. The checkout CLI can [verify the reported
+checkpoint against the saved pairing](cli.md#keep-a-mailbox-listener-running-with-recovery).
+The operator or an authorized ReasonBraid
 adapter can then request graceful exit. The next harness can take
 ownership after departure and listener release are verified.
 

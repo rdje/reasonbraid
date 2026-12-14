@@ -115,6 +115,32 @@ async fn assert_expected_native_pairing(
         health["native_pairing"],
         json!({"harness": harness, "state": "matching"})
     );
+
+    let replaced_session = "0".repeat(64);
+    let (ok, out, err) = rb_with_input(
+        fixture,
+        None,
+        &[
+            "mailbox",
+            "listener",
+            "health",
+            "--as",
+            alias,
+            "--expect-enrolled-session",
+            "--checkpoint-revision",
+            "0000000000000000000000000000000000000000",
+            "--checkpoint-resume",
+            "MEMORY.md",
+            "--checkpoint-session-digest",
+            &replaced_session,
+        ],
+        None,
+    )
+    .await;
+    assert!(
+        !ok && out.is_empty() && err.contains("session in the handoff report"),
+        "{out}: {err}"
+    );
 }
 
 async fn rb_with_input(

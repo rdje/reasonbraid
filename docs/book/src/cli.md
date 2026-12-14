@@ -1504,6 +1504,23 @@ with a session digest, `missing` when no authority has been saved, or
 comes from the authorized profile and the pairing observation comes from
 the installed listener binding.
 
+To check a peer's reported checkpoint, pass its session digest, full
+commit ID and committed resume file path from the worktree root.
+
+```bash
+rb mailbox listener health --as myproject-agent --expect-enrolled-session \
+  --checkpoint-revision "$REPORTED_HEAD" --checkpoint-resume MEMORY.md \
+  --checkpoint-session-digest "$REPORTED_SESSION_DIGEST"
+```
+
+The command verifies the saved native pairing and its current listener
+state, compares the full commit ID and checks Git cleanliness. It reports
+`handoff_checkpoint` with the revision, resume path and committed Git
+blob ID. A changed session or revision, a dirty checkout or a missing,
+empty or nonregular resume file fails the check. The command only reads evidence.
+Exit consent and required verification results belong to the separate
+handoff procedure.
+
 The optional `native_pairing` observation reports `matching`,
 `mismatched`, `missing` or `unavailable`. It includes the harness name
 and keeps the session identifier private. A worker change detected

@@ -52495,6 +52495,28 @@ silently promoted.
                     repository. It refused dirty and stale evidence and a
                     changed native session. The linked Pi pairing control
                     passed with the saved enrollment and normal wake path.
+                - ID: `PEER-COLLAB.7.3.1.2.6.3.6.2`
+                  Status: `done` — send the peer's verified readiness as an exact mailbox reply.
+                  Owner: engineering, REASONBRAID-REPAIR-2409 after clean `1736546ab`.
+                  Reproduction: the local checkpoint check returns evidence
+                    for a saved enrollment, and an ordinary reply delivers
+                    arbitrary text. Neither operation alone checks the
+                    outgoing checkpoint and the receiving operator together.
+                  Acceptance: require the exact checkpoint request message
+                    and its expected canonical operator sender. Verify the
+                    peer's current enrolled session digest, commit and resume
+                    blob immediately before sending a versioned readiness
+                    reply through the ordinary linked mailbox route. Keep the
+                    same reply identity on retry. Refuse a changed session,
+                    dirty worktree or different sender without posting a
+                    reply. Readiness provides checkpoint evidence. The
+                    operator still verifies it before using the separate
+                    exit-consent and departure procedure.
+                  Qualification: an isolated enrolled CLI sent one exact
+                    linked readiness reply and got its saved receipt back
+                    on retry. A different operator, a dirty worktree and a
+                    changed native session produced no send. The original
+                    listener state and ordinary reply behavior persisted.
             - ID: `PEER-COLLAB.7.3.1.2.6.5`
               Status: `active` — typed stop identified, peer read-back pending
               Owner: engineering, paired Codex error diagnosis.
@@ -59866,7 +59888,7 @@ silently promoted.
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |
-| 1checkpoint | `PEER-COLLAB.7.3.1.2.6.3.6` | `active` | The checkpoint evidence passes. Bind the outgoing peer's exact readiness and preserve the separate exit consent. |
+| 1checkpoint | `PEER-COLLAB.7.3.1.2.6.3.6` | `active` | Verified checkpoint evidence and its linked readiness reply. Verify the received reply and preserve the separate exit consent. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
 | 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
@@ -110161,3 +110183,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `cargo test --offline --locked` for `reasonbraid-cli`, filtered to `host_connect_installs_a_pi_grant_for_only_the_exact_session`, passed one test in 9.12 seconds. The command retained the normal enrollment and wake behavior and refused checkpoint evidence from a different session digest. The disposable linked worktree and listener were removed, Git configuration was verified against its original values, and the exact grants released before expiry. `cargo fmt -p reasonbraid-cli -- --check` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the optional checkpoint flags, verified fields and handoff authority in the CLI and harness chapters.
 - Commit: REASONBRAID-REPAIR-2408 (leaf PEER-COLLAB.7.3.1.2.6.3.6.1).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.6.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2409 | Deliver verified checkpoint readiness as a linked reply
+- Behavior: `rb mailbox listener handoff-ready` resolves the authenticated sender of the exact request and checks the expected operator role. The CLI then verifies the outgoing peer's current checkpoint and sends its binding, session digest and checkpoint values as one versioned linked reply. Repeating the same verified report keeps the reply identity.
+- Limits: The test used a rebuilt private CLI, a disposable linked worktree and a loopback mailbox. The operator's recheck, exit consent, required-check evidence and departure remain owned by `PEER-COLLAB.7.3.1.2.6.3.6`. The live CLI and coordinator were unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing checkpoint verifier only observed local evidence. The ordinary `run_reply` route already resolved the authentic sender and used a stable retry key for the body. The checkout could reuse that route after matching the operator and checking the local checkpoint.
+- [x] **ADDRESSED / FOCUSED CHECK** — The private `cargo build --offline --locked --target-dir` run passed. The rebuilt `rb mailbox listener handoff-ready` in the linked fixture sent one linked `reasonbraid.handoff.ready.v1` reply with the exact operator, role binding, session digest and Git resume blob. The retry returned the original message ID and exact request payload. A different operator, a changed session and a dirty worktree produced no readiness post.
+- [x] **NO REGRESSION** — `cargo test --offline --locked` for `reasonbraid-cli`, filtered to `mailbox_reply_resolves_the_original_sender_and_retries_the_exact_send`, passed one test in 0.96 seconds. Ordinary reply identity and sender scope held. In the linked fixture the listener’s observed state was unchanged before and after the replay. The worktree was removed, the original Git configuration was verified and the exact grant released. `cargo fmt -p reasonbraid-cli -- --check` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the peer's readiness command and the separate operator verification and exit procedure.
+- Commit: REASONBRAID-REPAIR-2409 (leaf PEER-COLLAB.7.3.1.2.6.3.6.2).

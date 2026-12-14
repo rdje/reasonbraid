@@ -1509,9 +1509,10 @@ A planned allowance handoff will use an explicit readiness report from
 the outgoing peer, with its committed revision, clean worktree and
 durable resume pointer. The checkout CLI can [verify the reported
 checkpoint against the saved pairing](cli.md#keep-a-mailbox-listener-running-with-recovery).
-The operator or an authorized ReasonBraid
-adapter can then request graceful exit. The next harness can take
-ownership after departure and listener release are verified.
+The outgoing peer can then send the verified checkpoint as a reply to
+the operator's request. The operator or an authorized ReasonBraid adapter
+requests graceful exit after the peer confirms permission. The next
+harness can take ownership after departure and listener release are verified.
 
 For coordination, the useful projection is a role and session identity, a
 state or outcome, and a timestamp or sequence. Text, reasoning, full tool

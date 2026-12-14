@@ -610,6 +610,23 @@ enum MailboxListenerCommand {
         #[arg(long, requires = "checkpoint_revision")]
         checkpoint_session_digest: Option<String>,
     },
+    /// Reply to the operator with verified checkpoint readiness as JSON.
+    HandoffReady {
+        /// Exact incoming checkpoint request message ID.
+        request_message: String,
+        /// The operator's expected canonical role ID.
+        #[arg(long)]
+        operator: reasonbraid_core::AgentRoleId,
+        /// Full Git commit ID of the reported checkpoint.
+        #[arg(long)]
+        revision: String,
+        /// Committed resume file relative to the worktree root.
+        #[arg(long)]
+        resume_pointer: std::path::PathBuf,
+        /// Digest of the outgoing session from enrolled listener health.
+        #[arg(long)]
+        session_digest: String,
+    },
     /// Resolve the canonical role and server for a reserved mailbox binding.
     ReminderTarget {
         /// Exact binding from the host's reservation.
@@ -2614,6 +2631,33 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     expect_native_session.as_ref(),
                 )
             }
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Mailbox(MailboxCommand::Listener {
+            as_,
+            command:
+                MailboxListenerCommand::HandoffReady {
+                    request_message,
+                    operator,
+                    revision,
+                    resume_pointer,
+                    session_digest,
+                },
+        }) => {
+            reasonbraid_cli::mailbox::run_listener_handoff_ready(
+                cfg,
+                &state,
+                as_.as_deref(),
+                explicit_server,
+                reasonbraid_cli::mailbox::HandoffReadyInput {
+                    request_message: &request_message,
+                    operator: &operator,
+                    revision: &revision,
+                    resume_pointer: &resume_pointer,
+                    session_digest: &session_digest,
+                },
+            )
+            .await
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Mailbox(MailboxCommand::Listener {

@@ -1521,6 +1521,23 @@ empty or nonregular resume file fails the check. The command only reads evidence
 Exit consent and required verification results belong to the separate
 handoff procedure.
 
+After the operator asks for a checkpoint, the outgoing peer can verify it
+again and return a linked readiness reply. Use the original message ID
+and the operator's canonical role ID.
+
+```bash
+rb mailbox listener handoff-ready "$CHECKPOINT_REQUEST_ID" --as myproject-agent \
+  --operator "$OPERATOR_ROLE_ID" --revision "$REPORTED_HEAD" \
+  --resume-pointer MEMORY.md --session-digest "$REPORTED_SESSION_DIGEST"
+```
+
+The command resolves the sender of the exact request, checks the local
+checkpoint, then sends a `reasonbraid.handoff.ready.v1` reply containing
+the verified mailbox binding, session digest and checkpoint. It returns
+the mailbox receipt as JSON. Retrying the same report keeps the reply's
+identity. The operator rechecks the evidence against the current worktree
+and enrolled session. Confirm exit permission separately.
+
 The optional `native_pairing` observation reports `matching`,
 `mismatched`, `missing` or `unavailable`. It includes the harness name
 and keeps the session identifier private. A worker change detected

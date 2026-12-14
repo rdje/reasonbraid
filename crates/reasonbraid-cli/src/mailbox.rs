@@ -1193,8 +1193,22 @@ pub fn run_listener_checkpoint_health(
     session_digest: &str,
 ) -> Result<String, CliError> {
     let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
-    let path = listener_path(cfg, &api, &role);
-    let mut health = enrolled_listener_health(&path, &api, &role)?;
+    let health =
+        checkpoint_listener_health(cfg, &api, &role, revision, resume_pointer, session_digest)?;
+    Ok(format!("{health}\n"))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn checkpoint_listener_health(
+    cfg: &Config,
+    api: &ApiClient,
+    role: &PrincipalRef,
+    revision: &str,
+    resume_pointer: &std::path::Path,
+    session_digest: &str,
+) -> Result<Value, CliError> {
+    let path = listener_path(cfg, api, role);
+    let mut health = enrolled_listener_health(&path, api, role)?;
     if health["enrollment_expectation"]["state"] != "verified"
         || health["native_pairing"]["state"] != "matching"
         || health["lifecycle"]["state"] != "clear"
@@ -1209,7 +1223,7 @@ pub fn run_listener_checkpoint_health(
         ));
     }
     let resume_blob = crate::state_store::verify_mailbox_checkpoint(revision, resume_pointer)?;
-    if enrolled_listener_health(&path, &api, &role)? != health {
+    if enrolled_listener_health(&path, api, role)? != health {
         return Err(CliError::state(
             "The enrolled listener changed while checking the handoff checkpoint.".into(),
         ));
@@ -1219,7 +1233,7 @@ pub fn run_listener_checkpoint_health(
         "resume_pointer": resume_pointer,
         "resume_blob": resume_blob,
     });
-    Ok(format!("{health}\n"))
+    Ok(health)
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -2998,6 +3012,53 @@ pub struct ReplyInput<'a> {
     pub idempotency_key: Option<&'a str>,
 }
 
+/// A report of checkpoint readiness in response to an operator's exact request.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub struct HandoffReadyInput<'a> {
+    pub request_message: &'a str,
+    pub operator: &'a AgentRoleId,
+    pub revision: &'a str,
+    pub resume_pointer: &'a std::path::Path,
+    pub session_digest: &'a str,
+}
+
+/// Verify local checkpoint evidence and send it as a linked reply to the operator.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub async fn run_listener_handoff_ready(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    input: HandoffReadyInput<'_>,
+) -> Result<String, CliError> {
+    let original = message_reference(input.request_message)?;
+    let (api, role) = verified_listener_role(cfg, state, selected_role, explicit_server)?;
+    let recipient = resolve_reply_recipient(&api, &role, &original).await?;
+    if &recipient != input.operator {
+        return Err(CliError::state(
+            "The original checkpoint request came from a different operator role.".into(),
+        ));
+    }
+    let health = checkpoint_listener_health(
+        cfg,
+        &api,
+        &role,
+        input.revision,
+        input.resume_pointer,
+        input.session_digest,
+    )?;
+    let body = json!({
+        "type": "reasonbraid.handoff.ready.v1",
+        "mailbox_binding": health["binding"],
+        "session_digest": input.session_digest,
+        "checkpoint": health["handoff_checkpoint"],
+    });
+    let body = message_body(Some(&body.to_string()))?;
+    let (receipt, replayed) =
+        post_linked_reply(&api, &role, &original, &recipient, &body, None).await?;
+    format_sent(&receipt, replayed, "Checkpoint readiness", true)
+}
+
 fn repeatable_reply_key(
     role: &str,
     message: &MailboxMessageRef,
@@ -3029,7 +3090,25 @@ pub async fn run_reply(
         check_send_key(key)?;
     }
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
-    let endpoint = message_endpoint(&api, &original, "reply-target")?;
+    let recipient = resolve_reply_recipient(&api, &role, &original).await?;
+    let (receipt, replayed) = post_linked_reply(
+        &api,
+        &role,
+        &original,
+        &recipient,
+        &body,
+        input.idempotency_key,
+    )
+    .await?;
+    format_sent(&receipt, replayed, "Reply", json_out)
+}
+
+async fn resolve_reply_recipient(
+    api: &ApiClient,
+    role: &PrincipalRef,
+    original: &MailboxMessageRef,
+) -> Result<AgentRoleId, CliError> {
+    let endpoint = message_endpoint(api, original, "reply-target")?;
     let target = api
         .parse(
             api.http
@@ -3047,22 +3126,31 @@ pub async fn run_reply(
     let sender = target["sender_id"]
         .as_str()
         .ok_or_else(|| CliError::Malformed("the reply target has no sender".into()))?;
-    let recipient = sender.parse::<AgentRoleId>().map_err(|_| CliError::usage(
+    sender.parse::<AgentRoleId>().map_err(|_| CliError::usage(
         "Replies are delivered to enrolled agent mailboxes. The original sender has no agent mailbox.".into(),
-    ))?.to_string();
-    let key = input
-        .idempotency_key
+    ))
+}
+
+async fn post_linked_reply(
+    api: &ApiClient,
+    role: &PrincipalRef,
+    original: &MailboxMessageRef,
+    recipient: &AgentRoleId,
+    body: &MailboxBody,
+    idempotency_key: Option<&str>,
+) -> Result<(Value, bool), CliError> {
+    let recipient = recipient.to_string();
+    let key = idempotency_key
         .map(str::to_owned)
-        .unwrap_or_else(|| repeatable_reply_key(&role.id, &original, &recipient, &body));
+        .unwrap_or_else(|| repeatable_reply_key(&role.id, original, &recipient, body));
     let message = OutgoingMessage {
         recipient_role: &recipient,
         kind: "reply",
-        body: &body,
-        reply_to: Some(&original),
+        body,
+        reply_to: Some(original),
         idempotency_key: &key,
     };
-    let (receipt, replayed) = post_message(&api, &role, &message).await?;
-    format_sent(&receipt, replayed, "Reply", json_out)
+    post_message(api, role, &message).await
 }
 
 fn format_inbox(response: serde_json::Value, json_out: bool) -> Result<String, CliError> {

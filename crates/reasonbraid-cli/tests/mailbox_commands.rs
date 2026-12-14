@@ -10187,6 +10187,37 @@ async fn mailbox_reply_resolves_the_original_sender_and_retries_the_exact_send()
     assert_eq!(seen[5].1["idempotency_key"], "another-reply");
     assert_eq!(seen[6].1, json!(["target", "msg_from_human"]));
     drop(seen);
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        let (ok, out, err) = rb_with_input(
+            &fixture,
+            None,
+            &[
+                "mailbox",
+                "listener",
+                "handoff-ready",
+                original,
+                "--operator",
+                &role,
+                "--revision",
+                &"0".repeat(40),
+                "--resume-pointer",
+                "MEMORY.md",
+                "--session-digest",
+                &"0".repeat(64),
+            ],
+            None,
+        )
+        .await;
+        assert!(
+            !ok && out.is_empty() && err.contains("different operator role"),
+            "{out}: {err}"
+        );
+        let seen = requests.lock().await;
+        assert_eq!(seen.len(), 8);
+        assert_eq!(seen[7], (role.clone(), json!(["target", original])));
+    }
     server.abort();
     let _ = server.await;
 }

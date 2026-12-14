@@ -54,7 +54,7 @@ use reasonbraid_core::{
 use serde::Serialize;
 use serde_json::Value;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
-use sqlx::SqlitePool;
+use sqlx::{Executor, Sqlite, SqlitePool};
 use uuid::Uuid;
 
 mod adapter_dispatch;
@@ -286,7 +286,7 @@ pub struct ResultEvent {
 }
 
 /// One attempt row as the inspection surfaces see it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, sqlx::FromRow)]
 pub struct AttemptSummary {
     pub attempt_id: String,
     pub operation_id: String,
@@ -297,12 +297,19 @@ pub struct AttemptSummary {
 }
 
 /// One row of an attempt's before/after boundary ledger.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, sqlx::FromRow)]
 pub struct TransitionRow {
     pub seq: i64,
     pub from_status: String,
     pub to_status: String,
     pub at: String,
+}
+
+/// A provider attempt and its boundary history at the same journal snapshot.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AttemptInspection {
+    pub attempt: AttemptSummary,
+    pub transitions: Vec<TransitionRow>,
 }
 
 /// One outgoing event (with its body, so a pending event can be re-emitted after a
@@ -1183,28 +1190,26 @@ impl Journal {
     /// One attempt row by id, in any status (the supervisor's tests and operators use
     /// it to see the attached provider handle on a TERMINAL attempt).
     pub async fn attempt_summary(&self, attempt_id: &str) -> Result<AttemptSummary, JournalError> {
-        let (attempt_id, operation_id, status, provider_request_id, evidence, updated_at) =
-            sqlx::query_as::<_, (String, String, String, Option<String>, Option<String>, String)>(
-                "SELECT attempt_id, operation_id, status, provider_request_id, evidence, updated_at \
-                 FROM attempts WHERE attempt_id = ?",
-            )
-            .bind(attempt_id)
-            .fetch_one(&self.pool)
-            .await
-            .map_err(|e| match e {
-                sqlx::Error::RowNotFound => JournalError::NotFound {
-                    what: "attempt",
-                    id: attempt_id.to_string(),
-                },
-                other => JournalError::Sql(other),
-            })?;
-        Ok(AttemptSummary {
-            attempt_id,
-            operation_id,
-            status,
-            provider_request_id,
-            evidence,
-            updated_at,
+        Self::read_attempt_summary(&self.pool, attempt_id).await
+    }
+
+    async fn read_attempt_summary<'e>(
+        executor: impl Executor<'e, Database = Sqlite>,
+        attempt_id: &str,
+    ) -> Result<AttemptSummary, JournalError> {
+        sqlx::query_as(
+            "SELECT attempt_id, operation_id, status, provider_request_id, evidence, updated_at \
+             FROM attempts WHERE attempt_id = ?",
+        )
+        .bind(attempt_id)
+        .fetch_one(executor)
+        .await
+        .map_err(|error| match error {
+            sqlx::Error::RowNotFound => JournalError::NotFound {
+                what: "attempt",
+                id: attempt_id.to_string(),
+            },
+            other => JournalError::Sql(other),
         })
     }
 
@@ -1213,22 +1218,54 @@ impl Journal {
         &self,
         attempt_id: &str,
     ) -> Result<Vec<TransitionRow>, JournalError> {
-        let rows = sqlx::query_as::<_, (i64, String, String, String)>(
+        Self::read_attempt_history(&self.pool, attempt_id).await
+    }
+
+    async fn read_attempt_history<'e>(
+        executor: impl Executor<'e, Database = Sqlite>,
+        attempt_id: &str,
+    ) -> Result<Vec<TransitionRow>, JournalError> {
+        Ok(sqlx::query_as(
             "SELECT seq, from_status, to_status, at FROM attempt_transitions \
              WHERE attempt_id = ? ORDER BY seq",
         )
         .bind(attempt_id)
-        .fetch_all(&self.pool)
-        .await?;
-        Ok(rows
-            .into_iter()
-            .map(|(seq, from_status, to_status, at)| TransitionRow {
-                seq,
-                from_status,
-                to_status,
-                at,
-            })
-            .collect())
+        .fetch_all(executor)
+        .await?)
+    }
+
+    /// Read one attempt in any state with its history from the same snapshot.
+    pub async fn inspect_attempt(
+        &self,
+        attempt_id: &str,
+    ) -> Result<AttemptInspection, JournalError> {
+        let mut snapshot = self.pool.begin().await?;
+        let attempt = Self::read_attempt_summary(&mut *snapshot, attempt_id).await?;
+        let transitions = Self::read_attempt_history(&mut *snapshot, attempt_id).await?;
+        snapshot.commit().await?;
+        Ok(AttemptInspection {
+            attempt,
+            transitions,
+        })
+    }
+
+    /// Read the ambiguous-attempt listing and its histories in one snapshot.
+    pub async fn inspect_ambiguous_attempts(&self) -> Result<Vec<AttemptInspection>, JournalError> {
+        let mut snapshot = self.pool.begin().await?;
+        let attempts =
+            Self::read_attempts_where(&mut *snapshot, "status = 'outcome_unknown'", "updated_at")
+                .await?;
+        let mut inspections = Vec::with_capacity(attempts.len());
+        for attempt in attempts {
+            let transitions =
+                Self::read_attempt_history(&mut *snapshot, &attempt.attempt_id).await?;
+            inspections.push(AttemptInspection {
+                attempt,
+                transitions,
+            });
+        }
+        snapshot.commit().await?;
+        Ok(inspections)
     }
 
     /// Outgoing events the server has not acknowledged yet, with their bodies — the
@@ -1568,38 +1605,19 @@ impl Journal {
         where_clause: &str,
         order_by: &str,
     ) -> Result<Vec<AttemptSummary>, JournalError> {
+        Self::read_attempts_where(&self.pool, where_clause, order_by).await
+    }
+
+    async fn read_attempts_where<'e>(
+        executor: impl Executor<'e, Database = Sqlite>,
+        where_clause: &str,
+        order_by: &str,
+    ) -> Result<Vec<AttemptSummary>, JournalError> {
         let sql = format!(
             "SELECT attempt_id, operation_id, status, provider_request_id, evidence, updated_at \
              FROM attempts WHERE {where_clause} ORDER BY {order_by}"
         );
-        let rows = sqlx::query_as::<
-            _,
-            (
-                String,
-                String,
-                String,
-                Option<String>,
-                Option<String>,
-                String,
-            ),
-        >(&sql)
-        .fetch_all(&self.pool)
-        .await?;
-        Ok(rows
-            .into_iter()
-            .map(
-                |(attempt_id, operation_id, status, provider_request_id, evidence, updated_at)| {
-                    AttemptSummary {
-                        attempt_id,
-                        operation_id,
-                        status,
-                        provider_request_id,
-                        evidence,
-                        updated_at,
-                    }
-                },
-            )
-            .collect())
+        Ok(sqlx::query_as(&sql).fetch_all(executor).await?)
     }
 
     /// Every attempt of one operation, oldest first — the inspection surface the

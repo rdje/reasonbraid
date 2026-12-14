@@ -8,6 +8,7 @@
 //! - `pending`   — in-flight attempts (prepared/dispatched) and events awaiting ack.
 //! - `ambiguous` — `outcome_unknown` attempts awaiting proof or adjudication, with
 //!   their before/after boundary history.
+//! - `attempt`   — one provider attempt in any state with its boundary history.
 //! - `events`    — every event the node emitted (original ids + payloads), the
 //!   duplicate-transport evidence surface (`PHASE-0.6.2`).
 
@@ -15,7 +16,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use reasonbraid_node::{Journal, JournalError};
+use reasonbraid_node::{AttemptInspection, Journal, JournalError};
 
 #[derive(Parser)]
 #[command(
@@ -54,6 +55,17 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// One provider attempt, including its terminal state and recorded evidence.
+    Attempt {
+        /// Path to the node journal file.
+        path: PathBuf,
+        /// The attempt to read.
+        #[arg(long)]
+        attempt_id: String,
+        /// Emit machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Every event the node emitted (acknowledged or not), with its original ids —
     /// the duplicate-transport evidence surface (`PHASE-0.6.2`).
     Events {
@@ -85,6 +97,11 @@ async fn run(cli: Cli) -> Result<(), JournalError> {
         Cmd::Inspect { path, json } => inspect(&path, json).await,
         Cmd::Pending { path, json } => pending(&path, json).await,
         Cmd::Ambiguous { path, json } => ambiguous(&path, json).await,
+        Cmd::Attempt {
+            path,
+            attempt_id,
+            json,
+        } => attempt(&path, &attempt_id, json).await,
         Cmd::Events {
             path,
             json,
@@ -211,36 +228,49 @@ async fn events(path: &PathBuf, json: bool, event_id: Option<&str>) -> Result<()
 
 async fn ambiguous(path: &PathBuf, json: bool) -> Result<(), JournalError> {
     let journal = Journal::open_readonly(path).await?;
-    let attempts = journal.ambiguous_attempts().await?;
+    let attempts = journal.inspect_ambiguous_attempts().await?;
 
     if json {
-        let mut enriched = Vec::new();
-        for a in &attempts {
-            let history = journal.attempt_history(&a.attempt_id).await?;
-            enriched.push(serde_json::json!({
-                "attempt": a,
-                "transitions": history,
-            }));
-        }
-        println!("{}", serde_json::json!({ "attempts": enriched }));
+        println!("{}", serde_json::json!({ "attempts": attempts }));
         return Ok(());
     }
 
     println!("ambiguous attempts: {}", attempts.len());
-    for a in &attempts {
-        println!(
-            "  {}  outcome_unknown  op {}  updated_at={}",
-            a.attempt_id, a.operation_id, a.updated_at
-        );
-        if let Some(provider) = &a.provider_request_id {
-            println!("    provider_request_id={provider}");
-        }
-        if let Some(evidence) = &a.evidence {
-            println!("    evidence={evidence}");
-        }
-        for t in journal.attempt_history(&a.attempt_id).await? {
-            println!("    {} -> {}  (at {})", t.from_status, t.to_status, t.at);
-        }
+    for inspection in &attempts {
+        print_attempt(inspection);
     }
     Ok(())
+}
+
+async fn attempt(path: &PathBuf, attempt_id: &str, json: bool) -> Result<(), JournalError> {
+    let journal = Journal::open_readonly(path).await?;
+    let inspection = journal.inspect_attempt(attempt_id).await?;
+
+    if json {
+        println!("{}", serde_json::json!(inspection));
+    } else {
+        println!("attempt:");
+        print_attempt(&inspection);
+    }
+    Ok(())
+}
+
+fn print_attempt(inspection: &AttemptInspection) {
+    let attempt = &inspection.attempt;
+    println!(
+        "  {}  {}  op {}  updated_at={}",
+        attempt.attempt_id, attempt.status, attempt.operation_id, attempt.updated_at
+    );
+    if let Some(provider) = &attempt.provider_request_id {
+        println!("    provider_request_id={provider}");
+    }
+    if let Some(evidence) = &attempt.evidence {
+        println!("    evidence={evidence}");
+    }
+    for transition in &inspection.transitions {
+        println!(
+            "    {} -> {}  (at {})",
+            transition.from_status, transition.to_status, transition.at
+        );
+    }
 }

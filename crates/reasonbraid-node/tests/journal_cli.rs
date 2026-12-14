@@ -10,7 +10,7 @@ use std::process::Command;
 
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::UtcTimestamp;
-use reasonbraid_node::{CommandInput, Journal};
+use reasonbraid_node::{CommandInput, Journal, ProvenStatus};
 use serde_json::{json, Value};
 
 const BIN: &str = env!("CARGO_BIN_EXE_rb-journal");
@@ -307,6 +307,79 @@ async fn ambiguous_lists_with_boundary_history() {
     assert_eq!(transitions[1]["to_status"], "outcome_unknown");
 }
 
+#[tokio::test]
+async fn exact_attempt_reads_terminal_evidence_and_history_without_writing() {
+    let fixture = journal_fixture("cli-exact-attempt");
+    let path = fixture.join("node.db");
+    seed_rich_journal(&path).await;
+    let proof = json!({"reason": "provider audit shows no request"});
+    let journal = Journal::open(&path).await.unwrap();
+    journal
+        .prove_result(
+            "patt_ambiguous",
+            ProvenStatus::FailedKnown,
+            None,
+            Some(&proof),
+            now(),
+        )
+        .await
+        .unwrap();
+    drop(journal);
+
+    let before = std::fs::read(&path).unwrap();
+    let run = |cmd, options: &[&str]| {
+        Command::new(BIN)
+            .arg(cmd)
+            .arg(&path)
+            .args(options)
+            .output()
+            .unwrap()
+    };
+
+    let out = run("attempt", &["--attempt-id", "patt_ambiguous", "--json"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report["attempt"]["attempt_id"], "patt_ambiguous");
+    assert_eq!(report["attempt"]["status"], "failed_known");
+    assert_eq!(report["attempt"]["provider_request_id"], "prv_ambiguous");
+    assert_eq!(
+        serde_json::from_str::<Value>(report["attempt"]["evidence"].as_str().unwrap()).unwrap(),
+        proof
+    );
+    let transitions = report["transitions"].as_array().unwrap();
+    assert_eq!(transitions.len(), 3);
+    assert_eq!(transitions[0]["from_status"], "prepared");
+    assert_eq!(transitions[2]["from_status"], "outcome_unknown");
+    assert_eq!(transitions[2]["to_status"], "failed_known");
+
+    let out = run("attempt", &["--attempt-id", "patt_ambiguous"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("patt_ambiguous  failed_known"));
+    assert!(text.contains("outcome_unknown -> failed_known"));
+
+    let out = run("ambiguous", &["--json"]);
+    assert!(out.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&out.stdout).unwrap(),
+        json!({"attempts": []})
+    );
+
+    let out = run("attempt", &["--attempt-id", "patt_missing", "--json"]);
+    assert!(!out.status.success());
+    assert!(out.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("attempt `patt_missing` not found"));
+    assert_eq!(before, std::fs::read(&path).unwrap());
+}
+
 /// The CLI is read-only in practice: every inspection leaves the journal file
 /// byte-identical (the handle is `SQLITE_OPEN_READONLY`), so operators can never
 /// damage the journal by looking at it.
@@ -362,6 +435,37 @@ async fn cli_runs_beside_a_live_writer() {
     assert!(
         stdout.contains("attempts: prepared=0 dispatched=1"),
         "{stdout}"
+    );
+
+    let exact = Command::new(BIN)
+        .arg("attempt")
+        .arg(&path)
+        .args(["--attempt-id", "patt_ambiguous", "--json"])
+        .output()
+        .unwrap();
+    assert!(
+        exact.status.success(),
+        "{}",
+        String::from_utf8_lossy(&exact.stderr)
+    );
+    let exact: Value = serde_json::from_slice(&exact.stdout).unwrap();
+    assert_eq!(exact["attempt"]["status"], "outcome_unknown");
+    assert_eq!(exact["transitions"][1]["to_status"], "outcome_unknown");
+
+    let ambiguous = Command::new(BIN)
+        .arg("ambiguous")
+        .arg(&path)
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert!(
+        ambiguous.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ambiguous.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&ambiguous.stdout).unwrap(),
+        json!({"attempts": [exact]})
     );
     drop(journal);
 }

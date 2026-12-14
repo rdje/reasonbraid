@@ -109,6 +109,7 @@ pub use guest_task::{
     MAX_TASK_SUBJECT_BYTES,
 };
 pub use identity::{decode_identity_hex, load_workload_identity, persist_workload_identity};
+pub use journal::AttemptInspection;
 pub use journal::{
     AttemptSummary, ClockCorrection, CommandInput, CommandRecorded, EventSummary,
     HostBudgetClosure, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent,

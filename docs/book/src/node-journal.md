@@ -1945,6 +1945,19 @@ The boundary history is the evidence an operator needs to decide between a
 status lookup (proof) and adjudication. Both list views also support `--json`
 for scripting.
 
+Use the attempt ID to inspect a recorded verdict after the attempt leaves the
+ambiguous list. `rb-journal attempt` reads the provider handle, current state,
+stored evidence and ordered transitions for that attempt.
+
+```bash
+rb-journal attempt node.db --attempt-id patt_... --json
+```
+
+The JSON response contains `attempt` and `transitions`. The `attempt` and
+`ambiguous` views read their states and histories from a single SQLite
+snapshot, including when a node is writing to the journal. An unknown attempt
+ID exits with an error.
+
 Use `rb-journal events` to inspect outgoing events, including acknowledged
 events. When a delivery or reconciliation record names an original event,
 look up that event directly by ID.

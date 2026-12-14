@@ -213,6 +213,22 @@ that constrain Phase 1. Phase 0 does not implement the product.
     bound refused `PEER-COLLAB.md` and accepted this journal task. The source
     review covers the exact CLI and fixture changes under this unit.
 
+- ID: `PHASE-0.3.1.2`
+  Status: `done` — read an exact provider attempt and its boundary history.
+  Owner: engineering, REASONBRAID-REPAIR-2394 after clean `0ab73923b`.
+  Reproduction: when the node applies a verdict, the attempt no longer
+    appears under `rb-journal ambiguous`. A local operator cannot confirm
+    the recorded terminal outcome by ID through the CLI. The ambiguous view
+    also reads the summaries and histories in separate SQLite snapshots.
+  Acceptance: expose `rb-journal attempt --attempt-id` with the exact current
+    state, evidence and transition history, including terminal attempts.
+    Read the state and history together in one read-only SQLite snapshot.
+    Keep the ambiguous view's format and use a single snapshot there too.
+    Verify local terminal data, a missing ID and byte-identical inspection.
+  Verification: all eight real journal CLI tests passed, including terminal
+    evidence and transitions, a missing attempt, current ambiguous listing,
+    read-only preservation, and coexistence with a live writer.
+
 - ID: `PHASE-0.3.2`
   Status: `done`
   Goal: outbound node channel with cursor resume and reconciliation handshake
@@ -1342,3 +1358,16 @@ temp-dir rename — no behavior change. All other touched files are non-code.
 - [x] **PREMISE REVIEW** — Review the exact CLI and fixture inputs under this bounded task owner. Both use the existing journal lookup and output paths.
 - [x] **LOCKSTEP** — Document the exact-ID option and its JSON output in the node journal chapter.
 - Commit: REASONBRAID-REPAIR-2386 (leaf PHASE-0.6.2.1).
+
+## Change record — PHASE-0.3.1.2
+
+- Change record: 2026-12-13 | REASONBRAID-REPAIR-2394 | Read an exact provider attempt and its boundary history
+- Behavior: `rb-journal attempt --attempt-id` returns the attempt and its transition ledger, including a recorded terminal outcome. Both exact and ambiguous inspection use one read-only SQLite snapshot per command.
+- Limits: This adds no schema change and exercises no live provider call, server adjudication or network reconciliation.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The CLI could only inspect attempt boundaries from the ambiguous list, which omits terminal attempts. Separate summary and history queries could observe different states across a concurrent write.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --test journal_cli` passed all eight tests. The initial compile exposed two other uses of the list query in recovery. Their existing method interface was preserved before retrying.
+- [x] **NO REGRESSION** — The real CLI returns the terminal `failed_known` outcome with original provider ID, evidence and ordered transitions. It refuses a missing attempt, leaves the database byte-identical and matches the exact and ambiguous views with a writer connection open.
+- [x] **PREMISE REVIEW** — Review the exact four source inputs. The SQL selections and the recovery query interface are preserved. The new transaction only reads the journal and ends before rendering. The mailbox build refused an unstaged review policy during the last test preparation. Restore the current policy for the test and author the scoped review after the final pass. No mutation or new runtime admission follows.
+- [x] **LOCKSTEP** — Document exact attempt lookup, terminal records, and snapshot behavior in the node journal chapter.
+- Commit: REASONBRAID-REPAIR-2394 (leaf PHASE-0.3.1.2).

@@ -2,6 +2,7 @@
 """Keep one checkout server and its child process group under the retained launcher."""
 
 import argparse
+from contextlib import contextmanager
 import os
 from select import select
 import signal
@@ -27,11 +28,11 @@ def group_present(server):
     return True
 
 
-def settle_group(server):
+def settle_group(server, *, graceful_seconds=5):
     if server.poll() is None:
         try:
             server.terminate()
-            server.wait(timeout=5)
+            server.wait(timeout=graceful_seconds)
         except (ProcessLookupError, subprocess.TimeoutExpired):
             pass
     for signum, seconds in STOP_STAGES:
@@ -51,27 +52,43 @@ def settle_group(server):
     return not group_present(server)
 
 
-def run(owner, command):
+@contextmanager
+def observe_owner(owner):
     stopping = False
 
     def request_stop(_signum, _frame):
         nonlocal stopping
         stopping = True
 
-    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-        signal.signal(signum, request_stop)
-
-    pipe = os.open(owner, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    handlers = {signum: signal.signal(signum, request_stop) for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
     try:
-        if not stat.S_ISFIFO(os.fstat(pipe).st_mode):
-            raise ValueError("The retained launcher's lifetime endpoint is not a FIFO.")
-        if stopping or select([pipe], [], [], 0)[0]:
+        pipe = os.open(owner, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            if not stat.S_ISFIFO(os.fstat(pipe).st_mode):
+                raise ValueError("The retained launcher's lifetime endpoint is not a FIFO.")
+
+            def owner_stopped(timeout=0):
+                if stopping:
+                    return True
+                readable, _, _ = select([pipe], [], [], timeout)
+                return stopping or bool(readable)
+
+            yield owner_stopped
+        finally:
+            os.close(pipe)
+    finally:
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
+
+
+def run(owner, command):
+    with observe_owner(owner) as owner_stopped:
+        if owner_stopped():
             return 0
         server = subprocess.Popen(command, start_new_session=True)
         try:
-            while server.poll() is None and not stopping:
-                if select([pipe], [], [], 0.1)[0]:
-                    break
+            while server.poll() is None and not owner_stopped(0.1):
+                pass
             status = server.poll()
         finally:
             drained = settle_group(server)
@@ -83,8 +100,6 @@ def run(owner, command):
         if status < 0:
             return 128 - status
         return 1 if status == UNVERIFIED_SHUTDOWN else status
-    finally:
-        os.close(pipe)
 
 
 def main():

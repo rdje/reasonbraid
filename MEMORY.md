@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2437` — reap the retained checkout server's exact process group when its root exits.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.2` (`pending`, bind the remaining RB services and supervisors to the root lifetime).
-- next_action: Keep PGEN's follow-up grant `0318772f-427d-4aff-b9fd-808776150a1d` monitored through release and its final commit grant. Bind each remaining RB service and supervisor to the exact local root, with native agent processes outside shutdown. The verified queued-exit rollout remains in `.7.2.14.4.3.1.2.3`.
+- latest_commit: `REASONBRAID-REPAIR-2438` — run the prepared host app's configured jobs under the retained local root.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.2.2` (`pending`, bind fleet-started mailbox supervisors to their exact watcher).
+- next_action: Own fleet-started listeners through watcher exit while preserving native agents. PGEN's grant `8585cb44-f5ea-49b2-93fd-cd7ecef4b08c` released after passing equivalence and finding a new regex duality signature. Await its disposition and grant the smallest remaining handoff window. The verified queued-exit rollout remains in `.7.2.14.4.3.1.2.3`.

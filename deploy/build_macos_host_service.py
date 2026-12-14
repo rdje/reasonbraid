@@ -2,6 +2,7 @@
 """Prepare a local ReasonBraid Host bundle without registering a login item."""
 
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -174,8 +175,8 @@ def build(args, worktree, mailbox, named_watcher, named_fleet):
             "labels": labels, "state": "prepared"}
 
 
-def reuse_prepared(args, worktree, mailbox, named_watcher, named_fleet):
-    relative = args.reuse_prepared
+@contextmanager
+def open_prepared_bundle(relative, worktree):
     if (relative.parent.parent != Path("target") or not relative.parent.name.startswith("reasonbraid-host-service.")
             or relative.name != APP_NAME):
         raise ValueError("Use the original checkout-relative bundle path from preparation.")
@@ -185,11 +186,16 @@ def reuse_prepared(args, worktree, mailbox, named_watcher, named_fleet):
     with root.walk(relative.parent.as_posix(), private=True) as parent:
         fd = os.open(APP_NAME, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent.fd)
         with Directory(fd, parent.device, relative.as_posix(), private=True) as bundle:
-            bundle_id, labels = verify_prepared(args, worktree, mailbox, named_watcher, named_fleet, app, bundle)
+            yield app, bundle
             current = os.stat(APP_NAME, dir_fd=parent.fd, follow_symlinks=False)
             if not parent.still_named_by(root) or not os.path.samestat(bundle.check(), current):
                 raise ValueError("The original prepared app changed during verification.")
-    return {"bundle": relative.as_posix(), "bundle_id": bundle_id, "labels": labels, "state": "prepared"}
+
+
+def reuse_prepared(args, worktree, mailbox, named_watcher, named_fleet):
+    with open_prepared_bundle(args.reuse_prepared, worktree) as (app, bundle):
+        bundle_id, labels = verify_prepared(args, worktree, mailbox, named_watcher, named_fleet, app, bundle)
+    return {"bundle": args.reuse_prepared.as_posix(), "bundle_id": bundle_id, "labels": labels, "state": "prepared"}
 
 
 def verify_prepared(args, worktree, mailbox, named_watcher, named_fleet, app, bundle):

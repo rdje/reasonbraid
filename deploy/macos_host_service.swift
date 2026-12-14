@@ -5,9 +5,9 @@ import Security
 import ServiceManagement
 
 private let bundleIDPrefix = "org.reasonbraid.host-service"
-private let controlUsage = "Use status, health, register, or unregister with the service name when needed."
+private let controlUsage = "Use status, health, register, unregister, or local-services."
 
-private enum HostService: String {
+private enum HostService: String, CaseIterable {
     case pressure
     case dispatcher
     case watcher
@@ -28,14 +28,16 @@ private enum HostService: String {
         return SMAppService.agent(plistName: "\(launchdLabel).plist")
     }
 
-    func requireConfiguration() {
-        let configured: Bool
+    var configured: Bool {
         switch self {
-        case .pressure: configured = configuration.queue != nil
-        case .dispatcher: configured = configuration.dispatcherArguments != nil
-        case .watcher: configured = configuration.watcherArguments != nil
-        case .fleet: configured = configuration.fleetArguments != nil
+        case .pressure: return configuration.queue != nil
+        case .dispatcher: return configuration.dispatcherArguments != nil
+        case .watcher: return configuration.watcherArguments != nil
+        case .fleet: return configuration.fleetArguments != nil
         }
+    }
+
+    func requireConfiguration() {
         guard configured else {
             fail("This ReasonBraid Host bundle has no configured \(rawValue) service.")
         }
@@ -323,6 +325,23 @@ private func runControl(_ verb: String, for service: HostService) {
     }
 }
 
+private func reportLocalServices() {
+    let services = HostService.allCases.filter { $0.configured }
+    for service in services {
+        guard ApprovalChange.unregister.isComplete(service.agent.status) else {
+            fail("Unregister the prepared \(service.rawValue) login job before starting it under the local launcher.")
+        }
+        waitForDeparture(service)
+        switch service {
+        case .pressure: _ = inspectService(.pressure, option: "--verify-queue")
+        case .dispatcher, .watcher, .fleet: _ = inspectService(service, option: "--verify-scope")
+        }
+    }
+    let data = try? JSONEncoder().encode(services.map(\.rawValue))
+    guard let data else { fail("ReasonBraid could not encode its configured local services.") }
+    print(String(decoding: data, as: UTF8.self))
+}
+
 private let configuration = readConfiguration()
 verifyBundleSignature()
 let arguments = Array(CommandLine.arguments.dropFirst())
@@ -331,6 +350,7 @@ case ["run-pressure"]: runService(.pressure)
 case ["run-dispatcher"]: runService(.dispatcher)
 case ["run-watcher"]: runService(.watcher)
 case ["run-fleet"]: runService(.fleet)
+case ["local-services"]: reportLocalServices()
 default:
     guard let verb = arguments.first else {
         fail(controlUsage)

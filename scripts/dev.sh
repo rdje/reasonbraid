@@ -77,6 +77,11 @@ if [ "$RETAIN_DATA" = "1" ] && { [ "$PREBUILT" != "1" ] || [ "$CHECK_MODE" = "1"
     echo "Run 'make start' to keep local ReasonBraid data between starts." >&2
     exit 2
 fi
+LOCAL_HOST_APP="${REASONBRAID_LOCAL_HOST_APP:-}"
+if [ -n "$LOCAL_HOST_APP" ] && [ "$RETAIN_DATA" != "1" ]; then
+    echo "Use a retained launcher to run a prepared ReasonBraid Host bundle." >&2
+    exit 2
+fi
 
 SERVER_BIN="$ROOT/target/debug/rb-server"
 CLI_BIN="$ROOT/target/debug/rb"
@@ -170,6 +175,7 @@ fi
 SERVER_LOG="$TMP/server.log"
 
 SERVER_PID=""
+HOST_SERVICES_PID=""
 TAIL_PID=""
 TORN_DOWN=""
 PG_LAUNCH_ATTEMPT=0
@@ -177,12 +183,21 @@ RELOAD_CONTROL=""
 OWNER_PIPE=""
 UNVERIFIED_SERVER_SHUTDOWN=125 # Matches deploy/run_local_server.py.
 SERVER_UNVERIFIED=0
+HOST_SERVICES_UNVERIFIED=0
 
 wait_server() {
     local status=0
     wait "$SERVER_PID" 2>/dev/null || status=$?
     SERVER_PID=""
     if [ "$status" -eq "$UNVERIFIED_SERVER_SHUTDOWN" ]; then SERVER_UNVERIFIED=1; fi
+    return "$status"
+}
+
+wait_host_services() {
+    local status=0
+    wait "$HOST_SERVICES_PID" 2>/dev/null || status=$?
+    HOST_SERVICES_PID=""
+    if [ "$status" -eq "$UNVERIFIED_SERVER_SHUTDOWN" ]; then HOST_SERVICES_UNVERIFIED=1; fi
     return "$status"
 }
 
@@ -195,12 +210,13 @@ teardown() {
         rm -f "$RELOAD_LOCATOR"
         exec 8>&-
     fi
+    if [ -n "$OWNER_PIPE" ]; then exec 7>&-; fi
     if [ -n "$TAIL_PID" ]; then kill "$TAIL_PID" >/dev/null 2>&1 || true; wait "$TAIL_PID" 2>/dev/null || true; fi
     if [ -n "$SERVER_PID" ]; then
         kill "$SERVER_PID" >/dev/null 2>&1 || true
         wait_server || true
     fi
-    if [ -n "$OWNER_PIPE" ]; then exec 7>&-; fi
+    if [ -n "$HOST_SERVICES_PID" ]; then wait_host_services || true; fi
     local stopped=0
     if [ "$PG_LAUNCH_ATTEMPT" = "0" ] || ! "$PG_BIN/pg_ctl" -D "$PG_DATA" status >/dev/null 2>&1; then
         stopped=1
@@ -210,7 +226,7 @@ teardown() {
         stopped=1
         echo "dev: pg_ctl reported the stop failed, but no server is running on the cluster" >&2
     fi
-    if [ "$stopped" = "1" ] && [ "$SERVER_UNVERIFIED" = "0" ]; then
+    if [ "$stopped" = "1" ] && [ "$SERVER_UNVERIFIED" = "0" ] && [ "$HOST_SERVICES_UNVERIFIED" = "0" ]; then
         rm -rf "$TMP"
         if [ "$RETAIN_DATA" = "1" ]; then
             echo "ReasonBraid stopped. Your local data is saved."
@@ -224,6 +240,9 @@ teardown() {
     fi
     if [ "$SERVER_UNVERIFIED" = "1" ]; then
         echo "ReasonBraid could not confirm server process departure. Its log is at $SERVER_LOG." >&2
+    fi
+    if [ "$HOST_SERVICES_UNVERIFIED" = "1" ]; then
+        echo "ReasonBraid could not confirm host process departure. Its log is at $TMP/host-services.log." >&2
     fi
     return 1
 }
@@ -524,6 +543,22 @@ if [ "$RETAIN_DATA" = "1" ]; then
     mv -f "$RELOAD_CONTROL/locator" "$RELOAD_LOCATOR"
 fi
 
+if [ -n "$LOCAL_HOST_APP" ]; then
+    HOST_SERVICES_LOG="$TMP/host-services.log"
+    python3 -B deploy/run_local_host_services.py "$LOCAL_HOST_APP" "$OWNER_PIPE" >"$HOST_SERVICES_LOG" 2>&1 7>&- 8>&- &
+    HOST_SERVICES_PID=$!
+    deadline=$((SECONDS + 35))
+    while kill -0 "$HOST_SERVICES_PID" 2>/dev/null && (( SECONDS < deadline )); do
+        grep -qx 'ReasonBraid host services are running.' "$HOST_SERVICES_LOG" && break
+        sleep 0.1
+    done
+    if ! kill -0 "$HOST_SERVICES_PID" 2>/dev/null || ! grep -qx 'ReasonBraid host services are running.' "$HOST_SERVICES_LOG"; then
+        echo "ReasonBraid could not start its prepared host services." >&2
+        tail -n 8 "$HOST_SERVICES_LOG" >&2
+        exit 1
+    fi
+fi
+
 echo
 echo "ReasonBraid is ready."
 if [ "$PREBUILT" = "1" ]; then
@@ -562,6 +597,12 @@ fi
 
 if [ "$RETAIN_DATA" = "1" ]; then
     while kill -0 "$SERVER_PID" 2>/dev/null; do
+        if [ -n "$HOST_SERVICES_PID" ] && ! kill -0 "$HOST_SERVICES_PID" 2>/dev/null; then
+            wait_host_services || true
+            echo "ReasonBraid's host services stopped while the launcher was active." >&2
+            tail -n 8 "$HOST_SERVICES_LOG" >&2
+            exit 1
+        fi
         if IFS=' ' read -r -t 1 -u 8 action request_id extra &&
             [ "$action" = "reload" ] && [[ "$request_id" =~ ^[0-9a-f]{32}$ ]] && [ -z "$extra" ]; then
             reload_server "$request_id"

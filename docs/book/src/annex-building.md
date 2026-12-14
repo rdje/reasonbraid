@@ -1076,9 +1076,9 @@ and its child processes in a dedicated process group. Stopping either the
 launcher or its serving `rb-server` retires that group. The launcher shuts
 down its PostgreSQL instance and keeps the retained data. If a process group
 cannot be confirmed gone, the launcher reports an error and keeps its log.
-The named mailbox and coordinator services have separate host lifecycle
-controls. Tying those services and their detached listeners to this same
-shutdown is tracked separately.
+On macOS the launcher can also [own the jobs from a prepared host app](deployment.md#run-a-prepared-app-under-the-local-service).
+Previously detached mailbox listeners keep their separate lifecycle until
+migrated to an owned watcher.
 
 Use `make start-service` for terminal-independent operation. It uses the
 same prepared binaries, ports, database and onboarding link. It returns after

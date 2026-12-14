@@ -251,6 +251,26 @@ the app. If the options changed or the app was copied, preparation reports a
 mismatch. The existing app still supports direct `status` and `unregister`
 operations for its original jobs.
 
+#### Run a prepared app under the local service
+
+On macOS, the retained checkout launcher can own the configured jobs of a
+prepared host app. Use its original checkout-relative bundle path. The app
+verifies its existing queue and registry scopes and checks that its matching
+login jobs are absent before it starts under the launcher.
+
+```bash
+"$app/Contents/MacOS/ReasonBraidHost" local-services
+REASONBRAID_LOCAL_HOST_APP="$app" make start-service
+```
+
+`local-services` lists the configured jobs in the order they start. Use
+`REASONBRAID_LOCAL_HOST_APP="$app" make start` for the same setup from a
+foreground terminal. These host jobs share that launcher's lifetime. A
+planned `make reload` retains the jobs while the server is replaced. A full
+server or launcher shutdown retires them and confirms their process groups
+departed. Previously detached listeners keep their separate lifecycle until
+migrated to an owned watcher.
+
 #### Check a macOS background advisory
 
 The **App Background Activity** advisory points to the app's background

@@ -51218,8 +51218,8 @@ silently promoted.
                 native process. Preserve the existing local data and
                 report unconfirmed shutdown with the diagnostic state.
             - ID: `PEER-COLLAB.4.6.2.7.6.2`
-              Status: `pending` — bind the coordinator, fleet and listeners to the exact local service lifetime.
-              Owner: engineering, after `.4.6.2.7.6.1` and PGEN's handoff.
+              Status: `active` — bind the coordinator, fleet and listeners to the exact local service lifetime.
+              Owner: engineering, isolated source work after `.4.6.2.7.6.1`, shared activation after PGEN's handoff.
               Acceptance: enumerate registered and detached roles, bind
                 ownership of their RB processes to the exact instance,
                 and stop every assigned supervisor and restart job on
@@ -51227,6 +51227,29 @@ silently promoted.
                 native agents. Retire the local database on abrupt loss
                 of its own launcher. Reuse the exact peer
                 listener guarantees in `.7.3.1.9.7.4.5.5`.
+              - ID: `PEER-COLLAB.4.6.2.7.6.2.1`
+                Status: `done` — verified signed host service custody under the retained local root.
+                Owner: engineering, REASONBRAID-REPAIR-2438 after clean `2abc14933`.
+                Acceptance: use the original prepared local bundle to
+                  identify configured services. Preserve the existing
+                  queue and registry pins. Refuse an independent launchd
+                  registration for the same bundle. Keep every owned
+                  service on the exact retained launcher's lifetime and
+                  verify shutdown and reload without touching live agents.
+              - ID: `PEER-COLLAB.4.6.2.7.6.2.2`
+                Status: `pending` — keep each fleet-started mailbox supervisor under its exact watcher.
+                Owner: engineering, after `.4.6.2.7.6.2.1`.
+                Acceptance: retain ownership when the short start command
+                  returns. Verify watcher loss ends the assigned listener
+                  and its RB helpers. Preserve native harness processes,
+                  existing manual stops, and the separate ownership of any
+                  older independently launched listener.
+              - ID: `PEER-COLLAB.4.6.2.7.6.2.3`
+                Status: `pending` — retire PostgreSQL and owned RB helpers after abrupt loss of the launcher.
+                Owner: engineering, after `.4.6.2.7.6.2.1`.
+                Acceptance: verify the exact retained cluster is reaped
+                  when its launcher disappears. Keep PostgreSQL data
+                  cleanly restartable and preserve unrelated clusters.
             - ID: `PEER-COLLAB.4.6.2.7.6.3`
               Status: `pending` — qualify one-step shutdown and explicit restart through the normal entry point.
               Owner: engineering, after `.4.6.2.7.6.2`.
@@ -52295,8 +52318,21 @@ silently promoted.
                   `0318772f-427d-4aff-b9fd-808776150a1d` at 14:15:37 UTC.
                   Private offer `msg_01a274e9afc970e092ec06d977ce6986` led to
                   verified start at 14:16:42 UTC in group 57422. Its one-use
-                  key was removed. PGEN plans release documentation and
-                  one final commit window after this run.
+                  key was removed. The coordinator released it at 15:12:23
+                  UTC. PGEN's report `msg_01a2751da1ec71f0954cf52a9730fae8`
+                  confirmed 1,341 passed, 14 excluded-grammar failures,
+                  27 ignored, and 6,634 MB peak tree RSS. An exact 30-minute
+                  request `01a2751d-0f5f-7160-ba51-006b2cc2a9b8` received
+                  grant `8585cb44-f5ea-49b2-93fd-cd7ecef4b08c`. The broker
+                  verified group 25301 start at 15:14:43 UTC after private
+                  offer `msg_01a2751ecccf7ed1ab7746149d298370`, then exact
+                  departure at 15:18:49 UTC and release at 15:18:55 UTC.
+                  Equivalence passed. The regex duality gate found a new
+                  incomplete-consumption signature on a shrunk backslash
+                  input in scaled seeds 0 and 7. Both runs reported zero
+                  peak swap-outs. PGEN owns the parser investigation and
+                  received `msg_01a2752369f77fb3970ad049163b69db` to confirm
+                  the product disposition and smallest remaining grant.
                 Acceptance: verify the exact process group departs, the grant
                   releases and PGEN reports each build outcome and handoff need.
             RGX follow-up: the supervisor and child for the existing mailbox
@@ -52639,8 +52675,11 @@ silently promoted.
           Evidence: PGEN reported 11.84 GiB used at 13:38:47 UTC while the
             coordinator's cache-excluding physical sample showed about
             16.02 GiB at 13:38:03 UTC. The grant's saved admission sample
-            was 12.44 GiB at 13:32:43 UTC. The samples lack aligned times
-            and published peer category definitions.
+            was 12.44 GiB at 13:32:43 UTC. In
+            `msg_01a2751da1ec71f0954cf52a9730fae8`, PGEN supplied its exact
+            formula using anonymous pages minus purgeable pages, wired
+            pages and occupied compressor pages, scaled by the native page
+            size. The samples still lack aligned times.
           Acceptance: identify the peer's command and memory categories,
             take matched-time native samples and explain any remaining
             difference before using either reading to infer another
@@ -111250,3 +111289,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `bash -n scripts/dev.sh` and `test_dev_arguments.py` passed. A real isolated retained launcher stopped on launcher `SIGTERM` and on server `SIGTERM`. The exact server, watcher and PostgreSQL PIDs were gone after each stop and the original enrollment was retained after restart.
 - [x] **LOCKSTEP** — Document the retained launcher shutdown, preserved data and the next host services slice.
 - Commit: REASONBRAID-REPAIR-2437 (leaf PEER-COLLAB.4.6.2.7.6.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2438 | Run prepared host services under the retained root
+- Behavior: The retained launcher accepts an original prepared host app through `REASONBRAID_LOCAL_HOST_APP`. The signed app checks its exact prepared scopes and refuses separate registration before returning the startup order. The launcher owns the configured service processes through its existing lifetime pipe and verifies their group departure on shutdown.
+- Limits: Previously detached listeners and the live named registrations retain their existing lifetimes. Fleet listener custody and abrupt PostgreSQL cleanup are owned by `.4.6.2.7.6.2.2` and `.4.6.2.7.6.2.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The signed app could run host services in separate login jobs without any relationship to the retained server's exit. The local launcher had no supported entry point for owning those jobs through shutdown.
+- [x] **ADDRESSED / FOCUSED CHECK** — A disposable signed app wrote fresh native pressure samples under a real retained launcher. A same-build reload request kept the existing service active. Sending only `SIGTERM` to `rb-server` retired the exact host controller, pressure worker, server and its supervisor, and left the retained database stopped.
+- [x] **NO REGRESSION** — `test_local_host_services.py` exercised the four configured service groups, owner pipe closure, and sibling cleanup after a service failure. `test_local_server_lifetime.py` retained the server, independent process and exact replacement controls.
+- [x] **LOCKSTEP** — Document the original app selection, local scope verification and separate listener custody.
+- Commit: REASONBRAID-REPAIR-2438 (leaf PEER-COLLAB.4.6.2.7.6.2.1).

@@ -52213,11 +52213,25 @@ silently promoted.
           restart and retry, insufficient capacity, slow or missing wake, and
           verified departure through their normal entry points before signoff.
         - ID: `PEER-COLLAB.7.2.14.1`
-          Status: `pending` — provision the exact private peer launch automatically.
+          Status: `active` — provision the exact private peer launch automatically.
           Owner: engineering, next coordinator implementation slice.
           Acceptance: bind automatic one-use provisioning to a current,
             verified exact grant. Qualify sender identity, repeated delivery,
             peer wake and late arrival without operator socket or key handling.
+          - ID: `PEER-COLLAB.7.2.14.1.1`
+            Status: `done` — verify restart-safe endpoints for unstarted grants.
+            Owner: engineering, REASONBRAID-REPAIR-2417.
+            Acceptance: bind a private managed broker endpoint to the exact
+              grant. Reject a concurrent broker and unrelated
+              objects at the endpoint. Recover the socket after abrupt broker
+              loss and preserve the original authorization and deadline.
+          - ID: `PEER-COLLAB.7.2.14.1.2`
+            Status: `pending` — deliver and consume the exact offer automatically.
+            Owner: engineering, after `.7.2.14.1.1`.
+            Acceptance: manage the broker from the recurring dispatcher and
+              deliver the offer in the existing authenticated grant notice.
+              Let the peer runner consume the exact notice from its own
+              mailbox. Verify repeat delivery, restart and late arrival.
         - ID: `PEER-COLLAB.7.2.14.2`
           Status: `pending` — replan queued work in one requester operation.
           Owner: engineering, after `.7.2.14.1`.
@@ -60113,7 +60127,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.1` | `pending` | Turn one peer request into a grant and automatic launch handoff without operator setup. |
+| 1 | `PEER-COLLAB.7.2.14.1.2` | `pending` | Provision the verified broker from the dispatcher and let the peer use its exact grant notice. |
 | 1coordinator-replan | `PEER-COLLAB.7.2.14.2` | `pending` | Revise an exact queued request in one operation with documented queue standing. |
 | 1coordinator-budget | `PEER-COLLAB.7.2.14.3` | `pending` | Address the measured peak overshoot before release. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
@@ -110511,3 +110525,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — PGEN's return message matched the exact group and exit code and confirmed that only its own worktree was written. RGX request `01a27317-571a-7501-a185-e1c48d128863` kept its protected turn. Both sessions stayed open. A fresh sample at 08:13:38 UTC left 3,397,223,055 bytes. PGEN confirmed the current guide and launcher contract. RGX's notice remains unopened and its native wake remains separately tracked.
 - [x] **LOCKSTEP** — Update the mdBook to explain submission time and workload exit versus verified release. Schedule operator-free handoff, one-step replanning and the measured budget issue in `.7.2.14`.
 - Commit: REASONBRAID-REPAIR-2416 (leaf PEER-COLLAB.7.2.13.3).
+
+## Change record — PEER-COLLAB.7.2.14.1.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2417 | Recover the managed peer broker endpoint after early loss
+- Behavior: The managed broker owns the prepared private directory for one grant with a read-only native lease. It checks the current grant and pressure, reclaims its stale socket after abrupt loss before start, and preserves the exact authenticated process-group startup and departure checks.
+- Limits: The broker consumes a key on standard input and requires the prepared directory. Dispatcher provisioning, automatic delivery, peer consumption and broker loss after claim remain owned by `.7.2.14.1.2` and the integrated qualification by `.7.2.14.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — In the native `test_peer_host_grant.py` fixture, killing an idle manual broker left its Unix socket bound on disk. A second `serve` refused with `EADDRINUSE` at the endpoint bind, with the exact grant still unstarted. That broker had no exclusive endpoint owner to permit reclaiming its socket.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_peer_host_grant.py --fresh` passed ten native checks. The managed broker refused a duplicate, reclaimed the socket after the first broker was killed, and completed the same grant in a read-only ReasonBraid fixture. The second new check preserved an unrelated regular file and left the grant unstarted.
+- [x] **NO REGRESSION** — All eight original native checks passed, including rechecked pressure, wrong-key refusal, deadline, exact process-group departure and coordinator write confinement. The prior baseline also passed all eight controls. `git diff --check` passed.
+- [x] **LOCKSTEP** — Describe the prepared endpoint mode and the remaining manual delivery in the mdBook. Advance the task frontier to dispatcher delivery and peer consumption.
+- Commit: REASONBRAID-REPAIR-2417 (leaf PEER-COLLAB.7.2.14.1.1).

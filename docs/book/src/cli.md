@@ -4705,6 +4705,16 @@ the grant notice automatically, and the peer waits for the private launch
 offer before starting. The grant's deadline already applies while the
 offer is being prepared and delivered.
 
+The host broker also has a prepared endpoint mode. In a private
+coordinator queue, `serve-managed --state-dir "$COORDINATOR_STATE_DIR"
+"$GRANT_ID" "$PEER_ROLE_ID"` takes the offer key on standard input and
+uses `peer-launch-$GRANT_ID/launch.sock` in that queue. Its parent
+directory must already exist and be private. One broker owns the directory
+at a time. If that broker exits abruptly before the workload starts, its
+replacement can reclaim the socket for the same grant and key. The
+replacement checks the original grant and remaining window before accepting
+the peer. The recurring dispatcher still uses the separate operator offer.
+
 From the peer's Git worktree, use the same local build environment and
 repository-local stores it uses for its verification command. Supply
 the key on standard input from a private file in the peer worktree.

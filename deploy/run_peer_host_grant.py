@@ -4,6 +4,7 @@
 import argparse
 from contextlib import contextmanager
 import ctypes
+import fcntl
 import hashlib
 import hmac
 import json
@@ -196,15 +197,29 @@ def socket_at(directory, name, operation):
 
 
 @contextmanager
-def endpoint(relative):
+def endpoint(relative, *, lease=None):
     path = local_path(relative)
     name = component(path.name)
+    if path.parent.name.startswith("peer-launch-") and lease is None:
+        raise ValueError("Use the managed broker for a reserved peer-launch directory.")
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path)
         with root.walk(path.parent.relative_to(ROOT).as_posix(), private=True) as parent:
             with socket.socket(socket.AF_UNIX) as listener:
                 if not parent.still_named_by(root):
                     raise ValueError("The launch socket directory changed.")
+                if lease is not None:
+                    if not os.path.samestat(lease.check(), parent.check()):
+                        raise ValueError("The managed launch socket directory changed.")
+                    try:
+                        stale = os.stat(name, dir_fd=parent.fd, follow_symlinks=False)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if (not stat.S_ISSOCK(stale.st_mode) or stale.st_uid != os.geteuid()
+                                or stale.st_dev != parent.device or stale.st_mode & 0o077):
+                            raise ValueError("The managed launch endpoint is not a private owned socket.")
+                        os.unlink(name, dir_fd=parent.fd)
                 socket_at(parent.fd, name, listener.bind)
                 bound = os.stat(name, dir_fd=parent.fd, follow_symlinks=False)
                 try:
@@ -291,12 +306,12 @@ def await_departure(args, connection, request, claim, group, verify):
     return None, None
 
 
-def serve(args, key):
+def serve(args, key, *, lease=None):
     confine_broker(args.state_dir, args.socket)
     with pin_queue_identity() as (verify, scope):
         with queue_database(args.state_dir, change=False, check_identity=verify) as db:
             expected_end = host_ready(db, args)["request"]["expected_end"]
-        with endpoint(args.socket) as listener:
+        with endpoint(args.socket, lease=lease) as listener:
             listener.settimeout(max(0.1, expected_end - time.time()))
             print(json.dumps({"state": "ready", "socket": args.socket, "grant_id": args.grant}), flush=True)
             connection, _ = listener.accept()
@@ -330,6 +345,21 @@ def serve(args, key):
                 except OSError:
                     pass  # The exact completion is durable even if the peer disconnects.
                 return report
+
+
+def managed_socket(state_dir, grant):
+    return (local_path(state_dir) / f"peer-launch-{grant}" / "launch.sock").relative_to(ROOT).as_posix()
+
+
+def serve_managed(args, key):
+    args.socket = managed_socket(args.state_dir, args.grant)
+    relative = Path(args.socket).parent.as_posix()
+    with Directory.root() as root, root.walk(relative, private=True) as lease:
+        try:
+            fcntl.flock(lease.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise ValueError("A managed broker already owns this grant's endpoint.") from error
+        return serve(args, key, lease=lease)
 
 
 def exec_gated(descriptor, command):
@@ -421,7 +451,7 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "_gate":
         return exec_gated(int(argv[1]), argv[2:])
-    if argv and argv[0] == "serve":
+    if argv and argv[0] in ("serve", "serve-managed"):
         try:
             require_broker_outputs()
         except ValueError as error:
@@ -434,6 +464,10 @@ def main(argv=None):
     host.add_argument("grant", type=identifier)
     host.add_argument("role", type=enrolled_role)
     host.add_argument("socket", help="Unused socket path in a private ignored coordinator directory")
+    managed = commands.add_parser("serve-managed", help="Serve a prepared grant-specific coordinator endpoint")
+    managed.add_argument("--state-dir", default=STATE_DIRECTORY)
+    managed.add_argument("grant", type=identifier)
+    managed.add_argument("role", type=enrolled_role)
     peer = commands.add_parser("run", help="Run the command in the current peer worktree after admission")
     peer.add_argument("grant", type=identifier)
     peer.add_argument("socket", help="Coordinator endpoint from this launch offer")
@@ -447,7 +481,8 @@ def main(argv=None):
             parser.error("Provide the peer command after --.")
     try:
         key = secret_from_stdin()
-        result = serve(args, key) if args.action == "serve" else run(args, key)
+        launch = {"serve": serve, "serve-managed": serve_managed, "run": run}[args.action]
+        result = launch(args, key)
     except (EOFError, OSError, ValueError, sqlite3.Error, subprocess.SubprocessError) as error:
         parser.error(str(error))
     print(json.dumps(result, sort_keys=True), flush=True)

@@ -73,10 +73,16 @@ class PeerHostGrantTest(unittest.TestCase):
         report = coordinator.describe_pressure(db, 86, now, coordinator.sample_host_memory(read, now, time.time))
         coordinator.record_pressure(db, report, now, coordinator.native_boot_session, time.monotonic_ns, time.time)
 
-    def start_broker(self):
-        endpoint = str(self.socket.relative_to(ROOT))
+    def broker_command(self, managed=False):
+        command = [*ENTRYPOINT, "serve-managed" if managed else "serve", "--state-dir", self.relative,
+                   self.grant, self.role]
+        if not managed:
+            command.append(self.socket.relative_to(ROOT).as_posix())
+        return command
+
+    def start_broker(self, managed=False):
         host = subprocess.Popen(
-            [*ENTRYPOINT, "serve", "--state-dir", self.relative, self.grant, self.role, endpoint],
+            self.broker_command(managed),
             cwd=ROOT, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         )
         self.addCleanup(self.stop_broker, host)
@@ -149,6 +155,39 @@ class PeerHostGrantTest(unittest.TestCase):
             self.assertEqual(release["decision"], "released_completed")
             self.assertEqual(release["request"]["state"], "released")
         self.assertFalse(self.socket.exists())
+
+    def prepare_managed_endpoint(self):
+        self.admit()
+        self.socket = ROOT / broker.managed_socket(self.relative, self.grant)
+        self.socket.parent.mkdir(mode=0o700)
+
+    def test_managed_broker_reclaims_its_socket_after_abrupt_loss(self):
+        self.prepare_managed_endpoint()
+        host = self.start_broker(managed=True)
+        duplicate = subprocess.run(self.broker_command(managed=True), cwd=ROOT, input=self.secret,
+                                   capture_output=True, text=True, timeout=5)
+        self.assertIn("already owns this grant's endpoint", duplicate.stderr)
+        self.assertEqual(duplicate.returncode, 2)
+        self.stop_broker(host)
+        self.assertTrue(self.socket.is_socket())
+        self.assert_unstarted()
+
+        replacement = self.start_broker(managed=True)
+        peer = self.run_peer(["/usr/bin/touch", str(self.log)], read_only=True)
+        self.assertEqual(peer.returncode, 0, peer.stderr)
+        self.assertEqual(self.broker_result(replacement, 0)["decision"], "completed")
+        self.assertTrue(self.log.exists())
+        self.assertFalse(self.socket.exists())
+
+    def test_managed_broker_refuses_an_unrelated_object(self):
+        self.prepare_managed_endpoint()
+        self.socket.write_text("unrelated")
+        refused = subprocess.run(self.broker_command(managed=True), cwd=ROOT, input=self.secret,
+                                 capture_output=True, text=True, timeout=5)
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("not a private owned socket", refused.stderr)
+        self.assertEqual(self.socket.read_text(), "unrelated")
+        self.assert_unstarted()
 
     def test_wrong_launch_key_cannot_start_the_workload(self):
         self.admit()

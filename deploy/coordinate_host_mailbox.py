@@ -740,7 +740,10 @@ def owned_request(db, sender, original, authority, allowed, *, operation):
 
 def withdraw_bound(db, sender, original, authority, allowed):
     row = owned_request(db, sender, original, authority, allowed, operation="withdrawal")
-    result = cancel(db, row["request_id"], int(time.time()))
+    now = int(time.time())
+    if row["released_at"] is not None:
+        return {"request": describe(row, now), "replayed": True}
+    result = cancel(db, row["request_id"], now)
     return {**result, "replayed": row["cancelled_at"] is not None}
 
 

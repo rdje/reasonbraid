@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2431` — verify stock Codex 0.177.4 exit behavior and the paired terminal cleanup route.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.4.3.2` (`pending`, terminal request withdrawal reconciliation).
-- next_action: Acknowledge authenticated withdrawals of already-released grants through exact source reconciliation. Watch PGEN's protected 7.2 GiB request `01a274a2-f2d1-73b2-9f7f-06f979a55ad8` and prepare its private offer if admitted. Automatic cleanup for the stock shared Codex frontend needs a supported exact quit signal. The paired terminal route passed the stock native probe.
+- latest_commit: `REASONBRAID-REPAIR-2432` — reconcile authenticated withdrawals after verified grant release.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.4.3.1` (`pending`, bind verified session departure to queued-request cleanup).
+- next_action: Qualify exact queued-request ownership from the available verified lifecycle evidence. Monitor PGEN's started 7.2 GiB grant `f8bea842-8fe1-4491-a5e6-10debde75e4c` and its worktree handoff. Activate terminal withdrawal reconciliation in `.7.2.14.4.3.2.1` after the active grant releases. The stock shared Codex frontend still needs a supported exact quit signal.

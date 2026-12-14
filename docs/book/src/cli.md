@@ -4950,8 +4950,14 @@ The dispatcher checks the recorded sender and the original mailbox binding,
 then acknowledges only after the cancellation is durable. Reprocessing the
 same withdrawal leaves the request cancelled. Use a replan to keep your
 place when you have revised terms. A new request after withdrawal has its
-own queue submission time. A request that already received a grant follows
-the grant's normal release procedure.
+own queue submission time.
+
+A withdrawal received while the grant is held waits for the grant's normal
+release procedure. After the exact grant has released, the dispatcher can
+acknowledge the authenticated withdrawal against that existing release.
+For example, if a grant was issued while the withdrawal was in transit,
+the same withdrawal can be processed after the release. The released grant
+keeps its history and a later request from the peer keeps its own state.
 
 #### Select an exact request for a debug grant
 

@@ -206,6 +206,39 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertNotIn(withdrawal["message_id"], self.acked)
         self.assertEqual(self.request_state(original), (None, "granted"))
 
+    def test_exact_terminal_withdrawal_is_acknowledged_after_release(self):
+        original = self.request(self.owner, 2 * GIB)
+        self.assertTrue(self.intake(original)["accepted"])
+        first = self.grant(available=6 * GIB)["request"]
+        withdrawal = self.withdraw(self.owner, original)
+        self.assertTrue(self.intake(withdrawal)["rejected"])
+        self.assertNotIn(withdrawal["message_id"], self.acked)
+
+        with coordinator.queue_database(self.state, change=True) as db:
+            coordinator.change_grant(db, "release", first["grant_id"], int(time.time()))
+        released = self.request_snapshot(original)[1]
+        self.assertEqual(released["state"], "released")
+
+        replacement = self.request(self.owner, 2 * GIB)
+        self.assertTrue(self.intake(replacement)["accepted"])
+        successor = self.grant(available=6 * GIB)["request"]
+        self.assertEqual(successor["state"], "granted")
+
+        for message, authority in ((self.withdraw(self.peer, original), self.authority),
+                                   (withdrawal, {**self.authority, "binding": "other-binding"})):
+            self.assertTrue(self.intake(message, authority=authority)["rejected"])
+            self.assertNotIn(message["message_id"], self.acked)
+
+        def verify_before_ack(message_id):
+            self.assertEqual(message_id, withdrawal["message_id"])
+            self.assertEqual(self.request_snapshot(original)[1], released)
+            self.assertEqual(self.request_snapshot(replacement)[1], successor)
+
+        for _ in range(2):
+            accepted = self.intake(withdrawal, on_ack=verify_before_ack)["accepted"]
+            self.assertEqual(accepted, [{"message_id": withdrawal["message_id"], "replayed": True,
+                                         "acknowledged": True}])
+
     def test_revision_preserves_protected_standing_and_exact_replay_after_grant(self):
         original = self.request(self.owner, 6 * GIB, shared=False)
         waiting = self.request(self.peer, GIB)

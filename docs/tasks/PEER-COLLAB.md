@@ -51910,7 +51910,7 @@ silently promoted.
               real managed launch on a disposable upgraded queue. A read-only
               check confirmed the deployed queue remains on schema 12.
           - ID: `PEER-COLLAB.7.2.10.1.3`
-            Status: `pending` — recover a cleanup obligation abandoned by its runner.
+            Status: `active` — recover a cleanup obligation abandoned by its runner.
             Owner: engineering, managed PostgreSQL cleanup recovery.
             Acceptance: retain enough exact process and store identity to
               prove which detached children belonged to a vanished runner.
@@ -51918,6 +51918,31 @@ silently promoted.
               established. Hold on partial startup, identity uncertainty or
               unavailable evidence. Verify against isolated native controls
               before considering a live queue upgrade or activation.
+            Evidence: a read-only census of the owned development cluster
+              found distinct session IDs for the postmaster, checkpointer,
+              background writer, autovacuum launcher and client backends.
+              Postmaster session absence cannot prove PostgreSQL cleanup.
+            - ID: `PEER-COLLAB.7.2.10.1.3.1`
+              Status: `done` — confirm verified process shutdown before removing fixture files.
+              Owner: engineering, REASONBRAID-REPAIR-2400 after clean `aede5f06c`.
+              Problem: the runner's only retained cluster receipt may be
+                removed before the queue receives the confirmation. A runner
+                interruption in that interval strands an already safe grant.
+              Acceptance: submit that exact confirmation after checked process
+                shutdown and before successful fixture removal. Preserve it
+                when file cleanup fails. An unverified process still keeps the
+                reservation held. Test the order on the managed runner path.
+              Verification: all 49 runner controls passed. The native fixture
+                checked that the exact obligation had cleared while its
+                `stopped` receipt and workspace still existed.
+            - ID: `PEER-COLLAB.7.2.10.1.3.2`
+              Status: `pending` — retain exact runner and fixture identity for abandoned cleanup.
+              Owner: engineering, managed PostgreSQL cleanup recovery.
+              Acceptance: retain the runner's boot-scoped process identity and
+                bind the retained fixture to its original same-volume workspace.
+                Expose the facts on the exact grant for observation after loss.
+                Preserve the reservation when a PID, process group or session
+                alone is absent. Use the retained binding when addressing recovery.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -109884,3 +109909,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The controls verify ordinary runner lifecycle, multiple obligations on one launch, refusal of a mismatched claim, retention after unconfirmed cleanup, and release after all confirmations. The production coordinator released the exact outer test grant before expiry.
 - [x] **LOCKSTEP** — Document the optional queue schema, the pending cleanup count and the release hold in the CLI and deployment chapters.
 - Commit: REASONBRAID-REPAIR-2399 (leaf PEER-COLLAB.7.2.10.1.2).
+
+## Change record — PEER-COLLAB.7.2.10.1.3.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2400 | Confirm managed PostgreSQL shutdown before fixture removal
+- Behavior: After it verifies child shutdown and records the stopped cluster, the managed runner confirms the exact cleanup obligation before removing fixture files. A file removal error still fails the test run and preserves its workspace evidence. It leaves the coordinator's proven process cleanup recorded.
+- Limits: This qualifies the managed cleanup order on a disposable queue. Abrupt loss before verified process shutdown remains under `PEER-COLLAB.7.2.10.1.3`. The live queue has no upgrade in this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The initial runner confirmed the queue after its successful fixture deletion. An interruption between deletion and confirmation could leave an open obligation without the runner's stopped receipt. A native census also verified that PostgreSQL backends have distinct session IDs, so a postmaster session lookup cannot replace the runner's proof.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p "test_pg_runner*.py" -v` returned exit code 0 with all 49 controls passing. The native launcher inspected the exact obligation and stopped receipt immediately before removing its owned cluster.
+- [x] **NO REGRESSION** — The runner leaves unverified process shutdown pending. A controlled file-removal error reports failure without reopening the verified process obligation. The coordinator released the outer test grant before expiry.
+- [x] **LOCKSTEP** — Document that fixture removal follows verified process cleanup and that a file-removal error still fails the run.
+- Commit: REASONBRAID-REPAIR-2400 (leaf PEER-COLLAB.7.2.10.1.3.1).

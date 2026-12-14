@@ -121,8 +121,14 @@ def track_managed_cleanup(window: ManagedWindow | None):
                 update_launch_cleanup(db, custody["grant_id"], custody["claim_id"], cleanup_id,
                                       scope, finished=finished)
 
+        def confirm():
+            try:
+                update(finished=True)
+            except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+                raise ShutdownUnverified(f"coordinator cleanup unconfirmed: {error}") from error
+
         update(finished=False)
-        yield lambda: update(finished=True)
+        yield confirm
 
 
 def group_exists(pid: int) -> bool:
@@ -414,7 +420,7 @@ END
         self.record()
         print(f"pg-tests: owned cluster {self.relative}; database {self.database}; port {self.port}", flush=True)
 
-    def finish(self, success: bool):
+    def finish(self, success: bool, *, confirm_cleanup: Callable[[], None] | None = None):
         try:
             if self.process:
                 stop_group(self.process, postgres=True)
@@ -431,6 +437,8 @@ END
                 self.log.close()
         self.receipt["state"] = "stopped"
         self.record()
+        if confirm_cleanup is not None:
+            confirm_cleanup()
         if success:
             shutil.rmtree(self.path)
             if self.path.exists():
@@ -548,19 +556,18 @@ def main() -> int:
         try:
             # Repeated terminal signals must not interrupt proof of shutdown.
             with uninterrupted_cleanup():
-                if cluster:
-                    try:
+                confirmation = confirm_cleanup if cleanup_verified else None
+                try:
+                    if cluster and confirmation is None:
                         cluster.finish(succeeded)
-                    except (OSError, RunnerError) as error:
-                        cleanup_verified = False
-                        print(f"pg-tests: cleanup unverified: {error}; retain {cluster.relative}", file=sys.stderr)
-                        code = 1
-                if confirm_cleanup is not None and cleanup_verified:
-                    try:
-                        confirm_cleanup()
-                    except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
-                        print(f"pg-tests: coordinator cleanup unconfirmed: {error}", file=sys.stderr)
-                        code = 1
+                    elif cluster:
+                        cluster.finish(succeeded, confirm_cleanup=confirmation)
+                    elif confirmation is not None:
+                        confirmation()
+                except (OSError, RunnerError) as error:
+                    retained = f"; retain {cluster.relative}" if cluster else ""
+                    print(f"pg-tests: cleanup failed: {error}{retained}", file=sys.stderr)
+                    code = 1
         finally:
             custody.close()
             for sig, handler in handlers.items():

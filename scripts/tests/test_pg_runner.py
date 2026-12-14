@@ -102,18 +102,21 @@ class PgRunnerTests(unittest.TestCase):
                 self.assertEqual(released["request"]["state"], "released")
 
     def test_runner_confirms_managed_cleanup_only_after_owned_children_stop(self):
-        for cleanup_verified in (True, False):
-            with self.subTest(cleanup_verified=cleanup_verified):
-                queue, _, claim, ambient = self.managed_launch(f"runner-{cleanup_verified}")
+        for outcome in ("success", "process-failure", "file-failure"):
+            with self.subTest(outcome=outcome):
+                queue, _, claim, ambient = self.managed_launch(outcome)
 
                 def check_registered(*_args, **_kwargs):
                     with coordinator.queue_database(queue, change=False) as db:
                         self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 1)
 
-                def finish(_success):
+                def finish(_success, *, confirm_cleanup):
                     check_registered()
-                    if not cleanup_verified:
+                    if outcome == "process-failure":
                         raise runner.ShutdownUnverified("fixture has unconfirmed shutdown")
+                    confirm_cleanup()
+                    if outcome == "file-failure":
+                        raise OSError("fixture files could not be removed")
 
                 with (patch.dict(os.environ, ambient),
                       patch.object(sys, "argv", ["run_pg_tests.py", "node_channel"]),
@@ -123,9 +126,10 @@ class PgRunnerTests(unittest.TestCase):
                       patch.object(runner, "Cluster") as cluster):
                     cluster.return_value.run_test_command.return_value = 0
                     cluster.return_value.finish.side_effect = finish
-                    self.assertEqual(runner.main(), 0 if cleanup_verified else 1)
+                    self.assertEqual(runner.main(), 0 if outcome == "success" else 1)
                 with coordinator.queue_database(queue, change=False) as db:
-                    self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 0 if cleanup_verified else 1)
+                    self.assertEqual(coordinator.pending_launch_cleanup(db, claim),
+                                     1 if outcome == "process-failure" else 0)
 
     def test_caller_database_and_libpq_overrides_are_removed(self):
         ambient = {"DATABASE_URL": "postgres://production/important", "PGHOST": "foreign", "PGOPTIONS": "-c search_path=foreign", "PGSERVICE": "production", "PATH": "bin", "TMPDIR": "target/scratch"}

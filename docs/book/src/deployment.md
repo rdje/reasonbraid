@@ -388,8 +388,10 @@ its child commands early to reserve time for PostgreSQL and test-group cleanup.
 The controlled cutoff and ordinary shutdown checks passed. On an enabled
 schema 13 queue, the managed runner also registers a cleanup obligation
 before it creates a child. It confirms the obligation after it reaps its test
-commands and verifies a clean PostgreSQL shutdown. An unresolved obligation
-holds the original reservation. This workflow passed on a disposable queue.
+commands and verifies a clean PostgreSQL shutdown, before removing the fixture
+files. A file-removal error still fails the run after the process confirmation
+has been saved. An unresolved process obligation holds the original
+reservation. This workflow passed on a disposable queue.
 The hosted queue uses schema 12 while recovery of abandoned obligations is
 being qualified under `PEER-COLLAB.7.2.10.1.3`.
 

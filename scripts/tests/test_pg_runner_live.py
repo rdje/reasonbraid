@@ -130,9 +130,11 @@ class LivePgRunnerTests(unittest.TestCase):
         # Use the normal runner and cluster lifecycle with one small test body.
         # The body can run only after the owned cluster has become ready.
         child = """
-import sys
+import json, os, sys
 sys.path.insert(0, 'scripts')
 import run_pg_tests as runner
+sys.path.insert(0, 'deploy')
+import coordinate_host as coordinator
 check = '''
 import json, os, sys
 sys.path.insert(0, 'deploy')
@@ -142,6 +144,14 @@ custody = window['cleanup']
 with coordinator.queue_database(custody['state_dir'], change=False) as db:
     assert coordinator.pending_launch_cleanup(db, custody['claim_id']) == 1
 '''
+remove = runner.shutil.rmtree
+def remove_after_confirmation(path):
+    custody = json.loads(os.environ['REASONBRAID_MANAGED_HOST_WINDOW'])['cleanup']
+    assert json.loads((path / 'runner.json').read_text())['state'] == 'stopped'
+    with coordinator.queue_database(custody['state_dir'], change=False) as db:
+        assert coordinator.pending_launch_cleanup(db, custody['claim_id']) == 0
+    remove(path)
+runner.shutil.rmtree = remove_after_confirmation
 runner.cargo_command = lambda _: [sys.executable, '-B', '-c', check]
 sys.argv[:] = ['run_pg_tests.py', 'node_channel']
 raise SystemExit(runner.main())

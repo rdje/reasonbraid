@@ -52161,6 +52161,17 @@ silently promoted.
               notify PGEN of the exact reviewed revision before launch
               (`msg_01a273ee07b67640824150d53a3283f4`, reply
               `msg_01a273f2383872f0a2268e1f9c6428fe`).
+              A clean detached checkout at `target/live-peer-runner-1ace59c4d`
+              pins the verified manual runner to
+              `1ace59c4d1cc8358d1d487cdbae905d06e2539aa`. PGEN received
+              the path for advance review in
+              `msg_01a274004fff7853b99b6fa3c92812d9`. Keep this checkout
+              while the opted-in peer still uses it.
+              PGEN confirmed its listener was armed on the pinned checkout
+              and dry-checked the hash and short-window refusals in
+              `msg_01a27401ae107261906ff097bb65f4de`. The live sample left
+              both requests queued on measured headroom. RGX's coordination
+              messages were still unopened at the receipt check.
         - ID: `PEER-COLLAB.7.2.12.3`
           Status: `pending` — verify and enforce the same boundary for older host entry points.
           Owner: engineering, after the peer launch handoff.
@@ -52258,7 +52269,7 @@ silently promoted.
               Let the peer runner consume the exact notice from its own
               mailbox. Verify repeat delivery, restart and late arrival.
         - ID: `PEER-COLLAB.7.2.14.2`
-          Status: `pending` — replan queued work in one requester operation.
+          Status: `done` — verify one-step requester replanning with focused checks.
           Owner: engineering, after `.7.2.14.1`.
           Acceptance: validate an exact requester and replacement together,
             preserve the intended queue standing under documented rules, and
@@ -60157,8 +60168,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.2` | `pending` | Revise an exact queued request in one operation with documented queue standing. |
-| 1coordinator-budget | `PEER-COLLAB.7.2.14.3` | `pending` | Address the measured peak overshoot before release. |
+| 1 | `PEER-COLLAB.7.2.14.3` | `pending` | Address the measured peak overshoot before release. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
@@ -110578,3 +110588,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The test refused mismatched coordinator and expired notices before any workload write. Existing manual broker, pressure, deadline and departure controls passed. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed all four capacity and ownership controls. `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the named dispatcher option, exact notice runner and unchanged admission and deadline behavior. Advance to the requester replan leaf and retain the independent live qualification.
 - Commit: REASONBRAID-REPAIR-2418 (leaf PEER-COLLAB.7.2.14.1.2).
+
+## Change record — PEER-COLLAB.7.2.14.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2419 | Revise an authenticated queued request without giving up its place
+- Behavior: The recurring coordinator accepts one exact requester replan, updates eligible terms in place and retains an immutable receipt in the same SQLite transaction. The original source, queue order and protected turn are preserved. Later revisions name the last accepted revision. A stale revision cannot overwrite it and a retry after grant returns the already accepted result.
+- Limits: Controlled scheduling and mailbox fixture checks passed. The revision receipt table is additive to the existing queue and created on the first revision. Live activation and independent peer verification remain in `.7.2.14.4`. Existing live requests were preserved and PGEN prepared the pinned manual runner in `.7.2.12.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing `test_host_capacity_replan.py` controls reproduce the old sequence. An authenticated withdrawal cancels the exact request and clears its protected turn. The requester then needs a new message to submit new terms. The live PGEN receipt records when its replacement acquired a later submission time.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed six checks. Replan commits before acknowledgement, retains request identity, submission time, queue position and protected turn, and preserves the consumed overlap allowance. Replaying a prior revision keeps the newer terms. A revision accepted before a grant is replayable after that grant.
+- [x] **NO REGRESSION** — All four existing withdrawal and admission checks passed. The new checks refused foreign senders, a changed mailbox binding, stale revision, a future protected start and a new revision after grant. Rejected messages left the exact queue state and acknowledgements intact. `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the complete replan message, repeat semantics and protected waiting order in the mdBook. Advance to peak enforcement and retain integrated signoff separately.
+- Commit: REASONBRAID-REPAIR-2419 (leaf PEER-COLLAB.7.2.14.2).

@@ -19,13 +19,13 @@ from uuid import UUID, uuid4
 
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION,
                              GRANT_CHECK_IN_SCHEMA_VERSION, GRANT_REPORTS_SCHEMA_VERSION,
-                             MAILBOX_REQUESTS_SCHEMA_VERSION, STATE_DIRECTORY, UNSAFE_PRESSURE,
+                             MAILBOX_REQUESTS_SCHEMA_VERSION, MAX_SQL_INTEGER, STATE_DIRECTORY, UNSAFE_PRESSURE,
                              bind_mailbox_request, cancel, change_grant,
                              coordinator_directory_fingerprint, coordinator_scope, coordinator_writer, describe,
                              enrolled_role, grant, grant_row, held_grants, identifier,
                              last_pressure, launch_recovery, managed_launch, native_boot_session, native_memory,
                              offset_timestamp, pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
-                             require_memory_cap, requires_managed_custody, requires_trusted_start, submit)
+                             require_memory_cap, requires_managed_custody, requires_trusted_start, saved_turn, submit)
 from harness_private_store import Directory, Refused, ROOT, validate
 from mailbox_host_ownership import open_ownership_store, read_published_wake, require_named_ownership
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
@@ -36,6 +36,7 @@ from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, 
 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
 WITHDRAW_TYPE = "reasonbraid.host.request.withdraw.v1"
+REPLAN_TYPE = "reasonbraid.host.request.replan.v1"
 REPORT_TYPE = "reasonbraid.host.report.v1"
 CHECK_IN_TYPE = "reasonbraid.host.check-in.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
@@ -48,6 +49,15 @@ DISPATCH_WRITER_LOCK = "mailbox-dispatcher.lock"
 DISPATCH_STATUS = "mailbox-dispatcher-status.json"
 DISPATCH_STATUS_MAX_AGE_SECONDS = 45
 OPERATION_ERRORS = (OSError, ValueError, argparse.ArgumentTypeError, sqlite3.Error, subprocess.SubprocessError)
+REQUEST_REVISIONS = """
+CREATE TABLE IF NOT EXISTS mailbox_request_revisions (
+    position INTEGER PRIMARY KEY,
+    message_id TEXT NOT NULL UNIQUE,
+    request_id TEXT NOT NULL REFERENCES requests(request_id),
+    previous_message TEXT,
+    terms TEXT NOT NULL
+)
+"""
 
 
 class RejectedInboxMessage(ValueError):
@@ -116,7 +126,7 @@ def read_message(executable, authority, wanted, env):
         cursors.add(next_cursor)
 
 
-def request_terms(message, wanted, allowed):
+def request_terms(message, wanted, allowed, *, request_type=REQUEST_TYPE):
     sender = message.get("sender_id")
     if not isinstance(sender, str) or sender not in allowed:
         raise ValueError("The mailbox sender is outside the configured host queue allowlist.")
@@ -127,13 +137,18 @@ def request_terms(message, wanted, allowed):
         data = json.loads(body, object_pairs_hook=unique_fields)
     except ValueError as error:
         raise ValueError("Invalid host request JSON.") from error
-    if (not isinstance(data, dict) or not REQUIRED_FIELDS <= data.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS
-            or data["type"] != REQUEST_TYPE or type(data["duration_seconds"]) is not int
+    required = REQUIRED_FIELDS | {"source_message"} if request_type == REPLAN_TYPE else REQUIRED_FIELDS
+    optional = OPTIONAL_FIELDS | {"previous_revision"} if request_type == REPLAN_TYPE else OPTIONAL_FIELDS
+    if (not isinstance(data, dict) or not required <= data.keys() <= required | optional
+            or data["type"] != request_type or type(data["duration_seconds"]) is not int
             or type(data["peak_bytes"]) is not int or type(data.get("pausable", False)) is not bool
             or type(data.get("shared", False)) is not bool
             or ("earliest" in data and not isinstance(data["earliest"], str))):
         raise ValueError("Invalid host request type or scheduling fields.")
-    return argparse.Namespace(request_id=str(UUID(wanted[4:])), role=sender,
+    source = message_id(data["source_message"]) if request_type == REPLAN_TYPE else wanted
+    previous = message_id(data["previous_revision"]) if "previous_revision" in data else None
+    return argparse.Namespace(request_id=str(UUID(source[4:])), role=sender,
+                              source_message=source, previous_revision=previous,
                               duration_seconds=positive_integer(data["duration_seconds"]),
                               peak_bytes=positive_integer(data["peak_bytes"]),
                               earliest=offset_timestamp(data["earliest"]) if "earliest" in data else 0,
@@ -707,14 +722,53 @@ def withdrawal_source(message):
     return message_id(data["source_message"])
 
 
-def withdraw_bound(db, sender, original, authority, allowed):
+def owned_request(db, sender, original, authority, allowed, *, operation):
     row = None if db is None else request_row(db, str(UUID(original[4:])))
     source = None if row is None else request_source(db, row)
     if (row is None or row["role"] != sender or sender not in allowed
             or not source_matches(source, authority) or source["message_id"] != original):
-        raise ValueError("The withdrawal must be from the original requester in the pinned coordinator mailbox.")
+        raise ValueError(f"The {operation} must be from the original requester in the pinned coordinator mailbox.")
+    return row
+
+
+def withdraw_bound(db, sender, original, authority, allowed):
+    row = owned_request(db, sender, original, authority, allowed, operation="withdrawal")
     result = cancel(db, row["request_id"], int(time.time()))
     return {**result, "replayed": row["cancelled_at"] is not None}
+
+
+def replan_bound(db, wanted, terms, authority, allowed):
+    request = owned_request(db, terms.role, terms.source_message, authority, allowed, operation="revision")
+    request_id = request["request_id"]
+    revised = (terms.duration_seconds, terms.peak_bytes, terms.earliest, terms.pausable, terms.shared)
+    stored_terms = json.dumps(revised, separators=(",", ":"))
+    db.execute(REQUEST_REVISIONS)
+    db.execute("CREATE INDEX IF NOT EXISTS mailbox_request_revision_order "
+               "ON mailbox_request_revisions(request_id, position DESC)")
+    prior = db.execute("SELECT request_id, previous_message, terms FROM mailbox_request_revisions WHERE message_id = ?",
+                       (wanted,)).fetchone()
+    now = int(time.time())
+    if prior is not None:
+        if tuple(prior) != (request_id, terms.previous_revision, stored_terms):
+            raise ValueError("The revision message is already bound to different terms.")
+        return {"revision_message": wanted, "request": describe(request, now), "replayed": True}
+    if request["grant_id"] is not None or request["cancelled_at"] is not None:
+        raise ValueError("Only a queued ungranted request can be revised.")
+    latest = db.execute("SELECT message_id FROM mailbox_request_revisions WHERE request_id = ? "
+                        "ORDER BY position DESC LIMIT 1", (request_id,)).fetchone()
+    if terms.previous_revision != (None if latest is None else latest["message_id"]):
+        raise ValueError("The revision does not name the current revision of the request.")
+    if max(now, terms.earliest) + terms.duration_seconds > MAX_SQL_INTEGER:
+        raise ValueError("The requested duration exceeds the timestamp storage range.")
+    protection = saved_turn(db)
+    if (protection is not None and protection["request_id"] == request_id
+            and terms.earliest > max(now, request["earliest_at"])):
+        raise ValueError("A protected request cannot defer its turn to a later start.")
+    db.execute("UPDATE requests SET duration_seconds = ?, peak_bytes = ?, earliest_at = ?, "
+               "pausable = ?, shared = ? WHERE request_id = ?", (*revised, request_id))
+    db.execute("INSERT INTO mailbox_request_revisions (message_id, request_id, previous_message, terms) "
+               "VALUES (?, ?, ?, ?)", (wanted, request_id, terms.previous_revision, stored_terms))
+    return {"revision_message": wanted, "request": describe(request_row(db, request_id), now), "replayed": False}
 
 
 def saved_report(db, wanted):
@@ -793,15 +847,16 @@ def coordinator_type(message):
     except (ValueError, RecursionError):
         return None
     offered = data.get("type") if isinstance(data, dict) else None
-    return offered if offered in (REQUEST_TYPE, REPORT_TYPE, WITHDRAW_TYPE) else None
+    return offered if offered in (REQUEST_TYPE, REPORT_TYPE, WITHDRAW_TYPE, REPLAN_TYPE) else None
 
 
 def record_inbox_message(state_directory, message, wanted, offered, authority, allowed, recheck, verify):
     request = offered == REQUEST_TYPE
     withdrawal = offered == WITHDRAW_TYPE
+    revision = offered == REPLAN_TYPE
     try:
-        if request:
-            terms = request_terms(message, wanted, allowed)
+        if request or revision:
+            terms = request_terms(message, wanted, allowed, request_type=offered)
         elif withdrawal:
             terms = withdrawal_source(message)
         else:
@@ -813,6 +868,8 @@ def record_inbox_message(state_directory, message, wanted, offered, authority, a
         try:
             if request:
                 result = admit_bound(db, wanted, terms, authority, allowed)
+            elif revision:
+                result = replan_bound(db, wanted, terms, authority, allowed)
             elif withdrawal:
                 result = withdraw_bound(db, message.get("sender_id"), terms, authority, allowed)
             else:

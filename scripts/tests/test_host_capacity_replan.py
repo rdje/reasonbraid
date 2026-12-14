@@ -47,6 +47,15 @@ class HostCapacityReplanTest(unittest.TestCase):
     def withdraw(self, sender, original):
         return self.message(sender, {"type": mailbox.WITHDRAW_TYPE, "source_message": original["message_id"]})
 
+    def replan(self, sender, original, peak, *, previous=None, earliest=None):
+        terms = {"type": mailbox.REPLAN_TYPE, "source_message": original["message_id"],
+                 "duration_seconds": 180, "peak_bytes": peak, "shared": True}
+        if previous is not None:
+            terms["previous_revision"] = previous["message_id"]
+        if earliest is not None:
+            terms["earliest"] = earliest
+        return self.message(sender, terms)
+
     def intake(self, *messages, on_ack=None, authority=None):
         @contextmanager
         def pinned(*_):
@@ -67,10 +76,14 @@ class HostCapacityReplanTest(unittest.TestCase):
             return mailbox.intake_once(self.allowed, self.state, None, verify)
 
     def request_state(self, original):
+        turn, request = self.request_snapshot(original)
+        return turn, request["state"]
+
+    def request_snapshot(self, original):
         with coordinator.queue_database(self.state, change=False) as db:
             return coordinator.saved_turn(db), mailbox.saved_intake(
                 db, original["message_id"], self.authority, self.allowed.allow_role,
-            )["request"]["state"]
+            )["request"]
 
     def grant(self, *, available, managed_overlap=False, pressure=1):
         now = int(time.time())
@@ -124,6 +137,65 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertIn("ungranted", result["rejected"][0]["reason"])
         self.assertNotIn(withdrawal["message_id"], self.acked)
         self.assertEqual(self.request_state(original), (None, "granted"))
+
+    def test_revision_preserves_protected_standing_and_exact_replay_after_grant(self):
+        original = self.request(self.owner, 6 * GIB, shared=False)
+        waiting = self.request(self.peer, GIB)
+        contender = self.request(self.other, GIB)
+        self.assertEqual(len(self.intake(original, waiting, contender)["accepted"]), 3)
+        self.assertEqual(self.grant(available=6 * GIB)["decision"], "insufficient_headroom")
+        overlap = self.grant(available=6 * GIB, managed_overlap=True)
+        self.assertEqual(overlap["request"]["role"], self.peer)
+        with coordinator.queue_database(self.state, change=True) as db:
+            coordinator.change_grant(db, "release", overlap["request"]["grant_id"], int(time.time()))
+        preserved, before = self.request_snapshot(original)
+        first = self.replan(self.owner, original, 4 * GIB)
+
+        def committed(message_id):
+            self.assertEqual(message_id, first["message_id"])
+            protected, after = self.request_snapshot(original)
+            self.assertEqual(protected, preserved)
+            for name in ("request_id", "position", "submitted_at"):
+                self.assertEqual(after[name], before[name])
+            self.assertEqual(after["peak_bytes"], 4 * GIB)
+
+        self.assertFalse(self.intake(first, on_ack=committed)["accepted"][0]["replayed"])
+        self.assertTrue(self.intake(first, on_ack=committed)["accepted"][0]["replayed"])
+        self.assertEqual(self.grant(available=6 * GIB, managed_overlap=True)["decision"], "insufficient_headroom")
+        self.assertEqual(self.request_state(contender)[1], "ready")
+        revised = self.replan(self.owner, original, GIB, previous=first)
+        self.assertTrue(self.intake(revised)["accepted"])
+        self.assertTrue(self.intake(first)["accepted"][0]["replayed"])
+        self.assertEqual(self.request_snapshot(original)[1]["peak_bytes"], GIB)
+
+        granted = self.grant(available=6 * GIB)
+        self.assertEqual(granted["request"]["request_id"], before["request_id"])
+        self.assertEqual(granted["request"]["peak_bytes"], GIB)
+        self.assertTrue(self.intake(revised)["accepted"][0]["replayed"])
+        stale = self.replan(self.owner, original, 2 * GIB, previous=revised)
+        rejected = self.intake(stale)
+        self.assertIn("ungranted", rejected["rejected"][0]["reason"])
+        self.assertNotIn(stale["message_id"], self.acked)
+
+    def test_revision_refuses_other_role_changed_binding_stale_revision_and_later_protected_start(self):
+        original = self.request(self.owner, 6 * GIB)
+        self.assertTrue(self.intake(original)["accepted"])
+        self.assertEqual(self.grant(available=6 * GIB)["decision"], "insufficient_headroom")
+        cases = [
+            (self.replan(self.peer, original, GIB), self.authority, "original requester"),
+            (self.replan(self.owner, original, GIB), {**self.authority, "binding": "other"}, "original requester"),
+            (self.replan(self.owner, original, GIB, previous=self.withdraw(self.owner, original)),
+             self.authority, "current revision"),
+            (self.replan(self.owner, original, GIB, earliest="2099-01-01T00:00:00Z"),
+             self.authority, "protected request"),
+        ]
+        before = self.request_snapshot(original)
+        for request, authority, reason in cases:
+            with self.subTest(reason=reason):
+                result = self.intake(request, authority=authority)
+                self.assertIn(reason, result["rejected"][0]["reason"])
+                self.assertNotIn(request["message_id"], self.acked)
+                self.assertEqual(self.request_snapshot(original), before)
 
     def test_one_fitting_shared_job_preserves_the_protected_request(self):
         original = self.request(self.owner, 6 * GIB, shared=False)

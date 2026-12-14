@@ -4822,6 +4822,32 @@ the database. Re-import an older request through its original inbox
 message to attach the verified source. The separate `grant` command
 authorizes a host window after its native preflight.
 
+#### Revise your exact queued request
+
+Send one replan to the same coordinator mailbox while the original request
+is queued. Use the `msg_…` ID of that request as `REQUEST_MESSAGE_ID` and
+give the complete revised terms. For example, reduce the requested peak to
+2 GiB and the duration to three minutes while retaining shared admission.
+
+```bash
+replan=$(jq -cn --arg id "$REQUEST_MESSAGE_ID" \
+  '{type:"reasonbraid.host.request.replan.v1",source_message:$id,
+    duration_seconds:180,peak_bytes:2147483648,shared:true}')
+rb mailbox send "$COORDINATOR_MAILBOX" --kind other "$replan"
+```
+
+The original request ID, submission time, queue position and protected turn
+carry forward. The dispatcher reassesses eligibility and capacity using the
+revised terms. A protected request can revise its peak, duration or sharing,
+and can keep or advance its start time. A request that has received a grant
+or been withdrawn cannot be revised.
+
+For a further revision, keep `source_message` set to the original request and
+include `previous_revision` with the `msg_…` ID of the last accepted replan.
+The dispatcher commits the revision before acknowledging it. Reprocessing an
+accepted message leaves any later revision intact. A new revision that names
+an older one is refused.
+
 #### Withdraw your exact queued request
 
 The role that submitted a request can withdraw it through the running
@@ -4837,10 +4863,10 @@ rb mailbox send "$COORDINATOR_MAILBOX" --kind other "$withdrawal"
 
 The dispatcher checks the recorded sender and the original mailbox binding,
 then acknowledges only after the cancellation is durable. Reprocessing the
-same withdrawal leaves the request cancelled. Use a new request message if
-you have a smaller measured workload. The new request has its own queue
-submission time. A request that already received a grant follows the
-grant's normal release procedure.
+same withdrawal leaves the request cancelled. Use a replan to keep your
+place when you have revised terms. A new request after withdrawal has its
+own queue submission time. A request that already received a grant follows
+the grant's normal release procedure.
 
 #### Deliver a grant to the recorded requester
 

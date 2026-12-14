@@ -403,14 +403,19 @@ receipt after the runner could no longer publish its confirmation. The
 [idle-queue migration command](cli.md#enable-cleanup-tracking-for-an-idle-queue)
 passed its upgrade, replay and refusal controls on a disposable store. The
 signed two-service fixture also delivered and released an exact grant on
-schema 14. The hosted queue uses schema 12 while adoption is tracked under
-`PEER-COLLAB.7.2.10.1.4.3`.
+schema 14.
 
 The original live pressure monitor and dispatcher were restarted through their
 existing registrations under an exclusive maintenance grant. Both returned
-fresh health on the same queue. A same-volume backup passed its integrity and
-history checks, and an ordinary grant completed and released afterward. The
-live schema upgrade awaits explicit authorization.
+fresh health on the same queue. An ordinary grant completed and released before
+the upgrade. On December 14 the authorized migration advanced that idle queue
+to schema 14. Its history matched the integrity-checked same-volume backup,
+and the two existing services reported fresh health on the original queue.
+The live canary exposed one PostgreSQL cleanup obligation with the runner's
+native identity and bound workspace. All eight CLI checks passed and the
+fixture was stopped and removed. The dispatcher released the exact grant
+after the obligation cleared. The existing watcher stayed ready and the
+admission cap remained 86%.
 
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same

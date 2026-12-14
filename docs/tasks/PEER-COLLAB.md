@@ -51855,6 +51855,8 @@ silently promoted.
           verified cleanup. Use that managed workflow for the positive case.
         Verification: `PHASE-0.6.1.1` passed the real CLI scenario in a
           nonpausable coordinator window, including the exact grant release.
+          The schema 14 live canary also passed the real CLI scenario and
+          cleared the exact PostgreSQL cleanup obligation before release.
         Acceptance: connect the real CLI to the actual API in an owned fixture,
           verify enrolled node presence and inbox facts, record an exact
           ambiguity verdict, and observe its application on node reconciliation.
@@ -51963,7 +51965,7 @@ silently promoted.
                 The separate launcher departed and the exact recovery and
                 release succeeded. Missing or changed evidence stayed held.
           - ID: `PEER-COLLAB.7.2.10.1.4`
-            Status: `active` — qualify deliberate adoption of the cleanup ledger on the live coordinator.
+            Status: `done` — qualify deliberate adoption of the cleanup ledger on the live coordinator.
             Owner: engineering, coordinator queue adoption.
             Acceptance: verify the current native dispatcher and pressure
               monitor can use the upgraded ledger while retaining the same
@@ -51997,7 +51999,7 @@ silently promoted.
                 Both exact foreground services stopped with their login labels
                 absent. The production queue remained on schema 12.
             - ID: `PEER-COLLAB.7.2.10.1.4.3`
-              Status: `blocked` — live queue migration awaits explicit director authorization.
+              Status: `done` — upgrade and qualify the exact authorized live queue.
               Owner: engineering, REASONBRAID-REPAIR-2405 after clean `fe0565e6f`.
               Acceptance: verify the original physical queue, named app and
                 current role allowlist. Retain a same-volume verified backup.
@@ -52024,13 +52026,38 @@ silently promoted.
                   the ordinary schema 12 canary completed with exit code 0 and
                   was released. The queue migration did not run.
               - ID: `PEER-COLLAB.7.2.10.1.4.3.2`
-                Status: `blocked` — live migration requires explicit director authorization.
-                Owner: engineering, coordinator queue adoption.
-                Blocker: automatic approval review rejected the live persistent
-                  schema upgrade because it risks shared-host admission and no
-                  explicit authorization for the production queue was present.
-                  The migration command did not run. Reopen after explicit
-                  authorization and recheck queue idleness before applying it.
+                Status: `done` — migrate the idle production queue and verify one live grant.
+                Owner: engineering, REASONBRAID-REPAIR-2411 after clean `51c13b7c0`.
+                Authority: on December 14 the director answered “Authorize the
+                  live schema 14 upgrade and canary” to the request for this
+                  exact original coordinator queue, migration while idle,
+                  and one live grant and release check. The prior automatic
+                  refusal occurred before explicit approval and ran no mutation.
+                Acceptance: verify the original signed configuration, exact
+                  requester roles, service processes, watcher and physical
+                  queue. Require an idle store and an integrity-checked
+                  same-volume backup before the additive migration. Confirm
+                  preserved history and fresh health, then observe one exact
+                  live runner cleanup obligation and its verified release.
+                Qualification: the idle original queue returned a schema 14
+                  receipt. Its history matched the verified 188416-byte
+                  backup across seven durable tables. Both original services
+                  were fresh. The live canary exposed its exact runner and
+                  PostgreSQL workspace while its grant was held. All eight
+                  CLI checks passed and the workspace was removed. The
+                  dispatcher released the exact grant and the original
+                  watcher stayed ready at the existing 86% cap.
+          - ID: `PEER-COLLAB.7.2.10.1.5`
+            Status: `pending` — qualify abrupt launcher loss before the runner records stopped state.
+            Owner: engineering, isolated PostgreSQL cleanup recovery.
+            Reproduction: the runner may have detached database and test
+              children when the launcher disappears. The current recovery
+              path holds the reservation if the stopped receipt is missing.
+            Acceptance: in a disposable native fixture, verify whether the
+              still-live bound runner can terminate its owned groups and
+              leave exact recoverable proof after the launcher departs.
+              Preserve the reservation while evidence is incomplete and
+              keep any interruption experiments on the isolated queue.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -110234,3 +110261,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Repeating the read preserved the receipt. The previous acknowledgement-only operation still refused waiting mail. Both operations returned the same acknowledged body and the original ACK. The exact route refused the sender, a foreign role, an administrator and an expired body. The owned cluster was stopped and removed, and the coordinator grant released. `cargo fmt -p reasonbraid-server -- --check`, the book surface `--check` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the single-message endpoint, sender receipt, ACK semantics and authorization in the mailbox chapter and route ledger. The initial commit hook exposed the malformed `active_work_unit` line. The parser recognized R2405 and rejected the working format introduced in R2406 and carried through R2409 because it omitted `frontier leaf`. Restore the canonical `.7.2` frontier and keep the newly authorized live migration as the explicit next action.
 - Commit: REASONBRAID-REPAIR-2410 (leaf PEER-COLLAB.7.3.1.2.6.3.6.3.1).
+
+## Change record — PEER-COLLAB.7.2.10.1.4.3.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2411 | Upgrade the live coordinator to schema 14 and verify its cleanup canary
+- Behavior: The migration advanced the authorized idle production queue from schema 12 to 14. The same signed app, exact three-role requester scope, physical queue, existing pressure monitor and dispatcher, watcher and 86% cap were verified afterward. One live grant carried the PostgreSQL runner's exact cleanup obligation and released after verified completion.
+- Limits: This qualifies ordinary managed cleanup and release on the original production queue. Recovery from a stopped receipt has isolated coverage. Launcher loss before that receipt remains tracked under `PEER-COLLAB.7.2.10.1.5`. The first independent requests from the two other authorized roles remain a separate check.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The live schema 12 queue could admit the PostgreSQL runner but could not retain its separate-process cleanup obligation. The director explicitly approved migration of the exact idle queue and a single live canary. The prior automatic refusal had made no change.
+- [x] **ADDRESSED / FOCUSED CHECK** — `coordinate_host.py enable-launch-cleanup --if-queue` returned the schema 14 receipt for the original idle queue. The SHA-256-checked 188416-byte backup passed SQLite integrity and matched seven durable tables. The live canary showed exactly one pending cleanup obligation with a native runner generation and the bound same-volume PostgreSQL workspace. `run_pg_tests.py` ran the selected `cli_end_to_end` through the trusted launcher. All eight tests passed in 18.10 seconds.
+- [x] **NO REGRESSION** — The canary's exact cluster stopped and its workspace was removed. The queue cleared that exact cleanup obligation, retained the launcher's exit code 0, and released the correct grant before its deadline. The coordinator notice was acknowledged. The original native process IDs, signed configuration, queue inode, watcher, mailbox scope and cap were verified again. The original backup still passed its integrity check.
+- [x] **LOCKSTEP** — Document the live upgrade, single canary, backup and recovery limits in the deployment and current status records. Preserve the enrollment guide's coordinator requirement.
+- Commit: REASONBRAID-REPAIR-2411 (leaf PEER-COLLAB.7.2.10.1.4.3.2).

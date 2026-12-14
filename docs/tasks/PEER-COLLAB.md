@@ -52809,8 +52809,8 @@ silently promoted.
               launcher control ran 12 tests and returned exit code 0
               without a product or fixture change.
           - ID: `PEER-COLLAB.7.2.14.10.3`
-            Status: `pending` — verify independent grant delivery and native wake.
-            Owner: engineering, after admission repair.
+            Status: `active` — verify independent grant delivery and native wake.
+            Owner: engineering, after the linked multi-role delivery verification.
             Acceptance: qualify multiple authenticated roles through
               normal request intake, notice retry, dispatcher restart,
               exact release and successor scheduling. Isolate a failing
@@ -52819,6 +52819,21 @@ silently promoted.
               supported harness path and classify busy, paused, missing
               and failed wake separately from delivery. Repair confirmed
               defects before closing the live use blocker.
+            - ID: `PEER-COLLAB.7.2.14.10.3.1`
+              Status: `done` — verified eight linked grant wake cases through the stock Codex terminal and dispatcher.
+              Owner: engineering, REASONBRAID-REPAIR-2448 after clean `29be6a9eb`.
+              Acceptance: verify the exact saved thread and notice through
+                idle, busy, paused and missing-profile routes, late wake
+                after release or expiry, recurring status and a due
+                check-in. Keep unrelated sessions and live enrollment out
+                of the fixture. Record and fix any reproduced wake defect.
+            - ID: `PEER-COLLAB.7.2.14.10.3.2`
+              Status: `pending` — qualify exact wake through the other supported harnesses.
+              Owner: engineering, after stock Codex grant wake.
+              Acceptance: verify independently that the paired Claude
+                Code, Kimi Code, Pi and DSH listener paths retain the
+                exact arrival through idle, interrupted and held states.
+                Classify any supported-mode or external dependency limits.
           - ID: `PEER-COLLAB.7.2.14.10.4`
             Status: `pending` — verify the same request and grant contract across supported harnesses.
             Owner: engineering, after scheduling and wake verification.
@@ -60822,7 +60837,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3` | `pending` | Verify exact automatic wake for confirmed grants through supported harnesses. |
+| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.2` | `pending` | Verify exact native mailbox wakes through the other supported harnesses. |
+| 1codex-grant-wake | `PEER-COLLAB.7.2.14.10.3.1` | `done` | Verified the stock Codex grant and due check-in wake across eight linked cases. |
 | 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.2` | `done` | Verified linked grant delivery to three independent roles through notice failure, restart and release. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
@@ -111623,3 +111639,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same run passed existing intake, exclusive successor, delayed release, overdue departure and managed overlap checks. It sent no duplicate notice to either recipient whose receipt was confirmed.
 - [x] **LOCKSTEP** — Add the replay command and test limits to the mdBook. Continue at the automatic wake leaf.
 - Commit: REASONBRAID-REPAIR-2447 (leaf PEER-COLLAB.7.2.14.10.6.2.2).
+
+## Change record — PEER-COLLAB.7.2.14.10.3.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2448 | Verify stock Codex wake through grant delivery, holds and due check-in
+- Behavior: The stock client attached the exact saved thread. A grant whose first response was lost retained its original delivery receipt, and the paired listener settled one inbox-check turn for that notice. Paused and missing-profile routes kept the notice and worker until host correction. A busy thread finished its existing turn before the same worker settled the wake.
+- Limits: The checks used Codex CLI 0.177.4, the checkout CLI and coordinator, private App Servers and a synthetic loopback mailbox and provider. Other harnesses and live enrollment retain their own qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The director reported intermittent automatic wake during peer work. After the linked multi-role delivery check passed, isolate recipient wake using the existing native terminal and actual coordinator delivery paths. Keep each notice, exact thread, worker and turn visible throughout the hold and recovery.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake` exited 0 in eight isolated runs. The modes were the default ready route, `paused`, `missing-profile`, `busy`, `released`, `overdue`, `dispatcher` and `check-in`. The dispatcher preserved the same confirmed receipt and paused route across two fresh status cycles. The due check-in recovered its first receipt and woke the exact idle thread once.
+- [x] **NO REGRESSION** — Both ended-grant runs still woke an inbox check, and the trusted launcher held the exact late start with its respective `released` or `overdue` reason. The check-in case also held a released workload. Each probe consumed its native process result and stopped its private listener and supervisor.
+- [x] **LOCKSTEP** — Record the stock version and fixture boundaries beside the mdBook's grant wake recipe. Continue with the other four harnesses.
+- Commit: REASONBRAID-REPAIR-2448 (leaf PEER-COLLAB.7.2.14.10.3.1).

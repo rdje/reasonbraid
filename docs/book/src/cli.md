@@ -5102,6 +5102,10 @@ The grant still goes through the normal pre-start checks before execution.
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --coordinator-wake
 ```
 
+The grant wake and due check-in recipes passed on stock Codex CLI 0.177.4
+with the rebuilt checkout `rb`. Each check used a private App Server and
+terminal with a loopback mailbox and fixture model responses.
+
 Mailbox delivery and native wake have separate readiness. A Codex
 recipient can show `stream: ready` together with
 `codex_wake.hold_reason: paused` or `automatic_wake: profile_required`.

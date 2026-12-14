@@ -4334,11 +4334,19 @@ If the protected request needs more memory than is currently available,
 there may be no release to forecast. With no grant held and a fresh,
 normal-pressure sample, the dispatcher can admit one compatible shared
 workload of at most five minutes per protected turn. Its peak must fit
-within the measured headroom. The queue retains this grant across
-dispatcher restarts, and the protected request is considered first on
-each pass. The trusted launcher enforces the short grant's deadline.
-If no eligible request fits or the memory reading is unsafe, the
-dispatcher leaves the requests queued.
+within the measured headroom. Once the protected request has held its
+turn for at least five minutes and still exceeds current headroom, one
+shared workload longer than five minutes and up to one hour can use that
+headroom even if the short window was already used. The longer grant
+records `admission.managed_overlap.prolonged_wait: true`. It consumes the
+last measured-memory opportunity for that protected turn.
+
+For example, after a 6 GiB request has held its turn for five minutes,
+4.7 GiB of measured headroom can admit a shared 4.5 GiB job for one hour.
+The coordinator retains the 6 GiB request's protected turn across
+restarts and considers it first on each pass. The trusted launcher
+enforces the other grant's deadline. If no eligible request fits or the
+memory reading is unsafe, the dispatcher leaves the requests queued.
 
 For example, if the protected turn depends on a release at 10:10, a
 five-minute job granted at 10:04 can use the spare budget. A six-minute
@@ -5310,6 +5318,9 @@ strictly before the protected request's conditional release forecast.
 Its status includes `managed_overlap` with the protected request, cutoff
 and exact grant releases the forecast depends on. Completion of that
 short job returns its capacity while the protected request keeps its turn.
+When measured memory is the reason for the wait and the queue holds no
+grant, the [measured-headroom windows](#record-shared-or-exclusive-work-windows-with-the-local-host-coordinator)
+can apply instead.
 
 #### Observe a grant wake during recurring dispatch
 

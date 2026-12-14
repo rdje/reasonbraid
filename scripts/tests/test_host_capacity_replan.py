@@ -153,8 +153,8 @@ class HostCapacityReplanTest(unittest.TestCase):
                 db, original["message_id"], self.authority, self.allowed.allow_role,
             )["request"]
 
-    def grant(self, *, available, managed_overlap=False, pressure=1):
-        now = int(time.time())
+    def grant(self, *, available, managed_overlap=False, pressure=1, now=None):
+        now = int(time.time()) if now is None else now
         with coordinator.queue_database(self.state, change=True) as db:
             return coordinator.grant(db, 86, now,
                                      lambda: Memory(24 * GIB, available, "fixture", pressure_level=pressure),
@@ -307,6 +307,60 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertEqual(self.grant(available=6 * GIB, managed_overlap=True, pressure=2)["decision"],
                          "memory_pressure")
         self.assertEqual(self.request_state(replacement)[1], "ready")
+
+    def test_one_hour_job_advances_after_a_used_short_window_and_prolonged_memory_hold(self):
+        original = self.request(self.owner, 6 * GIB, shared=False)
+        short = self.request(self.peer, GIB)
+        hour = self.request(self.other, 9 * GIB // 2, duration=3600)
+        second = self.request(self.peer, 4 * GIB, duration=1800)
+        self.assertEqual(len(self.intake(original, short, hour, second)["accepted"]), 4)
+        now = int(time.time())
+
+        def schedule(offset, *, available=8 * GIB, pressure=1):
+            return self.grant(available=available, managed_overlap=True, now=now + offset, pressure=pressure)
+
+        def release(granted, offset):
+            with coordinator.queue_database(self.state, change=True) as db:
+                coordinator.change_grant(db, "release", granted["request"]["grant_id"], now + offset)
+
+        first = schedule(0)
+        protected = first["protection"]
+        self.assertEqual(first["request"]["role"], self.peer)
+        self.assertEqual(first["request"]["duration_seconds"], 240)
+        release(first, 1)
+        self.assertEqual(schedule(299)["decision"], "insufficient_headroom")
+        self.assertEqual(schedule(300, pressure=2)["decision"], "memory_pressure")
+        self.assertEqual(schedule(300, available=6 * GIB)["decision"], "insufficient_headroom")
+
+        long = schedule(300)
+        request = long["request"]
+        self.assertEqual((long["decision"], long["protection"]), ("granted", protected))
+        self.assertEqual((request["role"], request["expected_end"]), (self.other, now + 3900))
+        self.assertEqual(request["admission"]["managed_overlap"], {
+            "basis": "measured_memory", "protected_request_id": protected["request_id"],
+            "protected_since": now, "prolonged_wait": True, "finish_before": now + 3901, "release_grant_ids": [],
+        })
+        self.assertTrue(coordinator.requires_managed_custody(request["admission"]))
+        self.assertEqual(schedule(301, available=10 * GIB)["decision"], "held")
+
+        release(long, 302)
+        self.assertEqual(schedule(3902)["decision"], "insufficient_headroom")
+        self.assertEqual(self.request_state(second)[1], "ready")
+        priority = schedule(3903, available=10 * GIB)
+        self.assertEqual(priority["request"]["request_id"], protected["request_id"])
+
+    def test_prolonged_window_can_be_used_with_no_prior_short_grant(self):
+        original = self.request(self.owner, 6 * GIB, shared=False)
+        overlong = self.request(self.peer, GIB, duration=3601)
+        fitting = self.request(self.other, 4 * GIB, duration=3600)
+        self.assertEqual(len(self.intake(original, overlong, fitting)["accepted"]), 3)
+        now = int(time.time())
+        held = self.grant(available=8 * GIB, managed_overlap=True, now=now)
+        self.assertEqual(held["decision"], "insufficient_headroom")
+        grant = self.grant(available=8 * GIB, managed_overlap=True, now=now + 301)
+        self.assertEqual((grant["decision"], grant["request"]["role"]), ("granted", self.other))
+        self.assertEqual(grant["protection"], held["protection"])
+        self.assertEqual(self.request_state(overlong)[1], "ready")
 
     def test_operator_selects_one_bound_request_without_losing_protection(self):
         original = self.request(self.owner, 6 * GIB, shared=False)

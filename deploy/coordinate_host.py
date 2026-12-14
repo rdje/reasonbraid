@@ -653,7 +653,7 @@ def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_swap
             time.sleep(PRESSURE_POLL_SECONDS)
 
 
-def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER, *, spare_peak=None, duration_limit=None):
+def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER, *, spare_peak=None, duration_limit=None, minimum_duration=1):
     return db.execute(f"""
         WITH peer_heads AS (
             SELECT min(position) AS position
@@ -664,11 +664,12 @@ def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER, *, spare_peak=None, dura
         )
         SELECT requests.* FROM peer_heads JOIN requests USING (position)
         LEFT JOIN peer_service ON peer_service.role = requests.role
-        WHERE (? IS NULL OR (requests.shared = 1 AND requests.peak_bytes <= ? AND requests.duration_seconds <= ?))
+        WHERE (? IS NULL OR (requests.shared = 1 AND requests.peak_bytes <= ?
+                            AND requests.duration_seconds BETWEEN ? AND ?))
         ORDER BY max(requests.submitted_at, coalesce(peer_service.latest_grant, 0)),
                  coalesce(peer_service.grants, 0), requests.position
         LIMIT 1
-    """, (now, peak_limit, spare_peak, spare_peak, duration_limit)).fetchone()
+    """, (now, peak_limit, spare_peak, spare_peak, minimum_duration, duration_limit)).fetchone()
 
 
 def saved_turn(db):
@@ -763,41 +764,63 @@ def grant_selected(db, request_id, max_used_percent, now, read_memory, clock, ca
 
 
 HEADROOM_BACKFILL_SECONDS = 300
+PROLONGED_BACKFILL_SECONDS = 3600
+
+
+def measured_backfill_limits(db, protected, sampled_at):
+    since = protected["protected_since"]
+    used = {row[0] for row in db.execute("""
+        SELECT json_extract(admission, '$.managed_overlap.prolonged_wait') FROM requests
+        WHERE granted_at >= ?
+          AND json_extract(admission, '$.managed_overlap.protected_request_id') = ?
+          AND json_extract(admission, '$.managed_overlap.protected_since') = ?
+          AND json_extract(admission, '$.managed_overlap.basis') = 'measured_memory'
+    """, (since, protected["request_id"], since))}
+    if 1 in used:
+        return None
+    minimum = HEADROOM_BACKFILL_SECONDS + 1 if used else 1
+    maximum = (PROLONGED_BACKFILL_SECONDS if sampled_at - since >= HEADROOM_BACKFILL_SECONDS
+               else HEADROOM_BACKFILL_SECONDS)
+    return minimum, maximum
 
 
 def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign, managed_execution):
-    forecast = report["wait"]["forecast"]
     if memory is None or memory["pressure_level"] != 1 or "protection" not in report:
         return report
+    peak_limit = max_used_percent * memory["total_bytes"] // 100
+    spare_peak = peak_limit - memory["used_bytes"] - reserved_peak
+    if spare_peak <= 0:
+        return report
+
     sampled_at = memory["sampled_at"]
     protected = report["protection"]
-    overlap = {"protected_request_id": protected["request_id"]}
+    forecast = report["wait"]["forecast"]
     if forecast is None:
         if reserved_peak or report["wait"]["reason"] != "measured_memory":
             return report
-        already_used = db.execute("""
-            SELECT 1 FROM requests
-            WHERE granted_at >= ?
-              AND json_extract(admission, '$.managed_overlap.protected_request_id') = ?
-              AND json_extract(admission, '$.managed_overlap.protected_since') = ?
-              AND json_extract(admission, '$.managed_overlap.basis') = 'measured_memory'
-            LIMIT 1
-        """, (protected["protected_since"], protected["request_id"], protected["protected_since"])).fetchone()
-        if already_used:
+        limits = measured_backfill_limits(db, protected, sampled_at)
+        if limits is None:
             return report
-        # A single short window limits the delay if the protected request becomes feasible.
-        forecast = {"at": sampled_at + HEADROOM_BACKFILL_SECONDS + 1, "release_grant_ids": []}
-        overlap.update(basis="measured_memory", protected_since=protected["protected_since"])
-    peak_limit = max_used_percent * memory["total_bytes"] // 100
-    spare_peak = peak_limit - memory["used_bytes"] - reserved_peak
-    duration_limit = forecast["at"] - sampled_at - 1
-    if spare_peak <= 0 or duration_limit <= 0:
+        minimum_duration, duration_limit = limits
+        releases = []
+    else:
+        minimum_duration, duration_limit = 1, forecast["at"] - sampled_at - 1
+        releases = forecast["release_grant_ids"]
+    if duration_limit < minimum_duration:
         return report
     candidate = next_candidate(db, sampled_at, min(peak_limit, MAX_SQL_INTEGER),
-                               spare_peak=min(spare_peak, MAX_SQL_INTEGER), duration_limit=duration_limit)
+                               spare_peak=min(spare_peak, MAX_SQL_INTEGER), duration_limit=duration_limit,
+                               minimum_duration=minimum_duration)
     if candidate is None or (can_assign is not None and not can_assign(candidate)):
         return report
-    overlap.update(finish_before=forecast["at"], release_grant_ids=forecast["release_grant_ids"])
+    overlap = {"protected_request_id": protected["request_id"], "finish_before": sampled_at + duration_limit + 1,
+               "release_grant_ids": releases}
+    if forecast is None:
+        overlap.update(basis="measured_memory", protected_since=protected["protected_since"])
+        if candidate["duration_seconds"] > HEADROOM_BACKFILL_SECONDS:
+            overlap["prolonged_wait"] = True
+        else:
+            overlap["finish_before"] = sampled_at + HEADROOM_BACKFILL_SECONDS + 1
     evidence = {**grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent, managed_execution),
                 "managed_overlap": overlap}
     result = {"decision": "granted", "request": record_grant(db, candidate, sampled_at, evidence),

@@ -52472,7 +52472,7 @@ silently promoted.
                 Release a held reservation only through verified grant
                 departure. Independently test restart, replay and idle controls.
         - ID: `PEER-COLLAB.7.2.14.5`
-          Status: `pending` — let fitting peer jobs make progress during a prolonged measured-memory hold.
+          Status: `done` — verified fitting work advances during a prolonged measured-memory hold.
           Owner: engineering, director's December 14 grant-progress priority.
           Reproduction: RGX's protected 6 GiB exclusive request could not fit
             measured headroom. PGEN's 4.5 GiB shared request fit samples near
@@ -60446,7 +60446,7 @@ silently promoted.
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
 | 1peer-rollout | `PEER-COLLAB.7.2.14.8` | `pending` | Activate the revised pressure and scheduling behavior through the named services. |
 | 1peer-debug | `PEER-COLLAB.7.2.14.6` | `done` | Verified exact operator grant selection, normal memory checks and protected order. |
-| 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `pending` | Let fitting peer workloads advance during prolonged measured-memory holds. |
+| 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `done` | Verified a fitting one-hour request advances during a prolonged measured-memory hold. |
 | 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
 | 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
 | 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `pending` | Qualify and update the installed mailbox CLI before activating automatic notices. |
@@ -110979,3 +110979,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Native `pressure` returned 1,786,773,504 used swap bytes and normal pressure during PGEN's grant. Two later `pressure --record` calls in a disposable repository-relative queue reported zero page-out, swap-in and swap-out bytes over 5.17 seconds. `pressure --last` returned the same fresh observation. The production pressure journal was left in its existing owner’s custody.
 - [x] **LOCKSTEP** — Document native pressure, physical budget, optional swap evidence and retained paging deltas in the mdBook. Keep PGEN's handoff and service activation in their owning leaves.
 - Commit: REASONBRAID-REPAIR-2427 (leaf PEER-COLLAB.7.2.14.7).
+
+## Change record — PEER-COLLAB.7.2.14.5
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2428 | Admit fitting work after a prolonged measured-memory hold
+- Behavior: If the protected turn is at least five minutes old, a fresh normal-pressure sample shows a measured-memory hold, and no grant is held, the coordinator can admit one fitting shared window longer than five minutes and at most one hour. It can do so after the original short window. The exact grant keeps its normal custody, and the admission records `prolonged_wait: true` so the same turn cannot repeat measured-memory backfill.
+- Limits: The protected peer gets the next available turn once it fits. Active exclusivity, existing release forecasts, cap enforcement and ordinary check-start custody apply. Live activation is owned by `.7.2.14.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — RGX's 6 GiB protected request exceeded actual headroom after PGEN's first 1 GiB grant spent the only five-minute window. PGEN's later 4.5 GiB shared work fit several readings but needed an hour. The existing logic returned the held decision even with an empty set of grants.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed eleven controls. The controlled queue first used and released its short grant, then admitted a 4.5 GiB hour-long request at the exact five-minute boundary. A second case admitted the long request with no prior short grant and refused a request longer than one hour.
+- [x] **NO REGRESSION** — The cases verified physical fit, elevated pressure refusal, protected exclusivity, durable one-use accounting across reopen and release, and protected priority once it fit. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` passed the unchanged forecast, deadline and trusted launch controls.
+- [x] **LOCKSTEP** — Document both measured-headroom windows, the 6 GiB and 4.5 GiB example and the durable grant evidence field in the mdBook. Keep production activation in its own leaf.
+- Commit: REASONBRAID-REPAIR-2428 (leaf PEER-COLLAB.7.2.14.5).

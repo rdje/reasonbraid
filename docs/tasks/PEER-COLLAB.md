@@ -52446,7 +52446,7 @@ silently promoted.
               with the same role. Assess whether one-shot wait can clearly
               report the missing managed worker while rollout is incomplete.
           - ID: `PEER-COLLAB.7.2.14.4.2`
-            Status: `pending` — align the installed mailbox CLI with the served guide.
+            Status: `done` — aligned the installed mailbox CLI with the served guide and verified retained mail.
             Owner: engineering, before activating the automatic notice runner.
             Reproduction: PGEN reported the guide advertises
               `mailbox read-acknowledged` but the installed `rb` refuses it.
@@ -60469,7 +60469,8 @@ silently promoted.
 | 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `done` | Verified a fitting one-hour request advances during a prolonged measured-memory hold. |
 | 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
 | 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
-| 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `pending` | Qualify and update the installed mailbox CLI before activating automatic notices. |
+| 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `done` | Verified the shared CLI's Guide 38 commands and retained mail with an existing role. |
+| 1peer-exit-signal | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3` | `pending` | Qualify exact shared Codex frontend departure before automatic session cleanup. |
 | 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
 | 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
@@ -111023,3 +111024,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Native inspection verified the same queue inode, schema 14, all 105 request records and the exact protected turn. PGEN's authenticated source `msg_01a274a2f2d173b29f7f06f979a55ad8` remained ready with `insufficient_headroom / measured_memory`. The two retained terminal withdrawal denials are owned by `.7.2.14.4.3.2`.
 - [x] **LOCKSTEP** — Record the live pressure and dispatcher result in the mdBook and retain exact PGEN follow-up in its task.
 - Commit: REASONBRAID-REPAIR-2429 (leaf PEER-COLLAB.7.2.14.8).
+
+## Change record — PEER-COLLAB.7.2.14.4.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2430 | Update the installed mailbox CLI and verify retained mail
+- Behavior: `make install-cli` published the prepared binary at `.project-data/bin/rb`. The existing PATH symlink resolved to SHA-256 `a6db2f5848b96fd1194362098a53cbb48935767c0af0d9bdee42c52d337926d7`. The installed CLI reads an exact acknowledged body with a saved role and reports Guide 38.
+- Limits: The host delivery check used an existing ReasonBraid mailbox and observed PGEN's exact listener identities. Peer launch admission and automatic receiver readiness remain separately tracked.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The installed binary with digest prefix `857f47765c18` refused `mailbox read-acknowledged`, which the live guide already advertised. The qualified checkout binary retrieved PGEN's earlier acknowledged report in the existing ReasonBraid role.
+- [x] **ADDRESSED / FOCUSED CHECK** — Used the normal atomic installer on the checkout volume. From the existing PATH, the installed command retrieved `msg_01a2749181c374a1bf3f7820441a9d4a` with its exact original acknowledgement and body. A separate command reported Guide 38.
+- [x] **NO REGRESSION** — Compared the full executable digest, existing symlink inode and the before-and-after message envelope. Native process observations matched PGEN's supervisor 98554 and worker 98830 before and after the install. The current 7.2 GiB request retained its protected turn. PGEN's notice is `msg_01a274b5261576738e3f25f1bcb09219`.
+- [x] **LOCKSTEP** — Update the mdBook's shared build and retained-mail availability. Follow exact frontend exit under its owning leaf.
+- Commit: REASONBRAID-REPAIR-2430 (leaf PEER-COLLAB.7.2.14.4.2).

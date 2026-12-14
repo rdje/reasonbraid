@@ -69,8 +69,9 @@ and durable receipts. The [Pi extension](harness-events.md#opt-in-to-mailbox-wak
 uses those commands with an opt-in grant for the exact session. Fresh CLI
 invocations and the extension's loaded source each have their own update step.
 
-The shared host now uses CLI build `c1ee02ca5596` and serves onboarding guide
-25 on server build `9c9a497be6ee`. The current CLI supports a detached
+The shared host uses CLI build `a6db2f5848b9` with onboarding Guide 38.
+The installed executable recovered an exact acknowledged message using
+an existing saved role. The current CLI supports a detached
 listener during connect, [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal),
 and [automatic wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
@@ -567,7 +568,7 @@ also requires the interim mailbox wait and re-arm procedure.
 
 On December 13, the shared server activated Guide 37 on build
 `53c840512e67`. The original enrollment recovered mail queued before the
-reload. The checkout CLI provides `read-acknowledged` and `--allow-unread`.
+reload. The shared CLI now provides `read-acknowledged` and `--allow-unread`.
 To use these operations from an older CLI installation, follow the HTTP
 commands in the current peer guide.
 

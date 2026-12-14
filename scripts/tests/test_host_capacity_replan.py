@@ -1,6 +1,7 @@
 """Exercise replanning and bounded admission during a protected capacity hold."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import sys
@@ -9,7 +10,7 @@ import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "deploy"))
@@ -31,7 +32,7 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.owner = f"rol_{uuid4()}"
         self.peer = f"rol_{uuid4()}"
         self.other = f"rol_{uuid4()}"
-        self.authority = {"binding": "fixture-binding", "role_id": f"rol_{uuid4()}", "tenant_id": "fixture"}
+        self.authority = {"binding": "a" * 64, "role_id": f"rol_{uuid4()}", "tenant_id": "fixture"}
         self.allowed = SimpleNamespace(allow_role=[self.owner, self.peer, self.other])
         self.acked = []
 
@@ -239,3 +240,81 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertEqual(self.grant(available=6 * GIB, managed_overlap=True, pressure=2)["decision"],
                          "memory_pressure")
         self.assertEqual(self.request_state(replacement)[1], "ready")
+
+    def test_operator_selects_one_bound_request_without_losing_protection(self):
+        original = self.request(self.owner, 6 * GIB, shared=False)
+        selected = self.request(self.peer, 4 * GIB)
+        exclusive = self.request(self.other, GIB, shared=False)
+        future = self.request(self.other, GIB)
+        terms = json.loads(future["body"])
+        terms["earliest"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 120))
+        future["body"] = json.dumps(terms)
+        self.assertEqual(len(self.intake(original, selected, exclusive, future)["accepted"]), 4)
+        protected = self.grant(available=8 * GIB)["protection"]
+        now = int(time.time())
+        notice_id = f"msg_{uuid4().hex}"
+        with coordinator.coordinator_scope(self.state) as (root, directory):
+            fingerprint = coordinator.coordinator_directory_fingerprint(root, directory)
+
+        def boot():
+            return "fixture-boot"
+
+        normal = Memory(24 * GIB, 8 * GIB, "fixture", pressure_level=1)
+        with coordinator.queue_database(self.state, change=True) as db:
+            memory = coordinator.sample_host_memory(lambda: normal, now, time.time)
+            pressure = coordinator.describe_pressure(db, 86, now, memory)
+            coordinator.record_pressure(db, pressure, now, boot, time.monotonic_ns, time.time)
+
+        @contextmanager
+        def pinned(*_):
+            yield "fixture", self.authority, {}, lambda: None
+
+        def run(source, *, available=8 * GIB, pressure_level=1, roles=None, queue_fingerprint=fingerprint):
+            request_id = str(UUID(source["message_id"][4:]))
+            output = StringIO()
+            allowed = roles if roles is not None else self.allowed.allow_role
+            options = ["--grant-request", request_id, "--if-queue", queue_fingerprint,
+                       "--state-dir", self.state, "--mailbox", "fixture",
+                       "--mailbox-state-dir", self.state, "--binding", self.authority["binding"]]
+            for role in allowed:
+                options.extend(("--allow-role", role))
+            observed = Memory(24 * GIB, available, "fixture", pressure_level=pressure_level)
+            with redirect_stdout(output):
+                self.assertEqual(mailbox.main(options, read_memory=lambda: observed, read_boot=boot), 0)
+            return json.loads(output.getvalue())
+
+        with (patch.object(mailbox, "pinned_mailbox", pinned),
+              patch.object(mailbox, "send_coordinator_message", return_value=(notice_id, False)) as notice):
+            error = StringIO()
+            with redirect_stderr(error), self.assertRaises(SystemExit) as mismatch:
+                run(selected, queue_fingerprint=f"{int(fingerprint, 16) ^ 1:064x}")
+            self.assertEqual(mismatch.exception.code, 2)
+            self.assertIn("does not match the authorized queue fingerprint", error.getvalue())
+            self.assertEqual(run(selected, roles=[self.owner])["reason"], "request_outside_scope")
+            self.assertEqual(run(future)["reason"], "request_not_ready")
+            self.assertEqual(run(selected, available=7 * GIB)["decision"], "insufficient_headroom")
+            self.assertEqual(run(selected, pressure_level=2)["decision"], "memory_pressure")
+            self.assertEqual(self.request_state(original), (protected, "ready"))
+            notice.assert_not_called()
+
+            granted = run(selected)
+            self.assertEqual(granted["decision"], "granted")
+            self.assertEqual(granted["protection"], protected)
+            self.assertTrue(granted["request"]["admission"]["operator_selected"])
+            grant_id = granted["request"]["grant_id"]
+            _, sender, recipient, key, body, _, _ = notice.call_args.args
+            self.assertEqual((sender, recipient), (self.authority, self.peer))
+            self.assertEqual(key, f"host-grant-v1-{grant_id}")
+            self.assertEqual(body["source_message"], selected["message_id"])
+            self.assertTrue(body["trusted_launcher_required"])
+
+            replay = run(selected)
+            self.assertEqual(replay["decision"], "already_granted")
+            self.assertEqual(replay["request"]["grant_id"], grant_id)
+            self.assertEqual(run(exclusive, available=12 * GIB)["reason"], "exclusive")
+            notice.assert_called_once()
+
+        with coordinator.queue_database(self.state, change=True) as db:
+            coordinator.change_grant(db, "release", grant_id, int(time.time()))
+        priority = self.grant(available=10 * GIB, managed_overlap=True)
+        self.assertEqual(priority["request"]["request_id"], protected["request_id"])

@@ -22,7 +22,7 @@ from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_DELIVERY_
                              MAILBOX_REQUESTS_SCHEMA_VERSION, MAX_SQL_INTEGER, STATE_DIRECTORY, UNSAFE_PRESSURE,
                              bind_mailbox_request, cancel, change_grant,
                              coordinator_directory_fingerprint, coordinator_scope, coordinator_writer, describe,
-                             enrolled_role, grant, grant_row, held_grants, identifier,
+                             enrolled_role, grant, grant_row, grant_selected, held_grants, identifier,
                              last_pressure, launch_recovery, managed_launch, native_boot_session, native_memory,
                              offset_timestamp, pin_queue_identity, positive_integer, queue_database, recover_launch, request_row,
                              require_memory_cap, requires_managed_custody, requires_trusted_start, saved_turn, submit)
@@ -617,19 +617,23 @@ def reconcile_managed_grant(db, holder, source, now, store_scope, read_boot, *, 
 
 
 def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, store_scope, *,
-                  managed_execution=False, peer_offers=None):
+                  managed_execution=False, peer_offers=None, selected_request=None, expected_scope=None):
+    if selected_request is not None and expected_scope is None:
+        raise ValueError("An operator-selected request requires the authorized queue scope.")
     requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(requested_cap)
     allowed = set(args.allow_role)
     announced = []
     with pinned_mailbox(args, "coordinator scheduling") as (executable, authority, env, recheck):
-        with queue_database(state_directory, change=True, check_identity=verify) as db:
+        with queue_database(state_directory, change=True, check_identity=verify, expected_scope=expected_scope) as db:
             recheck()
             now = int(time.time())
             pending = None
             pending_recovery = None
             holders = held_grants(db) if db is not None else ()
             for holder in holders:
+                if selected_request is not None and holder["request_id"] != selected_request:
+                    continue
                 if holder["role"] not in allowed:
                     continue
                 source = request_source(db, holder)
@@ -662,9 +666,12 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
 
             if pending is None:
                 cap = min(requested_cap, observation["max_used_percent"])
-                report = grant(db, cap, now, read_memory, time.time, can_assign=can_assign,
-                               managed_overlap=managed_execution,
-                               managed_execution=managed_execution)
+                if selected_request is not None:
+                    report = grant_selected(db, selected_request, cap, now, read_memory, time.time, can_assign)
+                else:
+                    report = grant(db, cap, now, read_memory, time.time, can_assign=can_assign,
+                                   managed_overlap=managed_execution,
+                                   managed_execution=managed_execution)
             elif pending["expected_end"] <= now:
                 report = {"decision": "held", "reason": "notice_expired_unconfirmed",
                           "request": describe(pending, now)}
@@ -691,7 +698,7 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                 offer = peer_offers.prepare(request, store_scope(), create=request["started_at"] is None)
                 if offer is None:
                     raise ValueError("The exact peer broker offer is unavailable.")
-            with queue_database(state_directory, change=True, check_identity=verify) as db:
+            with queue_database(state_directory, change=True, check_identity=verify, expected_scope=expected_scope) as db:
                 report["notice"] = deliver_bound(db, grant_id, allowed, executable, authority, env, recheck,
                                                  peer_offer=offer)
         return report
@@ -1218,6 +1225,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     operation.add_argument("--cancel-grant-check-in", type=identifier, help="cancel the check-in for an exact grant")
     operation.add_argument("--inspect-grant-check-in", type=identifier, help="inspect a check-in for an exact grant")
     operation.add_argument("--schedule-once", action="store_true", help="schedule and deliver at most one exact grant")
+    operation.add_argument("--grant-request", type=identifier, help="select one exact queued request before normal ordering")
     operation.add_argument("--intake-once", action="store_true", help="apply and acknowledge one coordinator inbox page")
     operation.add_argument("--watch", action="store_true", help="run recurring intake and scheduling as one dispatcher")
     operation.add_argument("--status", action="store_true", help="read the latest dispatcher observation")
@@ -1258,10 +1266,12 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         parser.error("--if-ownership-state requires --ownership-state-dir")
     if args.verify_scope and args.if_queue is None:
         parser.error("--verify-scope requires --if-queue")
-    if args.if_queue is not None and not (args.watch or args.status or args.verify_scope):
-        parser.error("--if-queue requires --watch, --status or --verify-scope")
-    if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
-        parser.error("--max-used-percent requires --schedule-once or --watch")
+    if args.grant_request is not None and args.if_queue is None:
+        parser.error("--grant-request requires --if-queue")
+    if args.if_queue is not None and not (args.watch or args.status or args.verify_scope or args.grant_request):
+        parser.error("--if-queue requires --watch, --status, --verify-scope or --grant-request")
+    if not (args.schedule_once or args.watch or args.grant_request) and args.max_used_percent is not None:
+        parser.error("--max-used-percent requires --schedule-once, --grant-request or --watch")
     if args.automatic_peer_launch and (not (args.watch or args.verify_scope) or sys.platform != "darwin"):
         parser.error("--automatic-peer-launch requires --watch or --verify-scope on macOS")
     if not args.intake_once and args.after is not None:
@@ -1275,6 +1285,12 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
             result = dispatch_status(args.state_dir, read_boot, ticks, fingerprint=args.if_queue)
         elif args.verify_scope:
             result = verify_dispatch_scope(args)
+        elif args.grant_request is not None:
+            with (coordinator_scope(args.state_dir, fingerprint=args.if_queue) as (_, directory),
+                  pin_queue_identity() as (verify, store_scope)):
+                report = schedule_once(args, args.state_dir, read_memory, read_boot, ticks, verify, store_scope,
+                                       selected_request=args.grant_request, expected_scope=directory.check())
+                result = {"evaluated_at": int(time.time()), **report}
         elif args.schedule_once or args.intake_once:
             with pin_queue_identity() as (verify, store_scope):
                 if args.schedule_once:

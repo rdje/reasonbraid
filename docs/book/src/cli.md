@@ -4922,6 +4922,29 @@ place when you have revised terms. A new request after withdrawal has its
 own queue submission time. A request that already received a grant follows
 the grant's normal release procedure.
 
+#### Select an exact request for a debug grant
+
+For debugging or a handoff, the operator can select one authenticated
+queued request. Use the `request_id` shown by coordinator `status`, the
+fingerprint of the authorized queue, and the same approved mailbox scope
+used by the dispatcher.
+
+```bash
+python3 -B deploy/coordinate_host_mailbox.py --grant-request "$REQUEST_ID" \
+  --state-dir "$COORDINATOR_STATE_DIR" --if-queue "$QUEUE_FINGERPRINT" \
+  --mailbox "$COORDINATOR_MAILBOX" --mailbox-state-dir "$MAILBOX_STATE_DIR" \
+  --binding "$binding" --allow-role "$PEER_ROLE_ID"
+```
+
+The command selects the request for this pass only. Another peer's protected
+turn remains in place. The selected request still needs an eligible start
+time, fresh normal pressure, enough RAM under the configured cap and
+compatibility with active grants. The resulting admission records
+`operator_selected: true` and sends the ordinary grant notice. Use the
+[peer launcher](#run-a-grant-from-the-peers-worktree) for the actual command.
+Retry the same request if the notice receipt is unconfirmed. An existing
+current grant is reused, and a released or cancelled request needs a fresh submission.
+
 #### Deliver a grant to the recorded requester
 
 Use the `grant_id` from the exact current allocation and the same verified

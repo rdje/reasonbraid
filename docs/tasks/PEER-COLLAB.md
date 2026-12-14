@@ -52212,6 +52212,24 @@ silently promoted.
                   start. Deliver the exact current offer with the private key
                   on stdin. Confirm the peer's own process group and exact
                   coordinator release, including a nonzero workload exit.
+              - ID: `PEER-COLLAB.7.2.12.2.2.3.2`
+                Status: `active` — verify the follow-on guarded PGEN build and exact release.
+                Owner: engineering with PGEN's existing requester.
+                Progress: PGEN selected one compiler job and refiled an exact
+                  5.5 GiB request `msg_01a2747c062773709fb9519c3d7b5032` with a
+                  5,150 MB local guard. Grant `1a33169a-509e-4df8-89cc-39f5e4337161`
+                  started at 12:18:18 UTC and ran in group 2556. PGEN's guard
+                  stopped it at 5,159 MB, and the coordinator released the
+                  exact grant at 12:19:28 UTC. PGEN reported the browsers were
+                  closed and submitted `msg_01a2747f78757e23a0606a3783228dd0`
+                  for 7.5 GiB. The exact grant `4914c018-8a20-42bd-a082-d27f2d409558`
+                  started at 12:22:24 UTC in group 68878 after the private
+                  offer `msg_01a274810c28716085c66b60012a1863`. At its start and
+                  through the 12:24 UTC sample, swap stayed at 1,704 MiB,
+                  swap-in and swap-out counters stayed flat, and native
+                  pressure was normal. Its broker owns departure verification.
+                Acceptance: verify the exact process group departs, the grant
+                  releases and PGEN reports each build outcome and handoff need.
             RGX follow-up: the supervisor and child for the existing mailbox
               are alive and the service reports the original subscription is
               online. The coordinator's two linked replies remain unopened
@@ -52468,7 +52486,7 @@ silently promoted.
             advance and that backfill cannot repeatedly block the protected
             peer. Keep active exclusive grants and stale samples authoritative.
         - ID: `PEER-COLLAB.7.2.14.6`
-          Status: `pending` — let an operator select an exact queued request for a debug grant.
+          Status: `done` — verify exact operator selection for a debug grant.
           Owner: engineering, director's December 14 request for controlled handoff debugging.
           Acceptance: provide an explicit one-pass override for the selected
             authenticated request in the exact coordinator queue. Keep the
@@ -52476,6 +52494,13 @@ silently promoted.
             exclusivity, trusted launcher and exact notice. Preserve another
             request's protected place. Exercise refusal, retry and unchanged
             ordinary order. Document the operator command in the mdBook.
+        - ID: `PEER-COLLAB.7.2.14.7`
+          Status: `pending` — expose swap use and paging activity with coordinator pressure.
+          Owner: engineering, director's December 14 swap instruction.
+          Acceptance: show native swap and paging alongside physical memory
+            and native pressure. Validate same-boot counter changes, unavailable
+            evidence and the effect on admission. Keep disk swap distinct from
+            the physical RAM reservation and explain the measured behavior.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60412,7 +60437,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.6` | `pending` | Add the director's exact operator selection for debug grants. |
+| 1 | `PEER-COLLAB.7.2.14.7` | `pending` | Show native swap use and paging with physical coordinator pressure. |
+| 1peer-debug | `PEER-COLLAB.7.2.14.6` | `done` | Verified exact operator grant selection, normal memory checks and protected order. |
 | 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `pending` | Let fitting peer workloads advance during prolonged measured-memory holds. |
 | 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
 | 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
@@ -110922,3 +110948,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Regeneration completed at 12:06:06 UTC in 23 seconds at 1,102 MB sampled resident use. PGEN's own guard later stopped its cut-down build at 4,022 MB against its 4,000 MB bound (`msg_01a274751f1e77e3a9a9729617936997`). The native broker confirmed group 73886 exited with code 1 at 12:07:26 UTC, and the coordinator released the exact grant at 12:07:28 UTC. PGEN queued 7.5 GiB for its next build, with 7.207 GiB measured under the cap, and separately owns avoiding a main-worktree check that triggered an ungranted compile.
 - [x] **LOCKSTEP** — Record real start and release on a failed workload in the mdBook. Keep the active handoff and the new operator grant policy in their own leaves.
 - Commit: REASONBRAID-REPAIR-2425 (leaf PEER-COLLAB.7.2.12.2.2.3.1).
+
+## Change record — PEER-COLLAB.7.2.14.6
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2426 | Let the operator select an exact queued debug grant
+- Behavior: `deploy/coordinate_host_mailbox.py --grant-request` targets a single authenticated request in the fingerprinted physical queue. It preserves any different protected turn, samples current RAM under both configured caps, checks time eligibility and active exclusivity, requires the trusted launcher and delivers the ordinary grant notice. The admission records `operator_selected: true`.
+- Limits: The command bypasses order for one pass. A live workload still needs its exact existing launcher and verified departure. The focused case uses a disposable queue with controlled pressure and mailbox receipts. PGEN's current live grant came through normal dispatch.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing operator scheduling command only used normal queue order. The director requested a way to select an exact peer request while debugging handoff problems. The coordinator must retain physical admission and process custody even when the operator selects a different request.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed seven controls. The new operator case selected a fitting later request while an exclusive head exceeded measured headroom. It delivered the notice to the bound requester, marked trusted custody and preserved the original protected turn.
+- [x] **NO REGRESSION** — The same scope refused the wrong physical queue, unavailable authorization, a future request, inadequate RAM, elevated pressure and conflict with an exclusive window. It replayed the exact live grant without another notice and served the protected peer first afterward. Existing withdrawal, replan and bounded-overlap controls passed.
+- [x] **LOCKSTEP** — Document the supported operator command and its limits in the mdBook. Keep swap telemetry and PGEN's live build separately owned.
+- Commit: REASONBRAID-REPAIR-2426 (leaf PEER-COLLAB.7.2.14.6).

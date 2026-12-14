@@ -666,6 +666,40 @@ def record_grant(db, candidate, sampled_at, evidence):
     return describe(request_row(db, candidate["request_id"]), sampled_at)
 
 
+def grant_selected(db, request_id, max_used_percent, now, read_memory, clock, can_assign):
+    """Select authenticated work explicitly without altering the ordinary queue order."""
+    require_memory_cap(max_used_percent)
+    candidate = None if db is None else request_row(db, request_id)
+    if candidate is None or not can_assign(candidate):
+        return {"decision": "held", "reason": "request_outside_scope"}
+    request = describe(candidate, now)
+    if request["state"] in {"granted", "started"}:
+        return {"decision": "already_granted", "request": request}
+    if request["state"] != "ready":
+        return {"decision": "held", "reason": "request_not_ready", "request": request}
+
+    active = held_grants(db)
+    if active and (not active[0]["shared"] or not candidate["shared"]):
+        return {"decision": "held", "reason": "exclusive", "request": request}
+    memory = sample_host_memory(read_memory, now, clock)
+    if memory is None:
+        return {"decision": "memory_unavailable", "request": request}
+    if memory["pressure_level"] != 1:
+        return {"decision": "memory_pressure", "request": request, "memory": memory}
+    reserved_peak = sum(row["peak_bytes"] for row in active)
+    evidence = grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent, True)
+    if 100 * evidence["projected_used_bytes"] > max_used_percent * memory["total_bytes"]:
+        return {"decision": "insufficient_headroom", "request": request, "memory": evidence}
+
+    evidence["operator_selected"] = True
+    granted = record_grant(db, candidate, memory["sampled_at"], evidence)
+    clear_turn(db, request_id)
+    result = {"decision": "granted", "request": granted, "memory": evidence}
+    if (protected := saved_turn(db)) is not None:
+        result["protection"] = protected
+    return result
+
+
 HEADROOM_BACKFILL_SECONDS = 300
 
 

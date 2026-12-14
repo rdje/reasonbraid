@@ -826,6 +826,8 @@ def describe_dispatch(decision):
     request = decision.get("request")
     if request is not None:
         status.update(request_id=request["request_id"], grant_id=request["grant_id"])
+        if request["grant_id"] is not None:
+            status.update(grant_state=request["state"], expected_end=request["expected_end"])
         overlap = (request["admission"] or {}).get("managed_overlap")
         if overlap is not None:
             status["managed_overlap"] = overlap

@@ -1435,6 +1435,88 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                        and row["scheduling"].get("request_id") == protected_id)
             handoff_receipts = None
 
+            overdue_queue = work / "dispatch-overdue"
+            overdue_queue.mkdir(mode=0o700)
+            ack_queue = overdue_queue.relative_to(ROOT).as_posix()
+            handoff_receipts = {}
+            incoming[:] = [message(allowed, terms)]
+            pressure(schedule_now, destination=ack_queue)
+            overdue_initial = work / "dispatcher-before-deadline.log"
+            with watch(overdue_initial):
+                scheduled = report(overdue_initial, lambda row: row["scheduling"]["decision"] == "granted")["scheduling"]
+            active_grant = scheduled["grant_id"]
+            expected_end = scheduled["expected_end"]
+            require(scheduled["grant_state"] == "granted" and expected_end == schedule_now + terms["duration_seconds"],
+                    "Dispatch did not publish the exact grant's initial state and deadline")
+
+            finish = overdue_queue / "finish-work"
+            wait_for_finish = """
+from pathlib import Path
+from sys import argv
+from time import sleep
+
+finish = Path(argv[1])
+for _ in range(900):
+    if finish.exists():
+        break
+    sleep(0.05)
+else:
+    raise SystemExit(1)
+"""
+            launch = [sys.executable, "-B", "-c", WORKLOAD_RUNNER, str(schedule_now),
+                      "--state-dir", ack_queue, active_grant, "--", sys.executable, "-B", "-c",
+                      wait_for_finish, finish.relative_to(ROOT).as_posix()]
+
+            def observed_workload():
+                with queue_database(ack_queue, change=False) as db:
+                    exact = status(db, scheduled["request_id"], schedule_now)
+                return exact.get("managed_launch", {}).get("observed_pid")
+
+            with ThreadPoolExecutor(max_workers=1) as jobs:
+                workload = jobs.submit(subprocess.run, launch, cwd=ROOT, env=env, capture_output=True,
+                                       text=True, timeout=55, check=True)
+                try:
+                    workload_pid = wait_for(observed_workload, "the exact trusted fixture workload")
+                    waiting = message(allowed, terms)
+                    incoming[:] = [waiting]
+                    waiting_id = intake(waiting, observed_at=schedule_now, destination=ack_queue)["request"]["request_id"]
+                    notice_count = len(notices)
+                    # The dispatcher crosses the estimate while the real fixture workload is still running.
+                    pressure(expected_end, destination=ack_queue)
+                    inbox_outage.set()
+                    overdue_restarted = work / "dispatcher-after-deadline.log"
+                    with watch(overdue_restarted, observed_at=expected_end):
+                        report(overdue_restarted, lambda row: row["scheduling"].get("reason") == "inbox_unavailable")
+                        inbox_outage.clear()
+                        after = report(overdue_restarted, lambda row: row["scheduling"].get("grant_state") == "overdue")
+                        health = invoke("--status", destination=ack_queue, observed_at=expected_end)
+                        held = health["observation"]["scheduling"]
+                        with queue_database(ack_queue, change=False) as db:
+                            saved = status(db, None, expected_end)
+                        require(health["fresh"] and health["writer_active"] and held == after["scheduling"]
+                                and held["decision"] == "held" and held["grant_id"] == active_grant
+                                and held["expected_end"] == expected_end and held["wait"]["forecast"] is None
+                                and [row["grant_id"] for row in saved["holders"]] == [active_grant]
+                                and [row["request_id"] for row in saved["queue"]] == [waiting_id]
+                                and len(notices) == notice_count and os.getpgid(workload_pid) == workload_pid,
+                                "The reconnected dispatcher lost the overdue hold or advanced another request")
+                        finish.touch()
+                        done = json.loads(workload.result(timeout=12).stdout)
+                        require(done["grant_id"] == active_grant and done["departure"]["exit_code"] == 0,
+                                "The trusted workload did not publish its exact completion")
+                        released = report(overdue_restarted,
+                                          lambda row: row["scheduling"]["decision"] == "released_expired")["scheduling"]
+                        require(released["grant_id"] == active_grant and released["grant_state"] == "released"
+                                and released["reason"] == "verified_departure",
+                                "The dispatcher released without reporting the exact verified departure")
+                        advanced = report(overdue_restarted, lambda row: row["scheduling"]["decision"] == "granted")
+                        require(advanced["scheduling"]["request_id"] == waiting_id and len(notices) == notice_count + 1,
+                                "Verified departure did not advance the exact queued request")
+                finally:
+                    inbox_outage.clear()
+                    finish.touch()
+            handoff_receipts = None
+
             if native_dispatcher:
                 native_queue = work / "native-dispatch"
                 native_queue.mkdir(mode=0o700)
@@ -1738,6 +1820,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
             thread.join(timeout=5)
     print("The rebuilt CLI preserved durable intake and grant delivery through recurring dispatcher restart.")
     print("The coordinator refused an informal offer and the launcher refused the old grant during exclusive handoff.")
+    print("The restarted dispatcher reported the live overdue grant and advanced only after verified departure.")
 
 
 if __name__ == "__main__":

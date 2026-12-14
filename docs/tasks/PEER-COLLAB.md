@@ -58510,7 +58510,7 @@ silently promoted.
                 slot cleared. DSH used the same reader and settled all seven
                 expected wakes while preserving the uncertain dispatch hold.
           - ID: `PEER-COLLAB.7.3.1.9.9`
-            Status: `pending` — surface overdue host handoffs when a reserved slot goes silent.
+            Status: `done` — surface overdue host handoffs when a reserved slot goes silent.
             Owner: engineering, host coordination after wake rollout.
             Reproduction: PGEN's report and correction on 2026-12-08
               (`msg_01a253a75f3870a3a81062c97f6ca79b` and
@@ -58568,6 +58568,10 @@ silently promoted.
               owner's authority and use only explicitly approved release
               conditions. Verify the advisory observation across an outage
               and a running job that outlasts its estimate.
+            Qualification: the isolated recurring dispatcher reported the
+              original deadline and overdue grant after reconnect. The
+              trusted fixture workload remained active, and the next
+              request advanced only after the dispatcher verified departure.
             - ID: `PEER-COLLAB.7.3.1.9.9.1`
               Status: `done` — verify one authoritative exclusive handoff.
               Owner: engineering, REASONBRAID-REPAIR-2406 after clean `303fc1499`.
@@ -58610,6 +58614,24 @@ silently promoted.
                 the retired revision could neither start work nor displace
                 that successor. The next queued peer advanced after the
                 successor's exact release.
+            - ID: `PEER-COLLAB.7.3.1.9.9.2`
+              Status: `done` — carry the exact overdue grant through dispatcher status.
+              Owner: engineering, REASONBRAID-REPAIR-2407 after clean `d4c5b265d`.
+              Reproduction: pass an overdue request with a held grant
+                and expected end to `describe_dispatch`. The direct check
+                returned `held` and both IDs but omitted the state and
+                expected end. After a delayed reconnect, the recurring
+                status therefore gives the same lifecycle description for
+                an ordinary hold and an overdue one.
+              Acceptance: keep the exact grant's state and original
+                expected end visible after a dispatcher restart and an
+                inbox outage. Verify that a real fixture workload still
+                holds its grant after the dispatcher clock passes the
+                estimate, and that only verified completion advances the
+                queue. Preserve the existing release rules.
+              Qualification: saved status and the recurring JSON event
+                agreed on the exact overdue grant. The queued request had
+                no release forecast until the original workload departed.
         - ID: `PEER-COLLAB.7.3.1.10`
           Status: `done` — record the director's cross-harness backbone requirements.
           Owner: engineering, REASONBRAID-REPAIR-2095 after clean `8706b4c0`.
@@ -59821,6 +59843,7 @@ silently promoted.
 | 1 | `PEER-COLLAB.7.2` | `active` | Continue documented node, journal and reconciliation operator work. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
+| 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
 | 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
@@ -110091,3 +110114,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Replaying the previous release preserved its own record, left the exact successor held and kept the next peer queued. The successor's exact release let that queued peer advance. The outer test grant was released before its deadline.
 - [x] **LOCKSTEP** — The CLI chapter describes the direct request, matching grant and refusal of a released revision during handoff.
 - Commit: REASONBRAID-REPAIR-2406 (leaf PEER-COLLAB.7.3.1.9.9.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.9.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2407 | Publish the exact overdue grant in recurring dispatcher status
+- Behavior: The scheduling result preserves the state and expected end of its exact grant. The recurring JSON event and saved dispatcher status show an overdue hold after reconnect. The dispatcher still waits for the existing verified release condition before it advances the queue.
+- Limits: The test advanced the disposable dispatcher's clock across the deadline while a real trusted fixture workload was running. The workload used its own original window. The production dispatcher was neither restarted nor requalified for this change.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — A direct check of `describe_dispatch` returned only `decision`, `request_id` and `grant_id` for a held overdue request with a known deadline. Its assertion for the two omitted fields failed with exit code 1. The underlying queue already retained both values.
+- [x] **ADDRESSED / FOCUSED CHECK** — The same direct check returned `grant_state: overdue` and the exact `expected_end`. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. After an inbox outage and dispatcher restart, the fresh status and emitted event agreed on the original grant and deadline while its exact native workload group was still alive.
+- [x] **NO REGRESSION** — The recurring status kept the next peer queued and its release forecast empty. The dispatcher's verified departure released the original grant and let the next peer advance exactly once. An ungranted request received no grant lifecycle fields. The preceding exclusive handoff and notice-retry controls passed, and the outer coordinator grant released before expiry.
+- [x] **LOCKSTEP** — Document the recurring status fields and the direct queue status command for use during an inbox outage.
+- Commit: REASONBRAID-REPAIR-2407 (leaf PEER-COLLAB.7.3.1.9.9.2).

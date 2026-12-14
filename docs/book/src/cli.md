@@ -4995,6 +4995,14 @@ send SIGTERM to stop it. A restart uses the saved queue and active
 grants. A running dispatcher refuses a replacement database in its
 queue directory.
 
+When a scheduling result names an exact `grant_id`, its JSON and
+`--status` output include `grant_state` and the original `expected_end`
+in Unix epoch seconds. After reconnect, a running grant past that time
+appears as `scheduling.decision: held` and `scheduling.grant_state: overdue`.
+It still holds its reservation until the coordinator verifies release.
+Use `coordinate_host.py status --request REQUEST_ID` to read an exact
+request while the mailbox is unavailable.
+
 Run workloads for dispatcher-issued grants through the
 [local launcher](#run-a-trusted-workload-under-an-exact-grant). It records
 the first start under its durable launch claim. If a grant reaches its

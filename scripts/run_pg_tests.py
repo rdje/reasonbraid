@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+from dataclasses import dataclass
 import json
+import math
 import os
 from pathlib import Path
 import secrets
@@ -41,6 +43,9 @@ SUITES_WITHOUT_WORKSPACE_BUILD = frozenset(
     "authority authority_transaction command_api command_ordering mcp_write".split()
 )
 TERMINAL_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+POSTGRES_STOP_STAGES = ((signal.SIGINT, 20), (signal.SIGQUIT, 5))
+TEST_STOP_STAGES = ((signal.SIGTERM, 5), (signal.SIGKILL, 5))
+MANAGED_CLEANUP_SECONDS = sum(seconds for _, seconds in POSTGRES_STOP_STAGES + TEST_STOP_STAGES) + 5
 CHILD_EXEC = """
 import os, signal, sys
 signal.pthread_sigmask(signal.SIG_UNBLOCK, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
@@ -50,6 +55,41 @@ os.execvpe(sys.argv[1], sys.argv[1:], os.environ)
 
 class RunnerError(RuntimeError):
     pass
+
+
+@dataclass(frozen=True)
+class ManagedWindow:
+    expected_end: int
+    monotonic_deadline: float
+
+    def timeout(self, local_timeout=None):
+        remaining = min(self.expected_end - time.time(), self.monotonic_deadline - time.monotonic())
+        work_seconds = remaining - MANAGED_CLEANUP_SECONDS
+        if work_seconds <= 0:
+            raise RunnerError("coordinator window has reached the PostgreSQL cleanup reserve")
+        return min(work_seconds, local_timeout) if local_timeout is not None else work_seconds
+
+
+def managed_window(ambient: dict[str, str]) -> ManagedWindow | None:
+    marker = ambient.get("REASONBRAID_MANAGED_HOST_WINDOW")
+    if marker is None:
+        return None
+    try:
+        value = json.loads(marker)
+        end = value["expected_end"]
+        deadline = value["monotonic_deadline"]
+        pausable = value["pausable"]
+        if type(end) is not int or end <= 0 or type(deadline) not in (int, float):
+            raise ValueError
+        if not math.isfinite(end) or not math.isfinite(deadline) or deadline <= 0 or type(pausable) is not bool:
+            raise ValueError
+    except (ValueError, KeyError, TypeError, OverflowError) as error:
+        raise RunnerError("invalid managed host window for the PostgreSQL runner") from error
+    if pausable:
+        raise RunnerError("the PostgreSQL runner requires a nonpausable coordinator window for its cleanup")
+    window = ManagedWindow(end, deadline)
+    window.timeout()
+    return window
 
 
 def group_exists(pid: int) -> bool:
@@ -72,10 +112,7 @@ def stop_group(process: subprocess.Popen, *, postgres: bool = False) -> None:
             # observation is never evidence that the group disappeared.
             return False
 
-    if postgres:
-        stages = ((signal.SIGINT, 20), (signal.SIGQUIT, 5))
-    else:
-        stages = ((signal.SIGTERM, 5), (signal.SIGKILL, 5))
+    stages = POSTGRES_STOP_STAGES if postgres else TEST_STOP_STAGES
     for sig, seconds in stages:
         if absent():
             process.wait()
@@ -132,6 +169,7 @@ def run_command(
     started: Callable[[int], None] | None = None, capture: bool = False,
     input_text: str | None = None,
 ) -> subprocess.CompletedProcess:
+    window = managed_window(env)
     process = None
     try:
         with deferred_interrupts():
@@ -144,6 +182,8 @@ def run_command(
             )
         if started:
             started(process.pid)
+        if window is not None:
+            timeout = window.timeout(timeout)
         if capture or input_text is not None:
             stdout, _ = process.communicate(input=input_text, timeout=timeout)
         else:
@@ -208,6 +248,7 @@ def pg_tools(ambient: dict[str, str]) -> Path:
 class Cluster:
     def __init__(self, root: Path, pg_bin: Path, env: dict[str, str], port: int = 0):
         self.root, self.pg_bin, self.env = root, pg_bin, pg_environment(env, pg_bin)
+        self.window = managed_window(env)
         self.port = available_port(port)  # Occupied explicit ports fail before creating data.
         parent = local_directory(root, "target/pg-tests")
         self.path = Path(tempfile.mkdtemp(prefix="run-", dir=parent))
@@ -298,6 +339,8 @@ END
         if initialized.returncode:
             raise RunnerError("initdb failed; inspect retained postgres.log")
         # Disable Unix sockets entirely: their default directory is often off-volume.
+        if self.window is not None:
+            self.window.timeout()
         with deferred_interrupts():
             self.process = subprocess.Popen(child_argv([
                 str(self.pg_bin / "postgres"), "-D", str(self.path / "data"),
@@ -412,6 +455,7 @@ def main() -> int:
     handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
     try:
         ambient = dict(os.environ)
+        managed_window(ambient)
         env = project_environment(ROOT, ambient, toolchain_directory(ROOT, ambient))
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)

@@ -381,9 +381,12 @@ synchronization.
 
 The launcher tracks the process group it starts for the granted workload.
 The disposable PostgreSQL test runner starts its database and test commands
-in separate groups. Running that runner in a managed shared window requires
-verified cleanup of those groups at expiry and ordinary exit. This remains
-open under `PEER-COLLAB.7.2.10.1`.
+in separate groups. Request a nonpausable coordinator window for this runner.
+The trusted launcher forwards the grant's wall and monotonic deadlines. The
+runner refuses a pausable or too-short window before starting work and stops
+its child commands early to reserve time for PostgreSQL and test-group cleanup.
+The controlled cutoff and ordinary shutdown checks passed. Abrupt launcher
+loss remains tracked under `PEER-COLLAB.7.2.10.1`.
 
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same

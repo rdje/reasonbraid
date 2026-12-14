@@ -51848,17 +51848,16 @@ silently promoted.
           with a durable admission record from both live reads. Both stdout
           captures were empty. The coordinator released the exact grant.
       - ID: `PEER-COLLAB.7.2.10`
-        Status: `blocked` — qualify the positive operator flow on an owned API
-          and PostgreSQL instance once the managed runner can prove custody.
+        Status: `pending` — qualify the positive operator flow on an owned API
+          and PostgreSQL instance in a nonpausable coordinator window.
         Owner: repo-local engineering, node operator qualification.
-        Blocker: `PEER-COLLAB.7.2.10.1` owns the lifecycle gap. The real
-          operator control needs a disposable database and the shared-host
-          launcher must still own its workload at expiry.
+        Prerequisite: `.7.2.10.1.1` measures the runner's early cutoff and
+          verified cleanup. Use that managed workflow for the positive case.
         Acceptance: connect the real CLI to the actual API in an owned fixture,
           verify enrolled node presence and inbox facts, record an exact
           ambiguity verdict, and observe its application on node reconciliation.
         - ID: `PEER-COLLAB.7.2.10.1`
-          Status: `pending` — qualify PostgreSQL runner custody under a grant.
+          Status: `active` — qualify PostgreSQL runner custody under a grant.
           Owner: repo-local engineering. Priority: blocker for live PostgreSQL
             qualification on the coordinator-managed host.
           Reproduction: `scripts/run_pg_tests.py` starts the database and test
@@ -51871,6 +51870,26 @@ silently promoted.
             runner's database and test workload under the coordinator window,
             including expiry and ordinary exit. Preserve the runner's
             same-volume cluster identity checks. Resume `.7.2.10` afterward.
+          - ID: `PEER-COLLAB.7.2.10.1.1`
+            Status: `done` — give the PostgreSQL runner time to stop its
+              owned groups within a coordinator grant.
+            Owner: engineering, REASONBRAID-REPAIR-2397 after clean `700385825`.
+            Evidence: a read-only native process census shows that the
+              retained PostgreSQL postmaster, checkpointer, background writer
+              and backends have distinct process groups on this macOS host.
+              Changing the test runner's group creation alone cannot make
+              one process-group check cover PostgreSQL.
+            Acceptance: propagate the exact grant deadline and pause policy
+              from the trusted launcher. The PostgreSQL runner must refuse
+              a pausable or too-short managed window before startup and bound
+              each child wait so it can stop its owned groups before hard
+              expiry. Preserve standalone behavior. Verify timely refusal
+              and cleanup with controlled processes. Abrupt launcher loss
+              remains a separate custody case under the parent.
+            Verification: 41 runner controls and five native PostgreSQL
+              lifecycle controls passed in a nonpausable coordinator window.
+              A controlled inner cutoff stopped the exact test group and
+              PostgreSQL postmaster before the outer grant was released.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -109813,3 +109832,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The exact read sends the saved role and only the node query. The test verifies the hold and lease dates, unchanged JSON, the typed `404 unknown_node`, and refusal to combine an exact node with a tenant override. The administration listing and adjudication tests also passed.
 - [x] **LOCKSTEP** — Document both presence modes and the one-node authorization boundary in the CLI and node-channel chapters.
 - Commit: REASONBRAID-REPAIR-2393 (leaf PEER-COLLAB.7.2.11).
+
+## Change record — PEER-COLLAB.7.2.10.1.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2397 | Reserve cleanup time for the managed PostgreSQL runner
+- Behavior: The trusted launcher passes its exact wall and monotonic deadlines with the pause policy. The PostgreSQL runner accepts a nonpausable managed window and ends ordinary work early enough to use its existing group cleanup.
+- Limits: Controlled timeout and ordinary fixture shutdown are verified. Abrupt launcher loss and descendant recovery remain under `PEER-COLLAB.7.2.10.1`. The positive node operator workflow remains its own check.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Native PostgreSQL has distinct backend process groups. The managed launcher owns its direct process group, while the existing runner owns and stops its separate PostgreSQL and test groups. A cooperative deadline lets the runner use that cleanup before the launcher's cutoff.
+- [x] **ADDRESSED / FOCUSED CHECK** — The exact nonpausable launch delivered the matching window. `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_pg_runner.py` passed 41 controls. The same command with `-p test_pg_runner_live.py` passed five real PostgreSQL controls.
+- [x] **NO REGRESSION** — The controls cover the earlier clock, short and pausable refusal before startup, timeout of the exact owned test command, PostgreSQL shutdown, and standalone fixture identity and cleanup. The coordinator released the exact grant before its deadline.
+- [x] **LOCKSTEP** — Document the supported window and remaining abrupt-loss boundary. Keep the positive operator check separately owned.
+- Commit: REASONBRAID-REPAIR-2397 (leaf PEER-COLLAB.7.2.10.1.1).

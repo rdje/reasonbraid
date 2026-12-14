@@ -109,6 +109,11 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
                 clear_claim(db, grant_id, claim_id)
                 return {**gate, "decision": "held", "reason": "overdue"}
             deadline = time.monotonic() + (expected_end - observed_at)
+            env["REASONBRAID_MANAGED_HOST_WINDOW"] = json.dumps({
+                "expected_end": expected_end,
+                "monotonic_deadline": deadline,
+                "pausable": gate["request"]["pausable"],
+            })
             try:
                 child = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=sys.stderr,
                                          start_new_session=True)

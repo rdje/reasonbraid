@@ -10,6 +10,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -71,6 +72,28 @@ class LivePgRunnerTests(unittest.TestCase):
         command_receipt = json.loads((cluster.path / "runner.json").read_text())
         self.assertEqual(command_receipt["state"], "running")
         self.assertFalse(runner.group_exists(command_receipt["command_pid"]))
+        cluster.finish(False)
+        self.assertFalse(runner.group_exists(cluster.process.pid))
+        self.assertEqual(json.loads((cluster.path / "runner.json").read_text())["state"], "stopped")
+        self.assertIn("database system is shut down", (cluster.path / "postgres.log").read_text())
+
+    def test_managed_cutoff_stops_the_owned_test_group_and_postgres(self):
+        cluster = self.cluster()
+        cluster.start()
+        # Set an inner deadline inside the actual outer grant so the test
+        # exercises cleanup without reaching the trusted launcher's cutoff.
+        outer = cluster.window
+        end = int(time.time()) + runner.MANAGED_CLEANUP_SECONDS + 25
+        deadline = time.monotonic() + runner.MANAGED_CLEANUP_SECONDS + 1
+        cluster.env["REASONBRAID_MANAGED_HOST_WINDOW"] = json.dumps({
+            "expected_end": min(outer.expected_end, end) if outer is not None else end,
+            "monotonic_deadline": min(outer.monotonic_deadline, deadline) if outer is not None else deadline,
+            "pausable": False,
+        })
+        with self.assertRaises(subprocess.TimeoutExpired):
+            cluster.run_test_command([sys.executable, "-B", "-c", "import time; time.sleep(20)"])
+        receipt = json.loads((cluster.path / "runner.json").read_text())
+        self.assertFalse(runner.group_exists(receipt["command_pid"]))
         cluster.finish(False)
         self.assertFalse(runner.group_exists(cluster.process.pid))
         self.assertEqual(json.loads((cluster.path / "runner.json").read_text())["state"], "stopped")

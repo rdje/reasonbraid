@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import unittest
 from unittest.mock import patch
@@ -107,6 +108,32 @@ class PgRunnerTests(unittest.TestCase):
         self.assertFalse(runner.group_exists(pid))
         with self.assertRaises(ChildProcessError):
             os.waitpid(pid, os.WNOHANG)
+
+    def test_managed_window_refuses_pausable_or_short_before_startup(self):
+        for pausable, remaining in [(True, 120), (False, runner.MANAGED_CLEANUP_SECONDS - 1)]:
+            marker = json.dumps({
+                "expected_end": int(time.time()) + remaining,
+                "monotonic_deadline": time.monotonic() + remaining,
+                "pausable": pausable,
+            })
+            with (
+                self.subTest(pausable=pausable, remaining=remaining),
+                patch.dict(os.environ, {"REASONBRAID_MANAGED_HOST_WINDOW": marker}),
+                patch.object(sys, "argv", ["run_pg_tests.py", "node_channel"]),
+                patch.object(runner, "project_environment") as build_env,
+                patch.object(runner, "Cluster") as cluster,
+            ):
+                self.assertEqual(runner.main(), 1)
+                build_env.assert_not_called()
+                cluster.assert_not_called()
+
+    def test_managed_wait_reserves_cleanup_before_the_earlier_clock(self):
+        with patch.object(runner.time, "time", return_value=1000), patch.object(runner.time, "monotonic", return_value=100):
+            monotonic_first = runner.ManagedWindow(1100, 155)
+            wall_first = runner.ManagedWindow(1050, 199)
+            self.assertEqual(monotonic_first.timeout(), 55 - runner.MANAGED_CLEANUP_SECONDS)
+            self.assertEqual(wall_first.timeout(), 50 - runner.MANAGED_CLEANUP_SECONDS)
+            self.assertEqual(wall_first.timeout(2), 2)
 
     def test_signal_during_spawn_cannot_lose_the_child(self):
         spawned = []

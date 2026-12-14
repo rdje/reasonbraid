@@ -1236,6 +1236,12 @@ def status(db, request_id, now):
     if request_id is not None:
         request = describe(None if db is None else request_row(db, request_id), now)
         report = {"request": request}
+        if request is not None and request["state"] == "cancelled" and db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'mailbox_request_session_exits'"
+        ).fetchone() and db.execute(
+            "SELECT 1 FROM mailbox_request_session_exits WHERE request_id = ?", (request_id,)
+        ).fetchone():
+            report["cancellation_reason"] = "verified_session_exit"
         if request is not None and request["grant_id"] is not None:
             launch = managed_launch(db, request["grant_id"])
             recovery = launch_recovery(db, request["grant_id"])

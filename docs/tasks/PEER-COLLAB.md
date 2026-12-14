@@ -52526,12 +52526,20 @@ silently promoted.
                     original request. Preserve durable replay and refuse
                     stale or mismatched bindings. Exercise ordinary requests.
                 - ID: `PEER-COLLAB.7.2.14.4.3.1.2.2`
-                  Status: `pending` — reconcile bound waiting requests against their exact verified departure.
+                  Status: `done` — verified exact departure cancellation in the checkout dispatcher.
                   Owner: engineering, after `.7.2.14.4.3.1.2.1`.
                   Acceptance: compare the saved source, lifecycle generation,
                     owner and boot. Cancel only matching queued rows under
                     the queue transaction. Verify new sessions and active
                     grants retain their exact state.
+                - ID: `PEER-COLLAB.7.2.14.4.3.1.2.3`
+                  Status: `pending` — qualify and activate exact departure cancellation on the named host.
+                  Owner: engineering, at an authorized idle boundary after PGEN's handoff.
+                  Acceptance: exercise a disposable linked owned peer from
+                    request through departure and queue reconciliation. Then
+                    activate the verified publisher and dispatcher against
+                    the same pinned registry at a no-held-grant boundary.
+                    Preserve earlier requests and read sanitized status.
             - ID: `PEER-COLLAB.7.2.14.4.3.2`
               Status: `done` — verified authenticated withdrawals reconcile after exact release in the live dispatcher.
               Owner: engineering, after the current live handoff priority.
@@ -60553,7 +60561,7 @@ silently promoted.
 | 1peer-exit-proof | `PEER-COLLAB.7.2.14.4.3.1.1` | `done` | Verified private listener generation evidence through an exact native exit. |
 | 1peer-request-session | `PEER-COLLAB.7.2.14.4.3.1.2` | `active` | Bind and reconcile the exact queued request through the verified session generation. |
 | 1peer-session-bind | `PEER-COLLAB.7.2.14.4.3.1.2.1` | `done` | Verified exact listener-bound request admission and replay. |
-| 1peer-exit-reconcile | `PEER-COLLAB.7.2.14.4.3.1.2.2` | `pending` | Cancel only waiting rows whose saved binding matches departed lifecycle evidence. |
+| 1peer-exit-reconcile | `PEER-COLLAB.7.2.14.4.3.1.2.3` | `pending` | Qualify and activate exact departure cancellation after PGEN's handoff. |
 | 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
 | 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
@@ -111179,3 +111187,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The bound request replayed after its private registry reported departure. A subsequent ordinary request used the existing admission path, and the original binding remained the sole stored session record.
 - [x] **LOCKSTEP** — Document the exact registration digest and registry prerequisites. Keep verified cancellation separately owned.
 - Commit: REASONBRAID-REPAIR-2435 (leaf PEER-COLLAB.7.2.14.4.3.1.2.1).
+
+## Change record — PEER-COLLAB.7.2.14.4.3.1.2.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2436 | Retire exact queued requests on verified exit
+- Behavior: The recurring dispatcher matches a fresh private departure to the saved authenticated mailbox source, native session, worker or supervisor, owner revision and boot. It cancels only matching waiting requests, clears their protected turn, and records the exact proof in the same queue transaction. Exact request status exposes a reason without exposing the private registration.
+- Limits: Requests without a saved session binding retain ordinary withdrawal. Grants retain their verified release procedure. Linked end-to-end qualification and named host rollout are owned by `.7.2.14.4.3.1.2.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous dispatcher retained a waiting request even after the owning listener had departed. Role-only cleanup could cancel a returning peer's new request or touch a held grant.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed fourteen controls. The recurring scheduler cancelled two waiting requests under the exact departed supervisor, cleared the protected turn, and retained the cancellation proof after replay.
+- [x] **NO REGRESSION** — The real private registry fixture preserved an idle attachment, stale and previous-boot evidence, another registration and native session, a changed owner revision, a foreign source and an excluded role. A successor generation, an unbound request, and the active reservation retained their exact state.
+- [x] **LOCKSTEP** — Document the supported proof, exact status output, and separate host rollout.
+- Commit: REASONBRAID-REPAIR-2436 (leaf PEER-COLLAB.7.2.14.4.3.1.2.2).

@@ -4933,7 +4933,27 @@ rb mailbox send "$COORDINATOR_MAILBOX" --kind other "$request"
 The dispatcher requires fresh attached evidence for the authenticated sender
 from the current boot and retained owner. It records that exact binding
 before acknowledging the request. Replaying a recorded message returns the
-stored request. The departure reconciliation step is tracked separately.
+stored request.
+
+With the publisher and dispatcher configured for lifecycle evidence, a
+verified departure cancels the bound waiting requests and clears their
+protected turn. The departure must match the saved native session, worker
+or supervisor registration, owner revision, and boot. An idle session
+keeps its place. An unbound request or a request attached to a different
+listener generation keeps its own lifecycle. A held grant follows its
+ordinary verified release procedure.
+
+Inspect the outcome using the request UUID.
+
+```bash
+python3 -B deploy/coordinate_host.py status --request "$REQUEST_ID" \
+  | jq '{state: .request.state, cancellation_reason}'
+```
+
+A request cancelled this way reports `state: cancelled` and
+`cancellation_reason: verified_session_exit`. The shared host rollout of
+this path is tracked separately. A verified exit requires an owned
+lifecycle signal from the native harness.
 
 #### Revise your exact queued request
 

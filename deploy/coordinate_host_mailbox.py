@@ -19,7 +19,7 @@ from uuid import UUID, uuid4
 
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION,
                              GRANT_CHECK_IN_SCHEMA_VERSION, GRANT_REPORTS_SCHEMA_VERSION,
-                             MAILBOX_REQUESTS_SCHEMA_VERSION, MAX_SQL_INTEGER, STATE_DIRECTORY, UNSAFE_PRESSURE,
+                             MAILBOX_REQUESTS_SCHEMA_VERSION, MAX_SQL_INTEGER, QUEUED, STATE_DIRECTORY, UNSAFE_PRESSURE,
                              bind_mailbox_request, cancel, change_grant,
                              coordinator_directory_fingerprint, coordinator_scope, coordinator_writer, describe,
                              enrolled_role, grant, grant_row, grant_selected, held_grants, identifier,
@@ -66,6 +66,12 @@ CREATE TABLE IF NOT EXISTS mailbox_request_sessions (
     session_digest TEXT NOT NULL,
     worker TEXT NOT NULL,
     supervisor TEXT NOT NULL
+)
+"""
+REQUEST_SESSION_EXITS = """
+CREATE TABLE IF NOT EXISTS mailbox_request_session_exits (
+    request_id TEXT PRIMARY KEY NOT NULL REFERENCES mailbox_request_sessions(request_id),
+    registration TEXT NOT NULL
 )
 """
 
@@ -647,8 +653,46 @@ def reconcile_managed_grant(db, holder, source, now, store_scope, read_boot, *, 
             "recovery": recovery["recovery"]}
 
 
+def reconcile_queued_departures(db, authority, allowed, now, read_session):
+    if db is None or read_session is None or not db.execute(
+        "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'mailbox_request_sessions'"
+    ).fetchone():
+        return []
+    rows = db.execute(f"""
+        SELECT session.*, request.role, source.mailbox_binding, source.coordinator_role, source.tenant_id
+        FROM mailbox_request_sessions AS session
+        JOIN requests AS request USING (request_id)
+        JOIN mailbox_requests AS source USING (request_id)
+        WHERE {QUEUED} ORDER BY request.position
+    """).fetchall()
+    observations = {}
+    cancelled = []
+    for row in rows:
+        role = row["role"]
+        if role not in allowed or not source_matches(row, authority):
+            continue
+        if role not in observations:
+            observations[role] = read_session(authority, role) or {}
+        evidence = observations[role]
+        departure = evidence.get("session_lifecycle", {})
+        registration = departure.get("registration")
+        if (evidence.get("state") != "observed" or departure.get("state") != "departed"
+                or evidence["boot_session"] != row["boot_session"] or evidence["owner_revision"] != row["owner_revision"]
+                or departure["session_digest"] != row["session_digest"]
+                or registration not in (row["worker"], row["supervisor"])):
+            continue
+        if not cancelled:
+            db.execute(REQUEST_SESSION_EXITS)
+        cancel(db, row["request_id"], now)
+        db.execute("INSERT INTO mailbox_request_session_exits (request_id, registration) VALUES (?, ?)",
+                   (row["request_id"], registration))
+        cancelled.append(row["request_id"])
+    return cancelled
+
+
 def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, store_scope, *,
-                  managed_execution=False, peer_offers=None, selected_request=None, expected_scope=None):
+                  managed_execution=False, peer_offers=None, selected_request=None, expected_scope=None,
+                  read_session=None):
     if selected_request is not None and expected_scope is None:
         raise ValueError("An operator-selected request requires the authorized queue scope.")
     requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
@@ -659,6 +703,10 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
         with queue_database(state_directory, change=True, check_identity=verify, expected_scope=expected_scope) as db:
             recheck()
             now = int(time.time())
+            cancelled = reconcile_queued_departures(db, authority, allowed, now, read_session)
+            if cancelled:
+                recheck()
+                return {"decision": "cancelled_session_exit", "cancelled_requests": cancelled}
             pending = None
             pending_recovery = None
             holders = held_grants(db) if db is not None else ()
@@ -976,7 +1024,7 @@ def intake_once(args, state_directory, after, verify, *, read_session=None):
 
 
 def describe_dispatch(decision):
-    fields = ("decision", "reason", "recovery_reason", "recovery")
+    fields = ("decision", "reason", "recovery_reason", "recovery", "cancelled_requests")
     status = {field: decision[field] for field in fields if field in decision}
     request = decision.get("request")
     if request is not None:
@@ -1202,7 +1250,7 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                     break
                 try:
                     report = schedule_once(args, scope, read_memory, read_boot, ticks, verify, store_scope,
-                                           managed_execution=True, peer_offers=peer_offers)
+                                           managed_execution=True, peer_offers=peer_offers, read_session=read_session)
                     scheduling = describe_dispatch(report)
                     if peer_offers is not None:
                         if "peer_launch_retry" in report:

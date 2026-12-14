@@ -241,7 +241,7 @@ class HostCapacityReplanTest(unittest.TestCase):
             self.assertEqual(accepted, [{"message_id": withdrawal["message_id"], "replayed": True,
                                          "acknowledged": True}])
 
-    def test_scoped_intake_pins_the_original_attached_listener(self):
+    def scoped_session(self):
         registry = f"{self.state}/registry"
         (ROOT / registry).mkdir(mode=0o700)
         self.authority["server"] = origin = "http://127.0.0.1:4310"
@@ -266,8 +266,16 @@ class HostCapacityReplanTest(unittest.TestCase):
             with open_ownership_store(registry, identify_volume=False) as store:
                 return read_published_wake(store, origin, tenant, role, boot, tick, include_session=True)
 
-        original = self.request(self.owner, 2 * GIB)
-        original["body"] = json.dumps({**json.loads(original["body"]), "listener_registration": attached["worker"]})
+        return attached, boot, tick, publish, read_session
+
+    def scoped_request(self, peak, attached):
+        message = self.request(self.owner, peak)
+        message["body"] = json.dumps({**json.loads(message["body"]), "listener_registration": attached["worker"]})
+        return message
+
+    def test_scoped_intake_pins_the_original_attached_listener(self):
+        attached, boot, tick, publish, read_session = self.scoped_session()
+        original = self.scoped_request(2 * GIB, attached)
         self.assertTrue(self.intake(original, read_session=read_session)["rejected"])
         for overrides in ({"observed_tick": tick - 46 * 10**9}, {"boot_session": str(uuid4())},
                           {"session_lifecycle": {**attached, "worker": "e" * 64}}):
@@ -297,6 +305,77 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertTrue(self.intake(self.request(self.owner, GIB))["accepted"])
         with coordinator.queue_database(self.state, change=False) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM mailbox_request_sessions").fetchone()[0], 1)
+
+    def test_scheduler_retires_only_exact_waiting_work_after_verified_exit(self):
+        attached, boot, tick, publish, read_session = self.scoped_session()
+        original = self.scoped_request(6 * GIB, attached)
+        holder = self.scoped_request(GIB, attached)
+        publish()
+        self.assertEqual(len(self.intake(original, holder, read_session=read_session)["accepted"]), 2)
+        protection = self.grant(available=6 * GIB)["protection"]
+        retired_worker = {**attached, "worker": "e" * 64}
+        sibling = self.scoped_request(GIB, retired_worker)
+        publish(session_lifecycle=retired_worker)
+        self.assertTrue(self.intake(sibling, read_session=read_session)["accepted"])
+        replacement = {**attached, "worker": "f" * 64, "supervisor": "a" * 64}
+        successor = self.scoped_request(GIB, replacement)
+        legacy = self.request(self.owner, GIB)
+        publish(session_lifecycle=replacement)
+        self.assertEqual(len(self.intake(successor, legacy, read_session=read_session)["accepted"]), 2)
+
+        now = int(time.time())
+        normal = Memory(24 * GIB, 8 * GIB, "fixture", pressure_level=1)
+        holder_id = self.request_snapshot(holder)[1]["request_id"]
+        with coordinator.queue_database(self.state, change=True) as db:
+            admitted = coordinator.grant_selected(db, holder_id, 86, now, lambda: normal, lambda: now, lambda _: True)
+            active = admitted["request"]
+            self.assertEqual(admitted["decision"], "granted")
+        sibling_id = self.request_snapshot(sibling)[1]["request_id"]
+
+        def schedule(authority=self.authority, observe=read_session, roles=None):
+            @contextmanager
+            def pinned(*_):
+                yield "fixture", authority, {}, lambda: None
+
+            args = SimpleNamespace(allow_role=roles or self.allowed.allow_role, max_used_percent=86)
+            with patch.object(mailbox, "pinned_mailbox", pinned), coordinator.pin_queue_identity() as (verify, scope):
+                return mailbox.describe_dispatch(mailbox.schedule_once(
+                    args, self.state, lambda: normal, lambda: boot, lambda: tick, verify, scope, read_session=observe))
+
+        departure = {"state": "departed", "session_digest": attached["session_digest"],
+                     "registration": attached["supervisor"]}
+        invalid = ({}, {"session_lifecycle": departure, "observed_tick": tick - 46 * 10**9},
+                   {"session_lifecycle": departure, "boot_session": str(uuid4())},
+                   {"session_lifecycle": {**departure, "registration": "0" * 64}},
+                   {"session_lifecycle": {**departure, "session_digest": "0" * 64}})
+        for overrides in invalid:
+            with self.subTest(overrides=overrides):
+                publish(**overrides)
+                self.assertEqual(schedule()["reason"], "monitor_missing")
+                self.assertEqual(self.request_state(original), (protection, "ready"))
+
+        publish(session_lifecycle=departure)
+
+        def changed_owner(authority, role):
+            return {**read_session(authority, role), "owner_revision": "0" * 64}
+
+        self.assertEqual(schedule(observe=changed_owner)["reason"], "monitor_missing")
+        self.assertEqual(schedule(authority={**self.authority, "binding": "0" * 64})["reason"], "monitor_missing")
+        self.assertEqual(schedule(roles=[self.peer])["reason"], "monitor_missing")
+        self.assertEqual(self.request_state(original), (protection, "ready"))
+        self.assertEqual(schedule(), {"decision": "cancelled_session_exit",
+                                      "cancelled_requests": [protection["request_id"], sibling_id]})
+        self.assertEqual(schedule()["reason"], "monitor_missing")
+        for message in (original, sibling):
+            self.assertEqual(self.request_state(message), (None, "cancelled"))
+        for message in (successor, legacy):
+            self.assertEqual(self.request_state(message), (None, "ready"))
+        self.assertEqual(self.request_snapshot(holder), (None, active))
+        with coordinator.queue_database(self.state, change=False) as db:
+            for request_id in (protection["request_id"], sibling_id):
+                self.assertEqual(coordinator.status(db, request_id, now)["cancellation_reason"], "verified_session_exit")
+            proof = db.execute("SELECT DISTINCT registration FROM mailbox_request_session_exits").fetchall()
+            self.assertEqual([row["registration"] for row in proof], [departure["registration"]])
 
     def test_revision_preserves_protected_standing_and_exact_replay_after_grant(self):
         original = self.request(self.owner, 6 * GIB, shared=False)

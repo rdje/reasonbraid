@@ -2445,6 +2445,16 @@ acquisition, provider/VM test, full CI or historical replay is claimed.
 Daily review uses the guards in
 `docs/tasks/artifacts/peer-collab/cleanup_2026_11_08/README.md`. The current
 cleanup clock and receipt pointer live in `docs/ARTIFACT_CLEANUP.md`.
+
+At the December 14 stopped handoff, `target/` allocation went from 359.92 to
+79.73 GiB. The cleanup removed verified Rust compiler output and 167 synthetic
+mailbox test disks, plus rebuildable browser and PostgreSQL test payloads. Each
+retired compiler hardlink group was fully accounted for. The registered mutation
+worktree, cited evidence, test inputs and retained service database were preserved.
+Subsequent builds regenerate compiler output through the standard Cargo commands.
+Fresh mailbox test preparations regenerate the scratch disks from their fixture
+inputs. See `GENERATED-ARTIFACTS.5.8.14.2` for the checks and measurements.
+
 The December 3 review found no eligible legacy compiler files or reducible
 browser and console payload. The scoped PostgreSQL reducer removed 12,616
 PGDATA files totaling 411,092,175 logical bytes from eight stopped fixtures

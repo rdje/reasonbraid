@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2440` — stop the live local instance and verify the full assigned RB tree departed.
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier leaf: `.5.8.14.2` (`pending`, reclaim confirmed unused compiler and VM payloads).
-- next_action: Keep ReasonBraid stopped and retire the verified generated selection. PGEN released its final grant and is clean at `4ee2c9e89`. Record the actual recovered allocation and finish handoff-ready. On explicit resume, the foreground watcher wiring remains `PEER-COLLAB.4.6.2.7.6.2.2.2`.
+- latest_commit: `REASONBRAID-CLEANUP-0042` — reduce local `target/` allocation by 280.18 GiB after the verified ReasonBraid shutdown.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.2.2.2` (`pending`, paused for the director's handoff).
+- next_action: Keep the local ReasonBraid instance stopped. On explicit resume, attach the foreground listeners to the approved watcher, then run the separately owned linked qualification. PGEN's clean handoff and the live shutdown are recorded in `REASONBRAID-REPAIR-2440`.

@@ -1608,13 +1608,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     remain owned by `PEER-COLLAB.7.3.1.9.7.2.6`.
 
 - ID: `GENERATED-ARTIFACTS.5.8.14.2`
-  Status: `pending` — reclaim other large, verified regenerable payloads.
-  Owner: engineering, after the compiler cleanup commit.
+  Status: `done` — reduced `target/` allocation by 280.18 GiB at the stopped handoff.
+  Owner: engineering, after `REASONBRAID-REPAIR-2440`.
   Acceptance: use the existing PostgreSQL and browser guards for eligible
     payloads and review other substantial generated populations against
     retained evidence and their regeneration recipes. Record allocated size
     and exact residue for each selection. Preserve mutable evidence and the
-    same live-service bindings.
+    stored service bindings for explicit restart.
 
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
@@ -4773,9 +4773,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5.8.14.2` | `pending` | Review other regenerable payloads after the critical peer launch repair. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
+| 1a8 | `GENERATED-ARTIFACTS.5.8.14.2` | `done` | Verified stopped-instance cleanup reduced `target/` allocation by 280.18 GiB. |
 | 1a7 | `GENERATED-ARTIFACTS.5.8.14.1` | `done` | Retired 33,525 compiler files and verified the retained state and live mailbox. |
-| 1repair | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
 | 1a6 | `GENERATED-ARTIFACTS.5.8.13` | `done` | Verified daily artifact counts and removed six unused app-reuse test roots. |
 | 1a5 | `GENERATED-ARTIFACTS.5.8.12` | `done` | The daily review preserved active state, prepared fixtures and both compiler layouts. |
 | 1a4 | `GENERATED-ARTIFACTS.5.8.11` | `done` | The daily review removed three verified empty Pi fixture logs and preserved six neighboring diagnostics. |
@@ -9739,3 +9739,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / VERIFIED** — The same command with `retire --attempt 2026121401 --confirm` validated 4,575,866 entries, saw zero compilers and zero eligible native handles, and retired the frozen selection. The trusted launcher completed and its exact grant released before deadline. Actual `residue`, `protect-after` and `qualify` checked 4,541,916 retained entries, all selected absences, 339,584 protected identities and 326,065 protected hashes. The managed mailbox remained ready with its original executable.
 - [x] **MEASUREMENT / LOCKSTEP** — Native `du -k -x -d 1 .` before and `du -k -x -d 2 .` after visited the same checkout and counted hardlinks once in each run. Its allocation went from 432,111,020 to 376,962,360 KiB. The current Cargo intermediate root went from 143,338,336 to 87,884,180 KiB. Legacy debug stayed at 80,810,320 KiB. The director authorized the read-only verification directly during the launch blocker. The exact duplicate ungranted request was withdrawn. The independent RAM guard recorded 499 samples and a peak of 68.61% used. Update the cleanup clock and building annex, then start the critical peer launch repair.
 - Commit: REASONBRAID-CLEANUP-0041 (leaf GENERATED-ARTIFACTS.5.8.14.1).
+
+## Change record — GENERATED-ARTIFACTS.5.8.14.2
+
+- Change record: 2026-12-14 | REASONBRAID-CLEANUP-0042 | Reclaim verified artifacts at the stopped handoff
+- Behavior: Retired 5,521,517 compiler pathnames and 167 synthetic mailbox test disks, representing 732,575 unique inodes and 299,209,457,664 allocated bytes. The browser guard removed 1,133,399,054 logical bytes from two fixtures. The PostgreSQL guard removed 387,551,018 logical bytes from seven stopped fixtures.
+- Limits: Root scope was the main checkout and its registered mutation worktree. Retained inputs and receipts included the gateway probes, cited evidence, the mutation checkout and the local service database. The native `du` figures measure checkout allocation on APFS.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The largest groups were legacy and current Cargo output, nested mutation compiler output and mailbox scratch disks. The freeze required ignored same-volume paths, typed compiler names, every link to each selected inode and positive mailbox preparation receipts with the exact input digest. It excluded cited paths and incomplete inode groups. Standard Cargo builds regenerate compiler output. `scripts/harness_mailbox_vm.py` creates the scratch disk from fresh fixture inputs.
+- [x] **FOCUSED CHECK** — The guard refused external links, cited names, symlinks and post-plan hardlinks. The first native pass exposed its own cached directory handles. The retry closed those descriptors before polling and verified the exact read-only DiskWatch directory census using the installed executables and listing command. Controls continued to refuse open candidate files and writable or unverified handles. Every selected pathname passed identity revalidation before unlinking, then an exact absence pass found zero residue. The large temporary selection database was removed after its digest and the final counts matched.
+- [x] **NO REGRESSION** — Browser guard attempt `2026121403` passed ten controls, regenerated 680 entries by extracting the exact pinned archive, and verified surviving evidence and removal of 704 files and 660 directories. The `census_retained_fixtures.py --population pg --retire --confirm` residue check verified seven payload reductions with every fixture directory retained. The mutation worktree remained clean at `072020197`. A native census found zero scoped RB processes and zero restart jobs, both local ports refused connections, and the retained database marker was present.
+- [x] **MEASUREMENT / LOCKSTEP** — Single-traversal `du -k -x -d 1 target` measured 377,400,040 KiB before and 83,606,620 KiB after, a 293,793,420 KiB reduction. Update the cleanup clock, building annex and resume pointer. Keep the local instance stopped at the clean handoff.
+- Commit: REASONBRAID-CLEANUP-0042 (leaf GENERATED-ARTIFACTS.5.8.14.2).

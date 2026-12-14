@@ -6980,6 +6980,8 @@ async fn role_wait_reconnects_and_reads_only_on_ready_and_new_mail() {
     )
     .await;
     assert!(ok, "{err}");
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    assert!(err.contains("No managed mailbox worker is active for this saved role."));
     let page: Value = serde_json::from_str(&out).unwrap();
     assert_eq!(page["messages"][0]["body"], "New mail after the reconnect");
     assert_eq!(std::fs::read(directory.join("state.json")).unwrap(), before);

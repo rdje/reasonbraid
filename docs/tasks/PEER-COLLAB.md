@@ -52216,6 +52216,31 @@ silently promoted.
               Both Archogen inquiries remain queued and unopened while its
               mailbox is online. Await its reply and remeasure before
               offering RGX its exact grant.
+            Handoff follow-up: a read-only top-level Git check found RGX clean
+              at `908d41d` and PGEN with 22 modified files at `368793260`.
+              Engineering asked each owner for an exact resume pointer and
+              any remaining work that requires a grant in
+              `msg_01a274554bd575719ed075fd7f833ef9` and
+              `msg_01a274554c6974a2b4037d6d29b00ae8`. PGEN is preparing a
+              detached listener and exact pinned grant helper in its own
+              worktree (`msg_01a27454b9417f70ba536f9957a0b2a0`). It will
+              leave the helper active after session exit only on direct user
+              authorization. Continue with the existing live receiver until
+              PGEN verifies the change. At 11:34 UTC there was about 5 GiB
+              available under the configured cap and no holder.
+            RGX confirmed a clean handoff without a build at `908d41d`,
+              an empty commit brief and no running verification. Its next
+              action is the protected verification in
+              `PCRE2-1047-SYNTAX.13.5.2` (`msg_01a27456435776818303198496f3d81e`).
+              The director reported that RGX exited afterward. Exact native
+              observation still showed `idle` at 11:37:55 UTC and the original
+              managed worker ready. Do not send further test wakes into the
+              reported exit. PGEN confirmed its 22 modifications are all part
+              of release 1.1.117 and identified its 4.5 GiB grant as the first
+              build step (`msg_01a27457245d74c1be917b632ea11352`). The later full
+              release checks have higher historical peaks and need separate
+              estimates after the first run. PGEN is correcting its stale
+              resume pointer. No live request changed in these checks.
         - ID: `PEER-COLLAB.7.2.12.3`
           Status: `pending` — verify and enforce the same boundary for older host entry points.
           Owner: engineering, after the peer launch handoff.
@@ -52346,7 +52371,7 @@ silently promoted.
             reconnecting peers, restart during handoff, missing wake, declining
             headroom, incorrect resource estimates, and confirmed release.
           - ID: `PEER-COLLAB.7.2.14.4.1`
-            Status: `pending` — close the managed-listener rollout gap for existing peers.
+            Status: `done` — diagnose one-shot-only listening and verify saved-role recovery.
             Owner: engineering, before the automatic handoff rollout.
             Reproduction: PGEN kept an older saved enrollment and had no
               managed worker until it started one in `.7.2.12.2.2.1`. Its
@@ -52368,6 +52393,22 @@ silently promoted.
               through the normal delivery path. Verify the advertised command
               using a saved role while preserving its existing worker and
               exact retained mailbox state.
+          - ID: `PEER-COLLAB.7.2.14.4.3`
+            Status: `pending` — prevent wasting an exact grant on a peer whose launch receiver is unavailable.
+            Owner: engineering, after installed CLI verification and before
+              enabling automatic peer launch on the live coordinator.
+            Reproduction: the dispatcher admits an authorized queued row by
+              mailbox binding and resource fit. Its admission predicate does
+              not observe whether the intended receiver can accept the offer
+              at that moment. PGEN's report `msg_01a27435de197ae093528098f2bc33f4`
+              confirms both its current receiver and helper depart with its
+              Claude session, so an offer during that absence would expire
+              unused. Verify this case in a disposable queue.
+            Acceptance: use exact authorized receiver or eligible wake evidence
+              before starting a launch window, or define a bounded handoff
+              recovery that preserves standing and obeys the original cap.
+              Prove return, intentional absence, delayed wake, fairness and
+              expiry. A mailbox online indicator alone cannot prove launch readiness.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60280,7 +60321,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.4.1` | `pending` | Qualify managed-listener recovery for existing enrollments before rollout. |
+| 1 | `PEER-COLLAB.7.2.14.4.2` | `pending` | Qualify and update the installed mailbox CLI before activating automatic notices. |
+| 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
 | 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
@@ -110749,3 +110791,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same scope completed a lower-footprint restarted managed workload through ten short child launches, preserved the manual channel, and verified the managed broker's exact notices and existing custody checks.
 - [x] **LOCKSTEP** — Document the sample, stop margin, reason, and 1 GiB example in the mdBook. Continue first with existing-enrollment listener recovery, then installed CLI and integrated qualification. Keep the independent live capacity wait with its owner.
 - Commit: REASONBRAID-REPAIR-2422 (leaf PEER-COLLAB.7.2.14.3).
+
+## Change record — PEER-COLLAB.7.2.14.4.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2423 | Diagnose missing managed workers on one-shot waits
+- Behavior: On macOS and Linux, `rb mailbox wait --until-mail` reports a confirmed missing managed worker on standard error. The wait still receives the exact message and keeps its JSON page on standard output. An authorized host supervisor can recover the same saved enrollment, and an explicit return can restore its worker after the supervisor preserves a deliberate stop.
+- Limits: The tested checkout CLI and isolated saved-role fixture qualify these paths. The shared installed CLI still needs `.7.2.14.4.2`. Detached PGEN grant consumption awaits its owner, and admission for an unavailable receiver follows in `.7.2.14.4.3`. Current live requests keep their original terms.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing one-shot CLI had no owned-worker check. PGEN's older enrollment used successive one-shot waits without a managed worker, so its availability disappeared between invocations. Its exact report and ready live subscriber are recorded in `.7.2.12.2.2.1`.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --offline --locked -j 1 -p reasonbraid-cli --test mailbox_commands role_wait_reconnects_and_reads_only_on_ready_and_new_mail -- --exact --test-threads=1` passed with the advisory and unchanged JSON and mailbox reads.
+- [x] **NO REGRESSION** — The same test command with `role_listener_supervisor_recovers_its_worker_and_honors_stop` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-enrolled-store` passed with the newly built CLI. The owned fixture revalidated the same saved origin and alias, retained its stop, returned on a new ready worker, and delivered a one-shot page while that same worker kept its stream. The saved enrollment bytes stayed identical.
+- [x] **LOCKSTEP** — Document the stderr note, verified saved-store recovery and exact return in the mdBook. Keep owned runtime activation and the live quiet-window work in their existing leaves.
+- Commit: REASONBRAID-REPAIR-2423 (leaf PEER-COLLAB.7.2.14.4.1).

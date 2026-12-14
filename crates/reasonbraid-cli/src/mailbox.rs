@@ -1094,6 +1094,15 @@ pub async fn run_wait(
     explicit_server: bool,
 ) -> Result<String, CliError> {
     let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if wait.is_none()
+        && listener_status(&listener_path(cfg, &api, &role)).is_ok_and(|status| !status.managed)
+    {
+        eprintln!(
+            "No managed mailbox worker is active for this saved role. This wait ends on delivery. \
+             Check rb mailbox listener status --stream for the same role."
+        );
+    }
     match events::wait_for_mail(&api, &role.id, wait).await? {
         Some(page) => format_inbox(page, json_out),
         None if json_out => format_inbox(json!({"messages": [], "next": null}), true),

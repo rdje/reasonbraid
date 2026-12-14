@@ -1621,7 +1621,7 @@ def probe_linked_enrolled_store(rb, work):
     session = str(uuid4())
     identity_reads = []
 
-    with mailbox_fixture(role, sender, enrollment=(canonical, tenant), on_identity=identity_reads.append) as (origin, _, _):
+    with mailbox_fixture(role, sender, enrollment=(canonical, tenant), on_identity=identity_reads.append) as (origin, arrive, _):
         saved = state / "state.json"
         write_json(saved, {"version": 3, "principals": {
             alias: {"kind": "role", "id": role, "tenant": tenant, "server": origin},
@@ -1642,8 +1642,11 @@ def probe_linked_enrolled_store(rb, work):
             require(result.returncode == expected_exit, result.stderr or result.stdout)
             return json.loads(result.stdout)
 
+        def listener_status():
+            return json.loads(cli("listener", "status", selector, "--owner", "--stream"))
+
         def released():
-            status = json.loads(cli("listener", "status", selector, "--owner", "--stream"))
+            status = listener_status()
             return not status["owned"] and status.get("supervisor_gap") is None
 
         def stop():
@@ -1676,6 +1679,7 @@ def probe_linked_enrolled_store(rb, work):
             public = json.dumps(report)
             require(record["session_key"] == digest and session not in public and digest not in public,
                     "Scoped health lost or disclosed its native session evidence")
+            original_worker = listener_status()["owner"]["worker"]["registration"]
             stop()
             supervise_fixture("--once")
             stopped, = supervise_fixture("--check-health", expected_exit=1)["enrollments"]
@@ -1683,10 +1687,33 @@ def probe_linked_enrolled_store(rb, work):
                     and stopped["enrollment_expectation"] == {"state": "verified"}
                     and stopped["lifecycle"] == {"state": "retained_stop"},
                     "A repeated recovery overrode the stop or changed the saved enrollment")
+            cli("listener", "start", selector)
+
+            def returned():
+                status = listener_status()
+                if status["managed"] and status["stream"] == "ready":
+                    return status["owner"]["worker"]["registration"]
+                return None
+
+            replacement = wait_for(returned, "the returning role's managed worker")
+            wait_for(lambda: identity_reads == [role, role], "the new worker's saved enrollment verification")
+            resumed, = supervise_fixture("--check-health")["enrollments"]
+            require(replacement != original_worker and resumed["binding"] == current["binding"]
+                    and resumed["supervision"] == {"state": "supervised"}
+                    and saved.read_bytes() == snapshot,
+                    "Return did not restore the same saved role on a new ready worker")
+            message = arrive(kind="other")
+            one_shot = subprocess.run([rb, "mailbox", "wait", selector, "--until-mail", "--json"],
+                                      cwd=workspace, env=env, capture_output=True, text=True, timeout=10)
+            require(one_shot.returncode == 0, one_shot.stderr or one_shot.stdout)
+            require(json.loads(one_shot.stdout)["messages"][0]["message_id"] == message
+                    and "No managed mailbox worker" not in one_shot.stderr
+                    and returned() == replacement,
+                    "A one-shot wait lost its exact mail or interrupted the ready managed worker")
         finally:
             if not released():
                 stop()
-    print("The rebuilt CLI reconciled a retained Pi enrollment and preserved its saved alias and explicit stop.")
+    print("The rebuilt CLI recovered a saved Pi role, preserved its stop and restored it on explicit return.")
 
 
 def probe_linked_ownership(rb, work, *, remount=None):

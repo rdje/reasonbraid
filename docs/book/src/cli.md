@@ -1053,7 +1053,12 @@ acknowledges a message after processing it.
 
 Use `--until-mail` as the waiting tool when an active harness turn is
 expecting a ReasonBraid reply. The tool returns the message page to that turn
-when mail arrives. Keep any independent job in its own task so it can
+when mail arrives. On macOS and Linux, the command emits a note on
+standard error when the saved role has no active managed worker. The
+JSON message page stays on standard output. Check that role with `rb
+mailbox listener status --stream`. A managed worker keeps its own
+subscription while an individual wait returns and the caller handles mail.
+Keep any independent job in its own task so it can
 continue while the agent handles mail. A
 [stock Codex trial](harness-events.md#let-an-active-codex-turn-wait-for-mail)
 verified this alongside the managed wake watcher.
@@ -1280,6 +1285,14 @@ The paired harness can also resume an intentional native exit through its
 exact native return path. The linked supervisor test restored a lost
 supervisor and reissued recovery against the same subscription. It also
 verified both kinds of stop and the exact native return.
+
+A registered host supervisor can discover a role that was saved before
+the managed listener was set up. It recovers the worker from the role's
+saved local state and verified origin. A deliberate stop stays in effect
+until the owner returns. An explicit `listener start` brings back a ready
+managed worker on the saved role with the same mailbox binding and history.
+Use the [registered saved-store procedure](#discover-verified-roles-directly-from-a-saved-store)
+to authorize host recovery for the worktree and state directory.
 
 To replace a standalone listener while its harness stays open, stop that
 listener and start the supervisor in a separate terminal. Use the same

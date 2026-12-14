@@ -77,6 +77,12 @@ class ManagedWindow:
         return min(work_seconds, local_timeout) if local_timeout is not None else work_seconds
 
 
+@dataclass(frozen=True)
+class ManagedCleanup:
+    confirm: Callable[[], None]
+    bind_workspace: Callable[[Path], None]
+
+
 def managed_window(ambient: dict[str, str]) -> ManagedWindow | None:
     marker = ambient.get("REASONBRAID_MANAGED_HOST_WINDOW")
     if marker is None:
@@ -111,7 +117,7 @@ def track_managed_cleanup(window: ManagedWindow | None):
         return
 
     sys.path.insert(0, str(ROOT / "deploy"))
-    from coordinate_host import pin_queue_identity, queue_database, update_launch_cleanup
+    from coordinate_host import bind_cleanup_workspace, pin_queue_identity, queue_database, update_launch_cleanup
 
     custody = window.cleanup
     cleanup_id = str(uuid4())
@@ -127,8 +133,13 @@ def track_managed_cleanup(window: ManagedWindow | None):
             except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
                 raise ShutdownUnverified(f"coordinator cleanup unconfirmed: {error}") from error
 
+        def bind_workspace(path):
+            with queue_database(custody["state_dir"], change=True, check_identity=verify) as db:
+                bind_cleanup_workspace(db, custody["grant_id"], custody["claim_id"], cleanup_id,
+                                       scope, path.relative_to(ROOT).as_posix())
+
         update(finished=False)
-        yield confirm
+        yield ManagedCleanup(confirm, bind_workspace)
 
 
 def group_exists(pid: int) -> bool:
@@ -497,7 +508,7 @@ def main() -> int:
     cluster = None
     succeeded = False
     cleanup_verified = True
-    confirm_cleanup = None
+    cleanup = None
     custody = ExitStack()
     code = 1
     handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
@@ -507,7 +518,7 @@ def main() -> int:
         env = project_environment(ROOT, ambient, toolchain_directory(ROOT, ambient))
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)
-        confirm_cleanup = custody.enter_context(track_managed_cleanup(window))
+        cleanup = custody.enter_context(track_managed_cleanup(window))
         if args.prepare_workspace_binaries and requires_workspace_build(args.suites, args.demo):
             # The shell entrypoint requests the same preparation locally and in
             # CI. Keep it outside the suite list, after validation and before any
@@ -518,6 +529,8 @@ def main() -> int:
         elif args.prepare_workspace_binaries:
             print("pg-tests: using Cargo's package preparation for selected server suites", flush=True)
         cluster = Cluster(ROOT, pg_tools(ambient), env, args.port)
+        if cleanup is not None:
+            cleanup.bind_workspace(cluster.path)
         cluster.start()
         suites = list(dict.fromkeys(args.suites)) if args.suites else list(SUITES)
         commands = [cargo_command(suite) for suite in suites]
@@ -556,7 +569,7 @@ def main() -> int:
         try:
             # Repeated terminal signals must not interrupt proof of shutdown.
             with uninterrupted_cleanup():
-                confirmation = confirm_cleanup if cleanup_verified else None
+                confirmation = cleanup.confirm if cleanup is not None and cleanup_verified else None
                 try:
                     if cluster and confirmation is None:
                         cluster.finish(succeeded)

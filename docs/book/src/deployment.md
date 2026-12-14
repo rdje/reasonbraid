@@ -386,12 +386,18 @@ The trusted launcher forwards the grant's wall and monotonic deadlines. The
 runner refuses a pausable or too-short window before starting work and stops
 its child commands early to reserve time for PostgreSQL and test-group cleanup.
 The controlled cutoff and ordinary shutdown checks passed. On an enabled
-schema 13 queue, the managed runner also registers a cleanup obligation
-before it creates a child. It confirms the obligation after it reaps its test
+queue with schema 13 or later, the managed runner also registers a cleanup
+obligation before it creates a child. It confirms the obligation after it reaps its test
 commands and verifies a clean PostgreSQL shutdown, before removing the fixture
 files. A file-removal error still fails the run after the process confirmation
 has been saved. An unresolved process obligation holds the original
 reservation. This workflow passed on a disposable queue.
+An enabled schema 14 queue also binds the obligation to the runner's boot and
+native start token, and records the private fixture directory's relative path,
+device and inode before database startup. The macOS control verified those
+facts through the exact grant's status. On Linux the runner reads the kernel's
+boot-relative start time for its own process. [Linux process status manual](https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html).
+
 The hosted queue uses schema 12 while recovery of abandoned obligations is
 being qualified under `PEER-COLLAB.7.2.10.1.3`.
 

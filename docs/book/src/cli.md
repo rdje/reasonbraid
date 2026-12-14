@@ -4528,6 +4528,10 @@ reports `managed_launch.pending_cleanup` while a runner still owes
 confirmation that its detached child processes stopped. The launcher and
 `recover-launch` report `held` with reason `cleanup_unconfirmed` while any
 obligation remains. The reservation continues to count against host capacity.
+On an enabled schema 14 queue, `managed_launch.cleanup_obligations` lists
+the exact obligation IDs, the runner's process and boot identity, and the
+fixture's bound repository-relative path, device and inode. A missing identity
+is shown as `null`, including for obligations retained from schema 13.
 See [managed PostgreSQL runners](deployment.md#prepare-the-named-mailbox-dispatcher)
 for the verification and rollout scope.
 

@@ -42,7 +42,7 @@ class PgRunnerTests(unittest.TestCase):
         with patch.object(runner, "available_port", return_value=55555):
             return runner.Cluster(self.root, self.root / "installed/tools", dict(os.environ))
 
-    def managed_launch(self, name):
+    def managed_launch(self, name, *, identify_runner=True):
         path = self.root / name
         path.mkdir(mode=0o700)
         queue = str(path.relative_to(runner.ROOT))
@@ -55,8 +55,11 @@ class PgRunnerTests(unittest.TestCase):
             with coordinator.queue_database(queue, change=True, create=True, check_identity=verify) as db:
                 self.assertFalse(coordinator.supports_launch_cleanup(db))
                 coordinator.submit(db, request, now)
+                if not identify_runner:
+                    db.execute(coordinator.LAUNCH_CLEANUP)
+                    db.execute(f"PRAGMA user_version = {coordinator.LAUNCH_CLEANUP_SCHEMA_VERSION}")
             with coordinator.queue_database(queue, change=True, check_identity=verify,
-                                            enable_launch_cleanup=True) as db:
+                                            enable_launch_cleanup=identify_runner) as db:
                 grant = coordinator.record_grant(db, coordinator.request_row(db, request.request_id), now,
                                                  {"trusted_launcher_required": True})
                 db.execute("INSERT INTO managed_launch (grant_id, claim_id, claimed_at, observed_pid) "
@@ -73,14 +76,30 @@ class PgRunnerTests(unittest.TestCase):
         queue, grant, claim, ambient = self.managed_launch("recovery")
         grant_id = grant["grant_id"]
         window = runner.managed_window(ambient)
-        with (runner.track_managed_cleanup(window) as confirm_first,
-              runner.track_managed_cleanup(window) as confirm_second,
+        fixtures = runner.local_directory(runner.ROOT, "target/pg-tests")
+        with (tempfile.TemporaryDirectory(prefix="run-", dir=fixtures) as original,
+              tempfile.TemporaryDirectory(prefix="run-", dir=fixtures) as other,
+              runner.track_managed_cleanup(window) as first,
+              runner.track_managed_cleanup(window) as second,
               coordinator.pin_queue_identity() as (verify, scope),
               patch.object(coordinator, "process_absent", return_value=True)):
+            first.bind_workspace(Path(original))
+            first.bind_workspace(Path(original))
+            with self.assertRaisesRegex(ValueError, "exact cleanup workspace changed"):
+                first.bind_workspace(Path(other))
             with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
                 self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 2)
                 report = coordinator.status(db, grant["request_id"], int(time.time()))
                 self.assertEqual(report["managed_launch"]["pending_cleanup"], 2)
+                obligations = report["managed_launch"]["cleanup_obligations"]
+                for obligation in obligations:
+                    self.assertEqual(obligation["runner"]["pid"], os.getpid())
+                    self.assertGreater(int(obligation["runner"]["start_token"]), 0)
+                    self.assertEqual(obligation["runner"]["boot_session"], "fixture")
+                registered = [item["workspace"] for item in obligations if item["workspace"] is not None]
+                self.assertEqual(len(registered), 1)
+                self.assertEqual(registered[0]["path"], str(Path(original).relative_to(runner.ROOT)))
+                self.assertEqual(registered[0]["inode"], str(Path(original).stat().st_ino))
                 with self.assertRaisesRegex(ValueError, "exact managed launch group and store"):
                     coordinator.update_launch_cleanup(db, grant_id, str(uuid4()), str(uuid4()), scope)
                 self.assertIsNone(coordinator.record_completed_launch(
@@ -89,11 +108,14 @@ class PgRunnerTests(unittest.TestCase):
                     db, grant_id, scope, lambda: "fixture", time.time)["reason"], "cleanup_unconfirmed")
                 with self.assertRaisesRegex(ValueError, "still holds the exact grant"):
                     coordinator.change_grant(db, "release", grant_id, int(time.time()))
-            confirm_first()
+            with patch.object(coordinator, "current_runner_identity", return_value='{"pid":1}'):
+                with self.assertRaisesRegex(runner.ShutdownUnverified, "exact cleanup obligation"):
+                    first.confirm()
+            first.confirm()
             with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
                 self.assertEqual(coordinator.recover_launch(
                     db, grant_id, scope, lambda: "fixture", time.time)["reason"], "cleanup_unconfirmed")
-            confirm_second()
+            second.confirm()
             with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
                 outcome = coordinator.recover_launch(db, grant_id, scope, lambda: "fixture", time.time)
                 self.assertEqual(outcome["decision"], "recovered")
@@ -101,7 +123,31 @@ class PgRunnerTests(unittest.TestCase):
                 released = coordinator.change_grant(db, "release", grant_id, int(time.time()))
                 self.assertEqual(released["request"]["state"], "released")
 
+    def test_upgrading_cleanup_preserves_a_legacy_obligation_without_inventing_identity(self):
+        queue, grant, _, ambient = self.managed_launch("legacy", identify_runner=False)
+        window = runner.managed_window(ambient)
+        with runner.track_managed_cleanup(window) as cleanup:
+            with coordinator.queue_database(queue, change=True, enable_launch_cleanup=True) as db:
+                report = coordinator.status(db, grant["request_id"], int(time.time()))["managed_launch"]
+                self.assertEqual(report["pending_cleanup"], 1)
+                obligation, = report["cleanup_obligations"]
+                self.assertIsNone(obligation["runner"])
+                self.assertIsNone(obligation["workspace"])
+            cleanup.confirm()
+
+    def test_linux_runner_identity_reads_start_ticks_after_the_process_name(self):
+        pid = os.getpid()
+        fields = " ".join(["S", *(["0"] * 18), "4242", "1"])
+        record = f"{pid} (owned ) runner) {fields}"
+        with (patch.object(coordinator.sys, "platform", "linux"),
+              patch.object(coordinator.Path, "read_text", autospec=True, return_value=record) as read):
+            identity = json.loads(coordinator.current_runner_identity("fixture"))
+        self.assertEqual(identity, {"pid": pid, "start_token": "4242", "clock": "linux_boot_ticks",
+                                    "boot_session": "fixture"})
+        read.assert_called_once_with(Path("/proc/self/stat"), encoding="utf-8", errors="surrogateescape")
+
     def test_runner_confirms_managed_cleanup_only_after_owned_children_stop(self):
+        fixtures = runner.local_directory(runner.ROOT, "target/pg-tests")
         for outcome in ("success", "process-failure", "file-failure"):
             with self.subTest(outcome=outcome):
                 queue, _, claim, ambient = self.managed_launch(outcome)
@@ -118,12 +164,14 @@ class PgRunnerTests(unittest.TestCase):
                     if outcome == "file-failure":
                         raise OSError("fixture files could not be removed")
 
-                with (patch.dict(os.environ, ambient),
+                with (tempfile.TemporaryDirectory(prefix="run-", dir=fixtures) as workspace,
+                      patch.dict(os.environ, ambient),
                       patch.object(sys, "argv", ["run_pg_tests.py", "node_channel"]),
                       patch.object(runner, "project_environment", return_value={}),
                       patch.object(runner, "toolchain_directory"),
                       patch.object(runner, "pg_tools", side_effect=check_registered),
                       patch.object(runner, "Cluster") as cluster):
+                    cluster.return_value.path = Path(workspace)
                     cluster.return_value.run_test_command.return_value = 0
                     cluster.return_value.finish.side_effect = finish
                     self.assertEqual(runner.main(), 0 if outcome == "success" else 1)

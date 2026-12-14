@@ -51936,13 +51936,24 @@ silently promoted.
                 checked that the exact obligation had cleared while its
                 `stopped` receipt and workspace still existed.
             - ID: `PEER-COLLAB.7.2.10.1.3.2`
-              Status: `pending` — retain exact runner and fixture identity for abandoned cleanup.
-              Owner: engineering, managed PostgreSQL cleanup recovery.
+              Status: `done` — retain exact runner and fixture identity for abandoned cleanup.
+              Owner: engineering, REASONBRAID-REPAIR-2401 after clean `47e8bbec1`.
               Acceptance: retain the runner's boot-scoped process identity and
                 bind the retained fixture to its original same-volume workspace.
                 Expose the facts on the exact grant for observation after loss.
                 Preserve the reservation when a PID, process group or session
                 alone is absent. Use the retained binding when addressing recovery.
+              Verification: all 51 runner controls passed. The native fixture
+                read the exact runner identity and workspace inode from its
+                grant, and legacy obligations kept their original pending state.
+            - ID: `PEER-COLLAB.7.2.10.1.3.3`
+              Status: `pending` — recover an abandoned grant from its exact stopped receipt.
+              Owner: engineering, managed PostgreSQL cleanup recovery.
+              Acceptance: bind the fixture's stopped receipt to its exact
+                coordinator obligation. Allow recovery after the runner has
+                departed and the original workspace and receipt verify. Keep
+                unproven, replaced or missing receipts held. Test interrupted
+                publication and ordinary cleanup on a disposable queue.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -109921,3 +109932,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The runner leaves unverified process shutdown pending. A controlled file-removal error reports failure without reopening the verified process obligation. The coordinator released the outer test grant before expiry.
 - [x] **LOCKSTEP** — Document that fixture removal follows verified process cleanup and that a file-removal error still fails the run.
 - Commit: REASONBRAID-REPAIR-2400 (leaf PEER-COLLAB.7.2.10.1.3.1).
+
+## Change record — PEER-COLLAB.7.2.10.1.3.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2401 | Retain exact runner and workspace identity for cleanup recovery
+- Behavior: On an enabled schema 14 queue, the runner records its native start token, PID and boot session before it starts a child. It binds the PostgreSQL fixture's relative path and same-volume directory identity before starting the cluster. The exact grant's `cleanup_obligations` lists those facts. The queue checks the original runner when accepting confirmation and refuses a changed workspace binding.
+- Limits: The native PostgreSQL control ran on macOS, with a separate Linux process-stat parsing control. The identities support a later recovery proof under `PEER-COLLAB.7.2.10.1.3.3`; a missing process is insufficient for release. The deployed queue remains on schema 12.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — A pending cleanup count identifies the outstanding grant. Recovering a stopped runner also requires its exact process generation and a stable binding to the original fixture directory.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p "test_pg_runner*.py" -v` returned exit code 0 with all 51 controls passing. The disposable native queue exposed the runner's PID and bound workspace inode while PostgreSQL was running.
+- [x] **NO REGRESSION** — The controls cover a mismatched runner, a changed workspace, confirmation before fixture removal, preservation of a schema 13 obligation and Linux start-time parsing. The coordinator released the exact outer test grant before expiry.
+- [x] **LOCKSTEP** — Document the exact-grant status shape, the observed platform evidence and the remaining recovery and rollout scope.
+- Commit: REASONBRAID-REPAIR-2401 (leaf PEER-COLLAB.7.2.10.1.3.2).

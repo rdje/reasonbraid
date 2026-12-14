@@ -137,12 +137,21 @@ sys.path.insert(0, 'deploy')
 import coordinate_host as coordinator
 check = '''
 import json, os, sys
+from pathlib import Path
 sys.path.insert(0, 'deploy')
 import coordinate_host as coordinator
 window = json.loads(os.environ['REASONBRAID_MANAGED_HOST_WINDOW'])
 custody = window['cleanup']
 with coordinator.queue_database(custody['state_dir'], change=False) as db:
-    assert coordinator.pending_launch_cleanup(db, custody['claim_id']) == 1
+    grant = coordinator.grant_row(db, custody['grant_id'])
+    status = coordinator.status(db, grant['request_id'], grant['started_at'])['managed_launch']
+    assert status['pending_cleanup'] == 1
+    obligation, = status['cleanup_obligations']
+    assert obligation['runner']['pid'] == os.getppid()
+    assert obligation['runner']['boot_session'] == 'fixture'
+    workspace = Path(os.environ['RB_TEST_CLUSTER'])
+    assert obligation['workspace']['path'] == workspace.as_posix()
+    assert obligation['workspace']['inode'] == str(workspace.stat().st_ino)
 '''
 remove = runner.shutil.rmtree
 def remove_after_confirmation(path):

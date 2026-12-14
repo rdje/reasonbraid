@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import ExitStack, closing, contextmanager
+from ctypes import byref
 from datetime import datetime
 import fcntl
 import json
@@ -17,6 +18,7 @@ from uuid import UUID, uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from guard_startup_diagnostic import native_memory
 from harness_private_store import Directory, ROOT, validate
+from harness_process_metrics import Usage, public_api
 from mailbox_host_ownership import ownership_fingerprints, volume_identity
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree
 
@@ -37,6 +39,7 @@ GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION = 12
 SCHEMA_VERSION = GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION
 # Existing dispatchers stay on schema 12 until cleanup recovery is ready to roll out.
 LAUNCH_CLEANUP_SCHEMA_VERSION = 13
+LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION = 14
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -239,7 +242,7 @@ def pin_queue_identity():
 def queue_database(state_dir, *, change, create=False, initialize=False, expected_scope=None,
                    check_identity=None, enable_launch_cleanup=False):
     path = local_path(state_dir)
-    target_version = LAUNCH_CLEANUP_SCHEMA_VERSION if enable_launch_cleanup else SCHEMA_VERSION
+    target_version = LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION if enable_launch_cleanup else SCHEMA_VERSION
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path, path / DATABASE, *(path / name for name in SIDECARS))
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
@@ -287,7 +290,7 @@ def queue_database(state_dir, *, change, create=False, initialize=False, expecte
                                 yield None
                                 require_current_database()
                                 return
-                        if not 1 <= version <= LAUNCH_CLEANUP_SCHEMA_VERSION:
+                        if not 1 <= version <= LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION:
                             raise ValueError("Unrecognized host coordinator database schema.")
                         if change and version < target_version:
                             if version < MAILBOX_REQUESTS_SCHEMA_VERSION:
@@ -316,8 +319,11 @@ def queue_database(state_dir, *, change, create=False, initialize=False, expecte
                                 db.execute("ALTER TABLE grant_check_ins ADD COLUMN delivery_message_id TEXT")
                                 db.execute("CREATE UNIQUE INDEX one_grant_check_in_delivery "
                                            "ON grant_check_ins(delivery_message_id) WHERE delivery_message_id IS NOT NULL")
-                            if target_version >= LAUNCH_CLEANUP_SCHEMA_VERSION:
+                            if version < LAUNCH_CLEANUP_SCHEMA_VERSION <= target_version:
                                 db.execute(LAUNCH_CLEANUP)
+                            if version < LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION <= target_version:
+                                db.execute("ALTER TABLE launch_cleanup ADD COLUMN runner TEXT")
+                                db.execute("ALTER TABLE launch_cleanup ADD COLUMN workspace TEXT")
                             version = target_version
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -771,20 +777,95 @@ def pending_launch_cleanup(db, claim_id):
     return db.execute("SELECT count(*) FROM launch_cleanup WHERE claim_id = ?", (claim_id,)).fetchone()[0]
 
 
-def update_launch_cleanup(db, grant_id, claim_id, cleanup_id, scope, *, finished=False):
-    """Record an owned runner's obligation before it can create detached children."""
+def supports_cleanup_identity(db):
+    return db.execute("PRAGMA user_version").fetchone()[0] >= LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION
+
+
+def current_runner_identity(boot_session):
+    if not boot_session:
+        raise ValueError("The runner's boot session is unconfirmed.")
+    pid = os.getpid()
+    if sys.platform == "darwin":
+        payload = Usage()
+        if public_api().query(pid, 0, byref(payload)) != 0:
+            raise ValueError("The runner's native start time is unavailable.")
+        token, clock = payload.proc_start_abstime, "mach_absolute"
+    elif sys.platform == "linux":
+        # proc_pid_stat(5): starttime is field 22, counted from the current boot.
+        record = Path("/proc/self/stat").read_text(encoding="utf-8", errors="surrogateescape")
+        prefix, separator, fields = record.rpartition(")")
+        try:
+            if not separator or not prefix.startswith(f"{pid} ("):
+                raise ValueError
+            token = int(fields.split()[19])
+        except (IndexError, ValueError) as error:
+            raise ValueError("The runner's native start time is unavailable.") from error
+        clock = "linux_boot_ticks"
+    else:
+        raise ValueError("Native runner identity is unavailable on this host.")
+    if token <= 0:
+        raise ValueError("The runner's native start time is unavailable.")
+    return json.dumps({"pid": pid, "start_token": str(token), "clock": clock, "boot_session": boot_session})
+
+
+def require_cleanup_launch(db, grant_id, claim_id, scope):
     claim = managed_launch(db, grant_id)
     recovery = launch_recovery(db, grant_id)
     if (not supports_launch_cleanup(db) or claim is None or recovery is None
             or claim["claim_id"] != claim_id or recovery["claim_id"] != claim_id
             or recovery["store_scope"] != scope() or claim["observed_pid"] != os.getpgrp()):
         raise ValueError("Cleanup requires the exact managed launch group and store.")
+    return recovery
+
+
+def update_launch_cleanup(db, grant_id, claim_id, cleanup_id, scope, *, finished=False):
+    """Record an owned runner's obligation before it can create detached children."""
+    recovery = require_cleanup_launch(db, grant_id, claim_id, scope)
     binding = (claim_id, cleanup_id)
+    if not supports_cleanup_identity(db):
+        if finished:
+            if db.execute("DELETE FROM launch_cleanup WHERE claim_id = ? AND cleanup_id = ?", binding).rowcount != 1:
+                raise ValueError("The runner's cleanup obligation is missing.")
+        else:
+            db.execute("INSERT INTO launch_cleanup (claim_id, cleanup_id) VALUES (?, ?)", binding)
+        return
+
+    owner = current_runner_identity(recovery["boot_session"])
     if finished:
-        if db.execute("DELETE FROM launch_cleanup WHERE claim_id = ? AND cleanup_id = ?", binding).rowcount != 1:
-            raise ValueError("The runner's cleanup obligation is missing.")
+        if db.execute("DELETE FROM launch_cleanup WHERE claim_id = ? AND cleanup_id = ? "
+                      "AND (runner IS NULL OR runner = ?)", (*binding, owner)).rowcount != 1:
+            raise ValueError("The runner's exact cleanup obligation is missing.")
     else:
-        db.execute("INSERT INTO launch_cleanup (claim_id, cleanup_id) VALUES (?, ?)", binding)
+        db.execute("INSERT INTO launch_cleanup (claim_id, cleanup_id, runner) VALUES (?, ?, ?)", (*binding, owner))
+
+
+def bind_cleanup_workspace(db, grant_id, claim_id, cleanup_id, scope, workspace):
+    recovery = require_cleanup_launch(db, grant_id, claim_id, scope)
+    if not supports_cleanup_identity(db):
+        return
+    path = local_path(workspace)
+    if path.parent != ROOT / "target" / "pg-tests" or not path.name.startswith("run-"):
+        raise ValueError("Cleanup requires the runner's exact PostgreSQL fixture directory.")
+    owner = current_runner_identity(recovery["boot_session"])
+    with Directory.root() as root, root.walk(workspace, private=True) as directory:
+        require_named_worktree(ROOT, root)
+        metadata = directory.check()
+        fixture = json.dumps({"path": directory.relative, "device": str(metadata.st_dev),
+                              "inode": str(metadata.st_ino)})
+        if db.execute("UPDATE launch_cleanup SET workspace = ? WHERE claim_id = ? AND cleanup_id = ? "
+                      "AND runner = ? AND (workspace IS NULL OR workspace = ?)",
+                      (fixture, claim_id, cleanup_id, owner, fixture)).rowcount != 1:
+            raise ValueError("The runner's exact cleanup workspace changed.")
+        if not directory.still_named_by(root):
+            raise ValueError("The recorded PostgreSQL fixture directory changed.")
+
+
+def describe_cleanup_obligations(db, claim_id):
+    return [{"cleanup_id": row["cleanup_id"],
+             "runner": json.loads(row["runner"]) if row["runner"] is not None else None,
+             "workspace": json.loads(row["workspace"]) if row["workspace"] is not None else None}
+            for row in db.execute("SELECT cleanup_id, runner, workspace FROM launch_cleanup "
+                                  "WHERE claim_id = ? ORDER BY cleanup_id", (claim_id,))]
 
 
 def clear_claim(db, grant_id, claim_id):
@@ -966,6 +1047,9 @@ def status(db, request_id, now):
                 pending = pending_launch_cleanup(db, launch["claim_id"])
                 if pending:
                     report["managed_launch"]["pending_cleanup"] = pending
+                    if supports_cleanup_identity(db):
+                        report["managed_launch"]["cleanup_obligations"] = describe_cleanup_obligations(
+                            db, launch["claim_id"])
             if recovery is not None and recovery["recovered_at"] is not None:
                 report["launch_recovery"] = describe_recovery(recovery)
         return report

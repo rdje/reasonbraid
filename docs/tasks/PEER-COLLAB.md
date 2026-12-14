@@ -51997,14 +51997,40 @@ silently promoted.
                 Both exact foreground services stopped with their login labels
                 absent. The production queue remained on schema 12.
             - ID: `PEER-COLLAB.7.2.10.1.4.3`
-              Status: `pending` — activate cleanup tracking on the original coordinator.
-              Owner: engineering, coordinator queue adoption.
+              Status: `blocked` — live queue migration awaits explicit director authorization.
+              Owner: engineering, REASONBRAID-REPAIR-2405 after clean `fe0565e6f`.
               Acceptance: verify the original physical queue, named app and
                 current role allowlist. Retain a same-volume verified backup.
                 Bring the two compatible services to readiness on the original
                 queue before upgrading it while idle. Prove a matching live
                 grant, launch and release after the upgrade, with the original
                 watcher and mailbox authority intact. Stop on uncertain custody.
+              Scope: reuse the installed signed app and its exact service
+                registrations under an exclusive maintenance grant. Confirm
+                both replacement processes on the original queue, settle the
+                maintenance grant and use the exact idle-queue migration.
+              - ID: `PEER-COLLAB.7.2.10.1.4.3.1`
+                Status: `done` — verify the original coordinator's launch readiness and backup.
+                Owner: engineering, REASONBRAID-REPAIR-2405 after clean `fe0565e6f`.
+                Acceptance: verify the same signed bundle, exact requester
+                  scope and physical queue. Prove a same-volume SQLite backup
+                  and fresh health from both replacement native processes under
+                  the existing registrations. Verify one ordinary grant and
+                  release on the current schema.
+                Verification: the two original service labels published fresh
+                  health from replacement processes. The exact requester scope,
+                  watcher ownership and database identity matched before and
+                  after. The checked backup retained the original history, and
+                  the ordinary schema 12 canary completed with exit code 0 and
+                  was released. The queue migration did not run.
+              - ID: `PEER-COLLAB.7.2.10.1.4.3.2`
+                Status: `blocked` — live migration requires explicit director authorization.
+                Owner: engineering, coordinator queue adoption.
+                Blocker: automatic approval review rejected the live persistent
+                  schema upgrade because it risks shared-host admission and no
+                  explicit authorization for the production queue was present.
+                  The migration command did not run. Reopen after explicit
+                  authorization and recheck queue idleness before applying it.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -110031,3 +110057,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The fixture checked the prepared app signature, exact queue and both service labels. The dispatcher stopped and the native labels were absent after teardown. The live queue still reported schema 12 and released the exact outer test grant.
 - [x] **LOCKSTEP** — Document the combined foreground probe, its exact verified transition and the separate production rollout.
 - Commit: REASONBRAID-REPAIR-2404 (leaf PEER-COLLAB.7.2.10.1.4.2).
+
+## Change record — PEER-COLLAB.7.2.10.1.4.3.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2405 | Verify the original coordinator before a live queue upgrade
+- Behavior: The original signed pressure monitor and dispatcher restarted through their existing native registrations under one exclusive maintenance grant. Both replacement processes reported fresh health on the same queue. The original managed watcher, 86% cap and exact requester allowlist remained in place. A fresh ordinary grant completed and released on schema 12.
+- Limits: Automatic approval review rejected the live persistent schema migration because it could disrupt shared-host admission and explicit director authorization had not been provided. The migration command did not run. The separate decision and post-upgrade canary are owned by `PEER-COLLAB.7.2.10.1.4.3.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The signed disposable fixture established schema 14 compatibility. Adoption still required verification that both original services could reload the compatible checkout and preserve their live authority before the queue schema changed.
+- [x] **ADDRESSED / FOCUSED CHECK** — The exclusive maintenance launcher returned exit code 0. Both original native labels reported new process IDs with fresh pressure and dispatcher observations. A same-volume SQLite backup passed integrity and history comparison. The app signature and the three already-authorized exact role IDs matched.
+- [x] **NO REGRESSION** — The original database inode and watcher ownership matched. After maintenance release, the coordinator granted a new ordinary window and the trusted launcher ran `/usr/bin/true` with exit code 0. The exact reservation was released at the 86% cap. A read-only check still showed schema 12.
+- [x] **LOCKSTEP** — Document live readiness and the blocked migration scope. Preserve the peer guide and requester authorization in force.
+- Commit: REASONBRAID-REPAIR-2405 (leaf PEER-COLLAB.7.2.10.1.4.3.1).

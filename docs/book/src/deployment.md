@@ -406,6 +406,12 @@ signed two-service fixture also delivered and released an exact grant on
 schema 14. The hosted queue uses schema 12 while adoption is tracked under
 `PEER-COLLAB.7.2.10.1.4.3`.
 
+The original live pressure monitor and dispatcher were restarted through their
+existing registrations under an exclusive maintenance grant. Both returned
+fresh health on the same queue. A same-volume backup passed its integrity and
+history checks, and an ordinary grant completed and released afterward. The
+live schema upgrade awaits explicit authorization.
+
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same
 worktree-relative `REASONBRAID_CLI_STATE`. A changed display label leaves the

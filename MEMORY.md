@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2404` — qualify the signed coordinator on an upgraded queue.
+- latest_commit: `REASONBRAID-REPAIR-2405` — verify the original coordinator before a live queue upgrade.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2` (`active`, qualify documented operator commands).
-- next_action: Under `PEER-COLLAB.7.2.10.1.4.3`, verify a backup and compatible service readiness on the original coordinator before upgrading the idle live queue. The signed foreground fixture delivered and released one exact grant on schema 14. The live queue remains on schema 12. Guide 38 read-backs and the RGX/PGEN reconnect checks remain pending.
+- next_action: For `PEER-COLLAB.7.2.10.1.4.3.2`, obtain explicit director authorization for the live schema 14 migration and canary. Automatic review refused that exact action. The verified restarted services and ordinary grant flow remain healthy on schema 12. After authorization, recheck idle state and verify a fresh same-volume backup before migration. Guide 38 read-backs and RGX/PGEN reconnect checks remain pending.

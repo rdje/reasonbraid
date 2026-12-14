@@ -1981,6 +1981,20 @@ supervisor pointed at loopback mail and model endpoints. The probe
 starts from a retained ordinary-close fixture and observes the two later
 returns through Pi. Fleet activation remains pending.
 
+#### Check a coordinator grant wake in Pi
+
+The linked grant probe recovers a saved stock Pi 1.8.0 enrollment and
+delivers a confirmed `other` notice through the coordinator. The owning
+worktree publishes listener readiness through the shared ownership
+registry, which the foreground dispatcher reads alongside the grant
+receipt. The same listener wakes the exact Pi session once, retains the
+notice and returns the native owner to ordinary closure. The example uses
+private fixture worktrees, loopback mail and synthetic model responses.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --coordinator-wake
+```
+
 #### Configure the trusted Pi extension with an inline grant
 
 From the peer worktree, check `rb mailbox wake --help` and

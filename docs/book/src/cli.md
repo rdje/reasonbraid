@@ -5110,7 +5110,10 @@ The linked [Claude Code grant wake](harness-events.md#check-a-coordinator-grant-
 checks a paired idle conversation. The linked
 [Kimi Code grant wake](harness-events.md#check-a-coordinator-grant-wake-in-kimi-code)
 checks the hold while the original terminal is open and the saved-session
-wake after verified departure.
+wake after verified departure. The linked
+[Pi grant wake](harness-events.md#check-a-coordinator-grant-wake-in-pi)
+checks a recovered enrollment whose worktree publishes readiness through
+the shared ownership registry.
 
 Mailbox delivery and native wake have separate readiness. A Codex
 recipient can show `stream: ready` together with

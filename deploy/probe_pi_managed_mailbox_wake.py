@@ -18,6 +18,7 @@ from threading import Event, Thread
 from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, WAKE, local_directory, mailbox_fixture, require, timestamp
+from probe_coordinator_grant_wake import CoordinatorExchange
 from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
 from probe_pi_listener_exit import wait_for, write_json
 
@@ -57,7 +58,7 @@ class Provider(BaseHTTPRequestHandler):
                 raise
 
 
-def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enabled, follower_role, retained):
+def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enabled, follower_role, retained, wake_kind):
     workspace = work / "workspace"
     private = fixture_worktree(workspace) if retained else work
     scope = workspace if retained else ROOT
@@ -85,7 +86,7 @@ def prepare(work, provider, mailbox, sender, tenant, session, *, follower_enable
     profile = private / "onboarding.json"
     write_json(profile, {
         "server": mailbox, "tenant_id": tenant, "role": ROLE,
-        "grant": {"session": session, "senders": [sender], "kinds": ["question"],
+        "grant": {"session": session, "senders": [sender], "kinds": [wake_kind],
                   "since": timestamp(-60), "expiresAt": timestamp(300)},
         "recovery": {"agent_directory": str(agent.relative_to(scope)), "session_file": str(source.relative_to(scope))},
     })
@@ -203,12 +204,12 @@ def verify_relocation(cli, status, work, workspace, source, session):
     print("Stock Pi prepared and adopted the same conversation with its complete history and original listener.")
 
 
-def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, session, *, mode):
-    retained = mode == "retained_repeat"
+def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, session, *, mode, exchange=None):
+    retained = mode in {"retained_repeat", "coordinator_wake"}
     follower_role = "fixture-refused-pi-role" if mode == "early_exit" else ROLE
     workspace, source, profile, env = prepare(work, provider, mailbox, sender, tenant, session,
                                               follower_enabled=mode != "unclaimed_owner", follower_role=follower_role,
-                                              retained=retained)
+                                              retained=retained, wake_kind="question" if exchange is None else "other")
     seed_session(pi, workspace, source, env, provider, session)
     launches = work / "native-launch.txt"
     if mode in {"unclaimed_owner", "interrupted_owner", "stopped_worker"}:
@@ -265,6 +266,7 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
                 "Pi did not finish in the exact enrolled session file")
 
     state = profile.parent / "cli" / "state.json"
+    registry = None
     supervisor = ExitStack()
     try:
         if retained:
@@ -280,6 +282,11 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
             host_env = dict(env, PATH=f"{rb.parent}{os.pathsep}{env['PATH']}")
             command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
                        "--worktree", "--saved-state-dir", str(state.parent.relative_to(workspace))]
+            if exchange is not None:
+                registry_path = work / "ownership"
+                registry_path.mkdir(mode=0o700)
+                registry = registry_path.relative_to(ROOT).as_posix()
+                command.extend(("--ownership-state-dir", registry))
             supervisor.enter_context(local_supervisor(command, workspace, host_env, work / "host-recovery.log"))
 
             def adopted():
@@ -302,7 +309,14 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
 
         if mode == "rapid_exit":
             provider.release.set()
-        message = arrive()
+        if exchange is None:
+            message = arrive()
+        else:
+            grant, _ = exchange.issue(work, rb, mailbox, env, cli, ROLE, ownership_registry=registry)
+            wake = grant["wake"]
+            require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
+                    "The coordinator did not observe the recovered Pi listener")
+            message = grant["delivery"]["notice_message"]
         if mode == "early_exit":
             wait_for(lambda: launcher_is("failed"), "an early stock Pi exit without a native lease", timeout=15)
             failed = status()
@@ -385,7 +399,7 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
             return
 
         finish_wake(message, 1)
-        if retained:
+        if mode == "retained_repeat":
             provider.release.clear()
             provider.requested.clear()
             later = arrive()
@@ -395,9 +409,15 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
             require(later != message and second["status"] == "pending" and second["receipt"]["message_id"] == later,
                     "The standing watcher did not reserve the exact second arrival")
             finish_wake(later, 2)
-            require(queued(later) and state.read_bytes() == saved_enrollment,
-                    "Recurring stock Pi wake lost mail or changed the saved enrollment")
-        require(queued(message), "Pi wake lost the original queued message")
+            require(queued(later), "Recurring stock Pi wake lost its second arrival")
+        if retained:
+            require(state.read_bytes() == saved_enrollment, "The wake changed the saved Pi enrollment")
+        if exchange is None:
+            require(queued(message), "Pi wake lost the original queued message")
+        else:
+            inbox = json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"]
+            require([(item["message_id"], item["kind"]) for item in inbox] == [(message, "other")],
+                    "The coordinator grant did not remain the single exact queued arrival")
     finally:
         provider.release.set()
         try:
@@ -406,7 +426,9 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
             if state.is_file():
                 cli("listener", "stop", "--as", ROLE)
                 wait_for(listener_stopped, "the fixture listener and supervisor to stop")
-    if retained:
+    if exchange is not None:
+        print("The original coordinator grant woke the recovered Pi session once and remained queued after ordinary closure.")
+    elif retained:
         print("The host adopted the saved Pi enrollment and the same watcher settled two stock Pi wakes across ordinary closes.")
     else:
         print("Stock Pi first enrollment launched and settled one wake with an exact native lease and ordinary close.")
@@ -425,6 +447,8 @@ def main():
                       help="verify stock preparation and adoption after a work directory move")
     mode.add_argument("--retained-repeat", action="store_const", const="retained_repeat", dest="mode",
                       help="exercise consecutive native wakes from a previously saved enrollment")
+    mode.add_argument("--coordinator-wake", action="store_const", const="coordinator_wake", dest="mode",
+                      help="exercise native wake from a real coordinator grant after host recovery")
     mode.add_argument("--early-exit", action="store_const", const="early_exit", dest="mode",
                       help="verify a clean stock Pi exit before the native lease is held")
     mode.add_argument("--rapid-exit", action="store_const", const="rapid_exit", dest="mode",
@@ -434,11 +458,13 @@ def main():
     pi = shutil.which("pi")
     require(os.access(rb, os.X_OK) and pi, "Build the checkout rb and install stock Pi")
     role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+    exchange = CoordinatorExchange(role, sender, tenant) if args.mode == "coordinator_wake" else None
     os.umask(0o077)
     work = Path(mkdtemp(prefix="pi-enrolled-wake.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
     with (ThreadingHTTPServer(("127.0.0.1", 0), Provider) as provider,
-          mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _)):
+          mailbox_fixture(role, sender, enrollment=(ROLE, tenant),
+                          on_request=exchange.handle if exchange is not None else None) as (mailbox, arrive, _)):
         provider.calls = []
         provider.requested = Event()
         provider.release = Event()
@@ -446,7 +472,8 @@ def main():
         thread = Thread(target=provider.serve_forever)
         thread.start()
         try:
-            probe(rb, pi, work, provider, mailbox, arrive, role, sender, tenant, str(uuid4()), mode=args.mode)
+            probe(rb, pi, work, provider, mailbox, arrive, role, sender, tenant, str(uuid4()),
+                  mode=args.mode, exchange=exchange)
         finally:
             provider.release.set()
             provider.shutdown()

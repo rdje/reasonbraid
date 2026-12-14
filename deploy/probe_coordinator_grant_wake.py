@@ -81,7 +81,9 @@ class CoordinatorExchange:
         return True
 
     def issue(self, work, rb, origin, env, peer_cli, recipient_alias, *,
-              end_state=None, watch_wake=False, check_in=False):
+              end_state=None, watch_wake=False, check_in=False, ownership_registry=None):
+        require(ownership_registry is None or not (end_state or watch_wake or check_in),
+                "Cross-worktree observation expects a current grant and a shared registry")
         private, queue = work / "coordinator", work / "coordinator-queue"
         private.mkdir(mode=0o700)
         queue.mkdir(mode=0o700)
@@ -126,6 +128,24 @@ class CoordinatorExchange:
                 and self.notice_attempts == 2, "The restarted coordinator did not settle the same exact notice")
         require(run(*invoke, "--schedule-once")["decision"] == "held" and self.notice_attempts == 2,
                 "The settled grant was sent again")
+        if ownership_registry is not None:
+            command = [*invoke, "--watch", "--ownership-state-dir", ownership_registry]
+            with process(command, coordinator_env, work / "dispatcher-registry-wake.log") as child:
+                def published_grant():
+                    status = run(*coordinator, "--status")
+                    report = status.get("observation")
+                    if not status["writer_active"] or not status["fresh"] or report is None or report["pid"] != child.pid:
+                        return None
+                    return next((row for row in report["grant_wake_observations"].get("grants", ())
+                                 if row["grant_id"] == grant["grant_id"] and row["wake"]["state"] == "observed"), None)
+
+                observed = wait_for(published_grant, "the owning worktree to publish the exact grant wake", timeout=22)
+                child.terminate()
+                require(child.wait(timeout=8) == 0, "The isolated registry dispatcher did not stop cleanly")
+            require(observed["request_id"] == grant["request_id"] and observed["grant_state"] == "granted"
+                    and observed["delivery"] == {"state": "confirmed", "notice_message": self.notice["message_id"]}
+                    and self.notice_attempts == 2, "The registry observation lost or resent the confirmed grant")
+            return observed, None
         if end_state == "released":
             released = run(*host, "release", grant["grant_id"])
             require(released["request"]["state"] == "released" and not released["replayed"],

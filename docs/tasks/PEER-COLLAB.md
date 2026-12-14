@@ -52911,11 +52911,16 @@ silently promoted.
                   terminal holds its session and wake through the supported
                   saved-session route after verified departure.
               - ID: `PEER-COLLAB.7.2.14.10.3.3.3`
-                Status: `pending` — verify a real coordinator notice through the paired Pi session.
-                Owner: engineering, after the Kimi Code grant wake.
+                Status: `done` — verified the Pi grant and exact wake across worktree ownership.
+                Owner: engineering, REASONBRAID-REPAIR-2453 after clean `1446ca8e8`.
                 Acceptance: recover the saved Pi enrollment, wake its exact
                   session for the confirmed grant once, and retain the notice
                   and exact wake receipt through ordinary closure.
+                First linked attempt: the coordinator confirmed the notice
+                  and refused direct `--inspect-grant-wake` on the separate
+                  nested fixture worktree with `nested Git repository is
+                  read-only`. Use the shared ownership registry published
+                  by that worktree's supervisor for the cross-worktree check.
               - ID: `PEER-COLLAB.7.2.14.10.3.3.4`
                 Status: `pending` — verify a real coordinator notice through the paired DSH conversation.
                 Owner: engineering, after the Pi grant wake.
@@ -60925,7 +60930,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3.3` | `pending` | Verify the actual coordinator notice in a recovered stock Pi enrollment. |
+| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3.4` | `pending` | Verify the coordinator notice in the recovered stock DSH conversation. |
+| 1pi-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.3` | `done` | Verified the linked Pi grant, shared owner observation and exact inbox wake. |
 | 1kimi-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.2` | `done` | Verified the Kimi Code grant hold and exact wake after native departure. |
 | 1claude-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.1` | `done` | Verified the original coordinator receipt and exact Claude Code inbox wake. |
 | 1native-wake-holds | `PEER-COLLAB.7.2.14.10.3.2.2` | `done` | Verified native refusal, hold and interruption during paired mailbox delivery. |
@@ -111791,3 +111797,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same command with `--retained-wake` exited 0. It verified two ordinary arrivals through the recovered watcher and retained the deliberate exit of the reopened exact session.
 - [x] **LOCKSTEP** — Add the actual grant wake recipe to the Kimi Code section of the mdBook and link it from grant delivery. Continue at the stock Pi grant wake.
 - Commit: REASONBRAID-REPAIR-2452 (leaf PEER-COLLAB.7.2.14.10.3.3.2).
+
+## Change record — PEER-COLLAB.7.2.14.10.3.3.3
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2453 | Verify the Pi grant notice through the shared owner registry
+- Behavior: The coordinator confirms the original `other` notice after a lost response. The dispatcher reads the owning Pi worktree's wake sample through the shared registry. The same recovered listener settles one inbox check in the exact Pi session, keeps the notice queued and records ordinary closure of the temporary native owner.
+- Limits: The test uses stock Pi 1.8.0, native host memory admission, the checkout CLI and coordinator, private fixture worktrees and loopback mail and fixture model responses. The observation uses a foreground dispatcher and worktree supervisor.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first `--coordinator-wake` invocation reached grant confirmation but direct `--inspect-grant-wake` refused the nested fixture's recipient state with `nested Git repository is read-only`. Direct inspection belongs to same-checkout scopes. The updated recipe shares the published ownership registry with the owning supervisor and verifies the current dispatcher's status and exact confirmed grant receipt.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --coordinator-wake` exited 0 with the shared registry. The fresh dispatcher frame showed `granted`, `confirmed`, `observed` and `ready`. The Pi watcher settled the exact notice once using the saved session, preserved the enrollment, retained one queued `other` notice, and returned its temporary native process to `closed_idle`.
+- [x] **NO REGRESSION** — The same command with `--retained-repeat` exited 0. The ordinary question path still settled two exact wakes through the recovered watcher and retained both arrivals. Both probes stopped their isolated listener and supervisor.
+- [x] **LOCKSTEP** — Add the shared registry grant recipe to the Pi section of the mdBook and link it from grant delivery. Continue at the DSH coordinator grant wake.
+- Commit: REASONBRAID-REPAIR-2453 (leaf PEER-COLLAB.7.2.14.10.3.3.3).

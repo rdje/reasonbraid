@@ -4745,10 +4745,11 @@ its existing completion check. An uncertain departure keeps the grant
 held for reconciliation.
 
 The requested peak is the reservation used for admission. Measure the
-current workload when choosing that value. A peer-side memory guard can
-stop a workload that exceeds its budget. The broker preserves the
-workload's exit code and verifies group departure, including when the
-workload fails. The dispatcher can then release the grant.
+current workload when choosing that value. With a manual offer, run the
+workload with its own memory guard when it needs runtime budget checks.
+The broker preserves the workload's exit code and verifies group
+departure, including when the workload fails. The dispatcher can then
+release the grant.
 
 #### Launch from an automatic coordinator notice
 
@@ -4784,6 +4785,26 @@ process group. If the notice arrives after the window closes, the runner
 refuses and the dispatcher checks and releases the unstarted reservation.
 For a started workload, it verifies the exact broker and group departure before
 releasing an expired reservation.
+
+The managed broker sends the reservation's `peak_bytes` over the launch
+channel. Use a runner from the same release as the broker. The peer runner
+adds the native physical footprint of the supervised group members and
+waits 50 milliseconds between checks while the workload runs. Footprint
+includes memory charges for compressed or swapped pages.
+[Apple's memory footprint documentation](https://developer.apple.com/documentation/xcode/analyzing-the-memory-usage-of-your-metal-app).
+
+The runner stops the group with `memory_budget` when a sample reaches the
+reservation minus the smaller of 10% or 64 MiB. A 1 GiB reservation thus
+stops on an observed footprint of 960 MiB or more. If the runner cannot
+observe a running group, it stops with `memory_observation_unavailable`.
+Both stops apply to nonpausable work too. The `pausable` setting controls
+the separate recovery stop for sustained host pressure.
+
+Leave room for allocations that happen between samples. A fast allocation
+can exceed the reservation before the next check. Keep every workload
+process in the supervised group for both sampling and cleanup. The
+broker confirms group departure before the dispatcher releases the exact
+reservation.
 
 #### Admit an exact peer request from a coordinator mailbox
 

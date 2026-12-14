@@ -33,6 +33,7 @@ from coordinate_host import (DATABASE, PRESSURE_POLL_SECONDS, ROOT, SIDECARS, ST
 from harness_owned_child import available, exited_unreaped, kill_and_reap
 from harness_private_store import Directory, component
 from mailbox_worktree import current_worktree, local_path, require_ignored_paths, require_named_worktree
+from peer_memory_budget import PeerMemoryBudget
 from run_host_grant import sustained_pressure
 
 
@@ -41,6 +42,8 @@ EXCHANGE_SECONDS = 4
 STOP_SECONDS = 3
 GRANT_TYPE = "reasonbraid.host.grant.v1"
 ENDPOINT_PREFIX = "peer-launch-"
+HOST_STOP_REASONS = ("sustained_pressure", "window_elapsed")
+BUDGET_STOP_REASONS = ("memory_budget", "memory_observation_unavailable")
 
 
 def send(connection, **frame):
@@ -267,14 +270,16 @@ def begin_launch(db, args, connection, group, scope):
     return claim, request
 
 
-def await_departure(args, connection, request, claim, group, verify):
+def await_departure(args, connection, request, claim, group, verify, *, guard_budget):
     deadline = request["expected_end"]
     cutoff = time.monotonic() + (deadline - time.time())
     next_pressure = time.monotonic() + PRESSURE_POLL_SECONDS
     stop_at = None
     requested_stop = None
+    budget = {"peak_bytes": request["peak_bytes"]} if guard_budget else {}
+    stop_reasons = HOST_STOP_REASONS + BUDGET_STOP_REASONS if guard_budget else HOST_STOP_REASONS
     try:
-        send(connection, kind="start", deadline=deadline, cutoff=cutoff)
+        send(connection, kind="start", deadline=deadline, cutoff=cutoff, **budget)
         while True:
             if select.select([connection], [], [], 0.1)[0]:
                 result = expect(read_frame(connection, cutoff=stop_at), "exit", "code", "reason")
@@ -282,7 +287,7 @@ def await_departure(args, connection, request, claim, group, verify):
                 if type(code) is not int or not -127 <= code <= 255:
                     raise ValueError("Invalid peer exit code.")
                 reason = result["reason"]
-                if reason not in (None, "sustained_pressure", "window_elapsed"):
+                if reason is not None and reason not in stop_reasons:
                     raise ValueError("Invalid peer stop reason.")
                 return code, requested_stop or reason
             now = time.monotonic()
@@ -335,7 +340,8 @@ def serve(args, key, *, lease=None):
                 group = offer["group"]
                 with queue_database(args.state_dir, change=True, check_identity=verify) as db:
                     claim, request = begin_launch(db, args, connection, group, scope)
-                code, stopped = await_departure(args, connection, request, claim, group, verify)
+                code, stopped = await_departure(args, connection, request, claim, group, verify,
+                                                guard_budget=lease is not None)
                 departure = None
                 if code is not None:
                     with queue_database(args.state_dir, change=True, check_identity=verify) as db:
@@ -375,6 +381,29 @@ def exec_gated(descriptor, command):
     os.execvp(command[0], command)
 
 
+def supervise_peer(child, connection, deadline, cutoff, pending, budget):
+    while not exited_unreaped(child):
+        if time.time() >= deadline or time.monotonic() >= cutoff:
+            return "window_elapsed"
+        if budget is not None:
+            try:
+                if budget.exceeded():
+                    return "memory_budget"
+            except (OSError, ValueError):
+                return None if exited_unreaped(child) else "memory_observation_unavailable"
+        if select.select([connection], [], [], 0.05)[0]:
+            try:
+                reason = expect(read_frame(connection, cutoff=cutoff, pending=pending), "stop", "reason")["reason"]
+            except TimeoutError:
+                if time.monotonic() < cutoff:
+                    raise
+                return "window_elapsed"
+            if reason not in HOST_STOP_REASONS:
+                raise ValueError("Invalid host stop reason.")
+            return reason
+    return None
+
+
 def peer_workload(connection, prepare, command, workspace, root, pending):
     available()
     stopped = None
@@ -392,28 +421,25 @@ def peer_workload(connection, prepare, command, workspace, root, pending):
             gate.close()
             try:
                 send(connection, kind="prepare", proof=prepare, group=child.pid)
-                start = receive(connection, "start", "deadline", "cutoff")
+                start = read_frame(connection)
+                guarded = isinstance(start, dict) and "peak_bytes" in start
+                budget_fields = ("peak_bytes",) if guarded else ()
+                expect(start, "start", "deadline", "cutoff", *budget_fields)
                 deadline, cutoff = start["deadline"], start["cutoff"]
                 if (type(deadline) is not int or type(cutoff) not in (int, float)
                         or not math.isfinite(cutoff) or time.time() >= deadline or time.monotonic() >= cutoff):
                     raise ValueError("The peer launch window has closed.")
-                require_named_worktree(workspace, root)
-                release.write(b"1")
-                while not exited_unreaped(child):
-                    if time.time() >= deadline or time.monotonic() >= cutoff:
-                        stopped = "window_elapsed"
-                        break
-                    if select.select([connection], [], [], 0.05)[0]:
-                        try:
-                            stopped = expect(read_frame(connection, cutoff=cutoff, pending=pending),
-                                             "stop", "reason")["reason"]
-                        except TimeoutError:
-                            if time.monotonic() < cutoff:
-                                raise
-                            stopped = "window_elapsed"
-                        if stopped not in ("window_elapsed", "sustained_pressure"):
-                            raise ValueError("Invalid host stop reason.")
-                        break
+                peak_bytes = start.get("peak_bytes")
+                if guarded and (type(peak_bytes) is not int or peak_bytes <= 0):
+                    raise ValueError("Invalid peer memory budget.")
+                try:
+                    budget = PeerMemoryBudget(child.pid, peak_bytes) if guarded else None
+                except (AttributeError, OSError, ValueError):
+                    stopped = "memory_observation_unavailable"
+                else:
+                    require_named_worktree(workspace, root)
+                    release.write(b"1")
+                    stopped = supervise_peer(child, connection, deadline, cutoff, pending, budget)
             finally:
                 kill_and_reap(child, grace=0)
     except (EOFError, OSError):

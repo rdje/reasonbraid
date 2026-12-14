@@ -179,11 +179,56 @@ class PeerHostGrantTest(unittest.TestCase):
         self.assert_unstarted()
 
         replacement = self.start_broker(managed=True)
-        peer = self.run_peer(["/usr/bin/touch", str(self.log)], read_only=True)
+        workload = (
+            "from pathlib import Path\n"
+            "import subprocess, sys, time\n"
+            "memory = bytearray(b'x') * (8 * 1024**2)\n"
+            "for _ in range(10):\n"
+            " subprocess.run(['/usr/bin/true'], check=True)\n"
+            " time.sleep(0.02)\n"
+            "Path(sys.argv[1]).touch()\n"
+        )
+        peer = self.run_peer([sys.executable, "-B", "-c", workload, str(self.log)], read_only=True)
         self.assertEqual(peer.returncode, 0, peer.stderr)
         self.assertEqual(self.broker_result(replacement, 0)["decision"], "completed")
         self.assertTrue(self.log.exists())
         self.assertFalse(self.socket.exists())
+
+    def test_managed_budget_stops_the_nonpausable_group_and_allows_release(self):
+        self.prepare_managed_endpoint()
+        host = self.start_broker(managed=True)
+        allocate = (
+            "import time\n"
+            "blocks = []\n"
+            "for _ in range(8):\n"
+            " blocks.append(bytearray(b'x') * (4 * 1024**2))\n"
+            " time.sleep(0.025)\n"
+            "time.sleep(1.0)\n"
+        )
+        workload = (
+            "from pathlib import Path\n"
+            "import subprocess, sys\n"
+            "children = [subprocess.Popen([sys.executable, '-B', '-c', sys.argv[2]]) for _ in range(2)]\n"
+            "assert [child.wait() for child in children] == [0, 0]\n"
+            "Path(sys.argv[1]).touch()\n"
+        )
+        peer = self.run_peer([sys.executable, "-B", "-c", workload, str(self.log), allocate], read_only=True)
+        self.assertNotEqual(peer.returncode, 0, peer.stdout or peer.stderr)
+        self.assertFalse(self.log.exists())
+        stopped = self.broker_result(host, peer.returncode)
+        self.assertEqual(json.loads(peer.stdout), stopped)
+        self.assertEqual(stopped["decision"], "stopped")
+        self.assertEqual(stopped["reason"], "memory_budget")
+        self.assertLess(stopped["exit_code"], 0)
+        with (coordinator.pin_queue_identity() as (verify, scope),
+              coordinator.queue_database(self.relative, change=True, check_identity=verify) as db):
+            self.assertIsNone(coordinator.managed_launch(db, self.grant))
+            release = reconcile_managed_grant(
+                db, coordinator.grant_row(db, self.grant), {"notice_message_id": "fixture-grant-notice"},
+                int(time.time()), scope, coordinator.native_boot_session,
+            )
+            self.assertEqual(release["decision"], "released_completed")
+            self.assertEqual(release["request"]["state"], "released")
 
     def test_managed_broker_refuses_an_unrelated_object(self):
         self.prepare_managed_endpoint()

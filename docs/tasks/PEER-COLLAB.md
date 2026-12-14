@@ -52200,6 +52200,22 @@ silently promoted.
               native route and the protected request's dependency. Continue
               qualification under `PEER-COLLAB.7.3.1.9.7.2.6` and keep the
               protected request intact while measured headroom is short.
+            Quiet-window follow-up: the earlier 1 GiB PGEN grant consumed the
+              sole measured-memory backfill for the current protected turn.
+              RGX's protected full request is exclusive. PGEN's queued
+              one-hour request awaits that turn as well as native capacity.
+              The 10:54 UTC sample had about 3 GiB free under the 86% cap.
+              Engineering asked Archogen and PGEN about voluntary capacity in
+              `msg_01a27434e5027d92b550679e941193be` and
+              `msg_01a27434e5827a208b059cc7b2ea9723`. PGEN confirmed that
+              its 980 MiB Claude process owns its current session, managed
+              subscriber and grant helper (`msg_01a27435de197ae093528098f2bc33f4`).
+              Keep it ready pending sufficient combined headroom. The linked
+              reply `msg_01a27437cbb979129d44e0e59a14ca90` requested notice
+              before any owner-arranged absence and was acknowledged.
+              Both Archogen inquiries remain queued and unopened while its
+              mailbox is online. Await its reply and remeasure before
+              offering RGX its exact grant.
         - ID: `PEER-COLLAB.7.2.12.3`
           Status: `pending` — verify and enforce the same boundary for older host entry points.
           Owner: engineering, after the peer launch handoff.
@@ -52303,7 +52319,7 @@ silently promoted.
             preserve the intended queue standing under documented rules, and
             prove durable retry, race with grant, and unrelated-peer refusal.
         - ID: `PEER-COLLAB.7.2.14.3`
-          Status: `pending` — address measured peer workload budget overshoot.
+          Status: `done` — verify a sampled memory guard for managed peer launches.
           Owner: engineering, before coordinator release signoff.
           Reproduction: live PGEN grant `ea29bd00-3e84-4593-95a5-e568b2ee9942`
             reserved 1,024 MiB. Its second generator reached 1,069 MiB before
@@ -60264,7 +60280,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.3` | `pending` | Address the measured peak overshoot before release. |
+| 1 | `PEER-COLLAB.7.2.14.4.1` | `pending` | Qualify managed-listener recovery for existing enrollments before rollout. |
+| 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
@@ -110720,3 +110737,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Native turn metadata showed a return to idle after both ordinary wakes. `rb mailbox sent --json` verified the exact server ACKs. Replies `msg_01a2742465a87c519df0578b249506d7` and `msg_01a2742538f17b7190c55a60eedeefe1` confirmed automatic delivery and preserved request terms. The latest native capacity check still had no reservations in use and held the original full requests.
 - [x] **LOCKSTEP** — Record the second verified live Codex enrollment in the mdBook. Keep stopped-daemon qualification and the independent live capacity wait with their existing owners.
 - Commit: REASONBRAID-REPAIR-2421 (leaf PEER-COLLAB.7.3.1.9.7.2.6.3).
+
+## Change record — PEER-COLLAB.7.2.14.3
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2422 | Stop managed peer workloads at the sampled footprint budget
+- Behavior: The managed broker transmits the reservation's exact `peak_bytes` in its authenticated start frame. The peer runner samples native physical footprint in the supervised group and stops at the peak less the smaller of 10% or 64 MiB. An unavailable observation also stops a running group. This applies to pausable and nonpausable work. The broker still requires independent confirmation of group departure before release.
+- Limits: A fast allocation can cross the peak between samples. The native sample charges each observed group member and is distinct from the host's measured use. The managed broker and runner require matching support. The existing pinned manual launch path uses the peer's own guard. Focused native fixtures passed. Integrated qualification and live activation remain in `.7.2.14.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The native reproduction reserved 64 MiB for a nonpausable group containing two children that each touched 32 MiB. Before the change the managed broker recorded successful completion and the fixture returned 0. The installed Darwin SDK exposes `proc_listpgrppids` and `RUSAGE_INFO_V0`. Apple's documentation describes compressed and swapped charges in [memory footprint](https://developer.apple.com/documentation/xcode/analyzing-the-memory-usage-of-your-metal-app).
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_peer_host_grant.py --fresh` passed 12 controls. The underestimated workload stopped with `memory_budget` and a signal exit before its completion marker. The broker confirmed native departure and the dispatcher released the exact grant.
+- [x] **NO REGRESSION** — The same scope completed a lower-footprint restarted managed workload through ten short child launches, preserved the manual channel, and verified the managed broker's exact notices and existing custody checks.
+- [x] **LOCKSTEP** — Document the sample, stop margin, reason, and 1 GiB example in the mdBook. Continue first with existing-enrollment listener recovery, then installed CLI and integrated qualification. Keep the independent live capacity wait with its owner.
+- Commit: REASONBRAID-REPAIR-2422 (leaf PEER-COLLAB.7.2.14.3).

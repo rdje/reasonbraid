@@ -52838,7 +52838,7 @@ silently promoted.
               endpoint returns. Observe a new exact message after
               recovery and keep explicit operator and session stops.
           - ID: `PEER-COLLAB.7.2.14.10.6`
-            Status: `pending` — qualify sustained grant progress through real dispatcher scenarios.
+            Status: `active` — qualify sustained grant progress through real dispatcher scenarios.
             Owner: engineering, after the grant and mailbox health repairs.
             Acceptance: test recurring requests, mixed peaks and durations,
               wait and recovery under memory pressure, interrupted and
@@ -52849,6 +52849,22 @@ silently promoted.
               reasons for requests that cannot safely run. Compare
               transport health, notice delivery, wake and workload start
               through their normal entry points.
+            - ID: `PEER-COLLAB.7.2.14.10.6.1`
+              Status: `done` — verified recurring fitting grants through a prolonged measured-memory hold.
+              Owner: engineering, REASONBRAID-REPAIR-2445 after clean `72b8a3cd3`.
+              Acceptance: verify recurring shared requests can progress
+                in peer order after each holder releases while the protected
+                request still cannot fit. Cover both short and longer
+                jobs and ensure no new overlap delays a feasible protected
+                request. Preserve strict pressure and process limits.
+            - ID: `PEER-COLLAB.7.2.14.10.6.2`
+              Status: `pending` — qualify sustained progress through recurring intake, releases and restart.
+              Owner: engineering, after the prolonged-wait repair.
+              Acceptance: exercise a rotating mixed-work queue through
+                the recurring mailbox dispatcher and exact launch and
+                release paths. Establish a finite wait for continuously
+                fitting work under the modeled arrival and release
+                conditions. Verify held work and observe any wake failure.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60789,7 +60805,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6` | `pending` | Reproduce sustained admission stalls with repeated eligible requests, then exercise the normal dispatcher. |
+| 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2` | `pending` | Verify recurring dispatcher progress with independent peers, delivery delays and restarts. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
@@ -111548,3 +111564,17 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Seven scoped modes of `deploy/probe_mailbox_host_supervisor.py` returned exit code 0. Health rejected a connecting stream, stale registration, changed binding and missing stream state. Scoped health, registry ownership, compliance, startup definitions, linked health and linked reminders retained their checks. The final linked rerun preserved an explicit stop and restored the listener after an explicit start.
 - [x] **LOCKSTEP** — CLI and deployment chapters define healthy transport and its unavailable states. The next frontier owns sustained grant progress.
 - Commit: REASONBRAID-REPAIR-2444 (leaf PEER-COLLAB.7.2.14.10.5).
+
+## Change record — PEER-COLLAB.7.2.14.10.6.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2445 | Advance fitting requests throughout a prolonged protected wait
+- Behavior: Once a measured-memory hold has lasted five minutes, the scheduler can reuse safe headroom after each verified release. It applies the existing per-peer order to fitting shared work up to one hour. It still checks the protected request first and keeps the initial five-minute window bounded.
+- Limits: The checks cover repeated fitting work, modeled peers and isolated trusted launches. They leave recurring dispatcher delivery failures, sustained mailbox operation and automatic wake to their open qualification owners. The live instance stays stopped.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — With a 6 GiB request still protected and two peers that had already used prolonged windows, the scheduler returned `insufficient_headroom` for a fitting repeated request while holding no grant. A shorter second job would have remained queued as well.
+- [x] **ROOT CAUSE / SCOPE** — Measured backfill excluded all roles that had used a prolonged grant and disallowed jobs shorter than five minutes after the first short grant. Durable bookkeeping therefore exhausted access even when physical headroom stayed available.
+- [x] **FIX** — Retain the single short window before five minutes. After that point, re-evaluate both the protected request and the current measured headroom after every release. Preserve the existing one-hour maximum, per-peer order, pressure checks and forecast schedule.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_host_capacity_replan.py -k prolonged` failed before the change, then passed both cases. The repeat requests received grants in peer order for 120 and 60 seconds. The protected request was admitted first when it fit. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` returned exit code 0 for 15 controls with native volume access.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` passed the conditional overlap and protected priority controls. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --fourteen-peers` granted all 16 eligible requests in the modeled queue and preserved its 87.5% peak projected use under the 88% cap. Live peer wait times remain unmeasured.
+- [x] **LOCKSTEP** — Update the mdBook's prolonged-wait policy and examples. Keep recurring delivery and wake checks in their owning tasks.
+- Commit: REASONBRAID-REPAIR-2445 (leaf PEER-COLLAB.7.2.14.10.6.1).

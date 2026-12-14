@@ -54,6 +54,8 @@ def dispatcher_options(mailbox, *, for_removal=False):
                         f"--recipient-binding={mailbox.recipient_binding}"))
     if registry is not None:
         options.append(f"--ownership-state-dir={registry}")
+    if getattr(mailbox, "automatic_peer_launch", False):
+        options.append("--automatic-peer-launch")
     return options
 
 
@@ -97,6 +99,7 @@ def add_dispatcher_options(parser):
     parser.add_argument("--rb-path", help="checkout-relative rb executable, default target/debug/rb")
     add_recipient_scope_options(parser)
     parser.add_argument("--ownership-state-dir", help="private host ownership registry relative to the checkout")
+    parser.add_argument("--automatic-peer-launch", action="store_true", help="prepare peer launch offers with grants")
 
 
 def select_mailbox(parser, args):
@@ -110,7 +113,7 @@ def select_mailbox(parser, args):
             parser.error("wake inspection requires --recipient-mailbox, --recipient-state-dir and --recipient-binding")
         if args.rb_path is None:
             args.rb_path = "target/debug/rb"
-    elif any((*fields, args.rb_path)) or has_recipient_options or args.ownership_state_dir is not None:
+    elif any((*fields, args.rb_path, args.automatic_peer_launch)) or has_recipient_options or args.ownership_state_dir is not None:
         parser.error("mailbox options require --dispatcher")
     return args if args.dispatcher else None
 

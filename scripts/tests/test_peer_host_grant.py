@@ -1,7 +1,9 @@
 """Verify the actual local peer launch against an isolated coordinator queue."""
 
+from contextlib import contextmanager
 from dataclasses import replace
 import json
+import os
 from pathlib import Path
 import secrets
 import select
@@ -12,13 +14,16 @@ import tempfile
 import time
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "deploy"))
 import coordinate_host as coordinator
+import coordinate_host_mailbox as dispatcher
 from coordinate_host_mailbox import reconcile_managed_grant
 from mailbox_worktree import git_at_worktree
+from peer_host_grant_offer import PeerLaunchOffers
 import run_peer_host_grant as broker
 
 
@@ -52,7 +57,7 @@ class PeerHostGrantTest(unittest.TestCase):
         self.log.parent.mkdir(exist_ok=True)
         self.addCleanup(self.log.unlink, missing_ok=True)
 
-    def admit(self, duration=30):
+    def admit(self, duration=30, *, queued=False):
         now = int(time.time())
         terms = SimpleNamespace(role=self.role, duration_seconds=duration, peak_bytes=64 * 1024**2,
                                 earliest=0, pausable=False, shared=True, request_id=self.request)
@@ -62,10 +67,11 @@ class PeerHostGrantTest(unittest.TestCase):
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],
                              coordinator.LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION)
             coordinator.submit(db, terms, now)
-            decision = coordinator.grant(db, 86, now, coordinator.native_memory, time.time,
-                                         managed_execution=True)
-            self.assertEqual(decision["decision"], "granted", decision)
-            self.grant = decision["request"]["grant_id"]
+            if not queued:
+                decision = coordinator.grant(db, 86, now, coordinator.native_memory, time.time,
+                                             managed_execution=True)
+                self.assertEqual(decision["decision"], "granted", decision)
+                self.grant = decision["request"]["grant_id"]
             self.pressure(db, coordinator.native_memory)
 
     def pressure(self, db, read):
@@ -188,6 +194,126 @@ class PeerHostGrantTest(unittest.TestCase):
         self.assertIn("not a private owned socket", refused.stderr)
         self.assertEqual(self.socket.read_text(), "unrelated")
         self.assert_unstarted()
+
+    def test_exact_dispatch_offer_survives_notice_and_broker_loss(self):
+        self.admit(duration=45, queued=True)
+        source_id = f"msg_{self.request.replace('-', '')}"
+        notice_id = f"msg_{uuid4().hex}"
+        authority = {"role_id": f"rol_{uuid4()}", "tenant_id": f"ten_{uuid4()}", "binding": "a" * 64}
+        with coordinator.queue_database(self.relative, change=True) as db:
+            coordinator.bind_mailbox_request(db, self.request, source_id, authority)
+        args = SimpleNamespace(allow_role=[self.role], max_used_percent=86)
+        sent = []
+
+        @contextmanager
+        def mailbox(*_):
+            yield "rb", authority, {}, lambda: None
+
+        def send_notice(executable, sender, recipient, key, body, env, timeout):
+            if not sent:
+                self.grant = body["grant_id"]
+            self.assertEqual(body["request_id"], self.request)
+            self.assertEqual((sender, recipient, key), (authority, self.role, f"host-grant-v1-{self.grant}"))
+            sent.append(body)
+            if len(sent) == 1:
+                raise TimeoutError("simulated lost response")
+            return notice_id, True
+
+        with (coordinator.coordinator_writer(self.relative, "test-dispatch.lock", "test dispatcher")
+              as (require_writer, directory), coordinator.pin_queue_identity() as (verify, scope),
+              patch.object(dispatcher, "pinned_mailbox", mailbox),
+              patch.object(dispatcher, "send_coordinator_message", send_notice)):
+            def schedule(offers):
+                return dispatcher.schedule_once(args, self.relative, coordinator.native_memory,
+                                                coordinator.native_boot_session, time.monotonic_ns, verify, scope,
+                                                managed_execution=True, peer_offers=offers)
+
+            original = PeerLaunchOffers(directory, require_writer)
+            self.addCleanup(self.finish_offer_children, original)
+            with self.assertRaisesRegex(ValueError, "Grant notice delivery is unconfirmed"):
+                schedule(original)
+            delivered = schedule(original)
+            self.assertEqual(delivered["notice"]["notice_message"], notice_id)
+            self.assertTrue(sent[0] == sent[1], "retried grant notice changed its private payload")
+            first = original.children[self.grant]
+            first.kill()
+            first.wait(timeout=5)
+
+            restarted = PeerLaunchOffers(directory, require_writer)
+            self.addCleanup(self.finish_offer_children, restarted)
+            schedule(restarted)
+            self.assertEqual(len(sent), 2)
+            self.socket = ROOT / sent[1]["launch"]["socket"]
+            rb = self.workspace / "target" / "rb"
+            notice = {"message_id": notice_id, "sender_id": authority["role_id"], "kind": "other",
+                      "body": json.dumps(sent[1]), "acknowledged_at": "2026-12-14T09:00:00Z"}
+            rb.write_text(f"#!{sys.executable}\nprint({json.dumps(notice)!r})\n")
+            rb.chmod(0o700)
+            env = dict(os.environ, PATH=f"{rb.parent}{os.pathsep}{os.environ['PATH']}")
+            command = [*ENTRYPOINT, "run-notice", "--as", "fixture-peer", "--request", source_id]
+
+            def use_notice(sender):
+                return subprocess.run([*command, "--coordinator-stdin", notice_id, "--", "/usr/bin/touch",
+                                       str(self.log)], cwd=self.workspace, env=env, input=sender + "\n",
+                                      capture_output=True, text=True, timeout=15)
+
+            forged = use_notice(f"rol_{uuid4()}")
+            self.assertEqual(forged.returncode, 2)
+            self.assertFalse(self.log.exists())
+            self.assert_unstarted()
+            expired = {**notice, "body": json.dumps({**sent[1], "expected_end": int(time.time()) - 1})}
+            rb.write_text(f"#!{sys.executable}\nprint({json.dumps(expired)!r})\n")
+            late = use_notice(authority["role_id"])
+            self.assertEqual(late.returncode, 2)
+            self.assertIn("window has closed", late.stderr)
+            self.assertFalse(self.log.exists())
+            self.assert_unstarted()
+            rb.write_text(f"#!{sys.executable}\nprint({json.dumps(notice)!r})\n")
+            proceed = self.log.with_suffix(".resume")
+            self.addCleanup(proceed.unlink, missing_ok=True)
+            workload = ("from pathlib import Path; import sys, time\n"
+                        "Path(sys.argv[1]).touch()\n"
+                        "limit = time.monotonic() + 10\n"
+                        "while not Path(sys.argv[2]).exists() and time.monotonic() < limit: time.sleep(0.02)\n")
+            with subprocess.Popen([*command, "--coordinator-stdin", notice_id, "--", sys.executable,
+                                   "-B", "-c", workload, str(self.log), str(proceed)], cwd=self.workspace,
+                                  env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True) as peer:
+                peer.stdin.write(authority["role_id"] + "\n")
+                peer.stdin.close()
+                peer.stdin = None
+                try:
+                    deadline = time.monotonic() + 5
+                    while not self.log.exists() and peer.poll() is None and time.monotonic() < deadline:
+                        time.sleep(0.02)
+                    self.assertTrue(self.log.exists())
+                    # The notice exists in the peer mailbox and its broker has
+                    # started. Restore the dispatcher's state after losing the
+                    # send confirmation before committing the notice ID.
+                    with coordinator.queue_database(self.relative, change=True) as db:
+                        self.assertIsNotNone(coordinator.grant_row(db, self.grant)["started_at"])
+                        db.execute("UPDATE mailbox_requests SET notice_message_id = NULL WHERE request_id = ?",
+                                   (self.request,))
+                    self.assertEqual(schedule(restarted)["notice"]["notice_message"], notice_id)
+                    self.assertEqual(len(sent), 3)
+                    self.assertTrue(all(body == sent[0] for body in sent), "started grant replay changed its offer")
+                finally:
+                    proceed.touch()
+                out, err = peer.communicate(timeout=10)
+                self.assertEqual(peer.returncode, 0, err)
+                self.assertEqual(json.loads(out)["grant_id"], self.grant)
+            restarted.children[self.grant].wait(timeout=5)
+            self.assertEqual(schedule(restarted)["decision"], "released_completed")
+            restarted.retire(self.grant)
+            self.assertFalse(self.socket.parent.exists())
+
+    @staticmethod
+    def finish_offer_children(offers):
+        for child in list(offers.children.values()):
+            if child.poll() is None:
+                child.kill()
+            child.wait(timeout=5)
+        offers.reap()
 
     def test_wrong_launch_key_cannot_start_the_workload(self):
         self.admit()

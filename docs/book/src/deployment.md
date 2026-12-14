@@ -303,6 +303,11 @@ authorized to request capacity. Omit `--ownership-state-dir` if you do not
 use the registry. See the [mailbox dispatcher command](cli.md#start-the-mailbox-dispatcher-at-macos-login)
 for the optional recipient binding.
 
+Add `--automatic-peer-launch` when preparing a dispatcher that should
+provision private peer brokers and include their launch offers with grants.
+Enable it on an idle queue once the peers are ready to use the
+[automatic notice runner](cli.md#launch-from-an-automatic-coordinator-notice).
+
 ```bash
 bundle_json=$(python3 -B scripts/project_env.py python3 -B deploy/build_macos_host_service.py \
   --state-dir "$COORDINATOR_DIR" --max-used-percent 84 --dispatcher \

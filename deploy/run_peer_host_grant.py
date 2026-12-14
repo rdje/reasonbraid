@@ -11,6 +11,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import secrets
 import select
 import socket
@@ -19,7 +20,7 @@ import stat
 import subprocess
 import sys
 import time
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 # The peer can read this checkout without populating its Python caches.
 sys.dont_write_bytecode = True
@@ -38,6 +39,8 @@ from run_host_grant import sustained_pressure
 FRAME_LIMIT = 1024
 EXCHANGE_SECONDS = 4
 STOP_SECONDS = 3
+GRANT_TYPE = "reasonbraid.host.grant.v1"
+ENDPOINT_PREFIX = "peer-launch-"
 
 
 def send(connection, **frame):
@@ -200,7 +203,7 @@ def socket_at(directory, name, operation):
 def endpoint(relative, *, lease=None):
     path = local_path(relative)
     name = component(path.name)
-    if path.parent.name.startswith("peer-launch-") and lease is None:
+    if path.parent.name.startswith(ENDPOINT_PREFIX) and lease is None:
         raise ValueError("Use the managed broker for a reserved peer-launch directory.")
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path)
@@ -310,6 +313,9 @@ def serve(args, key, *, lease=None):
     confine_broker(args.state_dir, args.socket)
     with pin_queue_identity() as (verify, scope):
         with queue_database(args.state_dir, change=False, check_identity=verify) as db:
+            expected_store = getattr(args, "if_store", None)
+            if expected_store is not None and scope() != expected_store:
+                raise ValueError("The broker's store does not match the dispatcher queue.")
             expected_end = host_ready(db, args)["request"]["expected_end"]
         with endpoint(args.socket, lease=lease) as listener:
             listener.settimeout(max(0.1, expected_end - time.time()))
@@ -348,7 +354,7 @@ def serve(args, key, *, lease=None):
 
 
 def managed_socket(state_dir, grant):
-    return (local_path(state_dir) / f"peer-launch-{grant}" / "launch.sock").relative_to(ROOT).as_posix()
+    return (local_path(state_dir) / f"{ENDPOINT_PREFIX}{grant}" / "launch.sock").relative_to(ROOT).as_posix()
 
 
 def serve_managed(args, key):
@@ -415,18 +421,21 @@ def peer_workload(connection, prepare, command, workspace, root, pending):
     return child.returncode, stopped
 
 
-def run(args, key):
+def run(args, key, *, named_endpoint=None):
     with current_worktree() as (workspace, root):
         if workspace == ROOT:
             raise ValueError("Start the peer runner from the peer's own worktree.")
         with socket.socket(socket.AF_UNIX) as connection:
             connection.settimeout(EXCHANGE_SECONDS)
             path = Path(args.socket)
-            directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-            try:
-                socket_at(directory, component(path.name), connection.connect)
-            finally:
-                os.close(directory)
+            if named_endpoint is None:
+                directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+                try:
+                    socket_at(directory, component(path.name), connection.connect)
+                finally:
+                    os.close(directory)
+            else:
+                socket_at(named_endpoint.fd, component(path.name), connection.connect)
             client_nonce = secrets.token_hex(16)
             send(connection, kind="hello", grant=args.grant, nonce=client_nonce)
             offered = receive(connection, "proof", "nonce", "proof")
@@ -445,6 +454,67 @@ def run(args, key):
                     or report.get("grant_id") != args.grant or report.get("exit_code") != code):
                 raise ValueError("The host did not confirm the exact peer departure.")
             return report
+
+
+def notice_message_id(value):
+    if not isinstance(value, str) or re.fullmatch(r"msg_[0-9a-f]{32}", value) is None:
+        raise argparse.ArgumentTypeError("expected a canonical mailbox message ID")
+    return value
+
+
+def run_notice(args):
+    from supervise_mailboxes import unique_fields
+
+    coordinator = args.coordinator
+    if args.coordinator_stdin:
+        try:
+            value = sys.stdin.buffer.readline(43).strip().decode("ascii")
+            coordinator = enrolled_role(value)
+            if coordinator != value:
+                raise ValueError("Noncanonical coordinator role.")
+        except (UnicodeError, argparse.ArgumentTypeError, ValueError) as error:
+            raise ValueError("Supply the canonical coordinator role ID on standard input.") from error
+    command = ["rb", "mailbox", "read-acknowledged", args.notice, f"--as={args.as_role}", "--json"]
+    with current_worktree() as (workspace, root):
+        if workspace == ROOT:
+            raise ValueError("Read the grant notice from the peer's own worktree.")
+        receipt = subprocess.run(command, cwd=workspace, stdin=subprocess.DEVNULL, capture_output=True,
+                                 timeout=10, check=False)
+        require_named_worktree(workspace, root)
+    if receipt.returncode:
+        raise ValueError("Could not read the exact notice from the saved peer mailbox. Check its acknowledgement.")
+    try:
+        message = json.loads(receipt.stdout, object_pairs_hook=unique_fields)
+        if (message["message_id"] != args.notice or message["sender_id"] != coordinator
+                or message["kind"] != "other" or not message["acknowledged_at"]
+                or len(message["body"].encode()) > 4096):
+            raise ValueError("Invalid grant notice sender or receipt.")
+        grant = json.loads(message["body"], object_pairs_hook=unique_fields)
+        if (grant["type"] != GRANT_TYPE or grant["source_message"] != args.request
+                or grant["request_id"] != str(UUID(args.request[4:]))
+                or type(grant["expected_end"]) is not int):
+            raise ValueError("Invalid grant notice terms.")
+        args.grant = identifier(grant["grant_id"])
+        offer = grant["launch"]
+        key_text = offer["key"]
+        if set(offer) != {"socket", "key"} or re.fullmatch(r"[0-9a-f]{64}", key_text) is None:
+            raise ValueError("Invalid grant offer.")
+        args.socket = offer["socket"]
+        path = local_path(args.socket)
+        relative = path.parent.parent.relative_to(ROOT).as_posix()
+        if managed_socket(relative, args.grant) != args.socket:
+            raise ValueError("Invalid grant offer endpoint.")
+        key = bytes.fromhex(key_text)
+    except (AttributeError, argparse.ArgumentTypeError, KeyError, TypeError, ValueError) as error:
+        raise ValueError("The grant notice did not match the coordinator, request and managed endpoint.") from error
+    if time.time() >= grant["expected_end"]:
+        raise ValueError("The exact host grant window has closed.")
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), path)
+        with root.walk(path.parent.relative_to(ROOT).as_posix(), private=True) as endpoint:
+            if not endpoint.still_named_by(root):
+                raise ValueError("The managed launch endpoint directory changed.")
+            return run(args, key, named_endpoint=endpoint)
 
 
 def main(argv=None):
@@ -466,23 +536,34 @@ def main(argv=None):
     host.add_argument("socket", help="Unused socket path in a private ignored coordinator directory")
     managed = commands.add_parser("serve-managed", help="Serve a prepared grant-specific coordinator endpoint")
     managed.add_argument("--state-dir", default=STATE_DIRECTORY)
+    managed.add_argument("--if-store", help="Exact checkout, directory and database identity from the dispatcher")
     managed.add_argument("grant", type=identifier)
     managed.add_argument("role", type=enrolled_role)
     peer = commands.add_parser("run", help="Run the command in the current peer worktree after admission")
     peer.add_argument("grant", type=identifier)
     peer.add_argument("socket", help="Coordinator endpoint from this launch offer")
     peer.add_argument("command", nargs=argparse.REMAINDER)
+    notice = commands.add_parser("run-notice", help="Run a peer command under its acknowledged coordinator notice")
+    notice.add_argument("--as", dest="as_role", required=True, help="Saved peer mailbox name")
+    coordinator = notice.add_mutually_exclusive_group(required=True)
+    coordinator.add_argument("--coordinator", type=enrolled_role, help="Exact coordinator role ID")
+    coordinator.add_argument("--coordinator-stdin", action="store_true", help="Read the exact coordinator role ID on stdin")
+    notice.add_argument("--request", type=notice_message_id, required=True, help="Original request message ID")
+    notice.add_argument("notice", type=notice_message_id, help="Acknowledged grant notice message ID")
+    notice.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     os.umask(0o077)
-    if args.action == "run":
+    if args.action in ("run", "run-notice"):
         if args.command[:1] == ["--"]:
             args.command = args.command[1:]
         if not args.command:
             parser.error("Provide the peer command after --.")
     try:
-        key = secret_from_stdin()
-        launch = {"serve": serve, "serve-managed": serve_managed, "run": run}[args.action]
-        result = launch(args, key)
+        if args.action == "run-notice":
+            result = run_notice(args)
+        else:
+            launch = {"serve": serve, "serve-managed": serve_managed, "run": run}[args.action]
+            result = launch(args, secret_from_stdin())
     except (EOFError, OSError, ValueError, sqlite3.Error, subprocess.SubprocessError) as error:
         parser.error(str(error))
     print(json.dumps(result, sort_keys=True), flush=True)

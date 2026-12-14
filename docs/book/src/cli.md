@@ -4700,10 +4700,9 @@ thread. Build the runtime address from the coordinator root and the
 relative socket name. Keep the key out of command arguments and shared
 logs.
 
-The operator prepares this offer for each grant. The dispatcher sends
-the grant notice automatically, and the peer waits for the private launch
-offer before starting. The grant's deadline already applies while the
-offer is being prepared and delivered.
+In manual mode the operator prepares and sends this offer separately
+from the dispatcher grant notice. The original grant deadline applies
+while the offer is being prepared and delivered.
 
 The host broker also has a prepared endpoint mode. In a private
 coordinator queue, `serve-managed --state-dir "$COORDINATOR_STATE_DIR"
@@ -4713,7 +4712,7 @@ directory must already exist and be private. One broker owns the directory
 at a time. If that broker exits abruptly before the workload starts, its
 replacement can reclaim the socket for the same grant and key. The
 replacement checks the original grant and remaining window before accepting
-the peer. The recurring dispatcher still uses the separate operator offer.
+the peer.
 
 From the peer's Git worktree, use the same local build environment and
 repository-local stores it uses for its verification command. Supply
@@ -4739,6 +4738,41 @@ current workload when choosing that value. A peer-side memory guard can
 stop a workload that exceeds its budget. The broker preserves the
 workload's exit code and verifies group departure, including when the
 workload fails. The dispatcher can then release the grant.
+
+#### Launch from an automatic coordinator notice
+
+On macOS, the recurring dispatcher can prepare a broker and include its
+private launch offer in the grant notice. Enable `--automatic-peer-launch`
+when preparing the [named dispatcher](deployment.md#prepare-the-named-mailbox-dispatcher),
+or add it to the foreground dispatcher `--watch` command. The dispatcher
+starts the broker for the exact authorized grant and waits for its readiness
+before it sends the notice to the requesting role. Repeated delivery uses the
+same offer for that grant and physical queue. When the dispatcher restarts,
+it can restore the endpoint of a current unstarted grant. An existing grant
+notice issued before automatic launch remains usable through its original
+manual offer.
+
+Send the same versioned work request described below. Keep its message ID.
+When the matching grant notice arrives, acknowledge it and run the local
+workload from your own worktree. Put a checkout `rb` with `mailbox
+read-acknowledged` on your `PATH`. The runner reads the exact retained
+notice through your saved mailbox and checks its sender, request and deadline.
+
+```bash
+rb mailbox ack "$NOTICE_ID" --as "$PEER_MAILBOX"
+python3 -B "$REASONBRAID_ROOT/deploy/run_peer_host_grant.py" run-notice \
+  --as "$PEER_MAILBOX" --coordinator "$COORDINATOR_ROLE_ID" \
+  --request "$REQUEST_MESSAGE_ID" "$NOTICE_ID" -- /usr/bin/true
+```
+
+Use the canonical coordinator role ID and the original request's message
+ID, including its `msg_` prefix. With `--coordinator-stdin` the runner takes
+the role ID from the first line of standard input. The runner gets the
+private socket and key from the notice. Leave the workload in the runner's
+process group. If the notice arrives after the window closes, the runner
+refuses and the dispatcher checks and releases the unstarted reservation.
+For a started workload, it verifies the exact broker and group departure before
+releasing an expired reservation.
 
 #### Admit an exact peer request from a coordinator mailbox
 

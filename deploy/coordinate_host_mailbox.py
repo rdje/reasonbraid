@@ -29,12 +29,13 @@ from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_DELIVERY_
 from harness_private_store import Directory, Refused, ROOT, validate
 from mailbox_host_ownership import open_ownership_store, read_published_wake, require_named_ownership
 from mailbox_worktree import local_path, require_ignored_paths, require_named_worktree, worktree_directory
+from peer_host_grant_offer import PeerLaunchOffers
+from run_peer_host_grant import GRANT_TYPE
 from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, unique_fields
 
 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
 WITHDRAW_TYPE = "reasonbraid.host.request.withdraw.v1"
-GRANT_TYPE = "reasonbraid.host.grant.v1"
 REPORT_TYPE = "reasonbraid.host.report.v1"
 CHECK_IN_TYPE = "reasonbraid.host.check-in.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
@@ -276,7 +277,7 @@ def send_coordinator_message(executable, authority, role, key, body, env, timeou
     return message_id(receipt.get("message_id")), receipt.get("replayed") is True
 
 
-def send_grant(executable, authority, active, source_message, env):
+def send_grant(executable, authority, active, source_message, env, *, peer_offer=None):
     remaining = active["expected_end"] - time.time()
     if remaining <= 0:
         raise ValueError("The host grant is overdue and cannot be sent.")
@@ -288,6 +289,8 @@ def send_grant(executable, authority, active, source_message, env):
     admission = json.loads(active["admission"])
     if requires_trusted_start(admission):
         body["trusted_launcher_required"] = True
+    if peer_offer is not None:
+        body["launch"] = peer_offer
     try:
         return send_coordinator_message(executable, authority, active["role"], f"host-grant-v1-{grant_id}",
                                         body, env, min(remaining, 10))
@@ -308,7 +311,7 @@ def grant_source(db, request, authority, allowed):
     return source
 
 
-def deliver_bound(db, grant_id, allowed, executable, authority, env, recheck):
+def deliver_bound(db, grant_id, allowed, executable, authority, env, recheck, *, peer_offer=None):
     active = grant_row(db, grant_id)
     if active is None or active["released_at"] is not None:
         raise ValueError("The exact host grant is no longer current.")
@@ -317,7 +320,8 @@ def deliver_bound(db, grant_id, allowed, executable, authority, env, recheck):
     notice_id = source["notice_message_id"]
     replayed = True
     if notice_id is None:
-        notice_id, replayed = send_grant(executable, authority, active, source["message_id"], env)
+        notice_id, replayed = send_grant(executable, authority, active, source["message_id"], env,
+                                         peer_offer=peer_offer)
         recheck()
         db.execute("UPDATE mailbox_requests SET notice_message_id = ? WHERE request_id = ?",
                    (notice_id, active["request_id"]))
@@ -568,7 +572,7 @@ def saved_completion(db, grant_id):
     return recovery
 
 
-def reconcile_managed_grant(db, holder, source, now, store_scope, read_boot):
+def reconcile_managed_grant(db, holder, source, now, store_scope, read_boot, *, peer_offer=False):
     if not requires_managed_custody(json.loads(holder["admission"])):
         return None
     expired = now >= holder["expected_end"]
@@ -581,7 +585,7 @@ def reconcile_managed_grant(db, holder, source, now, store_scope, read_boot):
         released = change_grant(db, "release", grant_id, now)
         return {"decision": "released_expired", "reason": "verified_unstarted", "request": released["request"]}
     completion = saved_completion(db, grant_id)
-    if completion is None and (not expired or source["notice_message_id"] is not None):
+    if completion is None and (not expired or (source["notice_message_id"] is not None and not peer_offer)):
         return None
     recovery = recover_launch(db, grant_id, store_scope, read_boot, time.time)
     if recovery["decision"] != "recovered":
@@ -598,10 +602,11 @@ def reconcile_managed_grant(db, holder, source, now, store_scope, read_boot):
 
 
 def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, store_scope, *,
-                  managed_execution=False):
+                  managed_execution=False, peer_offers=None):
     requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
     require_memory_cap(requested_cap)
     allowed = set(args.allow_role)
+    announced = []
     with pinned_mailbox(args, "coordinator scheduling") as (executable, authority, env, recheck):
         with queue_database(state_directory, change=True, check_identity=verify) as db:
             recheck()
@@ -615,7 +620,9 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                 source = request_source(db, holder)
                 if not source_matches(source, authority):
                     continue
-                reconciliation = reconcile_managed_grant(db, holder, source, now, store_scope, read_boot)
+                reconciliation = reconcile_managed_grant(
+                    db, holder, source, now, store_scope, read_boot,
+                    peer_offer=peer_offers is not None and peer_offers.contains(holder["grant_id"]))
                 if reconciliation is not None and (reconciliation["decision"] in {"released_expired", "released_completed"}
                                                    or reconciliation.get("reason") == "completion_unverified"):
                     recheck()
@@ -623,6 +630,9 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                 if pending is None and source["notice_message_id"] is None:
                     pending = holder
                     pending_recovery = reconciliation
+                if (peer_offers is not None and source["notice_message_id"] is not None
+                        and holder["started_at"] is None and now < holder["expected_end"]):
+                    announced.append(holder)
             recorded = last_pressure(db, read_boot, ticks, time.time)
             observation = recorded["observation"]
             if observation is None:
@@ -648,10 +658,27 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
             else:
                 report = {"decision": "retry_notice", "request": describe(pending, now)}
             recheck()
+        for holder in announced:
+            recheck()
+            try:
+                peer_offers.prepare(holder, store_scope(), create=False)
+            except OPERATION_ERRORS:
+                # Retry this announced endpoint on the next pass without
+                # withholding a different grant's notice.
+                report["peer_launch_retry"] = holder["grant_id"]
         if report["decision"] in {"granted", "retry_notice"}:
-            grant_id = report["request"]["grant_id"]
+            request = report["request"]
+            grant_id = request["grant_id"]
+            offer = None
+            if (peer_offers is not None and requires_managed_custody(request["admission"] or {})
+                    and (request["started_at"] is None or peer_offers.contains(grant_id))):
+                recheck()
+                offer = peer_offers.prepare(request, store_scope(), create=request["started_at"] is None)
+                if offer is None:
+                    raise ValueError("The exact peer broker offer is unavailable.")
             with queue_database(state_directory, change=True, check_identity=verify) as db:
-                report["notice"] = deliver_bound(db, grant_id, allowed, executable, authority, env, recheck)
+                report["notice"] = deliver_bound(db, grant_id, allowed, executable, authority, env, recheck,
+                                                 peer_offer=offer)
         return report
 
 
@@ -1030,6 +1057,7 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
         with Directory.root() as root:
             require_ignored_paths((ROOT, root), local_path(scope) / DISPATCH_STATUS)
         directory_identity = directory.check()
+        peer_offers = PeerLaunchOffers(directory, require_writer) if args.automatic_peer_launch else None
         try:
             boot = read_boot()
         except (OSError, ValueError):
@@ -1041,8 +1069,17 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                 raise ValueError("The mailbox dispatcher's coordinator directory changed.")
             pin(root_fd, directory_fd, database_fd)
 
+        if peer_offers is not None:
+            with queue_database(scope, change=False, check_identity=verify) as db:
+                def released(grant_id):
+                    grant = grant_row(db, grant_id)
+                    return grant is not None and grant["released_at"] is not None
+
+                peer_offers.restore_retirement(released)
         while not stopping():
             require_writer()
+            if peer_offers is not None:
+                peer_offers.reap()
             try:
                 intake = intake_once(args, scope, cursor, verify)
             except OPERATION_ERRORS as error:
@@ -1055,8 +1092,18 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                 if stopping():
                     break
                 try:
-                    scheduling = describe_dispatch(schedule_once(
-                        args, scope, read_memory, read_boot, ticks, verify, store_scope, managed_execution=True))
+                    report = schedule_once(args, scope, read_memory, read_boot, ticks, verify, store_scope,
+                                           managed_execution=True, peer_offers=peer_offers)
+                    scheduling = describe_dispatch(report)
+                    if peer_offers is not None:
+                        if "peer_launch_retry" in report:
+                            scheduling["peer_launch_retry"] = report["peer_launch_retry"]
+                        try:
+                            if report["decision"] in {"released_expired", "released_completed"}:
+                                peer_offers.retire(report["request"]["grant_id"])
+                            peer_offers.retire_ready()
+                        except OPERATION_ERRORS:
+                            scheduling["peer_launch_cleanup"] = "unconfirmed"
                 except OPERATION_ERRORS as error:
                     scheduling = {"decision": "held", "reason": "scheduling_error", "error": str(error)}
             result = {"state_dir": scope, "mailbox": args.mailbox, "intake": intake, "scheduling": scheduling}
@@ -1131,6 +1178,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
     parser.add_argument("--rb-path", help="executable relative to the checkout, default rb on PATH")
     parser.add_argument("--max-used-percent", type=positive_integer,
                         help="memory cap for the scheduling pass")
+    parser.add_argument("--automatic-peer-launch", action="store_true",
+                        help="prepare and deliver managed peer launch offers with grants")
     parser.add_argument("--after", help="resume the coordinator inbox pass after this cursor")
     parser.add_argument("--check-in-at", type=offset_timestamp, help="time of the check-in with an explicit UTC offset")
     args = parser.parse_args(argv)
@@ -1156,6 +1205,8 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         parser.error("--if-queue requires --watch, --status or --verify-scope")
     if not (args.schedule_once or args.watch) and args.max_used_percent is not None:
         parser.error("--max-used-percent requires --schedule-once or --watch")
+    if args.automatic_peer_launch and (not (args.watch or args.verify_scope) or sys.platform != "darwin"):
+        parser.error("--automatic-peer-launch requires --watch or --verify-scope on macOS")
     if not args.intake_once and args.after is not None:
         parser.error("--after requires --intake-once")
     os.umask(0o077)

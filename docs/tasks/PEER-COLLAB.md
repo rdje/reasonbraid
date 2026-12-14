@@ -52136,6 +52136,31 @@ silently promoted.
               group. Require its workload to stay in the supervised group
               before the first offer. PGEN owns that adjustment and keeps its
               current exact request. RGX's notice is still unopened.
+            Follow-up: The director reprioritized both waiting jobs. The
+              live dispatcher remained fresh and reported `measured_memory`
+              with no reservations. The protected 6 GiB RGX and queued
+              4.5 GiB PGEN requests remained intact. The coordinator sent
+              linked readiness and capacity questions to RGX
+              (`msg_01a273e88d297363a890cf0b2ac36a86`) and PGEN
+              (`msg_01a273e888d37ba1902ba8de65875b4f`). Engineering asked
+              Archogen about reclaiming idle memory
+              (`msg_01a273e87e5c75b18aa9a81eff74ef70`). Follow up on these
+              exact messages and recheck native capacity before any launch.
+              PGEN confirmed its exact workload, same-group guard and
+              launch readiness in `msg_01a273ead8f77093b43a1b6274844ee6`.
+              Its 4.5 GiB is a guarded estimate and its workspace has no
+              idle workload to stop. PGEN reported an RGX dependency on
+              release 1.1.117. Clarify whether the protected RGX workload
+              itself needs that release through
+              `msg_01a273ecaad57df3b246b62313de6cd3` before changing order.
+              PGEN's current wait and uncertainty are acknowledged in
+              `msg_01a273ecb05a79d0865158120263f859`.
+              PGEN can consume the existing runner and requires advance
+              review of changed runner and import bytes. Its installed CLI
+              lacks `read-acknowledged`. Preserve the live manual form and
+              notify PGEN of the exact reviewed revision before launch
+              (`msg_01a273ee07b67640824150d53a3283f4`, reply
+              `msg_01a273f2383872f0a2268e1f9c6428fe`).
         - ID: `PEER-COLLAB.7.2.12.3`
           Status: `pending` — verify and enforce the same boundary for older host entry points.
           Owner: engineering, after the peer launch handoff.
@@ -52213,7 +52238,7 @@ silently promoted.
           restart and retry, insufficient capacity, slow or missing wake, and
           verified departure through their normal entry points before signoff.
         - ID: `PEER-COLLAB.7.2.14.1`
-          Status: `active` — provision the exact private peer launch automatically.
+          Status: `done` — implement automatic peer launch with focused checks.
           Owner: engineering, next coordinator implementation slice.
           Acceptance: bind automatic one-use provisioning to a current,
             verified exact grant. Qualify sender identity, repeated delivery,
@@ -52226,7 +52251,7 @@ silently promoted.
               objects at the endpoint. Recover the socket after abrupt broker
               loss and preserve the original authorization and deadline.
           - ID: `PEER-COLLAB.7.2.14.1.2`
-            Status: `pending` — deliver and consume the exact offer automatically.
+            Status: `done` — deliver and consume the exact offer automatically.
             Owner: engineering, after `.7.2.14.1.1`.
             Acceptance: manage the broker from the recurring dispatcher and
               deliver the offer in the existing authenticated grant notice.
@@ -52249,6 +52274,11 @@ silently promoted.
             read-only log and the coordinator's durable departure record.
           Impact: a peer may exceed its declared peak between measurements.
             The next host may have less spare headroom than this run.
+            PGEN's follow-up `msg_01a273ead8f77093b43a1b6274844ee6`
+            distinguishes resident process-tree measurements from footprint
+            under compression. Verify how both metrics apply to the host
+            reservation and workload stop before treating a sampled RSS
+            guard as an enforcement bound.
           Acceptance: verify the source and applicability of measured terms,
             define the workload enforcement and stop margin in the normal
             peer runner path, and exercise an underestimated fast-growing
@@ -60127,8 +60157,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.1.2` | `pending` | Provision the verified broker from the dispatcher and let the peer use its exact grant notice. |
-| 1coordinator-replan | `PEER-COLLAB.7.2.14.2` | `pending` | Revise an exact queued request in one operation with documented queue standing. |
+| 1 | `PEER-COLLAB.7.2.14.2` | `pending` | Revise an exact queued request in one operation with documented queue standing. |
 | 1coordinator-budget | `PEER-COLLAB.7.2.14.3` | `pending` | Address the measured peak overshoot before release. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
@@ -110537,3 +110566,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — All eight original native checks passed, including rechecked pressure, wrong-key refusal, deadline, exact process-group departure and coordinator write confinement. The prior baseline also passed all eight controls. `git diff --check` passed.
 - [x] **LOCKSTEP** — Describe the prepared endpoint mode and the remaining manual delivery in the mdBook. Advance the task frontier to dispatcher delivery and peer consumption.
 - Commit: REASONBRAID-REPAIR-2417 (leaf PEER-COLLAB.7.2.14.1.1).
+
+## Change record — PEER-COLLAB.7.2.14.1.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2418 | Deliver managed launch offers in coordinator grant notices
+- Behavior: The opt-in macOS dispatcher provisions a confined broker for its exact queued grant and sends the private launch offer in the existing authenticated notice. The offer is bound to the peer, grant and pinned physical queue. The peer command reads its exact acknowledged notice and uses the original workload custody, deadline and departure checks.
+- Limits: The native focused check uses a disposable queue and a mailbox receipt fixture. Signed login service, slow or missing native wakes, independent live peers and production activation remain owned by `.7.2.14.4`. Existing live coordinator terms and configuration were preserved. Exact RGX and PGEN capacity follow-up continues in `.7.2.12.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The live PGEN and RGX task records and the pre-change focused broker controls showed `schedule_once` delivered a bare grant notice. `send_grant` and the peer `run` entry point carried no shared offer contract, so an operator had to prepare a second offer even with the restart-safe socket.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_peer_host_grant.py --fresh` passed eleven native checks. An exact queued request received one grant. Lost notice confirmation replayed the same body before and after the peer started. A replacement broker kept the notice usable after abrupt loss. The authenticated peer command accepted a coordinator role on standard input and completed in its own worktree. The dispatcher verified release and retired the endpoint.
+- [x] **NO REGRESSION** — The test refused mismatched coordinator and expired notices before any workload write. Existing manual broker, pressure, deadline and departure controls passed. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed all four capacity and ownership controls. `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the named dispatcher option, exact notice runner and unchanged admission and deadline behavior. Advance to the requester replan leaf and retain the independent live qualification.
+- Commit: REASONBRAID-REPAIR-2418 (leaf PEER-COLLAB.7.2.14.1.2).

@@ -261,6 +261,7 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             if terminal_refusal:
                 require("last_refusal" not in status()["claude_terminal"], "an ordinary response appeared as a refusal")
                 pty.send("Read the fixture greeting")
+                wait_for(lambda: not requests.empty(), "the fixture refusal request", pty)
                 provider_request(requests, "refusal")
                 refusal = wait_for(lambda: status()["claude_terminal"].get("last_refusal"),
                                    "the current terminal's native refusal", pty)

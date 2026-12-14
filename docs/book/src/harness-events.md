@@ -397,6 +397,16 @@ automatic session titles so the model request checks measure conversation turns.
 Shared activation remains pending.
 [Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
 
+Run the linked refusal control to check that the paired Claude Code
+terminal retains its exact refused turn. The stock 2.1.347 fixture
+observes the refusal, confirms that wake remains held while the terminal
+is running and reads the same refusal after `/exit`. It uses a synthetic
+model refusal for an ordinary terminal turn.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --terminal-refusal
+```
+
 #### Resume the exact saved Claude Code conversation
 
 In the stock Claude Code 2.1.335 control, the first process exited normally.

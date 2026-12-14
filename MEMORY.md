@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2449` — isolate title traffic and verify stock Claude Code enrollment and recurring wake.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.3.2.2` (`pending`).
-- next_action: Check host RAM, then verify held or interrupted paired wakes through Claude Code, Kimi Code, Pi and DSH. Their first or retained wake baselines passed. Keep live ReasonBraid and peer enrollment stopped.
+- latest_commit: `REASONBRAID-REPAIR-2450` — verify paired refusal, hold and interruption across the stock harness fixtures.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.3.3` (`pending`).
+- next_action: Check host RAM, then link actual coordinator grant delivery to the paired wake fixtures for Claude Code, Kimi Code, Pi and DSH. Start with Claude Code and use each harness's supported native mode. Keep live ReasonBraid and peer enrollment stopped.

@@ -52828,7 +52828,7 @@ silently promoted.
                 check-in. Keep unrelated sessions and live enrollment out
                 of the fixture. Record and fix any reproduced wake defect.
             - ID: `PEER-COLLAB.7.2.14.10.3.2`
-              Status: `active` — qualify exact wake through the other supported harnesses.
+              Status: `done` — verified ordinary mailbox wake and protective holds through the other supported harnesses.
               Owner: engineering, after clean `3ee47a89b`.
               Acceptance: verify independently that the paired Claude
                 Code, Kimi Code, Pi and DSH listener paths retain the
@@ -52856,14 +52856,45 @@ silently promoted.
                   environment. Keep the existing ordinary and exact wake
                   checks strict, and verify retained and first enrollment.
               - ID: `PEER-COLLAB.7.2.14.10.3.2.2`
-                Status: `pending` — verify paired wake holds and interruptions through the supported harness modes.
-                Owner: engineering, after the Claude fixture repair.
+                Status: `done` — verified paired wake holds and interruptions through the supported harness modes.
+                Owner: engineering, after clean `b43c95382`.
                 Acceptance: exercise a blocked or interrupted native path
                   for each applicable harness. Confirm that legitimate
                   work, a retained stop or an approval keeps its authority,
                   while queued mail and eligible recovery remain visible.
                   Record which controls exercise grant notices and which
                   exercise other eligible mailbox arrivals.
+                Linked controls on 2026-12-14: Kimi first enrollment held
+                  mail until abrupt native departure and then woke the
+                  saved session. Its separate failure check retained the
+                  terminal's `StopFailure` observation through a later turn
+                  and exit. That hook supplied no native turn ID in this
+                  fixture. Pi held the pending receipt after an interrupted
+                  native owner and reaped an explicitly stopped child without
+                  repeating the request. DSH yielded the enrolled conversation,
+                  preserved the intentional listener stop and held an approval.
+                - ID: `PEER-COLLAB.7.2.14.10.3.2.2.1`
+                  Status: `done` — repaired the Claude Code refusal probe and verified the exact second turn.
+                  Owner: engineering, REASONBRAID-REPAIR-2450 after clean `b43c95382`.
+                  Reproduction: run the documented `--terminal-refusal`
+                    linked probe with stock Claude Code 2.1.347. The
+                    provider sees the first ordinary turn, then the fixture
+                    times out waiting for the refusal request, with no second
+                    native turn in its trace.
+                  Impact: qualification cannot observe whether the exact
+                    paired refusal is retained and inhibits wake.
+                  Acceptance: establish the cause of the missing second
+                    turn and verify the exact refusal, active wake hold and
+                    intentional exit using the native terminal.
+            - ID: `PEER-COLLAB.7.2.14.10.3.3`
+              Status: `pending` — verify actual coordinator grant notices through the other harnesses.
+              Owner: engineering, after the paired ordinary-arrival controls.
+              Acceptance: submit real peer requests to the linked mailbox
+                coordinator and carry the confirmed grant notice through
+                the authorized native path for Claude Code, Kimi Code, Pi
+                and DSH. Verify notice type, exact receipt, one eligible
+                wake and any native hold while the message stays queued.
+                Use the documented supported mode for each harness.
           - ID: `PEER-COLLAB.7.2.14.10.4`
             Status: `pending` — verify the same request and grant contract across supported harnesses.
             Owner: engineering, after scheduling and wake verification.
@@ -60867,7 +60898,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.2.2` | `pending` | Verify held and interrupted wake paths across the other supported harnesses. |
+| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3` | `pending` | Verify actual coordinator notices through the other native harness paths. |
+| 1native-wake-holds | `PEER-COLLAB.7.2.14.10.3.2.2` | `done` | Verified native refusal, hold and interruption during paired mailbox delivery. |
 | 1claude-wake-probe | `PEER-COLLAB.7.2.14.10.3.2.1` | `done` | Verified first and recurring stock Claude Code wake with title traffic isolated. |
 | 1codex-grant-wake | `PEER-COLLAB.7.2.14.10.3.1` | `done` | Verified the stock Codex grant and due check-in wake across eight linked cases. |
 | 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.2` | `done` | Verified linked grant delivery to three independent roles through notice failure, restart and release. |
@@ -111694,3 +111726,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same command with `--enrolled-wake` exited 0 and verified exactly one wake in the first enrolled idle conversation with the message still queued. Its trace showed two main-thread requests and zero title requests. The failed run retired its exact detached fixture process family.
 - [x] **LOCKSTEP** — Record the stock version and fixture setting in the harness chapter. Continue with held and interrupted native wake verification.
 - Commit: REASONBRAID-REPAIR-2449 (leaf PEER-COLLAB.7.2.14.10.3.2.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.3.2.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2450 | Verify native refusal, wake holds and interruption across harnesses
+- Behavior: The Claude refusal fixture services its PTY while waiting for the exact response. The stock terminal reaches the second turn and the paired listener retains its refusal through intentional exit. Independent linked controls exercised Kimi departure and failure retention, Pi interruption and explicit stop, and DSH enrollment, pause, expiry and approval holds.
+- Limits: The probes use private mailboxes and synthetic provider responses with stock harnesses. These cases exercise eligible ordinary arrivals and native lifecycle observations. The other harnesses' coordinator grant notices remain owned by `.3.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — Two runs of `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --terminal-refusal` exited 1 in the blocking provider queue read. The native trace recorded only the first ordinary turn. The refusal branch waited without draining the PTY, unlike the ordinary and wake cases. The fix uses the existing PTY-aware wait before classifying the refusal request, retaining the exact response and turn assertions.
+- [x] **ADDRESSED / FOCUSED CHECK** — The same refusal command exited 0 twice after the change. The trace showed the second native turn ending with `stop=refusal`. The paired terminal stayed running with admission held until `/exit`, and the protected report retained the exact turn after exit.
+- [x] **NO REGRESSION** — The default Claude lifecycle probe exited 0 and verified `/exit`, `/quit`, `/clear`, resume and abrupt departure. The native Kimi `--enrolled-wake` and `--terminal-failure`, Pi `--interrupted-owner` and `--stopped-worker`, and DSH `--enrolled` each exited 0. Pi kept pending mail and DSH held the arrival behind its original approval. The separate retained controls recorded under `.3.2` also passed.
+- [x] **LOCKSTEP** — Record the Claude refusal recipe and the boundary between native wake controls and actual coordinator grants in the mdBook. Continue at `.3.3`.
+- Commit: REASONBRAID-REPAIR-2450 (leaf PEER-COLLAB.7.2.14.10.3.2.2.1).

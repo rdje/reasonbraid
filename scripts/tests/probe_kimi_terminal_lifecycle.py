@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "deploy"))
 from probe_claude_cli_mailbox_wake import write_private
 from probe_claude_mailbox_wake import require
 from probe_codex_mailbox_wake import mailbox_fixture, timestamp
+from probe_coordinator_grant_wake import CoordinatorExchange
 from probe_mailbox_host_supervisor import local_supervisor
 from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
@@ -122,9 +123,9 @@ def probe(binary, work, model, mode):
         session = saved["session_id"]
         leave(pty, "/exit", session)
 
-    if mode in ("--enrolled-wake", "--retained-wake"):
+    if mode in ("--enrolled-wake", "--retained-wake", "--coordinator-wake"):
         probe_listener_exit(work, env, session, events, leave, enrolled_model=model,
-                            retained=mode == "--retained-wake")
+                            retained=mode == "--retained-wake", coordinator_wake=mode == "--coordinator-wake")
         return
     if mode == "--terminal-failure":
         probe_listener_exit(work, env, session, events, leave, failure_model=model)
@@ -166,10 +167,11 @@ def probe(binary, work, model, mode):
 
 
 def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=None, retained=False,
-                        failure_model=None):
+                        failure_model=None, coordinator_wake=False):
     rb = ROOT / "target/debug/rb"
     require(os.access(rb, os.X_OK), "Build the checkout rb for the linked listener probe")
     role, sender, tenant = (f"{prefix}_{uuid4()}" for prefix in ("rol", "rol", "ten"))
+    exchange = CoordinatorExchange(role, sender, tenant) if coordinator_wake else None
     state = work / "cli"
     snapshot = state / "state.json"
     env["REASONBRAID_CLI_STATE"] = str(state.relative_to(ROOT))
@@ -194,7 +196,7 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
             env["REASONBRAID_KIMI_LAUNCH_ID"] = launch
         args = ("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE)
         grant = {"session_id": session, "kimi_home": str((work / "kimi").relative_to(ROOT)),
-                 "senders": [sender], "kinds": ["question"], "since": timestamp(-60),
+                 "senders": [sender], "kinds": ["other" if coordinator_wake else "question"], "since": timestamp(-60),
                  "expires_at": timestamp(300)}
         if enrolled_model is not None:
             profile = work / "onboarding.json"
@@ -269,7 +271,8 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
         return report if message in entries else None
 
     terminal_args = [rb, "mailbox", "listener", "kimi-terminal", "--as", ROLE]
-    with (mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _),
+    with (mailbox_fixture(role, sender, enrollment=(ROLE, tenant),
+                          on_request=exchange.handle if exchange is not None else None) as (mailbox, arrive, _),
           ExitStack() as supervisor):
         env["REASONBRAID_SERVER"] = mailbox
         try:
@@ -323,7 +326,14 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                     if retained:
                         pause_at_idle("kimi", session, registration)
                     request_count = len(enrolled_model.calls)
-                    message = arrive()
+                    if exchange is None:
+                        message = arrive()
+                    else:
+                        grant, _ = exchange.issue(work, rb, mailbox, env, cli, ROLE)
+                        wake = grant["wake"]
+                        require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
+                                "The coordinator did not observe the paired Kimi Code listener")
+                        message = grant["delivery"]["notice_message"]
                     sleep(2.1)
                     require(status()["harness"]["wake"]["state"] == "awaiting_close"
                             and len(enrolled_model.calls) == request_count,
@@ -350,6 +360,8 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                 messages = json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"]
                 require(sorted(item["message_id"] for item in messages) == sorted(arrivals),
                         "The enrolled wake lost or duplicated its queued mail")
+                if coordinator_wake:
+                    require(messages[0]["kind"] == "other", "The exact coordinator grant changed its notice kind")
                 if retained:
                     binding = state / "listeners" / report["owner"]["binding"]
                     child = binding / "kimi-terminal-child/state.json"
@@ -376,6 +388,9 @@ def probe_listener_exit(work, env, session, events, leave, *, enrolled_model=Non
                     require(released(registration), "Host recovery restarted an intentionally exited listener")
                     require(snapshot.read_bytes() == saved_enrollment, "Host recovery rewrote the saved Kimi enrollment")
                     print("Stock Kimi Code settled two saved-session wakes on one recovered listener and retained /exit.")
+                elif coordinator_wake:
+                    print("The coordinator grant stayed queued while the Kimi Code terminal was alive. "
+                          "After native departure, the exact saved session woke once.")
                 else:
                     print("Stock Kimi Code first enrollment held mail while its terminal lived, then woke the saved session once.")
                 return
@@ -458,8 +473,9 @@ def main():
         return
     binary = shutil.which("kimi")
     require(binary, "Install the stock Kimi CLI")
-    require(sys.argv[1:] in ([], ["--linked"], ["--enrolled-wake"], ["--retained-wake"], ["--terminal-failure"]),
-            "Use --linked, --enrolled-wake, --retained-wake, or --terminal-failure")
+    modes = ("--linked", "--enrolled-wake", "--retained-wake", "--coordinator-wake", "--terminal-failure")
+    require(len(sys.argv) == 1 or (len(sys.argv) == 2 and sys.argv[1] in modes),
+            "Use --linked, --enrolled-wake, --retained-wake, --coordinator-wake, or --terminal-failure")
     mode = sys.argv[1] if len(sys.argv) == 2 else None
     os.umask(0o077)
     work = Path(mkdtemp(prefix="kimi-terminal-lifecycle.", dir=ROOT / "target"))

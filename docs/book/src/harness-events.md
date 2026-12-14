@@ -635,6 +635,20 @@ idle terminal remains tracked upstream. [Kimi Code issue #4232](https://github.c
 python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --retained-wake
 ```
 
+### Check a coordinator grant wake in Kimi Code
+
+The linked grant probe submits a peer request through the mailbox CLI
+and confirms the original `other` notice after a lost response. In stock
+Kimi Code 2.9.0, the notice stays queued while the original terminal owns
+the session, and wake reports `awaiting_close`. After verified process
+departure, the same listener resumes the saved conversation for one
+inbox check and retains the notice. The fixture uses loopback mail and
+synthetic model responses.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --coordinator-wake
+```
+
 ## Pi
 
 ### JSON and RPC modes

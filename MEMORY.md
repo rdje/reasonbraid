@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2451` — verify the exact coordinator grant wake in stock Claude Code.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.3.3.2` (`pending`).
-- next_action: Check host RAM, then link the coordinator notice to the stock Kimi Code saved-session fixture. Verify that native ownership holds the notice until supported resume is safe. Keep live ReasonBraid and peer enrollment stopped.
+- latest_commit: `REASONBRAID-REPAIR-2452` — verify Kimi Code grant wake after exact native departure.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.3.3.3` (`pending`).
+- next_action: Check host RAM, then link the actual coordinator notice to a recovered stock Pi enrollment. Verify one exact inbox wake and the retained notice and receipt after ordinary closure. Keep live ReasonBraid and peer enrollment stopped.

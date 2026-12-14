@@ -52905,8 +52905,8 @@ silently promoted.
                   conversation once, keep the message queued, and confirm
                   verified terminal exit. Preserve the ordinary-arrival mode.
               - ID: `PEER-COLLAB.7.2.14.10.3.3.2`
-                Status: `pending` — verify a real coordinator notice through the paired Kimi Code session.
-                Owner: engineering, after the Claude Code grant wake.
+                Status: `done` — verified the exact Kimi Code grant wake after native departure.
+                Owner: engineering, REASONBRAID-REPAIR-2452 after clean `9bbecc8a8`.
                 Acceptance: retain the exact grant while the original Kimi
                   terminal holds its session and wake through the supported
                   saved-session route after verified departure.
@@ -60925,7 +60925,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3.2` | `pending` | Verify an exact coordinator notice through the paired Kimi Code saved session. |
+| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3.3` | `pending` | Verify the actual coordinator notice in a recovered stock Pi enrollment. |
+| 1kimi-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.2` | `done` | Verified the Kimi Code grant hold and exact wake after native departure. |
 | 1claude-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.1` | `done` | Verified the original coordinator receipt and exact Claude Code inbox wake. |
 | 1native-wake-holds | `PEER-COLLAB.7.2.14.10.3.2.2` | `done` | Verified native refusal, hold and interruption during paired mailbox delivery. |
 | 1claude-wake-probe | `PEER-COLLAB.7.2.14.10.3.2.1` | `done` | Verified first and recurring stock Claude Code wake with title traffic isolated. |
@@ -111778,3 +111779,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `deploy/probe_claude_listener_exit.py --retained-wake` and `deploy/probe_codex_terminal_connection.py --coordinator-wake`, run through the same project launcher, each exited 0. The ordinary Claude arrivals used the existing question grant. The existing Codex exchange used its absolute fixture state path.
 - [x] **LOCKSTEP** — Add the replay command to the harness chapter and link it from the grant delivery section. Continue with the stock Kimi Code saved-session grant wake.
 - Commit: REASONBRAID-REPAIR-2451 (leaf PEER-COLLAB.7.2.14.10.3.3.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.3.3.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2452 | Verify the coordinator grant wake after Kimi Code native departure
+- Behavior: The linked Kimi Code fixture submits a normal coordinator request while the original terminal owns the exact saved session. The confirmed notice stays queued while the listener reports `awaiting_close`. After native process departure, the same listener settles one inbox-check turn in the saved session and retains the notice.
+- Limits: The test uses stock Kimi Code 2.9.0 and native host admission, the checkout CLI and coordinator, and loopback mail and fixture model responses. It exercises saved-session wake after the original terminal departs. A wake inside an already-open stock Kimi Code terminal depends on the upstream interface documented in the harness chapter.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing Kimi wake checks used eligible questions. Wire the actual coordinator exchange to a grant restricted to the exact sender and notice kind `other`, while preserving the original native custody checks.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --coordinator-wake` exited 0. Request acknowledgment was durable, grant retry confirmed the original receipt, and the original terminal kept its ownership without another model call during the hold. After verified process departure the same ready listener completed one inbox check with both earlier turns in context, retained the exact message and left its notice kind unchanged.
+- [x] **NO REGRESSION** — The same command with `--retained-wake` exited 0. It verified two ordinary arrivals through the recovered watcher and retained the deliberate exit of the reopened exact session.
+- [x] **LOCKSTEP** — Add the actual grant wake recipe to the Kimi Code section of the mdBook and link it from grant delivery. Continue at the stock Pi grant wake.
+- Commit: REASONBRAID-REPAIR-2452 (leaf PEER-COLLAB.7.2.14.10.3.3.2).

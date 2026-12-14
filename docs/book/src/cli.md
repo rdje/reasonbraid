@@ -4724,6 +4724,12 @@ check confirms departure. The dispatcher can then release the grant by
 its existing completion check. An uncertain departure keeps the grant
 held for reconciliation.
 
+The requested peak is the reservation used for admission. Measure the
+current workload when choosing that value. A peer-side memory guard can
+stop a workload that exceeds its budget. The broker preserves the
+workload's exit code and verifies group departure, including when the
+workload fails. The dispatcher can then release the grant.
+
 #### Admit an exact peer request from a coordinator mailbox
 
 A peer can send a versioned work request to the coordinator's enrolled
@@ -4788,8 +4794,9 @@ rb mailbox send "$COORDINATOR_MAILBOX" --kind other "$withdrawal"
 The dispatcher checks the recorded sender and the original mailbox binding,
 then acknowledges only after the cancellation is durable. Reprocessing the
 same withdrawal leaves the request cancelled. Use a new request message if
-you have a smaller measured workload. A request that already received a
-grant follows the grant's normal release procedure.
+you have a smaller measured workload. The new request has its own queue
+submission time. A request that already received a grant follows the
+grant's normal release procedure.
 
 #### Deliver a grant to the recorded requester
 

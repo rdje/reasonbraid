@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2415` — verify the coordinator scenarios and signed dispatcher activation.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.13.3` (`active`, PGEN live grant and release).
-- next_action: Follow PGEN's exact withdrawal, 1 GiB parser regeneration grant, single-group launch and release through its existing coordinator thread. Keep RGX's exact protected request and both sessions open. Then address the release-blocking manual launch handoff and queued replanning under `.7.2.14`. RGX's automatic wake pairing remains owned by `PEER-COLLAB.7.3.1.9.7.2.6`.
+- latest_commit: `REASONBRAID-REPAIR-2416` — verify PGEN's live withdrawal, short grant, confined launch and release.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.1` (`pending`, automatic private grant handoff).
+- next_action: Implement the automatic exact peer launch handoff through the coordinator without manual socket or key setup. Scheduled follow-ups cover one-step queue replanning and the measured peak overshoot. The live coordinator has released the PGEN parser grant, whose workload exited after its memory guard stopped it. RGX's 6 GiB protected request and PGEN's new 4.5 GiB request await real capacity in `.7.2.12.2.2`.

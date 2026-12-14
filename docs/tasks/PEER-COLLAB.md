@@ -52147,7 +52147,7 @@ silently promoted.
             and enforce repository-local writes where scope relies on the
             caller. Preserve the supported peer-owned listener and action paths.
       - ID: `PEER-COLLAB.7.2.13`
-        Status: `active` — use headroom safely during a protected capacity hold.
+        Status: `done` — implement and exercise measured headroom scheduling during a protected wait.
         Owner: engineering, urgent coordinator follow-through after `26acdc386`.
         Reproduction: live requests for 6 GiB and 4.5 GiB have no grants
           with about 2.56 GiB of current headroom and no reservations in use.
@@ -52183,7 +52183,7 @@ silently promoted.
             pressure job, authentic peer request records and measured decisions.
             Keep the peer sessions open and preserve queued terms.
         - ID: `PEER-COLLAB.7.2.13.3`
-          Status: `active` — verify the live withdrawal, smaller grant and release.
+          Status: `done` — verify the live withdrawal, smaller grant and release.
           Owner: engineering, with PGEN on its existing coordinator thread.
           Acceptance: verify the original 4.5 GiB request was withdrawn by its
             owner, then follow its 1 GiB shared parser step through a fresh grant,
@@ -52212,6 +52212,40 @@ silently promoted.
           write boundaries. After implementation, verify independent peers,
           restart and retry, insufficient capacity, slow or missing wake, and
           verified departure through their normal entry points before signoff.
+        - ID: `PEER-COLLAB.7.2.14.1`
+          Status: `pending` — provision the exact private peer launch automatically.
+          Owner: engineering, next coordinator implementation slice.
+          Acceptance: bind automatic one-use provisioning to a current,
+            verified exact grant. Qualify sender identity, repeated delivery,
+            peer wake and late arrival without operator socket or key handling.
+        - ID: `PEER-COLLAB.7.2.14.2`
+          Status: `pending` — replan queued work in one requester operation.
+          Owner: engineering, after `.7.2.14.1`.
+          Acceptance: validate an exact requester and replacement together,
+            preserve the intended queue standing under documented rules, and
+            prove durable retry, race with grant, and unrelated-peer refusal.
+        - ID: `PEER-COLLAB.7.2.14.3`
+          Status: `pending` — address measured peer workload budget overshoot.
+          Owner: engineering, before coordinator release signoff.
+          Reproduction: live PGEN grant `ea29bd00-3e84-4593-95a5-e568b2ee9942`
+            reserved 1,024 MiB. Its second generator reached 1,069 MiB before
+            its own 1,000 MiB guard stopped it. The prior 683 MiB observation
+            used a different tool and grammar and a slower sampling interval.
+            PGEN's report `msg_01a2739c94d97bb283b66acffd3a426a` matches its
+            read-only log and the coordinator's durable departure record.
+          Impact: a peer may exceed its declared peak between measurements.
+            The next host may have less spare headroom than this run.
+          Acceptance: verify the source and applicability of measured terms,
+            define the workload enforcement and stop margin in the normal
+            peer runner path, and exercise an underestimated fast-growing
+            workload, safe stopping, and the behavior of non-pausable work.
+        - ID: `PEER-COLLAB.7.2.14.4`
+          Status: `pending` — verify the new coordinator workflow before release.
+          Owner: engineering, after `.7.2.14.1`, `.7.2.14.2` and `.7.2.14.3`.
+          Acceptance: run the agreed coordinator scenarios through the new
+            peer entry points after implementation. Include competing and
+            reconnecting peers, restart during handoff, missing wake, declining
+            headroom, incorrect resource estimates, and confirmed release.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60079,8 +60113,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.13.3` | `active` | Follow PGEN's exact live withdrawal, measured grant and release. |
-| 1coordinator-release | `PEER-COLLAB.7.2.14` | `pending` | Turn one peer request into a grant and automatic launch handoff without operator setup. |
+| 1 | `PEER-COLLAB.7.2.14.1` | `pending` | Turn one peer request into a grant and automatic launch handoff without operator setup. |
+| 1coordinator-replan | `PEER-COLLAB.7.2.14.2` | `pending` | Revise an exact queued request in one operation with documented queue standing. |
+| 1coordinator-budget | `PEER-COLLAB.7.2.14.3` | `pending` | Address the measured peak overshoot before release. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
@@ -110464,3 +110499,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Native signing and launchd scope checks matched the exact original jobs. The queue held no grant before rollover. The same authorization, queue identity and request terms survived. Fresh decisions reported `insufficient_headroom / measured_memory`. A new sample left 2,181,874,319 bytes at the configured 86% cap. Neither peer session restarted. No production fixture grant consumed the protected turn.
 - [x] **LOCKSTEP** — Record the active operating limits in the mdBook and advance the frontier to PGEN's live check. The coordinator sent peer notices `msg_01a27393ee18773187bccc68b37ec6d3` and `msg_01a27393ee827c818fd9762cd84be4a1`; their readbacks remain pending.
 - Commit: REASONBRAID-REPAIR-2415 (leaf PEER-COLLAB.7.2.13.2).
+
+## Change record — PEER-COLLAB.7.2.13.3
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2416 | Verify live PGEN withdrawal, short grant and release
+- Behavior: PGEN's original 4.5 GiB request was cancelled by its authenticated withdrawal `msg_01a27395b7987e409968df6ff37cb8be`, acknowledged at 08:05:28 UTC. PGEN's new 1 GiB request `01a27399-8c64-74a1-896f-548a0196f85d` received exact shared grant `ea29bd00-3e84-4593-95a5-e568b2ee9942` at 08:09:35 UTC under RGX's retained protected turn. The broker recorded start at 08:09:42, group departure at 08:10:12, and the dispatcher released at 08:10:18 UTC.
+- Limits: The peer job exited 1. Its first generator succeeded and its 1,000 MiB guard stopped the second at 1,069 MiB RSS. The original observation was from a different generator build and grammar. PGEN owns its corrected measurement and submitted a new 4.5 GiB request `01a2739d-51bb-7ee2-a998-49b9417f352e`. Current headroom held both full builds. Operator-free launch and admission-budget enforcement remain owned by `.7.2.14`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — PGEN's peer report `msg_01a2739c94d97bb283b66acffd3a426a` and source-bound group 19251 in the read-only peer run log confirm the second generator outgrew its estimate. The broker's CLI propagated the workload exit code. The coordinator's confirmed departure and release records are authoritative for the grant lifecycle.
+- [x] **ADDRESSED** — `rb mailbox read-acknowledged` verified the exact withdrawal acknowledgement. `deploy/coordinate_host.py status --request 01a27399-8c64-74a1-896f-548a0196f85d` recorded measured overlap, normal pressure, 20,969,422,848 projected bytes against the original 86% cap, aligned process identity, departure and release. The main status reported no grants held and both full requests queued after PGEN's resubmission.
+- [x] **NO REGRESSION** — PGEN's return message matched the exact group and exit code and confirmed that only its own worktree was written. RGX request `01a27317-571a-7501-a185-e1c48d128863` kept its protected turn. Both sessions stayed open. A fresh sample at 08:13:38 UTC left 3,397,223,055 bytes. PGEN confirmed the current guide and launcher contract. RGX's notice remains unopened and its native wake remains separately tracked.
+- [x] **LOCKSTEP** — Update the mdBook to explain submission time and workload exit versus verified release. Schedule operator-free handoff, one-step replanning and the measured budget issue in `.7.2.14`.
+- Commit: REASONBRAID-REPAIR-2416 (leaf PEER-COLLAB.7.2.13.3).

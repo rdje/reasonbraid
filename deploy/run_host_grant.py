@@ -15,7 +15,8 @@ from uuid import uuid4
 from coordinate_host import (PRESSURE_POLL_SECONDS, ROOT, STATE_DIRECTORY, UNSAFE_PRESSURE, change_grant,
                              check_start, clear_claim, describe_pressure, identifier, last_pressure, managed_launch,
                              native_boot_session, native_memory, pin_queue_identity, queue_database,
-                             record_completed_launch, requires_managed_custody, sample_host_memory)
+                             pending_launch_cleanup, record_completed_launch, requires_managed_custody,
+                             sample_host_memory, supports_launch_cleanup)
 from harness_owned_child import available, exited_unreaped, kill_and_reap
 from project_env import STORES, local_directory, python_cache_directory
 
@@ -93,6 +94,7 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
     pressure_stop = None
     observer = None
     departure = None
+    cleanup_pending = False
     try:
         with queue_database(state_dir, change=True, check_identity=check_identity) as db:
             claim = managed_launch(db, grant_id)
@@ -109,11 +111,14 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
                 clear_claim(db, grant_id, claim_id)
                 return {**gate, "decision": "held", "reason": "overdue"}
             deadline = time.monotonic() + (expected_end - observed_at)
-            env["REASONBRAID_MANAGED_HOST_WINDOW"] = json.dumps({
+            window = {
                 "expected_end": expected_end,
                 "monotonic_deadline": deadline,
                 "pausable": gate["request"]["pausable"],
-            })
+            }
+            if supports_launch_cleanup(db):
+                window["cleanup"] = {"state_dir": state_dir, "grant_id": grant_id, "claim_id": claim_id}
+            env["REASONBRAID_MANAGED_HOST_WINDOW"] = json.dumps(window)
             try:
                 child = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=sys.stderr,
                                          start_new_session=True)
@@ -168,12 +173,15 @@ def run_pinned(state_dir, grant_id, command, read_memory, read_boot, ticks, cloc
                 observer.join()
         if recorded:
             with queue_database(state_dir, change=True, check_identity=check_identity) as db:
-                if requires_managed_custody(started["admission"]):
+                cleanup_pending = pending_launch_cleanup(db, claim_id) > 0
+                if not cleanup_pending and requires_managed_custody(started["admission"]):
                     departure = record_completed_launch(
                         db, grant_id, claim_id, child.pid, child.returncode, store_scope, clock)
-                else:
+                elif not cleanup_pending:
                     clear_claim(db, grant_id, claim_id)
     result = {"decision": "completed", "grant_id": grant_id, "request": started, "exit_code": child.returncode}
+    if cleanup_pending:
+        return {**result, "decision": "held", "reason": "cleanup_unconfirmed"}
     if requires_managed_custody(started["admission"]):
         if departure is None:
             return {**result, "decision": "held", "reason": "workload_group_unconfirmed"}

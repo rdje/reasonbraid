@@ -11,10 +11,17 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_pg_tests as runner
+
+sys.path.insert(0, str(runner.ROOT / "deploy"))
+import coordinate_host as coordinator
+from guard_startup_diagnostic import Memory
+import run_host_grant as launcher
 
 
 class LivePgRunnerTests(unittest.TestCase):
@@ -98,6 +105,58 @@ class LivePgRunnerTests(unittest.TestCase):
         self.assertFalse(runner.group_exists(cluster.process.pid))
         self.assertEqual(json.loads((cluster.path / "runner.json").read_text())["state"], "stopped")
         self.assertIn("database system is shut down", (cluster.path / "postgres.log").read_text())
+
+    def test_managed_launcher_waits_for_real_postgresql_cleanup_confirmation(self):
+        path = Path(tempfile.mkdtemp(prefix="coordinator-", dir=self.root.parent))
+        queue = str(path.relative_to(runner.ROOT))
+        request = SimpleNamespace(request_id=str(uuid4()), role=f"rol_{uuid4()}",
+                                  duration_seconds=180, peak_bytes=10, earliest=0,
+                                  pausable=False, shared=True)
+
+        def read_memory():
+            return Memory(1000, 300, "fixture", pressure_level=1)
+
+        def read_boot():
+            return "fixture"
+
+        now = int(time.time())
+        with coordinator.queue_database(queue, change=True, create=True, enable_launch_cleanup=True) as db:
+            coordinator.submit(db, request, now)
+            grant = coordinator.grant(db, 86, now, read_memory, time.time, managed_execution=True)["request"]
+            memory = coordinator.sample_host_memory(read_memory, now, time.time)
+            report = coordinator.describe_pressure(db, 86, now, memory)
+            coordinator.record_pressure(db, report, now, read_boot, time.monotonic_ns, time.time)
+
+        # Use the normal runner and cluster lifecycle with one small test body.
+        # The body can run only after the owned cluster has become ready.
+        child = """
+import sys
+sys.path.insert(0, 'scripts')
+import run_pg_tests as runner
+check = '''
+import json, os, sys
+sys.path.insert(0, 'deploy')
+import coordinate_host as coordinator
+window = json.loads(os.environ['REASONBRAID_MANAGED_HOST_WINDOW'])
+custody = window['cleanup']
+with coordinator.queue_database(custody['state_dir'], change=False) as db:
+    assert coordinator.pending_launch_cleanup(db, custody['claim_id']) == 1
+'''
+runner.cargo_command = lambda _: [sys.executable, '-B', '-c', check]
+sys.argv[:] = ['run_pg_tests.py', 'node_channel']
+raise SystemExit(runner.main())
+"""
+        outcome = launcher.run(queue, grant["grant_id"], [sys.executable, "-B", "-c", child],
+                               read_memory, read_boot, time.monotonic_ns, time.time)
+        self.assertEqual(outcome["decision"], "completed", outcome)
+        self.assertEqual(outcome["departure"]["exit_code"], 0)
+        with coordinator.queue_database(queue, change=True) as db:
+            saved = coordinator.status(db, request.request_id, int(time.time()))
+            self.assertNotIn("managed_launch", saved)
+            self.assertEqual(saved["launch_recovery"], outcome["departure"])
+            release = coordinator.change_grant(db, "release", grant["grant_id"], int(time.time()))
+            self.assertEqual(release["request"]["state"], "released")
+        shutil.rmtree(path)
 
     def test_server_change_before_creation_does_not_mutate_the_other_cluster(self):
         first = self.cluster()

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2398` — qualify the node operator flow with the real CLI.
+- latest_commit: `REASONBRAID-REPAIR-2399` — retain a managed grant until runner cleanup is confirmed.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2` (`active`, qualify documented operator commands).
-- next_action: Check how the coordinator retains an exact PostgreSQL grant after abrupt launcher loss under `.7.2.10.1`. The positive operator workflow passed in `PHASE-0.6.1.1` on owned PostgreSQL, with the original verdict applied by the signed node. Guide 38 notice read-backs and the RGX/PGEN reconnect checks remain pending.
+- next_action: Under `PEER-COLLAB.7.2.10.1.3`, retain the process and store identities needed to recover an abandoned cleanup obligation before enabling the live queue. The isolated schema 13 queue passed the PostgreSQL launch and cleanup controls. The live queue remains on schema 12. Guide 38 notice read-backs and the RGX/PGEN reconnect checks remain pending.

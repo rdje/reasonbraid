@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 import json
 import math
@@ -14,11 +14,13 @@ import secrets
 import shutil
 import signal
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 from typing import Callable
+from uuid import uuid4
 
 from project_env import ROOT, local_directory, project_environment, toolchain_directory
 
@@ -57,10 +59,15 @@ class RunnerError(RuntimeError):
     pass
 
 
+class ShutdownUnverified(RunnerError):
+    pass
+
+
 @dataclass(frozen=True)
 class ManagedWindow:
     expected_end: int
     monotonic_deadline: float
+    cleanup: dict[str, str] | None = None
 
     def timeout(self, local_timeout=None):
         remaining = min(self.expected_end - time.time(), self.monotonic_deadline - time.monotonic())
@@ -79,6 +86,7 @@ def managed_window(ambient: dict[str, str]) -> ManagedWindow | None:
         end = value["expected_end"]
         deadline = value["monotonic_deadline"]
         pausable = value["pausable"]
+        custody = value.get("cleanup")
         if type(end) is not int or end <= 0 or type(deadline) not in (int, float):
             raise ValueError
         if not math.isfinite(end) or not math.isfinite(deadline) or deadline <= 0 or type(pausable) is not bool:
@@ -87,9 +95,34 @@ def managed_window(ambient: dict[str, str]) -> ManagedWindow | None:
         raise RunnerError("invalid managed host window for the PostgreSQL runner") from error
     if pausable:
         raise RunnerError("the PostgreSQL runner requires a nonpausable coordinator window for its cleanup")
-    window = ManagedWindow(end, deadline)
+    if custody is not None and (
+            type(custody) is not dict or set(custody) != {"state_dir", "grant_id", "claim_id"}
+            or any(type(value) is not str or not value for value in custody.values())):
+        raise RunnerError("invalid coordinator cleanup binding")
+    window = ManagedWindow(end, deadline, custody)
     window.timeout()
     return window
+
+
+@contextmanager
+def track_managed_cleanup(window: ManagedWindow | None):
+    if window is None or window.cleanup is None:
+        yield None
+        return
+
+    sys.path.insert(0, str(ROOT / "deploy"))
+    from coordinate_host import pin_queue_identity, queue_database, update_launch_cleanup
+
+    custody = window.cleanup
+    cleanup_id = str(uuid4())
+    with pin_queue_identity() as (verify, scope):
+        def update(*, finished):
+            with queue_database(custody["state_dir"], change=True, check_identity=verify) as db:
+                update_launch_cleanup(db, custody["grant_id"], custody["claim_id"], cleanup_id,
+                                      scope, finished=finished)
+
+        update(finished=False)
+        yield lambda: update(finished=True)
 
 
 def group_exists(pid: int) -> bool:
@@ -195,6 +228,8 @@ def run_command(
             with uninterrupted_cleanup():
                 try:
                     stop_group(process)
+                except (OSError, RunnerError) as error:
+                    raise ShutdownUnverified("could not prove the owned child stopped") from error
                 finally:
                     if capture and process.stdout:
                         process.stdout.close()
@@ -383,6 +418,8 @@ END
         try:
             if self.process:
                 stop_group(self.process, postgres=True)
+                if self.window is not None and self.window.cleanup is not None and self.process.returncode != 0:
+                    raise ShutdownUnverified("the managed postmaster's clean shutdown is unconfirmed")
             if self.unsafe_cleanup:
                 raise RunnerError("a test command could not be reaped; retain its workspace")
         except (OSError, RunnerError):
@@ -451,14 +488,18 @@ def main() -> int:
     os.umask(0o077)
     cluster = None
     succeeded = False
+    cleanup_verified = True
+    confirm_cleanup = None
+    custody = ExitStack()
     code = 1
     handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
     try:
         ambient = dict(os.environ)
-        managed_window(ambient)
+        window = managed_window(ambient)
         env = project_environment(ROOT, ambient, toolchain_directory(ROOT, ambient))
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)
+        confirm_cleanup = custody.enter_context(track_managed_cleanup(window))
         if args.prepare_workspace_binaries and requires_workspace_build(args.suites, args.demo):
             # The shell entrypoint requests the same preparation locally and in
             # CI. Keep it outside the suite list, after validation and before any
@@ -493,21 +534,37 @@ def main() -> int:
     except KeyboardInterrupt:
         code = 130
         print("pg-tests: interrupted; stopping owned processes", file=sys.stderr)
-    except (OSError, ValueError, RunnerError, subprocess.TimeoutExpired) as error:
+    except ShutdownUnverified as error:
+        cleanup_verified = False
+        code = 1
+        print(f"pg-tests: cleanup unverified: {error}", file=sys.stderr)
+    except (OSError, ValueError, RunnerError, sqlite3.Error, subprocess.TimeoutExpired) as error:
         code = 1
         print(f"pg-tests: refused: {error}", file=sys.stderr)
+    except BaseException:
+        cleanup_verified = False
+        raise
     finally:
-        # Repeated terminal signals must not interrupt proof of shutdown.
-        if cluster:
-            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-                signal.signal(sig, signal.SIG_IGN)
-            try:
-                cluster.finish(succeeded)
-            except (OSError, RunnerError) as error:
-                print(f"pg-tests: cleanup unverified: {error}; retain {cluster.relative}", file=sys.stderr)
-                code = 1
-        for sig, handler in handlers.items():
-            signal.signal(sig, handler)
+        try:
+            # Repeated terminal signals must not interrupt proof of shutdown.
+            with uninterrupted_cleanup():
+                if cluster:
+                    try:
+                        cluster.finish(succeeded)
+                    except (OSError, RunnerError) as error:
+                        cleanup_verified = False
+                        print(f"pg-tests: cleanup unverified: {error}; retain {cluster.relative}", file=sys.stderr)
+                        code = 1
+                if confirm_cleanup is not None and cleanup_verified:
+                    try:
+                        confirm_cleanup()
+                    except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+                        print(f"pg-tests: coordinator cleanup unconfirmed: {error}", file=sys.stderr)
+                        code = 1
+        finally:
+            custody.close()
+            for sig, handler in handlers.items():
+                signal.signal(sig, handler)
     return code
 
 

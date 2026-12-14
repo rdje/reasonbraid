@@ -11,11 +11,16 @@ import sys
 import tempfile
 import time
 import tomllib
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_pg_tests as runner
+
+sys.path.insert(0, str(runner.ROOT / "deploy"))
+import coordinate_host as coordinator
 
 CONTRACT_SERVER_SUITES = (
     "administrative_effects", "node_enrollment", "node_channel", "node_replacement",
@@ -36,6 +41,91 @@ class PgRunnerTests(unittest.TestCase):
     def cluster(self):
         with patch.object(runner, "available_port", return_value=55555):
             return runner.Cluster(self.root, self.root / "installed/tools", dict(os.environ))
+
+    def managed_launch(self, name):
+        path = self.root / name
+        path.mkdir(mode=0o700)
+        queue = str(path.relative_to(runner.ROOT))
+        request = SimpleNamespace(request_id=str(uuid4()), role=f"rol_{uuid4()}",
+                                  duration_seconds=180, peak_bytes=10, earliest=0,
+                                  pausable=False, shared=True)
+        now = int(time.time())
+        claim = str(uuid4())
+        with coordinator.pin_queue_identity() as (verify, scope):
+            with coordinator.queue_database(queue, change=True, create=True, check_identity=verify) as db:
+                self.assertFalse(coordinator.supports_launch_cleanup(db))
+                coordinator.submit(db, request, now)
+            with coordinator.queue_database(queue, change=True, check_identity=verify,
+                                            enable_launch_cleanup=True) as db:
+                grant = coordinator.record_grant(db, coordinator.request_row(db, request.request_id), now,
+                                                 {"trusted_launcher_required": True})
+                db.execute("INSERT INTO managed_launch (grant_id, claim_id, claimed_at, observed_pid) "
+                           "VALUES (?, ?, ?, ?)", (grant["grant_id"], claim, now, os.getpgrp()))
+                db.execute("INSERT INTO launch_recovery (grant_id, claim_id, boot_session, store_scope, launcher_pid) "
+                           "VALUES (?, ?, ?, ?, ?)", (grant["grant_id"], claim, "fixture", scope(), os.getpid()))
+                coordinator.change_grant(db, "start", grant["grant_id"], now, claim_id=claim)
+        marker = {"expected_end": grant["expected_end"], "monotonic_deadline": time.monotonic() + 180,
+                  "pausable": False, "cleanup": {"state_dir": queue, "grant_id": grant["grant_id"],
+                                                 "claim_id": claim}}
+        return queue, grant, claim, {"REASONBRAID_MANAGED_HOST_WINDOW": json.dumps(marker)}
+
+    def test_detached_recovery_requires_all_registered_child_cleanup(self):
+        queue, grant, claim, ambient = self.managed_launch("recovery")
+        grant_id = grant["grant_id"]
+        window = runner.managed_window(ambient)
+        with (runner.track_managed_cleanup(window) as confirm_first,
+              runner.track_managed_cleanup(window) as confirm_second,
+              coordinator.pin_queue_identity() as (verify, scope),
+              patch.object(coordinator, "process_absent", return_value=True)):
+            with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
+                self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 2)
+                report = coordinator.status(db, grant["request_id"], int(time.time()))
+                self.assertEqual(report["managed_launch"]["pending_cleanup"], 2)
+                with self.assertRaisesRegex(ValueError, "exact managed launch group and store"):
+                    coordinator.update_launch_cleanup(db, grant_id, str(uuid4()), str(uuid4()), scope)
+                self.assertIsNone(coordinator.record_completed_launch(
+                    db, grant_id, claim, os.getpgrp(), 0, scope, time.time))
+                self.assertEqual(coordinator.recover_launch(
+                    db, grant_id, scope, lambda: "fixture", time.time)["reason"], "cleanup_unconfirmed")
+                with self.assertRaisesRegex(ValueError, "still holds the exact grant"):
+                    coordinator.change_grant(db, "release", grant_id, int(time.time()))
+            confirm_first()
+            with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
+                self.assertEqual(coordinator.recover_launch(
+                    db, grant_id, scope, lambda: "fixture", time.time)["reason"], "cleanup_unconfirmed")
+            confirm_second()
+            with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
+                outcome = coordinator.recover_launch(db, grant_id, scope, lambda: "fixture", time.time)
+                self.assertEqual(outcome["decision"], "recovered")
+                self.assertIsNone(outcome["recovery"]["exit_code"])
+                released = coordinator.change_grant(db, "release", grant_id, int(time.time()))
+                self.assertEqual(released["request"]["state"], "released")
+
+    def test_runner_confirms_managed_cleanup_only_after_owned_children_stop(self):
+        for cleanup_verified in (True, False):
+            with self.subTest(cleanup_verified=cleanup_verified):
+                queue, _, claim, ambient = self.managed_launch(f"runner-{cleanup_verified}")
+
+                def check_registered(*_args, **_kwargs):
+                    with coordinator.queue_database(queue, change=False) as db:
+                        self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 1)
+
+                def finish(_success):
+                    check_registered()
+                    if not cleanup_verified:
+                        raise runner.ShutdownUnverified("fixture has unconfirmed shutdown")
+
+                with (patch.dict(os.environ, ambient),
+                      patch.object(sys, "argv", ["run_pg_tests.py", "node_channel"]),
+                      patch.object(runner, "project_environment", return_value={}),
+                      patch.object(runner, "toolchain_directory"),
+                      patch.object(runner, "pg_tools", side_effect=check_registered),
+                      patch.object(runner, "Cluster") as cluster):
+                    cluster.return_value.run_test_command.return_value = 0
+                    cluster.return_value.finish.side_effect = finish
+                    self.assertEqual(runner.main(), 0 if cleanup_verified else 1)
+                with coordinator.queue_database(queue, change=False) as db:
+                    self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 0 if cleanup_verified else 1)
 
     def test_caller_database_and_libpq_overrides_are_removed(self):
         ambient = {"DATABASE_URL": "postgres://production/important", "PGHOST": "foreign", "PGOPTIONS": "-c search_path=foreign", "PGSERVICE": "production", "PATH": "bin", "TMPDIR": "target/scratch"}

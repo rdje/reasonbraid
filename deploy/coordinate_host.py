@@ -35,6 +35,8 @@ LAUNCH_COMPLETION_SCHEMA_VERSION = 10
 GRANT_CHECK_IN_SCHEMA_VERSION = 11
 GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION = 12
 SCHEMA_VERSION = GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION
+# Existing dispatchers stay on schema 12 until cleanup recovery is ready to roll out.
+LAUNCH_CLEANUP_SCHEMA_VERSION = 13
 MAX_SQL_INTEGER = (1 << 63) - 1
 DEFAULT_HOST_USED_PERCENT = 86
 MAX_HOST_USED_PERCENT = 88
@@ -120,6 +122,13 @@ CREATE TABLE launch_recovery (
     workload_pgid INTEGER CHECK(workload_pgid > 0),
     recovered_at INTEGER,
     CHECK((recovered_at IS NULL) = (workload_pgid IS NULL))
+)
+"""
+LAUNCH_CLEANUP = """
+CREATE TABLE launch_cleanup (
+    claim_id TEXT NOT NULL REFERENCES managed_launch(claim_id),
+    cleanup_id TEXT NOT NULL,
+    PRIMARY KEY (claim_id, cleanup_id)
 )
 """
 GRANT_CHECK_INS = """
@@ -227,8 +236,10 @@ def pin_queue_identity():
 
 
 @contextmanager
-def queue_database(state_dir, *, change, create=False, initialize=False, expected_scope=None, check_identity=None):
+def queue_database(state_dir, *, change, create=False, initialize=False, expected_scope=None,
+                   check_identity=None, enable_launch_cleanup=False):
     path = local_path(state_dir)
+    target_version = LAUNCH_CLEANUP_SCHEMA_VERSION if enable_launch_cleanup else SCHEMA_VERSION
     with Directory.root() as root:
         require_ignored_paths((ROOT, root), path, path / DATABASE, *(path / name for name in SIDECARS))
         with root.walk(path.relative_to(ROOT).as_posix(), private=True) as directory:
@@ -276,9 +287,9 @@ def queue_database(state_dir, *, change, create=False, initialize=False, expecte
                                 yield None
                                 require_current_database()
                                 return
-                        if not 1 <= version <= SCHEMA_VERSION:
+                        if not 1 <= version <= LAUNCH_CLEANUP_SCHEMA_VERSION:
                             raise ValueError("Unrecognized host coordinator database schema.")
-                        if change and version < SCHEMA_VERSION:
+                        if change and version < target_version:
                             if version < MAILBOX_REQUESTS_SCHEMA_VERSION:
                                 db.execute(MAILBOX_REQUESTS)
                             if version < 3:
@@ -305,7 +316,9 @@ def queue_database(state_dir, *, change, create=False, initialize=False, expecte
                                 db.execute("ALTER TABLE grant_check_ins ADD COLUMN delivery_message_id TEXT")
                                 db.execute("CREATE UNIQUE INDEX one_grant_check_in_delivery "
                                            "ON grant_check_ins(delivery_message_id) WHERE delivery_message_id IS NOT NULL")
-                            version = SCHEMA_VERSION
+                            if target_version >= LAUNCH_CLEANUP_SCHEMA_VERSION:
+                                db.execute(LAUNCH_CLEANUP)
+                            version = target_version
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
                         yield db
@@ -748,6 +761,32 @@ def launch_recovery(db, grant_id):
     return db.execute("SELECT * FROM launch_recovery WHERE grant_id = ?", (grant_id,)).fetchone()
 
 
+def supports_launch_cleanup(db):
+    return db is not None and db.execute("PRAGMA user_version").fetchone()[0] >= LAUNCH_CLEANUP_SCHEMA_VERSION
+
+
+def pending_launch_cleanup(db, claim_id):
+    if not supports_launch_cleanup(db):
+        return 0
+    return db.execute("SELECT count(*) FROM launch_cleanup WHERE claim_id = ?", (claim_id,)).fetchone()[0]
+
+
+def update_launch_cleanup(db, grant_id, claim_id, cleanup_id, scope, *, finished=False):
+    """Record an owned runner's obligation before it can create detached children."""
+    claim = managed_launch(db, grant_id)
+    recovery = launch_recovery(db, grant_id)
+    if (not supports_launch_cleanup(db) or claim is None or recovery is None
+            or claim["claim_id"] != claim_id or recovery["claim_id"] != claim_id
+            or recovery["store_scope"] != scope() or claim["observed_pid"] != os.getpgrp()):
+        raise ValueError("Cleanup requires the exact managed launch group and store.")
+    binding = (claim_id, cleanup_id)
+    if finished:
+        if db.execute("DELETE FROM launch_cleanup WHERE claim_id = ? AND cleanup_id = ?", binding).rowcount != 1:
+            raise ValueError("The runner's cleanup obligation is missing.")
+    else:
+        db.execute("INSERT INTO launch_cleanup (claim_id, cleanup_id) VALUES (?, ?)", binding)
+
+
 def clear_claim(db, grant_id, claim_id):
     if db is None or db.execute("DELETE FROM managed_launch WHERE grant_id = ? AND claim_id = ?",
                                 (grant_id, claim_id)).rowcount != 1:
@@ -780,6 +819,8 @@ def record_completed_launch(db, grant_id, claim_id, group, exit_code, scope, clo
             or evidence["store_scope"] != scope() or evidence["recovered_at"] is not None
             or request is None or request["started_at"] is None):
         raise ValueError("The completed workload does not match the retained launch claim.")
+    if pending_launch_cleanup(db, claim_id):
+        return None
     try:
         if not process_absent(os.killpg, group):
             return None
@@ -815,6 +856,8 @@ def recover_launch(db, grant_id, scope, read_boot, clock):
         return {**held, "reason": "boot_unavailable"}
     if recovery["boot_session"] != boot:
         return {**held, "reason": "boot_changed"}
+    if pending_launch_cleanup(db, claim["claim_id"]):
+        return {**held, "reason": "cleanup_unconfirmed"}
     group = claim["observed_pid"]  # The trusted launcher starts a new session with this group leader.
     try:
         if not process_absent(os.kill, recovery["launcher_pid"]):
@@ -920,6 +963,9 @@ def status(db, request_id, now):
                 report["managed_launch"] = {key: launch[key] for key in ("claimed_at", "observed_pid")}
                 if recovery is not None:
                     report["managed_launch"]["launcher_pid"] = recovery["launcher_pid"]
+                pending = pending_launch_cleanup(db, launch["claim_id"])
+                if pending:
+                    report["managed_launch"]["pending_cleanup"] = pending
             if recovery is not None and recovery["recovered_at"] is not None:
                 report["launch_recovery"] = describe_recovery(recovery)
         return report

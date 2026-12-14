@@ -51893,6 +51893,31 @@ silently promoted.
               lifecycle controls passed in a nonpausable coordinator window.
               A controlled inner cutoff stopped the exact test group and
               PostgreSQL postmaster before the outer grant was released.
+          - ID: `PEER-COLLAB.7.2.10.1.2`
+            Status: `done` — retain a managed grant until detached child cleanup is confirmed.
+            Owner: engineering, REASONBRAID-REPAIR-2399 after clean `626619da1`.
+            Problem: the launcher and recovery currently rely on absence of
+              the launch group alone. PostgreSQL and its test commands use
+              separate groups. A runner that leaves without proving its children
+              stopped cannot vouch for release of the original reserved memory.
+            Acceptance: on an explicitly enabled queue, publish each managed
+              runner's cleanup obligation before it can create a child. Resolve
+              it only after the parent proves all owned processes stopped. Hold
+              completion and detached recovery while any obligation is open.
+              Preserve ordinary grants and the currently deployed queue schema
+              until the isolated verification and deliberate rollout are complete.
+            Verification: 49 PostgreSQL runner controls passed, including a
+              real managed launch on a disposable upgraded queue. A read-only
+              check confirmed the deployed queue remains on schema 12.
+          - ID: `PEER-COLLAB.7.2.10.1.3`
+            Status: `pending` — recover a cleanup obligation abandoned by its runner.
+            Owner: engineering, managed PostgreSQL cleanup recovery.
+            Acceptance: retain enough exact process and store identity to
+              prove which detached children belonged to a vanished runner.
+              Clear the original obligation only after their departure is
+              established. Hold on partial startup, identity uncertainty or
+              unavailable evidence. Verify against isolated native controls
+              before considering a live queue upgrade or activation.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -109847,3 +109872,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The controls cover the earlier clock, short and pausable refusal before startup, timeout of the exact owned test command, PostgreSQL shutdown, and standalone fixture identity and cleanup. The coordinator released the exact grant before its deadline.
 - [x] **LOCKSTEP** — Document the supported window and remaining abrupt-loss boundary. Keep the positive operator check separately owned.
 - Commit: REASONBRAID-REPAIR-2397 (leaf PEER-COLLAB.7.2.10.1.1).
+
+## Change record — PEER-COLLAB.7.2.10.1.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2399 | Retain a managed grant until runner cleanup is confirmed
+- Behavior: On an enabled coordinator queue, the trusted launcher binds a runner to the exact grant and launch claim. The PostgreSQL runner registers its cleanup obligation before creating any child. Completion and detached recovery hold the grant while a registered obligation is unresolved. The runner confirms only after its child commands are reaped and PostgreSQL has shut down cleanly.
+- Limits: Controlled PostgreSQL shutdown passed on an isolated schema 13 queue. The production queue was observed at schema 12. Recovery of an abandoned cleanup obligation remains owned by `PEER-COLLAB.7.2.10.1.3` before live activation.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The launcher's group proof omits the runner's detached PostgreSQL and test groups. Group absence alone cannot clear a reservation while that runner's cleanup is unconfirmed.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p "test_pg_runner*.py" -v` returned exit code 0 with 49 passing controls in a nonpausable coordinator grant. The real managed runner registered its obligation before the fixture command, stopped and removed the owned PostgreSQL cluster, and recorded completion in the disposable queue.
+- [x] **NO REGRESSION** — The controls verify ordinary runner lifecycle, multiple obligations on one launch, refusal of a mismatched claim, retention after unconfirmed cleanup, and release after all confirmations. The production coordinator released the exact outer test grant before expiry.
+- [x] **LOCKSTEP** — Document the optional queue schema, the pending cleanup count and the release hold in the CLI and deployment chapters.
+- Commit: REASONBRAID-REPAIR-2399 (leaf PEER-COLLAB.7.2.10.1.2).

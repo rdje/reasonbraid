@@ -385,8 +385,13 @@ in separate groups. Request a nonpausable coordinator window for this runner.
 The trusted launcher forwards the grant's wall and monotonic deadlines. The
 runner refuses a pausable or too-short window before starting work and stops
 its child commands early to reserve time for PostgreSQL and test-group cleanup.
-The controlled cutoff and ordinary shutdown checks passed. Abrupt launcher
-loss remains tracked under `PEER-COLLAB.7.2.10.1`.
+The controlled cutoff and ordinary shutdown checks passed. On an enabled
+schema 13 queue, the managed runner also registers a cleanup obligation
+before it creates a child. It confirms the obligation after it reaps its test
+commands and verifies a clean PostgreSQL shutdown. An unresolved obligation
+holds the original reservation. This workflow passed on a disposable queue.
+The hosted queue uses schema 12 while recovery of abandoned obligations is
+being qualified under `PEER-COLLAB.7.2.10.1.3`.
 
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same

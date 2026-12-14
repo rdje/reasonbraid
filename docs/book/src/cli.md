@@ -4523,6 +4523,14 @@ Schema 8 claims remain readable after the upgrade, with recovery held
 when they lack the required evidence. The mailbox dispatcher reuses
 this recovery check for its expired grants with unconfirmed notices.
 
+On a queue with managed cleanup tracking enabled, `status --request`
+reports `managed_launch.pending_cleanup` while a runner still owes
+confirmation that its detached child processes stopped. The launcher and
+`recover-launch` report `held` with reason `cleanup_unconfirmed` while any
+obligation remains. The reservation continues to count against host capacity.
+See [managed PostgreSQL runners](deployment.md#prepare-the-named-mailbox-dispatcher)
+for the verification and rollout scope.
+
 #### Supervise coordinator pressure at macOS login
 
 Run the registration command from the ReasonBraid checkout as its owner. The login

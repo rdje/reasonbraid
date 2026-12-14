@@ -1309,8 +1309,12 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                     "The exclusive handoff did not establish its first holder")
             handoff("--apply-report", holder_report(initial, allowed, "start"))
             first_waiting, second_waiting = (message(role, terms) for role in roles)
-            incoming.extend((first_waiting, second_waiting))
+            informal_offer = message(second_role, {"text": "I can hand the host over to you now."})
+            incoming.extend((first_waiting, second_waiting, informal_offer))
             release_time = schedule_now + 1
+            refused_offer = handoff(informal_offer["message_id"], observed_at=release_time, expected=2)
+            require("Invalid host request type" in refused_offer,
+                    "An informal offer from an allowed peer became a coordinator request")
             first = handoff(first_waiting["message_id"], observed_at=release_time)["request"]
             second = handoff(second_waiting["message_id"], observed_at=release_time)["request"]
             original_release = holder_report(initial, allowed, "release")
@@ -1338,6 +1342,19 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                     and all(row["decision"] in {"granted", "retry_notice", "held"} for row in results)
                     and notices[-1]["recipient_role"] == first_role,
                     "Observers disagreed about the exact successor or displaced the first eligible request")
+
+            stale_grant = initial["request"]["grant_id"]
+            stale_started = (handoff_queue / "stale-work-started").relative_to(ROOT)
+            stale_launch = subprocess.run(
+                [sys.executable, "-B", "deploy/run_host_grant.py", "--state-dir", ack_queue,
+                 stale_grant, "--", "/usr/bin/touch", str(stale_started)],
+                cwd=ROOT, env=env, capture_output=True, text=True, timeout=15,
+            )
+            require(stale_launch.returncode == 0, stale_launch.stderr or stale_launch.stdout)
+            stale_result = json.loads(stale_launch.stdout)
+            require(stale_result["decision"] == "held"
+                    and stale_result["reason"] == "released" and not (ROOT / stale_started).exists(),
+                    "The old grant let its workload start while the successor held the queue")
 
             late = handoff("--apply-report", original_release, observed_at=release_time)
             with queue_database(ack_queue, change=False) as db:
@@ -1720,6 +1737,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
             server.shutdown()
             thread.join(timeout=5)
     print("The rebuilt CLI preserved durable intake and grant delivery through recurring dispatcher restart.")
+    print("The coordinator refused an informal offer and the launcher refused the old grant during exclusive handoff.")
 
 
 if __name__ == "__main__":

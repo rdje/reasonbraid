@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2405` — verify the original coordinator before a live queue upgrade.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2` (`active`, qualify documented operator commands).
-- next_action: For `PEER-COLLAB.7.2.10.1.4.3.2`, obtain explicit director authorization for the live schema 14 migration and canary. Automatic review refused that exact action. The verified restarted services and ordinary grant flow remain healthy on schema 12. After authorization, recheck idle state and verify a fresh same-volume backup before migration. Guide 38 read-backs and RGX/PGEN reconnect checks remain pending.
+- latest_commit: `REASONBRAID-REPAIR-2406` — verify that exclusive handoff rejects informal offers and released grants.
+- active_work_unit: `PEER-COLLAB` → `.7.3.1.9.9` (observable overdue host handoffs). Live admission remains on schema 12.
+- next_action: Qualify overdue status across a dispatcher restart under `PEER-COLLAB.7.3.1.9.9`. For `PEER-COLLAB.7.2.10.1.4.3.2`, explicit director authorization is pending after automatic review refused the live schema 14 migration and canary. After authorization, recheck idle state and verify a fresh same-volume backup. Guide 38 read-backs and RGX/PGEN reconnect checks remain pending.

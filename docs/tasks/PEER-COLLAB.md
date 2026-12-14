@@ -58569,8 +58569,8 @@ silently promoted.
               conditions. Verify the advisory observation across an outage
               and a running job that outlasts its estimate.
             - ID: `PEER-COLLAB.7.3.1.9.9.1`
-              Status: `pending` — reconcile concurrent fallback and direct host handoffs.
-              Owner: engineering, P1 host coordination after wake rollout.
+              Status: `done` — verify one authoritative exclusive handoff.
+              Owner: engineering, REASONBRAID-REPAIR-2406 after clean `303fc1499`.
               Reproduction: after the December 10 09:18 UTC release, the
                 keeper was absent and ANVIL had no observed `IN`. Archogen
                 announced `IN` under the five-minute fallback in
@@ -58600,6 +58600,16 @@ silently promoted.
                 both offer paths. An outdated offer cannot authorize work
                 after another owner takes the slot. Keep human intervention
                 available and use the allocation work under `.4.6.2.7.5.5`.
+              Scope: extend the existing exclusive mailbox handoff fixture
+                with an informal offer from an allowed peer and a launcher
+                attempt using the previous holder's released revision while
+                the exact successor holds the queue. Use the existing
+                coordinator route and launcher without changing live state.
+              Qualification: three scheduling passes agreed on one
+                successor. The informal offer and the launch attempt from
+                the retired revision could neither start work nor displace
+                that successor. The next queued peer advanced after the
+                successor's exact release.
         - ID: `PEER-COLLAB.7.3.1.10`
           Status: `done` — record the director's cross-harness backbone requirements.
           Owner: engineering, REASONBRAID-REPAIR-2095 after clean `8706b4c0`.
@@ -110069,3 +110079,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The original database inode and watcher ownership matched. After maintenance release, the coordinator granted a new ordinary window and the trusted launcher ran `/usr/bin/true` with exit code 0. The exact reservation was released at the 86% cap. A read-only check still showed schema 12.
 - [x] **LOCKSTEP** — Document live readiness and the blocked migration scope. Preserve the peer guide and requester authorization in force.
 - Commit: REASONBRAID-REPAIR-2405 (leaf PEER-COLLAB.7.2.10.1.4.3.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.9.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2406 | Verify that exclusive handoff rejects informal offers and released grants
+- Behavior: The exclusive handoff probe verifies that offers between peers carry no scheduling authority. The coordinator's exact grant controls launch. The previous grant stays released while the successor holds the queue, even when the previous holder retries its release.
+- Limits: Recorded against the rebuilt CLI, the trusted launcher and an isolated queue with a loopback mailbox. This check made no change to the live coordinator or the peer guide.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The historical conflict combined an informal offer and an independent fallback with no shared grant identity. The direct coordinator path retains one exact grant and `run_host_grant.py` checks that grant before spawning a command.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` exited 0. The coordinator rejected an informal offer from an allowed peer. Three independent passes saw the same successor with one notice. The real launcher reported `held` with reason `released` for the previous grant, and the sentinel remained absent.
+- [x] **NO REGRESSION** — Replaying the previous release preserved its own record, left the exact successor held and kept the next peer queued. The successor's exact release let that queued peer advance. The outer test grant was released before its deadline.
+- [x] **LOCKSTEP** — The CLI chapter describes the direct request, matching grant and refusal of a released revision during handoff.
+- Commit: REASONBRAID-REPAIR-2406 (leaf PEER-COLLAB.7.3.1.9.9.1).

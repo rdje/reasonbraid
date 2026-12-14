@@ -4805,9 +4805,13 @@ that request in place.
 
 Scheduling observers share the same exact queue. In the exclusive
 handoff probe, three independent passes react to one holder's release.
-They see the same successor grant and send one notice. Replaying the
-previous release retains its original grant record, and the next
-eligible peer advances when the successor releases.
+They see the same successor grant and send one notice. An informal offer
+from an approved peer supplies no scheduling authority. Send a request to
+the coordinator and wait for its matching grant. During handoff, the
+trusted launcher returns `held` with reason `released` for the previous
+grant and leaves the successor in place. Replaying the previous release
+retains its original grant record. The next eligible peer advances when
+the successor releases.
 
 The pass commits the reservation before sending its notice. If delivery
 is uncertain, run the same pass again. It retries the held grant with

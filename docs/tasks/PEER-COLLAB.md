@@ -52106,6 +52106,37 @@ silently promoted.
             deliver its private offer in the coordinator thread, and verify
             the actual workload departure and release. Keep capacity holds
             intact and record any native wake gap under its existing owner.
+          - ID: `PEER-COLLAB.7.2.12.2.1`
+            Status: `done` — enforce the host-side repository write boundary.
+            Owner: engineering, REASONBRAID-REPAIR-2413 after clean `14645193b`.
+            Trigger: the director requires ReasonBraid processes to stay out
+              of peer checkouts. A native census found 20 writable absolute
+              handles across the live server, two coordinator jobs and the
+              mailbox worker. It found zero in sibling checkouts at that time.
+            Reproduction: the read-only peer fixture passed, but adding a
+              host-side write sandbox made the setuid `/bin/ps` invocation
+              fail with EPERM. Unprivileged native process inspection worked
+              and the exact database and socket write allowlist passed the
+              two-way sandbox probe.
+            Acceptance: apply the exact-file write restriction automatically
+              to the host broker before any queue or socket operation. Retain
+              fresh pressure, exact native group identity and release. Prove
+              both write denials in the actual launcher control.
+          - ID: `PEER-COLLAB.7.2.12.2.2`
+            Status: `active` — offer the confined broker to both peers.
+            Owner: engineering after the host-side enforcement commit.
+            Acceptance: deliver the verified revision in the existing threads
+              and follow each exact grant through departure and release.
+        - ID: `PEER-COLLAB.7.2.12.3`
+          Status: `pending` — verify and enforce the same boundary for older host entry points.
+          Owner: engineering, after the peer launch handoff.
+          Scope: the live census saw no writable handles in sibling checkouts.
+            The older operator launcher still accepts a trusted command and
+            scopes its working directory and stores without a write allowlist.
+            Inventory host-owned services and commands that can start work.
+            Exercise their normal entry points with a disposable peer fixture
+            and enforce repository-local writes where scope relies on the
+            caller. Preserve the supported peer-owned listener and action paths.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -59973,7 +60004,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.12.2` | `active` | Offer the verified peer launcher and observe exact live grant completion. |
+| 1 | `PEER-COLLAB.7.2.12.2.2` | `active` | Offer the confined peer launcher and observe exact live grant completion. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |
@@ -110320,3 +110351,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The native controls refused the wrong key and a new pressure hold before the workload could start. They kept the grant held when a live process group sent a false exit, observed exact deadline termination, and bounded an incomplete frame. Three further runs of the deadline case passed after fixing a simultaneous stop race. The original fixture tried to register a linked worktree during the commit hook. The replacement uses isolated Git metadata with the caller's Git environment stripped. `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the broker and peer commands, private launch offer, worktree ownership, deadline and uncertain departure in the mdBook. Keep the scope of the operator-local launcher and the rule requiring the coordinator's exact grant. Advance to the live peer offer.
 - Commit: REASONBRAID-REPAIR-2412 (leaf PEER-COLLAB.7.2.12.1).
+
+## Change record — PEER-COLLAB.7.2.12.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2413 | Confine host broker writes to the exact queue files and socket
+- Behavior: The macOS host broker installs a write policy before opening the queue or creating its socket. The exact database, its SQLite sidecars and the socket are its filesystem write destinations. It requires terminal or pipe output to avoid retaining write access through inherited log descriptors. Native process identity uses the unprivileged kernel interface.
+- Limits: The broker fails closed if write confinement is unavailable. The live census was a point-in-time check of the ReasonBraid server, both coordinator jobs and the owned mailbox worker. The peer rollout remains in `.7.2.12.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — A native `sandbox-exec` probe reproduced EPERM on the setuid `/bin/ps` invocation. The unprivileged `proc_pidinfo` lookup returned the process, parent, group and owner under confinement. Another probe wrote 20 bytes through a file descriptor opened before the sandbox was applied. The broker now refuses pre-opened file output. The live `lsof` census found 20 writable absolute handles and zero in sibling checkouts among four known ReasonBraid processes.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_peer_host_grant.py --fresh` passed eight native tests. The broker can open its queue for writing, refuses new writes to the peer worktree or beside the queue, and leaves an inherited peer log file empty.
+- [x] **NO REGRESSION** — All eight tests passed with Git's hook environment present. The peer command completes from its own worktree with writes to ReasonBraid denied. The dispatcher reconciliation releases the exact grant on schema 14. Pressure, deadline, process-group departure and long socket path checks passed. `git diff --check` passed.
+- [x] **LOCKSTEP** — Record the process ownership rule in the bootstrap and document the broker's allowed writes in the mdBook. Advance to the exact live peer offers.
+- Commit: REASONBRAID-REPAIR-2413 (leaf PEER-COLLAB.7.2.12.2.1).

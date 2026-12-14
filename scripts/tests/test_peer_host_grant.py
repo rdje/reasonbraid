@@ -218,3 +218,45 @@ class PeerHostGrantTest(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 broker.read_frame(first, cutoff=started + 0.1)
             self.assertLess(time.monotonic() - started, 2)
+
+    def test_broker_cannot_write_into_the_peer_or_outside_its_named_files(self):
+        self.admit()
+        script = """
+import os
+from pathlib import Path
+import sys
+sys.path.insert(0,sys.argv[1])
+import run_peer_host_grant as broker
+broker.confine_broker(sys.argv[2],sys.argv[3])
+db=os.open(Path(sys.argv[2]) / 'windows.sqlite3', os.O_WRONLY)
+os.close(db)
+for name in sys.argv[4:]:
+    try:
+        Path(name).write_text('unexpected write')
+    except PermissionError:
+        continue
+    raise SystemExit('write confinement allowed an unapproved path')
+"""
+        outside = self.storage / "unapproved-sibling"
+        result = subprocess.run(
+            [sys.executable, "-B", "-c", script, str(ROOT / "deploy"), self.relative,
+             str(self.socket.relative_to(ROOT)), str(self.log), str(outside)],
+            cwd=ROOT, text=True, capture_output=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.log.exists())
+        self.assertFalse(outside.exists())
+
+    def test_broker_refuses_a_preopened_output_file_in_the_peer_worktree(self):
+        self.admit()
+        with self.log.open("wb") as log:
+            result = subprocess.run(
+                [*ENTRYPOINT, "serve", "--state-dir", self.relative, self.grant, self.role,
+                 str(self.socket.relative_to(ROOT))],
+                cwd=ROOT, input=self.secret, text=True, stdout=log, stderr=subprocess.PIPE, timeout=5,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("terminal or pipe", result.stderr)
+        self.assertEqual(self.log.stat().st_size, 0)
+        self.assertFalse(self.socket.exists())
+        self.assert_unstarted()

@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager
+import ctypes
 import hashlib
 import hmac
 import json
@@ -14,7 +15,6 @@ import select
 import socket
 import sqlite3
 import stat
-import struct
 import subprocess
 import sys
 import time
@@ -24,7 +24,7 @@ from uuid import uuid4
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from coordinate_host import (PRESSURE_POLL_SECONDS, ROOT, STATE_DIRECTORY, change_grant,
+from coordinate_host import (DATABASE, PRESSURE_POLL_SECONDS, ROOT, SIDECARS, STATE_DIRECTORY, change_grant,
                              check_start, enrolled_role, identifier, native_boot_session,
                              native_memory, pin_queue_identity, queue_database,
                              record_completed_launch, requires_managed_custody)
@@ -104,30 +104,82 @@ def nonce(value):
     return value
 
 
-def identify_peer(connection):
-    if sys.platform == "darwin":
-        return connection.getsockopt(0, 2)  # SOL_LOCAL, LOCAL_PEERPID
-    if sys.platform == "linux":
-        credentials = connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
-        pid, uid, _ = struct.unpack("3i", credentials)
-        if uid == os.geteuid():
-            return pid
-    raise ValueError("Local peer credentials could not be verified.")
+class ProcessInfo(ctypes.Structure):
+    """The macOS SDK's proc_bsdshortinfo layout."""
+
+    _fields_ = [
+        ("pid", ctypes.c_uint32), ("parent", ctypes.c_uint32), ("group", ctypes.c_uint32),
+        ("status", ctypes.c_uint32), ("command", ctypes.c_char * 16),
+        ("flags", ctypes.c_uint32), ("uid", ctypes.c_uint32), ("user_fields", ctypes.c_uint32 * 6),
+    ]
 
 
 def verify_group(connection, group):
     if type(group) is not int or not 1 < group < 2**31:
         raise ValueError("Expected the peer's new process-group leader.")
-    peer = identify_peer(connection)
+    peer = connection.getsockopt(0, 2)  # SOL_LOCAL, LOCAL_PEERPID
     if peer <= 1 or group == peer:
         raise ValueError("Invalid peer process identity.")
-    observed = subprocess.run(
-        ["/bin/ps", "-p", str(group), "-o", "ppid=,uid="], check=True,
-        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=2,
-    )
-    if (observed.stdout.split() != [str(peer), str(os.geteuid())]
-            or os.getpgid(group) != group or os.getsid(group) != group):
+    proc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True).proc_pidinfo
+    proc.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_int]
+    proc.restype = ctypes.c_int
+    info = ProcessInfo()
+    size = ctypes.sizeof(info)
+    received = proc(group, 13, 0, ctypes.byref(info), size)  # PROC_PIDT_SHORTBSDINFO
+    if (received != size or (info.pid, info.parent, info.group, info.uid) != (group, peer, group, os.geteuid())
+            or os.getsid(group) != group):
         raise ValueError("The process group is outside the connected peer's custody.")
+
+
+def require_broker_outputs():
+    null = os.stat(os.devnull)
+    refused = []
+    for descriptor in (1, 2):
+        try:
+            metadata = os.fstat(descriptor)
+        except OSError:
+            refused.append(descriptor)
+            continue
+        if (not stat.S_ISFIFO(metadata.st_mode) and not stat.S_ISSOCK(metadata.st_mode)
+                and not os.isatty(descriptor) and not os.path.samestat(metadata, null)):
+            refused.append(descriptor)
+    if refused:
+        # A file opened before sandbox installation can retain write access.
+        with open(os.devnull, "wb") as sink:
+            for descriptor in refused:
+                os.dup2(sink.fileno(), descriptor)
+        raise ValueError("Use a terminal or pipe for broker output.")
+
+
+def confine_broker(state_dir, socket_path):
+    require_broker_outputs()
+    if sys.platform != "darwin":
+        raise ValueError("The peer launch broker requires macOS write confinement.")
+    queue = local_path(state_dir)
+    launch_socket = local_path(socket_path)
+    component(launch_socket.name)
+    queue_files = [queue / name for name in (DATABASE, *SIDECARS)]
+    with Directory.root() as root:
+        require_ignored_paths((ROOT, root), *queue_files, launch_socket)
+        with (root.walk(queue.relative_to(ROOT).as_posix(), private=True) as state,
+              root.walk(launch_socket.parent.relative_to(ROOT).as_posix(), private=True) as endpoint_dir):
+            if not state.still_named_by(root) or not endpoint_dir.still_named_by(root):
+                raise ValueError("The broker's writable paths changed.")
+            # Native meminfo writes its sample to the inherited output pipe.
+            paths = [*map(str, queue_files), str(launch_socket), "/dev/null", "/dev/stdout", "/dev/fd/1"]
+            rules = "".join(f"(allow file-write* (literal {json.dumps(path, ensure_ascii=False)}))"
+                            for path in paths)
+            profile = ("(version 1)(allow default)(deny file-write*)" + rules).encode()
+            sandbox = ctypes.CDLL("/usr/lib/libsandbox.1.dylib", use_errno=True)
+            sandbox.sandbox_init.argtypes = [ctypes.c_char_p, ctypes.c_uint64, ctypes.POINTER(ctypes.c_char_p)]
+            sandbox.sandbox_init.restype = ctypes.c_int
+            sandbox.sandbox_free_error.argtypes = [ctypes.c_char_p]
+            sandbox.sandbox_free_error.restype = None
+            error = ctypes.c_char_p()
+            if sandbox.sandbox_init(profile, 0, ctypes.byref(error)):
+                if error.value is not None:
+                    sandbox.sandbox_free_error(error)
+                raise ValueError("The host broker's write confinement could not be installed.")
 
 
 def socket_at(directory, name, operation):
@@ -240,6 +292,7 @@ def await_departure(args, connection, request, claim, group, verify):
 
 
 def serve(args, key):
+    confine_broker(args.state_dir, args.socket)
     with pin_queue_identity() as (verify, scope):
         with queue_database(args.state_dir, change=False, check_identity=verify) as db:
             expected_end = host_ready(db, args)["request"]["expected_end"]
@@ -368,6 +421,12 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "_gate":
         return exec_gated(int(argv[1]), argv[2:])
+    if argv and argv[0] == "serve":
+        try:
+            require_broker_outputs()
+        except ValueError as error:
+            print(str(error), file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     host = commands.add_parser("serve", help="Claim an exact peer grant from the coordinator checkout")

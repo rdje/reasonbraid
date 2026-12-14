@@ -4662,6 +4662,13 @@ The broker and the peer run on the same host and filesystem volume. The
 coordinator operator starts the broker for one current managed grant and
 the canonical role recorded for that grant. The peer starts its command
 from its own Git worktree. Only the broker changes the coordinator queue.
+On macOS the broker installs a write restriction before opening the queue.
+Its filesystem write destinations are the exact SQLite queue and sidecar
+files and the launch socket. Native memory measurement uses OS output
+streams. The broker reads process identity through the native API. The
+command and working directory stay with the peer runner.
+Use a terminal or pipe for broker output. This keeps pre-opened log files
+outside the broker's write access.
 
 After the coordinator issues the exact grant, create a private ignored
 directory for its socket and a new one-use key. Run these commands from

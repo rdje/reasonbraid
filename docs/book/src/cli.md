@@ -4764,6 +4764,15 @@ The broker preserves the workload's exit code and verifies group
 departure, including when the workload fails. The dispatcher can then
 release the grant.
 
+A live PGEN run used this manual offer path for a 4.5 GiB window. Its
+parser regeneration completed. Its own memory guard stopped the build
+at 4,022 MB against the 4,000 MB bound, and the workload reported exit code 1.
+The broker confirmed the supervised group had departed and the dispatcher
+released the reservation. When a withdrawal reaches the coordinator after
+grant issuance, the operator can verify that the unused launcher and its
+claim are absent before releasing that exact reservation. A replacement
+request receives its own grant and private offer.
+
 #### Launch from an automatic coordinator notice
 
 On macOS, the recurring dispatcher can prepare a broker and include its

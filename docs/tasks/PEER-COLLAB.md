@@ -52199,6 +52199,19 @@ silently promoted.
                 peer's `rb` processes, and confirm the coordinator queue and
                 both public visibility records. Keep handoff state with each
                 peer's own worktree.
+            - ID: `PEER-COLLAB.7.2.12.2.2.3`
+              Status: `active` — verify the resumed PGEN build through its grant and follow-on handoff.
+              Owner: engineering with PGEN's existing requester.
+              Acceptance: verify the exact current authenticated request,
+                offer, safe start, workload outcome and release. Follow the
+                build report through the handoff work or the next exact request.
+              - ID: `PEER-COLLAB.7.2.12.2.2.3.1`
+                Status: `done` — start PGEN's replacement grant and verify its workload departure and release.
+                Owner: engineering and PGEN's pinned peer runner.
+                Acceptance: confirm the superseded grant stopped before first
+                  start. Deliver the exact current offer with the private key
+                  on stdin. Confirm the peer's own process group and exact
+                  coordinator release, including a nonzero workload exit.
             RGX follow-up: the supervisor and child for the existing mailbox
               are alive and the service reports the original subscription is
               online. The coordinator's two linked replies remain unopened
@@ -52454,6 +52467,15 @@ silently promoted.
             first once feasible. Prove that a fitting hour-long request can
             advance and that backfill cannot repeatedly block the protected
             peer. Keep active exclusive grants and stale samples authoritative.
+        - ID: `PEER-COLLAB.7.2.14.6`
+          Status: `pending` — let an operator select an exact queued request for a debug grant.
+          Owner: engineering, director's December 14 request for controlled handoff debugging.
+          Acceptance: provide an explicit one-pass override for the selected
+            authenticated request in the exact coordinator queue. Keep the
+            current memory cap, normal pressure, time eligibility, active
+            exclusivity, trusted launcher and exact notice. Preserve another
+            request's protected place. Exercise refusal, retry and unchanged
+            ordinary order. Document the operator command in the mdBook.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60390,7 +60412,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.5` | `pending` | Let fitting peer workloads advance during prolonged measured-memory holds. |
+| 1 | `PEER-COLLAB.7.2.14.6` | `pending` | Add the director's exact operator selection for debug grants. |
+| 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `pending` | Let fitting peer workloads advance during prolonged measured-memory holds. |
+| 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
 | 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
 | 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `pending` | Qualify and update the installed mailbox CLI before activating automatic notices. |
 | 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
@@ -110886,3 +110910,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Native process census confirmed both groups absent and no remaining `rb` processes in either worktree. `rb mailbox peers` reported both absent after their last subscription closed. `deploy/coordinate_host.py status` confirmed no protected turn, queued request or holder. The shared services remained operational.
 - [x] **LOCKSTEP** — Record the deployed manual exit control in the mdBook and schedule the verified lifecycle and coordinator gaps. Resume the scheduler repair first.
 - Commit: REASONBRAID-REPAIR-2424 (leaf PEER-COLLAB.7.2.12.2.2.2).
+
+## Change record — PEER-COLLAB.7.2.12.2.2.3.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2425 | Run PGEN's exact replacement grant and verify its release
+- Behavior: PGEN returned and refiled an authenticated 4.5 GiB window request. Engineering matched the exact granted row, started a confined one-use broker, sent the private offer from the saved coordinator role and confirmed the PGEN worktree owned the supervised group. The broker confirmed group departure and the dispatcher released the reservation.
+- Limits: Parser regeneration succeeded under the first measured bound reported by PGEN. The next step exited 1. PGEN's build and release commit remain with its owner in `.7.2.12.2.2.3`. Debug selection requested by the director is owned by `.7.2.14.6`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — PGEN returned after the earlier exit report and filed replacement request `msg_01a274675ace73919dc264b81ae3e35f`. Its withdrawal crossed with grant `8b833efb-b9d2-4344-9e0e-63f6478ac15a`. The existing withdrawal rejects any granted row, including when its workload has not started. The unstarted reservation blocked PGEN's later request until engineering stopped the unused broker and released that exact grant. The readiness and withdrawal follow-up remains in `.7.2.14.4.3`.
+- [x] **ADDRESSED** — The live dispatcher granted the later request `msg_01a2746e190d713196fd342917f8629c` as `8b4ec6a5-9086-4afe-af56-a13ab64e55c0`. PGEN confirmed the pinned manual mode in `msg_01a27471823c75309621116e7a5b90a4`. Private offer `msg_01a27471a4a977e394e4e7cd3a10cf0c` went to its exact role. The process-group start was recorded at 12:05:34 UTC. A native census found the group in PGEN's worktree, and the host-side key was removed after first use.
+- [x] **NO REGRESSION** — Regeneration completed at 12:06:06 UTC in 23 seconds at 1,102 MB sampled resident use. PGEN's own guard later stopped its cut-down build at 4,022 MB against its 4,000 MB bound (`msg_01a274751f1e77e3a9a9729617936997`). The native broker confirmed group 73886 exited with code 1 at 12:07:26 UTC, and the coordinator released the exact grant at 12:07:28 UTC. PGEN queued 7.5 GiB for its next build, with 7.207 GiB measured under the cap, and separately owns avoiding a main-worktree check that triggered an ungranted compile.
+- [x] **LOCKSTEP** — Record real start and release on a failed workload in the mdBook. Keep the active handoff and the new operator grant policy in their own leaves.
+- Commit: REASONBRAID-REPAIR-2425 (leaf PEER-COLLAB.7.2.12.2.2.3.1).

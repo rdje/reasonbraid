@@ -79,6 +79,7 @@ class ManagedWindow:
 
 @dataclass(frozen=True)
 class ManagedCleanup:
+    receipt_binding: dict[str, str]
     confirm: Callable[[], None]
     bind_workspace: Callable[[Path], None]
 
@@ -139,7 +140,8 @@ def track_managed_cleanup(window: ManagedWindow | None):
                                        scope, path.relative_to(ROOT).as_posix())
 
         update(finished=False)
-        yield ManagedCleanup(confirm, bind_workspace)
+        binding = {"grant_id": custody["grant_id"], "claim_id": custody["claim_id"], "cleanup_id": cleanup_id}
+        yield ManagedCleanup(binding, confirm, bind_workspace)
 
 
 def group_exists(pid: int) -> bool:
@@ -431,7 +433,7 @@ END
         self.record()
         print(f"pg-tests: owned cluster {self.relative}; database {self.database}; port {self.port}", flush=True)
 
-    def finish(self, success: bool, *, confirm_cleanup: Callable[[], None] | None = None):
+    def finish(self, success: bool, *, managed_cleanup: ManagedCleanup | None = None):
         try:
             if self.process:
                 stop_group(self.process, postgres=True)
@@ -447,9 +449,11 @@ END
             if self.log:
                 self.log.close()
         self.receipt["state"] = "stopped"
+        if managed_cleanup is not None:
+            self.receipt["managed_shutdown"] = managed_cleanup.receipt_binding
         self.record()
-        if confirm_cleanup is not None:
-            confirm_cleanup()
+        if managed_cleanup is not None:
+            managed_cleanup.confirm()
         if success:
             shutil.rmtree(self.path)
             if self.path.exists():
@@ -569,14 +573,14 @@ def main() -> int:
         try:
             # Repeated terminal signals must not interrupt proof of shutdown.
             with uninterrupted_cleanup():
-                confirmation = cleanup.confirm if cleanup is not None and cleanup_verified else None
+                confirmation = cleanup if cleanup_verified else None
                 try:
                     if cluster and confirmation is None:
                         cluster.finish(succeeded)
                     elif cluster:
-                        cluster.finish(succeeded, confirm_cleanup=confirmation)
+                        cluster.finish(succeeded, managed_cleanup=confirmation)
                     elif confirmation is not None:
-                        confirmation()
+                        confirmation.confirm()
                 except (OSError, RunnerError) as error:
                     retained = f"; retain {cluster.relative}" if cluster else ""
                     print(f"pg-tests: cleanup failed: {error}{retained}", file=sys.stderr)

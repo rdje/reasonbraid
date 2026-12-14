@@ -398,8 +398,10 @@ device and inode before database startup. The macOS control verified those
 facts through the exact grant's status. On Linux the runner reads the kernel's
 boot-relative start time for its own process. [Linux process status manual](https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html).
 
-The hosted queue uses schema 12 while recovery of abandoned obligations is
-being qualified under `PEER-COLLAB.7.2.10.1.3`.
+The focused native control also verified recovery from the exact stopped
+receipt after the runner could no longer publish its confirmation. The
+hosted queue uses schema 12 while live adoption is prepared under
+`PEER-COLLAB.7.2.10.1.4`.
 
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same

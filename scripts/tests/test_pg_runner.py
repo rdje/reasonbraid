@@ -135,6 +135,51 @@ class PgRunnerTests(unittest.TestCase):
                 self.assertIsNone(obligation["workspace"])
             cleanup.confirm()
 
+    def test_recovery_holds_missing_wrong_or_running_receipts(self):
+        queue, grant, claim, ambient = self.managed_launch("stopped-proof")
+        window = runner.managed_window(ambient)
+        fixtures = runner.local_directory(runner.ROOT, "target/pg-tests")
+        with (tempfile.TemporaryDirectory(prefix="run-", dir=fixtures) as directory,
+              runner.track_managed_cleanup(window) as cleanup,
+              coordinator.pin_queue_identity() as (verify, scope),
+              patch.object(coordinator, "process_absent", return_value=True)):
+            path = Path(directory)
+            cleanup.bind_workspace(path)
+            receipt = path / "runner.json"
+            stopped = {"state": "stopped", "workspace": path.relative_to(runner.ROOT).as_posix(),
+                       "managed_shutdown": cleanup.receipt_binding}
+
+            def recover():
+                with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
+                    result = coordinator.recover_launch(db, grant["grant_id"], scope, lambda: "fixture", time.time)
+                    if result["decision"] == "held":
+                        self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 1)
+                    return result
+
+            self.assertEqual(recover()["reason"], "cleanup_unconfirmed")
+            for value in (
+                {**stopped, "state": "shutdown-unverified"},
+                {**stopped, "managed_shutdown": {**cleanup.receipt_binding, "cleanup_id": str(uuid4())}},
+                {**stopped, "workspace": "target/pg-tests/run-other"},
+            ):
+                receipt.write_text(json.dumps(value))
+                receipt.chmod(0o600)
+                self.assertEqual(recover()["reason"], "cleanup_unconfirmed")
+
+            receipt.write_text(json.dumps(stopped))
+            with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
+                workspace = coordinator.describe_cleanup_obligations(db, claim)[0]["workspace"]
+                db.execute("UPDATE launch_cleanup SET workspace = ? WHERE claim_id = ?",
+                           (json.dumps({**workspace, "inode": "0"}), claim))
+            self.assertEqual(recover()["reason"], "cleanup_unconfirmed")
+            with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
+                db.execute("UPDATE launch_cleanup SET workspace = ? WHERE claim_id = ?", (json.dumps(workspace), claim))
+            with patch.object(coordinator, "process_absent", side_effect=[True, True, False]):
+                self.assertEqual(recover()["reason"], "cleanup_unconfirmed")
+            result = recover()
+            self.assertEqual(result["decision"], "recovered")
+            self.assertTrue(recover()["replayed"])
+
     def test_linux_runner_identity_reads_start_ticks_after_the_process_name(self):
         pid = os.getpid()
         fields = " ".join(["S", *(["0"] * 18), "4242", "1"])
@@ -156,11 +201,11 @@ class PgRunnerTests(unittest.TestCase):
                     with coordinator.queue_database(queue, change=False) as db:
                         self.assertEqual(coordinator.pending_launch_cleanup(db, claim), 1)
 
-                def finish(_success, *, confirm_cleanup):
+                def finish(_success, *, managed_cleanup):
                     check_registered()
                     if outcome == "process-failure":
                         raise runner.ShutdownUnverified("fixture has unconfirmed shutdown")
-                    confirm_cleanup()
+                    managed_cleanup.confirm()
                     if outcome == "file-failure":
                         raise OSError("fixture files could not be removed")
 

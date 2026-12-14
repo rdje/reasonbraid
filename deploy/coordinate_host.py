@@ -839,25 +839,31 @@ def update_launch_cleanup(db, grant_id, claim_id, cleanup_id, scope, *, finished
         db.execute("INSERT INTO launch_cleanup (claim_id, cleanup_id, runner) VALUES (?, ?, ?)", (*binding, owner))
 
 
+@contextmanager
+def cleanup_fixture(workspace):
+    path = local_path(workspace)
+    if path.parent != ROOT / "target" / "pg-tests" or not path.name.startswith("run-"):
+        raise ValueError("Cleanup requires the runner's exact PostgreSQL fixture directory.")
+    with Directory.root() as root, root.walk(workspace, private=True) as directory:
+        require_named_worktree(ROOT, root)
+        metadata = directory.check()
+        yield directory, {"path": directory.relative, "device": str(metadata.st_dev),
+                          "inode": str(metadata.st_ino)}
+        if not directory.still_named_by(root):
+            raise ValueError("The recorded PostgreSQL fixture directory changed.")
+
+
 def bind_cleanup_workspace(db, grant_id, claim_id, cleanup_id, scope, workspace):
     recovery = require_cleanup_launch(db, grant_id, claim_id, scope)
     if not supports_cleanup_identity(db):
         return
-    path = local_path(workspace)
-    if path.parent != ROOT / "target" / "pg-tests" or not path.name.startswith("run-"):
-        raise ValueError("Cleanup requires the runner's exact PostgreSQL fixture directory.")
     owner = current_runner_identity(recovery["boot_session"])
-    with Directory.root() as root, root.walk(workspace, private=True) as directory:
-        require_named_worktree(ROOT, root)
-        metadata = directory.check()
-        fixture = json.dumps({"path": directory.relative, "device": str(metadata.st_dev),
-                              "inode": str(metadata.st_ino)})
+    with cleanup_fixture(workspace) as (_, identity):
+        fixture = json.dumps(identity)
         if db.execute("UPDATE launch_cleanup SET workspace = ? WHERE claim_id = ? AND cleanup_id = ? "
                       "AND runner = ? AND (workspace IS NULL OR workspace = ?)",
                       (fixture, claim_id, cleanup_id, owner, fixture)).rowcount != 1:
             raise ValueError("The runner's exact cleanup workspace changed.")
-        if not directory.still_named_by(root):
-            raise ValueError("The recorded PostgreSQL fixture directory changed.")
 
 
 def describe_cleanup_obligations(db, claim_id):
@@ -866,6 +872,38 @@ def describe_cleanup_obligations(db, claim_id):
              "workspace": json.loads(row["workspace"]) if row["workspace"] is not None else None}
             for row in db.execute("SELECT cleanup_id, runner, workspace FROM launch_cleanup "
                                   "WHERE claim_id = ? ORDER BY cleanup_id", (claim_id,))]
+
+
+def stopped_cleanup_receipt(obligation, grant_id, claim_id, boot):
+    runner, fixture = obligation["runner"], obligation["workspace"]
+    if (type(runner) is not dict or type(fixture) is not dict or runner.get("boot_session") != boot
+            or type(runner.get("pid")) is not int or runner["pid"] <= 0):
+        return False
+    binding = {"grant_id": grant_id, "claim_id": claim_id, "cleanup_id": obligation["cleanup_id"]}
+    try:
+        if not process_absent(os.kill, runner["pid"]):
+            return False
+        with cleanup_fixture(fixture["path"]) as (directory, observed):
+            if fixture != observed:
+                return False
+            receipt = json.loads(directory.read_file("runner.json", maximum=16384))
+            return (type(receipt) is dict and receipt.get("state") == "stopped"
+                    and receipt.get("workspace") == fixture["path"] and receipt.get("managed_shutdown") == binding)
+    except (OSError, KeyError, ValueError, OverflowError):
+        return False
+
+
+def recover_stopped_cleanup(db, grant_id, claim_id, boot):
+    if not supports_cleanup_identity(db):
+        return False
+    try:
+        obligations = describe_cleanup_obligations(db, claim_id)
+    except (TypeError, ValueError):
+        return False
+    if not all(stopped_cleanup_receipt(item, grant_id, claim_id, boot) for item in obligations):
+        return False
+    db.execute("DELETE FROM launch_cleanup WHERE claim_id = ?", (claim_id,))
+    return True
 
 
 def clear_claim(db, grant_id, claim_id):
@@ -937,8 +975,6 @@ def recover_launch(db, grant_id, scope, read_boot, clock):
         return {**held, "reason": "boot_unavailable"}
     if recovery["boot_session"] != boot:
         return {**held, "reason": "boot_changed"}
-    if pending_launch_cleanup(db, claim["claim_id"]):
-        return {**held, "reason": "cleanup_unconfirmed"}
     group = claim["observed_pid"]  # The trusted launcher starts a new session with this group leader.
     try:
         if not process_absent(os.kill, recovery["launcher_pid"]):
@@ -947,10 +983,13 @@ def recover_launch(db, grant_id, scope, read_boot, clock):
             return {**held, "reason": "workload_group_present"}
     except (OSError, OverflowError):
         return {**held, "reason": "process_evidence_unavailable"}
+    claim_id = claim["claim_id"]
+    if pending_launch_cleanup(db, claim_id) and not recover_stopped_cleanup(db, grant_id, claim_id, boot):
+        return {**held, "reason": "cleanup_unconfirmed"}
     recovered_at = max(int(clock()), request["started_at"], claim["claimed_at"])
     db.execute("UPDATE launch_recovery SET workload_pgid = ?, recovered_at = ? WHERE claim_id = ?",
-               (group, recovered_at, claim["claim_id"]))
-    clear_claim(db, grant_id, claim["claim_id"])
+               (group, recovered_at, claim_id))
+    clear_claim(db, grant_id, claim_id)
     return {**result, "replayed": False, "recovery": describe_recovery(launch_recovery(db, grant_id))}
 
 

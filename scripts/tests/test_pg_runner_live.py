@@ -24,6 +24,14 @@ from guard_startup_diagnostic import Memory
 import run_host_grant as launcher
 
 
+def fixture_memory():
+    return Memory(1000, 300, "fixture", pressure_level=1)
+
+
+def fixture_boot():
+    return "fixture"
+
+
 class LivePgRunnerTests(unittest.TestCase):
     def setUp(self):
         parent = runner.local_directory(runner.ROOT, "target/pg-runner-live-controls")
@@ -106,27 +114,24 @@ class LivePgRunnerTests(unittest.TestCase):
         self.assertEqual(json.loads((cluster.path / "runner.json").read_text())["state"], "stopped")
         self.assertIn("database system is shut down", (cluster.path / "postgres.log").read_text())
 
-    def test_managed_launcher_waits_for_real_postgresql_cleanup_confirmation(self):
+    def managed_queue(self):
         path = Path(tempfile.mkdtemp(prefix="coordinator-", dir=self.root.parent))
         queue = str(path.relative_to(runner.ROOT))
         request = SimpleNamespace(request_id=str(uuid4()), role=f"rol_{uuid4()}",
                                   duration_seconds=180, peak_bytes=10, earliest=0,
                                   pausable=False, shared=True)
 
-        def read_memory():
-            return Memory(1000, 300, "fixture", pressure_level=1)
-
-        def read_boot():
-            return "fixture"
-
         now = int(time.time())
         with coordinator.queue_database(queue, change=True, create=True, enable_launch_cleanup=True) as db:
             coordinator.submit(db, request, now)
-            grant = coordinator.grant(db, 86, now, read_memory, time.time, managed_execution=True)["request"]
-            memory = coordinator.sample_host_memory(read_memory, now, time.time)
+            grant = coordinator.grant(db, 86, now, fixture_memory, time.time, managed_execution=True)["request"]
+            memory = coordinator.sample_host_memory(fixture_memory, now, time.time)
             report = coordinator.describe_pressure(db, 86, now, memory)
-            coordinator.record_pressure(db, report, now, read_boot, time.monotonic_ns, time.time)
+            coordinator.record_pressure(db, report, now, fixture_boot, time.monotonic_ns, time.time)
+        return path, queue, grant
 
+    def test_managed_launcher_waits_for_real_postgresql_cleanup_confirmation(self):
+        path, queue, grant = self.managed_queue()
         # Use the normal runner and cluster lifecycle with one small test body.
         # The body can run only after the owned cluster has become ready.
         child = """
@@ -156,7 +161,9 @@ with coordinator.queue_database(custody['state_dir'], change=False) as db:
 remove = runner.shutil.rmtree
 def remove_after_confirmation(path):
     custody = json.loads(os.environ['REASONBRAID_MANAGED_HOST_WINDOW'])['cleanup']
-    assert json.loads((path / 'runner.json').read_text())['state'] == 'stopped'
+    receipt = json.loads((path / 'runner.json').read_text())
+    assert receipt['state'] == 'stopped'
+    assert receipt['managed_shutdown']['claim_id'] == custody['claim_id']
     with coordinator.queue_database(custody['state_dir'], change=False) as db:
         assert coordinator.pending_launch_cleanup(db, custody['claim_id']) == 0
     remove(path)
@@ -166,15 +173,64 @@ sys.argv[:] = ['run_pg_tests.py', 'node_channel']
 raise SystemExit(runner.main())
 """
         outcome = launcher.run(queue, grant["grant_id"], [sys.executable, "-B", "-c", child],
-                               read_memory, read_boot, time.monotonic_ns, time.time)
+                               fixture_memory, fixture_boot, time.monotonic_ns, time.time)
         self.assertEqual(outcome["decision"], "completed", outcome)
         self.assertEqual(outcome["departure"]["exit_code"], 0)
         with coordinator.queue_database(queue, change=True) as db:
-            saved = coordinator.status(db, request.request_id, int(time.time()))
+            saved = coordinator.status(db, grant["request_id"], int(time.time()))
             self.assertNotIn("managed_launch", saved)
             self.assertEqual(saved["launch_recovery"], outcome["departure"])
             release = coordinator.change_grant(db, "release", grant["grant_id"], int(time.time()))
             self.assertEqual(release["request"]["state"], "released")
+        shutil.rmtree(path)
+
+    def test_detached_launcher_recovers_the_stopped_native_runner_receipt(self):
+        path, queue, grant = self.managed_queue()
+        child = """
+import sys
+sys.path.insert(0, 'scripts/tests')
+from test_pg_runner_live import coordinator, runner
+update = coordinator.update_launch_cleanup
+def pause_confirmation(*args, finished=False):
+    if finished:
+        raise OSError('fixture queue confirmation is unavailable')
+    return update(*args, finished=finished)
+coordinator.update_launch_cleanup = pause_confirmation
+runner.cargo_command = lambda _: ['/usr/bin/true']
+sys.argv[:] = ['run_pg_tests.py', 'node_channel']
+raise SystemExit(runner.main())
+"""
+        launch = """
+import json, sys, time
+sys.path.insert(0, 'scripts/tests')
+from test_pg_runner_live import fixture_boot, fixture_memory, launcher
+queue, grant, child = sys.argv[1:]
+result = launcher.run(queue, grant, [sys.executable, '-B', '-c', child],
+                      fixture_memory, fixture_boot, time.monotonic_ns, time.time)
+print(json.dumps(result))
+"""
+        launched = subprocess.run([sys.executable, "-B", "-c", launch, queue, grant["grant_id"], child],
+                                  cwd=runner.ROOT, env=self.env, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True, timeout=225, check=True)
+        outcome = json.loads(launched.stdout)
+        self.assertEqual(outcome["decision"], "held", launched.stderr)
+        self.assertEqual(outcome["reason"], "cleanup_unconfirmed")
+        self.assertEqual(outcome["exit_code"], 1)
+        with coordinator.pin_queue_identity() as (verify, scope):
+            with coordinator.queue_database(queue, change=True, check_identity=verify) as db:
+                saved = coordinator.status(db, grant["request_id"], int(time.time()))["managed_launch"]
+                obligation, = saved["cleanup_obligations"]
+                self.assertEqual(saved["pending_cleanup"], 1)
+                fixture = runner.ROOT / obligation["workspace"]["path"]
+                receipt = json.loads((fixture / "runner.json").read_text())
+                self.assertEqual(receipt["state"], "stopped")
+                self.assertTrue(coordinator.process_absent(os.kill, receipt["postgres_pid"]))
+                recovered = coordinator.recover_launch(db, grant["grant_id"], scope, fixture_boot, time.time)
+                self.assertEqual(recovered["decision"], "recovered", recovered)
+                self.assertIsNone(recovered["recovery"]["exit_code"])
+                released = coordinator.change_grant(db, "release", grant["grant_id"], int(time.time()))
+                self.assertEqual(released["request"]["state"], "released")
+        shutil.rmtree(fixture)
         shutil.rmtree(path)
 
     def test_server_change_before_creation_does_not_mutate_the_other_cluster(self):

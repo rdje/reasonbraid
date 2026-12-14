@@ -51910,7 +51910,7 @@ silently promoted.
               real managed launch on a disposable upgraded queue. A read-only
               check confirmed the deployed queue remains on schema 12.
           - ID: `PEER-COLLAB.7.2.10.1.3`
-            Status: `active` — recover a cleanup obligation abandoned by its runner.
+            Status: `done` — recover a cleanup obligation with a verified stopped receipt.
             Owner: engineering, managed PostgreSQL cleanup recovery.
             Acceptance: retain enough exact process and store identity to
               prove which detached children belonged to a vanished runner.
@@ -51947,13 +51947,36 @@ silently promoted.
                 read the exact runner identity and workspace inode from its
                 grant, and legacy obligations kept their original pending state.
             - ID: `PEER-COLLAB.7.2.10.1.3.3`
-              Status: `pending` — recover an abandoned grant from its exact stopped receipt.
-              Owner: engineering, managed PostgreSQL cleanup recovery.
+              Status: `done` — recover an abandoned grant from its exact stopped receipt.
+              Owner: engineering, REASONBRAID-REPAIR-2402 after clean `5ee932df6`.
               Acceptance: bind the fixture's stopped receipt to its exact
                 coordinator obligation. Allow recovery after the runner has
                 departed and the original workspace and receipt verify. Keep
                 unproven, replaced or missing receipts held. Test interrupted
                 publication and ordinary cleanup on a disposable queue.
+              Documentation correction: fixture removal can fail partway.
+                The previous slice proved the queue confirmation survives
+                that failure. It did not establish that every fixture file
+                is still present after a partial removal.
+              Verification: all 53 runner controls passed. A native fixture
+                left a stopped receipt after a simulated confirmation error.
+                The separate launcher departed and the exact recovery and
+                release succeeded. Missing or changed evidence stayed held.
+          - ID: `PEER-COLLAB.7.2.10.1.4`
+            Status: `pending` — qualify deliberate adoption of the cleanup ledger on the live coordinator.
+            Owner: engineering, coordinator queue adoption.
+            Acceptance: verify the current native dispatcher and pressure
+              monitor can use the upgraded ledger while retaining the same
+              queue, mailbox bindings, grants and authorizations. Keep normal
+              grants available through the verified rollout sequence. Qualify
+              the migration and recovery before upgrading the live queue.
+            - ID: `PEER-COLLAB.7.2.10.1.4.1`
+              Status: `pending` — offer an explicit migration for an idle coordinator queue.
+              Owner: engineering, coordinator queue adoption.
+              Acceptance: verify the exact named queue and require no held
+                grants before applying the additive schema. Preserve history
+                and allow an exact retry. Prove refusal and upgrade on isolated
+                queues through the operator command before any production change.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -109924,7 +109947,7 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 ## Change record — PEER-COLLAB.7.2.10.1.3.1
 
 - Change record: 2026-12-14 | REASONBRAID-REPAIR-2400 | Confirm managed PostgreSQL shutdown before fixture removal
-- Behavior: After it verifies child shutdown and records the stopped cluster, the managed runner confirms the exact cleanup obligation before removing fixture files. A file removal error still fails the test run and preserves its workspace evidence. It leaves the coordinator's proven process cleanup recorded.
+- Behavior: After it verifies child shutdown and records the stopped cluster, the managed runner confirms the exact cleanup obligation before removing fixture files. A file removal error still fails the test run. It leaves the coordinator's proven process cleanup recorded.
 - Limits: This qualifies the managed cleanup order on a disposable queue. Abrupt loss before verified process shutdown remains under `PEER-COLLAB.7.2.10.1.3`. The live queue has no upgrade in this slice.
 - Documentation: current
 - [x] **ROOT CAUSE / SCOPE** — The initial runner confirmed the queue after its successful fixture deletion. An interruption between deletion and confirmation could leave an open obligation without the runner's stopped receipt. A native census also verified that PostgreSQL backends have distinct session IDs, so a postmaster session lookup cannot replace the runner's proof.
@@ -109944,3 +109967,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The controls cover a mismatched runner, a changed workspace, confirmation before fixture removal, preservation of a schema 13 obligation and Linux start-time parsing. The coordinator released the exact outer test grant before expiry.
 - [x] **LOCKSTEP** — Document the exact-grant status shape, the observed platform evidence and the remaining recovery and rollout scope.
 - Commit: REASONBRAID-REPAIR-2401 (leaf PEER-COLLAB.7.2.10.1.3.2).
+
+## Change record — PEER-COLLAB.7.2.10.1.3.3
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2402 | Recover a managed grant from its exact stopped receipt
+- Behavior: The managed runner writes the exact grant, launch claim and cleanup obligation into its stopped receipt after proving process shutdown. On the recorded boot, `recover-launch` verifies the original private workspace and receipt after the launcher, its group and the runner have departed. It reconciles the claim only when every obligation has matching proof. The operator can then release the exact reservation.
+- Limits: This is isolated schema 14 verification. A missing, changed or unproven receipt keeps the reservation held, including loss before the runner records stopped state. Production adoption remains under `PEER-COLLAB.7.2.10.1.4`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The queue retained a grant after a runner could no longer publish its cleanup confirmation. A stopped receipt in the exact original fixture provides independent recovery evidence for that case. The recovery path observes process presence and performs no termination.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p "test_pg_runner*.py" -v` returned exit code 0 with all 53 controls passing. The native fixture withheld confirmation after clean PostgreSQL shutdown. After the exact launcher departed, recovery used the bound receipt and the operator release succeeded.
+- [x] **NO REGRESSION** — The controls cover missing or wrong receipts, unverified shutdown, a running original runner, a mismatched workspace inode, an exact recovery retry, and ordinary confirmed cleanup. The coordinator released the outer test grant before expiry.
+- [x] **LOCKSTEP** — Document the exact stopped-receipt recovery and the scope of the separate live adoption task. Correct the earlier artifact preservation wording to the observed queue confirmation.
+- Commit: REASONBRAID-REPAIR-2402 (leaf PEER-COLLAB.7.2.10.1.3.3).

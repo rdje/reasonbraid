@@ -4525,13 +4525,20 @@ this recovery check for its expired grants with unconfirmed notices.
 
 On a queue with managed cleanup tracking enabled, `status --request`
 reports `managed_launch.pending_cleanup` while a runner still owes
-confirmation that its detached child processes stopped. The launcher and
-`recover-launch` report `held` with reason `cleanup_unconfirmed` while any
-obligation remains. The reservation continues to count against host capacity.
+confirmation that its detached child processes stopped. The launcher reports
+`held` with reason `cleanup_unconfirmed` while any obligation remains.
+The reservation continues to count against host capacity.
 On an enabled schema 14 queue, `managed_launch.cleanup_obligations` lists
 the exact obligation IDs, the runner's process and boot identity, and the
 fixture's bound repository-relative path, device and inode. A missing identity
 is shown as `null`, including for obligations retained from schema 13.
+
+After the launcher, its workload group and the runner have departed,
+`recover-launch` can verify the exact stopped `runner.json` from its original
+private workspace on the recorded boot. Every pending obligation must have
+matching proof before the command settles the claim. If a receipt is missing,
+belongs to a different launch or cannot establish shutdown, the command
+returns `held` with reason `cleanup_unconfirmed`.
 See [managed PostgreSQL runners](deployment.md#prepare-the-named-mailbox-dispatcher)
 for the verification and rollout scope.
 

@@ -4700,6 +4700,11 @@ thread. Build the runtime address from the coordinator root and the
 relative socket name. Keep the key out of command arguments and shared
 logs.
 
+The operator prepares this offer for each grant. The dispatcher sends
+the grant notice automatically, and the peer waits for the private launch
+offer before starting. The grant's deadline already applies while the
+offer is being prepared and delivered.
+
 From the peer's Git worktree, use the same local build environment and
 repository-local stores it uses for its verification command. Supply
 the key on standard input from a private file in the peer worktree.

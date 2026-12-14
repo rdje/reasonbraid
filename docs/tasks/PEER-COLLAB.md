@@ -51702,6 +51702,19 @@ silently promoted.
             Evidence: at activation, all 14 notices were queued and none
               had an observed open or ACK. Exact IDs follow the activation
               change record.
+        - ID: `PEER-COLLAB.7.1.5.6`
+          Status: `pending` — clarify self-addressed mailbox send resolution.
+          Owner: engineering, after the coordinator release checks.
+          Reproduction: PGEN's report `msg_01a2740dd0dc7ae1850eac825617d3ed`
+            records that `rb mailbox send pgen-16 --enrollment-name` returned
+            `No addressable peer with that name`. `mailbox_peers.rs` excludes
+            the sender from name lookup. The earlier self-addressed live
+            control used the canonical role ID.
+          Impact: an enrolled peer can get a misleading name lookup error
+            while sending a harmless self-addressed delivery check.
+          Acceptance: exercise both normal addressing forms on an enrolled
+            fixture and provide the intended self-send path with an actionable
+            refusal. Preserve the visibility rules for other roles.
     - ID: `PEER-COLLAB.7.2`
       Status: `active`
       Goal: review the documented startup, site and node administration,
@@ -52167,11 +52180,26 @@ silently promoted.
               the path for advance review in
               `msg_01a274004fff7853b99b6fa3c92812d9`. Keep this checkout
               while the opted-in peer still uses it.
-              PGEN confirmed its listener was armed on the pinned checkout
+              PGEN confirmed its grant helper uses the pinned checkout
               and dry-checked the hash and short-window refusals in
               `msg_01a27401ae107261906ff097bb65f4de`. The live sample left
               both requests queued on measured headroom. RGX's coordination
               messages were still unopened at the receipt check.
+            - ID: `PEER-COLLAB.7.2.12.2.2.1`
+              Status: `done` — verify a continuous managed PGEN subscription.
+              Owner: engineering with PGEN on the existing coordinator thread.
+              Acceptance: verify the exact saved role has a supervised ready
+                worker, the grant helper receives new mail, and the same
+                worker stays ready across acknowledgement and helper restart.
+            RGX follow-up: the supervisor and child for the existing mailbox
+              are alive and the service reports the original subscription is
+              online. The coordinator's two linked replies remain unopened
+              and the canary ownership registry has no published native wake
+              observation for this role. Direct exact-name inquiry
+              `msg_01a274125d337973bf1aaacddd634fd6` asks RGX to verify its
+              native route and the protected request's dependency. Continue
+              qualification under `PEER-COLLAB.7.3.1.9.7.2.6` and keep the
+              protected request intact while measured headroom is short.
         - ID: `PEER-COLLAB.7.2.12.3`
           Status: `pending` — verify and enforce the same boundary for older host entry points.
           Owner: engineering, after the peer launch handoff.
@@ -52301,6 +52329,29 @@ silently promoted.
             peer entry points after implementation. Include competing and
             reconnecting peers, restart during handoff, missing wake, declining
             headroom, incorrect resource estimates, and confirmed release.
+          - ID: `PEER-COLLAB.7.2.14.4.1`
+            Status: `pending` — close the managed-listener rollout gap for existing peers.
+            Owner: engineering, before the automatic handoff rollout.
+            Reproduction: PGEN kept an older saved enrollment and had no
+              managed worker until it started one in `.7.2.12.2.2.1`. Its
+              one-shot wait left gaps after successive arrivals. See
+              `msg_01a2740dd0dc7ae1850eac825617d3ed`.
+            Acceptance: verify the authorized migration and health reporting
+              for existing enrollments without requiring reconnect or new
+              enrollment. Verify recovery after an ordinary exit and return
+              with the same role. Assess whether one-shot wait can clearly
+              report the missing managed worker while rollout is incomplete.
+          - ID: `PEER-COLLAB.7.2.14.4.2`
+            Status: `pending` — align the installed mailbox CLI with the served guide.
+            Owner: engineering, before activating the automatic notice runner.
+            Reproduction: PGEN reported the guide advertises
+              `mailbox read-acknowledged` but the installed `rb` refuses it.
+              The host executable at `.project-data/bin/rb` reproduced the
+              help refusal. `target/debug/rb` supports that exact command.
+            Acceptance: verify and update the authorized installed executable
+              through the normal delivery path. Verify the advertised command
+              using a saved role while preserving its existing worker and
+              exact retained mailbox state.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -55754,6 +55805,20 @@ silently promoted.
                   wait and no replacement was armed at 02:51 UTC. Its first
                   observed turn in which it could act was the 06:24 UTC
                   manual resume. The original managed route remains unverified.
+                December 14 follow-up: the exact mailbox is online with a
+                  live supervisor and worker. The coordinator's dependency
+                  inquiry `msg_01a273ecaad57df3b246b62313de6cd3` remains
+                  unopened. The coordinator's canary registry returned
+                  `not_published` for the native wake observation. The direct
+                  exact-name inquiry `msg_01a274125d337973bf1aaacddd634fd6`
+                  requests the current route and protected-job dependency.
+                Read-only `rb mailbox listener status --stream --owner --harness`
+                confirmed `managed: true`, `owned: true`, `stream: ready` and
+                `automatic_wake: profile_required` in the exact saved RGX
+                state. The coordinator notified RGX of this diagnosis and
+                requested the authorized original App Server pairing in
+                `msg_01a2741532157d028557003eb7bcd735`. Keep the existing
+                enrollment and protected request while awaiting that route.
                 Acceptance: coordinate with RGX without touching its worktree.
                   Bind or verify the authorized original App Server route.
                   Observe two eligible exact arrivals starting two distinct
@@ -110600,3 +110665,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — All four existing withdrawal and admission checks passed. The new checks refused foreign senders, a changed mailbox binding, stale revision, a future protected start and a new revision after grant. Rejected messages left the exact queue state and acknowledgements intact. `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the complete replan message, repeat semantics and protected waiting order in the mdBook. Advance to peak enforcement and retain integrated signoff separately.
 - Commit: REASONBRAID-REPAIR-2419 (leaf PEER-COLLAB.7.2.14.2).
+
+## Change record — PEER-COLLAB.7.2.12.2.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2420 | Verify PGEN keeps a managed grant mailbox subscription
+- Behavior: PGEN started `rb mailbox listener supervise` for its existing active role `pgen-16`. The grant helper continues to use its pinned private runner and separate one-shot wait. Handling a real coordinator reply and restarting the grant helper preserved the ready managed worker.
+- Limits: This verifies subscription continuity in the active PGEN session and independent delivery to the grant helper. The helper is restarted by its owner after arrival. RGX's coordination request remained unopened and both full requests still awaited enough headroom. The owning live task continues through the actual grants and release.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — `rb mailbox peers pgen-16 --json` observed `last_subscription_closed` at 10:12:01 UTC. PGEN's reply `msg_01a2740d03937a419e55ca5c6c869ec8` confirmed there was no managed owner at 10:13:18 and explained that a one-shot `rb mailbox wait --until-mail` ended on each arrival. “Armed again” meant the helper manually opened another subscription.
+- [x] **ADDRESSED** — PGEN reported the ready saved-role worker 35112 under supervision from 10:14:15 UTC. The grant helper received the exact normal reply `msg_01a2740d9d5f7762adbd8b8c47491667` on arrival. Reply `msg_01a2740e312e7312ba9591cf8bfbacb5` confirmed the worker was ready before and after the acknowledgement and after the helper restart.
+- [x] **NO REGRESSION** — `rb mailbox sent --json` verified the exact server acknowledgement at 10:16:40 UTC. Native `ps` verified worker 35112 under supervisor 34812 after the test, and the public mailbox remained online. The pinned checkout and PGEN's original queued request remained in service.
+- [x] **LOCKSTEP** — Document the durable subscription and separate grant helper in the mdBook. Keep the remaining capacity wait in its parent and resume the peak enforcement frontier.
+- Commit: REASONBRAID-REPAIR-2420 (leaf PEER-COLLAB.7.2.12.2.2.1).

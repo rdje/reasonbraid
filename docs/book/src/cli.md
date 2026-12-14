@@ -4667,6 +4667,17 @@ bounded pass from the command line.
 
 #### Run a grant from the peer's worktree
 
+While a request is queued, keep the saved mailbox under a
+[recovering listener](#keep-a-mailbox-listener-running-with-recovery).
+`rb mailbox wait --until-mail` returns after delivering mail. A grant helper
+can use that command alongside a managed listener. The managed worker keeps
+receiving mail when the helper returns or restarts. Check the saved role
+from its enrolled worktree and state directory.
+
+```bash
+rb mailbox listener status --stream --owner --as "$PEER_MAILBOX"
+```
+
 The broker and the peer run on the same host and filesystem volume. The
 coordinator operator starts the broker for one current managed grant and
 the canonical role recorded for that grant. The peer starts its command

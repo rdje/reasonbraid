@@ -135,6 +135,60 @@ class PgRunnerTests(unittest.TestCase):
                 self.assertIsNone(obligation["workspace"])
             cleanup.confirm()
 
+    def test_idle_queue_upgrade_command_refuses_wrong_or_held_queue_and_replays(self):
+        path = self.root / "operator-queue"
+        path.mkdir(mode=0o700)
+        queue = str(path.relative_to(runner.ROOT))
+        with coordinator.coordinator_scope(queue, coordinator.DATABASE) as (root, directory):
+            fingerprint = coordinator.coordinator_directory_fingerprint(root, directory)
+
+        def upgrade(target):
+            return subprocess.run([sys.executable, "-B", "deploy/coordinate_host.py", "--state-dir", queue,
+                                   "enable-launch-cleanup", "--if-queue", target],
+                                  cwd=runner.ROOT, capture_output=True, text=True, timeout=30)
+
+        missing = upgrade(fingerprint)
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("queue is not initialized", missing.stderr)
+        self.assertFalse((path / coordinator.DATABASE).exists())
+
+        now = int(time.time())
+        request_ids = [str(uuid4()) for _ in range(3)]
+        with coordinator.queue_database(queue, change=True, create=True) as db:
+            for request_id in request_ids:
+                terms = SimpleNamespace(request_id=request_id, role=f"rol_{uuid4()}",
+                                        duration_seconds=180, peak_bytes=10, earliest=0,
+                                        pausable=False, shared=True)
+                coordinator.submit(db, terms, now)
+            past, held = [coordinator.record_grant(db, coordinator.request_row(db, item), now, {})
+                          for item in request_ids[:2]]
+            coordinator.change_grant(db, "release", past["grant_id"], now)
+            before = coordinator.status(db, None, now)
+
+        denied = upgrade("0" * 64)
+        self.assertEqual(denied.returncode, 2)
+        self.assertIn("does not match the authorized queue fingerprint", denied.stderr)
+        waiting = upgrade(fingerprint)
+        self.assertEqual(waiting.returncode, 2)
+        self.assertIn("Release held grants", waiting.stderr)
+        with coordinator.queue_database(queue, change=True) as db:
+            self.assertFalse(coordinator.supports_launch_cleanup(db))
+            self.assertEqual(coordinator.status(db, None, now), before)
+            coordinator.change_grant(db, "release", held["grant_id"], now)
+            history = [coordinator.status(db, item, now) for item in request_ids]
+
+        enabled = upgrade(fingerprint)
+        self.assertEqual(enabled.returncode, 0, enabled.stderr)
+        receipt = json.loads(enabled.stdout)
+        self.assertEqual(receipt, {"state": "enabled", "schema_version": 14,
+                                   "queue_fingerprint": fingerprint, "replayed": False})
+        repeated = upgrade(fingerprint)
+        self.assertEqual(repeated.returncode, 0, repeated.stderr)
+        self.assertEqual(json.loads(repeated.stdout), {**receipt, "replayed": True})
+        with coordinator.queue_database(queue, change=False) as db:
+            self.assertTrue(coordinator.supports_cleanup_identity(db))
+            self.assertEqual([coordinator.status(db, item, now) for item in request_ids], history)
+
     def test_recovery_holds_missing_wrong_or_running_receipts(self):
         queue, grant, claim, ambient = self.managed_launch("stopped-proof")
         window = runner.managed_window(ambient)

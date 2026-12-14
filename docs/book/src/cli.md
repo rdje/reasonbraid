@@ -4542,6 +4542,22 @@ returns `held` with reason `cleanup_unconfirmed`.
 See [managed PostgreSQL runners](deployment.md#prepare-the-named-mailbox-dispatcher)
 for the verification and rollout scope.
 
+#### Enable cleanup tracking for an idle queue
+
+Use the physical queue fingerprint from the coordinator configuration. Run
+the upgrade once the pressure monitor and mailbox dispatcher are ready to use
+schema 14 and all grants have been released.
+
+```bash
+python3 -B deploy/coordinate_host.py --state-dir "$COORDINATOR_STATE_DIR" \
+  enable-launch-cleanup --if-queue "$QUEUE_FINGERPRINT"
+```
+
+The command upgrades the initialized queue in one transaction. A different
+fingerprint, a missing queue or a held grant causes a refusal. Waiting requests
+and release history are preserved. An exact retry returns `replayed: true`
+with the current schema version and verified fingerprint.
+
 #### Supervise coordinator pressure at macOS login
 
 Run the registration command from the ReasonBraid checkout as its owner. The login

@@ -214,6 +214,14 @@ def add_shared_grants(db):
         """)
 
 
+def add_launch_cleanup(db, version):
+    if version < LAUNCH_CLEANUP_SCHEMA_VERSION:
+        db.execute(LAUNCH_CLEANUP)
+    if version < LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION:
+        db.execute("ALTER TABLE launch_cleanup ADD COLUMN runner TEXT")
+        db.execute("ALTER TABLE launch_cleanup ADD COLUMN workspace TEXT")
+
+
 @contextmanager
 def pin_queue_identity():
     with ExitStack() as ownership:
@@ -319,11 +327,8 @@ def queue_database(state_dir, *, change, create=False, initialize=False, expecte
                                 db.execute("ALTER TABLE grant_check_ins ADD COLUMN delivery_message_id TEXT")
                                 db.execute("CREATE UNIQUE INDEX one_grant_check_in_delivery "
                                            "ON grant_check_ins(delivery_message_id) WHERE delivery_message_id IS NOT NULL")
-                            if version < LAUNCH_CLEANUP_SCHEMA_VERSION <= target_version:
-                                db.execute(LAUNCH_CLEANUP)
-                            if version < LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION <= target_version:
-                                db.execute("ALTER TABLE launch_cleanup ADD COLUMN runner TEXT")
-                                db.execute("ALTER TABLE launch_cleanup ADD COLUMN workspace TEXT")
+                            if enable_launch_cleanup:
+                                add_launch_cleanup(db, version)
                             version = target_version
                         if version != original_version:
                             db.execute(f"PRAGMA user_version = {version}")
@@ -510,6 +515,22 @@ def coordinator_scope(state_dir, *files, description="coordinator", fingerprint=
             if not directory.still_named_by(root):
                 raise ValueError(f"The {description}'s directory changed.")
             yield root, directory
+
+
+def enable_cleanup_on_idle_queue(state_dir, fingerprint):
+    with coordinator_scope(state_dir, DATABASE, fingerprint=fingerprint) as (_, directory):
+        with queue_database(state_dir, change=True, expected_scope=directory.check()) as db:
+            if db is None:
+                raise ValueError("The authorized coordinator queue is not initialized.")
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            replayed = version == LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION
+            if not replayed:
+                if held_grants(db):
+                    raise ValueError("Release held grants before enabling coordinator cleanup tracking.")
+                add_launch_cleanup(db, version)
+                db.execute(f"PRAGMA user_version = {LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION}")
+    return {"state": "enabled", "schema_version": LAUNCH_CLEANUP_IDENTITY_SCHEMA_VERSION,
+            "queue_fingerprint": fingerprint, "replayed": replayed}
 
 
 @contextmanager
@@ -1139,7 +1160,12 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
         command.add_argument("grant_id", type=identifier)
     withdraw = commands.add_parser("cancel", help="withdraw a request before it receives a grant")
     withdraw.add_argument("request_id", type=identifier)
+    upgrade = commands.add_parser("enable-launch-cleanup", help="enable cleanup tracking on an idle named queue")
+    upgrade.add_argument("--if-queue", required=True, help="authorized physical queue fingerprint")
     args = parser.parse_args(argv)
+    if args.action == "enable-launch-cleanup" and (
+            len(args.if_queue) != 64 or set(args.if_queue) - set("0123456789abcdef")):
+        parser.error("--if-queue requires the exact queue fingerprint")
     if args.action == "pressure":
         if (args.verify_queue or args.health) and args.if_queue is None:
             parser.error("--verify-queue and --health require --if-queue with the exact queue fingerprint")
@@ -1148,6 +1174,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                 parser.error("--if-queue requires --watch, --verify-queue or --health and the exact queue fingerprint")
     os.umask(0o077)
     try:
+        if args.action == "enable-launch-cleanup":
+            print(json.dumps(enable_cleanup_on_idle_queue(args.state_dir, args.if_queue), sort_keys=True))
+            return 0
         if args.action in {"grant", "pressure"}:
             require_memory_cap(args.max_used_percent)
         if args.action == "pressure" and args.verify_queue:

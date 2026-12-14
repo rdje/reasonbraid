@@ -400,8 +400,10 @@ boot-relative start time for its own process. [Linux process status manual](http
 
 The focused native control also verified recovery from the exact stopped
 receipt after the runner could no longer publish its confirmation. The
-hosted queue uses schema 12 while live adoption is prepared under
-`PEER-COLLAB.7.2.10.1.4`.
+[idle-queue migration command](cli.md#enable-cleanup-tracking-for-an-idle-queue)
+passed its upgrade, replay and refusal controls on a disposable store. The
+hosted queue uses schema 12 while service compatibility is qualified under
+`PEER-COLLAB.7.2.10.1.4.2`.
 
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same

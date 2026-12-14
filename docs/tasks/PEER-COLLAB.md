@@ -51963,7 +51963,7 @@ silently promoted.
                 The separate launcher departed and the exact recovery and
                 release succeeded. Missing or changed evidence stayed held.
           - ID: `PEER-COLLAB.7.2.10.1.4`
-            Status: `pending` — qualify deliberate adoption of the cleanup ledger on the live coordinator.
+            Status: `active` — qualify deliberate adoption of the cleanup ledger on the live coordinator.
             Owner: engineering, coordinator queue adoption.
             Acceptance: verify the current native dispatcher and pressure
               monitor can use the upgraded ledger while retaining the same
@@ -51971,12 +51971,23 @@ silently promoted.
               grants available through the verified rollout sequence. Qualify
               the migration and recovery before upgrading the live queue.
             - ID: `PEER-COLLAB.7.2.10.1.4.1`
-              Status: `pending` — offer an explicit migration for an idle coordinator queue.
-              Owner: engineering, coordinator queue adoption.
+              Status: `done` — offer an explicit migration for an idle coordinator queue.
+              Owner: engineering, REASONBRAID-REPAIR-2403 after clean `e3d1d399d`.
               Acceptance: verify the exact named queue and require no held
                 grants before applying the additive schema. Preserve history
                 and allow an exact retry. Prove refusal and upgrade on isolated
                 queues through the operator command before any production change.
+              Verification: all 54 runner controls passed. The real operator
+                command refused a wrong fingerprint, a missing queue and a
+                held grant. It preserved waiting requests and release history,
+                then replayed the same successful upgrade.
+            - ID: `PEER-COLLAB.7.2.10.1.4.2`
+              Status: `pending` — qualify the deployed service entry points on an upgraded queue.
+              Owner: engineering, coordinator queue adoption.
+              Acceptance: verify the named pressure monitor and mailbox
+                dispatcher using a disposable schema 14 queue. Confirm fresh
+                pressure, exact grant intake, launcher completion and release
+                before proposing activation on the original production store.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -109979,3 +109990,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The controls cover missing or wrong receipts, unverified shutdown, a running original runner, a mismatched workspace inode, an exact recovery retry, and ordinary confirmed cleanup. The coordinator released the outer test grant before expiry.
 - [x] **LOCKSTEP** — Document the exact stopped-receipt recovery and the scope of the separate live adoption task. Correct the earlier artifact preservation wording to the observed queue confirmation.
 - Commit: REASONBRAID-REPAIR-2402 (leaf PEER-COLLAB.7.2.10.1.3.3).
+
+## Change record — PEER-COLLAB.7.2.10.1.4.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2403 | Gate cleanup schema migration on an idle named queue
+- Behavior: `coordinate_host.py enable-launch-cleanup --if-queue` verifies the named queue's physical fingerprint and holds its transaction while it checks for grants. The command applies the additive cleanup schema to an initialized idle queue and returns a replayable receipt. It preserves waiting requests and earlier releases.
+- Limits: The operator check used a disposable queue. The live queue was observed on schema 12, and service compatibility remains owned by `PEER-COLLAB.7.2.10.1.4.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The cleanup schema needed an explicit operator entry point with the same queue identity checks used by the coordinator and a transaction that refuses migration while a reservation is held.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p "test_pg_runner*.py" -v` returned exit code 0 with all 54 controls passing. The new control invoked the real migration CLI on an original schema 12 fixture and verified its schema 14 receipt.
+- [x] **NO REGRESSION** — The CLI refused the wrong fingerprint, a missing queue and a held grant. It left waiting and released rows intact, replayed the upgrade, and preserved native runner completion and detached recovery. The coordinator released the outer test grant before expiry.
+- [x] **LOCKSTEP** — Document the exact idle-queue migration, replay result and remaining live service checks.
+- Commit: REASONBRAID-REPAIR-2403 (leaf PEER-COLLAB.7.2.10.1.4.1).

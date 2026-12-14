@@ -242,7 +242,7 @@ def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None):
             if ownership is not None and sys.platform == "darwin" and result.returncode == 0:
                 try:
                     owner = ownership["owner"]
-                    observation = sample_owned_wake(evidence, worktree, ownership_store, owner)
+                    observation = sample_owned_wake(evidence, worktree, ownership_store, owner, include_session=True)
                     publish_owned_wake(ownership_store, owner, observation)
                     state = "published" if observation["wake"]["state"] == "observed" else "unavailable"
                 except (OSError, ValueError, subprocess.TimeoutExpired):
@@ -574,7 +574,53 @@ def resolve_reminder_target(reservation, worktree=None, *, executable=None, stat
     return target
 
 
-def sample_owned_wake(evidence, worktree, store, owner):
+def registration_digest(registration):
+    if isinstance(registration, str) and re.fullmatch(UUID_TEXT, registration):
+        return sha256(registration.encode()).hexdigest()
+    return None
+
+
+def session_lifecycle_evidence(health, status, binding):
+    if not isinstance(status, dict) or not isinstance(health, dict) or health.get("binding") != binding:
+        return None
+    expectation = health.get("enrollment_expectation")
+    if observation_state(expectation, {"verified"}) != "verified":
+        return None
+    session = expectation.get("session_digest")
+    if not isinstance(session, str) or not re.fullmatch(r"[0-9a-f]{64}", session):
+        return None
+    pairing = reported_pairing(health)
+    if pairing["state"] != "matching":
+        return None
+    supervision = health.get("supervision")
+    lifecycle = observation_state(health.get("lifecycle"), LIFECYCLE_STATES)
+    if (lifecycle == "clear" and status.get("owned") is True and status.get("managed") is True
+            and status.get("stream") == "ready" and "session_exit" not in status
+            and observation_state(supervision, SUPERVISION_STATES) == "supervised"):
+        owner = status.get("owner")
+        worker = owner.get("worker") if isinstance(owner, dict) and owner.get("binding") == binding else None
+        registration = supervision.get("worker_registration")
+        worker_digest = registration_digest(registration)
+        supervisor_digest = registration_digest(supervision.get("supervisor_generation"))
+        if (isinstance(worker, dict) and worker.get("registration") == registration
+                and worker_digest is not None and supervisor_digest is not None):
+            return {"state": "attached", "session_digest": session, "worker": worker_digest,
+                    "supervisor": supervisor_digest}
+
+    if (lifecycle == "expected_session_exit" and status.get("owned") is False
+            and observation_state(supervision, SUPERVISION_STATES) == "absent"):
+        departure = status.get("session_exit")
+        native = departure.get("native") if isinstance(departure, dict) else None
+        if isinstance(native, dict) and native.get("harness") == pairing["harness"]:
+            native_session = native.get("session")
+            registration = registration_digest(departure.get("registration"))
+            if (isinstance(native_session, str) and registration is not None
+                    and sha256(f"{pairing['harness']}:{native_session}".encode()).hexdigest() == session):
+                return {"state": "departed", "session_digest": session, "registration": registration}
+    return None
+
+
+def sample_owned_wake(evidence, worktree, store, owner, *, include_session):
     """Sample the exact mailbox while the caller holds its ownership lock."""
     binding = evidence["binding"]
     options = {"state_identity": evidence["_state_identity"], "timeout": WAKE_PROBE_TIMEOUT}
@@ -588,6 +634,16 @@ def sample_owned_wake(evidence, worktree, store, owner):
             report = json.loads(status.stdout, object_pairs_hook=unique_fields)
     except (subprocess.TimeoutExpired, ValueError):
         pass
+    session = None
+    if include_session and isinstance(report, dict) and (report.get("owned") is True or "session_exit" in report):
+        try:
+            health = run_mailbox(evidence, "health", "--expect-enrolled-session", f"--as={evidence['role']}",
+                                 worktree=worktree, **options)
+            if health.returncode == 0:
+                session = session_lifecycle_evidence(json.loads(health.stdout, object_pairs_hook=unique_fields),
+                                                     report, binding)
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            pass
     observed_tick = time.monotonic_ns()
     if (mailbox_owner(store, binding) != owner
             or resolve_reminder_target(evidence, worktree, **options) != target):
@@ -595,7 +651,8 @@ def sample_owned_wake(evidence, worktree, store, owner):
     return {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": binding,
             "role_id": target["role_id"], "tenant_id": target["tenant_id"], "origin": target["server"],
             "owner_scope": owner["scope"], "boot_session": boot, "observed_tick": observed_tick,
-            "wake": summarize_wake_status(report, binding)}
+            "wake": summarize_wake_status(report, binding),
+            **({"session_lifecycle": session} if session is not None else {})}
 
 
 def observe_owned_wake(enrollment, binding, worktree, store, *, publish=False):
@@ -609,9 +666,10 @@ def observe_owned_wake(enrollment, binding, worktree, store, *, publish=False):
         with assess_ownership(store, enrollment, evidence, worktree, hold=True) as ownership:
             if ownership["state"] != "owned":
                 raise ValueError("The observing worktree does not hold the exact mailbox ownership.")
-            observation = sample_owned_wake(evidence, worktree, store, ownership["owner"])
+            observation = sample_owned_wake(evidence, worktree, store, ownership["owner"], include_session=publish)
             if publish:
                 publish_owned_wake(store, ownership["owner"], observation)
+                observation.pop("session_lifecycle", None)
             return observation
 
 

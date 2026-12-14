@@ -2009,6 +2009,14 @@ The two-worktree check published a first record, refused a competing
 worktree and refreshed the record from its original owner.
 Use the ordinary command for a one-time stdout report.
 
+The private registry can also retain digests of the verified native
+session and the listener generation. A ready supervised listener can
+produce `attached` evidence. A retained exact exit can produce `departed`
+evidence after the listener has stopped. The linked ownership check
+verified both and rejected a different worker or session. The stdout wake
+report omits these lifecycle digests. The coordinator integration that
+uses the evidence to reconcile queued requests is tracked separately.
+
 On macOS, each recovery pass started with `--worktree` and
 `--ownership-state-dir "$OWNERSHIP_DIR"` also refreshes this record after
 successful listener recovery, including when recovery preserves an

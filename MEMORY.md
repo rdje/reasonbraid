@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2432` — reconcile authenticated withdrawals after verified grant release.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.4.3.1` (`pending`, bind verified session departure to queued-request cleanup).
-- next_action: Qualify exact queued-request ownership from the available verified lifecycle evidence. Monitor PGEN's started 7.2 GiB grant `f8bea842-8fe1-4491-a5e6-10debde75e4c` and its worktree handoff. Activate terminal withdrawal reconciliation in `.7.2.14.4.3.2.1` after the active grant releases. The stock shared Codex frontend still needs a supported exact quit signal.
+- latest_commit: `REASONBRAID-REPAIR-2433` — publish private exact listener lifecycle evidence.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.4.3.1.2` (`pending`, bind exact verified lifecycle evidence to queued requests).
+- next_action: Bind authenticated requests to the matching current session and listener generation so an owner-confirmed exit can cancel only its own waiting rows. Monitor PGEN's active grant `f8bea842-8fe1-4491-a5e6-10debde75e4c` through release and handoff. Activate terminal withdrawal reconciliation at the next safe grant boundary. The stock shared Codex frontend still needs an exact quit signal.

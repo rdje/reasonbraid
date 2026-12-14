@@ -52480,13 +52480,29 @@ silently promoted.
               Prove return, intentional absence, delayed wake, fairness and
               expiry. A mailbox online indicator alone cannot prove launch readiness.
             - ID: `PEER-COLLAB.7.2.14.4.3.1`
-              Status: `pending` — withdraw the departing session's exact queued requests on verified exit.
+              Status: `active` — withdraw the departing session's exact queued requests on verified exit.
               Owner: engineering with the exact lifecycle and grant owners.
               Acceptance: remove waiting and protected requests on a confirmed
                 exit bound to their owning session. Refuse delayed or foreign
                 exit evidence against a returning session's newer request.
                 Release a held reservation only through verified grant
                 departure. Independently test restart, replay and idle controls.
+              - ID: `PEER-COLLAB.7.2.14.4.3.1.1`
+                Status: `done` — verified private attached and departed listener generations.
+                Owner: engineering, before binding requests to a native session.
+                Acceptance: use the existing owned worktree and verified
+                  listener health to publish active and exact departed
+                  generations. Keep the public wake report free of native
+                  session and process identifiers. Refuse mismatched or
+                  unavailable evidence and verify the actual linked workflow.
+              - ID: `PEER-COLLAB.7.2.14.4.3.1.2`
+                Status: `pending` — bind an authenticated request to its exact session and reconcile a verified exit.
+                Owner: engineering, with the exact owned lifecycle proof.
+                Acceptance: verify the source and attached generation before
+                  binding the queued request. After a matching departure,
+                  cancel the exact waiting row and its turn transactionally.
+                  Exercise stale exit, replacement, idle, reboot, replay
+                  and unbound legacy requests. Preserve active reservations.
             - ID: `PEER-COLLAB.7.2.14.4.3.2`
               Status: `active` — verified authenticated withdrawals reconcile after exact release. `.7.2.14.4.3.2.1` awaits a live grant boundary.
               Owner: engineering, after the current live handoff priority.
@@ -60492,7 +60508,9 @@ silently promoted.
 | 1peer-exit-signal | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3` | `blocked` | The stock shared Codex frontend needs exact quit evidence. The paired terminal route passed on 0.177.4. |
 | 1peer-terminal-withdraw | `PEER-COLLAB.7.2.14.4.3.2` | `active` | Verified terminal withdrawal acknowledgement. Live activation awaits a grant boundary. |
 | 1peer-terminal-rollout | `PEER-COLLAB.7.2.14.4.3.2.1` | `pending` | Reconcile two retained withdrawals when the named dispatcher can reload. |
-| 1peer-exit-queue | `PEER-COLLAB.7.2.14.4.3.1` | `pending` | Bind verified session departure to the exact queued grant request. |
+| 1peer-exit-queue | `PEER-COLLAB.7.2.14.4.3.1` | `active` | Bind verified session departure to the exact queued grant request. |
+| 1peer-exit-proof | `PEER-COLLAB.7.2.14.4.3.1.1` | `done` | Verified private listener generation evidence through an exact native exit. |
+| 1peer-request-session | `PEER-COLLAB.7.2.14.4.3.1.2` | `pending` | Bind and reconcile the exact queued request through the verified session generation. |
 | 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
 | 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
@@ -111082,3 +111100,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Incorrect senders and mailbox bindings were rejected even after release. Acknowledgement retained both the original release history and the exact later grant for the same requester.
 - [x] **LOCKSTEP** — Document withdrawal that crosses grant issuance and the release boundary. Track the limited named dispatcher rollout separately.
 - Commit: REASONBRAID-REPAIR-2432 (leaf PEER-COLLAB.7.2.14.4.3.2).
+
+## Change record — PEER-COLLAB.7.2.14.4.3.1.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2433 | Retain private exact listener lifecycle evidence
+- Behavior: An owned worktree can publish exact attached or departed listener evidence inside its private wake record. It matches listener status to verified enrolled health, and stores digests of the native session and exact listener generation. The ordinary wake output carries the existing public fields.
+- Limits: This slice supplies the private evidence. Exact queued-request binding and cancellation remain in `.7.2.14.4.3.1.2`. The stock shared Codex frontend still needs the exact signal tracked in `.7.3.1.9.7.4.5.3.1.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous owner registry sanitized wake state for display and supplied no exact lifetime for a queue reconciliation. An idle thread, a role online flag and a shared account alone cannot prove which session owned a waiting request.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-ownership` verified the exact attached generations, a retained departed generation, rejection of a mismatched worker and native session, and competing-owner refusal. Both public commands omitted the private lifecycle evidence.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed. The linked fixture kept the same registry authority and transferred the exact store only after the verified stop.
+- [x] **LOCKSTEP** — Document the verified private evidence and keep coordinator consumption on its own task.
+- Commit: REASONBRAID-REPAIR-2433 (leaf PEER-COLLAB.7.2.14.4.3.1.1).

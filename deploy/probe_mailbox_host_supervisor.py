@@ -25,7 +25,8 @@ from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require, timestamp
 from probe_pi_listener_exit import wait_for, write_json
-from supervise_mailboxes import main as supervisor_main, read_catalog_report, report_destination, supervise
+from supervise_mailboxes import (main as supervisor_main, read_catalog_report, report_destination,
+                                 session_lifecycle_evidence, supervise)
 from harness_private_store import Directory
 from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observations
 from mailbox_host_ownership import (claim_mailbox_owner, mailbox_owner, open_ownership_store, owner_bytes,
@@ -1837,13 +1838,26 @@ def probe_linked_ownership(rb, work, *, remount=None):
                 first_report = run(original, publish, 0)
                 first_generation = wake_record.stat()
                 envelope = json.loads(wake_record.read_text(encoding="utf-8"))
+                attached_health = listener(original, "health", "--expect-enrolled-session")
+                attached = {
+                    "state": "attached", "session_digest": sha256(f"pi:{session}".encode()).hexdigest(),
+                    "worker": sha256(ready["owner"]["worker"]["registration"].encode()).hexdigest(),
+                    "supervisor": sha256(attached_health["supervision"]["supervisor_generation"].encode()).hexdigest(),
+                }
                 owner_metadata = record.stat()
                 owner_identity = (owner_metadata.st_dev, owner_metadata.st_ino,
                                   owner_metadata.st_ctime_ns, owner_metadata.st_mtime_ns)
                 revision = sha256(json.dumps(owner_identity).encode()).hexdigest()
-                require(envelope == {"owner_revision": revision, "observation": first_report}
+                require(envelope == {"owner_revision": revision,
+                                     "observation": {**first_report, "session_lifecycle": attached}}
+                        and "session_lifecycle" not in first_report
+                        and all(value not in wake_record.read_text(encoding="utf-8") for value in private_values)
                         and stat.S_IMODE(first_generation.st_mode) == 0o600,
-                        "The owner did not publish the exact private observation and retained revision")
+                        "The owner lost exact private lifecycle evidence or exposed raw session data")
+                changed_worker = {**attached_health["supervision"], "worker_registration": str(uuid4())}
+                require(session_lifecycle_evidence({**attached_health, "supervision": changed_worker},
+                                                   ready, exact_binding) is None,
+                        "A health observation from another worker authenticated this registration")
                 published = wake_record.read_bytes()
                 require("does not hold the exact mailbox ownership" in run(contender, publish, 2)
                         and wake_record.read_bytes() == published,
@@ -1851,7 +1865,7 @@ def probe_linked_ownership(rb, work, *, remount=None):
                 refreshed = run(original, publish, 0)
                 require(refreshed["observed_tick"] > first_report["observed_tick"]
                         and json.loads(wake_record.read_text(encoding="utf-8")) == {
-                            "owner_revision": revision, "observation": refreshed,
+                            "owner_revision": revision, "observation": {**refreshed, "session_lifecycle": attached},
                         } and not os.path.samestat(first_generation, wake_record.stat())
                         and list(authority.glob("wake-*.json")) == [wake_record]
                         and not list(authority.glob("wake-*.pending")) and record.read_bytes() == registry_bytes,
@@ -1884,6 +1898,24 @@ def probe_linked_ownership(rb, work, *, remount=None):
             require(retained["host_ownership"] == held and "stopped" in retained["detail"]
                     and exited["binding"] == competing["binding"] and exited["compliance"]["state"] == "intentional_exit"
                     and released(original), "Recovery lost the retained exact stop or its authority")
+            if sys.platform == "darwin":
+                departed = {"state": "departed", "session_digest": attached["session_digest"],
+                            "registration": attached["worker"]}
+                recovered_wake = json.loads(wake_record.read_text(encoding="utf-8"))["observation"]
+                require(retained["wake_publication"] == {"state": "published"}
+                        and recovered_wake["session_lifecycle"] == departed,
+                        "Ordinary recovery did not publish the retained exact exit")
+                departure_report = run(original, publish, 0)
+                departure_record = json.loads(wake_record.read_text(encoding="utf-8"))
+                departure_health = listener(original, "health", "--expect-enrolled-session")
+                stopped_status = status(original)
+                wrong_exit = {**stopped_status["session_exit"], "native": {"harness": "pi", "session": str(uuid4())}}
+                require(departure_record == {"owner_revision": revision,
+                                             "observation": {**departure_report, "session_lifecycle": departed}}
+                        and "session_lifecycle" not in departure_report
+                        and session_lifecycle_evidence(departure_health, {**stopped_status, "session_exit": wrong_exit},
+                                                       exact_binding) is None,
+                        "Retained lifecycle evidence ignored the exact departed native session")
             still_rejected, = run(contender, "--once", 1)["enrollments"]
             require(still_rejected["host_ownership"] == conflict and released(contender),
                     "The competing scope took over after the original session exited")

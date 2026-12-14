@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2423` — diagnose one-shot-only listening and verify recovery on an existing saved role.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.4.2` (`pending`, installed mailbox CLI update).
-- next_action: Verify and install the prepared CLI through the existing launcher, then qualify unavailable receiver handling and automatic coordinator handoff. Continue the live capacity and handoff replies in `.7.2.12.2.2`. RGX holds the protected 6 GiB turn, and PGEN's 4.5 GiB request follows. RGX daemon-stop recovery is `.7.3.1.9.7.2.6.4`.
+- latest_commit: `REASONBRAID-REPAIR-2424` — verify both peers' exited resources and exact request cancellation.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.5` (`pending`, prolonged measured-memory scheduler hold).
+- next_action: Exercise and fix the case where a fitting peer remains blocked behind a protected request whose peak exceeds measured headroom. Both live peers exited. Their requests are cancelled, no assigned `rb` processes remain, and the queue is empty. Continue with frontend exit evidence in `.7.3.1.9.7.4.5.3.1.3`, exact queue cleanup in `.7.2.14.4.3.1`, and the shared CLI update in `.7.2.14.4.2`.

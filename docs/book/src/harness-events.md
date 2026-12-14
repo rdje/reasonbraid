@@ -1282,6 +1282,16 @@ Pi and DSH ACP lifecycle probes in isolated mailboxes.
 The broader lifecycle rollout is owned by `PEER-COLLAB.7.3.1.9.7.4.5` in
 `docs/tasks/PEER-COLLAB.md`.
 
+On a confirmed peer session exit, stop its assigned ReasonBraid processes
+and cancel its exact queued coordinator requests. On December 14 the
+operator verified both actions for two live peers. The shared App Server
+continued to report RGX's saved thread as `idle` after its frontend exited,
+so the operator verified the exact listener process group and stopped it.
+PGEN withdrew its queued request and stopped its own listener and helper.
+An independent census confirmed both groups had departed and the
+coordinator had no queue entries or held grants. Automatic cleanup for the
+shared App Server frontend and its coordinator requests remains in qualification.
+
 Stock Codex CLI 0.175.0 emits `SessionEnd(reason=other)` on `/exit`
 and `/quit` when its App Server is embedded. Both aliases report the
 same reason, which also covers other conversation endings. When the

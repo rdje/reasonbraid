@@ -52191,6 +52191,14 @@ silently promoted.
               Acceptance: verify the exact saved role has a supervised ready
                 worker, the grant helper receives new mail, and the same
                 worker stays ready across acknowledgement and helper restart.
+            - ID: `PEER-COLLAB.7.2.12.2.2.2`
+              Status: `done` — verify both live session exits and clear their exact waiting requests.
+              Owner: engineering with the director and PGEN's existing owner.
+              Acceptance: verify the exact owned process and request identities,
+                check neither peer has a live reservation, stop the departing
+                peer's `rb` processes, and confirm the coordinator queue and
+                both public visibility records. Keep handoff state with each
+                peer's own worktree.
             RGX follow-up: the supervisor and child for the existing mailbox
               are alive and the service reports the original subscription is
               online. The coordinator's two linked replies remain unopened
@@ -52241,6 +52249,21 @@ silently promoted.
               release checks have higher historical peaks and need separate
               estimates after the first run. PGEN is correcting its stale
               resume pointer. No live request changed in these checks.
+            Exit follow-up: RGX's shared App Server returned `idle` after the
+              director confirmed frontend exit. The exact mailbox health result
+              showed a matching Codex pairing and `lifecycle: clear` before
+              teardown. The surviving `rb` processes were the original
+              detached supervisor 56100 and worker 56573. After the director's
+              instruction, engineering sent TERM only to their verified group
+              and cancelled the exact queued 6 GiB request. PGEN's owner
+              independently withdrew its exact request and stopped its helper,
+              supervisor 83384 and worker 83542 before ending the session.
+              PGEN's final acknowledgement `msg_01a27463bd8771e3986f4c4fc9fce7b5`
+              names handoff commit `553a6582d`; its release source remained
+              modified and unbuilt. Both mailbox roles are now absent. The
+              native process census found no assigned `rb` process in either
+              worktree, and the coordinator had no holder, protected turn or
+              queued request. Each peer can file a new request on return.
         - ID: `PEER-COLLAB.7.2.12.3`
           Status: `pending` — verify and enforce the same boundary for older host entry points.
           Owner: engineering, after the peer launch handoff.
@@ -52409,6 +52432,28 @@ silently promoted.
               recovery that preserves standing and obeys the original cap.
               Prove return, intentional absence, delayed wake, fairness and
               expiry. A mailbox online indicator alone cannot prove launch readiness.
+            - ID: `PEER-COLLAB.7.2.14.4.3.1`
+              Status: `pending` — withdraw the departing session's exact queued requests on verified exit.
+              Owner: engineering with the exact lifecycle and grant owners.
+              Acceptance: remove waiting and protected requests on a confirmed
+                exit bound to their owning session. Refuse delayed or foreign
+                exit evidence against a returning session's newer request.
+                Release a held reservation only through verified grant
+                departure. Independently test restart, replay and idle controls.
+        - ID: `PEER-COLLAB.7.2.14.5`
+          Status: `pending` — let fitting peer jobs make progress during a prolonged measured-memory hold.
+          Owner: engineering, director's December 14 grant-progress priority.
+          Reproduction: RGX's protected 6 GiB exclusive request could not fit
+            measured headroom. PGEN's 4.5 GiB shared request fit samples near
+            4.7–5 GiB but could not pass the protected turn. The earlier 1 GiB
+            grant consumed the sole 300-second measured-memory backfill.
+            The director reported both sessions ended because work was stalled.
+          Acceptance: qualify one bounded opportunity for a fitting request
+            after a prolonged measured-memory hold. Use fresh normal pressure
+            and the existing cap. Preserve the protected request and serve it
+            first once feasible. Prove that a fitting hour-long request can
+            advance and that backfill cannot repeatedly block the protected
+            peer. Keep active exclusive grants and stale samples authoritative.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -58562,6 +58607,19 @@ silently promoted.
                           The shared exact listener check and four sibling
                           harness probes passed against the unchanged lock.
                         Commit: REASONBRAID-REPAIR-2121.
+                    - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3`
+                      Status: `pending` — bind shared App Server frontend quit to peer resource cleanup.
+                      Owner: engineering, based on the verified RGX exit.
+                      Reproduction: the director ended RGX's frontend but the
+                        exact saved thread stayed idle in the shared daemon.
+                        Its expected-session lifecycle was clear and both
+                        session-assigned `rb` processes continued running until
+                        the operator stopped their verified process group.
+                      Acceptance: qualify exact frontend-owned exit and return
+                        across supported Codex entry points. Forgetting a client,
+                        idle state and a generic transport transition remain
+                        insufficient evidence. Use the paired terminal route
+                        or a supported exact exit signal when available.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.2`
                     Status: `done` — qualify exit and resume for host-owned Claude Code terminals.
                     Owner: engineering, REASONBRAID-REPAIR-2111 after clean `d5808178`.
@@ -58886,6 +58944,17 @@ silently promoted.
                       queued mail. EOF preserved healthy ownership. A
                       manual stop remained in effect and was classified
                       for host attention after reconnect.
+                - ID: `PEER-COLLAB.7.3.1.9.7.4.5.5`
+                  Status: `pending` — retire all ReasonBraid processes attached to the exact departing session.
+                  Owner: engineering, director's December 14 exit rule.
+                  Acceptance: attach spawned subscriptions, helpers and other
+                    long-lived ReasonBraid processes to their exact owner
+                    session on join. On verified exit, end the registered
+                    processes and verify departure. Keep idle sessions and
+                    other roles' processes available. Test a late exit after
+                    replacement, exact return and a persistent daemon whose
+                    frontend has ended. Link verified exits to queued-request
+                    cleanup in `PEER-COLLAB.7.2.14.4.3.1`.
           - ID: `PEER-COLLAB.7.3.1.9.8`
             Status: `done` — bounded and qualified recurring wake receipt storage.
             Owner: engineering, persistent receipt lifecycle.
@@ -60321,7 +60390,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.4.2` | `pending` | Qualify and update the installed mailbox CLI before activating automatic notices. |
+| 1 | `PEER-COLLAB.7.2.14.5` | `pending` | Let fitting peer workloads advance during prolonged measured-memory holds. |
+| 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
+| 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `pending` | Qualify and update the installed mailbox CLI before activating automatic notices. |
 | 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
 | 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
@@ -110803,3 +110874,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same test command with `role_listener_supervisor_recovers_its_worker_and_honors_stop` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-enrolled-store` passed with the newly built CLI. The owned fixture revalidated the same saved origin and alias, retained its stop, returned on a new ready worker, and delivered a one-shot page while that same worker kept its stream. The saved enrollment bytes stayed identical.
 - [x] **LOCKSTEP** — Document the stderr note, verified saved-store recovery and exact return in the mdBook. Keep owned runtime activation and the live quiet-window work in their existing leaves.
 - Commit: REASONBRAID-REPAIR-2423 (leaf PEER-COLLAB.7.2.14.4.1).
+
+## Change record — PEER-COLLAB.7.2.12.2.2.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2424 | Verify RGX and PGEN live exit cleanup
+- Behavior: The director confirmed RGX's exit, directed its exact `rb` processes to stop and authorized cancellation of its protected request. PGEN's owner withdrew its queued request and stopped its own session-assigned receiver and helper. Both roles are absent, their process groups departed, and the queue has no pending request, protection or grant.
+- Limits: RGX had a clean handoff at `908d41d`. PGEN's handoff was recorded at `553a6582d` with 22 modified release files awaiting verification. Both original requests were cancelled before grant. Automatic frontend exit evidence and request withdrawal remain owned by `.7.3.1.9.7.4.5.3.1.3` and `.7.2.14.4.3.1`. The measured-capacity scheduling gap is owned by `.7.2.14.5`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The director reported RGX's shared App Server frontend ended while the saved thread remained `idle` and its listener health showed a matching pairing and a clear lifecycle. The two exact detached RGX processes outlived their agent session. PGEN confirmed its receiver and helper belonged to its own session.
+- [x] **ADDRESSED** — Verified both RGX processes by their commands, working directory, start times and sole group membership before TERM. `deploy/coordinate_host.py cancel` recorded the requested RGX cancellation. PGEN's authenticated withdrawal reached the coordinator and cancelled its exact request. PGEN reported the helper departure and exact listener teardown in `msg_01a27463bd8771e3986f4c4fc9fce7b5`.
+- [x] **NO REGRESSION** — Native process census confirmed both groups absent and no remaining `rb` processes in either worktree. `rb mailbox peers` reported both absent after their last subscription closed. `deploy/coordinate_host.py status` confirmed no protected turn, queued request or holder. The shared services remained operational.
+- [x] **LOCKSTEP** — Record the deployed manual exit control in the mdBook and schedule the verified lifecycle and coordinator gaps. Resume the scheduler repair first.
+- Commit: REASONBRAID-REPAIR-2424 (leaf PEER-COLLAB.7.2.12.2.2.2).

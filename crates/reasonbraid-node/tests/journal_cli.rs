@@ -380,6 +380,84 @@ async fn exact_attempt_reads_terminal_evidence_and_history_without_writing() {
     assert_eq!(before, std::fs::read(&path).unwrap());
 }
 
+#[tokio::test]
+async fn exact_command_preserves_the_original_receipt_and_reports_the_local_operation() {
+    let fixture = journal_fixture("cli-exact-command");
+    let path = fixture.join("node.db");
+    let journal = Journal::open(&path).await.unwrap();
+    let payload = json!({"operation": "contribute"});
+    let first_at = UtcTimestamp::from_unix_parts(1_800_000_000, 123_456_789).unwrap();
+    let first = command("cmd_original", "c7", &payload);
+    journal.record_command(&first, first_at).await.unwrap();
+
+    let run = |options: &[&str]| {
+        Command::new(BIN)
+            .arg("command")
+            .arg(&path)
+            .args(options)
+            .output()
+            .unwrap()
+    };
+    let out = run(&["--command-id", "cmd_original", "--json"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let mut expected = json!({
+        "command_id": "cmd_original", "tenant_id": first.tenant_id, "thread_id": first.thread_id,
+        "server_cursor": "c7", "received_at": first_at.to_rfc3339(), "operation_id": null,
+    });
+    assert_eq!(
+        serde_json::from_slice::<Value>(&out.stdout).unwrap(),
+        expected
+    );
+
+    let later = first_at.checked_add_millis(1000).unwrap();
+    let duplicate = command("cmd_original", "c9", &payload);
+    assert!(
+        journal
+            .record_command(&duplicate, later)
+            .await
+            .unwrap()
+            .already_known
+    );
+    let operation = journal
+        .ensure_operation("cmd_original", later)
+        .await
+        .unwrap();
+    drop(journal);
+
+    let before = std::fs::read(&path).unwrap();
+    expected["operation_id"] = json!(operation.operation_id);
+    let out = run(&["--command-id", "cmd_original", "--json"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&out.stdout).unwrap(),
+        expected
+    );
+
+    let out = run(&["--command-id", "cmd_original"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("server_cursor: c7"));
+    assert!(text.contains(&format!("operation: {}", operation.operation_id)));
+
+    let out = run(&["--command-id", "cmd_missing", "--json"]);
+    assert!(!out.status.success());
+    assert!(out.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("command `cmd_missing` not found"));
+    assert_eq!(before, std::fs::read(&path).unwrap());
+}
+
 /// The CLI is read-only in practice: every inspection leaves the journal file
 /// byte-identical (the handle is `SQLITE_OPEN_READONLY`), so operators can never
 /// damage the journal by looking at it.

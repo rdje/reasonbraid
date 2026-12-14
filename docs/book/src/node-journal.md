@@ -1958,6 +1958,18 @@ The JSON response contains `attempt` and `transitions`. The `attempt` and
 snapshot, including when a node is writing to the journal. An unknown attempt
 ID exits with an error.
 
+Use the command ID from `rb node inbox` to inspect the node's original receipt
+and find the local operation.
+
+```bash
+rb-journal command node.db --command-id work_evt_... --json
+```
+
+The report includes the tenant, thread, first receipt time and original server
+cursor. `operation_id` is `null` until the node creates a local operation for
+the command. A missing command exits with an error. Once you have an attempt
+ID, use `rb-journal attempt` to read its recorded transitions.
+
 Use `rb-journal events` to inspect outgoing events, including acknowledged
 events. When a delivery or reconciliation record names an original event,
 look up that event directly by ID.

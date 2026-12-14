@@ -312,6 +312,17 @@ pub struct AttemptInspection {
     pub transitions: Vec<TransitionRow>,
 }
 
+/// A journaled command's original receipt and any associated local operation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, sqlx::FromRow)]
+pub struct CommandInspection {
+    pub command_id: String,
+    pub tenant_id: String,
+    pub thread_id: String,
+    pub server_cursor: String,
+    pub received_at: String,
+    pub operation_id: Option<String>,
+}
+
 /// One outgoing event (with its body, so a pending event can be re-emitted after a
 /// crash with its ORIGINAL id — `ROADMAP.md` §17.4 step 5).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -629,6 +640,26 @@ impl Journal {
         let recorded = retry_admission::record(&mut tx, cmd, at).await?;
         tx.commit().await?;
         Ok(recorded)
+    }
+
+    /// Read the recorded delivery and its local operation, if one exists.
+    pub async fn inspect_command(
+        &self,
+        command_id: &str,
+    ) -> Result<CommandInspection, JournalError> {
+        sqlx::query_as(
+            "SELECT c.command_id, c.tenant_id, c.thread_id, c.server_cursor, c.received_at, \
+                    o.operation_id \
+             FROM commands c LEFT JOIN operations o ON o.command_id = c.command_id \
+             WHERE c.command_id = ?",
+        )
+        .bind(command_id)
+        .fetch_optional(&self.pool)
+        .await?
+        .ok_or_else(|| JournalError::NotFound {
+            what: "command",
+            id: command_id.to_owned(),
+        })
     }
 
     /// Observe an authenticated channel high-water mark before journaling its

@@ -229,6 +229,21 @@ that constrain Phase 1. Phase 0 does not implement the product.
     evidence and transitions, a missing attempt, current ambiguous listing,
     read-only preservation, and coexistence with a live writer.
 
+- ID: `PHASE-0.3.1.3`
+  Status: `done` — trace an original command receipt to its local operation.
+  Owner: engineering, REASONBRAID-REPAIR-2395 after clean `e83bdfad5`.
+  Reproduction: the server inbox names a command ID and shows its transport
+    acknowledgement. The node inspector can read exact attempts and outgoing
+    events but has no command lookup to confirm the recorded delivery cursor
+    and join that ID to the local operation.
+  Acceptance: expose `rb-journal command --command-id` with the stored tenant,
+    thread, first receipt time and cursor, and optional local operation ID.
+    A missing command returns an error. Verify before and after operation
+    creation, duplicate delivery, and unchanged SQLite file bytes.
+  Verification: all nine real journal CLI tests passed. The command
+    preserves the original receipt through redelivery and includes the
+    operation ID after creation.
+
 - ID: `PHASE-0.3.2`
   Status: `done`
   Goal: outbound node channel with cursor resume and reconciliation handshake
@@ -1371,3 +1386,16 @@ temp-dir rename — no behavior change. All other touched files are non-code.
 - [x] **PREMISE REVIEW** — Review the exact four source inputs. The SQL selections and the recovery query interface are preserved. The new transaction only reads the journal and ends before rendering. The mailbox build refused an unstaged review policy during the last test preparation. Restore the current policy for the test and author the scoped review after the final pass. No mutation or new runtime admission follows.
 - [x] **LOCKSTEP** — Document exact attempt lookup, terminal records, and snapshot behavior in the node journal chapter.
 - Commit: REASONBRAID-REPAIR-2394 (leaf PHASE-0.3.1.2).
+
+## Change record — PHASE-0.3.1.3
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2395 | Trace an original command receipt to its local operation
+- Behavior: `rb-journal command --command-id` reads the exact node receipt and identifies the related local operation once one exists. It exposes the first received time and original cursor in text and JSON.
+- Limits: The lookup reads metadata from the original command and operation tables. It adds no migrations or execution behavior.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The inspector could find attempts and events by ID. Operators had no command lookup for correlating the server's command identity with the recorded node receipt and the local operation.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --test journal_cli` passed nine real CLI tests.
+- [x] **NO REGRESSION** — The new control verifies a receipt with no local operation, an unchanged first receipt after redelivery, its existing linked operation, a missing ID refusal and unchanged journal bytes. The earlier inspection cases also passed.
+- [x] **PREMISE REVIEW** — Review the exact four source inputs. The bound read and unique command-to-operation join reuse the original tables, leaving journaling and runtime selection unchanged.
+- [x] **LOCKSTEP** — Document how to use the server inbox command ID to find the node's receipt and local operation.
+- Commit: REASONBRAID-REPAIR-2395 (leaf PHASE-0.3.1.3).

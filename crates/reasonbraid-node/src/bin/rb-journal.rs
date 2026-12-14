@@ -9,6 +9,7 @@
 //! - `ambiguous` — `outcome_unknown` attempts awaiting proof or adjudication, with
 //!   their before/after boundary history.
 //! - `attempt`   — one provider attempt in any state with its boundary history.
+//! - `command`   — one received command's original receipt and local operation.
 //! - `events`    — every event the node emitted (original ids + payloads), the
 //!   duplicate-transport evidence surface (`PHASE-0.6.2`).
 
@@ -66,6 +67,17 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// One received command's original receipt and associated local operation.
+    Command {
+        /// Path to the node journal file.
+        path: PathBuf,
+        /// The command to read.
+        #[arg(long)]
+        command_id: String,
+        /// Emit machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Every event the node emitted (acknowledged or not), with its original ids —
     /// the duplicate-transport evidence surface (`PHASE-0.6.2`).
     Events {
@@ -102,6 +114,11 @@ async fn run(cli: Cli) -> Result<(), JournalError> {
             attempt_id,
             json,
         } => attempt(&path, &attempt_id, json).await,
+        Cmd::Command {
+            path,
+            command_id,
+            json,
+        } => command(&path, &command_id, json).await,
         Cmd::Events {
             path,
             json,
@@ -252,6 +269,25 @@ async fn attempt(path: &PathBuf, attempt_id: &str, json: bool) -> Result<(), Jou
         println!("attempt:");
         print_attempt(&inspection);
     }
+    Ok(())
+}
+
+async fn command(path: &PathBuf, command_id: &str, json: bool) -> Result<(), JournalError> {
+    let journal = Journal::open_readonly(path).await?;
+    let receipt = journal.inspect_command(command_id).await?;
+    if json {
+        println!("{}", serde_json::json!(receipt));
+        return Ok(());
+    }
+    println!("command: {}", receipt.command_id);
+    println!("tenant: {}", receipt.tenant_id);
+    println!("thread: {}", receipt.thread_id);
+    println!("received_at: {}", receipt.received_at);
+    println!("server_cursor: {}", receipt.server_cursor);
+    println!(
+        "operation: {}",
+        receipt.operation_id.as_deref().unwrap_or("unrecorded")
+    );
     Ok(())
 }
 

@@ -271,6 +271,12 @@ server or launcher shutdown retires them and confirms their process groups
 departed. Previously detached listeners keep their separate lifecycle until
 migrated to an owned watcher.
 
+At the December 14 handoff, the live local instance still used independent
+login jobs and detached listeners. The operator stopped the verified top
+launcher and retired the exact remaining jobs and supervisors. Three checks
+confirmed that the RB processes were gone and the server and database ports
+were closed. The retained service data stayed available for explicit restart.
+
 #### Check a macOS background advisory
 
 The **App Background Activity** advisory points to the app's background

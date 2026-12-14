@@ -51289,7 +51289,7 @@ silently promoted.
                 processes, and verify native agents continue. Restart
                 explicitly and read the original enrollment and mail.
             - ID: `PEER-COLLAB.4.6.2.7.6.4`
-              Status: `pending` — carry out the director's requested live shutdown at this handoff.
+              Status: `done` — verified the director-requested shutdown of the live instance and its assigned RB processes.
               Owner: engineering, after the current checkpoint and PGEN's clean handoff.
               Acceptance: verify the last grant has departed and PGEN is
                 handoff-ready. Terminate the exact retained ReasonBraid root
@@ -52303,7 +52303,7 @@ silently promoted.
                 both public visibility records. Keep handoff state with each
                 peer's own worktree.
             - ID: `PEER-COLLAB.7.2.12.2.2.3`
-              Status: `active` — verify the resumed PGEN build through its grant and follow-on handoff.
+              Status: `active` — PGEN is handoff-ready after its final grant release. Its full-build verdict is deferred.
               Owner: engineering with PGEN's existing requester.
               Acceptance: verify the exact current authenticated request,
                 offer, safe start, workload outcome and release. Follow the
@@ -52316,7 +52316,7 @@ silently promoted.
                   on stdin. Confirm the peer's own process group and exact
                   coordinator release, including a nonzero workload exit.
               - ID: `PEER-COLLAB.7.2.12.2.2.3.2`
-                Status: `active` — verify the follow-on guarded PGEN build and exact release.
+                Status: `active` — verified the commit-only grant and clean handoff. PGEN owns the deferred full-build verdict.
                 Owner: engineering with PGEN's existing requester.
                 Progress: PGEN selected one compiler job and refiled an exact
                   5.5 GiB request `msg_01a2747c062773709fb9519c3d7b5032` with a
@@ -52385,6 +52385,20 @@ silently promoted.
                   Private offer `msg_01a27534eb777143b1a6ac299c38922b` led
                   to verified start at 15:38:52 UTC. Group 89079 was
                   verified in PGEN's checkout and its launch key removed.
+                  The family-status sentinel required SystemVerilog
+                  adapters excluded from the build. PGEN recorded the
+                  unresolved full-build verdict and acknowledged the scope
+                  in `msg_01a27548c7a57381ba1668962924be1a`. Its exact
+                  commit-only request `01a2754f-a4a2-75f2-81a5-4da94fa10fc5`
+                  received 7.2 GiB for 30 minutes as grant
+                  `90cc4b4c-f5a8-4fc2-991c-796b6f35997a`. After a fresh
+                  start admission and private offer
+                  `msg_01a27553aa4274538407557f9ce3c7ee`, group 77766
+                  started at 16:12:27 UTC. It exited 0 at 16:16:30 UTC
+                  and released at 16:16:32 UTC. A read-only worktree
+                  check verified commit `4ee2c9e89d7f99911bb0c888de037f6117af79a9`
+                  with a clean Git tree. Its RB listener and supervisor
+                  were absent at the local shutdown census.
                 Acceptance: verify the exact process group departs, the grant
                   releases and PGEN reports each build outcome and handoff need.
             RGX follow-up: the supervisor and child for the existing mailbox
@@ -60681,7 +60695,7 @@ silently promoted.
 | 1peer-rollout | `PEER-COLLAB.7.2.14.8` | `done` | Verified live swap telemetry and the dispatcher restart on PGEN's preserved queue. |
 | 1peer-debug | `PEER-COLLAB.7.2.14.6` | `done` | Verified exact operator grant selection, normal memory checks and protected order. |
 | 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `done` | Verified a fitting one-hour request advances during a prolonged measured-memory hold. |
-| 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
+| 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Verified PGEN's final grant release and clean handoff. PGEN retains its deferred full-build verdict. |
 | 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
 | 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `done` | Verified the shared CLI's Guide 38 commands and retained mail with an existing role. |
 | 1peer-exit-signal | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3` | `blocked` | The stock shared Codex frontend needs exact quit evidence. The paired terminal route passed on 0.177.4. |
@@ -111365,3 +111379,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — All existing library callers retain the default detached recovery route. The authored linked test preserves the exact binding and manual stop controls and adds foreground supervisor departure. Test execution is pending with its named verification owner.
 - [x] **LOCKSTEP** — Document the exact binding argument and foreground scope without claiming live activation.
 - Commit: REASONBRAID-REPAIR-2439 (leaf PEER-COLLAB.4.6.2.7.6.2.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.4
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2440 | Complete the requested live shutdown at handoff
+- Behavior: PGEN committed successfully and its exact final group and reservation departed. A notice was queued for 15 peers before shutting down the live instance. The top ReasonBraid process received TERM, then the operator verified the exact server and PostgreSQL processes departed, retired three original login job registrations, and ended nine assigned detached RB processes. No native agent process was signaled.
+- Limits: This operation covers the live local instance. Foreground watcher wiring and linked verification remain separately owned by `.4.6.2.7.6.2.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The installed instance still used independent macOS restart jobs and detached mailbox supervisors. A top-process stop by itself would have left them running.
+- [x] **ADDRESSED / FOCUSED CHECK** — The coordinator had zero holders and zero queued requests. The operator verified both original signed apps and removed this instance's exact dispatcher, fleet and pressure jobs. Launcher 73338, server 29053, and PostgreSQL 73379 were absent after TERM.
+- [x] **NO REGRESSION** — Three independent observations found no remaining scoped RB process or restart job. Ports 4310 and 55432 refused connections and retained PostgreSQL data kept its original checkout scope. PGEN was already handoff-ready at the recorded commit, and its own RB listener was absent.
+- [x] **LOCKSTEP** — Keep the retained operation and its scope visible in the deployment book. Continue only the requested artifact cleanup.
+- Commit: REASONBRAID-REPAIR-2440 (leaf PEER-COLLAB.4.6.2.7.6.4).

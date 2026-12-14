@@ -4357,18 +4357,19 @@ If the protected request needs more memory than is currently available,
 there may be no release to forecast. With no grant held and a fresh,
 normal-pressure sample, the dispatcher can admit one compatible shared
 workload of at most five minutes per protected turn. Its peak must fit
-within the measured headroom. Once the protected request has held its
-turn for at least five minutes and still exceeds current headroom, one
-shared workload longer than five minutes and up to one hour can use that
-headroom even if the short window was already used. The longer grant
-records `admission.managed_overlap.prolonged_wait: true`. It consumes the
-last measured-memory opportunity for that protected turn.
+within the measured headroom. After the protected request has waited at
+least five minutes, each peer can use one shared window longer than five
+minutes and up to one hour while the protected request still exceeds
+current headroom. This window can run after the short one. The grant
+records `admission.managed_overlap.prolonged_wait: true`. The coordinator
+reads the peer's prior grants for that exact protected turn after restart.
 
 For example, after a 6 GiB request has held its turn for five minutes,
 4.7 GiB of measured headroom can admit a shared 4.5 GiB job for one hour.
-The coordinator retains the 6 GiB request's protected turn across
-restarts and considers it first on each pass. The trusted launcher
-enforces the other grant's deadline. If no eligible request fits or the
+After that grant is released, another peer's fitting 30-minute request
+can use the next window. The coordinator checks the protected 6 GiB
+request first on every pass and grants it once it fits. The trusted launcher
+enforces each grant's deadline. If no eligible request fits or the
 memory reading is unsafe, the dispatcher leaves the requests queued.
 
 For example, if the protected turn depends on a release at 10:10, a

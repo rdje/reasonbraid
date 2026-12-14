@@ -653,7 +653,8 @@ def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_swap
             time.sleep(PRESSURE_POLL_SECONDS)
 
 
-def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER, *, spare_peak=None, duration_limit=None, minimum_duration=1):
+def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER, *, spare_peak=None, duration_limit=None,
+                   minimum_duration=1, excluded_roles=()):
     return db.execute(f"""
         WITH peer_heads AS (
             SELECT min(position) AS position
@@ -666,10 +667,12 @@ def next_candidate(db, now, peak_limit=MAX_SQL_INTEGER, *, spare_peak=None, dura
         LEFT JOIN peer_service ON peer_service.role = requests.role
         WHERE (? IS NULL OR (requests.shared = 1 AND requests.peak_bytes <= ?
                             AND requests.duration_seconds BETWEEN ? AND ?))
+          AND NOT EXISTS (SELECT 1 FROM json_each(?) WHERE value = requests.role)
         ORDER BY max(requests.submitted_at, coalesce(peer_service.latest_grant, 0)),
                  coalesce(peer_service.grants, 0), requests.position
         LIMIT 1
-    """, (now, peak_limit, spare_peak, spare_peak, minimum_duration, duration_limit)).fetchone()
+    """, (now, peak_limit, spare_peak, spare_peak, minimum_duration, duration_limit,
+          json.dumps(tuple(excluded_roles)))).fetchone()
 
 
 def saved_turn(db):
@@ -769,19 +772,21 @@ PROLONGED_BACKFILL_SECONDS = 3600
 
 def measured_backfill_limits(db, protected, sampled_at):
     since = protected["protected_since"]
-    used = {row[0] for row in db.execute("""
-        SELECT json_extract(admission, '$.managed_overlap.prolonged_wait') FROM requests
+    used = db.execute("""
+        SELECT DISTINCT role, json_extract(admission, '$.managed_overlap.prolonged_wait') AS prolonged
+        FROM requests
         WHERE granted_at >= ?
           AND json_extract(admission, '$.managed_overlap.protected_request_id') = ?
           AND json_extract(admission, '$.managed_overlap.protected_since') = ?
           AND json_extract(admission, '$.managed_overlap.basis') = 'measured_memory'
-    """, (since, protected["request_id"], since))}
-    if 1 in used:
-        return None
+    """, (since, protected["request_id"], since)).fetchall()
+    if sampled_at - since < HEADROOM_BACKFILL_SECONDS:
+        return None if used else (1, HEADROOM_BACKFILL_SECONDS, ())
+    # The initial short window is shared by the queue. A prolonged window
+    # uses only the granted role's allowance for this exact protected turn.
+    served_roles = sorted(row["role"] for row in used if row["prolonged"] == 1)
     minimum = HEADROOM_BACKFILL_SECONDS + 1 if used else 1
-    maximum = (PROLONGED_BACKFILL_SECONDS if sampled_at - since >= HEADROOM_BACKFILL_SECONDS
-               else HEADROOM_BACKFILL_SECONDS)
-    return minimum, maximum
+    return minimum, PROLONGED_BACKFILL_SECONDS, served_roles
 
 
 def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign, managed_execution):
@@ -795,13 +800,14 @@ def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_ass
     sampled_at = memory["sampled_at"]
     protected = report["protection"]
     forecast = report["wait"]["forecast"]
+    excluded_roles = ()
     if forecast is None:
         if reserved_peak or report["wait"]["reason"] != "measured_memory":
             return report
         limits = measured_backfill_limits(db, protected, sampled_at)
         if limits is None:
             return report
-        minimum_duration, duration_limit = limits
+        minimum_duration, duration_limit, excluded_roles = limits
         releases = []
     else:
         minimum_duration, duration_limit = 1, forecast["at"] - sampled_at - 1
@@ -810,7 +816,7 @@ def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_ass
         return report
     candidate = next_candidate(db, sampled_at, min(peak_limit, MAX_SQL_INTEGER),
                                spare_peak=min(spare_peak, MAX_SQL_INTEGER), duration_limit=duration_limit,
-                               minimum_duration=minimum_duration)
+                               minimum_duration=minimum_duration, excluded_roles=excluded_roles)
     if candidate is None or (can_assign is not None and not can_assign(candidate)):
         return report
     overlap = {"protected_request_id": protected["request_id"], "finish_before": sampled_at + duration_limit + 1,

@@ -483,8 +483,9 @@ class HostCapacityReplanTest(unittest.TestCase):
         original = self.request(self.owner, 6 * GIB, shared=False)
         short = self.request(self.peer, GIB)
         hour = self.request(self.other, 9 * GIB // 2, duration=3600)
+        repeat = self.request(self.other, 4 * GIB, duration=1800)
         second = self.request(self.peer, 4 * GIB, duration=1800)
-        self.assertEqual(len(self.intake(original, short, hour, second)["accepted"]), 4)
+        self.assertEqual(len(self.intake(original, short, hour, repeat, second)["accepted"]), 5)
         now = int(time.time())
 
         def schedule(offset, *, available=8 * GIB, pressure=1):
@@ -515,9 +516,15 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertEqual(schedule(301, available=10 * GIB)["decision"], "held")
 
         release(long, 302)
-        self.assertEqual(schedule(3902)["decision"], "insufficient_headroom")
-        self.assertEqual(self.request_state(second)[1], "ready")
-        priority = schedule(3903, available=10 * GIB)
+        later = schedule(3902)
+        self.assertEqual((later["decision"], later.get("protection")), ("granted", protected))
+        self.assertEqual(later["request"]["request_id"], self.request_snapshot(second)[1]["request_id"])
+        self.assertEqual(later["request"]["role"], self.peer)
+        self.assertLessEqual(later["memory"]["projected_used_bytes"], 24 * GIB * 86 // 100)
+        release(later, 3903)
+        self.assertEqual(schedule(3904)["decision"], "insufficient_headroom")
+        self.assertEqual(self.request_state(repeat)[1], "ready")
+        priority = schedule(3905, available=10 * GIB)
         self.assertEqual(priority["request"]["request_id"], protected["request_id"])
 
     def test_prolonged_window_can_be_used_with_no_prior_short_grant(self):

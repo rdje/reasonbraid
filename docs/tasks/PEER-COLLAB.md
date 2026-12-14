@@ -52759,6 +52759,65 @@ silently promoted.
             take matched-time native samples and explain any remaining
             difference before using either reading to infer another
             workload's departure or available headroom.
+        - ID: `PEER-COLLAB.7.2.14.10`
+          Status: `active` — repair and qualify grant progress before live peer use.
+          Owner: engineering, director's December 14 release blocker.
+          Reproduction: the retained queue contains a six-hour protected
+            wait, two 4.5 GiB shared requests cancelled after more than two
+            hours in the queue, and a 1 GiB measured-memory backfill
+            during that period. It does not retain every historical
+            pressure reading. The director also
+            reported unreliable automatic wake.
+          Impact: a peer may spend its work session waiting for capacity
+            or miss a grant delivered to its mailbox.
+          Acceptance: exercise recurring scheduling, pinned mailbox
+            notice delivery and exact native wake in disposable fixtures.
+            Fix reproduced defects, preserve safe memory and exact
+            custody, and record a qualification verdict for each supported
+            path before asking to restore service.
+          - ID: `PEER-COLLAB.7.2.14.10.1`
+            Status: `done` — verified independent peers can each use a fitting prolonged window.
+            Owner: engineering, REASONBRAID-REPAIR-2442 after clean `2a517050b`.
+            Acceptance: with fresh normal pressure and no held grant,
+              prove that an hour-long backfill for one role does not spend
+              the only prolonged opportunity for a different fitting
+              role. Retain the protected request and serve it first when
+              feasible. Keep the existing reservation cap, exclusive
+              holds, one prolonged opportunity per role and exact launch
+              deadline. Verify the consumed opportunities across reopen.
+          - ID: `PEER-COLLAB.7.2.14.10.2`
+            Status: `pending` — verify and repair admission with native RAM, swap and paging evidence.
+            Owner: engineering, after the current protected-wait repair.
+            Acceptance: compare the coordinator's measurement with
+              matched-time native counters and the peer formula in
+              `.7.2.14.9`. Reproduce the borderline admission with a
+              controlled queue, distinguish existing swap allocation from
+              paging pressure, and test the actual effective cap and
+              fresh in-budget request. Repair any reproducible accounting
+              or admission defect. Preserve the physical ceiling.
+            Initial observation: matched commands during an unrelated
+              compile returned about 21.28 GiB used by the coordinator
+              and 20.77 GiB by the peer formula, with about 1.12 GiB of
+              used swap and native pressure 1. Both estimates left zero
+              admission headroom at the 86% cap for that observation.
+          - ID: `PEER-COLLAB.7.2.14.10.3`
+            Status: `pending` — verify independent grant delivery and native wake.
+            Owner: engineering, after admission repair.
+            Acceptance: qualify multiple authenticated roles through
+              normal request intake, notice retry, dispatcher restart,
+              exact release and successor scheduling. Isolate a failing
+              recipient and prove eligible independent peers can proceed
+              within capacity. Exercise exact grant wake through each
+              supported harness path and classify busy, paused, missing
+              and failed wake separately from delivery. Repair confirmed
+              defects before closing the live use blocker.
+          - ID: `PEER-COLLAB.7.2.14.10.4`
+            Status: `pending` — verify the same request and grant contract across supported harnesses.
+            Owner: engineering, after scheduling and wake verification.
+            Acceptance: exercise the shared mailbox request, status,
+              withdrawal and grant handling from all supported peers in
+              fixtures. Record and fix any dependency on private
+              harness-specific instructions in the coordination contract.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60699,6 +60758,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1coordinator-ram | `PEER-COLLAB.7.2.14.10.2` | `pending` | Reproduce the reported denial with matched native memory, swap and paging evidence. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
@@ -111415,3 +111475,17 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same probe preserved an independent listener identity across fleet stop, kept a manual stop and recovered the original binding after a normal fleet shutdown. No peer worktree was used.
 - [x] **LOCKSTEP** — CLI and deployment chapters describe the ownership boundary, isolated reproduction and pending login qualification.
 - Commit: REASONBRAID-REPAIR-2441 (leaf PEER-COLLAB.4.6.2.7.6.2.2.2).
+
+## Change record — PEER-COLLAB.7.2.14.10.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2442 | Let separate peers use safe prolonged capacity
+- Behavior: When no grant is held and a protected request has waited at least five minutes and still cannot fit measured headroom, each peer has its own single prolonged shared opportunity. Grants within that opportunity use the existing deadline, cap and native pressure requirements.
+- Limits: The project-local coordinator controls passed. The retained queue established historical waits but did not retain every pressure sample, so this fix does not attribute all prior missed grants to the reproduced policy. RAM and swap reconciliation, normal dispatcher delivery and native wake have separate owners under `.7.2.14.10`. The live instance stays stopped.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — The prolonged control returned `insufficient_headroom` for a fitting 4 GiB request after another peer's 4.5 GiB window released and the same 6 GiB request stayed protected. The controlled sample had 4.64 GiB of usable headroom.
+- [x] **ROOT CAUSE / SCOPE** — `measured_backfill_limits` treated any prior prolonged grant as the last opportunity for the entire protected turn, without considering the waiting peer.
+- [x] **FIX** — Select fitting work from the peer heads that have not used a prolonged window under the exact protected turn. Read prior usage from durable admission records. Previous records retain their original meaning without a schema migration.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_host_capacity_replan.py -k prolonged` failed before the scheduler change and then passed both cases. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` ran 14 controls with native volume access and returned exit code 0.
+- [x] **NO REGRESSION** — The same durable queue retained the already-served peer's later request, rejected pressure and peak violations, checked the exact cap and granted the protected request first when it fit. The earlier short-window and one-hour bound controls passed.
+- [x] **LOCKSTEP** — The CLI chapter describes the per-peer opportunity and its deadline, and the resume pointer prioritizes matched native RAM and swap admission.
+- Commit: REASONBRAID-REPAIR-2442 (leaf PEER-COLLAB.7.2.14.10.1).

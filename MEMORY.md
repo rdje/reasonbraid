@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2441` — verified fleet listener retirement on shutdown and abrupt watcher loss.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.2.2.4` (`pending`).
-- next_action: Check host RAM, then run the exact linked CLI recovery test and confirm the isolated fleet result. Continue with abrupt PostgreSQL cleanup. Keep the live instance stopped and peers disconnected per the December 14 directive.
+- latest_commit: `REASONBRAID-REPAIR-2442` — let independent peers use prolonged capacity under a protected request.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.2` (`pending`).
+- next_action: Check host RAM, then reproduce the reported admission denial with matched physical memory and swap evidence. Continue with exact delivery and automatic wake qualification. Keep the live instance and peer enrollment stopped.

@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from coordinate_host import native_boot_session
+from fleet_listener import FleetListeners
 from harness_private_store import Directory, ROOT, validate
 from mailbox_compliance_state import record_observations, reminder_dispatch, valid_message_id, verify_storage_paths
 from mailbox_host_ownership import (hold_mailbox_claim, locked_owner_record, mailbox_owner, open_ownership_store,
@@ -148,7 +149,8 @@ def load_catalog(path, worktree=None):
     return enrollments, settings, reminder_senders(catalog.get("reminder_senders", []))
 
 
-def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None, executable=None, timeout=15):
+def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None, executable=None, timeout=15,
+                listeners=None, fleet_binding=None):
     if worktree is not None and arguments[0] not in {
         "saved-roles", "health", "status", "migrate-origin", "start", "reminder-target", "send-reminder",
     }:
@@ -169,13 +171,38 @@ def run_mailbox(enrollment, *arguments, worktree=None, state_identity=None, exec
             observed = selected.check()
             if (observed.st_dev, observed.st_ino) != state_identity or not selected.still_named_by(worktree[1]):
                 raise ValueError("The admitted mailbox state directory changed before recovery.")
-        result = subprocess.run(
-            [Path(executable).absolute(), "mailbox", "listener", *arguments], cwd=work, env=env,
-            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout,
-        )
+        command = [Path(executable).absolute(), "mailbox", "listener", *arguments]
+        if listeners is None:
+            result = subprocess.run(command, cwd=work, env=env, stdin=subprocess.DEVNULL,
+                                    capture_output=True, text=True, timeout=timeout)
+        else:
+            if (worktree is None or state_identity is None or arguments[0] != "start"
+                    or not fleet_binding or f"--if-binding={fleet_binding}" not in arguments
+                    or "--preserve-stop" not in arguments):
+                raise ValueError("Fleet listeners require a verified worktree recovery.")
+
+            def worker_pid():
+                status = run_mailbox(enrollment, "status", "--stream", "--owner", f"--as={enrollment['role']}",
+                                     worktree=worktree, state_identity=state_identity, executable=executable,
+                                     timeout=WAKE_PROBE_TIMEOUT)
+                return managed_worker_pid(status, fleet_binding)
+
+            result = listeners.recover(command, work, env, timeout, worker_pid)
         if state_identity is not None and not selected.still_named_by(worktree[1]):
             raise ValueError("The admitted mailbox state directory changed during recovery.")
         return result
+
+
+def managed_worker_pid(status, binding):
+    if status.returncode:
+        return None
+    report = json.loads(status.stdout, object_pairs_hook=unique_fields)
+    owner = report.get("owner") if isinstance(report, dict) else None
+    if not isinstance(owner, dict) or owner.get("binding") != binding or report.get("managed") is not True:
+        return None
+    worker = owner.get("worker")
+    pid = worker.get("pid") if isinstance(worker, dict) else None
+    return pid if type(pid) is int and pid > 0 else None
 
 
 @contextmanager
@@ -215,7 +242,7 @@ def assess_ownership(store, enrollment, evidence, worktree, *, claim=False, hold
             yield {"state": "owned", "owner": owner}
 
 
-def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None):
+def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None, listeners=None):
     selector = f"--as={enrollment['role']}"
     report = dict(enrollment)
     try:
@@ -238,6 +265,10 @@ def reconcile(enrollment, onboarding_link, worktree=None, ownership_store=None):
                 require_named_ownership(ownership_store)
                 arguments.append(f"--if-binding={evidence['binding']}")
                 scope["state_identity"] = evidence["_state_identity"]
+            if listeners is not None:
+                if ownership is None:
+                    raise ValueError("Fleet listeners require a verified mailbox owner.")
+                scope.update(listeners=listeners, fleet_binding=evidence["binding"])
             result = run_mailbox(enrollment, *arguments, **scope)
             if ownership is not None and sys.platform == "darwin" and result.returncode == 0:
                 try:
@@ -734,7 +765,7 @@ def dispatch_reminder(path, reservation, observed_at_ns, native_session, senders
         return {**outcome, "state": "state_unavailable"}
 
 
-def inspect_enrollments(enrollments, settings, *, check_health, worktree=None, ownership_store=None):
+def inspect_enrollments(enrollments, settings, *, check_health, worktree=None, ownership_store=None, listeners=None):
     outcomes = []
     seen = set()
     for entry in enrollments:
@@ -755,7 +786,8 @@ def inspect_enrollments(enrollments, settings, *, check_health, worktree=None, o
             if check_health:
                 outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree, ownership_store))
             else:
-                outcomes.append(reconcile(selected, configured.get("onboarding_link"), worktree, ownership_store))
+                outcomes.append(reconcile(selected, configured.get("onboarding_link"), worktree, ownership_store,
+                                          listeners))
     return outcomes
 
 
@@ -792,7 +824,7 @@ def catalog_health(enrollments, settings, senders, compliance_state, reminder_ti
 
 
 def read_catalog_report(path, *, check_health=False, compliance_state=None, reminder_timing=None, send_reminders=False,
-                        worktree=None, ownership_store=None):
+                        worktree=None, ownership_store=None, listeners=None):
     enrollments, settings, senders = load_catalog(path, worktree)
     report = {}
     if isinstance(path, SavedRoleStore):
@@ -805,7 +837,7 @@ def read_catalog_report(path, *, check_health=False, compliance_state=None, remi
                                 worktree, ownership_store)
         return {**report, **health}
     recovery = {"enrollments": inspect_enrollments(enrollments, settings, check_health=False, worktree=worktree,
-                                                   ownership_store=ownership_store)}
+                                                   ownership_store=ownership_store, listeners=listeners)}
     if compliance_state is None:
         return {**report, **recovery}
     try:
@@ -885,15 +917,18 @@ def report_destination(path, catalog, worktree=None, *, ownership_store=None):
 
 
 def supervise(path, once, interval, output, *, check_health=False, compliance_state=None, reminder_timing=None,
-              send_reminders=False, worktree=None, report_path=None, ownership_store=None, fleet_parent_fd=None):
+              send_reminders=False, worktree=None, report_path=None, ownership_store=None, fleet_parent_fd=None,
+              listeners=None):
     previous = None
     while True:
         if fleet_parent_fd is not None and select([fleet_parent_fd], [], [], 0)[0]:
             return 0
+        if listeners is not None:
+            listeners.reap()
         try:
             report = read_catalog_report(path, check_health=check_health, compliance_state=compliance_state,
                                          reminder_timing=reminder_timing, send_reminders=send_reminders,
-                                         worktree=worktree, ownership_store=ownership_store)
+                                         worktree=worktree, ownership_store=ownership_store, listeners=listeners)
             checks = (report["recovery"], report["health"]) if "recovery" in report else (report,)
             if any("error" in check for check in checks):
                 exit_code = 2
@@ -1064,12 +1099,13 @@ def main():
                                      worktree=worktree)
             with (ownership_configuration(args.ownership_state_dir, worktree, shutil.which("rb"),
                                           fingerprint=args.if_ownership_state) as ownership_store,
-                  report_destination(report_path, catalog, worktree, ownership_store=ownership_store) as output):
+                  report_destination(report_path, catalog, worktree, ownership_store=ownership_store) as output,
+                  (FleetListeners() if args.fleet_parent_fd is not None else nullcontext()) as listeners):
                 return supervise(catalog, args.once, args.interval, output,
                                  check_health=args.check_health, compliance_state=compliance_state,
                                  reminder_timing=reminder_timing, send_reminders=args.send_reminders,
                                  worktree=worktree, report_path=report_path, ownership_store=ownership_store,
-                                 fleet_parent_fd=args.fleet_parent_fd)
+                                 fleet_parent_fd=args.fleet_parent_fd, listeners=listeners)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.error(str(error))
 

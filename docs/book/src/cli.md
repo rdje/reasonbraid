@@ -1295,9 +1295,11 @@ rb mailbox listener start --as "$PEER_ROLE" --foreground \
   --preserve-stop --if-binding "$BINDING"
 ```
 
-The new supervisor runs in the invoked process. A recorded stop or an
-existing owner returns through the existing recovery path. Fleet wiring and
-the linked binary qualification are tracked separately.
+The new supervisor runs in the invoked process. Recovery returns immediately
+for an existing owner or a recorded stop. The [named fleet controller](deployment.md#prepare-the-named-macos-fleet-controller)
+uses this form for new listeners. Removing the worktree approval ends the
+watcher and its new listener. A later approval can restore the same binding.
+An operator stop still requires an explicit start.
 
 A registered host supervisor can discover a role that was saved before
 the managed listener was set up. It recovers the worker from the role's

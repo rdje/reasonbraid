@@ -51253,16 +51253,18 @@ silently promoted.
                     with its existing process. Make new foreground starts
                     available for an external lifecycle owner.
                 - ID: `PEER-COLLAB.4.6.2.7.6.2.2.2`
-                  Status: `pending` — attach fleet-started supervisors to the approved watcher's lifetime.
-                  Owner: engineering, after `.4.6.2.7.6.2.2.1`.
+                  Status: `done` — verified fleet listener groups through shutdown and abrupt watcher loss.
+                  Owner: engineering, REASONBRAID-REPAIR-2441 after clean `545487475`.
                   Acceptance: start exact foreground recovery under the
                     owned watcher, retire its complete RB process group
                     on watcher exit, and keep native harness processes
                     independent. Qualify through real linked mail and a
                     verified watcher departure.
                 - ID: `PEER-COLLAB.4.6.2.7.6.2.2.3`
-                  Status: `pending` — migrate intentionally attached peers from independent listeners.
-                  Owner: engineering with each existing peer owner, after PGEN's handoff.
+                  Status: `blocked` — the director suspended peer use on 2026-12-14 because it disrupted product work.
+                  Owner: engineering with each peer owner after explicit director authorization to reconnect.
+                  Keep the live instance stopped. Continue isolated product
+                  implementation and verification without peer participation.
                   Acceptance: reconcile exact existing listeners and later
                     native resumes with their owning root. Preserve manual
                     stops, queued mail, and worktree write boundaries.
@@ -51275,6 +51277,13 @@ silently promoted.
                     fleet departure control. Verify foreground ownership,
                     exact binding refusal, the preserved stop and no
                     surviving supervisor or worker.
+                - ID: `PEER-COLLAB.4.6.2.7.6.2.2.5`
+                  Status: `pending` — qualify the revised native login restart control after isolated implementation.
+                  Owner: engineering, deferred until the local shutdown feature is complete.
+                  Acceptance: exercise the prepared disposable app through
+                    login restart. Verify a fresh worker on the original
+                    registry owner and binding, unchanged siblings, and
+                    listener departure after unregistering the fixture.
               - ID: `PEER-COLLAB.4.6.2.7.6.2.3`
                 Status: `pending` — retire PostgreSQL and owned RB helpers after abrupt loss of the launcher.
                 Owner: engineering, after `.4.6.2.7.6.2.1`.
@@ -60690,6 +60699,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
 | 1peer-rollout | `PEER-COLLAB.7.2.14.8` | `done` | Verified live swap telemetry and the dispatcher restart on PGEN's preserved queue. |
@@ -111391,3 +111401,17 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Three independent observations found no remaining scoped RB process or restart job. Ports 4310 and 55432 refused connections and retained PostgreSQL data kept its original checkout scope. PGEN was already handoff-ready at the recorded commit, and its own RB listener was absent.
 - [x] **LOCKSTEP** — Keep the retained operation and its scope visible in the deployment book. Continue only the requested artifact cleanup.
 - Commit: REASONBRAID-REPAIR-2440 (leaf PEER-COLLAB.4.6.2.7.6.4).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.2.2.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2441 | Retire listener groups with their approved fleet watcher
+- Behavior: Approved fleet watchers retain a guard for each newly started foreground listener. The guard drains its exact process group on watcher departure. Fleet restarts can recover the same binding with a new worker.
+- Limits: The rebuilt checkout CLI and isolated foreground fleet passed. Exact CLI refusal controls follow in `.4.6.2.7.6.2.2.4`. Revised native login recovery remains in `.4.6.2.7.6.2.2.5`. The director suspended live peer use and the local service stays stopped.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — The previous checkout binary's listener start help lacked `--foreground`. The fleet invoked stop-preserving start and retained no supervisor after the command returned.
+- [x] **ROOT CAUSE / SCOPE** — `reconcile` launched the default detached supervisor. The fleet parent pipe reached only the worktree watcher.
+- [x] **FIX** — Use exact foreground recovery under the existing ownership claim. Confirm the worker belongs to the new group and binding. Keep a separate guard alive on a private watcher pipe so abrupt watcher loss also drains the group.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -j 1 -p reasonbraid-cli --bin rb` restored foreground support. `python3 -B scripts/project_env.py python3 -B deploy/probe_fleet_listener.py` passed with native volume inspection after sandbox denial. The linked CLI received fixture mail and both normal fleet stop and watcher SIGKILL left the exact supervisor group and worker absent.
+- [x] **NO REGRESSION** — The same probe preserved an independent listener identity across fleet stop, kept a manual stop and recovered the original binding after a normal fleet shutdown. No peer worktree was used.
+- [x] **LOCKSTEP** — CLI and deployment chapters describe the ownership boundary, isolated reproduction and pending login qualification.
+- Commit: REASONBRAID-REPAIR-2441 (leaf PEER-COLLAB.4.6.2.7.6.2.2.2).

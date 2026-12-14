@@ -525,6 +525,26 @@ additional workspace or tool directory. Use `--fleet-interval` to set the
 approval scan cadence. Use `run-fleet` to run the controller in the
 foreground from the original app.
 
+Each approved worktree watcher runs new listeners with
+`start --foreground --preserve-stop --if-binding`. The watcher checks the
+saved binding and the worker's process group under the host ownership lock.
+A separate guard watches a private pipe. If the watcher exits or is killed,
+the guard stops the supervisor and drains its group, including the worker.
+Stopping the fleet or removing an approval also retires the watcher. Existing
+independently started listeners keep their owners. A watcher never uses
+`listener stop` for shutdown, so it leaves the saved role eligible for
+recovery unless an operator or native exit already stopped it.
+
+To check the lifetime boundary on macOS, use disposable mailbox state
+under `target/` in this checkout. The probe receives loopback mail, stops
+the fleet, kills a replacement watcher and checks both groups departed.
+It also tests an independent listener and an operator stop.
+
+```bash
+python3 -B scripts/project_env.py cargo build --locked -j 1 -p reasonbraid-cli --bin rb
+python3 -B scripts/project_env.py python3 -B deploy/probe_fleet_listener.py
+```
+
 `health fleet` reports macOS registration `state` and the registry's
 controller lease separately. `fleet.registry_active` shows whether a
 controller holds that registry's lease. `approved` and `reachable` count
@@ -543,12 +563,12 @@ enrollment. A one-entry approval catalog let the named controller adopt
 the existing ready listener and publish its scoped wake observation.
 Stopping the foreground controller left that listener running with the
 same owner. This run established the exact scope for the first production
-canary. The same signed app is now registered for that one enrollment.
+canary. The same signed app was registered for that one enrollment.
 macOS prompted for removable-volume access on its first native start.
 After the access decision, launchd's fleet process acquired the exact
 registry lease, published a fresh wake observation and kept the existing
-ready mailbox worker. To roll back the canary, use `unregister fleet`
-from the original app. Wider fleet deployment remains pending.
+ready mailbox worker. The December 14 shutdown removed that registration.
+The live service remains stopped and peer rollout is on hold.
 [Combined native fixture](#verify-the-named-host-services-together)
 
 #### Verify the named host services together
@@ -606,9 +626,10 @@ The check validates the signed queue, registry and single approved fixture
 worktree before starting the three login jobs. It confirms the launchd
 parent identifier and checks that pressure sampling, inbox reads and the
 fleet lease recover after restarting their jobs separately. It also checks
-that the other two jobs keep their process IDs and that the mailbox owner
-stays the same. Teardown confirms the exact dispatcher, fleet and pressure
-labels are absent, in that order, then stops the fixture listener.
+that the other two jobs keep their process IDs. A fleet restart must
+replace its own worker on the original binding and registry scope. Restarting
+either sibling must preserve the worker. Teardown checks that the dispatcher,
+fleet and pressure labels are absent and the listener has departed.
 
 macOS may request background or Removable Volumes approval for the original
 app. If startup ends before the fixture listener starts, retry with the same
@@ -620,9 +641,9 @@ access and removed the pressure job. A retry with the original signed app
 and mailbox bindings passed. Each of the three services recovered with a
 new process ID while its siblings kept theirs. The fleet kept the same
 mailbox listener owner throughout, and all three labels were absent after
-teardown. This verifies login-domain recovery with the isolated fixture.
-Production enrollment and recovery after a machine reboot are separate
-checks.
+teardown. That run used the earlier detached recovery path. Login-domain
+recovery with watcher-owned workers, production enrollment and recovery
+after a machine reboot remain separate checks.
 
 ## The programs and the runbook
 

@@ -217,10 +217,15 @@ def exercise(helper, work, queue, registry, peer_cli, binding, environment, *, p
                     "The dispatcher did not retain the prepared queue, mailbox and registry.")
             print("The dispatcher completed a read of the exact fixture mailbox.", flush=True)
 
-            def same_peer():
+            def same_peer(*, replaced=False):
                 with open_ownership_store(registry) as store:
                     retained_owner = mailbox_owner(store, binding)
-                return retained_owner == initial_owner and peer_status()["owner"] == initial_peer["owner"]
+                current = peer_status()["owner"]
+                if retained_owner != initial_owner or not current or current["binding"] != binding:
+                    return False
+                if replaced:
+                    return current["worker"]["registration"] != initial_peer["owner"]["worker"]["registration"]
+                return current == initial_peer["owner"]
 
             def sibling_pids(except_service):
                 if prepared is None:
@@ -248,10 +253,13 @@ def exercise(helper, work, queue, registry, peer_cli, binding, environment, *, p
                 siblings = sibling_pids("fleet")
                 restart_fleet()
                 wait_for(fleet_ready, "the restarted fleet to reclaim its registry lease", timeout=readiness_timeout)
-                wait_for(lambda: peer_status()["stream"] == "ready", "the recovered fleet listener stream",
+                wait_for(lambda: peer_status()["stream"] == "ready" and same_peer(replaced=True),
+                         "the replacement fleet worker on the original binding",
                          timeout=readiness_timeout)
-                require(pressure()["fresh"] and completed_dispatch() and same_peer() and sibling_pids("fleet") == siblings,
-                        "Fleet recovery disturbed a sibling job or replaced the listener owner.")
+                require(pressure()["fresh"] and completed_dispatch() and sibling_pids("fleet") == siblings,
+                        "Fleet recovery disturbed a sibling job.")
+        wait_for(lambda: not peer_status()["owned"] and peer_status().get("supervisor_gap") is None,
+                 "the fleet to retire its listener and supervisor", timeout=15)
     finally:
         stop_peer()
     require(not dispatcher()["writer_active"] and not fleet()["registry_active"],

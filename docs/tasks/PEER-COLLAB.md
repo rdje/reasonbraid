@@ -52828,12 +52828,42 @@ silently promoted.
                 check-in. Keep unrelated sessions and live enrollment out
                 of the fixture. Record and fix any reproduced wake defect.
             - ID: `PEER-COLLAB.7.2.14.10.3.2`
-              Status: `pending` — qualify exact wake through the other supported harnesses.
-              Owner: engineering, after stock Codex grant wake.
+              Status: `active` — qualify exact wake through the other supported harnesses.
+              Owner: engineering, after clean `3ee47a89b`.
               Acceptance: verify independently that the paired Claude
                 Code, Kimi Code, Pi and DSH listener paths retain the
                 exact arrival through idle, interrupted and held states.
                 Classify any supported-mode or external dependency limits.
+              Linked baseline on 2026-12-14: the documented retained
+                Kimi Code, Pi and DSH commands exited 0. Each recovered
+                watcher settled two arrivals. Kimi retained `/exit`, Pi
+                preserved ordinary closure, and DSH returned the exact
+                conversation. The Claude run stopped at the fixture error
+                owned by `.3.2.1`.
+              - ID: `PEER-COLLAB.7.2.14.10.3.2.1`
+                Status: `done` — removed title traffic from the Claude Code probe and verified the exact wakes.
+                Owner: engineering, REASONBRAID-REPAIR-2449 after clean `3ee47a89b`.
+                Reproduction: run `deploy/probe_claude_listener_exit.py --retained-wake`
+                  with stock Claude Code 2.1.347. Its first ordinary turn
+                  makes background session-title requests to the synthetic
+                  provider. Those requests repeat the ordinary prompt and
+                  leave the fixture expecting a wake while reading an
+                  auxiliary response classification.
+                Impact: this unrelated request can end qualification before
+                  the first exact native wake receipt is examined.
+                Acceptance: disable title generation for this disposable
+                  terminal probe using Claude Code's documented launch
+                  environment. Keep the existing ordinary and exact wake
+                  checks strict, and verify retained and first enrollment.
+              - ID: `PEER-COLLAB.7.2.14.10.3.2.2`
+                Status: `pending` — verify paired wake holds and interruptions through the supported harness modes.
+                Owner: engineering, after the Claude fixture repair.
+                Acceptance: exercise a blocked or interrupted native path
+                  for each applicable harness. Confirm that legitimate
+                  work, a retained stop or an approval keeps its authority,
+                  while queued mail and eligible recovery remain visible.
+                  Record which controls exercise grant notices and which
+                  exercise other eligible mailbox arrivals.
           - ID: `PEER-COLLAB.7.2.14.10.4`
             Status: `pending` — verify the same request and grant contract across supported harnesses.
             Owner: engineering, after scheduling and wake verification.
@@ -60837,7 +60867,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.2` | `pending` | Verify exact native mailbox wakes through the other supported harnesses. |
+| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.2.2` | `pending` | Verify held and interrupted wake paths across the other supported harnesses. |
+| 1claude-wake-probe | `PEER-COLLAB.7.2.14.10.3.2.1` | `done` | Verified first and recurring stock Claude Code wake with title traffic isolated. |
 | 1codex-grant-wake | `PEER-COLLAB.7.2.14.10.3.1` | `done` | Verified the stock Codex grant and due check-in wake across eight linked cases. |
 | 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.2` | `done` | Verified linked grant delivery to three independent roles through notice failure, restart and release. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
@@ -111651,3 +111682,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Both ended-grant runs still woke an inbox check, and the trusted launcher held the exact late start with its respective `released` or `overdue` reason. The check-in case also held a released workload. Each probe consumed its native process result and stopped its private listener and supervisor.
 - [x] **LOCKSTEP** — Record the stock version and fixture boundaries beside the mdBook's grant wake recipe. Continue with the other four harnesses.
 - Commit: REASONBRAID-REPAIR-2448 (leaf PEER-COLLAB.7.2.14.10.3.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.3.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2449 | Make the stock Claude Code wake probe measure conversation turns
+- Behavior: The disposable Claude Code terminal probe disables automatic session titles using the documented `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` environment setting. Its synthetic provider continues to require strict ordinary and wake request classification.
+- Limits: The checks used stock Claude Code 2.1.347, the checkout CLI and loopback mail and fixture model responses. The setting is scoped to the terminal probe. The loopback arrival is an eligible question, and coordinator grant notice coverage is recorded separately.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — The original `--retained-wake` invocation exited 1 with `expected synthetic request wake, got ordinary`. The native trace showed one `repl_main_thread` request and two `generate_session_title` requests. The session transcript contained one ordinary turn. The title requests copied its prompt and were classified as additional ordinary requests by the synthetic provider before the native wake could be checked.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --retained-wake` exited 0 after the fixture change. The same recovered watcher settled two exact receipts in the original conversation, preserved both queued messages and honored `/exit`. The trace showed three main-thread requests, one ordinary and two wake turns, with zero title requests.
+- [x] **NO REGRESSION** — The same command with `--enrolled-wake` exited 0 and verified exactly one wake in the first enrolled idle conversation with the message still queued. Its trace showed two main-thread requests and zero title requests. The failed run retired its exact detached fixture process family.
+- [x] **LOCKSTEP** — Record the stock version and fixture setting in the harness chapter. Continue with held and interrupted native wake verification.
+- Commit: REASONBRAID-REPAIR-2449 (leaf PEER-COLLAB.7.2.14.10.3.2.1).

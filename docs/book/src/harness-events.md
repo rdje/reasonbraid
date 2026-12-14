@@ -391,8 +391,11 @@ retained that exit, the saved enrollment and both queued messages.
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --retained-wake
 ```
 
-The probe uses a saved fixture enrollment and local mailbox and model
-endpoints. Shared activation remains pending.
+The first enrollment and retained wake checks also passed on stock Claude
+Code 2.1.347. The probe uses private mailbox and model endpoints and disables
+automatic session titles so the model request checks measure conversation turns.
+Shared activation remains pending.
+[Claude Code environment variables](https://code.claude.com/docs/en/env-vars)
 
 #### Resume the exact saved Claude Code conversation
 

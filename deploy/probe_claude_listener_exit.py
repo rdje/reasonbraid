@@ -135,6 +135,8 @@ def prepare(work, claude, rb, session, sender, tenant, provider, mailbox, *, wak
         "TMPDIR": str(temporary), "TMP": str(temporary), "TEMP": str(temporary),
         "ANTHROPIC_API_KEY": "reasonbraid-loopback-fixture", "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{provider}",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "NO_PROXY": "localhost,127.0.0.1",
+        # Session-title requests repeat the prompt and share the synthetic model endpoint.
+        "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1",
         "XDG_CACHE_HOME": str(work / "cache"),
         "REASONBRAID_CLI_STATE": str((work / "cli").relative_to(ROOT)),
         "REASONBRAID_CLAUDE_ONBOARDING_PROFILE": str(onboarding.relative_to(ROOT)),

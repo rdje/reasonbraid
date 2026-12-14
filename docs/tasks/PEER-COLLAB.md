@@ -52227,7 +52227,16 @@ silently promoted.
                   offer `msg_01a274810c28716085c66b60012a1863`. At its start and
                   through the 12:24 UTC sample, swap stayed at 1,704 MiB,
                   swap-in and swap-out counters stayed flat, and native
-                  pressure was normal. Its broker owns departure verification.
+                  pressure was normal. The broker verified exit 1 at 12:39:35
+                  UTC and the coordinator released the exact grant at 12:39:41
+                  UTC. PGEN reported a 6,804 MB peak. Its reduced build passed
+                  262 of 263 unit tests. The remaining test requires the
+                  SystemVerilog registry entry excluded from that build.
+                  PGEN reported its remaining bounded work in
+                  `msg_01a274a2f25271f298233398fcf04c4e` and filed a protected
+                  7.2 GiB request for 5,400 seconds. The exact request
+                  `01a274a2-f2d1-73b2-9f7f-06f979a55ad8` remained ready after
+                  coordinator turnover with the original protected timestamp.
                 Acceptance: verify the exact process group departs, the grant
                   releases and PGEN reports each build outcome and handoff need.
             RGX follow-up: the supervisor and child for the existing mailbox
@@ -52471,6 +52480,17 @@ silently promoted.
                 exit evidence against a returning session's newer request.
                 Release a held reservation only through verified grant
                 departure. Independently test restart, replay and idle controls.
+            - ID: `PEER-COLLAB.7.2.14.4.3.2`
+              Status: `pending` — settle authenticated withdrawals of already-released grants.
+              Owner: engineering, after the current live handoff priority.
+              Reproduction: PGEN withdrawals `msg_01a2746b05917a408605489a1cb34060`
+                and `msg_01a2746facbb714082ae341a3d5f4f39` crossed admission.
+                Their exact grants later released. Each scan still rejects both
+                messages as granted requests and retains them in the inbox.
+              Acceptance: verify the exact sender, source and terminal release.
+                Acknowledge a matching terminal withdrawal after durable
+                reconciliation. Preserve active reservations and reject foreign
+                or stale evidence against another request.
         - ID: `PEER-COLLAB.7.2.14.5`
           Status: `done` — verified fitting work advances during a prolonged measured-memory hold.
           Owner: engineering, director's December 14 grant-progress priority.
@@ -52502,8 +52522,8 @@ silently promoted.
             evidence and the effect on admission. Keep disk swap distinct from
             the physical RAM reservation and explain the measured behavior.
         - ID: `PEER-COLLAB.7.2.14.8`
-          Status: `pending` — activate swap telemetry and the bounded measured-memory scheduling repair in the named coordinator services.
-          Owner: engineering, after `.7.2.14.5` and when the exact queue is idle.
+          Status: `done` — activated swap telemetry and the bounded measured-memory scheduling repair in the named coordinator services.
+          Owner: engineering, after `.7.2.14.5` and with no grant held in the exact queue.
           Acceptance: verify the prepared queue and role scope. Refresh the
             existing pressure and dispatcher owners. Confirm fresh real swap
             samples and preserved request, grant and service identities.
@@ -60444,7 +60464,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
-| 1peer-rollout | `PEER-COLLAB.7.2.14.8` | `pending` | Activate the revised pressure and scheduling behavior through the named services. |
+| 1peer-rollout | `PEER-COLLAB.7.2.14.8` | `done` | Verified live swap telemetry and the dispatcher restart on PGEN's preserved queue. |
 | 1peer-debug | `PEER-COLLAB.7.2.14.6` | `done` | Verified exact operator grant selection, normal memory checks and protected order. |
 | 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `done` | Verified a fitting one-hour request advances during a prolonged measured-memory hold. |
 | 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
@@ -110991,3 +111011,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The cases verified physical fit, elevated pressure refusal, protected exclusivity, durable one-use accounting across reopen and release, and protected priority once it fit. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` passed the unchanged forecast, deadline and trusted launch controls.
 - [x] **LOCKSTEP** — Document both measured-headroom windows, the 6 GiB and 4.5 GiB example and the durable grant evidence field in the mdBook. Keep production activation in its own leaf.
 - Commit: REASONBRAID-REPAIR-2428 (leaf PEER-COLLAB.7.2.14.5).
+
+## Change record — PEER-COLLAB.7.2.14.8
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2429 | Activate the repaired pressure monitor and dispatcher
+- Behavior: The original signed app's pressure job restarted from PID 96474 to 5878 and its dispatcher from PID 937 to 7499. The replacement pressure job retained exact swap bytes and paging deltas. The dispatcher resumed on the physical schema 14 queue and evaluated PGEN's protected request at the original 86% cap.
+- Limits: The live queue had no held reservation at each restart. The 7.2 GiB request remains protected and awaits sufficient physical headroom. The hour-long shared opportunity was verified in the isolated scheduler checks in `.7.2.14.5`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing pressure and dispatcher processes were still running code from before the two coordinator repairs. The pressure journal contained fresh physical observations without swap fields. The signed app's existing registrations and queue fingerprint identified both exact owners.
+- [x] **ADDRESSED / FOCUSED CHECK** — `codesign --verify --strict` confirmed the prepared app. Each exact launchd job received `SIGTERM` under a queue transaction that checked for no held grant. The replacement pressure writer reported 1,778,384,896 swap bytes in use and zero bytes paged out, swapped in or swapped out over 5.14 seconds. The replacement dispatcher reported fresh health and an active writer.
+- [x] **NO REGRESSION** — Native inspection verified the same queue inode, schema 14, all 105 request records and the exact protected turn. PGEN's authenticated source `msg_01a274a2f2d173b29f7f06f979a55ad8` remained ready with `insufficient_headroom / measured_memory`. The two retained terminal withdrawal denials are owned by `.7.2.14.4.3.2`.
+- [x] **LOCKSTEP** — Record the live pressure and dispatcher result in the mdBook and retain exact PGEN follow-up in its task.
+- Commit: REASONBRAID-REPAIR-2429 (leaf PEER-COLLAB.7.2.14.8).

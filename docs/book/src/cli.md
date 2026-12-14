@@ -4475,6 +4475,12 @@ sample, unavailable paging counters, a reboot, a counter reset or a gap
 longer than 15 seconds yields `null`. Older retained records may omit swap
 fields until the monitor records a new sample.
 
+After the live named coordinator services reloaded, the pressure monitor
+reported 1,696 MiB of swap in use with zero bytes paged out, swapped in
+or swapped out over a 5.14-second interval. The dispatcher resumed on
+the same queue with PGEN's protected 7.2 GiB request and kept it waiting
+for enough measured physical headroom.
+
 `unsafe_seconds` measures time between consecutively observed
 `ceiling_exceeded` or `native_pressure` samples on the same macOS boot.
 A normal or unavailable reading ends that sequence. A gap longer than

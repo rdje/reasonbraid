@@ -174,6 +174,18 @@ TAIL_PID=""
 TORN_DOWN=""
 PG_LAUNCH_ATTEMPT=0
 RELOAD_CONTROL=""
+OWNER_PIPE=""
+UNVERIFIED_SERVER_SHUTDOWN=125 # Matches deploy/run_local_server.py.
+SERVER_UNVERIFIED=0
+
+wait_server() {
+    local status=0
+    wait "$SERVER_PID" 2>/dev/null || status=$?
+    SERVER_PID=""
+    if [ "$status" -eq "$UNVERIFIED_SERVER_SHUTDOWN" ]; then SERVER_UNVERIFIED=1; fi
+    return "$status"
+}
+
 # Reap the processes this run started before cleaning its runtime directory.
 # Retained data is outside that directory.
 teardown() {
@@ -184,7 +196,11 @@ teardown() {
         exec 8>&-
     fi
     if [ -n "$TAIL_PID" ]; then kill "$TAIL_PID" >/dev/null 2>&1 || true; wait "$TAIL_PID" 2>/dev/null || true; fi
-    if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" >/dev/null 2>&1 || true; wait "$SERVER_PID" 2>/dev/null || true; fi
+    if [ -n "$SERVER_PID" ]; then
+        kill "$SERVER_PID" >/dev/null 2>&1 || true
+        wait_server || true
+    fi
+    if [ -n "$OWNER_PIPE" ]; then exec 7>&-; fi
     local stopped=0
     if [ "$PG_LAUNCH_ATTEMPT" = "0" ] || ! "$PG_BIN/pg_ctl" -D "$PG_DATA" status >/dev/null 2>&1; then
         stopped=1
@@ -194,7 +210,7 @@ teardown() {
         stopped=1
         echo "dev: pg_ctl reported the stop failed, but no server is running on the cluster" >&2
     fi
-    if [ "$stopped" = "1" ]; then
+    if [ "$stopped" = "1" ] && [ "$SERVER_UNVERIFIED" = "0" ]; then
         rm -rf "$TMP"
         if [ "$RETAIN_DATA" = "1" ]; then
             echo "ReasonBraid stopped. Your local data is saved."
@@ -203,7 +219,12 @@ teardown() {
         fi
         return 0
     fi
-    echo "ReasonBraid could not confirm the database stopped. Its data is at $PG_DATA." >&2
+    if [ "$stopped" = "0" ]; then
+        echo "ReasonBraid could not confirm the database stopped. Its data is at $PG_DATA." >&2
+    fi
+    if [ "$SERVER_UNVERIFIED" = "1" ]; then
+        echo "ReasonBraid could not confirm server process departure. Its log is at $SERVER_LOG." >&2
+    fi
     return 1
 }
 trap 'teardown || exit 1' EXIT
@@ -287,6 +308,12 @@ fi
 # Readiness of OUR server: alive, bound (the startup line follows the bind), and
 # answering. Any answer on the port proved nothing: with the port already held,
 # our server failed to bind and `--check` went on against the other one.
+if [ "$RETAIN_DATA" = "1" ]; then
+    OWNER_PIPE="$TMP/launcher-lifetime"
+    mkfifo "$OWNER_PIPE"
+    exec 7<>"$OWNER_PIPE"
+fi
+
 server_ready() {
     kill -0 "$SERVER_PID" 2>/dev/null \
         && grep -q "^rb-server listening on http://127.0.0.1:$SERVER_PORT " "$1" \
@@ -294,7 +321,11 @@ server_ready() {
 }
 start_server() {
     local executable="$1" log="$2" deadline=$((SECONDS + 10))
-    "$executable" --host 127.0.0.1 --port "$SERVER_PORT" >"$log" 2>&1 8>&- &
+    local command=("$executable" --host 127.0.0.1 --port "$SERVER_PORT")
+    if [ -n "$OWNER_PIPE" ]; then
+        command=(python3 -B deploy/run_local_server.py "$OWNER_PIPE" "${command[@]}")
+    fi
+    "${command[@]}" >"$log" 2>&1 7>&- 8>&- &
     SERVER_PID=$!
     while (( SECONDS < deadline )); do
         if server_ready "$log"; then return 0; fi
@@ -411,14 +442,13 @@ if remaining:
 }
 
 stop_server_for_reload() {
-    local deadline=$((SECONDS + 5))
+    local deadline=$((SECONDS + 13))
     kill -TERM "$SERVER_PID" 2>/dev/null || true
     while kill -0 "$SERVER_PID" 2>/dev/null; do
         if (( SECONDS >= deadline )); then return 1; fi
         sleep 0.1
     done
-    wait "$SERVER_PID" 2>/dev/null || true
-    SERVER_PID=""
+    wait_server || [ "$?" -ne "$UNVERIFIED_SERVER_SHUTDOWN" ]
 }
 
 reload_reply() {
@@ -539,7 +569,8 @@ if [ "$RETAIN_DATA" = "1" ]; then
     done
 fi
 
-wait "$SERVER_PID" || {
+if [ "$SERVER_UNVERIFIED" = "1" ]; then exit "$UNVERIFIED_SERVER_SHUTDOWN"; fi
+wait_server || {
     status=$?
     if [ "$PREBUILT" = "1" ] && [ "$status" -ne 130 ] && [ "$status" -ne 143 ]; then
         echo "ReasonBraid stopped unexpectedly (exit $status)." >&2

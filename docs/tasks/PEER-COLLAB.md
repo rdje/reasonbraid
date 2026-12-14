@@ -51196,6 +51196,45 @@ silently promoted.
                         replies, honor FSMGen's timer deferral, and track
                         Anvil's independent work and operator review.
 
+          - ID: `PEER-COLLAB.4.6.2.7.6`
+            Status: `active` — shut down ReasonBraid through its top process while native agents keep running.
+            Owner: engineering, director's December 14 shutdown requirement.
+            Reproduction: the retained server belongs to the local checkout
+              launcher. The host coordinator, fleet and detached mailbox
+              supervisors have independent native parents and remain able
+              to recover when the serving process exits.
+            Acceptance: stopping the top local ReasonBraid process stops
+              its server, owned workers, listeners, launch jobs and helper
+              processes. Verify actual process absence and prevention of
+              restart. Retain enrollment and queued mail for an explicit
+              later startup. Keep native agents running with their own
+              repositories, sessions and configurations.
+            - ID: `PEER-COLLAB.4.6.2.7.6.1`
+              Status: `done` — verified the checkout server's exact process group through root shutdown and reload.
+              Owner: engineering, REASONBRAID-REPAIR-2437 after clean `abcfbfff5`.
+              Acceptance: qualify early server exit, launcher shutdown,
+                loss of the retained owner, exact child-group departure,
+                planned replacement and preservation of an unrelated
+                native process. Preserve the existing local data and
+                report unconfirmed shutdown with the diagnostic state.
+            - ID: `PEER-COLLAB.4.6.2.7.6.2`
+              Status: `pending` — bind the coordinator, fleet and listeners to the exact local service lifetime.
+              Owner: engineering, after `.4.6.2.7.6.1` and PGEN's handoff.
+              Acceptance: enumerate registered and detached roles, bind
+                ownership of their RB processes to the exact instance,
+                and stop every assigned supervisor and restart job on
+                its terminal exit. Preserve other origins and active
+                native agents. Retire the local database on abrupt loss
+                of its own launcher. Reuse the exact peer
+                listener guarantees in `.7.3.1.9.7.4.5.5`.
+            - ID: `PEER-COLLAB.4.6.2.7.6.3`
+              Status: `pending` — qualify one-step shutdown and explicit restart through the normal entry point.
+              Owner: engineering, after `.4.6.2.7.6.2`.
+              Acceptance: exercise a complete disposable local instance,
+                terminate only the top process, census all assigned RB
+                processes, and verify native agents continue. Restart
+                explicitly and read the original enrollment and mail.
+
   - ID: `PEER-COLLAB.7`
     Status: `active`
     Owner: engineering, public command usability.
@@ -111199,3 +111238,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The real private registry fixture preserved an idle attachment, stale and previous-boot evidence, another registration and native session, a changed owner revision, a foreign source and an excluded role. A successor generation, an unbound request, and the active reservation retained their exact state.
 - [x] **LOCKSTEP** — Document the supported proof, exact status output, and separate host rollout.
 - Commit: REASONBRAID-REPAIR-2436 (leaf PEER-COLLAB.7.2.14.4.3.1.2.2).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2437 | Guard the retained local server's exact process group
+- Behavior: Each retained server starts in a dedicated process group under a watcher with the launcher's exact lifetime pipe. The watcher retires server descendants when the server exits, its owner disappears, or the launcher requests replacement. It reports unconfirmed group departure. The launcher retains both logs and data on that path.
+- Limits: The named coordinator, fleet and detached listeners remain separately supervised. Their shared shutdown and abrupt launcher loss for PostgreSQL are owned by `.4.6.2.7.6.2`. The live PGEN grant kept its original service.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The old launcher joined only the foreground server PID and had no way to detect its surviving child processes after an exit.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_local_server_lifetime.py --fresh` passed the real process fixture for server `SIGKILL`, owner pipe loss, and exact replacement. It proved the group's departure and kept the independent process running.
+- [x] **NO REGRESSION** — `bash -n scripts/dev.sh` and `test_dev_arguments.py` passed. A real isolated retained launcher stopped on launcher `SIGTERM` and on server `SIGTERM`. The exact server, watcher and PostgreSQL PIDs were gone after each stop and the original enrollment was retained after restart.
+- [x] **LOCKSTEP** — Document the retained launcher shutdown, preserved data and the next host services slice.
+- Commit: REASONBRAID-REPAIR-2437 (leaf PEER-COLLAB.4.6.2.7.6.1).

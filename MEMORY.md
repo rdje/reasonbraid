@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2436` — cancel exact waiting requests on a verified session exit.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.4.3.1.2.3` (`pending`, linked qualification and named host rollout).
-- next_action: Monitor PGEN's follow-up grant `0318772f-427d-4aff-b9fd-808776150a1d` through release and its later commit request. Qualify the exact departure flow with a disposable linked peer, then activate it after PGEN's handoff at a no-held-grant boundary. The stock shared Codex frontend still needs an exact quit signal.
+- latest_commit: `REASONBRAID-REPAIR-2437` — reap the retained checkout server's exact process group when its root exits.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.2` (`pending`, bind the remaining RB services and supervisors to the root lifetime).
+- next_action: Keep PGEN's follow-up grant `0318772f-427d-4aff-b9fd-808776150a1d` monitored through release and its final commit grant. Bind each remaining RB service and supervisor to the exact local root, with native agent processes outside shutdown. The verified queued-exit rollout remains in `.7.2.14.4.3.1.2.3`.

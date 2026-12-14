@@ -1071,6 +1071,15 @@ The launcher pins the prepared server executable for each run. Its
 fingerprint and a summary of the verified local tenant appear when
 startup succeeds.
 
+A newly started retained checkout launcher places each server generation
+and its child processes in a dedicated process group. Stopping either the
+launcher or its serving `rb-server` retires that group. The launcher shuts
+down its PostgreSQL instance and keeps the retained data. If a process group
+cannot be confirmed gone, the launcher reports an error and keeps its log.
+The named mailbox and coordinator services have separate host lifecycle
+controls. Tying those services and their detached listeners to this same
+shutdown is tracked separately.
+
 Use `make start-service` for terminal-independent operation. It uses the
 same prepared binaries, ports, database and onboarding link. It returns after
 the retained service verifies its startup and prints the service log path

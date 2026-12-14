@@ -154,7 +154,7 @@ def validate(root, output, candidates):
     return count
 
 
-def native_guard(output, label):
+def native_guard(output, label, *, protected_executables=()):
     """Native visibility positive, then current compilers and candidate handles.
 
     Requires native process permissions. This is a quiescence observation, not a
@@ -181,8 +181,10 @@ def native_guard(output, label):
             process_ids.append(fields[0])
     assert not process_ids, ('compiler alive', process_ids)
     prefix = str(ROOT / 'target/debug')
+    protected = {str(ROOT / Path(*safe_parts(path))) for path in protected_executables}
     active = [line for line in handles.stdout.splitlines()
-              if line.startswith('n') and (line[1:] == prefix or line[1:].startswith(prefix + '/'))]
+              if line.startswith('n') and line[1:] not in protected
+              and (line[1:] == prefix or line[1:].startswith(prefix + '/'))]
     assert not active, ('debug handles alive', active)
     return dict(observed_at=result['observed_at'], compilers=0, debug_handles=0,
                 visibility_positive=True, evidence=label + '.json')

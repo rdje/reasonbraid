@@ -6,6 +6,7 @@ No historical output namespace or other checkout is writable through this recipe
 from collections import Counter
 from contextlib import contextmanager
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -20,6 +21,7 @@ ROOT=Path(__file__).resolve().parents[5]
 BASE=ROOT/'docs/tasks/artifacts/peer-collab/cleanup_2026_11_05/operation.py'
 OUT=ROOT/'target/cleanup_2026-11-24/compiler-sweep'
 TEST=ROOT/'scripts/tests/test_compiler_cleanup_2026_11_24.py'
+LIVE_CLI='target/debug/rb'
 CANDIDATES=tuple(f'{parent}/{kind}' for parent in (
     'target/debug','target/cargo-build/debug','target/cargo-build/release')
     for kind in ('deps','incremental'))
@@ -48,11 +50,32 @@ def checked_output(out):
     return Path(out)
 
 
-def active_handles(text, root=ROOT):
+def active_handles(text, root=ROOT, protected_executables=()):
     """Native names only; prefix boundaries include both intermediate parents."""
     parents=tuple(str(root/p) for p in ('target/debug','target/cargo-build'))
-    return [line[1:] for line in text.splitlines() if line.startswith('n')
+    protected={str(root/name) for name in protected_executables}
+    return [line[1:] for line in text.splitlines() if line.startswith('n') and line[1:] not in protected
             and any(line[1:]==p or line[1:].startswith(p+'/') for p in parents)]
+
+
+def live_cli_identity(op):
+    """Pin the known live executable, which is outside every candidate root."""
+    assert not any(LIVE_CLI==path or LIVE_CLI.startswith(path+'/') for path in CANDIDATES)
+    parent,name=LIVE_CLI.rsplit('/',1)
+    try:
+        with op.cache.directory(ROOT,parent) as directory:
+            descriptor=os.open(name,os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,dir_fd=directory)
+            with os.fdopen(descriptor,'rb') as executable:
+                before=os.fstat(executable.fileno())
+                assert stat.S_ISREG(before.st_mode)
+                assert before.st_dev==ROOT.stat().st_dev and before.st_uid==os.getuid()
+                digest=hashlib.file_digest(executable,'sha256').hexdigest()
+                identity=op.cache.identity(before)
+                assert op.cache.identity(os.fstat(executable.fileno()))==identity
+                assert op.cache.identity(os.stat(name,dir_fd=directory,follow_symlinks=False))==identity
+                return dict(path=LIVE_CLI,identity=identity,sha256=digest)
+    except FileNotFoundError:
+        return None
 
 
 def binding(op):
@@ -72,6 +95,7 @@ def binding(op):
     return dict(custody=str(op.PROOF.relative_to(ROOT)),
         head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         candidates=list(CANDIDATES),
+        live_cli=live_cli_identity(op),
         producers={str(p.relative_to(ROOT)):op.cache.digest(p) for p in producers},
         citation_sources=sources,
         references={name:os.path.lexists(ROOT/name) for name in sorted(references)})
@@ -92,11 +116,14 @@ def operation(out=OUT):
     previous_native=op.cache.native_guard
     op.cache.OUT=out
     def native_guard(output,label):
-        result=previous_native(output,label)
+        frozen=json.loads((output/'binding.json').read_text())['live_cli']
+        assert live_cli_identity(op)==frozen,'protected live executable changed'
+        protected=(LIVE_CLI,) if frozen is not None else ()
+        result=previous_native(output,label,protected_executables=protected)
         raw=json.loads((output/(label+'.json')).read_text())
-        active=active_handles(raw['handles'])
+        active=active_handles(raw['handles'],protected_executables=protected)
         assert not active,('compiler-cache handles alive',active)
-        return dict(result,candidate_handles=0,candidates=list(CANDIDATES))
+        return dict(result,candidate_handles=0,candidates=list(CANDIDATES),protected_executables=list(protected))
     op.cache.native_guard=native_guard
     try:
         yield op
@@ -171,6 +198,9 @@ def main():
         if args.action=='review':
             review(op)
             return 0
+        if args.action in ('protect-after','qualify'):
+            frozen=json.loads((op.PROOF/'binding.json').read_text())['live_cli']
+            assert live_cli_identity(op)==frozen,'protected live executable changed'
         # The unchanged published main owns locking, binding, complete validation,
         # no-follow/identity unlinks, native guard, protection and exact residue.
         sys.argv=[str(Path(__file__).relative_to(ROOT)),args.action,'--attempt',str(args.attempt)]

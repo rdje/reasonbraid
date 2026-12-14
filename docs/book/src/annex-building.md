@@ -2332,6 +2332,20 @@ binaries and Python bytecode under `scripts/` and `deploy/`. Record a
 zero-removal review when no verified deletion candidates remain. Find the
 latest result in
 `docs/ARTIFACT_CLEANUP.md`.
+
+The December 14 review removed 33,525 uncited single-link compiler files
+and 425 empty directories. The removed files total 56.72 GB in logical
+size. Native allocation scans counted 56.47 GB less across the checkout,
+including the operation's retained local output. This measurement reports
+checkout allocation. Physical recovery on the shared APFS volume can differ.
+
+The running mailbox binary stayed outside the selection. The guard pinned
+that exact executable and required every eligible parent handle and all
+compiler processes to clear before removal. Verification checked 4,541,916
+retained entries, 339,584 protected identities and 326,065 protected file
+hashes. The live mailbox remained ready with its original executable.
+The owning record is `GENERATED-ARTIFACTS.5.8.14.1`.
+
 The December 13 review removed six disposable host app preparation test
 directories containing 15 files. The previously approved watcher app and
 both compiler layouts were preserved.

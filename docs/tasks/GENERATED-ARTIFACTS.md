@@ -1566,6 +1566,56 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     unused. Preserve the earlier approved watcher app and compiler outputs.
     Confirm exact residue and update the dated record and building annex.
 
+- ID: `GENERATED-ARTIFACTS.5.8.14`
+  Status: `active` — reclaim safe generated storage at the director's request.
+  Owner: engineering, after clean `ed40501bc`.
+  Trigger: on December 14 the director reported approximately 359.0 GB
+    under ReasonBraid, including 87.7 GB of regenerable Rust artifacts, and
+    asked for immediate cleanup of everything that is safe to remove.
+  Acceptance: measure the repository and largest ignored populations. Recover
+    verified regenerable allocations while preserving the original live
+    coordinator, watcher, working binary, unique evidence and other projects.
+    Keep the retirement, residue and before-and-after measurements durable.
+
+- ID: `GENERATED-ARTIFACTS.5.8.14.1`
+  Status: `done` — unused compiler outputs retired and live mailbox preserved.
+  Owner: engineering, REASONBRAID-CLEANUP-0041 after clean `ed40501bc`.
+  Reproduction: the native handle census reports the live `target/debug/rb`.
+    The historical broad parent guard also sees this protected executable,
+    although it is outside all six compiler candidate roots. Stopping that
+    worker would interrupt the just-qualified production service.
+  Acceptance: qualify the exact protected executable outside the candidate
+    roots. Preserve the existing compiler checks, fail on any other handle
+    in the guarded parents, and compare the protected binary's identity and
+    digest before and after the reviewed retirement. Reuse the finite
+    compiler manifest, exact residue and coordinator reservation procedures.
+  Queue observation: RGX's earlier exclusive request
+    `01a27317-571a-7501-a185-e1c48d128863` owns the protected turn. Its 6 GiB
+    peak exceeds the current measured headroom. PGEN authorized withdrawing
+    its earlier 18 GiB request and asked to retain its revised 4.5 GiB
+    shared request `01a27317-9b7c-7be3-b8e9-7a24c28069b5`. The dispatcher
+    is healthy. Fresh macOS reads agree with its new samples. The admission
+    cap is 86 percent and measured host use varied from roughly 65 to
+    72 percent during the cross-check.
+  Product follow-up: pursue the critical peer launch repair in
+    `PEER-COLLAB.7.2.12` after this commit, before remaining cleanup.
+  RGX wake observation: the exact enrollment is online since its 05:19 UTC
+    subscription open. The coordinator and maintainer replies
+    `msg_01a2731ee8477f838bf7a54cce999867` and
+    `msg_01a2731ee97d75f38fa14f0ff2767399` were queued with no open or ACK
+    at the 06:04 UTC check. The subscription alone does not establish a
+    native turn. The original managed pairing and repeated idle-wake trial
+    remain owned by `PEER-COLLAB.7.3.1.9.7.2.6`.
+
+- ID: `GENERATED-ARTIFACTS.5.8.14.2`
+  Status: `pending` — reclaim other large, verified regenerable payloads.
+  Owner: engineering, after the compiler cleanup commit.
+  Acceptance: use the existing PostgreSQL and browser guards for eligible
+    payloads and review other substantial generated populations against
+    retained evidence and their regeneration recipes. Record allocated size
+    and exact residue for each selection. Preserve mutable evidence and the
+    same live-service bindings.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4723,7 +4773,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Enrollment windows are checked at stored precision. Timestamp and write census follow-ups are queued after product work. |
+| 1 | `GENERATED-ARTIFACTS.5.8.14.2` | `pending` | Review other regenerable payloads after the critical peer launch repair. |
+| 1a7 | `GENERATED-ARTIFACTS.5.8.14.1` | `done` | Retired 33,525 compiler files and verified the retained state and live mailbox. |
+| 1repair | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
 | 1a6 | `GENERATED-ARTIFACTS.5.8.13` | `done` | Verified daily artifact counts and removed six unused app-reuse test roots. |
 | 1a5 | `GENERATED-ARTIFACTS.5.8.12` | `done` | The daily review preserved active state, prepared fixtures and both compiler layouts. |
 | 1a4 | `GENERATED-ARTIFACTS.5.8.11` | `done` | The daily review removed three verified empty Pi fixture logs and preserved six neighboring diagnostics. |
@@ -9675,3 +9727,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **DISPOSITION** — Verified six exact same-volume, ignored and uncited roots from `PEER-COLLAB.7.3.1.9.7.4.1.10.1.2.12.3`. Each was owned and had no open handles. Both exact launchd labels returned exit 113 before and after disposal. The six roots were absent and the earlier approved app's directory identity matched after cleanup.
 - [x] **LOCKSTEP** — Replace the last cleanup entry, update the building annex, and retain the Guide 37 frontier in `MEMORY.md`.
 - Commit: REASONBRAID-CLEANUP-0040 (leaf GENERATED-ARTIFACTS.5.8.13).
+
+## Change record — GENERATED-ARTIFACTS.5.8.14.1
+
+- Change record: 2026-12-14 | REASONBRAID-CLEANUP-0041 | Retire unused compiler outputs while the mailbox stays live
+- Behavior: The six-root selective recipe pins the original mailbox executable outside the selection and permits its exact open handle. Attempt `2026121401` removed 33,525 single-link compiler files and 425 empty directories, totaling 56,716,966,546 logical bytes.
+- Limits: Cited paths, hardlinks, unknown types, mutable evidence and the registered worktree stay protected. Allocation figures are from native checkout scans. Other generated populations remain under `.5.8.14.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Native `lsof` located the running worker's open `target/debug/rb` outside all six compiler candidates. The historical parent guard would refuse that protected executable even in a compiler-free slot. The current binding verifies its exact device, inode, ownership and file digest before permitting that handle.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/compiler_cleanup_2026_11_24.py controls --attempt 2026121401` passed 22 historical and seven current controls. The new cases check exact protected-handle scope and identity and symlink refusals. `git diff --check` passed.
+- [x] **ADDRESSED / VERIFIED** — The same command with `retire --attempt 2026121401 --confirm` validated 4,575,866 entries, saw zero compilers and zero eligible native handles, and retired the frozen selection. The trusted launcher completed and its exact grant released before deadline. Actual `residue`, `protect-after` and `qualify` checked 4,541,916 retained entries, all selected absences, 339,584 protected identities and 326,065 protected hashes. The managed mailbox remained ready with its original executable.
+- [x] **MEASUREMENT / LOCKSTEP** — Native `du -k -x -d 1 .` before and `du -k -x -d 2 .` after visited the same checkout and counted hardlinks once in each run. Its allocation went from 432,111,020 to 376,962,360 KiB. The current Cargo intermediate root went from 143,338,336 to 87,884,180 KiB. Legacy debug stayed at 80,810,320 KiB. The director authorized the read-only verification directly during the launch blocker. The exact duplicate ungranted request was withdrawn. The independent RAM guard recorded 499 samples and a peak of 68.61% used. Update the cleanup clock and building annex, then start the critical peer launch repair.
+- Commit: REASONBRAID-CLEANUP-0041 (leaf GENERATED-ARTIFACTS.5.8.14.1).

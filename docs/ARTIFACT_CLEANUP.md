@@ -17,4 +17,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-13T14:41:11Z — reviewed both Cargo layouts, logs, binaries and Python bytecode. Removed six disposable host app test roots containing 15 files. Owner `GENERATED-ARTIFACTS.5.8.13`.
+Last cleanup: 2026-12-14T06:16:47Z — retired 33,525 unused compiler files and verified retained files and the live mailbox. The checkout uses 56.47 GB less allocated space. Owner `GENERATED-ARTIFACTS.5.8.14.1`.

@@ -29,8 +29,11 @@ runtime/assets, source/dependency stores and other target roots are retained.
 The existing named-protection inventory is compared before/after; its scope is
 explicit, not a claim that every other byte was hashed. Candidate paths cannot
 cross Git or filesystem boundaries or contain symlinks/special files. A native
-process/open-file positive control is required, with no compiler or legacy/current
-compiler-parent handle at deletion. Do not start a project build during the act.
+process/open-file positive control is required, with no compiler or other
+legacy/current compiler-parent handle at deletion. The current recipe pins the
+live `target/debug/rb` outside all six candidate roots and allows only that
+exact open executable after confirming its frozen identity and contents.
+Do not start a project build during the act.
 
 Attempt1 is a failed controls-only preparation; attempt2 passes controls before
 the final tracking update. Attempt3 is the fresh production operation below.

@@ -52071,6 +52071,25 @@ silently promoted.
         Verification: all three real CLI controls passed. The one-node test
           uses the current saved-role version with a bound origin. An initial
           fixture with an older state version was correctly refused.
+      - ID: `PEER-COLLAB.7.2.12`
+        Status: `active` — give approved peers a repository-local workload runner.
+        Owner: engineering, critical blocker after REASONBRAID-CLEANUP-0041.
+        Reproduction: RGX `msg_01a27318ab4b7c0393b0b8d287bf4b24` and
+          PGEN `msg_01a2731feea77221a3923a1ffe5e50d3` confirmed that
+          `deploy/run_host_grant.py` writes ReasonBraid's queue and runtime
+          stores. Both peers have read-only access to the ReasonBraid checkout.
+          RGX's lookbehind milestone gate and PGEN 1.1.117 verification wait.
+        Acceptance: a coordinator-owned broker claims one exact current grant
+          while a peer-owned runner launches the command in its own worktree.
+          Bind the launch to the original grant and verified local process
+          group. Check fresh RAM and the deadline before starting. Release
+          only after independently observed departure. Hold on uncertain
+          completion. Qualify the normal interface and boundary refusals on
+          an isolated queue before live activation, then reply on both original
+          peer threads. Preserve existing operator-local launch behavior.
+        Authority: the director authorized ReasonBraid maintenance to proceed
+          directly during this repair. The peer launch interface still requires
+          the coordinator's exact grant.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -59938,7 +59957,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2` | `active` | Continue documented node, journal and reconciliation operator work. |
+| 1 | `PEER-COLLAB.7.2.12` | `active` | Restore grant-gated launches for RGX and PGEN within their repository boundaries. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |

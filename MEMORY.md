@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2411` — upgrade the live coordinator to schema 14 and verify its cleanup canary.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2` (`active`, qualify documented operator commands).
-- next_action: The live schema 14 upgrade and exact PostgreSQL grant release passed under `PEER-COLLAB.7.2.10.1.4.3.2`. Verify the first independent requests from the authorized RGX and PGEN enrollments when they reconnect. Continue the operator readiness recheck under `PEER-COLLAB.7.3.1.2.6.3.6.3`. Early launcher loss before a stopped receipt remains owned by `PEER-COLLAB.7.2.10.1.5`. Guide 38 read-backs remain pending.
+- latest_commit: `REASONBRAID-CLEANUP-0041` — retire unused compiler outputs and verify the live mailbox pin and retained evidence.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.12` (`active`, urgent peer launch repair).
+- next_action: Implement the same-host launch path that lets the coordinator own queue writes and a peer own its workload and runtime stores. Exercise the exact grant, pressure recheck, deadline and verified departure on a disposable queue before live activation. RGX and PGEN requests remain queued. Continue other safe payloads in `GENERATED-ARTIFACTS.5.8.14.2` after the critical repair.

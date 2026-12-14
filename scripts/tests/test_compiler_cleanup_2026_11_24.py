@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[2]
 SOURCE=ROOT/'docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/compiler_cleanup_2026_11_24.py'
@@ -46,6 +47,33 @@ class CurrentCleanupControls(unittest.TestCase):
                              [str(root/name)])
         self.assertEqual(cleanup.active_handles('n/fixture-project/target/debug-other/held.o\n',root),[])
         self.assertEqual(cleanup.active_handles('n/other-project/target/cargo-build/debug/deps/file.o\n',root),[])
+
+    def test_exact_pinned_runtime_does_not_exempt_other_open_files(self):
+        root=Path('/fixture-project')
+        runtime=root/cleanup.LIVE_CLI
+        other=[root/'target/debug/rb-copy',root/'target/debug/deps/held.o',
+               root/'target/cargo-build/debug/incremental/held.bin']
+        handles=''.join(f'n{path}\n' for path in [runtime,*other])
+        self.assertEqual(cleanup.active_handles(handles,root),[str(path) for path in [runtime,*other]])
+        self.assertEqual(cleanup.active_handles(handles,root,(cleanup.LIVE_CLI,)),[str(path) for path in other])
+
+    def test_protected_runtime_pin_covers_original_bytes_and_named_identity(self):
+        out=ROOT/'target/cleanup_2026-11-24/control-fixtures'
+        out.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=out) as temporary,cleanup.operation(out) as op:
+            root=Path(temporary)
+            runtime=root/cleanup.LIVE_CLI
+            runtime.parent.mkdir(parents=True)
+            runtime.write_bytes(b'original executable')
+            with patch.object(cleanup,'ROOT',root):
+                original=cleanup.live_cli_identity(op)
+                self.assertEqual(original['path'],cleanup.LIVE_CLI)
+                runtime.write_bytes(b'a different executable')
+                self.assertNotEqual(cleanup.live_cli_identity(op)['sha256'],original['sha256'])
+                runtime.unlink()
+                runtime.symlink_to(root/'other')
+                with self.assertRaises(OSError):
+                    cleanup.live_cli_identity(op)
 
     def test_all_roots_preserve_citations_hardlinks_logs_unknown_and_exact_residue(self):
         out=ROOT/'target/cleanup_2026-11-24/control-fixtures'

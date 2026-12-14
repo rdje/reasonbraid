@@ -52090,6 +52090,22 @@ silently promoted.
         Authority: the director authorized ReasonBraid maintenance to proceed
           directly during this repair. The peer launch interface still requires
           the coordinator's exact grant.
+        - ID: `PEER-COLLAB.7.2.12.1`
+          Status: `done` — add a one-use broker and a peer-local runner.
+          Owner: engineering, REASONBRAID-REPAIR-2412.
+          Acceptance: exercise both CLI modes on the same host with the
+            ReasonBraid checkout read-only to the workload. Prove an exact
+            authenticated grant claim, fresh pre-start hold, deadline and
+            independently verified process-group departure.
+        - ID: `PEER-COLLAB.7.2.12.2`
+          Status: `active` — offer the verified path to RGX and PGEN.
+          Owner: engineering, after the broker's clean commit.
+          Acceptance: give both peers the current checkout command and
+            read-only entry requirements. Inspect the exact live requests.
+            When a peer receives a current grant, start its one-use broker,
+            deliver its private offer in the coordinator thread, and verify
+            the actual workload departure and release. Keep capacity holds
+            intact and record any native wake gap under its existing owner.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -59957,7 +59973,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.12` | `active` | Restore grant-gated launches for RGX and PGEN within their repository boundaries. |
+| 1 | `PEER-COLLAB.7.2.12.2` | `active` | Offer the verified peer launcher and observe exact live grant completion. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |
@@ -110292,3 +110308,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The canary's exact cluster stopped and its workspace was removed. The queue cleared that exact cleanup obligation, retained the launcher's exit code 0, and released the correct grant before its deadline. The coordinator notice was acknowledged. The original native process IDs, signed configuration, queue inode, watcher, mailbox scope and cap were verified again. The original backup still passed its integrity check.
 - [x] **LOCKSTEP** — Document the live upgrade, single canary, backup and recovery limits in the deployment and current status records. Preserve the enrollment guide's coordinator requirement.
 - Commit: REASONBRAID-REPAIR-2411 (leaf PEER-COLLAB.7.2.10.1.4.3.2).
+
+## Change record — PEER-COLLAB.7.2.12.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2412 | Run coordinator-granted commands from the peer's own worktree
+- Behavior: The same-host peer launch command sends its authenticated launch handoff over a private Unix socket. The broker owns the queue writes and checks the original grant, native process-group identity and fresh RAM before opening the peer runner's launch gate. The peer executes the command in its own worktree. The broker independently verifies group departure before recording completion.
+- Limits: One broker per exact managed grant. The workflow uses a trusted peer runner and workloads that keep descendants in its supervised group. An uncertain departure keeps custody. The native controls used a disposable schema 14 queue and peer worktree under the repository's ignored test storage. Live RGX and PGEN verification remains with `.7.2.12.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact RGX and PGEN reports reproduced the published operator-only path. `deploy/run_host_grant.py` opens `queue_database(..., change=True)` and creates local runtime stores before spawning its command from the ReasonBraid root. The peer cannot invoke that path from a checkout where those stores are read-only.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_peer_host_grant.py` passed six native controls. The peer ran in its own worktree with writes to the ReasonBraid checkout denied by macOS, including the actual host queue. The coordinator socket remained usable through a long parent path. The coordinator recorded the group exit and the dispatcher's existing reconciliation released that exact grant.
+- [x] **NO REGRESSION** — The native controls refused the wrong key and a new pressure hold before the workload could start. They kept the grant held when a live process group sent a false exit, observed exact deadline termination, and bounded an incomplete frame. Three further runs of the deadline case passed after fixing a simultaneous stop race. The original fixture tried to register a linked worktree during the commit hook. The replacement uses isolated Git metadata with the caller's Git environment stripped. `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the broker and peer commands, private launch offer, worktree ownership, deadline and uncertain departure in the mdBook. Keep the scope of the operator-local launcher and the rule requiring the coordinator's exact grant. Advance to the live peer offer.
+- Commit: REASONBRAID-REPAIR-2412 (leaf PEER-COLLAB.7.2.12.1).

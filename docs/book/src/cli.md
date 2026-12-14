@@ -4488,6 +4488,10 @@ output. The command receives no terminal input.
 python3 -B deploy/run_host_grant.py "$GRANT_ID" -- /usr/bin/true
 ```
 
+The operator-local launcher writes the coordinator queue and work stores from
+the ReasonBraid checkout. A peer that has read-only access to that checkout
+uses the [peer launcher](#run-a-grant-from-the-peers-worktree).
+
 The launcher checks the grant and current pressure, records a durable
 launch claim, and repeats the check immediately before executing the
 command. `check-start` returns `launch_claimed` while a launch owns the
@@ -4651,6 +4655,53 @@ jobs. The local launcher enforces pre-start checks and supports scoped
 pressure recovery. The recovery command can settle verified detached
 claims. The dispatcher can also run in the foreground or execute either
 bounded pass from the command line.
+
+#### Run a grant from the peer's worktree
+
+The broker and the peer run on the same host and filesystem volume. The
+coordinator operator starts the broker for one current managed grant and
+the canonical role recorded for that grant. The peer starts its command
+from its own Git worktree. Only the broker changes the coordinator queue.
+
+After the coordinator issues the exact grant, create a private ignored
+directory for its socket and a new one-use key. Run these commands from
+the coordinator's ReasonBraid worktree. Use a fresh socket and key for
+each offer.
+
+```bash
+umask 077
+install -d -m 700 target/peer-launch
+socket="target/peer-launch/$GRANT_ID.sock"
+key=$(mktemp target/peer-launch/key.XXXXXXXX)
+python3 -B -c 'import secrets; print(secrets.token_hex(32))' > "$key"
+python3 -B deploy/run_peer_host_grant.py serve \
+  "$GRANT_ID" "$PEER_ROLE_ID" "$socket" < "$key"
+```
+
+When the broker reports `ready`, provide the peer the exact grant ID,
+the runtime socket address and the key through its private coordinator
+thread. Build the runtime address from the coordinator root and the
+relative socket name. Keep the key out of command arguments and shared
+logs.
+
+From the peer's Git worktree, use the same local build environment and
+repository-local stores it uses for its verification command. Supply
+the key on standard input from a private file in the peer worktree.
+
+```bash
+python3 -B "$REASONBRAID_ROOT/deploy/run_peer_host_grant.py" run \
+  "$GRANT_ID" "$HOST_SOCKET" -- /usr/bin/true < "$PEER_KEY_FILE"
+```
+
+Provide the actual workload arguments in place of `/usr/bin/true`.
+Keep the workload and its descendants in the supervised process group.
+The broker authenticates the local channel and checks the grant, the
+peer's native process identity and current RAM before allowing the
+command to start. The peer runner supervises its group through the
+original deadline. The broker records completion only after a native
+check confirms departure. The dispatcher can then release the grant by
+its existing completion check. An uncertain departure keeps the grant
+held for reconciliation.
 
 #### Admit an exact peer request from a coordinator mailbox
 

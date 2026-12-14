@@ -58681,7 +58681,7 @@ silently promoted.
                           harness probes passed against the unchanged lock.
                         Commit: REASONBRAID-REPAIR-2121.
                     - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3`
-                      Status: `pending` — bind shared App Server frontend quit to peer resource cleanup.
+                      Status: `blocked` — stock shared frontend needs a supported exact quit signal.
                       Owner: engineering, based on the verified RGX exit.
                       Reproduction: the director ended RGX's frontend but the
                         exact saved thread stayed idle in the shared daemon.
@@ -58693,6 +58693,11 @@ silently promoted.
                         idle state and a generic transport transition remain
                         insufficient evidence. Use the paired terminal route
                         or a supported exact exit signal when available.
+                      Unblock when the frontend exposes an authenticated exit
+                        notification attributed to its exact connection and
+                        session, or offers a supported way to bind the stock
+                        frontend to an owned launcher. Retest quiescent,
+                        abrupt-loss and replacement controls with that signal.
                   - ID: `PEER-COLLAB.7.3.1.9.7.4.5.3.2`
                     Status: `done` — qualify exit and resume for host-owned Claude Code terminals.
                     Owner: engineering, REASONBRAID-REPAIR-2111 after clean `d5808178`.
@@ -60470,7 +60475,8 @@ silently promoted.
 | 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
 | 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
 | 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `done` | Verified the shared CLI's Guide 38 commands and retained mail with an existing role. |
-| 1peer-exit-signal | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3` | `pending` | Qualify exact shared Codex frontend departure before automatic session cleanup. |
+| 1peer-exit-signal | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3` | `blocked` | The stock shared Codex frontend needs exact quit evidence. The paired terminal route passed on 0.177.4. |
+| 1peer-terminal-withdraw | `PEER-COLLAB.7.2.14.4.3.2` | `pending` | Reconcile authenticated withdrawals after an exact grant has released. |
 | 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
 | 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
@@ -111036,3 +111042,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Compared the full executable digest, existing symlink inode and the before-and-after message envelope. Native process observations matched PGEN's supervisor 98554 and worker 98830 before and after the install. The current 7.2 GiB request retained its protected turn. PGEN's notice is `msg_01a274b5261576738e3f25f1bcb09219`.
 - [x] **LOCKSTEP** — Update the mdBook's shared build and retained-mail availability. Follow exact frontend exit under its owning leaf.
 - Commit: REASONBRAID-REPAIR-2430 (leaf PEER-COLLAB.7.2.14.4.2).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.4.5.3.1.3
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2431 | Reproduce shared Codex exit limits on stock 0.177.4
+- Behavior: The tracked stock Codex lifecycle and paired terminal probes passed on the installed 0.177.4 CLI. The owned terminal proxy qualifies a deliberate, exact frontend exit and retains same-session mail for quiet recovery.
+- Limits: The stock shared frontend needs an exact connection-owned quit event or a supported way to bind that frontend to the paired launcher. Automatic cleanup for the stock shared frontend remains blocked. The existing paired terminal route is available.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The hooks contract gives the same `SessionEnd` reason for several end causes, including idle unload. The App Server emits thread closure after the last subscriber leaves and the idle timer expires. The exact live RGX thread stayed `idle` after its confirmed frontend exit. [Codex lifecycle hooks](https://learn.chatgpt.com/docs/hooks#sessionend), [App Server thread subscriptions](https://learn.chatgpt.com/docs/app-server#unsubscribe-from-a-loaded-thread).
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_lifecycle.py` passed on 0.177.4. Both embedded aliases emitted `SessionEnd(other)`. Both persistent-daemon aliases and abrupt client loss kept the daemon running without an immediate `SessionEnd`.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py --linked` verified exact paired exit through both aliases, idle or abrupt-loss preservation, listener recovery across a supervisor gap, and quiet same-thread return with queued mail.
+- [x] **LOCKSTEP** — Record the stock behavior and verified paired route in the mdBook. Keep stock frontend cleanup, process custody and exit queue reconciliation under their existing owners.
+- Commit: REASONBRAID-REPAIR-2431 (leaf PEER-COLLAB.7.3.1.9.7.4.5.3.1.3).

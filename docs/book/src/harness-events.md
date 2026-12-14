@@ -1292,14 +1292,13 @@ An independent census confirmed both groups had departed and the
 coordinator had no queue entries or held grants. Automatic cleanup for the
 shared App Server frontend and its coordinator requests remains in qualification.
 
-Stock Codex CLI 0.175.0 emits `SessionEnd(reason=other)` on `/exit`
-and `/quit` when its App Server is embedded. Both aliases report the
-same reason, which also covers other conversation endings. When the
-terminal is attached to a persistent App Server, both aliases and an
-abrupt terminal loss leave the server alive without an immediate
-`SessionEnd`. A `thread/closed` notification can also result from the
-last client unsubscribing and the idle-unload timer expiring. Neither
-observation qualifies the exact peer's intentional exit.
+Stock Codex CLI 0.175.0 and 0.177.4 emit `SessionEnd(reason=other)`
+on `/exit` and `/quit` with an embedded App Server. Other conversation
+endings can carry the same reason. With a persistent App Server, both
+aliases and an abrupt terminal loss leave the server alive without an
+immediate `SessionEnd`. The last client unsubscribing and the idle-unload
+timer expiring can also produce `thread/closed`. Automatic cleanup for a
+stock shared frontend needs a separate exact quit signal.
 
 Opening the saved thread without a prompt emits no `SessionStart` in
 the checked modes. The first turn after loading the saved thread emits
@@ -1333,7 +1332,10 @@ the replacement can read queued mail. It exercises `/quit` with the replacement
 worker running. The linked host catalog reports both exits as intentional
 departure and keeps them outside reminder eligibility. It reports a healthy
 listener after abrupt client loss and after the exact quiet return, and keeps
-the native session ID private.
+the native session ID private. The linked checks also passed on stock
+0.177.4. Use the paired Codex terminal for automatic listener cleanup
+and return on a persistent daemon.
+[Paired terminal setup](#run-the-paired-codex-terminal-with-listener-cleanup)
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_codex_terminal_connection.py

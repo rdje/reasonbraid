@@ -414,6 +414,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
     dispatching = Event()
     inbox_outage = Event()
     notice_outage = Event()
+    unavailable_notice_role = None
     handoff_receipts = None
     dispatch_receipt = {**receipt, "message_id": f"msg_{uuid4().hex}", "replayed": False}
     stopping_owner_stream = Event()
@@ -532,7 +533,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
                 return
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             notices.append(data)
-            if notice_outage.is_set():
+            if notice_outage.is_set() or data["recipient_role"] == unavailable_notice_role:
                 self.send_error(503)
             elif handoff_receipts is not None:
                 key = data["idempotency_key"]
@@ -1524,6 +1525,81 @@ else:
                     finish.touch()
             handoff_receipts = None
 
+            shared_queue = work / "dispatch-shared-notice"
+            shared_queue.mkdir(mode=0o700)
+            ack_queue = shared_queue.relative_to(ROOT).as_posix()
+            handoff_receipts = {}
+            shared_terms = {**terms, "shared": True, "peak_bytes": 2 * gib}
+            shared_roles = (first_role, second_role, allowed)
+            shared_requests = [message(role, shared_terms) for role in shared_roles]
+            incoming[:] = shared_requests
+            blocked_id, healthy_id, waiting_id = (
+                request_terms(entry, entry["message_id"], shared_roles).request_id for entry in shared_requests
+            )
+            pressure(schedule_now, destination=ack_queue)
+            unavailable_notice_role = first_role
+            notices_before_shared = len(notices)
+            shared_first_log = work / "dispatcher-shared-notice-outage.log"
+            with watch(shared_first_log, additional_roles=roles):
+                admitted = report(shared_first_log, lambda row: row["scheduling"]["decision"] == "granted"
+                                  and row["scheduling"].get("request_id") == healthy_id)["scheduling"]
+                blocked_grant = admitted["unconfirmed_notice_grant"]
+                healthy_grant = admitted["grant_id"]
+                held = report(shared_first_log, lambda row: row["scheduling"]["decision"] == "insufficient_headroom"
+                              and row["scheduling"].get("request_id") == waiting_id)["scheduling"]
+                require(held["unconfirmed_notice_grant"] == blocked_grant
+                        and held["wait"]["reason"] == "reserved_capacity"
+                        and held["capacity"]["admission"]["reserved_peak_bytes"] == 4 * gib,
+                        "Unconfirmed delivery did not keep its share of reserved memory")
+                with queue_database(ack_queue, change=False) as db:
+                    snapshot = status(db, None, schedule_now)
+                require([(row["request_id"], row["grant_id"]) for row in snapshot["holders"]]
+                        == [(blocked_id, blocked_grant), (healthy_id, healthy_grant)]
+                        and [row["request_id"] for row in snapshot["queue"]] == [waiting_id],
+                        "The linked dispatcher lost or duplicated a reservation during the delivery outage")
+
+            first_attempts = notices[notices_before_shared:]
+            blocked_notice = next(entry for entry in first_attempts if entry["recipient_role"] == first_role)
+            require(json.loads(blocked_notice["body"])["grant_id"] == blocked_grant,
+                    "The failed send did not carry the original grant")
+            shared_messages = {entry["message_id"] for entry in shared_requests}
+            require({message_id for message_id, durable in acknowledgements if durable and message_id in shared_messages}
+                    == shared_messages, "The linked mailbox did not acknowledge each durably recorded request")
+            unavailable_notice_role = None
+            shared_restart_log = work / "dispatcher-shared-notice-restart.log"
+            with watch(shared_restart_log, additional_roles=roles):
+                retried = report(shared_restart_log, lambda row: row["scheduling"]["decision"] == "retry_notice"
+                                 and row["scheduling"].get("request_id") == blocked_id)["scheduling"]
+                require(retried["grant_id"] == blocked_grant
+                        and retried["notice_message"] == handoff_receipts[blocked_notice["idempotency_key"]]["message_id"],
+                        "Restart did not confirm delivery against the original grant and notice key")
+                ran = subprocess.run([sys.executable, "-B", "-c", WORKLOAD_RUNNER, str(schedule_now),
+                                      "--state-dir", ack_queue, healthy_grant, "--", "/usr/bin/true"],
+                                     cwd=ROOT, env=env, capture_output=True, text=True, timeout=15, check=True)
+                departure = json.loads(ran.stdout)["departure"]
+                require(departure["exit_code"] == 0, "The independent peer's workload did not complete")
+                released = report(shared_restart_log, lambda row: row["scheduling"]["decision"] == "released_completed"
+                                  and row["scheduling"].get("grant_id") == healthy_grant)["scheduling"]
+                successor = report(shared_restart_log, lambda row: row["scheduling"]["decision"] == "granted"
+                                   and row["scheduling"].get("request_id") == waiting_id)["scheduling"]
+                require(released["recovery"] == departure and successor["grant_id"] not in (blocked_grant, healthy_grant),
+                        "Verified completion did not advance an independent exact successor")
+
+            shared_attempts = notices[notices_before_shared:]
+            require(all(entry == blocked_notice for entry in shared_attempts if entry["recipient_role"] == first_role)
+                    and [entry["recipient_role"] for entry in shared_attempts if entry["recipient_role"] != first_role]
+                    == [second_role, allowed], "Recovery changed a retry payload or repeated a confirmed notice")
+            receipt_ids = (retried["notice_message"], admitted["notice_message"], successor["notice_message"])
+            with queue_database(ack_queue, change=False) as db:
+                receipts = tuple(db.execute("SELECT notice_message_id FROM mailbox_requests WHERE request_id = ?",
+                                            (request_id,)).fetchone()[0]
+                                 for request_id in (blocked_id, healthy_id, waiting_id))
+                snapshot = status(db, None, schedule_now)
+            require(receipts == receipt_ids and len(set(receipts)) == 3 and not snapshot["queue"]
+                    and [row["grant_id"] for row in snapshot["holders"]] == [blocked_grant, successor["grant_id"]],
+                    "Restart and release did not retain the three exact receipts and two remaining grants")
+            handoff_receipts = None
+
             if native_dispatcher:
                 native_queue = work / "native-dispatch"
                 native_queue.mkdir(mode=0o700)
@@ -1828,6 +1904,8 @@ else:
     print("The rebuilt CLI preserved durable intake and grant delivery through recurring dispatcher restart.")
     print("The coordinator refused an informal offer and the launcher refused the old grant during exclusive handoff.")
     print("The restarted dispatcher reported the live overdue grant and advanced only after verified departure.")
+    print("A fitting peer received its grant during another recipient's notice outage. "
+          "Restart retried the same notice and exact release advanced the third peer.")
 
 
 if __name__ == "__main__":

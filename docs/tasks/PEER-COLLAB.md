@@ -52875,8 +52875,8 @@ silently promoted.
                   another grant to the waiting recipient. Verify an
                   exclusive or over-capacity fixture still refuses admission.
               - ID: `PEER-COLLAB.7.2.14.10.6.2.2`
-                Status: `pending` — qualify concurrent peer requests through linked mailbox delivery and restart.
-                Owner: engineering, after the recurring notice repair.
+                Status: `done` — verified concurrent peer requests through linked mailbox delivery and restart.
+                Owner: engineering, REASONBRAID-REPAIR-2447 after clean `51c76e906`.
                 Acceptance: drive the real mailbox CLI and dispatcher
                   with independent loopback roles. Delay or fail one
                   recipient's delivery, exercise the next eligible peer,
@@ -60822,7 +60822,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.2` | `pending` | Verify recurring dispatcher progress through linked multi-peer mailbox delivery and restart. |
+| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3` | `pending` | Verify exact automatic wake for confirmed grants through supported harnesses. |
+| 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.2` | `done` | Verified linked grant delivery to three independent roles through notice failure, restart and release. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
@@ -111610,3 +111611,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - The storage checker flagged the test's multiline `TemporaryDirectory` call even though it passed the checkout's `target` directory explicitly. The same-line `dir=` form keeps the fixture on the repository volume. The existing `GENERATED-ARTIFACTS.6.2` task owns the scanner repair.
 - [x] **LOCKSTEP** — The mdBook describes the recurring retry, cap and status evidence. Linked delivery and wake have separate qualification owners.
 - Commit: REASONBRAID-REPAIR-2446 (leaf PEER-COLLAB.7.2.14.10.6.2.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.6.2.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2447 | Verify shared mailbox grants through a recipient outage and restart
+- Behavior: Three independent mailbox roles submit shared requests through the recurring dispatcher. The dispatcher reserves capacity for an unconfirmed notice, admits a fitting role, and holds the third until a verified release. Restart retries the first notice with its original grant ID, idempotency key and payload.
+- Limits: The test uses the rebuilt mailbox CLI, recurring dispatcher, SQLite queue and trusted launcher on loopback. Memory inputs and the mailbox endpoint are fixtures. Native wake and live peer wait times remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — REPAIR-2446 fixed a shared delivery failure that stopped evaluation of fitting work. This verification uses three configured loopback roles and an HTTP 503 for just the first recipient at notice delivery. The 82% cap and 8 GiB used on a modeled 16 GiB host allow two 2 GiB shared peaks and refuse the third.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py` returned exit code 0. While the first recipient's notice failed, the second received an exact receipt. The third reported `insufficient_headroom` with `reserved_capacity` and 4 GiB reserved. After restart, the first notice kept its grant, payload and idempotency key. The second peer's exact trusted launch exited 0 and its verified release admitted the third. The reopened queue retained three distinct receipts, two exact holders and no waiting request.
+- [x] **NO REGRESSION** — The same run passed existing intake, exclusive successor, delayed release, overdue departure and managed overlap checks. It sent no duplicate notice to either recipient whose receipt was confirmed.
+- [x] **LOCKSTEP** — Add the replay command and test limits to the mdBook. Continue at the automatic wake leaf.
+- Commit: REASONBRAID-REPAIR-2447 (leaf PEER-COLLAB.7.2.14.10.6.2.2).

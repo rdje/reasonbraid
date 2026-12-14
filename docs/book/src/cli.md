@@ -5404,6 +5404,18 @@ confirm its notice, peer B can receive 2 GiB of shared capacity when both
 reservations and measured use fit. An exclusive reservation or
 insufficient remaining headroom leaves peer B waiting.
 
+Run the linked loopback example to see three 2 GiB shared requests on a
+modeled 16 GiB host. One recipient's notice returns HTTP 503. The second
+receives its grant while both reservations count against the cap, and
+the third waits. After restart, delivery uses the original notice key
+and payload. The third grant advances when the trusted launcher verifies
+the second peer's completion. The example uses fixture memory and mailbox
+responses with the rebuilt CLI, recurring dispatcher and trusted launcher.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator_mailbox.py
+```
+
 For a capacity hold, read `observation.scheduling.capacity` in
 `--status`. Its `monitor` entry shows whether the retained sample was
 fresh, its pressure state and timestamp, the effective cap and the swap

@@ -52858,13 +52858,30 @@ silently promoted.
                 jobs and ensure no new overlap delays a feasible protected
                 request. Preserve strict pressure and process limits.
             - ID: `PEER-COLLAB.7.2.14.10.6.2`
-              Status: `pending` — qualify sustained progress through recurring intake, releases and restart.
+              Status: `active` — qualify sustained progress through recurring intake, releases and restart.
               Owner: engineering, after the prolonged-wait repair.
               Acceptance: exercise a rotating mixed-work queue through
                 the recurring mailbox dispatcher and exact launch and
                 release paths. Establish a finite wait for continuously
                 fitting work under the modeled arrival and release
                 conditions. Verify held work and observe any wake failure.
+              - ID: `PEER-COLLAB.7.2.14.10.6.2.1`
+                Status: `done` — verified independent shared admission and exact retries when notices remain unconfirmed.
+                Owner: engineering, REASONBRAID-REPAIR-2446 after clean `62d34db42`.
+                Acceptance: reproduce a failed notice for one shared
+                  reservation and verify a different authenticated peer can
+                  receive a fitting shared grant. Preserve the outstanding
+                  reservation and the exact notice retry, and refuse
+                  another grant to the waiting recipient. Verify an
+                  exclusive or over-capacity fixture still refuses admission.
+              - ID: `PEER-COLLAB.7.2.14.10.6.2.2`
+                Status: `pending` — qualify concurrent peer requests through linked mailbox delivery and restart.
+                Owner: engineering, after the recurring notice repair.
+                Acceptance: drive the real mailbox CLI and dispatcher
+                  with independent loopback roles. Delay or fail one
+                  recipient's delivery, exercise the next eligible peer,
+                  then restore delivery and restart. Check exact receipts,
+                  expiry or verified release, and sibling progress.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60805,7 +60822,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2` | `pending` | Verify recurring dispatcher progress with independent peers, delivery delays and restarts. |
+| 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.2` | `pending` | Verify recurring dispatcher progress through linked multi-peer mailbox delivery and restart. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
@@ -111578,3 +111595,18 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --managed-overlap` passed the conditional overlap and protected priority controls. `python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --fourteen-peers` granted all 16 eligible requests in the modeled queue and preserved its 87.5% peak projected use under the 88% cap. Live peer wait times remain unmeasured.
 - [x] **LOCKSTEP** — Update the mdBook's prolonged-wait policy and examples. Keep recurring delivery and wake checks in their owning tasks.
 - Commit: REASONBRAID-REPAIR-2445 (leaf PEER-COLLAB.7.2.14.10.6.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.6.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2446 | Keep grant notice retries from blocking fitting peers
+- Behavior: The recurring dispatcher retries the exact unconfirmed notice and can evaluate independent shared admission during a recipient failure. Outstanding reservations keep their full peaks. The same recipient stays ineligible for a second grant while its notice is unconfirmed. Retry selection rotates among current unconfirmed notices.
+- Limits: The recurring dispatcher controls model the mailbox transport and memory and use a real disposable queue. Native launcher regression controls passed separately. The linked multi-peer mailbox exercise and native wake remain open. No live peer enrollment or service activation occurred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — With a fresh normal memory sample, a shared 2 GiB reservation and an unconfirmed notice, a separate fitting 2 GiB request stayed ready across dispatcher passes. A retained overdue legacy reservation stalled another fitting role the same way.
+- [x] **ROOT CAUSE / SCOPE** — `schedule_once` selected an unconfirmed notice ahead of scheduling and treated each send failure as a general scheduling error. The recurring dispatcher did not attempt independent work or advance to a different pending notice.
+- [x] **FIX** — Distinguish an unconfirmed delivery from other scheduling failures. Preserve the exact held grant and evaluate another authorized role only when the failed grant is shared, with all reservation peaks charged to the fresh cap. Preserve a blocked protected turn. Reopen exact receipts on restart and do not send an expired notice.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_host_capacity_replan.py -k dispatch_progress_with` failed in the compatible case before the change, then passed all five subcases. The real queue reserved and confirmed the independent grant, alternated unconfirmed sends and confirmed their original notice keys after dispatcher reopen.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` returned exit code 0 for 16 controls. Exclusive and over-capacity cases refused additional work. An overdue legacy shared grant kept its reservation and sent no notice while the other role advanced. The native `test_peer_host_grant.py` bank returned exit code 0 for 12 controls, including the single-pass exact notice retry. The linked `deploy/probe_host_coordinator_mailbox.py` probe passed after updating its recurring notice assertions. It verified intake, restart, exclusive handoff and release after verified departure.
+- The storage checker flagged the test's multiline `TemporaryDirectory` call even though it passed the checkout's `target` directory explicitly. The same-line `dir=` form keeps the fixture on the repository volume. The existing `GENERATED-ARTIFACTS.6.2` task owns the scanner repair.
+- [x] **LOCKSTEP** — The mdBook describes the recurring retry, cap and status evidence. Linked delivery and wake have separate qualification owners.
+- Commit: REASONBRAID-REPAIR-2446 (leaf PEER-COLLAB.7.2.14.10.6.2.1).

@@ -5387,6 +5387,23 @@ send SIGTERM to stop it. A restart uses the saved queue and active
 grants. A running dispatcher refuses a replacement database in its
 queue directory.
 
+If delivery of a shared grant notice is unconfirmed, the dispatcher
+keeps that reservation and retries the same notice. It can admit a
+different peer's fitting shared request during the wait. The held grant's
+peak still counts against the cap, and that recipient cannot receive
+another grant through the same admission pass. The dispatcher rotates
+among retryable notices so a repeated delivery failure leaves other
+notices a turn. An expired unconfirmed notice still keeps its reservation
+until the coordinator verifies release.
+
+In `--status`, `observation.scheduling.unconfirmed_notice_grant` names
+the grant whose notice blocked the ordinary pass. A separate
+`observation.scheduling.grant_id` can name the other peer's new grant.
+For example, after the coordinator holds 2 GiB for peer A and cannot
+confirm its notice, peer B can receive 2 GiB of shared capacity when both
+reservations and measured use fit. An exclusive reservation or
+insufficient remaining headroom leaves peer B waiting.
+
 For a capacity hold, read `observation.scheduling.capacity` in
 `--status`. Its `monitor` entry shows whether the retained sample was
 fresh, its pressure state and timestamp, the effective cap and the swap

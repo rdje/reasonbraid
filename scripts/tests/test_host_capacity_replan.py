@@ -160,6 +160,99 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertEqual(granted["capacity"]["monitor"]["swap"]["usage"], swap_usage)
         self.assertEqual(self.request_state(source)[1], "granted")
 
+    def test_dispatch_progress_with_an_unconfirmed_peer_notice(self):
+        target = ROOT / "target"
+        for label, shared, other_peak, expected in (
+            ("compatible", True, 2 * GIB, "granted"),
+            ("exclusive", False, 2 * GIB, "ready"),
+            ("over_cap", True, 4 * GIB, "ready"),
+            ("both_unconfirmed", True, 2 * GIB, "granted"),
+            ("expired_legacy", True, 2 * GIB, "granted"),
+        ):
+            with (self.subTest(label=label),
+                  tempfile.TemporaryDirectory(dir=target, prefix="host-notice-") as queue):
+                self.state = str(Path(queue).relative_to(ROOT))
+                first = self.request(self.owner, 2 * GIB, shared=shared)
+                same_peer = self.request(self.owner, GIB)
+                other = self.request(self.peer, other_peak)
+                self.assertEqual(len(self.intake(first, same_peer, other)["accepted"]), 3)
+                now = int(time.time())
+                boot = lambda: "fixture-boot"
+                ticks = lambda: 10**9
+                clock = lambda: now
+                reading = Memory(24 * GIB, 8 * GIB, "fixture", pressure_level=1)
+                with coordinator.queue_database(self.state, change=True) as db:
+                    if label == "expired_legacy":
+                        legacy = coordinator.grant(db, 86, now, lambda: reading, clock)
+                        self.assertEqual(legacy["decision"], "granted")
+                        now = legacy["request"]["expected_end"]
+                    sample = coordinator.sample_host_memory(lambda: reading, now, clock)
+                    report = coordinator.describe_pressure(db, 86, now, sample)
+                    coordinator.record_pressure(db, report, now, boot, ticks, clock)
+
+                @contextmanager
+                def pinned(*_):
+                    yield "fixture", self.authority, {}, lambda: None
+
+                submissions = []
+                available = False
+
+                def send(_executable, _authority, role, key, body, _env, _timeout):
+                    submissions.append((role, key, body))
+                    if not available and (role == self.owner or label == "both_unconfirmed"):
+                        raise ValueError("fixture notice unavailable")
+                    return f"msg_{uuid4().hex}", False
+
+                def run(attempts):
+                    frames = []
+                    args = SimpleNamespace(allow_role=self.allowed.allow_role, max_used_percent=86,
+                                           if_queue=None, automatic_peer_launch=False, mailbox="fixture",
+                                           recipient_mailbox=None, ownership_state_dir=None)
+                    with (patch.object(mailbox, "pinned_mailbox", pinned),
+                          patch.object(mailbox, "intake_once", return_value={"next": None, "page_complete": True}),
+                          patch.object(mailbox, "send_coordinator_message", side_effect=send),
+                          patch.object(mailbox.time, "time", return_value=now),
+                          patch.object(mailbox.time, "sleep"),
+                          patch.object(mailbox, "publish_dispatch_status",
+                                       side_effect=lambda _directory, _writer, frame: frames.append(frame)),
+                          redirect_stdout(StringIO())):
+                        mailbox.dispatch(args, self.state, lambda: reading, boot, ticks,
+                                         lambda: len(frames) >= attempts)
+                    return frames
+
+                frames = run(4 if label == "both_unconfirmed" else 2)
+                _, first_grant = self.request_snapshot(first)
+                self.assertEqual(first_grant["state"], "granted")
+                self.assertEqual(self.request_state(same_peer)[1], "ready")
+                self.assertEqual(self.request_state(other)[1], expected)
+                self.assertTrue(any(frame["scheduling"].get("unconfirmed_notice_grant") == first_grant["grant_id"]
+                                    or frame["scheduling"].get("grant_id") == first_grant["grant_id"]
+                                    for frame in frames))
+                if label == "expired_legacy":
+                    self.assertLessEqual(first_grant["expected_end"], now)
+                    self.assertIsNone(first_grant["released_at"])
+                    self.assertEqual([item[0] for item in submissions], [self.peer])
+                    continue
+                if label == "compatible":
+                    other_notice = [item for item in submissions if item[0] == self.peer]
+                    self.assertEqual(len(other_notice), 1)
+                    self.assertEqual(other_notice[0][2]["source_message"], other["message_id"])
+                if label == "both_unconfirmed":
+                    self.assertEqual([item[0] for item in submissions],
+                                     [self.owner, self.peer, self.peer, self.owner, self.peer])
+                    second_retries = [item for item in submissions if item[0] == self.peer]
+                    self.assertTrue(all(retry == second_retries[0] for retry in second_retries))
+                available = True
+                run(2 if label == "both_unconfirmed" else 1)
+                retries = [item for item in submissions if item[0] == self.owner]
+                self.assertGreaterEqual(len(retries), 3)
+                self.assertTrue(all(retry == retries[0] for retry in retries))
+                self.assertEqual(retries[0][1], f"host-grant-v1-{first_grant['grant_id']}")
+                with coordinator.queue_database(self.state, change=False) as db:
+                    granted_roles = {row["role"] for row in coordinator.held_grants(db)
+                                     if mailbox.request_source(db, row)["notice_message_id"] is not None}
+                self.assertEqual(granted_roles, {self.owner, self.peer} if expected == "granted" else {self.owner})
+
     @staticmethod
     def message(sender, body):
         return {"message_id": f"msg_{uuid4().hex}", "kind": "other", "sender_id": sender,

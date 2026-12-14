@@ -1022,6 +1022,12 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
 
                 return wait_for(matching, "the coordinator dispatcher status", timeout=15)
 
+            def unconfirmed_notice(row):
+                scheduling = row["scheduling"]
+                grant_id = scheduling.get("unconfirmed_notice_grant")
+                return (scheduling["decision"] == "notice_unconfirmed"
+                        and grant_id is not None and grant_id == scheduling.get("grant_id"))
+
             first_report = work / "dispatcher-first.log"
             with watch(first_report):
                 held = report(first_report, lambda row: row["scheduling"].get("reason") == "inbox_unavailable")
@@ -1109,12 +1115,13 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
             before_attempt = len(notices)
             expiry_log = work / "dispatcher-expiry.log"
             with watch(expiry_log):
-                report(expiry_log, lambda row: "unconfirmed" in row["scheduling"].get("error", ""))
+                uncertain = report(expiry_log, unconfirmed_notice)
             notice_outage.clear()
             with queue_database(ack_queue, change=False) as db:
                 booked = status(db, None, schedule_now)
                 unused_grant = booked["holder"]
             require(len(booked["holders"]) == 1 and unused_grant["admission"]["trusted_launcher_required"]
+                    and uncertain["scheduling"]["unconfirmed_notice_grant"] == unused_grant["grant_id"]
                     and before_attempt < len(notices)
                     and all(entry["idempotency_key"] == f"host-grant-v1-{unused_grant['grant_id']}"
                             for entry in notices[before_attempt:]),
@@ -1170,7 +1177,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
             notice_outage.set()
             departure_log = work / "dispatcher-departure.log"
             with watch(departure_log):
-                report(departure_log, lambda row: "unconfirmed" in row["scheduling"].get("error", ""))
+                report(departure_log, unconfirmed_notice)
             notice_outage.clear()
             before_departure = len(notices)
 
@@ -1248,7 +1255,7 @@ def probe(work, native_dispatcher=False, *, registered_dispatcher=False, live_ow
             notice_outage.set()
             completion_log = work / "dispatcher-completion.log"
             with watch(completion_log):
-                report(completion_log, lambda row: "unconfirmed" in row["scheduling"].get("error", ""))
+                report(completion_log, unconfirmed_notice)
             notice_outage.clear()
             with queue_database(ack_queue, change=False) as db:
                 completed_grant = status(db, None, schedule_now)["holder"]

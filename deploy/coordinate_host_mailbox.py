@@ -329,6 +329,10 @@ def send_coordinator_message(executable, authority, role, key, body, env, timeou
     return message_id(receipt.get("message_id")), receipt.get("replayed") is True
 
 
+class GrantNoticeUnconfirmed(ValueError):
+    pass
+
+
 def send_grant(executable, authority, active, source_message, env, *, peer_offer=None):
     remaining = active["expected_end"] - time.time()
     if remaining <= 0:
@@ -347,7 +351,7 @@ def send_grant(executable, authority, active, source_message, env, *, peer_offer
         return send_coordinator_message(executable, authority, active["role"], f"host-grant-v1-{grant_id}",
                                         body, env, min(remaining, 10))
     except (OSError, ValueError, argparse.ArgumentTypeError, subprocess.SubprocessError) as error:
-        raise ValueError("Grant notice delivery is unconfirmed. Retry the same grant.") from error
+        raise GrantNoticeUnconfirmed("Grant notice delivery is unconfirmed. Retry the same grant.") from error
 
 
 def request_source(db, request):
@@ -707,7 +711,7 @@ def dispatch_pressure(recorded, requested_cap):
 
 def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, store_scope, *,
                   managed_execution=False, peer_offers=None, selected_request=None, expected_scope=None,
-                  read_session=None):
+                  read_session=None, notice_after=None, retry_notices=True):
     if selected_request is not None and expected_scope is None:
         raise ValueError("An operator-selected request requires the authorized queue scope.")
     requested_cap = DEFAULT_HOST_USED_PERCENT if args.max_used_percent is None else args.max_used_percent
@@ -722,8 +726,7 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
             if cancelled:
                 recheck()
                 return {"decision": "cancelled_session_exit", "cancelled_requests": cancelled}
-            pending = None
-            pending_recovery = None
+            unconfirmed = []
             holders = held_grants(db) if db is not None else ()
             for holder in holders:
                 if selected_request is not None and holder["request_id"] != selected_request:
@@ -740,9 +743,8 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                                                    or reconciliation.get("reason") == "completion_unverified"):
                     recheck()
                     return reconciliation
-                if pending is None and source["notice_message_id"] is None:
-                    pending = holder
-                    pending_recovery = reconciliation
+                if source["notice_message_id"] is None:
+                    unconfirmed.append((holder, reconciliation))
                 if (peer_offers is not None and source["notice_message_id"] is not None
                         and holder["started_at"] is None and now < holder["expected_end"]):
                     announced.append(holder)
@@ -760,14 +762,25 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
             def can_assign(request):
                 return request["role"] in allowed and source_matches(request_source(db, request), authority)
 
+            pending, pending_recovery = (None, None)
+            if retry_notices and unconfirmed:
+                pending, pending_recovery = unconfirmed[0]
+                if notice_after is not None:
+                    retryable = [(holder, recovery) for holder, recovery in unconfirmed if now < holder["expected_end"]]
+                    if retryable:
+                        pending, pending_recovery = next(
+                            ((holder, recovery) for holder, recovery in retryable if holder["position"] > notice_after),
+                            retryable[0],
+                        )
             if pending is None:
                 cap = monitor["max_used_percent"]
+                excluded_roles = {holder["role"] for holder, _ in unconfirmed} if not retry_notices else ()
                 if selected_request is not None:
                     report = grant_selected(db, selected_request, cap, now, read_memory, time.time, can_assign)
                 else:
                     report = grant(db, cap, now, read_memory, time.time, can_assign=can_assign,
                                    managed_overlap=managed_execution,
-                                   managed_execution=managed_execution)
+                                   managed_execution=managed_execution, excluded_roles=excluded_roles)
             elif pending["expected_end"] <= now:
                 report = {"decision": "held", "reason": "notice_expired_unconfirmed",
                           "request": describe(pending, now)}
@@ -794,9 +807,14 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                 offer = peer_offers.prepare(request, store_scope(), create=request["started_at"] is None)
                 if offer is None:
                     raise ValueError("The exact peer broker offer is unavailable.")
-            with queue_database(state_directory, change=True, check_identity=verify, expected_scope=expected_scope) as db:
-                report["notice"] = deliver_bound(db, grant_id, allowed, executable, authority, env, recheck,
-                                                 peer_offer=offer)
+            try:
+                with queue_database(state_directory, change=True, check_identity=verify, expected_scope=expected_scope) as db:
+                    report["notice"] = deliver_bound(db, grant_id, allowed, executable, authority, env, recheck,
+                                                     peer_offer=offer)
+            except GrantNoticeUnconfirmed:
+                if notice_after is None:
+                    raise
+                report.update(decision="notice_unconfirmed", reason="notice_delivery_unconfirmed")
         return {**report, "capacity": capacity}
 
 
@@ -1221,6 +1239,7 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
     require_memory_cap(cap)
     scope = local_path(state_directory).relative_to(ROOT).as_posix()
     cursor = None
+    notice_after = 0
     previous = None
     writer = coordinator_writer(scope, DISPATCH_WRITER_LOCK, "mailbox dispatcher", fingerprint=args.if_queue)
     with (writer as (require_writer, directory),
@@ -1272,9 +1291,21 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                 cursor = intake["next"] if intake["next"] != cursor else None
                 if stopping():
                     break
+                unconfirmed_notice_grant = None
                 try:
                     report = schedule_once(args, scope, read_memory, read_boot, ticks, verify, store_scope,
-                                           managed_execution=True, peer_offers=peer_offers, read_session=read_session)
+                                           managed_execution=True, peer_offers=peer_offers, read_session=read_session,
+                                           notice_after=notice_after)
+                    if (report["decision"] == "notice_unconfirmed"
+                            or report.get("reason") == "notice_expired_unconfirmed"):
+                        failed = report["request"]
+                        unconfirmed_notice_grant = failed["grant_id"]
+                        notice_after = failed["position"]
+                        if failed["shared"] and not stopping():
+                            report = schedule_once(args, scope, read_memory, read_boot, ticks, verify, store_scope,
+                                                   managed_execution=True, peer_offers=peer_offers,
+                                                   read_session=read_session, notice_after=notice_after,
+                                                   retry_notices=False)
                     scheduling = describe_dispatch(report)
                     if peer_offers is not None:
                         if "peer_launch_retry" in report:
@@ -1287,6 +1318,8 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                             scheduling["peer_launch_cleanup"] = "unconfirmed"
                 except OPERATION_ERRORS as error:
                     scheduling = {"decision": "held", "reason": "scheduling_error", "error": str(error)}
+                if unconfirmed_notice_grant is not None:
+                    scheduling["unconfirmed_notice_grant"] = unconfirmed_notice_grant
             result = {"state_dir": scope, "mailbox": args.mailbox, "intake": intake, "scheduling": scheduling}
             if args.recipient_mailbox is not None:
                 result["grant_wake"] = dispatch_grant_wake(args, scope, verify)

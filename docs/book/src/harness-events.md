@@ -2138,9 +2138,13 @@ Two later self-addressed messages also woke the same live Codex thread
 on the original ready listener. The managed mailbox worker submitted the
 standard inbox check on each idle return, and native history matched both
 receipts to completed turns. Each message was acknowledged after
-settlement. The production canary covers this one enrollment. Wider
-rollout and already-open stock Kimi terminal wake have separate
-qualification requirements.
+settlement. A second live Codex role used the same saved-profile path
+with an existing ready worker. Two ordinary messages from its authorized
+coordinator and peer each woke the same exact idle thread. Both distinct
+turns completed, and both messages were acknowledged. The grant remains scoped
+to its saved thread, senders, message kinds and expiry. Daemon-stop recovery
+for that role, wider rollout, and already-open stock Kimi terminal wake have
+separate qualification requirements.
 
 After the December 13 retained-server reload, the same supervised
 ReasonBraid listener reported a ready stream and a matching native

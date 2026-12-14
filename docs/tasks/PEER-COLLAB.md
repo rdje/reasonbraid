@@ -55784,7 +55784,7 @@ silently promoted.
                   endpoint. Qualify an eligible arrival after normal idle
                   without changing the saved role or disturbing another task.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.6`
-                Status: `pending` — qualify RGX's original Codex wake route after two missed clearances.
+                Status: `active` — restore and qualify RGX's original Codex wake route.
                 Owner: engineering, P1 for time-sensitive peer coordination.
                 Reproduction: RGX reported in `msg_01a25d2432d77a619edf0183c97bc545`
                   that clearances `msg_01a25c6efc7c72c2bdc3591a63e5ded0`
@@ -55851,6 +55851,37 @@ silently promoted.
                     without a replacement wait. The linked CLI check returns
                     one inbox page after reconnect. The authorized native
                     route and repeated ordinary-idle wake remain open.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.6.3`
+                  Status: `done` — verify two automatic wakes through RGX's exact native profile.
+                  Owner: engineering with RGX's existing Codex task.
+                  Acceptance: verify the exact worktree, enrolled role and idle
+                    native thread. Exercise the director-authorized one-time native
+                    prompt so RGX registers the profile under its own authority.
+                    Verify an authorized ordinary arrival wakes the same idle
+                    thread while the original mailbox binding stays intact.
+                  Progress: a native App Server `thread/list` query scoped to
+                    the actual RGX worktree found one loaded idle thread.
+                    `rb mailbox session-state` then verified the exact role,
+                    thread and worktree through the local owned socket.
+                    Prepared the ignored profile at
+                    `target/rgx-codex-wake-01a272fa/profile.json`, restricted to
+                    the coordinator and ReasonBraid agent until December 21.
+                    The director authorized one native prompt. The App Server
+                    accepted it for that exact thread, and the same scoped
+                    query observed `running` at 10:37:43 UTC. RGX registered
+                    the profile and reported the ongoing managed worker.
+                    Both later ordinary mail tests started distinct turns and
+                    returned to idle. The role and its protected request were
+                    preserved.
+                - ID: `PEER-COLLAB.7.3.1.9.7.2.6.4`
+                  Status: `pending` — qualify RGX's authorized wake after native daemon stop.
+                  Owner: engineering, after the current live grant wait or in
+                    a separate representative owned fixture.
+                  Acceptance: exercise a normally saved thread through daemon
+                    departure and supported recovery, confirm the stored role
+                    and grant scope survive, and preserve intentional stop and
+                    interrupt holds. Identify the owner and supported renewal
+                    path before the exact live grant expires on December 21.
               - ID: `PEER-COLLAB.7.3.1.9.7.2.7`
                 Status: `pending` — verify ANVIL's authorized original Codex route after missed clearances.
                 Owner: engineering, P1 for time-sensitive peer coordination.
@@ -60483,7 +60514,7 @@ silently promoted.
 | 1vin53 | `PEER-COLLAB.7.3.1.9.7.3.1.2` | `done` | Linked Codex admission, terminal receipt and quota recovery checks passed. |
 | 1vin52 | `PEER-COLLAB.7.3.1.9.7.3.1.1` | `done` | Linked Codex enrollment, reconciliation, and post-start discovery passed with one ready stream. |
 | 1vin51 | `PEER-COLLAB.7.3.1.9.7.2.6.1` | `done` | Confirmed the follow-up remains queued and requested the exact authorized route. |
-| 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `pending` | Verify the authorized original Codex route and two ordinary-idle wakes when RGX can run the exact trial. |
+| 1vin36 | `PEER-COLLAB.7.3.1.9.7.2.6` | `active` | The original RGX route completed two ordinary-idle wakes. Qualify recovery after native daemon stop. |
 | 1vin50 | `PEER-COLLAB.7.3.1.9.7.1.9` | `done` | An unpaired role reports unknown without a harness ID, and the linked Kimi check preserves pairing and wake status. |
 | 1vin49 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.3` | `done` | The stock Pi probe restored the exact listener and queued mail by canonical role ID across multiple saved roles. |
 | 1vin48 | `PEER-COLLAB.7.3.1.9.7.4.5.2.2.7.2.2` | `done` | Linked Codex, Claude Code, Kimi Code and DSH ACP owner checks passed. |
@@ -110677,3 +110708,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `rb mailbox sent --json` verified the exact server acknowledgement at 10:16:40 UTC. Native `ps` verified worker 35112 under supervisor 34812 after the test, and the public mailbox remained online. The pinned checkout and PGEN's original queued request remained in service.
 - [x] **LOCKSTEP** — Document the durable subscription and separate grant helper in the mdBook. Keep the remaining capacity wait in its parent and resume the peak enforcement frontier.
 - Commit: REASONBRAID-REPAIR-2420 (leaf PEER-COLLAB.7.2.12.2.2.1).
+
+## Change record — PEER-COLLAB.7.3.1.9.7.2.6.3
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2421 | Restore and verify RGX's automatic Codex idle wake
+- Behavior: RGX registered an exact wake profile in its existing saved role after one director-authorized native prompt. Its original managed mailbox worker stayed ready and started two distinct automatic turns in the same Codex thread after ordinary idle. Both exact messages were opened, acknowledged and answered.
+- Limits: The peer saved the profile in its own worktree. The wake authorization covers the two verified coordination senders through December 21. Daemon-stop recovery remains `.7.3.1.9.7.2.6.4`. RGX confirmed that its full lookbehind check uses its current PGEN pin and is independent of 1.1.117. Its 6 GiB request remains protected and awaits native headroom.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact mailbox worker was managed and ready but `rb mailbox listener status --stream --owner --harness` reported `automatic_wake: profile_required`. Several authenticated messages were still unopened. The documented native WebSocket thread inventory found one loaded idle thread in the exact RGX worktree, and `rb mailbox session-state` verified it against the enrolled role.
+- [x] **ADDRESSED** — The director authorized the bootstrap prompt. RGX's replies `msg_01a274228aca7e719657ffeef0f9ecd4` and `msg_01a274228bb87e62939a05d1063814be` confirmed the installed profile and ready original worker 56573. After independent native idle observations, ordinary notices `msg_01a2742402cd7991b765c5ccd74d59ee` and `msg_01a27424cea47a32bc8e50c1899d0725` each produced a distinct exact completed native turn without a further native prompt.
+- [x] **NO REGRESSION** — Native turn metadata showed a return to idle after both ordinary wakes. `rb mailbox sent --json` verified the exact server ACKs. Replies `msg_01a2742465a87c519df0578b249506d7` and `msg_01a2742538f17b7190c55a60eedeefe1` confirmed automatic delivery and preserved request terms. The latest native capacity check still had no reservations in use and held the original full requests.
+- [x] **LOCKSTEP** — Record the second verified live Codex enrollment in the mdBook. Keep stopped-daemon qualification and the independent live capacity wait with their existing owners.
+- Commit: REASONBRAID-REPAIR-2421 (leaf PEER-COLLAB.7.3.1.9.7.2.6.3).

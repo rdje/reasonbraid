@@ -666,11 +666,32 @@ def record_grant(db, candidate, sampled_at, evidence):
     return describe(request_row(db, candidate["request_id"]), sampled_at)
 
 
+HEADROOM_BACKFILL_SECONDS = 300
+
+
 def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_assign, managed_execution):
     forecast = report["wait"]["forecast"]
-    if forecast is None or memory is None or memory["pressure_level"] != 1 or "protection" not in report:
+    if memory is None or memory["pressure_level"] != 1 or "protection" not in report:
         return report
     sampled_at = memory["sampled_at"]
+    protected = report["protection"]
+    overlap = {"protected_request_id": protected["request_id"]}
+    if forecast is None:
+        if reserved_peak or report["wait"]["reason"] != "measured_memory":
+            return report
+        already_used = db.execute("""
+            SELECT 1 FROM requests
+            WHERE granted_at >= ?
+              AND json_extract(admission, '$.managed_overlap.protected_request_id') = ?
+              AND json_extract(admission, '$.managed_overlap.protected_since') = ?
+              AND json_extract(admission, '$.managed_overlap.basis') = 'measured_memory'
+            LIMIT 1
+        """, (protected["protected_since"], protected["request_id"], protected["protected_since"])).fetchone()
+        if already_used:
+            return report
+        # A single short window limits the delay if the protected request becomes feasible.
+        forecast = {"at": sampled_at + HEADROOM_BACKFILL_SECONDS + 1, "release_grant_ids": []}
+        overlap.update(basis="measured_memory", protected_since=protected["protected_since"])
     peak_limit = max_used_percent * memory["total_bytes"] // 100
     spare_peak = peak_limit - memory["used_bytes"] - reserved_peak
     duration_limit = forecast["at"] - sampled_at - 1
@@ -680,8 +701,7 @@ def bounded_overlap(db, report, memory, max_used_percent, reserved_peak, can_ass
                                spare_peak=min(spare_peak, MAX_SQL_INTEGER), duration_limit=duration_limit)
     if candidate is None or (can_assign is not None and not can_assign(candidate)):
         return report
-    overlap = {"protected_request_id": report["protection"]["request_id"],
-               "finish_before": forecast["at"], "release_grant_ids": forecast["release_grant_ids"]}
+    overlap.update(finish_before=forecast["at"], release_grant_ids=forecast["release_grant_ids"])
     evidence = {**grant_memory(memory, reserved_peak, candidate["peak_bytes"], max_used_percent, managed_execution),
                 "managed_overlap": overlap}
     result = {"decision": "granted", "request": record_grant(db, candidate, sampled_at, evidence),

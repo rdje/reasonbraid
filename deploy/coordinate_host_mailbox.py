@@ -20,7 +20,7 @@ from uuid import UUID, uuid4
 from coordinate_host import (DEFAULT_HOST_USED_PERCENT, GRANT_CHECK_IN_DELIVERY_SCHEMA_VERSION,
                              GRANT_CHECK_IN_SCHEMA_VERSION, GRANT_REPORTS_SCHEMA_VERSION,
                              MAILBOX_REQUESTS_SCHEMA_VERSION, STATE_DIRECTORY, UNSAFE_PRESSURE,
-                             bind_mailbox_request, change_grant,
+                             bind_mailbox_request, cancel, change_grant,
                              coordinator_directory_fingerprint, coordinator_scope, coordinator_writer, describe,
                              enrolled_role, grant, grant_row, held_grants, identifier,
                              last_pressure, launch_recovery, managed_launch, native_boot_session, native_memory,
@@ -33,6 +33,7 @@ from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, 
 
 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
+WITHDRAW_TYPE = "reasonbraid.host.request.withdraw.v1"
 GRANT_TYPE = "reasonbraid.host.grant.v1"
 REPORT_TYPE = "reasonbraid.host.report.v1"
 CHECK_IN_TYPE = "reasonbraid.host.check-in.v1"
@@ -669,6 +670,26 @@ def report_terms(message):
     return identifier(data["grant_id"]), data["action"], message_id(message.get("reply_to"))
 
 
+def withdrawal_source(message):
+    body = message.get("body")
+    if message.get("kind") != "other" or not isinstance(body, str) or len(body.encode()) > 4096:
+        raise ValueError("Expected a versioned host request withdrawal of kind other.")
+    data = json.loads(body, object_pairs_hook=unique_fields)
+    if not isinstance(data, dict) or data.keys() != {"type", "source_message"} or data["type"] != WITHDRAW_TYPE:
+        raise ValueError("Invalid host request withdrawal.")
+    return message_id(data["source_message"])
+
+
+def withdraw_bound(db, sender, original, authority, allowed):
+    row = None if db is None else request_row(db, str(UUID(original[4:])))
+    source = None if row is None else request_source(db, row)
+    if (row is None or row["role"] != sender or sender not in allowed
+            or not source_matches(source, authority) or source["message_id"] != original):
+        raise ValueError("The withdrawal must be from the original requester in the pinned coordinator mailbox.")
+    result = cancel(db, row["request_id"], int(time.time()))
+    return {**result, "replayed": row["cancelled_at"] is not None}
+
+
 def saved_report(db, wanted):
     if db is None or db.execute("PRAGMA user_version").fetchone()[0] < GRANT_REPORTS_SCHEMA_VERSION:
         return None
@@ -745,13 +766,19 @@ def coordinator_type(message):
     except (ValueError, RecursionError):
         return None
     offered = data.get("type") if isinstance(data, dict) else None
-    return offered if offered in (REQUEST_TYPE, REPORT_TYPE) else None
+    return offered if offered in (REQUEST_TYPE, REPORT_TYPE, WITHDRAW_TYPE) else None
 
 
 def record_inbox_message(state_directory, message, wanted, offered, authority, allowed, recheck, verify):
     request = offered == REQUEST_TYPE
+    withdrawal = offered == WITHDRAW_TYPE
     try:
-        terms = request_terms(message, wanted, allowed) if request else report_terms(message)
+        if request:
+            terms = request_terms(message, wanted, allowed)
+        elif withdrawal:
+            terms = withdrawal_source(message)
+        else:
+            terms = report_terms(message)
     except (ValueError, argparse.ArgumentTypeError) as error:
         raise RejectedInboxMessage(str(error)) from error
     with queue_database(state_directory, change=True, create=request, check_identity=verify) as db:
@@ -759,6 +786,8 @@ def record_inbox_message(state_directory, message, wanted, offered, authority, a
         try:
             if request:
                 result = admit_bound(db, wanted, terms, authority, allowed)
+            elif withdrawal:
+                result = withdraw_bound(db, message.get("sender_id"), terms, authority, allowed)
             else:
                 result = apply_report_bound(db, wanted, message.get("sender_id"), terms, authority, allowed)
         except ValueError as error:

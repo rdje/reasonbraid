@@ -4315,8 +4315,17 @@ and can finish strictly before the
 protected request's forecast. The short grant leaves the protected turn
 in place. `protected_wait` shows the forecast, and the short grant's
 `admission.managed_overlap` records the protected request, cutoff and
-exact release estimates used. A missing forecast or unsafe memory
-reading leaves the requests waiting.
+exact release estimates used.
+
+If the protected request needs more memory than is currently available,
+there may be no release to forecast. With no grant held and a fresh,
+normal-pressure sample, the dispatcher can admit one compatible shared
+workload of at most five minutes per protected turn. Its peak must fit
+within the measured headroom. The queue retains this grant across
+dispatcher restarts, and the protected request is considered first on
+each pass. The trusted launcher enforces the short grant's deadline.
+If no eligible request fits or the memory reading is unsafe, the
+dispatcher leaves the requests queued.
 
 For example, if the protected turn depends on a release at 10:10, a
 five-minute job granted at 10:04 can use the spare budget. A six-minute
@@ -4757,6 +4766,25 @@ older queue keeps its requests and current grant when a write upgrades
 the database. Re-import an older request through its original inbox
 message to attach the verified source. The separate `grant` command
 authorizes a host window after its native preflight.
+
+#### Withdraw your exact queued request
+
+The role that submitted a request can withdraw it through the running
+dispatcher while it is still queued. Use the `msg_…` ID of the original
+request message as `REQUEST_MESSAGE_ID` and send the withdrawal to the
+same coordinator mailbox.
+
+```bash
+withdrawal=$(jq -cn --arg id "$REQUEST_MESSAGE_ID" \
+  '{type:"reasonbraid.host.request.withdraw.v1",source_message:$id}')
+rb mailbox send "$COORDINATOR_MAILBOX" --kind other "$withdrawal"
+```
+
+The dispatcher checks the recorded sender and the original mailbox binding,
+then acknowledges only after the cancellation is durable. Reprocessing the
+same withdrawal leaves the request cancelled. Use a new request message if
+you have a smaller measured workload. A request that already received a
+grant follows the grant's normal release procedure.
 
 #### Deliver a grant to the recorded requester
 

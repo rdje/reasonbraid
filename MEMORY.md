@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2413` — enforce the macOS host broker's exact-file write confinement.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.12.2.2` (`active`, offer the confined broker to RGX and PGEN).
-- next_action: Notify the two enrolled peers through their original coordinator threads. Inspect their exact live requests, and provision a one-use broker when the coordinator issues a current grant. Verify the actual peer departure and release. Other safe payloads remain owned by `GENERATED-ARTIFACTS.5.8.14.2`.
+- latest_commit: `REASONBRAID-REPAIR-2414` — support exact requester withdrawal and one bounded shared grant during a measured capacity hold.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.13.2` (`active`, dispatcher activation).
+- next_action: Verify the signed dispatcher and exact queue, confirm there are no held grants, reload only the dispatcher, and verify fresh live scheduling and intake with the existing RGX and PGEN requests. Their original requested peaks still require sufficient measured headroom. PGEN's first live launch requires single-group custody. RGX's automatic wake pairing remains owned by `PEER-COLLAB.7.3.1.9.7.2.6`.

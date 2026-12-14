@@ -52127,6 +52127,15 @@ silently promoted.
             Owner: engineering after the host-side enforcement commit.
             Acceptance: deliver the verified revision in the existing threads
               and follow each exact grant through departure and release.
+            Observation: PGEN opened the confined-launch notice and confirmed
+              its peer-side read-only setup in
+              `msg_01a2737b22147101810be3ba97b4902c`. Its check-in
+              `msg_01a2737c43f579538ef3ad0a9f8270b2` confirms it is
+              preparing documents and doing light reads while the 4.5 GiB
+              request waits. Its compiler memory guard starts a second process
+              group. Require its workload to stay in the supervised group
+              before the first offer. PGEN owns that adjustment and keeps its
+              current exact request. RGX's notice is still unopened.
         - ID: `PEER-COLLAB.7.2.12.3`
           Status: `pending` — verify and enforce the same boundary for older host entry points.
           Owner: engineering, after the peer launch handoff.
@@ -52137,6 +52146,42 @@ silently promoted.
             Exercise their normal entry points with a disposable peer fixture
             and enforce repository-local writes where scope relies on the
             caller. Preserve the supported peer-owned listener and action paths.
+      - ID: `PEER-COLLAB.7.2.13`
+        Status: `active` — use headroom safely during a protected capacity hold.
+        Owner: engineering, urgent coordinator follow-through after `26acdc386`.
+        Reproduction: live requests for 6 GiB and 4.5 GiB have no grants
+          with about 2.56 GiB of current headroom and no reservations in use.
+          The protected queue turn and measured-memory cap are behaving as
+          documented. A requester can submit a request over the mailbox,
+          but withdrawing its exact queued request requires an operator
+          command. This made PGEN's previous 18 GiB correction depend on a
+          manual authorization exchange. A missing release forecast also
+          leaves fitting shared work idle when no grant is held and the
+          protected request exceeds the measured budget.
+        Acceptance: accept a versioned withdrawal linked to the exact
+          ungranted request from its original enrolled requester. Commit
+          the queue transition before acknowledgement. Retain the protected
+          turn rules and native capacity checks. Verify retry, foreign-role
+          refusal, and refusal after a grant. A requester that needs smaller
+          terms can then submit a fresh measured request through the mailbox.
+          Admit one short fitting shared job per exact protected turn when
+          fresh normal-pressure evidence shows a measured shortfall and no
+          grant is held. Verify that the protected request goes first as
+          soon as it fits and that no grant exceeds current RAM headroom.
+          Preserve the current live requests.
+        - ID: `PEER-COLLAB.7.2.13.1`
+          Status: `done` — implement exact requester withdrawal and bounded measured overlap.
+          Owner: engineering, REASONBRAID-REPAIR-2414.
+          Evidence: see the change record below. The existing live dispatcher
+            remains in service until `.7.2.13.2` verifies activation.
+        - ID: `PEER-COLLAB.7.2.13.2`
+          Status: `active` — activate and verify the coordinator dispatcher.
+          Owner: engineering, after the `.7.2.13.1` commit is clean.
+          Acceptance: match the live job to the signed dispatch configuration
+            and the original queue, verify no grants are held, and reload only
+            the dispatcher. Verify fresh intake and scheduling health, unchanged
+            pressure job, authentic peer request records and measured decisions.
+            Keep the peer sessions open and preserve queued terms.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60004,7 +60049,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.12.2.2` | `active` | Offer the confined peer launcher and observe exact live grant completion. |
+| 1 | `PEER-COLLAB.7.2.13.2` | `active` | Activate and verify the coordinator dispatcher while preserving live peer requests. |
+| 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |
@@ -110363,3 +110409,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — All eight tests passed with Git's hook environment present. The peer command completes from its own worktree with writes to ReasonBraid denied. The dispatcher reconciliation releases the exact grant on schema 14. Pressure, deadline, process-group departure and long socket path checks passed. `git diff --check` passed.
 - [x] **LOCKSTEP** — Record the process ownership rule in the bootstrap and document the broker's allowed writes in the mdBook. Advance to the exact live peer offers.
 - Commit: REASONBRAID-REPAIR-2413 (leaf PEER-COLLAB.7.2.12.2.1).
+
+## Change record — PEER-COLLAB.7.2.13.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2414 | Safely use spare memory during a protected host wait
+- Behavior: The dispatcher accepts a withdrawal for the sender's exact queued request under the original mailbox binding and acknowledges after durable cancellation. With no grant held, a fresh normal-pressure sample permits one fitting shared workload of up to 300 seconds per protected turn. The protected request keeps priority and all grants remain within measured headroom.
+- Limits: Requests that received a grant use the existing release procedure. Larger queued requests continue waiting for headroom. Trusted launch remains required for managed overlap. Live activation is owned by `.7.2.13.2`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The live 6 GiB and 4.5 GiB requests exceeded approximately 2.56 GiB of usable headroom. The protected turn had no release forecast with an empty set of grants. An enrolled requester could add work but had no direct withdrawal route for revising a queued estimate.
+- [x] **ADDRESSED** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed four tests for durable withdrawal and replay, role and binding checks, and bounded admission during a measured hold.
+- [x] **NO REGRESSION** — The focused tests exercised refusal after a grant, unsafe pressure, oversized and overlong requests, one overlap per protected turn, and priority restoration. The existing `probe_host_coordinator.probe_bounded_overlap` passed its forecast, deadline and retained-turn controls. `git diff --check` passed.
+- [x] **LOCKSTEP** — Update the mdBook scheduler contract and exact withdrawal example. Advance the frontier to dispatcher activation.
+- Commit: REASONBRAID-REPAIR-2414 (leaf PEER-COLLAB.7.2.13.1).

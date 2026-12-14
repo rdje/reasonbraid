@@ -402,8 +402,9 @@ The focused native control also verified recovery from the exact stopped
 receipt after the runner could no longer publish its confirmation. The
 [idle-queue migration command](cli.md#enable-cleanup-tracking-for-an-idle-queue)
 passed its upgrade, replay and refusal controls on a disposable store. The
-hosted queue uses schema 12 while service compatibility is qualified under
-`PEER-COLLAB.7.2.10.1.4.2`.
+signed two-service fixture also delivered and released an exact grant on
+schema 14. The hosted queue uses schema 12 while adoption is tracked under
+`PEER-COLLAB.7.2.10.1.4.3`.
 
 The dispatcher checks the enrolled role ID supplied by the mailbox server.
 In a new session, reconnect with the saved mailbox role and the same
@@ -525,6 +526,18 @@ the dispatcher and compares the existing listener owner, fleet lease and
 pressure sample. It stops the fixture processes and verifies the absence
 of all three native registrations. The diagnostic directory stays under
 `target/`. Native login startup and restart have separate checks.
+
+Run the smaller signed coordinator fixture to check an upgraded queue through
+the foreground pressure and dispatcher entry points.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py --cleanup-queue
+```
+
+The probe upgrades its disposable queue, observes fresh pressure, delivers a
+grant for the loopback mailbox request, and checks that the launcher receives
+the matching cleanup binding. It then verifies release with the original
+departure record and confirms that both fixture login labels are absent.
 
 Use `--prepare-only` to retain a fixture app before testing macOS login
 startup. The diagnostic directory records the service identifiers and

@@ -51982,12 +51982,29 @@ silently promoted.
                 held grant. It preserved waiting requests and release history,
                 then replayed the same successful upgrade.
             - ID: `PEER-COLLAB.7.2.10.1.4.2`
-              Status: `pending` — qualify the deployed service entry points on an upgraded queue.
-              Owner: engineering, coordinator queue adoption.
+              Status: `done` — qualify the deployed service entry points on an upgraded queue.
+              Owner: engineering, REASONBRAID-REPAIR-2404 after clean `7faf4d8a4`.
               Acceptance: verify the named pressure monitor and mailbox
                 dispatcher using a disposable schema 14 queue. Confirm fresh
                 pressure, exact grant intake, launcher completion and release
                 before proposing activation on the original production store.
+              Scope: use a signed two-service fixture app, the saved loopback
+                coordinator mailbox and foreground service entry points.
+                Keep production and login registration outside the fixture.
+              Verification: the signed fixture accepted exactly one request
+                and issued one notice. The upgraded queue recorded one released
+                grant with exit code 0 and the pressure sample at its 84% cap.
+                Both exact foreground services stopped with their login labels
+                absent. The production queue remained on schema 12.
+            - ID: `PEER-COLLAB.7.2.10.1.4.3`
+              Status: `pending` — activate cleanup tracking on the original coordinator.
+              Owner: engineering, coordinator queue adoption.
+              Acceptance: verify the original physical queue, named app and
+                current role allowlist. Retain a same-volume verified backup.
+                Bring the two compatible services to readiness on the original
+                queue before upgrading it while idle. Prove a matching live
+                grant, launch and release after the upgrade, with the original
+                watcher and mailbox authority intact. Stop on uncertain custody.
       - ID: `PEER-COLLAB.7.2.11`
         Status: `done` — read an exact own-tenant node through the CLI.
         Owner: engineering, REASONBRAID-REPAIR-2393 after clean `aebc3185e`.
@@ -110002,3 +110019,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The CLI refused the wrong fingerprint, a missing queue and a held grant. It left waiting and released rows intact, replayed the upgrade, and preserved native runner completion and detached recovery. The coordinator released the outer test grant before expiry.
 - [x] **LOCKSTEP** — Document the exact idle-queue migration, replay result and remaining live service checks.
 - Commit: REASONBRAID-REPAIR-2403 (leaf PEER-COLLAB.7.2.10.1.4.1).
+
+## Change record — PEER-COLLAB.7.2.10.1.4.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2404 | Qualify the signed coordinator on an upgraded queue
+- Behavior: The signed macOS fixture app runs the pressure monitor and mailbox dispatcher on a disposable upgraded queue. The dispatcher reads the saved loopback mailbox, issues a grant linked to the exact source request and releases it after the trusted launcher verifies its cleanup binding and records completion.
+- Limits: This qualifies the named foreground service entry points with a loopback mailbox. It made no login registration or production upgrade. Live adoption remains owned by `PEER-COLLAB.7.2.10.1.4.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The migration and launcher controls left a gap in combined verification of the signed pressure and dispatcher entry points on schema 14.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_named_macos_host_service.py --cleanup-queue` returned exit code 0 under a coordinator grant. The upgraded queue retained exactly one request, one confirmed notice and one released grant with exit code 0, with its configured 84% pressure cap.
+- [x] **NO REGRESSION** — The fixture checked the prepared app signature, exact queue and both service labels. The dispatcher stopped and the native labels were absent after teardown. The live queue still reported schema 12 and released the exact outer test grant.
+- [x] **LOCKSTEP** — Document the combined foreground probe, its exact verified transition and the separate production rollout.
+- Commit: REASONBRAID-REPAIR-2404 (leaf PEER-COLLAB.7.2.10.1.4.2).

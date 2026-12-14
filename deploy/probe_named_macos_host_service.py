@@ -14,6 +14,8 @@ from tempfile import mkdtemp
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
+from coordinate_host import queue_database, supports_cleanup_identity
+from coordinate_host_mailbox import GRANT_TYPE, REQUEST_TYPE
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require
 from harness_private_store import Directory, validate
 from mailbox_host_ownership import mailbox_owner, open_ownership_store
@@ -44,7 +46,7 @@ def enroll(fixtures, rb, worktree, state, alias, tenant, principal, sender):
     return cli, env, records
 
 
-def verify_definition(prepared):
+def verify_definition(prepared, *, services=tuple(LABEL_PREFIXES)):
     relative = Path(prepared["bundle"])
     require(relative.parent.parent == Path("target") and relative.parent.name.startswith("reasonbraid-host-service.")
             and relative.name == "ReasonBraid Host.app", "The fixture app is outside its prepared checkout directory.")
@@ -52,8 +54,8 @@ def verify_definition(prepared):
     instance = re.fullmatch(r"org\.reasonbraid\.host-service\.([0-9a-f]{32})", prepared["bundle_id"])
     require(instance is not None, "The fixture app identifier is invalid.")
     labels = prepared["labels"]
-    require(labels == {service: f"{prefix}.{instance[1]}" for service, prefix in LABEL_PREFIXES.items()},
-            "The bundle did not prepare the three requested services.")
+    require(labels == {service: f"{LABEL_PREFIXES[service]}.{instance[1]}" for service in services},
+            "The bundle did not prepare the requested services.")
     with Directory.root() as root, root.walk(relative.parent.as_posix(), private=True) as parent:
         fd = os.open(relative.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent.fd)
         try:
@@ -293,6 +295,103 @@ def probe(work, *, prepare_only=False):
     print("The named pressure, dispatcher and fleet shared the fixture scope and retired without native registration.")
 
 
+def probe_cleanup_queue(work):
+    queue, mailbox = (work / name for name in ("queue", "mailbox"))
+    for directory in (queue, mailbox):
+        directory.mkdir(mode=0o700)
+    state = queue.relative_to(ROOT).as_posix()
+    saved_mailbox = mailbox.relative_to(ROOT).as_posix()
+    rb = ROOT / "target/debug/rb"
+    require(os.access(rb, os.X_OK), "Build the checkout rb before running the coordinator fixture.")
+    coordinator, peer, tenant = (f"{kind}_{uuid4()}" for kind in ("rol", "rol", "ten"))
+    notice_id = f"msg_{uuid4().hex}"
+    delivered = []
+
+    def grant_delivery(request, _arrive):
+        if request.command != "POST" or request.path != "/v1/messages":
+            return False
+        data = json.loads(request.rfile.read(int(request.headers["Content-Length"])))
+        if (request.headers.get("x-reasonbraid-principal") != coordinator
+                or data.get("recipient_role") != peer or data.get("kind") != "other"):
+            request.send_error(403)
+            return True
+        body = json.loads(data["body"])
+        if body.get("type") != GRANT_TYPE or delivered and delivered[0] != body:
+            request.send_error(409)
+            return True
+        replayed = bool(delivered)
+        if not replayed:
+            delivered.append(body)
+        request.write_json({"message_id": notice_id, "sender_id": coordinator, "recipient_role": peer,
+                            "kind": "other", "reply_to": None, "replayed": replayed}, 200 if replayed else 201)
+        return True
+
+    with mailbox_fixture(coordinator, peer, enrollment=(COORDINATOR_NAME, tenant), on_request=grant_delivery) as fixture:
+        origin, arrive, _ = fixture
+        cli, env = fixture_cli(rb, ROOT, mailbox)
+        cli("connect", f"{origin}/onboarding?tenant_id={tenant}", "--enroll", COORDINATOR_NAME, "--save-only")
+        binding = json.loads(cli("listener", "health", "--as", COORDINATOR_NAME))["binding"]
+        prepared = run_json([sys.executable, "-B", "deploy/build_macos_host_service.py", "--state-dir", state,
+                             "--max-used-percent", "84", "--dispatcher", "--mailbox", COORDINATOR_NAME,
+                             "--mailbox-state-dir", saved_mailbox, "--binding", binding, "--allow-role", peer], timeout=95)
+        write_json(work / "app.json", prepared)
+        helper = verify_definition(prepared, services=("pressure", "dispatcher"))
+        require_unregistered(helper, prepared)
+        config = json.loads((helper.parents[1] / "Resources/pressure.json").read_bytes())
+        with queue_database(state, change=True, create=True) as db:
+            require(not supports_cleanup_identity(db), "The fixture did not start on the deployed baseline schema.")
+        operator = [sys.executable, "-B", "deploy/coordinate_host.py", "--state-dir", state]
+        upgraded = run_json([*operator, "enable-launch-cleanup", "--if-queue", config["queueFingerprint"]])
+        require(upgraded["schema_version"] == 14 and not upgraded["replayed"], "The fixture queue did not upgrade.")
+
+        def healthy_pressure():
+            value = run_json([helper, "health", "pressure"])["pressure"]
+            return value["fresh"]
+
+        def fresh_dispatch():
+            value = run_json([helper, "health", "dispatcher"])["dispatcher"]
+            return value["observation"] if value["writer_active"] and value["fresh"] else None
+
+        with ExitStack() as processes:
+            for service in ("pressure", "dispatcher"):
+                processes.enter_context(local_supervisor([helper, f"run-{service}"], ROOT, env,
+                                                         work / f"{service}.log", extra_arguments=(), shutdown_timeout=20))
+            wait_for(healthy_pressure, "fresh pressure on the upgraded queue", timeout=25)
+            wait_for(fresh_dispatch, "the named dispatcher on the upgraded queue", timeout=25)
+            source = arrive(kind="other", body=json.dumps({"type": REQUEST_TYPE, "duration_seconds": 180,
+                            "peak_bytes": 16777216, "pausable": False, "shared": True}))
+
+            def notified():
+                observation = fresh_dispatch()
+                if observation and observation["scheduling"].get("notice_message") == notice_id:
+                    return observation["scheduling"]
+
+            received = wait_for(notified, "delivery of the fixture's exact grant", timeout=30)
+            require(len(delivered) == 1 and delivered[0]["source_message"] == source
+                    and delivered[0]["grant_id"] == received["grant_id"]
+                    and delivered[0]["request_id"] == received["request_id"],
+                    "The upgraded dispatcher delivered a grant for another request.")
+            grant = received["grant_id"]
+            check = ('import json, os, sys; scope=json.loads(os.environ["REASONBRAID_MANAGED_HOST_WINDOW"])["cleanup"]; '
+                     'assert scope["grant_id"] == sys.argv[1] and scope["state_dir"] == sys.argv[2]')
+            outcome = run_json([sys.executable, "-B", "deploy/run_host_grant.py", "--state-dir", state, grant,
+                                "--", sys.executable, "-B", "-c", check, grant, state])
+            require(outcome["decision"] == "completed" and outcome["departure"]["exit_code"] == 0,
+                    "The upgraded launcher did not supply the exact cleanup binding and complete.")
+
+            def released():
+                receipt = run_json([*operator, "status", "--request", received["request_id"]])
+                return receipt if receipt["request"]["state"] == "released" else None
+
+            receipt = wait_for(released, "dispatcher release of the completed grant", timeout=30)
+            require(receipt["request"]["grant_id"] == grant and receipt["launch_recovery"] == outcome["departure"],
+                    "The dispatcher released a different grant or changed its departure evidence.")
+        require_unregistered(helper, prepared)
+        require(run_json([helper, "health", "dispatcher"])["dispatcher"]["writer_active"] is False,
+                "The fixture dispatcher retained the queue after foreground cleanup.")
+    print("The named pressure and dispatcher used schema 14, delivered the exact grant and released its verified workload.")
+
+
 def restore_mailbox(fixtures, rb, worktree, state, alias, box):
     require(type(box["port"]) is int and 0 < box["port"] <= 65535, "The fixture mailbox port is invalid.")
     for field, kind in (("principal", "rol"), ("sender", "rol"), ("tenant", "ten")):
@@ -366,6 +465,7 @@ def main():
     mode.add_argument("--prepare-only", action="store_true", help="retain a fixture without starting services")
     mode.add_argument("--check-prepared", type=Path, help="verify the original checkout-relative fixture")
     mode.add_argument("--native-prepared", type=Path, help="temporarily register, restart and remove the three exact fixture jobs")
+    mode.add_argument("--cleanup-queue", action="store_true", help="exercise the named coordinator on an upgraded fixture queue")
     args = parser.parse_args()
     require(sys.platform == "darwin" and os.geteuid() != 0, "Run the named host fixture in the non-root macOS account.")
     os.umask(0o077)
@@ -378,7 +478,10 @@ def main():
     work = local_directory(ROOT, "target")
     fixture = Path(mkdtemp(prefix="named-macos-host.", dir=work))
     print(f"Probe diagnostics: {fixture.relative_to(ROOT)}", flush=True)
-    probe(fixture, prepare_only=args.prepare_only)
+    if args.cleanup_queue:
+        probe_cleanup_queue(fixture)
+    else:
+        probe(fixture, prepare_only=args.prepare_only)
 
 
 if __name__ == "__main__":

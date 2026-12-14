@@ -244,6 +244,20 @@ that constrain Phase 1. Phase 0 does not implement the product.
     preserves the original receipt through redelivery and includes the
     operation ID after creation.
 
+- ID: `PHASE-0.3.1.4`
+  Status: `done` — trace an exact local operation to its provider attempts.
+  Owner: engineering, REASONBRAID-REPAIR-2396 after clean `8b56b5a41`.
+  Reproduction: `rb-journal command` exposes the recorded local operation ID,
+    and `rb-journal attempt` needs an attempt ID. The CLI has no operator view
+    linking that exact operation to all of its recorded attempts.
+  Acceptance: expose `rb-journal operation --operation-id` with the command
+    linkage, creation time and ordered attempts from one read-only snapshot.
+    Distinguish an operation with zero attempts from a missing operation.
+    Verify the real CLI trace from command to operation to attempt.
+  Verification: all ten real journal CLI tests passed, including a complete
+    ID trace, oldest-first sorting, empty and missing cases, and unchanged
+    journal bytes.
+
 - ID: `PHASE-0.3.2`
   Status: `done`
   Goal: outbound node channel with cursor resume and reconciliation handshake
@@ -1399,3 +1413,16 @@ temp-dir rename — no behavior change. All other touched files are non-code.
 - [x] **PREMISE REVIEW** — Review the exact four source inputs. The bound read and unique command-to-operation join reuse the original tables, leaving journaling and runtime selection unchanged.
 - [x] **LOCKSTEP** — Document how to use the server inbox command ID to find the node's receipt and local operation.
 - Commit: REASONBRAID-REPAIR-2395 (leaf PHASE-0.3.1.3).
+
+## Change record — PHASE-0.3.1.4
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2396 | Trace an exact local operation to its provider attempts
+- Behavior: `rb-journal operation --operation-id` shows the exact local operation, its source command and recorded attempts oldest first. The operation and attempts come from one SQLite snapshot.
+- Limits: This is a local read operation. Live control-plane and node reconciliation remain under `PEER-COLLAB.7.2.10`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The command inspector gives a local operation ID. The attempts inspector needs an attempt ID, and the CLI did not expose the journal's operation-to-attempt linkage.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -j1 -p reasonbraid-node --test journal_cli` passed all ten real CLI tests.
+- [x] **NO REGRESSION** — The new control reads a receipt, follows the operation to two ordered attempts and independently opens an attempt's transition ledger. It distinguishes an empty operation from an unknown one and checks unchanged journal bytes. Prior journal CLI controls also passed.
+- [x] **PREMISE REVIEW** — Review the exact four source inputs. The existing attempt-list predicate, ordering and public interface are preserved. The new read transaction ends before rendering. Runtime writes and selection keep their existing scope.
+- [x] **LOCKSTEP** — Add the operation lookup and command-to-attempt example to the node journal chapter.
+- Commit: REASONBRAID-REPAIR-2396 (leaf PHASE-0.3.1.4).

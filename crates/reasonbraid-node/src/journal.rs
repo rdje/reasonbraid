@@ -323,6 +323,15 @@ pub struct CommandInspection {
     pub operation_id: Option<String>,
 }
 
+/// A local operation, its source command and the attempts recorded for it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct OperationInspection {
+    pub operation_id: String,
+    pub command_id: String,
+    pub created_at: String,
+    pub attempts: Vec<AttemptSummary>,
+}
+
 /// One outgoing event (with its body, so a pending event can be re-emitted after a
 /// crash with its ORIGINAL id — `ROADMAP.md` §17.4 step 5).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1659,38 +1668,45 @@ impl Journal {
         &self,
         operation_id: &str,
     ) -> Result<Vec<AttemptSummary>, JournalError> {
-        let rows = sqlx::query_as::<
-            _,
-            (
-                String,
-                String,
-                String,
-                Option<String>,
-                Option<String>,
-                String,
-            ),
-        >(
+        Self::read_operation_attempts(&self.pool, operation_id).await
+    }
+
+    async fn read_operation_attempts<'e>(
+        executor: impl Executor<'e, Database = Sqlite>,
+        operation_id: &str,
+    ) -> Result<Vec<AttemptSummary>, JournalError> {
+        Ok(sqlx::query_as(
             "SELECT attempt_id, operation_id, status, provider_request_id, evidence, updated_at \
              FROM attempts WHERE operation_id = ? ORDER BY created_at",
         )
         .bind(operation_id)
-        .fetch_all(&self.pool)
-        .await?;
-        Ok(rows
-            .into_iter()
-            .map(
-                |(attempt_id, operation_id, status, provider_request_id, evidence, updated_at)| {
-                    AttemptSummary {
-                        attempt_id,
-                        operation_id,
-                        status,
-                        provider_request_id,
-                        evidence,
-                        updated_at,
-                    }
-                },
-            )
-            .collect())
+        .fetch_all(executor)
+        .await?)
+    }
+
+    /// Read one local operation and its attempts from the same snapshot.
+    pub async fn inspect_operation(
+        &self,
+        operation_id: &str,
+    ) -> Result<OperationInspection, JournalError> {
+        let mut snapshot = self.pool.begin().await?;
+        let (command_id, created_at) =
+            sqlx::query_as("SELECT command_id, created_at FROM operations WHERE operation_id = ?")
+                .bind(operation_id)
+                .fetch_optional(&mut *snapshot)
+                .await?
+                .ok_or_else(|| JournalError::NotFound {
+                    what: "operation",
+                    id: operation_id.to_owned(),
+                })?;
+        let attempts = Self::read_operation_attempts(&mut *snapshot, operation_id).await?;
+        snapshot.commit().await?;
+        Ok(OperationInspection {
+            operation_id: operation_id.to_owned(),
+            command_id,
+            created_at,
+            attempts,
+        })
     }
 
     /// A pending or accepted known-failure report already owns this operation's

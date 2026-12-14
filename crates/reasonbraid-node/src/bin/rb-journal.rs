@@ -10,6 +10,7 @@
 //!   their before/after boundary history.
 //! - `attempt`   — one provider attempt in any state with its boundary history.
 //! - `command`   — one received command's original receipt and local operation.
+//! - `operation` — one local operation and its recorded provider attempts.
 //! - `events`    — every event the node emitted (original ids + payloads), the
 //!   duplicate-transport evidence surface (`PHASE-0.6.2`).
 
@@ -78,6 +79,17 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// One local operation and its recorded provider attempts.
+    Operation {
+        /// Path to the node journal file.
+        path: PathBuf,
+        /// The local operation to read.
+        #[arg(long)]
+        operation_id: String,
+        /// Emit machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Every event the node emitted (acknowledged or not), with its original ids —
     /// the duplicate-transport evidence surface (`PHASE-0.6.2`).
     Events {
@@ -119,6 +131,11 @@ async fn run(cli: Cli) -> Result<(), JournalError> {
             command_id,
             json,
         } => command(&path, &command_id, json).await,
+        Cmd::Operation {
+            path,
+            operation_id,
+            json,
+        } => operation(&path, &operation_id, json).await,
         Cmd::Events {
             path,
             json,
@@ -288,6 +305,26 @@ async fn command(path: &PathBuf, command_id: &str, json: bool) -> Result<(), Jou
         "operation: {}",
         receipt.operation_id.as_deref().unwrap_or("unrecorded")
     );
+    Ok(())
+}
+
+async fn operation(path: &PathBuf, operation_id: &str, json: bool) -> Result<(), JournalError> {
+    let journal = Journal::open_readonly(path).await?;
+    let inspection = journal.inspect_operation(operation_id).await?;
+    if json {
+        println!("{}", serde_json::json!(inspection));
+        return Ok(());
+    }
+    println!("operation: {}", inspection.operation_id);
+    println!("command: {}", inspection.command_id);
+    println!("created_at: {}", inspection.created_at);
+    println!("attempts: {}", inspection.attempts.len());
+    for attempt in &inspection.attempts {
+        println!(
+            "  {}  {}  updated_at={}",
+            attempt.attempt_id, attempt.status, attempt.updated_at
+        );
+    }
     Ok(())
 }
 

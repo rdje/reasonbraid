@@ -1967,8 +1967,18 @@ rb-journal command node.db --command-id work_evt_... --json
 
 The report includes the tenant, thread, first receipt time and original server
 cursor. `operation_id` is `null` until the node creates a local operation for
-the command. A missing command exits with an error. Once you have an attempt
-ID, use `rb-journal attempt` to read its recorded transitions.
+the command. A missing command exits with an error.
+
+Use the returned local operation ID to list its recorded provider attempts.
+
+```bash
+rb-journal operation node.db --operation-id op_... --json
+```
+
+The operation and its `attempts` array come from the same SQLite snapshot.
+The array is empty until an attempt is recorded. An unknown operation exits
+with an error. Pass an ID from the array to `rb-journal attempt` to read that
+attempt's recorded transitions.
 
 Use `rb-journal events` to inspect outgoing events, including acknowledged
 events. When a delivery or reconciliation record names an original event,

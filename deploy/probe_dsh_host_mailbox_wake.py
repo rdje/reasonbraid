@@ -21,6 +21,7 @@ from uuid import uuid4
 from probe_claude_cli_mailbox_wake import no_request_during_recheck, wait_for, write_private
 from probe_claude_mailbox_wake import ROOT, local_directory, provider_fixture, provider_request, require
 from probe_codex_mailbox_wake import mailbox_fixture, process, send, timestamp
+from probe_coordinator_grant_wake import CoordinatorExchange
 from probe_dsh_desktop_lifecycle import desktop_bundle
 from probe_dsh_desktop_owner_mailbox import probe_desktop_owner
 from probe_dsh_mailbox_arrival import prepare_client, settled_dsh_receipt
@@ -34,7 +35,7 @@ from probe_native_capacity_gate import pause_at_idle
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
           owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False,
-          interruption=None, web_interruption=False, desktop_interruption=False):
+          interruption=None, web_interruption=False, desktop_interruption=False, exchange=None):
     launcher = prepare_client(work, rb, env, mailbox, role)
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
@@ -52,7 +53,8 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
             native.call("session/close", {"sessionId": other})
 
     grant_path = work / "wake.json"
-    grant = {"role": ROLE, "session": identity, "senders": [sender], "kinds": ["question"],
+    grant = {"role": ROLE, "session": identity, "senders": [sender],
+             "kinds": ["question" if exchange is None else "other"],
              "since": timestamp(-60), "expiresAt": timestamp(300), "paused": False}
     write_private(grant_path, dict(grant, paused=True))
     config = {"role": ROLE, "session": identity, "workspace": str(workspace.relative_to(ROOT)),
@@ -73,6 +75,9 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
 
     def status():
         return json.loads(cli("status", "--stream", "--harness", "--owner"))
+
+    def peer_cli(command, *parts):
+        return cli(*parts, mailbox_command=command)
 
     def connect():
         profile = work / "onboarding.json"
@@ -191,36 +196,50 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
         with native_supervisor:
             if retained:
                 registration = status()["owner"]["worker"]["registration"]
-            first = arrive()
-            no_request_during_recheck(requests)
-            write_private(grant_path, dict(grant, expiresAt=timestamp(-1)))
-            no_request_during_recheck(requests)
-            write_private(grant_path, grant)
-            receive(first)
-            require(history.is_set(), "The host wake did not attach to the original conversation")
-
-            if retained:
-                history.clear()
+            arrivals = []
+            if exchange is None:
+                first = arrive()
+                arrivals.append(first)
+                no_request_during_recheck(requests)
+                write_private(grant_path, dict(grant, expiresAt=timestamp(-1)))
+                no_request_during_recheck(requests)
+                write_private(grant_path, grant)
+                receive(first)
+                require(history.is_set(), "The host wake did not attach to the original conversation")
+                if retained:
+                    history.clear()
             with acp(binary, work, env, terminal_patch, "interactive") as native:
                 acquire_terminal(native)
                 if retained:
                     pause_at_idle("dsh", identity, registration)
-                second = arrive()
+                if exchange is None:
+                    message = arrive()
+                else:
+                    write_private(grant_path, grant)
+                    observed, _ = exchange.issue(work, rb, mailbox, env, peer_cli, ROLE)
+                    wake = observed["wake"]
+                    require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
+                            "The coordinator did not observe the recovered DSH listener")
+                    message = observed["delivery"]["notice_message"]
+                    inbox = json.loads(cli("--json", mailbox_command="inbox"))["messages"]
+                    require([(item["message_id"], item["kind"]) for item in inbox] == [(message, "other")],
+                            "The grant did not stay queued while the DSH terminal held ownership")
+                arrivals.append(message)
                 no_request_during_recheck(requests)
-                require(not settled(second), "The supervisor displaced the native terminal owner")
+                require(not settled(message), "The supervisor displaced the native terminal owner")
                 native.call("session/close", {"sessionId": identity})
-            receive(second)
+            receive(message)
 
             if retained:
-                require(history.is_set(), "The second host wake lost the original conversation")
-                with acp(binary, work, env, terminal_patch, "after-second-wake") as native:
+                require(history.is_set(), "The recovered wake lost the original conversation")
+                with acp(binary, work, env, terminal_patch, "after-wake") as native:
                     acquire_terminal(native)
                     native.call("session/close", {"sessionId": identity})
                 report = status()
                 require(report["stream"] == "ready" and report["owner"]["worker"]["registration"] == registration,
                         "A new listener replaced the recovered DSH watcher")
                 messages = json.loads(cli("--json", mailbox_command="inbox"))["messages"]
-                require(sorted(item["message_id"] for item in messages) == sorted((first, second)),
+                require(sorted(item["message_id"] for item in messages) == sorted(arrivals),
                         "The recovered DSH wake lost or duplicated queued mail")
                 no_request_during_recheck(requests)
                 return
@@ -739,6 +758,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--enrolled", action="store_true", help="let host enrollment start the native supervisor")
     modes.add_argument("--retained-wake", action="store_true", help="verify recurring stock wakes after host recovery")
+    modes.add_argument("--coordinator-wake", action="store_true", help="verify native wake from a real coordinator grant")
     modes.add_argument("--owner-lifecycle", action="store_true", help="exercise adopted ACP close and return")
     modes.add_argument("--owner-interruption", action="store_true", help="inspect a paired ACP prompt failure and cancellation")
     modes.add_argument("--frontend-binding", action="store_true", help="verify the stock ACP frontend's wake scope")
@@ -752,23 +772,25 @@ def main():
     desktop_app = desktop_bundle(app_path) if app_path else None
     owner_lifecycle = args.owner_lifecycle or args.owner_interruption
     enrolled = args.enrolled or owner_lifecycle
+    retained = args.retained_wake or args.coordinator_wake
     rb = (ROOT / args.rb).resolve(strict=True)
     require(rb.is_relative_to(ROOT) and os.access(rb, os.X_OK), "Use a checkout rb executable")
     binary = shutil.which("dsh")
     require(binary, "Install DeepSeek Harness before running the native control")
     parent = local_directory(ROOT, "target" if desktop_app else "target/dsh-host-mailbox-wake-probe")
     role, sender, tenant = f"rol_{uuid4()}", f"rol_{uuid4()}", f"ten_{uuid4()}"
+    exchange = CoordinatorExchange(role, sender, tenant) if args.coordinator_wake else None
     history = Event()
     with (TemporaryDirectory(prefix="dl-" if desktop_app else "run-", dir=parent) as scratch,
           provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL) as (port, requests, release_busy, _),
-          mailbox_fixture(role, sender, enrollment=(ROLE, tenant) if enrolled or args.retained_wake else None)
-          as (mailbox, arrive, _)):
+          mailbox_fixture(role, sender, enrollment=(ROLE, tenant) if enrolled or retained else None,
+                          on_request=exchange.handle if exchange is not None else None) as (mailbox, arrive, _)):
         work = Path(scratch)
         probe(binary, rb, work, dsh_environment(work, port), mailbox, role, sender, tenant,
               requests, history, arrive, enrolled, owner_lifecycle, args.frontend_binding,
-              args.web_owner_lifecycle or args.web_interruption, desktop_app, retained=args.retained_wake,
+              args.web_owner_lifecycle or args.web_interruption, desktop_app, retained=retained,
               interruption=release_busy if args.owner_interruption else None, web_interruption=args.web_interruption,
-              desktop_interruption=args.desktop_interruption is not None)
+              desktop_interruption=args.desktop_interruption is not None, exchange=exchange)
     if args.desktop_interruption:
         print("DSH DESKTOP OWNER: the visible paired conversation's exact native refusal survived app exit")
         return
@@ -792,6 +814,9 @@ def main():
         return
     if args.retained_wake:
         print("DSH HOST MAILBOX WAKE: one recovered listener settled two arrivals and returned the exact conversation")
+        return
+    if args.coordinator_wake:
+        print("The original coordinator grant stayed queued during DSH terminal ownership and woke the conversation once on close.")
         return
     mode = "enrolled listener and restart" if args.enrolled else "private ACP supervisor"
     print(f"DSH HOST MAILBOX WAKE: {mode} woke the saved session, yielded ownership, and held approval")

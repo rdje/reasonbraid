@@ -52809,7 +52809,7 @@ silently promoted.
               launcher control ran 12 tests and returned exit code 0
               without a product or fixture change.
           - ID: `PEER-COLLAB.7.2.14.10.3`
-            Status: `active` — verify independent grant delivery and native wake.
+            Status: `done` — verified linked grant delivery and supported native wakes in isolated fixtures.
             Owner: engineering, after the linked multi-role delivery verification.
             Acceptance: qualify multiple authenticated roles through
               normal request intake, notice retry, dispatcher restart,
@@ -52887,7 +52887,7 @@ silently promoted.
                     turn and verify the exact refusal, active wake hold and
                     intentional exit using the native terminal.
             - ID: `PEER-COLLAB.7.2.14.10.3.3`
-              Status: `active` — verify actual coordinator grant notices through the other harnesses.
+              Status: `done` — verified actual coordinator grant notices through the other harnesses.
               Owner: engineering, after clean `08779fbfa`.
               Acceptance: submit real peer requests to the linked mailbox
                 coordinator and carry the confirmed grant notice through
@@ -52922,8 +52922,8 @@ silently promoted.
                   read-only`. Use the shared ownership registry published
                   by that worktree's supervisor for the cross-worktree check.
               - ID: `PEER-COLLAB.7.2.14.10.3.3.4`
-                Status: `pending` — verify a real coordinator notice through the paired DSH conversation.
-                Owner: engineering, after the Pi grant wake.
+                Status: `done` — verified the exact DSH grant wake after native ownership released.
+                Owner: engineering, REASONBRAID-REPAIR-2454 after clean `34732a78c`.
                 Acceptance: send the real grant to the authorized DSH
                   mailbox, hold the notice during native ownership, then
                   verify one inbox check in the saved conversation.
@@ -52990,6 +52990,29 @@ silently promoted.
                   recipient's delivery, exercise the next eligible peer,
                   then restore delivery and restart. Check exact receipts,
                   expiry or verified release, and sibling progress.
+          - ID: `PEER-COLLAB.7.2.14.10.7`
+            Status: `pending` — stress the linked mailbox recovery and acknowledgement paths.
+            Owner: engineering, after the current stock DSH grant wake check.
+            Director request on 2026-12-15: run multiple independent stock
+              harness peers in disposable Git repositories and control the
+              peers through realistic failures. Create the fixture repos
+              in ignored checkout-derived storage on the project volume.
+            Acceptance: use the rebuilt mailbox CLI and private fixtures to
+              drive repeat stream disconnects, arrivals during an outage,
+              duplicate arrival hints and a lost acknowledgement response.
+              Verify health transitions, exact original message IDs,
+              durable acknowledgement, and bounded progress for an
+              unaffected receiver. Keep authorization and operator stops
+              intact. Repair every reproduced defect in a tracked leaf.
+            Live exercise: use an isolated loopback `rb-server` with its
+              own PostgreSQL. Start with independent Codex and Claude Code
+              peers. The director requested Codex `gpt-6-luna` with medium
+              effort and Claude Code Sonnet 5.5 with medium effort. Add Pi
+              (`pi --provider deepseek --model deepseek-flash`) and DSH
+              with DeepSeek Flash when headroom permits. Show direct round-trip mail,
+              ordinary peer work and recovery through the normal CLI and
+              native harness paths. Keep the shared service stopped and
+              distinguish actual model turns from fixture model responses.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60930,7 +60953,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3.4` | `pending` | Verify the coordinator notice in the recovered stock DSH conversation. |
+| 1live-peer-messaging | `PEER-COLLAB.7.2.14.10.7` | `pending` | Exercise independent stock peers against an isolated ReasonBraid server and PostgreSQL. |
+| 1dsh-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.4` | `done` | Verified the original grant and exact DSH wake after the native owner closed. |
 | 1pi-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.3` | `done` | Verified the linked Pi grant, shared owner observation and exact inbox wake. |
 | 1kimi-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.2` | `done` | Verified the Kimi Code grant hold and exact wake after native departure. |
 | 1claude-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.1` | `done` | Verified the original coordinator receipt and exact Claude Code inbox wake. |
@@ -111809,3 +111833,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same command with `--retained-repeat` exited 0. The ordinary question path still settled two exact wakes through the recovered watcher and retained both arrivals. Both probes stopped their isolated listener and supervisor.
 - [x] **LOCKSTEP** — Add the shared registry grant recipe to the Pi section of the mdBook and link it from grant delivery. Continue at the DSH coordinator grant wake.
 - Commit: REASONBRAID-REPAIR-2453 (leaf PEER-COLLAB.7.2.14.10.3.3.3).
+
+## Change record — PEER-COLLAB.7.2.14.10.3.3.4
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2454 | Verify the coordinator grant wake after the stock DSH terminal closes
+- Behavior: The linked coordinator confirms the original `other` notice after a lost response. An ordinary DSH ACP terminal retains ownership of the exact conversation while the notice stays queued. After the terminal closes, the recovered listener completes one inbox check in the saved conversation and retains that exact notice.
+- Limits: The test uses stock DSH 0.2.2-rc.5, native host memory admission, the checkout CLI and coordinator, and loopback mail and fixture model responses. The multi-peer exercise against a real isolated server and PostgreSQL is owned by `.7`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing DSH wake probes used eligible questions. Feed the original coordinator notice into the same recovered native path, restricted to the exact sender and `other` kind, and verify the ordinary terminal remains in control until close.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --coordinator-wake` exited 0. The CLI durably acknowledged intake, retry confirmed the original notice, and the ready listener kept the single grant queued without a model call or wake settlement while the ordinary terminal owned the session. After exact close, the same watcher settled one inbox check and the original conversation could return to an ordinary terminal.
+- [x] **NO REGRESSION** — The same command with `--retained-wake` exited 0 and verified two ordinary arrivals held and settled by one recovered listener. Both probes stopped their isolated listener, supervisor and owned native processes.
+- [x] **LOCKSTEP** — Add the replay command to the DSH harness chapter and link it from grant delivery. Continue at the director's isolated multi-peer messaging trial.
+- Commit: REASONBRAID-REPAIR-2454 (leaf PEER-COLLAB.7.2.14.10.3.3.4).

@@ -5113,7 +5113,10 @@ checks the hold while the original terminal is open and the saved-session
 wake after verified departure. The linked
 [Pi grant wake](harness-events.md#check-a-coordinator-grant-wake-in-pi)
 checks a recovered enrollment whose worktree publishes readiness through
-the shared ownership registry.
+the shared ownership registry. The linked
+[DSH grant wake](harness-events.md#check-a-coordinator-grant-wake-in-dsh)
+checks that the notice stays queued until the ordinary ACP terminal
+releases the exact conversation.
 
 Mailbox delivery and native wake have separate readiness. A Codex
 recipient can show `stream: ready` together with

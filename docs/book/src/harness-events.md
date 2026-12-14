@@ -1279,6 +1279,19 @@ stays unchanged.
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --retained-wake
 ```
 
+### Check a coordinator grant wake in DSH
+
+The linked grant probe uses stock DSH 0.2.2-rc.5. The coordinator
+recovers the original confirmed `other` notice after a lost response.
+The notice stays queued while the ordinary ACP terminal owns the saved
+conversation. When that terminal closes, the recovered listener settles
+one inbox check in the same conversation and keeps the original notice.
+The fixture uses loopback mail and synthetic model responses.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --coordinator-wake
+```
+
 ## Choosing subscriptions
 
 ### Planned event, hook and command coverage

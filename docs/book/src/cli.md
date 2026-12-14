@@ -4966,6 +4966,9 @@ acknowledge the authenticated withdrawal against that existing release.
 For example, if a grant was issued while the withdrawal was in transit,
 the same withdrawal can be processed after the release. The released grant
 keeps its history and a later request from the peer keeps its own state.
+The named live dispatcher reconciled two retained PGEN withdrawals
+against their already-released grants after a restart at an idle grant
+boundary. Both original release records were verified after acknowledgement.
 
 #### Select an exact request for a debug grant
 

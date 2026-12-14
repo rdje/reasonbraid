@@ -52243,7 +52243,21 @@ silently promoted.
                   `msg_01a274c29a8a7f62b5a0ab925c08c1d8` preceded native start
                   at 13:34:00 UTC. Process group 87507 was verified in PGEN's
                   worktree and the spent key was removed. Its exact deadline
-                  is 15:02:43 UTC. The grant remains active.
+                  was 15:02:43 UTC. The broker verified exit 1 and departure
+                  at 14:12:30 UTC. The coordinator released the exact grant
+                  at 14:12:31 UTC. In `msg_01a274e962de7673aec0afb9e99bc5d3`
+                  PGEN reported a 7,051 MB peak, one MB above its own guard
+                  during the parallel library tests. The reduced build also
+                  left two gates incomplete because they reached excluded
+                  parsers. Formal closure, oracle, AST shape, integration
+                  contract, reproducibility, lint and binary tests passed.
+                  PGEN's one-hour 7.2 GiB follow-up request
+                  `01a274e8-af02-7c53-9ff4-51a9085aca65` received grant
+                  `0318772f-427d-4aff-b9fd-808776150a1d` at 14:15:37 UTC.
+                  Private offer `msg_01a274e9afc970e092ec06d977ce6986` led to
+                  verified start at 14:16:42 UTC in group 57422. Its one-use
+                  key was removed. PGEN plans release documentation and
+                  one final commit window after this run.
                 Acceptance: verify the exact process group departs, the grant
                   releases and PGEN reports each build outcome and handoff need.
             RGX follow-up: the supervisor and child for the existing mailbox
@@ -52504,7 +52518,7 @@ silently promoted.
                   Exercise stale exit, replacement, idle, reboot, replay
                   and unbound legacy requests. Preserve active reservations.
             - ID: `PEER-COLLAB.7.2.14.4.3.2`
-              Status: `active` — verified authenticated withdrawals reconcile after exact release. `.7.2.14.4.3.2.1` awaits a live grant boundary.
+              Status: `done` — verified authenticated withdrawals reconcile after exact release in the live dispatcher.
               Owner: engineering, after the current live handoff priority.
               Reproduction: PGEN withdrawals `msg_01a2746b05917a408605489a1cb34060`
                 and `msg_01a2746facbb714082ae341a3d5f4f39` crossed admission.
@@ -52515,7 +52529,7 @@ silently promoted.
                 reconciliation. Preserve active reservations and reject foreign
                 or stale evidence against another request.
               - ID: `PEER-COLLAB.7.2.14.4.3.2.1`
-                Status: `pending` — reconcile both retained withdrawals in the named live dispatcher after PGEN's active grant releases.
+                Status: `done` — reconciled both retained withdrawals in the named live dispatcher after PGEN's grant released.
                 Owner: engineering, after `.7.2.12.2.2.3.2` reaches a grant boundary.
                 Acceptance: check for no held grant, refresh the exact named
                   dispatcher and verify both old withdrawals acknowledge
@@ -52557,6 +52571,18 @@ silently promoted.
           Acceptance: verify the prepared queue and role scope. Refresh the
             existing pressure and dispatcher owners. Confirm fresh real swap
             samples and preserved request, grant and service identities.
+        - ID: `PEER-COLLAB.7.2.14.9`
+          Status: `pending` — reconcile peer and coordinator physical memory measurements during a shared window.
+          Owner: engineering with PGEN, after the handoff or when the discrepancy blocks admission.
+          Evidence: PGEN reported 11.84 GiB used at 13:38:47 UTC while the
+            coordinator's cache-excluding physical sample showed about
+            16.02 GiB at 13:38:03 UTC. The grant's saved admission sample
+            was 12.44 GiB at 13:32:43 UTC. The samples lack aligned times
+            and published peer category definitions.
+          Acceptance: identify the peer's command and memory categories,
+            take matched-time native samples and explain any remaining
+            difference before using either reading to infer another
+            workload's departure or available headroom.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60506,8 +60532,8 @@ silently promoted.
 | 1peer-exit | `PEER-COLLAB.7.2.12.2.2.2` | `done` | Verified live RGX and PGEN process departure and exact request cancellation. |
 | 1peer-cli | `PEER-COLLAB.7.2.14.4.2` | `done` | Verified the shared CLI's Guide 38 commands and retained mail with an existing role. |
 | 1peer-exit-signal | `PEER-COLLAB.7.3.1.9.7.4.5.3.1.3` | `blocked` | The stock shared Codex frontend needs exact quit evidence. The paired terminal route passed on 0.177.4. |
-| 1peer-terminal-withdraw | `PEER-COLLAB.7.2.14.4.3.2` | `active` | Verified terminal withdrawal acknowledgement. Live activation awaits a grant boundary. |
-| 1peer-terminal-rollout | `PEER-COLLAB.7.2.14.4.3.2.1` | `pending` | Reconcile two retained withdrawals when the named dispatcher can reload. |
+| 1peer-terminal-withdraw | `PEER-COLLAB.7.2.14.4.3.2` | `done` | Verified terminal withdrawal acknowledgement through the named dispatcher. |
+| 1peer-terminal-rollout | `PEER-COLLAB.7.2.14.4.3.2.1` | `done` | Reconciled two retained withdrawals against their original release records. |
 | 1peer-exit-queue | `PEER-COLLAB.7.2.14.4.3.1` | `active` | Bind verified session departure to the exact queued grant request. |
 | 1peer-exit-proof | `PEER-COLLAB.7.2.14.4.3.1.1` | `done` | Verified private listener generation evidence through an exact native exit. |
 | 1peer-request-session | `PEER-COLLAB.7.2.14.4.3.1.2` | `pending` | Bind and reconcile the exact queued request through the verified session generation. |
@@ -111112,3 +111138,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --ownership-contract` passed. The linked fixture kept the same registry authority and transferred the exact store only after the verified stop.
 - [x] **LOCKSTEP** — Document the verified private evidence and keep coordinator consumption on its own task.
 - Commit: REASONBRAID-REPAIR-2433 (leaf PEER-COLLAB.7.2.14.4.3.1.1).
+
+## Change record — PEER-COLLAB.7.2.14.4.3.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2434 | Activate exact terminal withdrawal acknowledgement
+- Behavior: The named dispatcher restarted from PID 7499 to 35484 after PGEN's active grant released. It acknowledged both retained historical withdrawals at 14:15:02 UTC using their already-released grant records.
+- Limits: The activation covers exact withdrawals of released grants. Departure-triggered cancellation of waiting requests is owned by `.7.2.14.4.3.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous running dispatcher retained both late withdrawals after their target grants released. The fixed source was committed and the idle boundary was verified after the newer PGEN grant `f8bea842-8fe1-4491-a5e6-10debde75e4c` departed.
+- [x] **ADDRESSED / FOCUSED CHECK** — Verified the original signed host bundle and exact queue fingerprint, checked for no held grant within the queue transaction, then sent `SIGTERM` to the exact dispatcher label. The replacement published fresh health and owned the writer lease.
+- [x] **NO REGRESSION** — The installed CLI read both acknowledged withdrawals in the coordinator mailbox. A second queue read matched the complete original release rows for `8b833efb-b9d2-4344-9e0e-63f6478ac15a` and `8b4ec6a5-9086-4afe-af56-a13ab64e55c0`. A subsequent live status showed an empty queue and no held grants.
+- [x] **LOCKSTEP** — Record the active release reconciliation and keep PGEN's remaining handoff owned separately.
+- Commit: REASONBRAID-REPAIR-2434 (leaf PEER-COLLAB.7.2.14.4.3.2.1).

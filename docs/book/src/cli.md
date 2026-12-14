@@ -1287,6 +1287,18 @@ exact native return path. The linked supervisor test restored a lost
 supervisor and reissued recovery against the same subscription. It also
 verified both kinds of stop and the exact native return.
 
+For a host process that owns the listener lifetime, the checkout CLI accepts
+foreground recovery of the verified binding.
+
+```bash
+rb mailbox listener start --as "$PEER_ROLE" --foreground \
+  --preserve-stop --if-binding "$BINDING"
+```
+
+The new supervisor runs in the invoked process. A recorded stop or an
+existing owner returns through the existing recovery path. Fleet wiring and
+the linked binary qualification are tracked separately.
+
 A registered host supervisor can discover a role that was saved before
 the managed listener was set up. It recovers the worker from the role's
 saved local state and verified origin. A deliberate stop stays in effect

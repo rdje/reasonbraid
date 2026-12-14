@@ -88,8 +88,8 @@ pub use listener_activity::{run_listener_follow, ListenerFollowOutput};
 pub use listener_exit::{ListenerNativeSession, ListenerSessionExit, ListenerSupervisorGap};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use listener_supervisor::{
-    run_listener_start, run_listener_start_when, run_listener_supervisor,
-    run_listener_supervisor_when, ListenerStartCondition,
+    run_listener_start, run_listener_start_foreground, run_listener_start_when,
+    run_listener_supervisor, run_listener_supervisor_when, ListenerStartCondition,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use operator_alerts::{

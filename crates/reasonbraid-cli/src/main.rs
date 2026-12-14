@@ -567,6 +567,9 @@ enum MailboxListenerCommand {
         /// Recover only the exact mailbox binding observed by the host.
         #[arg(long, requires = "preserve_stop")]
         if_binding: Option<String>,
+        /// Keep exact listener recovery in this process under a lifecycle owner.
+        #[arg(long, requires = "if_binding", conflicts_with = "if_exit_registration")]
+        foreground: bool,
         /// Resume only the listener stopped for this recorded session exit.
         #[arg(long)]
         if_exit_registration: Option<uuid::Uuid>,
@@ -2521,11 +2524,24 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                 MailboxListenerCommand::Start {
                     preserve_stop,
                     if_binding,
+                    foreground,
                     if_exit_registration,
                     native_session,
                 },
         }) => {
             use reasonbraid_cli::mailbox::{ListenerSessionExit, ListenerStartCondition};
+            if foreground {
+                let binding =
+                    if_binding.expect("foreground listener recovery requires an exact binding");
+                return reasonbraid_cli::mailbox::run_listener_start_foreground(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    binding,
+                )
+                .await;
+            }
             let recovery = if_binding.map_or(
                 preserve_stop.into(),
                 ListenerStartCondition::PreserveStopFor,

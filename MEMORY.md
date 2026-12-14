@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2438` — run the prepared host app's configured jobs under the retained local root.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.2.2` (`pending`, bind fleet-started mailbox supervisors to their exact watcher).
-- next_action: Own fleet-started listeners through watcher exit while preserving native agents. PGEN's grant `8585cb44-f5ea-49b2-93fd-cd7ecef4b08c` released after passing equivalence and finding a new regex duality signature. Await its disposition and grant the smallest remaining handoff window. The verified queued-exit rollout remains in `.7.2.14.4.3.1.2.3`.
+- latest_commit: `REASONBRAID-REPAIR-2439` — add foreground exact listener recovery in source, with linked binary checks pending.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.4` (`pending`, director-requested shutdown at this checkpoint).
+- next_action: Pause feature work. Monitor PGEN's final grant `9914f55d-bb6d-40bc-bece-48082c374ab4` through verified release, clean commit and exit. Stop the live ReasonBraid root and verify all its processes and restart jobs are gone. Reclaim verified unused artifacts under `GENERATED-ARTIFACTS.5.8.14.2` and finish handoff-ready. On explicit resume, the foreground watcher wiring is `.4.6.2.7.6.2.2.2`.

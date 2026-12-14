@@ -51237,13 +51237,44 @@ silently promoted.
                   service on the exact retained launcher's lifetime and
                   verify shutdown and reload without touching live agents.
               - ID: `PEER-COLLAB.4.6.2.7.6.2.2`
-                Status: `pending` — keep each fleet-started mailbox supervisor under its exact watcher.
+                Status: `active` — keep each fleet-started mailbox supervisor under its exact watcher.
                 Owner: engineering, after `.4.6.2.7.6.2.1`.
                 Acceptance: retain ownership when the short start command
                   returns. Verify watcher loss ends the assigned listener
                   and its RB helpers. Preserve native harness processes,
                   existing manual stops, and the separate ownership of any
                   older independently launched listener.
+                - ID: `PEER-COLLAB.4.6.2.7.6.2.2.1`
+                  Status: `done` — implement exact foreground listener recovery in source.
+                  Owner: engineering, REASONBRAID-REPAIR-2439 after clean `cd245653b`.
+                  Acceptance: use the same verified binding, recorded stops
+                    and refusal delivery as the current daemonized start.
+                    Preserve default start behavior and leave a prior owner
+                    with its existing process. Make new foreground starts
+                    available for an external lifecycle owner.
+                - ID: `PEER-COLLAB.4.6.2.7.6.2.2.2`
+                  Status: `pending` — attach fleet-started supervisors to the approved watcher's lifetime.
+                  Owner: engineering, after `.4.6.2.7.6.2.2.1`.
+                  Acceptance: start exact foreground recovery under the
+                    owned watcher, retire its complete RB process group
+                    on watcher exit, and keep native harness processes
+                    independent. Qualify through real linked mail and a
+                    verified watcher departure.
+                - ID: `PEER-COLLAB.4.6.2.7.6.2.2.3`
+                  Status: `pending` — migrate intentionally attached peers from independent listeners.
+                  Owner: engineering with each existing peer owner, after PGEN's handoff.
+                  Acceptance: reconcile exact existing listeners and later
+                    native resumes with their owning root. Preserve manual
+                    stops, queued mail, and worktree write boundaries.
+                - ID: `PEER-COLLAB.4.6.2.7.6.2.2.4`
+                  Status: `pending` — qualify the owned listener route in a linked CLI and fleet.
+                  Owner: engineering, after the listener wiring and PGEN's final compile window.
+                  Acceptance: run `cargo test --locked -j 1 -p reasonbraid-cli
+                    --test mailbox_commands role_listener_stop_preserving_start_requires_the_exact_binding`
+                    with the project environment and run the actual scoped
+                    fleet departure control. Verify foreground ownership,
+                    exact binding refusal, the preserved stop and no
+                    surviving supervisor or worker.
               - ID: `PEER-COLLAB.4.6.2.7.6.2.3`
                 Status: `pending` — retire PostgreSQL and owned RB helpers after abrupt loss of the launcher.
                 Owner: engineering, after `.4.6.2.7.6.2.1`.
@@ -51257,6 +51288,16 @@ silently promoted.
                 terminate only the top process, census all assigned RB
                 processes, and verify native agents continue. Restart
                 explicitly and read the original enrollment and mail.
+            - ID: `PEER-COLLAB.4.6.2.7.6.4`
+              Status: `pending` — carry out the director's requested live shutdown at this handoff.
+              Owner: engineering, after the current checkpoint and PGEN's clean handoff.
+              Acceptance: verify the last grant has departed and PGEN is
+                handoff-ready. Terminate the exact retained ReasonBraid root
+                and retire its existing login jobs, detached supervisors,
+                listeners and helpers. Confirm the local endpoint is down
+                and all ReasonBraid processes are gone. Preserve native
+                agents, retained enrollment and queued mail. Coordinate
+                the subsequent guarded cleanup in `GENERATED-ARTIFACTS.5.8.14.2`.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -52333,6 +52374,17 @@ silently promoted.
                   peak swap-outs. PGEN owns the parser investigation and
                   received `msg_01a2752369f77fb3970ad049163b69db` to confirm
                   the product disposition and smallest remaining grant.
+                  PGEN's acknowledged `msg_01a2752b623a704290cce58676310197`
+                  traced the defect to its generator ending quoted runs
+                  early. The parser correctly rejected 13 of 4,000
+                  generated inputs. PGEN recorded the generator fix in
+                  its own tree and requested one final commit window.
+                  Exact request `01a27533-e3a9-7540-9c2f-1471021ace54` was
+                  granted for 7.2 GiB and one hour as
+                  `9914f55d-bb6d-40bc-bece-48082c374ab4` at 15:37:49 UTC.
+                  Private offer `msg_01a27534eb777143b1a6ac299c38922b` led
+                  to verified start at 15:38:52 UTC. Group 89079 was
+                  verified in PGEN's checkout and its launch key removed.
                 Acceptance: verify the exact process group departs, the grant
                   releases and PGEN reports each build outcome and handoff need.
             RGX follow-up: the supervisor and child for the existing mailbox
@@ -111301,3 +111353,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `test_local_host_services.py` exercised the four configured service groups, owner pipe closure, and sibling cleanup after a service failure. `test_local_server_lifetime.py` retained the server, independent process and exact replacement controls.
 - [x] **LOCKSTEP** — Document the original app selection, local scope verification and separate listener custody.
 - Commit: REASONBRAID-REPAIR-2438 (leaf PEER-COLLAB.4.6.2.7.6.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.2.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2439 | Add exact foreground listener recovery
+- Behavior: `rb mailbox listener start --foreground --preserve-stop --if-binding` shares the current recovery checks and refusal delivery, then starts the supervisor in the caller's process. An existing mailbox owner keeps its own supervisor and process lifecycle.
+- Limits: Source implementation and formatting passed. The linked binary and fleet verification remain pending in `.4.6.2.7.6.2.2.4` while PGEN uses the final build and commit grant.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing recovery command started a detached supervisor even when invoked by a long-lived host watcher. A watcher had no child to reap at shutdown.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo fmt --all -- --check` and `git diff --check` passed. This is the source-only checkpoint under `COMMIT.md`.
+- [x] **NO REGRESSION** — All existing library callers retain the default detached recovery route. The authored linked test preserves the exact binding and manual stop controls and adds foreground supervisor departure. Test execution is pending with its named verification owner.
+- [x] **LOCKSTEP** — Document the exact binding argument and foreground scope without claiming live activation.
+- Commit: REASONBRAID-REPAIR-2439 (leaf PEER-COLLAB.4.6.2.7.6.2.2.1).

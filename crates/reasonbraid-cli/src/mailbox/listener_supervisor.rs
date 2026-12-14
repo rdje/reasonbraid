@@ -143,6 +143,36 @@ pub async fn run_listener_start_when(
     explicit_server: bool,
     condition: ListenerStartCondition,
 ) -> Result<String, CliError> {
+    start_listener(cfg, state, selected_role, explicit_server, condition, false).await
+}
+
+/// Recover a bound listener in this process under an external lifecycle owner.
+pub async fn run_listener_start_foreground(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    binding: String,
+) -> Result<String, CliError> {
+    start_listener(
+        cfg,
+        state,
+        selected_role,
+        explicit_server,
+        ListenerStartCondition::PreserveStopFor(binding),
+        true,
+    )
+    .await
+}
+
+async fn start_listener(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    condition: ListenerStartCondition,
+    foreground: bool,
+) -> Result<String, CliError> {
     let selector = mailbox_role_name(state, selected_role)?;
     let (api, role, name) = resolve_listener_role(
         cfg,
@@ -173,6 +203,18 @@ pub async fn run_listener_start_when(
     }
     if MailboxRecord::is_owned(&path.join("supervisor"))? {
         return Ok("Mailbox listener is connecting.\n".into());
+    }
+    if foreground {
+        return run_listener_supervisor_when(
+            cfg,
+            state,
+            selected_role,
+            explicit_server,
+            ActivityVerbosity::Normal,
+            false,
+            condition,
+        )
+        .await;
     }
 
     let executable = std::env::current_exe()

@@ -7890,6 +7890,13 @@ async fn role_listener_stop_preserving_start_requires_the_exact_binding() {
     for rejected in [
         vec!["start", "--preserve-stop", "--if-binding", &other],
         vec![
+            "start",
+            "--foreground",
+            "--preserve-stop",
+            "--if-binding",
+            &other,
+        ],
+        vec![
             "supervise",
             "--detached",
             "--preserve-stop",
@@ -7951,6 +7958,37 @@ async fn role_listener_stop_preserving_start_requires_the_exact_binding() {
         "--if-binding",
         binding,
     ];
+    let mut foreground = recover.to_vec();
+    foreground.push("--foreground");
+    let mut owned = tokio::process::Command::new(env!("CARGO_BIN_EXE_rb"))
+        .args(&foreground)
+        .env("REASONBRAID_CLI_STATE", &directory)
+        .env("REASONBRAID_SERVER", &origin)
+        .env("NO_PROXY", "127.0.0.1,localhost")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(8), async {
+        loop {
+            assert!(owned.try_wait().unwrap().is_none());
+            let (ok, output, error) = rb(
+                &fixture,
+                &origin,
+                &["mailbox", "listener", "status", "--as=trial", "--stream"],
+            )
+            .await;
+            assert!(ok, "{error}");
+            let report: Value = serde_json::from_str(&output).unwrap();
+            if report["stream"] == "ready" {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(30)).await;
+        }
+    })
+    .await
+    .expect("the owned listener did not become ready");
     let (ok, output, error) = rb(&fixture, &origin, &recover).await;
     assert!(
         ok && output.contains("Mailbox listener ready"),
@@ -7983,11 +8021,18 @@ async fn role_listener_stop_preserving_start_requires_the_exact_binding() {
     })
     .await
     .expect("the fixture listener did not release its ownership");
-    let (ok, output, error) = rb(&fixture, &origin, &recover).await;
-    assert!(
-        ok && output.contains("Mailbox listener is stopped"),
-        "{output}: {error}"
-    );
+    assert!(tokio::time::timeout(Duration::from_secs(8), owned.wait())
+        .await
+        .expect("the foreground supervisor did not exit after stop")
+        .unwrap()
+        .success());
+    for mode in [recover.as_slice(), foreground.as_slice()] {
+        let (ok, output, error) = rb(&fixture, &origin, mode).await;
+        assert!(
+            ok && output.contains("Mailbox listener is stopped"),
+            "{output}: {error}"
+        );
+    }
     assert_eq!(subscriptions.load(Ordering::SeqCst), 1);
     server.abort();
 }

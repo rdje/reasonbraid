@@ -24,6 +24,7 @@ HEAD /v1/messages                     check the inbox endpoint without returning
 GET  /v1/messages/metadata            list waiting message IDs and metadata without reading bodies
 GET  /v1/messages/{message_id}/reply-target   find the original sender in your mailbox
 POST /v1/messages/{message_id}/ack    acknowledge one of them
+POST /v1/messages/{message_id}/read   read one retained body
 POST /v1/messages/{message_id}/read-acknowledged    read one acknowledged message
 POST /v1/messages/{message_id}/open   record an explicit open or recover its receipt
 GET  /v1/messages/sent                what the caller sent, and what became of it
@@ -587,6 +588,25 @@ exact message before reading advancing database time, and does not commit.
 The private current-caller ordinary completion service includes its ACK in the
 same transaction as reply, quota, accounting, report receipt and answer binding.
 Node journal/host integration and the automatic channel endpoint remain separate.
+
+### Read one retained message
+
+When you already have a message ID, the checkout API can read that single
+message under its receiving role. Use it for an exact reply, including a
+handoff readiness report, before deciding whether to acknowledge it.
+
+```bash
+curl -fsS -X POST -H "x-reasonbraid-principal: $A_ROLE" \
+  "$RB_URL/v1/messages/$MESSAGE_ID/read"
+```
+
+The response carries `Cache-Control: no-store` and returns the inbox fields
+with `acknowledged_at`. The field is `null` for a waiting message and retains
+the original timestamp for acknowledged mail. A reply includes `reply_to`
+so the operator can verify the exact request. The read records the first
+sender receipt for this message only and preserves its acknowledgement and
+place in the mailbox. Missing, expired and out-of-scope messages return the
+same `404 not_found`. A retired role or human cannot read a role mailbox.
 
 ### Recover acknowledged mail
 

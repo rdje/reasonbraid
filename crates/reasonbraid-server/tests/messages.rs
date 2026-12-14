@@ -1371,6 +1371,104 @@ async fn an_acknowledged_message_leaves_the_mailbox_and_its_sender_sees_when() {
 }
 
 #[tokio::test]
+async fn exact_retained_read_records_only_its_receipt_and_keeps_its_acknowledgement() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, admin, sender, recipient) =
+        tenant_with_two_roles(&client, &base, "exact-retained").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "foreign-retained").await;
+    let (status, request) = send(&client, &base, &recipient, question(&sender, "checkpoint")).await;
+    assert_eq!(status, 201, "{request}");
+    let request_id = request["message_id"].as_str().unwrap();
+    let draft = json!({
+        "kind": "reply",
+        "recipient_role": recipient,
+        "body": "Checkpoint evidence ready.",
+        "reply_to": request_id,
+        "idempotency_key": "checkpoint-ready",
+    });
+    let (status, selected) = send(&client, &base, &sender, draft.clone()).await;
+    assert_eq!(status, 201, "{selected}");
+    let selected_id = selected["message_id"].as_str().unwrap();
+    let (_, other) = send(&client, &base, &sender, question(&recipient, "unrelated")).await;
+    let other_id = other["message_id"].as_str().unwrap();
+    let exact = async |actor: &str, message: &str, operation: &str| {
+        let response = client
+            .post(format!("{base}/v1/messages/{message}/{operation}"))
+            .header(PRINCIPAL_HEADER, actor)
+            .send()
+            .await
+            .unwrap();
+        let status = response.status().as_u16();
+        if status == 200 {
+            assert_eq!(
+                response.headers()[reqwest::header::CACHE_CONTROL],
+                "no-store"
+            );
+        }
+        (status, response.json::<Value>().await.unwrap())
+    };
+
+    let missing = exact(&recipient, "msg_none", "read").await;
+    assert_eq!(missing.0, 404);
+    assert_eq!(missing.1["code"], "not_found");
+    assert_eq!(exact(&sender, selected_id, "read").await, missing);
+    assert_eq!(exact(&foreign, selected_id, "read").await, missing);
+    assert_eq!(exact(&admin, selected_id, "read").await.0, 403);
+    assert_eq!(
+        exact(&recipient, selected_id, "read-acknowledged").await.0,
+        404
+    );
+
+    let (status, pending) = exact(&recipient, selected_id, "read").await;
+    assert_eq!(status, 200, "{pending}");
+    assert_eq!(pending["message_id"], selected_id);
+    assert_eq!(pending["sender_id"], sender);
+    assert_eq!(pending["kind"], "reply");
+    assert_eq!(pending["body"], draft["body"]);
+    assert_eq!(pending["reply_to"], request_id);
+    assert_eq!(pending.get("acknowledged_at"), Some(&Value::Null));
+    let (_, queue) = read(&client, &base, &recipient, "/v1/messages/metadata").await;
+    assert_eq!(
+        ids(&queue),
+        vec![selected_id.to_owned(), other_id.to_owned()]
+    );
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert!(sent["messages"][0]["opened_at"].is_string());
+    assert!(sent["messages"][1].get("opened_at").is_none());
+    assert_eq!(exact(&recipient, selected_id, "read").await, (200, pending));
+    assert_eq!(
+        read(&client, &base, &sender, "/v1/messages/sent").await,
+        (200, sent)
+    );
+
+    let (status, acked) = ack(&client, &base, &recipient, selected_id).await;
+    assert_eq!(status, 200, "{acked}");
+    let (status, retained) = exact(&recipient, selected_id, "read").await;
+    assert_eq!(status, 200, "{retained}");
+    assert_eq!(retained["acknowledged_at"], acked["acknowledged_at"]);
+    assert_eq!(
+        exact(&recipient, selected_id, "read-acknowledged").await,
+        (200, retained)
+    );
+    let (_, queue) = read(&client, &base, &recipient, "/v1/messages/metadata").await;
+    assert_eq!(ids(&queue), vec![other_id.to_owned()]);
+
+    sqlx::query(
+        "UPDATE role_messages SET created_at=NOW()-INTERVAL '2 hours', \
+         expires_at=NOW()-INTERVAL '1 hour' WHERE message_id=$1",
+    )
+    .bind(selected_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(exact(&recipient, selected_id, "read").await, missing);
+}
+
+#[tokio::test]
 async fn exact_acknowledged_read_preserves_ack_and_queue_and_obeys_retention_and_scope() {
     let _guard = guard().await;
     let Some(pool) = pool().await else { return };

@@ -74,18 +74,44 @@ pub(super) async fn read_acknowledged(
     headers: HeaderMap,
     Path(message_id): Path<String>,
 ) -> Result<impl IntoResponse, ControlApiError> {
-    let principal = resolve_principal(&headers)?;
+    read_body(&state, &headers, message_id, true).await
+}
+
+pub(super) async fn read_exact(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(message_id): Path<String>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    read_body(&state, &headers, message_id, false).await
+}
+
+async fn read_body(
+    state: &ApiState,
+    headers: &HeaderMap,
+    message_id: String,
+    require_ack: bool,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let principal = resolve_principal(headers)?;
     let tenant = mailbox_owner(&state.pool, &principal).await?;
     let role = principal.id_string();
     let missing = || {
-        ControlApiError::not_found("No retained acknowledged message with that ID in this mailbox.")
+        ControlApiError::not_found(if require_ack {
+            "No retained acknowledged message with that ID in this mailbox."
+        } else {
+            "No retained message with that ID in this mailbox."
+        })
     };
     let message_id = MailboxMessageRef::new(message_id).map_err(|_| missing())?;
     let mut transaction = begin_write(&state.pool, &tenant, &role).await?;
-    let message =
-        messages::read_acknowledged(&mut transaction, &tenant, &role, message_id.as_str())
-            .await?
-            .ok_or_else(missing)?;
+    let message = messages::read_retained(
+        &mut transaction,
+        &tenant,
+        &role,
+        message_id.as_str(),
+        require_ack,
+    )
+    .await?
+    .ok_or_else(missing)?;
     transaction.commit().await?;
     let mut delivery = message.delivery();
     delivery["acknowledged_at"] = json!(message.acknowledged_at.map(|at| at.to_rfc3339()));

@@ -52517,6 +52517,33 @@ silently promoted.
                     on retry. A different operator, a dirty worktree and a
                     changed native session produced no send. The original
                     listener state and ordinary reply behavior persisted.
+                - ID: `PEER-COLLAB.7.3.1.2.6.3.6.3`
+                  Status: `active` — verify the received readiness as the exact operator.
+                  Owner: engineering, operator-side evidence before peer exit consent.
+                  Acceptance: retrieve the exact reply under its original
+                    receiving role. Verify the outgoing sender and original
+                    request, then recheck the reported commit, resume blob
+                    and session against the active peer worktree. Preserve
+                    the recorded ACK and separate exit authority.
+                  - ID: `PEER-COLLAB.7.3.1.2.6.3.6.3.1`
+                    Status: `done` — read one retained reply without consuming the inbox page.
+                    Owner: engineering, REASONBRAID-REPAIR-2410 after clean `e86d65fdb`.
+                    Reproduction: the exact reply-target response carries
+                      the sender but no body. A waiting body read currently
+                      consumes a page worth of sender receipts. Exact body
+                      recovery requires prior acknowledgement. The operator
+                      needs the original reply body before deciding its ACK.
+                    Acceptance: read an exact unexpired message through its
+                      receiving role, both before and after ACK. Preserve
+                      its acknowledgement and record the ordinary sender
+                      open only for the selected message. Verify role and
+                      tenant isolation, expiry, retry and the unchanged
+                      acknowledgement-only route.
+                    Qualification: the exact authenticated read returned
+                      the waiting reply and later its original ACK. It shared
+                      only the selected sender receipt and refused expiry and
+                      other principals. Both selected PostgreSQL controls
+                      passed and the disposable cluster was stopped and removed.
             - ID: `PEER-COLLAB.7.3.1.2.6.5`
               Status: `active` — typed stop identified, peer read-back pending
               Owner: engineering, paired Codex error diagnosis.
@@ -59888,7 +59915,7 @@ silently promoted.
 | 1guide-scheduling | `PEER-COLLAB.7.1.5.5.3` | `pending` | Verify each linked Guide 38 scheduling-policy read-back. |
 | 1coordinator | `PEER-COLLAB.6.6.1.3.9.3` | `pending` | Verify each authorized requester's first independent request on reconnect. |
 | 1handoff | `PEER-COLLAB.7.3.1.9.9` | `done` | Verified exact handoff and overdue status after an isolated dispatcher restart. |
-| 1checkpoint | `PEER-COLLAB.7.3.1.2.6.3.6` | `active` | Verified checkpoint evidence and its linked readiness reply. Verify the received reply and preserve the separate exit consent. |
+| 1checkpoint | `PEER-COLLAB.7.3.1.2.6.3.6` | `active` | Verified checkpoint evidence, its linked reply and exact body retrieval. Recheck the received checkpoint before separate exit consent. |
 | 1guide | `PEER-COLLAB.7.1.5.4.4.3` | `pending` | Verify each linked Guide 37 read-back when the peers reconnect. |
 | 1operator | `PEER-COLLAB.7.2.1` | `done` | The documented backup and restore scripts passed both disposable PostgreSQL controls. |
 | 1ops128 | `PEER-COLLAB.7.3.1.2.4.1` | `done` | Verified the public native inbox reference, stock CLI help and upstream posting-contract issue. |
@@ -110195,3 +110222,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `cargo test --offline --locked` for `reasonbraid-cli`, filtered to `mailbox_reply_resolves_the_original_sender_and_retries_the_exact_send`, passed one test in 0.96 seconds. Ordinary reply identity and sender scope held. In the linked fixture the listener’s observed state was unchanged before and after the replay. The worktree was removed, the original Git configuration was verified and the exact grant released. `cargo fmt -p reasonbraid-cli -- --check` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the peer's readiness command and the separate operator verification and exit procedure.
 - Commit: REASONBRAID-REPAIR-2409 (leaf PEER-COLLAB.7.3.1.2.6.3.6.2).
+
+## Change record — PEER-COLLAB.7.3.1.2.6.3.6.3.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2410 | Read one retained mailbox message before or after acknowledgement
+- Behavior: `POST /v1/messages/{message_id}/read` returns the exact unexpired message to its original recipient whether the message is waiting or acknowledged. The shared read transaction records just that message's sender receipt and preserves the original acknowledgement. The existing acknowledgement-only route keeps its original scope.
+- Limits: Two selected tests used the checkout server and an owned PostgreSQL cluster. The live server and coordinator were unchanged. The operator's validation of the typed readiness and current worktree remains in `PEER-COLLAB.7.3.1.2.6.3.6.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The `reply-target` response returns only the original sender. The waiting inbox delivers a page of bodies and shares receipts for the page. The acknowledged route reads one exact body only after ACK. The new operation reuses the bounded recipient, row lock, advancing expiry check and receipt transaction for one exact incoming body at either acknowledgement state.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --offline --locked --target-dir` for the private `reasonbraid-server` `messages` executable selected `exact_retained_read_records_only_its_receipt_and_keeps_its_acknowledgement` and `exact_acknowledged_read_preserves_ack_and_queue_and_obeys_retention_and_scope`. The real PostgreSQL harness returned two passed, zero failed, with 40 filtered out in 6.68 seconds. The receiving role read an exact waiting reply with its original link. Only its sender receipt was recorded, and its ACK and queue position stayed unchanged during reading.
+- [x] **NO REGRESSION** — Repeating the read preserved the receipt. The previous acknowledgement-only operation still refused waiting mail. Both operations returned the same acknowledged body and the original ACK. The exact route refused the sender, a foreign role, an administrator and an expired body. The owned cluster was stopped and removed, and the coordinator grant released. `cargo fmt -p reasonbraid-server -- --check`, the book surface `--check` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the single-message endpoint, sender receipt, ACK semantics and authorization in the mailbox chapter and route ledger. The initial commit hook exposed the malformed `active_work_unit` line. The parser recognized R2405 and rejected the working format introduced in R2406 and carried through R2409 because it omitted `frontier leaf`. Restore the canonical `.7.2` frontier and keep the newly authorized live migration as the explicit next action.
+- Commit: REASONBRAID-REPAIR-2410 (leaf PEER-COLLAB.7.3.1.2.6.3.6.3.1).

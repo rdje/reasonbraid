@@ -18,6 +18,7 @@ from uuid import uuid4
 from probe_claude_cli_mailbox_wake import MOD, no_request_during_recheck, write_private
 from probe_claude_mailbox_wake import ROOT, provider_fixture, provider_request, require
 from probe_codex_mailbox_wake import mailbox_fixture, timestamp
+from probe_coordinator_grant_wake import CoordinatorExchange
 from probe_mailbox_host_supervisor import local_supervisor
 from probe_native_capacity_gate import pause_at_idle
 from probe_pi_listener_exit import terminal, wait_for
@@ -88,14 +89,14 @@ def stop_fixture_recovery(work, rb, detached):
     print("The detached Claude fixture process family was retired.", flush=True)
 
 
-def prepare(work, claude, rb, session, sender, tenant, provider, mailbox, *, wake_enabled):
+def prepare(work, claude, rb, session, sender, tenant, provider, mailbox, *, wake_enabled, wake_kind):
     profile, temporary, bin_dir, plugin = (work / name for name in ("profile", "tmp", "bin", "plugin"))
     for path in (profile, temporary, bin_dir):
         path.mkdir(mode=0o700)
     shutil.copytree(MOD, plugin, ignore=shutil.ignore_patterns("tests", "types"))
     grant = work / "wake.json"
     write_private(grant, {
-        "role": ROLE, "session": session, "senders": [sender], "kinds": ["question"],
+        "role": ROLE, "session": session, "senders": [sender], "kinds": [wake_kind],
         "since": timestamp(-60), "expiresAt": timestamp(300), "paused": not wake_enabled,
     })
     manifest = plugin / ".claude-plugin/plugin.json"
@@ -152,9 +153,10 @@ def accept_fixture_key(pty, transcript, profile):
 
 
 def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox, arrive, requests,
-          *, enrolled_history=None, retained=False, terminal_refusal=False, detached_teardown=None):
+          *, enrolled_history=None, retained=False, terminal_refusal=False, detached_teardown=None, exchange=None):
     profile, env = prepare(work, claude, rb, session, sender, tenant, provider, mailbox,
-                           wake_enabled=enrolled_history is not None)
+                           wake_enabled=enrolled_history is not None,
+                           wake_kind="question" if exchange is None else "other")
     base = [str(rb), "mailbox"]
 
     def cli(*args):
@@ -284,7 +286,14 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
                 messages = set()
                 for _ in range(count):
                     enrolled_history.clear()
-                    message = arrive()
+                    if exchange is None:
+                        message = arrive()
+                    else:
+                        grant, _ = exchange.issue(work, rb, mailbox, env, cli, ROLE)
+                        wake = grant["wake"]
+                        require(wake["state"] == "observed" and wake["stream"] == "ready" and wake["owned"],
+                                "The coordinator did not observe the paired Claude Code listener")
+                        message = grant["delivery"]["notice_message"]
                     messages.add(message)
                     wait_for(lambda: not requests.empty(), "the enrolled Claude Code wake request", pty)
                     provider_request(requests, "wake")
@@ -298,6 +307,9 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
                 inbox = json.loads(cli("inbox", "--as", ROLE, "--json"))["messages"]
                 require(len(messages) == count and messages <= {item["message_id"] for item in inbox},
                         "The enrolled wakes lost or duplicated a queued arrival")
+                if exchange is not None:
+                    require([(item["message_id"], item["kind"]) for item in inbox] == [(message, "other")],
+                            "The coordinator notice did not remain the single exact queued arrival")
             leave(pty, "/exit")
         wait_for(lambda: released(first), "the exact listener's exit registration")
         if retained:
@@ -307,7 +319,10 @@ def probe(work, rb, claude, session, role_id, sender, tenant, provider, mailbox,
             print("The same host-recovered Claude Code watcher settled two idle wakes and respected intentional exit.")
             return
         if enrolled_history is not None:
-            print("Stock Claude Code first enrollment woke the exact idle conversation once and retained the queued mail.")
+            if exchange is None:
+                print("Stock Claude Code first enrollment woke the exact idle conversation once and retained the queued mail.")
+            else:
+                print("The retried coordinator grant woke the exact idle Claude Code conversation once and stayed queued.")
             return
 
         write_private(catalog, {"enrollments": [{
@@ -355,6 +370,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--enrolled-wake", action="store_true", help="verify the first enrolled idle wake")
     mode.add_argument("--retained-wake", action="store_true", help="verify recurring stock wakes after host recovery")
+    mode.add_argument("--coordinator-wake", action="store_true", help="verify native wake from a real coordinator grant")
     mode.add_argument("--terminal-refusal", action="store_true", help="verify host projection of a terminal refusal")
     mode.add_argument("--detached-teardown", choices=("success", "failure"),
                       help="exercise cleanup of a detached stock recovery on either probe outcome")
@@ -366,12 +382,16 @@ def main():
     os.umask(0o077)
     work = Path(tempfile.mkdtemp(prefix="claude-listener-exit.", dir=ROOT / "target"))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
-    enrolled_history = Event() if args.enrolled_wake or args.retained_wake or args.detached_teardown else None
+    exchange = CoordinatorExchange(role, sender, tenant) if args.coordinator_wake else None
+    enrolled_history = (
+        Event() if args.enrolled_wake or args.retained_wake or args.detached_teardown or args.coordinator_wake else None
+    )
     with (provider_fixture(resumed_history=enrolled_history) as (provider, requests, _, _),
-          mailbox_fixture(role, sender, enrollment=(ROLE, tenant)) as (mailbox, arrive, _)):
+          mailbox_fixture(role, sender, enrollment=(ROLE, tenant),
+                          on_request=exchange.handle if exchange is not None else None) as (mailbox, arrive, _)):
         probe(work, rb, claude, str(uuid4()), role, sender, tenant, provider, mailbox, arrive, requests,
               enrolled_history=enrolled_history, retained=args.retained_wake,
-              terminal_refusal=args.terminal_refusal, detached_teardown=args.detached_teardown)
+              terminal_refusal=args.terminal_refusal, detached_teardown=args.detached_teardown, exchange=exchange)
 
 
 if __name__ == "__main__":

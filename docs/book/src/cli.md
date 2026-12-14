@@ -5106,6 +5106,9 @@ The grant wake and due check-in recipes passed on stock Codex CLI 0.177.4
 with the rebuilt checkout `rb`. Each check used a private App Server and
 terminal with a loopback mailbox and fixture model responses.
 
+Run the linked [Claude Code grant wake](harness-events.md#check-a-coordinator-grant-wake-in-claude-code)
+to verify the same confirmed notice in a paired Claude Code conversation.
+
 Mailbox delivery and native wake have separate readiness. A Codex
 recipient can show `stream: ready` together with
 `codex_wake.hold_reason: paused` or `automatic_wake: profile_required`.

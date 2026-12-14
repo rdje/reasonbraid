@@ -407,6 +407,20 @@ model refusal for an ordinary terminal turn.
 python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --terminal-refusal
 ```
 
+#### Check a coordinator grant wake in Claude Code
+
+The linked grant probe authorizes notices of kind `other` from the exact
+coordinator sender. It submits a peer request through the mailbox CLI and
+has the coordinator retry the same grant after the first response is lost.
+The stock terminal continues its saved idle conversation through one
+inbox check for the original confirmed notice. The notice stays queued
+and `/exit` releases the paired listener. The fixture uses loopback mail
+and synthetic model responses.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --coordinator-wake
+```
+
 #### Resume the exact saved Claude Code conversation
 
 In the stock Claude Code 2.1.335 control, the first process exited normally.

@@ -1,7 +1,6 @@
 """Fixture mailbox exchange for a real coordinator notice and native receiver."""
 
 import json
-from pathlib import Path
 import subprocess
 import sys
 import time
@@ -133,7 +132,7 @@ class CoordinatorExchange:
                     "The paused recipient's grant was not freshly released")
         elif end_state == "overdue":
             time.sleep(max(0, grant["expected_end"] - time.time()) + 0.1)
-        recipient_state = Path(env["REASONBRAID_CLI_STATE"]).relative_to(ROOT).as_posix()
+        recipient_state = (ROOT / env["REASONBRAID_CLI_STATE"]).relative_to(ROOT).as_posix()
         recipient_binding = json.loads(peer_cli("listener", "health"))["binding"]
         recipient = ["--recipient-mailbox", recipient_alias, "--recipient-state-dir", recipient_state,
                      "--recipient-binding", recipient_binding]

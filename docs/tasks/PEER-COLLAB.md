@@ -52887,14 +52887,41 @@ silently promoted.
                     turn and verify the exact refusal, active wake hold and
                     intentional exit using the native terminal.
             - ID: `PEER-COLLAB.7.2.14.10.3.3`
-              Status: `pending` — verify actual coordinator grant notices through the other harnesses.
-              Owner: engineering, after the paired ordinary-arrival controls.
+              Status: `active` — verify actual coordinator grant notices through the other harnesses.
+              Owner: engineering, after clean `08779fbfa`.
               Acceptance: submit real peer requests to the linked mailbox
                 coordinator and carry the confirmed grant notice through
                 the authorized native path for Claude Code, Kimi Code, Pi
                 and DSH. Verify notice type, exact receipt, one eligible
                 wake and any native hold while the message stays queued.
                 Use the documented supported mode for each harness.
+              - ID: `PEER-COLLAB.7.2.14.10.3.3.1`
+                Status: `done` — verified the exact coordinator notice and stock Claude Code wake.
+                Owner: engineering, REASONBRAID-REPAIR-2451 after clean `08779fbfa`.
+                Acceptance: use the real mailbox CLI and coordinator to
+                  accept a peer request. Drop the first grant response and
+                  verify recovery of the original receipt. Let the authorized
+                  `other` notice wake the exact idle stock Claude Code
+                  conversation once, keep the message queued, and confirm
+                  verified terminal exit. Preserve the ordinary-arrival mode.
+              - ID: `PEER-COLLAB.7.2.14.10.3.3.2`
+                Status: `pending` — verify a real coordinator notice through the paired Kimi Code session.
+                Owner: engineering, after the Claude Code grant wake.
+                Acceptance: retain the exact grant while the original Kimi
+                  terminal holds its session and wake through the supported
+                  saved-session route after verified departure.
+              - ID: `PEER-COLLAB.7.2.14.10.3.3.3`
+                Status: `pending` — verify a real coordinator notice through the paired Pi session.
+                Owner: engineering, after the Kimi Code grant wake.
+                Acceptance: recover the saved Pi enrollment, wake its exact
+                  session for the confirmed grant once, and retain the notice
+                  and exact wake receipt through ordinary closure.
+              - ID: `PEER-COLLAB.7.2.14.10.3.3.4`
+                Status: `pending` — verify a real coordinator notice through the paired DSH conversation.
+                Owner: engineering, after the Pi grant wake.
+                Acceptance: send the real grant to the authorized DSH
+                  mailbox, hold the notice during native ownership, then
+                  verify one inbox check in the saved conversation.
           - ID: `PEER-COLLAB.7.2.14.10.4`
             Status: `pending` — verify the same request and grant contract across supported harnesses.
             Owner: engineering, after scheduling and wake verification.
@@ -60898,7 +60925,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3` | `pending` | Verify actual coordinator notices through the other native harness paths. |
+| 1coordinator-wake | `PEER-COLLAB.7.2.14.10.3.3.2` | `pending` | Verify an exact coordinator notice through the paired Kimi Code saved session. |
+| 1claude-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.1` | `done` | Verified the original coordinator receipt and exact Claude Code inbox wake. |
 | 1native-wake-holds | `PEER-COLLAB.7.2.14.10.3.2.2` | `done` | Verified native refusal, hold and interruption during paired mailbox delivery. |
 | 1claude-wake-probe | `PEER-COLLAB.7.2.14.10.3.2.1` | `done` | Verified first and recurring stock Claude Code wake with title traffic isolated. |
 | 1codex-grant-wake | `PEER-COLLAB.7.2.14.10.3.1` | `done` | Verified the stock Codex grant and due check-in wake across eight linked cases. |
@@ -111738,3 +111766,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The default Claude lifecycle probe exited 0 and verified `/exit`, `/quit`, `/clear`, resume and abrupt departure. The native Kimi `--enrolled-wake` and `--terminal-failure`, Pi `--interrupted-owner` and `--stopped-worker`, and DSH `--enrolled` each exited 0. Pi kept pending mail and DSH held the arrival behind its original approval. The separate retained controls recorded under `.3.2` also passed.
 - [x] **LOCKSTEP** — Record the Claude refusal recipe and the boundary between native wake controls and actual coordinator grants in the mdBook. Continue at `.3.3`.
 - Commit: REASONBRAID-REPAIR-2450 (leaf PEER-COLLAB.7.2.14.10.3.2.2.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.3.3.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2451 | Link the real coordinator grant to the paired Claude Code terminal
+- Behavior: The stock Claude Code terminal probe can request and receive a real coordinator grant through the rebuilt mailbox CLI. The first grant send reaches the mailbox and loses its response. Retry confirms the original receipt. The authorized `other` notice stays queued while the paired terminal completes one inbox check in its original conversation.
+- Limits: The checks used stock Claude Code 2.1.347, native host memory admission, the checkout CLI and coordinator, and loopback mail and fixture model responses. The probe verifies inbox wake and the exact listener exit. Workload start and release are covered by the separate trusted launcher checks.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing Claude Code probe verified ordinary eligible mail. Connect its exact enrolled terminal and authorized sender to the coordinator exchange already exercised by Codex. The exchange accepts either an absolute fixture state path or one rooted at the checkout.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_listener_exit.py --coordinator-wake` exited 0 twice. The final run verified durable request acknowledgment, identical grant retry, ready recipient wake observation, one exact `other` message and a settled receipt in the same native conversation and worker. The notice remained queued and `/exit` released the original listener.
+- [x] **NO REGRESSION** — `deploy/probe_claude_listener_exit.py --retained-wake` and `deploy/probe_codex_terminal_connection.py --coordinator-wake`, run through the same project launcher, each exited 0. The ordinary Claude arrivals used the existing question grant. The existing Codex exchange used its absolute fixture state path.
+- [x] **LOCKSTEP** — Add the replay command to the harness chapter and link it from the grant delivery section. Continue with the stock Kimi Code saved-session grant wake.
+- Commit: REASONBRAID-REPAIR-2451 (leaf PEER-COLLAB.7.2.14.10.3.3.1).

@@ -51848,18 +51848,20 @@ silently promoted.
           with a durable admission record from both live reads. Both stdout
           captures were empty. The coordinator released the exact grant.
       - ID: `PEER-COLLAB.7.2.10`
-        Status: `pending` — qualify the positive operator flow on an owned API
-          and PostgreSQL instance in a nonpausable coordinator window.
+        Status: `active` — positive operator flow qualified on an owned API
+          and PostgreSQL instance. The abrupt-loss custody case remains open.
         Owner: repo-local engineering, node operator qualification.
         Prerequisite: `.7.2.10.1.1` measures the runner's early cutoff and
           verified cleanup. Use that managed workflow for the positive case.
+        Verification: `PHASE-0.6.1.1` passed the real CLI scenario in a
+          nonpausable coordinator window, including the exact grant release.
         Acceptance: connect the real CLI to the actual API in an owned fixture,
           verify enrolled node presence and inbox facts, record an exact
           ambiguity verdict, and observe its application on node reconciliation.
         - ID: `PEER-COLLAB.7.2.10.1`
           Status: `active` — qualify PostgreSQL runner custody under a grant.
-          Owner: repo-local engineering. Priority: blocker for live PostgreSQL
-            qualification on the coordinator-managed host.
+          Owner: repo-local engineering. Priority: verify containment after
+            an unexpected launcher loss on the coordinator-managed host.
           Reproduction: `scripts/run_pg_tests.py` starts the database and test
             commands with `start_new_session=True`. `deploy/run_host_grant.py`
             tracks a single group and calls its kill-and-reap helper with zero
@@ -51869,7 +51871,8 @@ silently promoted.
           Acceptance: prove exact ownership and verified termination of the
             runner's database and test workload under the coordinator window,
             including expiry and ordinary exit. Preserve the runner's
-            same-volume cluster identity checks. Resume `.7.2.10` afterward.
+            same-volume cluster identity checks. The qualified controlled
+            path covers `.7.2.10` while unexpected launcher loss stays open.
           - ID: `PEER-COLLAB.7.2.10.1.1`
             Status: `done` — give the PostgreSQL runner time to stop its
               owned groups within a coordinator grant.

@@ -4,6 +4,8 @@
 //! exercised mechanically: every inspection happens through CLI output, never
 //! through database access. The bootstrap recovery control additionally uses
 //! read-only database observations as an independent outcome/identity oracle.
+//! The node operator control uses the signed channel and reads its SQLite
+//! journal to verify the verdict was applied locally.
 //!
 //! Run with `scripts/run_pg_tests.sh` (DATABASE_URL-gated; skips offline so
 //! `make check` stays green).
@@ -23,13 +25,18 @@ use std::net::SocketAddr;
 use std::os::unix::fs::MetadataExt;
 use std::path::PathBuf;
 use std::process::Stdio;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use tokio::io::AsyncReadExt;
 use tokio::time::timeout;
 
-use reasonbraid_server::api_router;
-use serde_json::Value;
+use reasonbraid_core::UtcTimestamp;
+use reasonbraid_node::{
+    decode_identity_hex, load_workload_identity, persist_workload_identity, Node, NodeChannel,
+    NodeEnrollResponse,
+};
+use reasonbraid_server::{api_router, ca::ensure_server_ca, node_router, NodeChannelState};
+use serde_json::{json, Value};
 use sqlx::PgPool;
 
 static E2E_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
@@ -151,11 +158,14 @@ impl TestServer {
     /// A fresh router and application state on `addr`: after `finish`, the same
     /// address is a restarted server as the CLI's recovery sees it.
     async fn start_at(pool: &PgPool, addr: SocketAddr) -> Self {
+        Self::serve(api_router(pool.clone()), addr).await
+    }
+
+    async fn serve(router: axum::Router, addr: SocketAddr) -> Self {
         let listener = tokio::net::TcpListener::bind(addr)
             .await
             .expect("bind loopback port");
         let addr = listener.local_addr().unwrap();
-        let router = api_router(pool.clone());
         let handle = tokio::spawn(async move {
             axum::serve(listener, router).await.expect("serve");
         });
@@ -293,6 +303,180 @@ impl Drop for CliStateFixture {
             }
         }
     }
+}
+
+/// Verify operator reads and an exact verdict across the real CLI and signed channel.
+#[tokio::test]
+async fn the_real_cli_adjudicates_an_enrolled_nodes_attempt() {
+    let _guard = e2e_guard().await;
+    let Some(pool) = pool().await else { return };
+    let ca = Arc::new(ensure_server_ca(&pool).await.unwrap());
+    let channel_state = NodeChannelState::new(pool.clone(), Arc::clone(&ca));
+    let router = api_router(pool.clone()).merge(node_router(pool, ca));
+    let server = TestServer::serve(router, "127.0.0.1:0".parse().unwrap()).await;
+    let base = format!("http://{}", server.addr);
+    let fixture = CliStateFixture::new("node-adjudication");
+    let rb = Rb::new(&base, fixture.0.join("cli"));
+    let journal_path = fixture.0.join("node.db");
+    let node_id = format!("nod_{}", uuid::Uuid::now_v7());
+    let host_claim = "operator-fixture-host";
+
+    let alice = rb.json(&["enroll", "human", "alice", "--json"]).await;
+    let tenant = alice["tenant_id"].as_str().unwrap();
+    let token = rb
+        .json(&[
+            "node",
+            "issue-token",
+            "--node",
+            &node_id,
+            "--host-claim",
+            host_claim,
+            "--as",
+            "alice",
+            "--json",
+        ])
+        .await;
+    let enrollment = NodeChannel::for_enrollment(&base, node_id.clone())
+        .enroll(
+            token["token_id"].as_str().unwrap(),
+            &node_id,
+            host_claim,
+            token["nonce"].as_str().unwrap(),
+        )
+        .await
+        .expect("consume the CLI-issued enrollment token");
+    let enrollment: NodeEnrollResponse = serde_json::from_value(enrollment).unwrap();
+    assert_eq!(enrollment.node_id, node_id);
+    let cert = decode_identity_hex(&enrollment.cert_der).unwrap();
+    let key = decode_identity_hex(&enrollment.key_der).unwrap();
+    persist_workload_identity(&journal_path, &cert, &key).unwrap();
+    let (cert, key) = load_workload_identity(&journal_path).unwrap();
+    let node = Node::open(&journal_path, base, node_id.clone(), cert, key)
+        .await
+        .unwrap();
+
+    // Queue ordinary transport traffic and let the signed channel journal it.
+    // The fixture records an interrupted attempt locally with no provider call.
+    let command = "cmd_operator_fixture";
+    let attempt = "patt_operator_fixture";
+    let cursor = channel_state
+        .enqueue(
+            &node_id,
+            command,
+            tenant,
+            "thr_00000000-0000-7000-8000-000000000000",
+            &json!({"operation": "contribute"}),
+        )
+        .await
+        .unwrap();
+    let inbox_args = [
+        "node", "inbox", "--node", &node_id, "--as", "alice", "--json",
+    ];
+    let queued = rb.json(&inbox_args).await;
+    assert_eq!(queued["node_id"], node_id);
+    assert_eq!(queued["rows"][0]["cursor"], cursor);
+    assert_eq!(queued["rows"][0]["command_id"], command);
+    assert_eq!(queued["rows"][0]["delivery_state"], "queued");
+    assert!(queued["rows"][0]["acknowledged_at"].is_null());
+
+    node.reconcile()
+        .await
+        .expect("journal and acknowledge the command");
+    let presence = rb
+        .json(&["node", "presence", "--as", "alice", "--json"])
+        .await;
+    let entry = &presence["nodes"][0];
+    assert_eq!(entry["node_id"], node_id);
+    assert_eq!(entry["online"], true);
+    assert!(entry["lease_expires_at"].is_string());
+    assert!(entry["last_seen_at"].is_string());
+    let exact = rb
+        .json(&[
+            "node", "presence", "--node", &node_id, "--as", "alice", "--json",
+        ])
+        .await;
+    assert_eq!(exact["node_id"], node_id);
+    let lease_expiry = |node: &Value| {
+        UtcTimestamp::parse_rfc3339(node["lease_expires_at"].as_str().unwrap()).unwrap()
+    };
+    assert_eq!(lease_expiry(&exact), lease_expiry(entry));
+    let received = rb.json(&inbox_args).await;
+    assert_eq!(received["rows"][0]["command_id"], command);
+    assert_eq!(received["rows"][0]["delivery_state"], "transport_received");
+    assert!(received["rows"][0]["acknowledged_at"].is_string());
+
+    let journal = node.journal();
+    let operation = journal
+        .inspect_command(command)
+        .await
+        .expect("the channel journaled the command")
+        .operation_id
+        .expect("the replay created its local operation");
+    journal
+        .prepare_attempt(attempt, &operation, UtcTimestamp::now())
+        .await
+        .unwrap();
+    journal
+        .record_dispatch(attempt, None, UtcTimestamp::now())
+        .await
+        .unwrap();
+    node.reconcile()
+        .await
+        .expect("report the ambiguous attempt");
+    let inspect_args = ["inspect", "ambiguous", "--as", "alice", "--json"];
+    let open = rb.json(&inspect_args).await;
+    assert_eq!(open["attempts"][0]["node_id"], node_id);
+    assert_eq!(open["attempts"][0]["attempt_id"], attempt);
+    assert_eq!(open["attempts"][0]["operation_id"], operation);
+    assert!(open["attempts"][0]["operator_verdict"].is_null());
+
+    let reason = "the fixture provider log shows no request";
+    let verdict = rb
+        .json(&[
+            "node",
+            "adjudicate",
+            "--node",
+            &node_id,
+            "--attempt",
+            attempt,
+            "--verdict",
+            "failed_known",
+            "--reason",
+            reason,
+            "--as",
+            "alice",
+            "--json",
+        ])
+        .await;
+    assert_eq!(verdict["node_id"], node_id);
+    assert_eq!(verdict["attempt_id"], attempt);
+    assert_eq!(verdict["verdict"], "failed_known");
+    assert_eq!(verdict["applied_by_node"], false);
+    let pending = rb.json(&inspect_args).await;
+    assert_eq!(pending["attempts"][0]["operator_verdict"], "failed_known");
+    assert_eq!(pending["attempts"][0]["operator_reason"], reason);
+    assert_eq!(
+        pending["attempts"][0]["adjudicated_at"],
+        verdict["adjudicated_at"]
+    );
+
+    node.reconcile().await.expect("apply the operator verdict");
+    let applied = journal.inspect_attempt(attempt).await.unwrap();
+    assert_eq!(applied.attempt.operation_id, operation);
+    assert_eq!(applied.attempt.status, "failed_known");
+    let evidence: Value = serde_json::from_str(&applied.attempt.evidence.unwrap()).unwrap();
+    let evidence = evidence["adjudication"].as_str().unwrap();
+    let (admission, applied_reason) = evidence
+        .strip_prefix("operator adjudication ")
+        .and_then(|entry| entry.split_once(": "))
+        .expect("node retained the authorization admission and reason");
+    assert!(!admission.is_empty());
+    assert_eq!(applied_reason, reason);
+    let transition = applied.transitions.last().unwrap();
+    assert_eq!(transition.from_status, "outcome_unknown");
+    assert_eq!(transition.to_status, "failed_known");
+    assert_eq!(rb.json(&inspect_args).await["attempts"], json!([]));
+    server.finish().await;
 }
 
 /// The full WP6 flow, driven only by the real binary's stdout.

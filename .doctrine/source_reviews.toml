@@ -1,6 +1,6 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-2396"
+guest_action = "REASONBRAID-REPAIR-2398"
 mailbox_worker = "REASONBRAID-REPAIR-1788"
 mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 
@@ -8,6 +8,6 @@ mailbox_source_worker = "REASONBRAID-REPAIR-1788"
 leaf = "GENERATED-ARTIFACTS.6.17.5.8"
 reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
 
-[reviews.REASONBRAID-REPAIR-2396]
-leaf = "PHASE-0.3.1.4"
-reason = "Review the operation read accessor, node crate export, inspection CLI, and fixture against R2395. The bound operation identity and the existing oldest-first attempt query share one read-only SQLite snapshot. The existing public attempt-list method still uses the same predicate and projection. Ten real journal CLI tests pass, including the command-to-operation-to-attempt chain, an empty operation, a missing ID, and byte-identical inspection. Runtime admission, execution and reconciliation retain separate qualification."
+[reviews.REASONBRAID-REPAIR-2398]
+leaf = "PHASE-0.6.1.1"
+reason = "Review the single lockfile edge against R2396. The CLI end-to-end fixture uses the existing node package as a dev-dependency for its public signed channel and SQLite journal. No runtime dependency selection, versions, package sources or protected action sources change. All eight real CLI PostgreSQL tests pass, including the exact verdict applied on reconciliation. Guest action runtime qualification retains its original scope."

@@ -1163,6 +1163,14 @@ The CLI records the verdict through the same audited endpoint and reports
 whether the node has applied it. Add `--json` for the receipt body or
 `--tenant` when the selected principal has no saved tenant.
 
+The focused PostgreSQL-backed CLI test qualifies this workflow with an enrolled
+node on a disposable server. It verifies the node's lease, the inbox row's
+change from `queued` to `transport_received`, and the exact `failed_known`
+verdict while it awaits reconciliation. The test then checks that the signed
+node applies the verdict and the original evidence in its journal and that
+the server closes the ambiguity. The fixture records an interrupted attempt
+locally and makes no provider call.
+
 The [foreign-caller retirement baseline](authority.md#adjudications-caller-lifetime-baseline)
 qualifies two remaining caller-lifetime races on the unchanged writer. It uses
 stored open attempts, records the verdict without applying a node journal, and

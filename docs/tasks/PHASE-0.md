@@ -332,6 +332,19 @@ that constrain Phase 1. Phase 0 does not implement the product.
   Verification: recorded below
   Commit: `REASONBRAID-PHASE0-0022`
 
+- ID: `PHASE-0.6.1.1`
+  Status: `done` — qualify the positive node operator workflow end to end.
+  Owner: engineering, REASONBRAID-REPAIR-2398 after clean `756d9dc04`.
+  Depends on: `PEER-COLLAB.7.2.10.1.1` for the nonpausable runner window.
+  Acceptance: use the real `rb` binary and an owned PostgreSQL-backed public
+    API to issue a token, observe the enrolled node's presence and inbox,
+    and record an exact ambiguity verdict. Confirm the node applies the
+    verdict and evidence through its signed reconciliation. Use an owned
+    fixture with no provider call or live authority change.
+  Verification: the scoped `cli_end_to_end` suite passed all eight tests
+    under a nonpausable coordinator grant. The cluster stopped and the
+    exact grant was released before expiry.
+
 - ID: `PHASE-0.6.2`
   Status: `done`
   Goal: script and run the two-host crash/reconnect demonstration
@@ -1426,3 +1439,16 @@ temp-dir rename — no behavior change. All other touched files are non-code.
 - [x] **PREMISE REVIEW** — Review the exact four source inputs. The existing attempt-list predicate, ordering and public interface are preserved. The new read transaction ends before rendering. Runtime writes and selection keep their existing scope.
 - [x] **LOCKSTEP** — Add the operation lookup and command-to-attempt example to the node journal chapter.
 - Commit: REASONBRAID-REPAIR-2396 (leaf PHASE-0.3.1.4).
+
+## Change record — PHASE-0.6.1.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2398 | Qualify the node operator flow with the real CLI
+- Behavior: The real `rb` enrolls an operator and issues a token to the node. Its presence commands see the signed node's lease. Inbox inspection reads the same row as queued and then transport-received. The exact ambiguity verdict stays pending until the node reconciles and applies it with the original reason and admission in its journal.
+- Limits: The test uses an owned PostgreSQL service, an enrolled loopback node and a locally recorded interrupted attempt. It makes no provider call or production authority change. Abrupt managed-launcher loss remains tracked in `PEER-COLLAB.7.2.10.1`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Existing loopback formatter controls and peer-access denial left the positive CLI request and signed reconciliation unconnected in the executable checks.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py cli_end_to_end` ran `cargo test --locked -p reasonbraid-cli --test cli_end_to_end` through the managed launcher. `test result: ok. 8 passed; 0 failed`. The fixture compares lease instants across the admin and exact reads' valid UTC encodings.
+- [x] **NO REGRESSION** — Seven existing CLI controls passed in the same suite. The runner verified shutdown and removed the successful cluster. The coordinator released the exact grant before its deadline.
+- [x] **PREMISE REVIEW** — The lockfile adds only the existing node workspace package to the CLI's fixture dependencies. The checkout CLI's normal dependency declarations, runtime selection and protected action sources are unchanged.
+- [x] **LOCKSTEP** — Record the disposable verification scope beside the operator workflow in the node channel chapter.
+- Commit: REASONBRAID-REPAIR-2398 (leaf PHASE-0.6.1.1).

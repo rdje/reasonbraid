@@ -44,6 +44,7 @@ tokio = { version = "1", features = ["io-util", "net", "process", "sync"] }
 reasonbraid-core = { path = "../reasonbraid-core", version = "0.1.0", features = ["test-support"] }
 # The end-to-end suite spawns the REAL `rb` binary against an in-process control API
 # on live PostgreSQL (DATABASE_URL-gated; wired into scripts/run_pg_tests.sh).
+reasonbraid-node = { path = "../reasonbraid-node", version = "0.1.0" }
 reasonbraid-server = { path = "../reasonbraid-server", version = "0.1.0" }
 axum = "0.8"
 serde_json = "1"

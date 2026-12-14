@@ -52495,12 +52495,18 @@ silently promoted.
             request's protected place. Exercise refusal, retry and unchanged
             ordinary order. Document the operator command in the mdBook.
         - ID: `PEER-COLLAB.7.2.14.7`
-          Status: `pending` — expose swap use and paging activity with coordinator pressure.
+          Status: `done` — verified native swap use and same-boot paging with coordinator pressure.
           Owner: engineering, director's December 14 swap instruction.
           Acceptance: show native swap and paging alongside physical memory
             and native pressure. Validate same-boot counter changes, unavailable
             evidence and the effect on admission. Keep disk swap distinct from
             the physical RAM reservation and explain the measured behavior.
+        - ID: `PEER-COLLAB.7.2.14.8`
+          Status: `pending` — activate swap telemetry and the bounded measured-memory scheduling repair in the named coordinator services.
+          Owner: engineering, after `.7.2.14.5` and when the exact queue is idle.
+          Acceptance: verify the prepared queue and role scope. Refresh the
+            existing pressure and dispatcher owners. Confirm fresh real swap
+            samples and preserved request, grant and service identities.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60437,7 +60443,8 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
-| 1 | `PEER-COLLAB.7.2.14.7` | `pending` | Show native swap use and paging with physical coordinator pressure. |
+| 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
+| 1peer-rollout | `PEER-COLLAB.7.2.14.8` | `pending` | Activate the revised pressure and scheduling behavior through the named services. |
 | 1peer-debug | `PEER-COLLAB.7.2.14.6` | `done` | Verified exact operator grant selection, normal memory checks and protected order. |
 | 1peer-scheduling | `PEER-COLLAB.7.2.14.5` | `pending` | Let fitting peer workloads advance during prolonged measured-memory holds. |
 | 1peer-pgen-build | `PEER-COLLAB.7.2.12.2.2.3` | `active` | Follow the owner report and grant for PGEN's remaining handoff work. |
@@ -110960,3 +110967,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same scope refused the wrong physical queue, unavailable authorization, a future request, inadequate RAM, elevated pressure and conflict with an exclusive window. It replayed the exact live grant without another notice and served the protected peer first afterward. Existing withdrawal, replan and bounded-overlap controls passed.
 - [x] **LOCKSTEP** — Document the supported operator command and its limits in the mdBook. Keep swap telemetry and PGEN's live build separately owned.
 - Commit: REASONBRAID-REPAIR-2426 (leaf PEER-COLLAB.7.2.14.6).
+
+## Change record — PEER-COLLAB.7.2.14.7
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2427 | Report native swap use and recent paging
+- Behavior: `deploy/coordinate_host.py pressure` reports exact allocated, used and available swap bytes and cumulative page-out, swap-in and swap-out bytes. The pressure journal reports byte deltas over a measured interval between recent same-boot observations. Optional native queries run before opening the queue, and each unavailable observation is explicit.
+- Limits: Physical RAM reservations continue to use measured RAM and the native memory pressure level. Production watcher and dispatcher activation is owned by `.7.2.14.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The director asked to account for swap while PGEN built. The existing macOS pressure signal already incorporates swap activity, but the pressure report did not expose swap usage or show whether paging was increasing. The Darwin SDK defines the binary `xsw_usage` layout. `vm_stat` exposes the page size and native counters.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed nine controls with native volume UUID access. Fixtures covered binary layout, counter scaling, optional query failure, duplicate counters, unavailable evidence, flat and increasing counters, reset, reboot, a stale gap and elevated pressure without changing the configured RAM budget.
+- [x] **NO REGRESSION** — Native `pressure` returned 1,786,773,504 used swap bytes and normal pressure during PGEN's grant. Two later `pressure --record` calls in a disposable repository-relative queue reported zero page-out, swap-in and swap-out bytes over 5.17 seconds. `pressure --last` returned the same fresh observation. The production pressure journal was left in its existing owner’s custody.
+- [x] **LOCKSTEP** — Document native pressure, physical budget, optional swap evidence and retained paging deltas in the mdBook. Keep PGEN's handoff and service activation in their owning leaves.
+- Commit: REASONBRAID-REPAIR-2427 (leaf PEER-COLLAB.7.2.14.7).

@@ -4,6 +4,8 @@ from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+import struct
+import subprocess
 import sys
 import tempfile
 import time
@@ -35,6 +37,71 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.authority = {"binding": "a" * 64, "role_id": f"rol_{uuid4()}", "tenant_id": "fixture"}
         self.allowed = SimpleNamespace(allow_role=[self.owner, self.peer, self.other])
         self.acked = []
+
+    def test_native_swap_reports_independent_usage_and_paging_counters(self):
+        raw_usage = struct.pack("=QQQII", 3 * GIB, GIB, 2 * GIB, 16_384, 1)
+        raw_paging = (b"Mach Virtual Memory Statistics: (page size of 16384 bytes)\n"
+                      b"Pages free: 9007.\nPageouts: 3.\nSwapins: 10.\nSwapouts: 15.\n")
+        usage = {"total_bytes": 3 * GIB, "available_bytes": GIB, "used_bytes": 2 * GIB}
+        paging = {"page_size_bytes": 16_384, "pageouts_bytes": 3 * 16_384,
+                  "swapins_bytes": 10 * 16_384, "swapouts_bytes": 15 * 16_384}
+        sysctl = ["/usr/sbin/sysctl", "-b", "vm.swapusage"]
+        vm_stat = ["/usr/bin/vm_stat"]
+        with patch.object(coordinator.sys, "platform", "darwin"):
+            for usage_result, paging_result, expected in (
+                (raw_usage, raw_paging, {"usage": usage, "paging": paging}),
+                (raw_usage[:-1], raw_paging, {"usage": None, "paging": paging}),
+                (raw_usage, raw_paging + b"Swapouts: 16.\n", {"usage": usage, "paging": None}),
+                (raw_usage, subprocess.TimeoutExpired(vm_stat, 1), {"usage": usage, "paging": None}),
+            ):
+                results = [result if isinstance(result, Exception) else subprocess.CompletedProcess(command, 0, result)
+                           for command, result in ((sysctl, usage_result), (vm_stat, paging_result))]
+                with self.subTest(expected=expected), patch.object(coordinator.subprocess, "run", side_effect=results) as run:
+                    self.assertEqual(coordinator.native_swap(), expected)
+                    self.assertEqual([call.args[0] for call in run.call_args_list], [sysctl, vm_stat])
+        self.assertEqual(coordinator.parse_swap_usage(struct.pack("=QQQII", 0, 0, 0, 16_384, 1))["used_bytes"], 0)
+        with self.assertRaises(ValueError):
+            coordinator.parse_swap_usage(struct.pack("=QQQII", 5, 2, 4, 16_384, 1))
+
+    def test_pressure_reports_swap_without_changing_physical_admission(self):
+        def pressure(mode, seconds, swap, *, boot="first", pressure_level=1):
+            now = 1000 + seconds
+            observed = Memory(24 * GIB, 8 * GIB, "fixture", pressure_level=pressure_level)
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(coordinator.main(["--state-dir", self.state, "pressure", *mode],
+                                                  read_memory=lambda: observed, read_swap=lambda: swap,
+                                                  clock=lambda: now, read_boot=lambda: boot,
+                                                  ticks=lambda: seconds * 10**9), 0)
+            return json.loads(output.getvalue())
+
+        page = 16_384
+        usage = {"total_bytes": 50 * GIB, "available_bytes": 0, "used_bytes": 50 * GIB}
+        earlier = {"usage": usage, "paging": {"page_size_bytes": page, "pageouts_bytes": 2 * page,
+                                             "swapins_bytes": 4 * page, "swapouts_bytes": 8 * page}}
+        later = {**earlier, "paging": {**earlier["paging"], "swapins_bytes": 5 * page, "swapouts_bytes": 11 * page}}
+        fresh = pressure([], 1, earlier)
+        self.assertEqual((fresh["state"], fresh["swap"]), ("within_budget", earlier))
+        self.assertEqual(fresh["remaining_budget_bytes"], 86 * 24 * GIB // 100 - 16 * GIB)
+        self.assertIsNone(pressure(["--record"], 2, earlier)["swap"]["since_previous"])
+
+        change = pressure(["--record"], 7, later, pressure_level=2)
+        self.assertEqual(change["state"], "native_pressure")
+        self.assertEqual(change["swap"]["since_previous"],
+                         {"elapsed_ns": 5 * 10**9, "pageouts_bytes": 0, "swapins_bytes": page,
+                          "swapouts_bytes": 3 * page})
+        retained = pressure(["--last"], 8, None)
+        self.assertTrue(retained["fresh"])
+        self.assertEqual(retained["observation"]["swap"], change["swap"])
+
+        flat = pressure(["--record"], 12, later, pressure_level=2)
+        self.assertEqual(flat["unsafe_seconds"], 5)
+        self.assertEqual(flat["swap"]["since_previous"]["swapouts_bytes"], 0)
+        for seconds, sample, boot in ((17, earlier, "first"), (22, later, "second"),
+                                      (38, later, "second"), (43, {"usage": usage, "paging": None}, "second"),
+                                      (48, later, "second")):
+            with self.subTest(seconds=seconds):
+                self.assertIsNone(pressure(["--record"], seconds, sample, boot=boot)["swap"]["since_previous"])
 
     @staticmethod
     def message(sender, body):

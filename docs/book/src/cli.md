@@ -4424,6 +4424,15 @@ those estimates to measured use. `remaining_budget_bytes` shows how
 much of the selected cap remains under that projection. `holders`
 identifies every exact outstanding grant, including overdue grants.
 
+`swap.usage` gives the allocated, used and available bytes in the current
+macOS swap pool. `swap.paging` gives cumulative page-out, swap-in and
+swap-out amounts in bytes, converted using the host's reported page size.
+Each section can be `null` if its native counter is unavailable. Admission
+uses the native memory pressure level, which already incorporates swap
+activity. The physical RAM budget remains separate from the disk swap pool.
+For example, a host with 1.66 GiB of swap in use and normal pressure can
+still admit a request that fits the physical cap.
+
 | Pressure state | Meaning |
 | --- | --- |
 | `within_budget` | Normal macOS pressure and some projected budget remains. Each new job still needs fresh admission. |
@@ -4450,6 +4459,13 @@ the coordinator directory at a time. While the monitor owns it, use
 `--last` to read the retained sample or `pressure` for a fresh read-only
 sample. Ctrl-C releases the writer lease. The monitor exits if the
 selected directory or lock is replaced.
+
+`swap.since_previous` gives bytes paged out, swapped in and swapped out
+since the previous retained observation, with the interval in `elapsed_ns`.
+Zero bytes means that counter stayed flat during the interval. A first
+sample, unavailable paging counters, a reboot, a counter reset or a gap
+longer than 15 seconds yields `null`. Older retained records may omit swap
+fields until the monitor records a new sample.
 
 `unsafe_seconds` measures time between consecutively observed
 `ceiling_exceeded` or `native_pressure` samples on the same macOS boot.

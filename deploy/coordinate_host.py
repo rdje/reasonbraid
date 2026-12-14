@@ -9,7 +9,9 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
+import struct
 import subprocess
 import sys
 import time
@@ -415,6 +417,50 @@ def sample_host_memory(read_memory, now, clock):
             "pressure_level": memory.pressure_level, "sampled_at": max(now, int(clock()))}
 
 
+def parse_swap_usage(raw):
+    # Darwin's xsw_usage ABI: three uint64_t byte counts, uint32_t and boolean_t.
+    layout = struct.Struct("=QQQII")
+    if len(raw) != layout.size:
+        raise ValueError("Unexpected macOS swap usage layout.")
+    total, available, used, _, _ = layout.unpack(raw)
+    if available + used != total:
+        raise ValueError("Inconsistent macOS swap byte counts.")
+    return {"total_bytes": total, "available_bytes": available, "used_bytes": used}
+
+
+PAGING_FIELDS = {"Pageouts": "pageouts_bytes", "Swapins": "swapins_bytes", "Swapouts": "swapouts_bytes"}
+
+
+def parse_paging(output):
+    header, _, counters = output.partition("\n")
+    match = re.fullmatch(r"Mach Virtual Memory Statistics: \(page size of ([1-9][0-9]*) bytes\)", header)
+    if match is None:
+        raise ValueError("The macOS page size is unavailable.")
+    page_size = int(match[1])
+    paging = {"page_size_bytes": page_size}
+    for label, field in PAGING_FIELDS.items():
+        values = re.findall(rf"^{label}:([^\n]*)$", counters, flags=re.MULTILINE)
+        if len(values) != 1 or (count := re.fullmatch(r"\s*([0-9]+)\.", values[0])) is None:
+            raise ValueError(f"The macOS {label} counter is unavailable.")
+        paging[field] = int(count[1]) * page_size
+    return paging
+
+
+def native_swap():
+    def observe(command, parse):
+        try:
+            result = subprocess.run(command, check=True, stdin=subprocess.DEVNULL, capture_output=True, timeout=1,
+                                    env={**os.environ, "LC_ALL": "C"})
+            return parse(result.stdout)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+
+    if sys.platform != "darwin":
+        return {"usage": None, "paging": None}
+    return {"usage": observe(["/usr/sbin/sysctl", "-b", "vm.swapusage"], parse_swap_usage),
+            "paging": observe(["/usr/bin/vm_stat"], lambda raw: parse_paging(raw.decode("ascii")))}
+
+
 def native_boot_session():
     if sys.platform != "darwin":
         raise ValueError("The host pressure journal requires a macOS boot session.")
@@ -441,18 +487,30 @@ def recent_pressure(row, report, boot_session, tick, now):
             and 0 <= now - report["observed_at"] <= PRESSURE_MAX_GAP_SECONDS)
 
 
+def paging_delta(current, prior, elapsed_ns):
+    if current is None or prior is None or elapsed_ns <= 0 or current["page_size_bytes"] != prior["page_size_bytes"]:
+        return None
+    change = {field: current[field] - prior[field] for field in PAGING_FIELDS.values()}
+    return None if any(value < 0 for value in change.values()) else {"elapsed_ns": elapsed_ns, **change}
+
+
 def record_pressure(db, report, now, read_boot, ticks, clock):
     boot_session, tick = read_boot(), ticks()
     now = max(now, int(clock()))
     previous = saved_pressure(db)
+    prior = json.loads(previous["report"]) if previous is not None else None
+    if previous is not None and not recent_pressure(previous, prior, boot_session, tick, now):
+        previous = prior = None
     unsafe_since = None
     if report["state"] in UNSAFE_PRESSURE:
-        unsafe_since = tick
-        if (previous is not None and previous["unsafe_since_tick"] is not None
-                and recent_pressure(previous, json.loads(previous["report"]), boot_session, tick, now)):
-            unsafe_since = previous["unsafe_since_tick"]
+        unsafe_since = (previous["unsafe_since_tick"]
+                        if previous is not None and previous["unsafe_since_tick"] is not None else tick)
     observation = {**report, "observed_at": now,
                    "unsafe_seconds": (tick - unsafe_since) // 10**9 if unsafe_since is not None else None}
+    if (swap := report.get("swap")) is not None:
+        delta = (paging_delta(swap["paging"], prior.get("swap", {}).get("paging"), tick - previous["last_tick"])
+                 if previous is not None else None)
+        observation["swap"] = {**swap, "since_previous": delta}
     db.execute("""
         INSERT INTO pressure_observation (slot, boot_session, last_tick, unsafe_since_tick, report)
         VALUES (1, ?, ?, ?, ?)
@@ -474,11 +532,13 @@ def last_pressure(db, read_boot, ticks, clock):
     return {"fresh": fresh, "observation": observation}
 
 
-def describe_pressure(db, max_used_percent, now, memory):
+def describe_pressure(db, max_used_percent, now, memory, *, swap=None):
     require_memory_cap(max_used_percent)
     active = [] if db is None else held_grants(db)
     report = {"max_used_percent": max_used_percent, "host_ceiling_percent": MAX_HOST_USED_PERCENT,
               "reserved_peak_bytes": sum(row["peak_bytes"] for row in active)}
+    if swap is not None:
+        report["swap"] = swap
     if memory is None:
         return {**report, "state": "memory_unavailable", "holders": [describe(row, now) for row in active]}
     measured = memory["used_bytes"]
@@ -568,18 +628,20 @@ def pressure_health(state_dir, fingerprint, read_boot, ticks, clock):
         return {"fresh": saved["fresh"], "observed_at": None if observation is None else observation["observed_at"]}
 
 
-def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_boot, ticks, clock, *, fingerprint=None):
+def maintain_pressure(state_dir, max_used_percent, watch, read_memory, read_swap, read_boot, ticks, clock,
+                      *, fingerprint=None):
     previous_state = None
     writer = coordinator_writer(state_dir, PRESSURE_WRITER_LOCK, "pressure writer", fingerprint=fingerprint)
     with writer as (require_current_writer, directory):
         scope = directory.check()
         while True:
             require_current_writer()
+            swap = read_swap()
             with queue_database(state_dir, change=True, create=True, expected_scope=scope) as db:
                 require_current_writer()
                 now = int(clock())
                 memory = sample_host_memory(read_memory, now, clock)
-                report = describe_pressure(db, max_used_percent, now, memory)
+                report = describe_pressure(db, max_used_percent, now, memory, swap=swap)
                 observation = record_pressure(db, report, now, read_boot, ticks, clock)
                 require_current_writer()
             state = observation["state"]
@@ -1179,7 +1241,7 @@ def status(db, request_id, now):
 
 
 def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memory, clock=time.time,
-         read_boot=native_boot_session, ticks=time.monotonic_ns):
+         read_boot=native_boot_session, ticks=time.monotonic_ns, read_swap=native_swap):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", default=state_directory, help="private coordinator directory relative to the checkout")
     commands = parser.add_subparsers(dest="action", required=True)
@@ -1241,8 +1303,9 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
             print(json.dumps(pressure_health(args.state_dir, args.if_queue, read_boot, ticks, clock)))
             return 0
         if args.action == "pressure" and (args.record or args.watch):
-            return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_boot, ticks, clock,
-                                     fingerprint=args.if_queue)
+            return maintain_pressure(args.state_dir, args.max_used_percent, args.watch, read_memory, read_swap,
+                                     read_boot, ticks, clock, fingerprint=args.if_queue)
+        swap = read_swap() if args.action == "pressure" and not args.last else None
         with ExitStack() as scope_guard:
             verify, scope = (scope_guard.enter_context(pin_queue_identity()) if args.action == "recover-launch"
                              else (None, None))
@@ -1265,7 +1328,7 @@ def main(argv=None, *, state_directory=STATE_DIRECTORY, read_memory=native_memor
                     report = last_pressure(db, read_boot, ticks, clock)
                 else:
                     memory = sample_host_memory(read_memory, now, clock)
-                    report = describe_pressure(db, args.max_used_percent, now, memory)
+                    report = describe_pressure(db, args.max_used_percent, now, memory, swap=swap)
             elif args.action == "cancel":
                 report = cancel(db, args.request_id, now)
             else:

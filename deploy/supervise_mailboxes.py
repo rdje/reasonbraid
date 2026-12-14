@@ -40,6 +40,7 @@ UUID_TEXT = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
 HARNESSES = {"codex", "claude", "kimi", "pi", "dsh"}
 LIVE_WORKER_STATES = {"standalone", "supervisor_unavailable", "supervised"}
 SUPERVISION_STATES = LIVE_WORKER_STATES | {"absent", "unverified"}
+STREAM_STATES = {"connecting", "ready", "reconnecting"}
 PAIRING_STATES = {"matching", "mismatched", "missing", "unavailable"}
 LIFECYCLE_STATES = {
     "clear", "retained_stop", "expected_session_exit", "different_session_exit", "unscoped_session_exit", "unverified",
@@ -352,7 +353,29 @@ def reported_pairing(report, expected_harness=None):
     return {"harness": harness, "state": state}
 
 
-def enrollment_health(enrollment, native_session, worktree=None, ownership_store=None):
+def observe_worker_stream(enrollment, binding, registration, worktree, state_identity):
+    if not saved_name(registration):
+        return "unverified"
+    try:
+        result = run_mailbox(enrollment, "status", "--stream", "--owner", f"--as={enrollment['role']}",
+                             worktree=worktree, state_identity=state_identity, timeout=WAKE_PROBE_TIMEOUT)
+        if result.returncode:
+            return "unverified"
+        report = json.loads(result.stdout, object_pairs_hook=unique_fields)
+        owner = report.get("owner") if isinstance(report, dict) else None
+        if (not isinstance(owner, dict) or owner.get("binding") != binding
+                or report.get("managed") is not True or report.get("owned") is not True):
+            return "unverified"
+        worker = owner.get("worker")
+        if not isinstance(worker, dict) or worker.get("registration") != registration:
+            return "unverified"
+        stream = report.get("stream")
+        return stream if isinstance(stream, str) and stream in STREAM_STATES else "unverified"
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return "unverified"
+
+
+def enrollment_health(enrollment, native_session, worktree=None, ownership_store=None, *, check_stream=False):
     arguments = ["health", f"--as={enrollment['role']}"]
     if native_session is not None:
         arguments.append(f"--expect-native-session={native_session}")
@@ -366,18 +389,25 @@ def enrollment_health(enrollment, native_session, worktree=None, ownership_store
         state_path = local_path(enrollment["state_directory"], worktree)
         with worktree_directory(root_path, worktree) as root, worktree_directory(state_path, worktree) as state_directory:
             result = run_mailbox(enrollment, *arguments, worktree=worktree)
+            state_identity = os.fstat(state_directory.fd)
             if not state_directory.still_named_by(root):
                 return {**failure, "detail": "The mailbox state directory changed during inspection."}
-            state_identity = os.fstat(state_directory.fd)
-        if result.returncode != 0:
-            return {**failure, "detail": "The mailbox health command failed."}
-        report = json.loads(result.stdout, object_pairs_hook=unique_fields)
-        if not isinstance(report, dict):
-            raise ValueError("expected a health report")
-        binding = report.get("binding")
-        supervision = observation_state(report.get("supervision"), SUPERVISION_STATES)
-        if not isinstance(binding, str) or not re.fullmatch(r"[0-9a-f]{64}", binding) or supervision is None:
-            raise ValueError("invalid supervision evidence")
+            if result.returncode != 0:
+                return {**failure, "detail": "The mailbox health command failed."}
+            report = json.loads(result.stdout, object_pairs_hook=unique_fields)
+            if not isinstance(report, dict):
+                raise ValueError("expected a health report")
+            binding = report.get("binding")
+            witness = report.get("supervision")
+            supervision = observation_state(witness, SUPERVISION_STATES)
+            if not isinstance(binding, str) or not re.fullmatch(r"[0-9a-f]{64}", binding) or supervision is None:
+                raise ValueError("invalid supervision evidence")
+            stream = "unverified"
+            if check_stream and supervision == "supervised":
+                identity = (state_identity.st_dev, state_identity.st_ino) if worktree is not None else None
+                stream = observe_worker_stream(enrollment, binding, witness.get("worker_registration"), worktree, identity)
+                if not state_directory.still_named_by(root):
+                    return {**failure, "detail": "The mailbox state directory changed during inspection."}
         lifecycle = observation_state(report.get("lifecycle"), LIFECYCLE_STATES) or "unverified"
         pairing = {"state": "expectation_missing"}
         session_key = None
@@ -404,8 +434,10 @@ def enrollment_health(enrollment, native_session, worktree=None, ownership_store
     evidence = {
         **enrollment,
         "binding": binding,
-        "ok": supervision == "supervised" and pairing["state"] == "matching" and lifecycle == "clear",
+        "ok": (supervision == "supervised" and pairing["state"] == "matching" and lifecycle == "clear"
+               and (not check_stream or stream == "ready")),
         "supervision": {"state": supervision},
+        **({"stream": {"state": stream}} if check_stream else {}),
         "native_pairing": pairing,
         "lifecycle": {"state": lifecycle},
         **({"enrollment_expectation": {"state": enrolled_state}} if enrolled_state is not None else {}),
@@ -548,6 +580,8 @@ def classify_compliance(row):
     supervision = row["supervision"]["state"]
     if supervision in {"absent", "standalone", "supervisor_unavailable"}:
         return {"state": "reminder_candidate", "reason": supervision}
+    if supervision == "supervised" and "stream" in row:
+        return {"state": "host_attention", "reason": f"stream_{row['stream']['state']}"}
     return {"state": "host_attention", "reason": supervision}
 
 
@@ -784,7 +818,8 @@ def inspect_enrollments(enrollments, settings, *, check_health, worktree=None, o
             selected = {**enrollment, "role": role}
             configured = settings.get(binding, {})
             if check_health:
-                outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree, ownership_store))
+                outcomes.append(enrollment_health(selected, configured.get("native_session"), worktree, ownership_store,
+                                                  check_stream=True))
             else:
                 outcomes.append(reconcile(selected, configured.get("onboarding_link"), worktree, ownership_store,
                                           listeners))

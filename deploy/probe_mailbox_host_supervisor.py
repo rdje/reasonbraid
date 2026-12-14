@@ -21,6 +21,7 @@ from tempfile import mkdtemp
 from threading import Thread
 from time import monotonic_ns
 from unittest.mock import patch
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from probe_codex_mailbox_wake import ROOT, local_directory, mailbox_fixture, require, timestamp
@@ -32,6 +33,14 @@ from mailbox_compliance_state import LEDGER, LOCK, publish_state, record_observa
 from mailbox_host_ownership import (claim_mailbox_owner, mailbox_owner, open_ownership_store, owner_bytes,
                                     ownership_fingerprints, store_owners, wake_observation_name)
 from mailbox_worktree import current_worktree, require_ignored_paths
+
+
+FIXTURE_WORKER = "00000000-0000-4000-8000-000000000001"
+
+
+def fixture_stream(binding):
+    return {"owned": True, "managed": True, "stream": "ready",
+            "owner": {"binding": binding, "worker": {"registration": FIXTURE_WORKER}}}
 
 
 def probe_catalog_migration(work):
@@ -105,6 +114,7 @@ def probe_catalog_health(work):
     discovered_digest = sha256(b"pi:other-authorized-session").hexdigest()
     scope_supervision = {}
     scope_lifecycle = {}
+    status_result = None
     expected_sessions = {
         "ready": session, "standalone": f"claude:{uuid4()}", "wrong": "kimi:kimi-fixture-session",
         "missing": "pi:pi-fixture-session", "bad response": "dsh:dsh-fixture-session",
@@ -120,7 +130,7 @@ def probe_catalog_health(work):
     write_json(catalog, {"enrollments": entries})
     calls = []
 
-    def cli(enrollment, *arguments, worktree=None):
+    def cli(enrollment, *arguments, worktree=None, state_identity=None, timeout=None):
         require(not {"onboarding_link", "native_session"} & enrollment.keys(), "Private settings left the catalog context")
         calls.append(arguments)
         if arguments == ("saved-roles",):
@@ -128,6 +138,11 @@ def probe_catalog_health(work):
                 return subprocess.CompletedProcess(arguments, 1, "", f"Discovery failed for {link}")
             return subprocess.CompletedProcess(arguments, 0, json.dumps({"roles": discovered}), "")
         role = enrollment["role"]
+        binding = ready_binding if role == second_alias else sha256(role.encode()).hexdigest()
+        if arguments == ("status", "--stream", "--owner", f"--as={role}"):
+            if status_result is not None:
+                return status_result(arguments, binding)
+            return subprocess.CompletedProcess(arguments, 0, json.dumps(fixture_stream(binding)), "")
         expected = ("health", f"--as={role}")
         native = expected_sessions.get(role)
         expected += (f"--expect-native-session={native}" if native is not None else "--expect-enrolled-session",)
@@ -140,8 +155,9 @@ def probe_catalog_health(work):
             removed_state.rmdir()
         supervision = {"standalone": "standalone", "exited": "absent"}.get(role, "supervised")
         reply = {
-            "binding": ready_binding if role == second_alias else sha256(role.encode()).hexdigest(),
-            "supervision": {"state": scope_supervision.get(enrollment["state_directory"], supervision)},
+            "binding": binding,
+            "supervision": {"state": scope_supervision.get(enrollment["state_directory"], supervision),
+                            "worker_registration": FIXTURE_WORKER},
         }
         if role != "old report":
             lifecycle = {
@@ -209,8 +225,24 @@ def probe_catalog_health(work):
         calls.clear()
         write_json(catalog, {"enrollments": [entries[2], entries[3]]})
         code, result = inspect()
-        require(code == 0 and len(calls) == 1 and result["enrollments"][0]["ok"],
+        require(code == 0 and [call[0] for call in calls] == ["health", "status"] and result["enrollments"][0]["ok"],
                 "Equivalent explicit entries did not share one successful inspection")
+
+        for state, override in (
+            ("connecting", lambda binding: {**fixture_stream(binding), "stream": "connecting"}),
+            ("unverified", lambda binding: fixture_stream("0" * 64)),
+            ("unverified", lambda binding: {**fixture_stream(binding), "owner": {
+                "binding": binding, "worker": {"registration": str(uuid4())},
+            }}),
+            ("unverified", lambda binding: {**fixture_stream(binding), "stream": None}),
+        ):
+            status_result = lambda args, binding: subprocess.CompletedProcess(args, 0, json.dumps(override(binding)), "")
+            code, result = inspect()
+            row, = result["enrollments"]
+            require(code == 1 and row["stream"] == {"state": state}
+                    and row["compliance"] == {"state": "host_attention", "reason": f"stream_{state}"},
+                    "Unverified or disconnected stream evidence looked healthy")
+        status_result = None
 
         for invalid, detail in (
             ({**entries[3], "native_session": f"codex:{uuid4()}"}, "only one native session"),
@@ -330,16 +362,22 @@ def probe_compliance_state(work):
     binary_dir.mkdir(mode=0o700)
     shim = binary_dir / "rb"
     shim.write_text('#!/bin/sh\n'
-                    'test "$1 $2 $3" = "mailbox listener health" || exit 90\n'
-                    'exec cat "$PROBE_HEALTH_RESULT"\n', encoding="utf-8")
+                    'case "$1 $2 $3" in\n'
+                    '  "mailbox listener health") exec cat "$PROBE_HEALTH_RESULT";;\n'
+                    '  "mailbox listener status") exec cat "$PROBE_STREAM_RESULT";;\n'
+                    '  *) exit 90;;\n'
+                    'esac\n', encoding="utf-8")
     shim.chmod(0o700)
     catalog, response = work / "catalog.json", work / "cli-health.json"
-    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_HEALTH_RESULT=str(response))
+    stream_response = work / "cli-stream.json"
+    env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}", PROBE_HEALTH_RESULT=str(response),
+               PROBE_STREAM_RESULT=str(stream_response))
     command = [
         sys.executable, "-B", "deploy/supervise_mailboxes.py", "--catalog", str(catalog.relative_to(ROOT)),
         "--check-health", "--compliance-state-dir", str(private.relative_to(ROOT)),
     ]
     binding = sha256(b"compliance fixture").hexdigest()
+    write_json(stream_response, fixture_stream(binding))
     scope = {"working_directory": ".", "state_directory": str(work.relative_to(ROOT)), "role": "fixture peer"}
     expected = "pi:durable-fixture-session"
     ledger = private / LEDGER
@@ -349,7 +387,7 @@ def probe_compliance_state(work):
         write_json(catalog, {"enrollments": enrollments})
         write_json(response, {
             "binding": binding,
-            "supervision": {"state": supervision},
+            "supervision": {"state": supervision, "worker_registration": FIXTURE_WORKER},
             "native_pairing": {"harness": "pi", "state": "matching"},
             "lifecycle": {"state": lifecycle},
         })
@@ -912,13 +950,14 @@ def probe_scoped_ownership(work):
     registry = authority.relative_to(ROOT).as_posix()
     binding = sha256(b"shared recovery fixture binding").hexdigest()
     peer, contender = (work / name for name in ("enrolled-peer", "duplicate-peer"))
-    evidence = {"binding": binding, "supervision": {"state": "supervised"},
+    evidence = {"binding": binding, "supervision": {"state": "supervised", "worker_registration": FIXTURE_WORKER},
                 "lifecycle": {"state": "clear"}, "native_pairing": {"harness": "pi", "state": "matching"},
                 "enrollment_expectation": {"state": "verified", "session_digest": sha256(b"exact session").hexdigest()}}
     for workspace in (peer, contender):
         state = fixture_worktree(workspace) / "cli"
         state.mkdir(mode=0o700)
         write_json(state / "fixture-health.json", evidence)
+        write_json(state / "fixture-stream.json", fixture_stream(binding))
 
     shim = work / "rb"
     shim.write_text('''#!/bin/sh
@@ -936,6 +975,8 @@ test "$REASONBRAID_CLI_STATE" = "$(pwd -P)/.mailbox/cli" || exit 92
 case "$3 $4 $5" in
   'saved-roles  ') printf '%s\\n' '{"roles":["fixture-peer"]}';;
   'health --as=fixture-peer --expect-enrolled-session') cat "$REASONBRAID_CLI_STATE/fixture-health.json";;
+  'status --stream --owner') test "$6" = "--as=fixture-peer" || exit 95
+    cat "$REASONBRAID_CLI_STATE/fixture-stream.json";;
   'start --as=fixture-peer --preserve-stop')
     test "$6" = "--if-binding=$FIXTURE_BINDING" || exit 93
     if [ "$FIXTURE_HOLD_START" = 1 ]; then
@@ -1076,8 +1117,11 @@ def probe_worktree_health(work):
         "working_directory": str(work.relative_to(ROOT)), "state_directory": str(state.relative_to(ROOT)),
         "role": "fixture", "native_session": expected,
     }]})
-    write_json(response, {"binding": sha256(b"worktree health fixture").hexdigest(),
-                          "supervision": {"state": "supervised"},
+    binding = sha256(b"worktree health fixture").hexdigest()
+    stream_response = work / "stream.json"
+    write_json(stream_response, fixture_stream(binding))
+    write_json(response, {"binding": binding,
+                          "supervision": {"state": "supervised", "worker_registration": FIXTURE_WORKER},
                           "native_pairing": {"harness": "pi", "state": "matching"},
                           "lifecycle": {"state": "clear"}})
     shim = binary_dir / "rb"
@@ -1086,12 +1130,15 @@ def probe_worktree_health(work):
                     'case "$1 $2 $3 $4 $5" in\n'
                     '  "mailbox listener health --as=fixture --expect-native-session=pi:worktree-scope-fixture") '
                     'exec cat "$FIXTURE_HEALTH";;\n'
+                    '  "mailbox listener status --stream --owner") test "$6" = "--as=fixture" || exit 92; '
+                    'exec cat "$FIXTURE_STREAM";;\n'
                     '  "mailbox listener start --as=fixture --preserve-stop") printf "%s\\n" "Retained fixture stop.";;\n'
                     '  *) exit 90;;\n'
                     'esac\n', encoding="utf-8")
     shim.chmod(0o700)
     env = dict(os.environ, PATH=f"{binary_dir}{os.pathsep}{os.environ['PATH']}",
-               FIXTURE_WORK=str(work), FIXTURE_STATE=str(state), FIXTURE_HEALTH=str(response), GIT_WORK_TREE=str(work))
+               FIXTURE_WORK=str(work), FIXTURE_STATE=str(state), FIXTURE_HEALTH=str(response),
+               FIXTURE_STREAM=str(stream_response), GIT_WORK_TREE=str(work))
     command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree"]
     catalog_args = ["--catalog", str(catalog.relative_to(ROOT))]
 
@@ -1144,6 +1191,8 @@ def probe_enrolled_store_health(work):
     binding = sha256(b"enrollment observation fixture").hexdigest()
     session_key = sha256(b"pi:expected-fixture-session").hexdigest()
     health = private / "health.json"
+    stream_response = private / "stream.json"
+    write_json(stream_response, fixture_stream(binding))
     shim = private / "rb"
     shim.write_text('#!/bin/sh\n'
                     'test "$(pwd -P)" = "$FIXTURE_WORK" && test "$REASONBRAID_CLI_STATE" = "$FIXTURE_STATE" || exit 91\n'
@@ -1151,17 +1200,20 @@ def probe_enrolled_store_health(work):
                     '  "mailbox listener saved-roles") printf "%s\\n" \'{"roles":["existing peer"]}\';;\n'
                     '  "mailbox listener health") test "$4" = "--as=existing peer" && '
                     'test "$5" = "--expect-enrolled-session" || exit 90; exec cat "$FIXTURE_HEALTH";;\n'
+                    '  "mailbox listener status") test "$4 $5 $6" = "--stream --owner --as=existing peer" || exit 90; '
+                    'exec cat "$FIXTURE_STREAM";;\n'
                     '  *) exit 92;;\n'
                     'esac\n', encoding="utf-8")
     shim.chmod(0o700)
     env = dict(os.environ, PATH=f"{private}{os.pathsep}{os.environ['PATH']}", FIXTURE_WORK=str(peer),
-               FIXTURE_STATE=str(private / "cli"), FIXTURE_HEALTH=str(health))
+               FIXTURE_STATE=str(private / "cli"), FIXTURE_HEALTH=str(health), FIXTURE_STREAM=str(stream_response))
     command = [sys.executable, "-B", str(ROOT / "deploy/supervise_mailboxes.py"), "--worktree",
                "--saved-state-dir", ".mailbox/cli", "--check-health", "--compliance-state-dir",
                ".mailbox/compliance", "--reserve-reminders", "0", "900"]
 
     def observe(expectation, *, observed="absent", lifecycle="clear", exit_code=1):
-        write_json(health, {"binding": binding, "supervision": {"state": observed},
+        write_json(health, {"binding": binding,
+                            "supervision": {"state": observed, "worker_registration": FIXTURE_WORKER},
                             "lifecycle": {"state": lifecycle}, "enrollment_expectation": expectation,
                             "native_pairing": {"harness": "pi", "state": "matching"}})
         result = subprocess.run(command, cwd=peer, env=env, capture_output=True, text=True, timeout=10)
@@ -1212,9 +1264,11 @@ def probe_startup_compliance(work):
             "sender_id": f"rol_{uuid4()}", "tenant_id": f"ten_{uuid4()}", "server": "https://startup.invalid",
         }],
     })
+    binding = sha256(b"startup compliance fixture").hexdigest()
+    write_json(binary_dir / "stream.json", fixture_stream(binding))
     write_json(binary_dir / "health.json", {
-        "binding": sha256(b"startup compliance fixture").hexdigest(),
-        "supervision": {"state": "supervised"},
+        "binding": binding,
+        "supervision": {"state": "supervised", "worker_registration": FIXTURE_WORKER},
         "native_pairing": {"harness": "pi", "state": "matching"},
         "lifecycle": {"state": "clear"},
     })
@@ -1238,6 +1292,8 @@ def probe_startup_compliance(work):
                     '  "start --as=fixture-peer --preserve-stop") exit 0;;\n'
                     f'  "health --as=fixture-peer --expect-native-session={native_session}") '
                     'exec cat "$(dirname "$0")/health.json";;\n'
+                    '  "status --stream --owner") test "$6" = "--as=fixture-peer" || exit 92; '
+                    'exec cat "$(dirname "$0")/stream.json";;\n'
                     '  *) exit 92;;\n'
                     'esac\n', encoding="utf-8")
     shim.chmod(0o700)
@@ -1622,7 +1678,10 @@ def probe_linked_enrolled_store(rb, work):
     session = str(uuid4())
     identity_reads = []
 
-    with mailbox_fixture(role, sender, enrollment=(canonical, tenant), on_identity=identity_reads.append) as (origin, arrive, _):
+    with ExitStack() as endpoint:
+        origin, arrive, _ = endpoint.enter_context(
+            mailbox_fixture(role, sender, enrollment=(canonical, tenant), on_identity=identity_reads.append)
+        )
         saved = state / "state.json"
         write_json(saved, {"version": 3, "principals": {
             alias: {"kind": "role", "id": role, "tenant": tenant, "server": origin},
@@ -1654,6 +1713,14 @@ def probe_linked_enrolled_store(rb, work):
             cli("listener", "stop", selector)
             wait_for(released, "the fixture worker and supervisor to stop")
 
+        def verify_arrival(message):
+            received = subprocess.run([rb, "mailbox", "wait", selector, "--until-mail", "--json"],
+                                      cwd=workspace, env=env, capture_output=True, text=True, timeout=10)
+            require(received.returncode == 0, received.stderr or received.stdout)
+            require(json.loads(received.stdout)["messages"][0]["message_id"] == message
+                    and "No managed mailbox worker" not in received.stderr,
+                    "A one-shot wait lost its exact mail")
+
         cli("listener", "save-wake-profile", selector, "--harness", "pi", "--profile",
             str(profile.relative_to(workspace)))
         before = json.loads(cli("listener", "health", selector, "--expect-enrolled-session"))
@@ -1681,6 +1748,31 @@ def probe_linked_enrolled_store(rb, work):
             require(record["session_key"] == digest and session not in public and digest not in public,
                     "Scoped health lost or disclosed its native session evidence")
             original_worker = listener_status()["owner"]["worker"]["registration"]
+            endpoint.close()
+
+            def observed_stream(expected):
+                status = listener_status()
+                return (status["stream"] == expected and status["managed"]
+                        and status["owner"]["worker"]["registration"] == original_worker)
+
+            wait_for(lambda: observed_stream("reconnecting"), "the original worker to lose its stream")
+            offline, = supervise_fixture("--check-health", expected_exit=1)["enrollments"]
+            require(offline["supervision"] == {"state": "supervised"}
+                    and offline["compliance"] == {"state": "host_attention", "reason": "stream_reconnecting"},
+                    "Health did not report the outage while the original worker was alive")
+            restored, arrive, _ = endpoint.enter_context(
+                mailbox_fixture(role, sender, enrollment=(canonical, tenant),
+                                on_identity=identity_reads.append, port=urlsplit(origin).port)
+            )
+            require(restored == origin, "Recovery did not reuse the original mailbox origin")
+            wait_for(lambda: observed_stream("ready"), "the original worker to recover its stream")
+            healthy, = supervise_fixture("--check-health")["enrollments"]
+            require(healthy["binding"] == current["binding"] and healthy["ok"],
+                    "Health did not recover on the original verified binding")
+            recovered_message = arrive(kind="other")
+            verify_arrival(recovered_message)
+            require(observed_stream("ready"), "Receiving mail replaced the original worker after recovery")
+            cli("ack", recovered_message, selector)
             stop()
             supervise_fixture("--once")
             stopped, = supervise_fixture("--check-health", expected_exit=1)["enrollments"]
@@ -1703,14 +1795,8 @@ def probe_linked_enrolled_store(rb, work):
                     and resumed["supervision"] == {"state": "supervised"}
                     and saved.read_bytes() == snapshot,
                     "Return did not restore the same saved role on a new ready worker")
-            message = arrive(kind="other")
-            one_shot = subprocess.run([rb, "mailbox", "wait", selector, "--until-mail", "--json"],
-                                      cwd=workspace, env=env, capture_output=True, text=True, timeout=10)
-            require(one_shot.returncode == 0, one_shot.stderr or one_shot.stdout)
-            require(json.loads(one_shot.stdout)["messages"][0]["message_id"] == message
-                    and "No managed mailbox worker" not in one_shot.stderr
-                    and returned() == replacement,
-                    "A one-shot wait lost its exact mail or interrupted the ready managed worker")
+            verify_arrival(arrive(kind="other"))
+            require(returned() == replacement, "A one-shot wait interrupted the ready managed worker")
         finally:
             if not released():
                 stop()
@@ -2107,6 +2193,8 @@ def exercise_linked_reminder(rb, work, origin, tenant_id, peer_id, sender_id, re
                     '  "mailbox listener health") test "$4 $5" = '
                     '"--as=peer-alias --expect-native-session=pi:linked-compliance-fixture" || exit 90; '
                     'exec cat "$(dirname "$0")/health.json";;\n'
+                    '  "mailbox listener status") test "$4 $5 $6" = "--stream --owner --as=peer-alias" || exit 91; '
+                    'exec cat "$(dirname "$0")/stream.json";;\n'
                     'esac\n'
                     'exec "$PROBE_LINKED_RB" "$@"\n', encoding="utf-8")
     shim.chmod(0o700)
@@ -2116,9 +2204,11 @@ def exercise_linked_reminder(rb, work, origin, tenant_id, peer_id, sender_id, re
                "--catalog", str(catalog.relative_to(ROOT)), "--compliance-state-dir", str(private.relative_to(ROOT)),
                "--reserve-reminders", "0", "3600", "--send-reminders"]
     binding = sha256(json.dumps([origin, peer_id], separators=(",", ":")).encode()).hexdigest()
+    write_json(binary_dir / "stream.json", fixture_stream(binding))
 
     def observe(supervision, lifecycle, exit_code):
-        write_json(binary_dir / "health.json", {"binding": binding, "supervision": {"state": supervision},
+        write_json(binary_dir / "health.json", {"binding": binding,
+                                              "supervision": {"state": supervision, "worker_registration": FIXTURE_WORKER},
                                               "native_pairing": {"harness": "pi", "state": "matching"},
                                               "lifecycle": {"state": lifecycle}})
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=15)

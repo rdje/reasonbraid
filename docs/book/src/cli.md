@@ -1727,7 +1727,14 @@ Health inspection lists and checks roles. Listener recovery and
 migration run through separate commands. Sending compliance notices
 requires `--send-reminders` and a configured host sender. A row is
 healthy (`"ok": true`) when supervision is `supervised`, native pairing
-is `matching` and lifecycle is `clear`. An explicit expectation takes
+is `matching`, lifecycle is `clear` and the same worker's message
+stream is `ready`. The host verifies the binding and worker registration
+before accepting the stream observation. For example, a worker can stay
+supervised while its endpoint is down. In that case the report shows
+`stream.state: reconnecting` and compliance reason `stream_reconnecting`.
+A changed worker or missing stream evidence yields `stream_unverified`.
+Check again after reconnection to verify recovery on the saved binding.
+An explicit expectation takes
 precedence for aliases that resolve to the same mailbox in one scope.
 When using saved enrollment, the report shows whether its independent
 authority is `verified`, `missing` or `unavailable`. Missing or
@@ -1765,14 +1772,15 @@ Each row includes a read-only `compliance` assessment with a state and
 its reason.
 
 - `healthy` identifies a verified supervised worker with a matching
-  session and clear lifecycle.
+  session, clear lifecycle and a ready message stream.
 - `intentional_exit` identifies a retained exit for the exact expected
   session.
 - `reminder_candidate` identifies an eligible role with a matching
   session and clear lifecycle whose worker is absent, running standalone
   or no longer paired with a live supervisor.
 - `host_attention` covers conflicting registrations, incomplete
-  enrollment information, unavailable evidence and other retained stops.
+  enrollment information, unavailable or disconnected message streams,
+  and other retained stops.
 
 For example, the compliance field for an eligible role whose worker is
 absent is `{"state":"reminder_candidate","reason":"absent"}`. The catalog

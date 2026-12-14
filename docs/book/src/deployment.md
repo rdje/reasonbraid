@@ -549,7 +549,10 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_fleet_listener.py
 controller lease separately. `fleet.registry_active` shows whether a
 controller holds that registry's lease. `approved` and `reachable` count
 the worktree scopes in the prepared catalog. Read a worktree's supervisor
-report to check mailbox readiness. An invalid catalog produces a scope
+report to check mailbox readiness. A watcher can be running while a
+listener reconnects. In the worktree health report, verify the mailbox
+row shows both `supervision.state: supervised` and `stream.state: ready`.
+An invalid catalog produces a scope
 error in the health result while the lease observation remains available.
 
 Use the original app's `register fleet` and `unregister fleet` to reconcile

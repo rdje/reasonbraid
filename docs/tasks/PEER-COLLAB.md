@@ -52827,8 +52827,8 @@ silently promoted.
               fixtures. Record and fix any dependency on private
               harness-specific instructions in the coordination contract.
           - ID: `PEER-COLLAB.7.2.14.10.5`
-            Status: `pending` — detect a disconnected message stream while the listener remains alive.
-            Owner: engineering, after the memory admission evidence.
+            Status: `done` — verified the health transition through an endpoint outage and reconnect.
+            Owner: engineering, REASONBRAID-REPAIR-2444 after clean `6b890512c`.
             Reproduction: host enrollment health currently reads the
               worker and native pairing without observing the message
               subscription. Reproduce with a paired fixture whose stream
@@ -60789,7 +60789,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1mailbox-health | `PEER-COLLAB.7.2.14.10.5` | `pending` | Reproduce false healthy status while the message stream is disconnected and the owned listener remains alive. |
+| 1coordinator-progress | `PEER-COLLAB.7.2.14.10.6` | `pending` | Reproduce sustained admission stalls with repeated eligible requests, then exercise the normal dispatcher. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
@@ -111534,3 +111534,17 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Under an 84% monitor cap and an 86% caller cap, the same 1 GiB request stayed queued at 20 GiB used and was granted at 19 GiB used on a modeled 24 GiB host with 2 GiB of swap in use. A stale monitor and elevated current pressure each refused that same request. The test verifies both actual queue state and reported evidence.
 - [x] **LOCKSTEP** — Update the mdBook dispatcher status and the physical RAM example. Retain the scope for stream health and sustained multi-peer verification in the task tree.
 - Commit: REASONBRAID-REPAIR-2443 (leaf PEER-COLLAB.7.2.14.10.2).
+
+## Change record — PEER-COLLAB.7.2.14.10.5
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2444 | Report message stream failures while a watcher stays alive
+- Behavior: Host health requires a ready message stream from the same verified binding and worker registration. A supervised worker whose stream is connecting, reconnecting or unverified reports host attention. The same worker can return to healthy when its endpoint recovers.
+- Limits: The probe uses a saved Pi pairing, the rebuilt checkout CLI and a disposable loopback mailbox. It verifies transport and the host health verdict. Native wake and sustained dispatcher recovery retain separate owners. The live instance stays stopped.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — The linked Pi fixture lost its loopback endpoint and the original managed worker reported `reconnecting`, but `--check-health` still marked it healthy and returned exit code 0.
+- [x] **ROOT CAUSE / SCOPE** — `enrollment_health` decided readiness using worker supervision, pairing and lifecycle. The transport witness was available through `listener status --stream --owner` but the health pass did not read it.
+- [x] **FIX** — Check stream state against the same saved binding and worker registration, using the existing scoped CLI command. Preserve ownership, pairing and intentional-stop classifications. Never include the private worker registration in the host health report.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_mailbox_host_supervisor.py --linked-enrolled-store` passed with native loopback access. The same worker reported host attention with `stream_reconnecting`, returned to healthy on its original binding, and received and acknowledged a new fixture message after reconnect.
+- [x] **NO REGRESSION** — Seven scoped modes of `deploy/probe_mailbox_host_supervisor.py` returned exit code 0. Health rejected a connecting stream, stale registration, changed binding and missing stream state. Scoped health, registry ownership, compliance, startup definitions, linked health and linked reminders retained their checks. The final linked rerun preserved an explicit stop and restored the listener after an explicit start.
+- [x] **LOCKSTEP** — CLI and deployment chapters define healthy transport and its unavailable states. The next frontier owns sustained grant progress.
+- Commit: REASONBRAID-REPAIR-2444 (leaf PEER-COLLAB.7.2.14.10.5).

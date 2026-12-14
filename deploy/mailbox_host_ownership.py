@@ -208,7 +208,7 @@ def publish_owned_wake(store, owner, observation):
                 pass
 
 
-def read_published_wake(store, origin, tenant_id, role_id, boot_session, observed_at):
+def read_published_wake(store, origin, tenant_id, role_id, boot_session, observed_at, *, include_session=False):
     unavailable = {"state": "unavailable"}
     name = wake_observation_name(origin, tenant_id, role_id)
     require_named_ownership(store)
@@ -244,6 +244,18 @@ def read_published_wake(store, origin, tenant_id, role_id, boot_session, observe
                 return {**unavailable, "reason": "owner_changed"}
         except ValueError:
             return {**unavailable, "reason": "owner_changed"}
+    if include_session:
+        lifecycle = observation.get("session_lifecycle")
+        fields = {"attached": {"worker", "supervisor"}, "departed": {"registration"}}
+        state = lifecycle.get("state") if isinstance(lifecycle, dict) else None
+        if not isinstance(state, str) or state not in fields:
+            return {**unavailable, "reason": "session_unverified"}
+        digests = {"session_digest"} | fields[state]
+        if (set(lifecycle) != digests | {"state"}
+                or any(not isinstance(lifecycle[key], str) or not KEY.fullmatch(lifecycle[key]) for key in digests)):
+            return {**unavailable, "reason": "session_unverified"}
+        return {"state": "observed", "session_lifecycle": lifecycle,
+                "owner_revision": envelope["owner_revision"], "boot_session": boot_session}
     return {"state": "observed", "wake": observation.get("wake")}
 
 

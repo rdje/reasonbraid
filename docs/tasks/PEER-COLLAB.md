@@ -52510,13 +52510,28 @@ silently promoted.
                   session and process identifiers. Refuse mismatched or
                   unavailable evidence and verify the actual linked workflow.
               - ID: `PEER-COLLAB.7.2.14.4.3.1.2`
-                Status: `pending` — bind an authenticated request to its exact session and reconcile a verified exit.
+                Status: `active` — bind an authenticated request to its exact session and reconcile a verified exit.
                 Owner: engineering, with the exact owned lifecycle proof.
                 Acceptance: verify the source and attached generation before
                   binding the queued request. After a matching departure,
                   cancel the exact waiting row and its turn transactionally.
                   Exercise stale exit, replacement, idle, reboot, replay
                   and unbound legacy requests. Preserve active reservations.
+                - ID: `PEER-COLLAB.7.2.14.4.3.1.2.1`
+                  Status: `done` — verified exact listener binding during authenticated request admission.
+                  Owner: engineering, before departure reconciliation.
+                  Acceptance: verify the authenticated source and fresh
+                    attached generation from the private owner registry.
+                    Retain the binding in the same transaction as the
+                    original request. Preserve durable replay and refuse
+                    stale or mismatched bindings. Exercise ordinary requests.
+                - ID: `PEER-COLLAB.7.2.14.4.3.1.2.2`
+                  Status: `pending` — reconcile bound waiting requests against their exact verified departure.
+                  Owner: engineering, after `.7.2.14.4.3.1.2.1`.
+                  Acceptance: compare the saved source, lifecycle generation,
+                    owner and boot. Cancel only matching queued rows under
+                    the queue transaction. Verify new sessions and active
+                    grants retain their exact state.
             - ID: `PEER-COLLAB.7.2.14.4.3.2`
               Status: `done` — verified authenticated withdrawals reconcile after exact release in the live dispatcher.
               Owner: engineering, after the current live handoff priority.
@@ -60536,7 +60551,9 @@ silently promoted.
 | 1peer-terminal-rollout | `PEER-COLLAB.7.2.14.4.3.2.1` | `done` | Reconciled two retained withdrawals against their original release records. |
 | 1peer-exit-queue | `PEER-COLLAB.7.2.14.4.3.1` | `active` | Bind verified session departure to the exact queued grant request. |
 | 1peer-exit-proof | `PEER-COLLAB.7.2.14.4.3.1.1` | `done` | Verified private listener generation evidence through an exact native exit. |
-| 1peer-request-session | `PEER-COLLAB.7.2.14.4.3.1.2` | `pending` | Bind and reconcile the exact queued request through the verified session generation. |
+| 1peer-request-session | `PEER-COLLAB.7.2.14.4.3.1.2` | `active` | Bind and reconcile the exact queued request through the verified session generation. |
+| 1peer-session-bind | `PEER-COLLAB.7.2.14.4.3.1.2.1` | `done` | Verified exact listener-bound request admission and replay. |
+| 1peer-exit-reconcile | `PEER-COLLAB.7.2.14.4.3.1.2.2` | `pending` | Cancel only waiting rows whose saved binding matches departed lifecycle evidence. |
 | 1peer-subscriber | `PEER-COLLAB.7.2.14.4.1` | `done` | Verified one-shot diagnostics and same-role managed listener recovery. |
 | 1peer-budget | `PEER-COLLAB.7.2.14.3` | `done` | Verified group-footprint budget stopping and exact release in a native managed launch. |
 | 1peer-live | `PEER-COLLAB.7.2.12.2.2` | `active` | Observe actual peer grants and release when the requested peaks fit. |
@@ -111150,3 +111167,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The installed CLI read both acknowledged withdrawals in the coordinator mailbox. A second queue read matched the complete original release rows for `8b833efb-b9d2-4344-9e0e-63f6478ac15a` and `8b4ec6a5-9086-4afe-af56-a13ab64e55c0`. A subsequent live status showed an empty queue and no held grants.
 - [x] **LOCKSTEP** — Record the active release reconciliation and keep PGEN's remaining handoff owned separately.
 - Commit: REASONBRAID-REPAIR-2434 (leaf PEER-COLLAB.7.2.14.4.3.2.1).
+
+## Change record — PEER-COLLAB.7.2.14.4.3.1.2.1
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2435 | Admit exact session-bound host requests
+- Behavior: An authenticated requester can send the digest of its current listener registration. The recurring dispatcher checks fresh private registry evidence for the same requester, owner and boot. It stores the request's native session and listener generation digests in the same queue transaction as the authenticated source. An accepted message can replay its original receipt after departure.
+- Limits: This slice binds exact intent at admission. Queue cleanup for a verified departure remains owned by `.7.2.14.4.3.1.2.2`. The stock shared Codex frontend still needs an exact quit signal.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The queue retained a mailbox sender and original message but had no proof that an authenticated request belonged to the active native attachment. Matching only the role would risk cancelling a new request after a different session took over the same role.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` passed thirteen controls. The exact owner fixture rejected a missing, stale, previous-boot or mismatched observation. An exact attached registration was durable before mailbox acknowledgement.
+- [x] **NO REGRESSION** — The bound request replayed after its private registry reported departure. A subsequent ordinary request used the existing admission path, and the original binding remained the sole stored session record.
+- [x] **LOCKSTEP** — Document the exact registration digest and registry prerequisites. Keep verified cancellation separately owned.
+- Commit: REASONBRAID-REPAIR-2435 (leaf PEER-COLLAB.7.2.14.4.3.1.2.1).

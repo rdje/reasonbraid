@@ -1,6 +1,7 @@
 """Exercise replanning and bounded admission during a protected capacity hold."""
 
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
@@ -19,6 +20,7 @@ sys.path.insert(0, str(ROOT / "deploy"))
 import coordinate_host as coordinator
 import coordinate_host_mailbox as mailbox
 from guard_startup_diagnostic import Memory
+from mailbox_host_ownership import hold_mailbox_claim, open_ownership_store, publish_owned_wake, read_published_wake
 
 
 GIB = 1024**3
@@ -124,7 +126,7 @@ class HostCapacityReplanTest(unittest.TestCase):
             terms["earliest"] = earliest
         return self.message(sender, terms)
 
-    def intake(self, *messages, on_ack=None, authority=None):
+    def intake(self, *messages, on_ack=None, authority=None, read_session=None):
         @contextmanager
         def pinned(*_):
             yield "fixture", authority or self.authority, {}, lambda: None
@@ -141,7 +143,7 @@ class HostCapacityReplanTest(unittest.TestCase):
               patch.object(mailbox, "read_inbox_page", return_value=page),
               patch.object(mailbox, "acknowledge_message", acknowledge),
               coordinator.pin_queue_identity() as (verify, _)):
-            return mailbox.intake_once(self.allowed, self.state, None, verify)
+            return mailbox.intake_once(self.allowed, self.state, None, verify, read_session=read_session)
 
     def request_state(self, original):
         turn, request = self.request_snapshot(original)
@@ -238,6 +240,63 @@ class HostCapacityReplanTest(unittest.TestCase):
             accepted = self.intake(withdrawal, on_ack=verify_before_ack)["accepted"]
             self.assertEqual(accepted, [{"message_id": withdrawal["message_id"], "replayed": True,
                                          "acknowledged": True}])
+
+    def test_scoped_intake_pins_the_original_attached_listener(self):
+        registry = f"{self.state}/registry"
+        (ROOT / registry).mkdir(mode=0o700)
+        self.authority["server"] = origin = "http://127.0.0.1:4310"
+        tenant = self.authority["tenant_id"]
+        boot = str(uuid4())
+        tick = 100 * 10**9
+        binding = sha256(json.dumps([origin, self.owner], separators=(",", ":")).encode()).hexdigest()
+        owner = {"scope": "a" * 64, "worktree": "fixture", "state_directory": ".mailbox/cli"}
+        attached = {"state": "attached", "session_digest": "b" * 64, "worker": "c" * 64, "supervisor": "d" * 64}
+        observation = {"type": "reasonbraid.mailbox.wake-observation.v1", "binding": binding,
+                       "role_id": self.owner, "tenant_id": tenant, "origin": origin, "owner_scope": owner["scope"],
+                       "boot_session": boot, "observed_tick": tick, "wake": {"state": "observed"},
+                       "session_lifecycle": attached}
+
+        def publish(**overrides):
+            with (open_ownership_store(registry, identify_volume=False) as store,
+                  hold_mailbox_claim(store, binding, owner) as retained):
+                publish_owned_wake(store, retained, {**observation, **overrides})
+
+        def read_session(authority, role):
+            self.assertEqual(authority, self.authority)
+            with open_ownership_store(registry, identify_volume=False) as store:
+                return read_published_wake(store, origin, tenant, role, boot, tick, include_session=True)
+
+        original = self.request(self.owner, 2 * GIB)
+        original["body"] = json.dumps({**json.loads(original["body"]), "listener_registration": attached["worker"]})
+        self.assertTrue(self.intake(original, read_session=read_session)["rejected"])
+        for overrides in ({"observed_tick": tick - 46 * 10**9}, {"boot_session": str(uuid4())},
+                          {"session_lifecycle": {**attached, "worker": "e" * 64}}):
+            with self.subTest(overrides=overrides):
+                publish(**overrides)
+                self.assertTrue(self.intake(original, read_session=read_session)["rejected"])
+                self.assertNotIn(original["message_id"], self.acked)
+
+        publish()
+        authoritative = read_session(self.authority, self.owner)
+        expected = {key: authoritative[key] for key in ("boot_session", "owner_revision")}
+        expected.update({key: attached[key] for key in ("session_digest", "worker", "supervisor")})
+
+        def binding_before_ack(wanted):
+            with coordinator.queue_database(self.state, change=False) as db:
+                row = db.execute("""
+                    SELECT session.* FROM mailbox_request_sessions AS session
+                    JOIN mailbox_requests AS source USING (request_id) WHERE source.message_id = ?
+                """, (wanted,)).fetchone()
+                self.assertEqual({key: row[key] for key in expected}, expected)
+
+        accepted = self.intake(original, read_session=read_session, on_ack=binding_before_ack)["accepted"][0]
+        self.assertEqual(accepted, {"message_id": original["message_id"], "replayed": False, "acknowledged": True})
+        publish(session_lifecycle={"state": "departed", "session_digest": attached["session_digest"],
+                                   "registration": attached["worker"]})
+        self.assertTrue(self.intake(original, read_session=read_session, on_ack=binding_before_ack)["accepted"][0]["replayed"])
+        self.assertTrue(self.intake(self.request(self.owner, GIB))["accepted"])
+        with coordinator.queue_database(self.state, change=False) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM mailbox_request_sessions").fetchone()[0], 1)
 
     def test_revision_preserves_protected_standing_and_exact_replay_after_grant(self):
         original = self.request(self.owner, 6 * GIB, shared=False)

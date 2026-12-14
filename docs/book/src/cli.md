@@ -4893,7 +4893,7 @@ python3 -B deploy/coordinate_host_mailbox.py "$MESSAGE_ID" \
 ```
 
 `MAILBOX_STATE_DIR` is relative to the checkout. Repeat `--allow-role`
-for additional authorized peers. Optional request fields are the Booleans
+for additional authorized peers. Optional scheduling fields are the Booleans
 `pausable` and `shared`, and `earliest`, an ISO 8601 timestamp with an
 explicit UTC offset. Set `shared` to `true` for compatible work. The
 default requests an exclusive window.
@@ -4914,6 +4914,26 @@ older queue keeps its requests and current grant when a write upgrades
 the database. Re-import an older request through its original inbox
 message to attach the verified source. The separate `grant` command
 authorizes a host window after its native preflight.
+
+To bind a request to an exact monitored session, send the SHA-256 digest
+of its current listener registration as `listener_registration`. Use a
+saved role whose owning worktree publishes lifecycle evidence to the same
+private registry as the recurring dispatcher.
+
+```bash
+registration=$(rb mailbox listener status --stream --owner --as "$PEER_ROLE" \
+  | jq -er .owner.worker.registration)
+listener_registration=$(printf '%s' "$registration" | shasum -a 256 | cut -d' ' -f1)
+request=$(jq -cn --arg registration "$listener_registration" \
+  '{type:"reasonbraid.host.request.v1",duration_seconds:240,peak_bytes:1073741824,
+    shared:true,listener_registration:$registration}')
+rb mailbox send "$COORDINATOR_MAILBOX" --kind other "$request"
+```
+
+The dispatcher requires fresh attached evidence for the authenticated sender
+from the current boot and retained owner. It records that exact binding
+before acknowledging the request. Replaying a recorded message returns the
+stored request. The departure reconciliation step is tracked separately.
 
 #### Revise your exact queued request
 

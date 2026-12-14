@@ -58,6 +58,16 @@ CREATE TABLE IF NOT EXISTS mailbox_request_revisions (
     terms TEXT NOT NULL
 )
 """
+REQUEST_SESSIONS = """
+CREATE TABLE IF NOT EXISTS mailbox_request_sessions (
+    request_id TEXT PRIMARY KEY NOT NULL REFERENCES mailbox_requests(request_id),
+    boot_session TEXT NOT NULL,
+    owner_revision TEXT NOT NULL,
+    session_digest TEXT NOT NULL,
+    worker TEXT NOT NULL,
+    supervisor TEXT NOT NULL
+)
+"""
 
 
 class RejectedInboxMessage(ValueError):
@@ -138,7 +148,7 @@ def request_terms(message, wanted, allowed, *, request_type=REQUEST_TYPE):
     except ValueError as error:
         raise ValueError("Invalid host request JSON.") from error
     required = REQUIRED_FIELDS | {"source_message"} if request_type == REPLAN_TYPE else REQUIRED_FIELDS
-    optional = OPTIONAL_FIELDS | {"previous_revision"} if request_type == REPLAN_TYPE else OPTIONAL_FIELDS
+    optional = OPTIONAL_FIELDS | ({"previous_revision"} if request_type == REPLAN_TYPE else {"listener_registration"})
     if (not isinstance(data, dict) or not required <= data.keys() <= required | optional
             or data["type"] != request_type or type(data["duration_seconds"]) is not int
             or type(data["peak_bytes"]) is not int or type(data.get("pausable", False)) is not bool
@@ -147,8 +157,13 @@ def request_terms(message, wanted, allowed, *, request_type=REQUEST_TYPE):
         raise ValueError("Invalid host request type or scheduling fields.")
     source = message_id(data["source_message"]) if request_type == REPLAN_TYPE else wanted
     previous = message_id(data["previous_revision"]) if "previous_revision" in data else None
+    registration = data.get("listener_registration")
+    if ("listener_registration" in data
+            and (not isinstance(registration, str) or not re.fullmatch(r"[0-9a-f]{64}", registration))):
+        raise ValueError("Invalid listener registration digest.")
     return argparse.Namespace(request_id=str(UUID(source[4:])), role=sender,
                               source_message=source, previous_revision=previous,
+                              listener_registration=registration,
                               duration_seconds=positive_integer(data["duration_seconds"]),
                               peak_bytes=positive_integer(data["peak_bytes"]),
                               earliest=offset_timestamp(data["earliest"]) if "earliest" in data else 0,
@@ -226,12 +241,28 @@ def saved_intake(db, wanted, authority, allowed):
     return {"source_message": wanted, "request": describe(request, int(time.time())), "replayed": True}
 
 
-def admit_bound(db, wanted, terms, authority, allowed):
+def admit_bound(db, wanted, terms, authority, allowed, *, read_session=None):
     prior = saved_intake(db, wanted, authority, allowed)
     if prior is not None:
         return prior
+    evidence = None
+    if terms.listener_registration is not None:
+        evidence = read_session(authority, terms.role) if read_session is not None else None
+        attached = (evidence or {}).get("session_lifecycle", {})
+        if (not evidence or evidence["state"] != "observed" or attached.get("state") != "attached"
+                or attached.get("worker") != terms.listener_registration):
+            raise ValueError("The request needs fresh evidence of its exact attached listener registration.")
     result = submit(db, terms, int(time.time()))
+    if evidence is not None and result["replayed"]:
+        raise ValueError("A session-bound request requires a new request ID.")
     bind_mailbox_request(db, terms.request_id, wanted, authority)
+    if evidence is not None:
+        db.execute(REQUEST_SESSIONS)
+        db.execute("""
+            INSERT INTO mailbox_request_sessions (request_id, boot_session, owner_revision, session_digest, worker, supervisor)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (terms.request_id, evidence["boot_session"], evidence["owner_revision"], attached["session_digest"],
+              attached["worker"], attached["supervisor"]))
     return {"source_message": wanted, **result}
 
 
@@ -860,7 +891,8 @@ def coordinator_type(message):
     return offered if offered in (REQUEST_TYPE, REPORT_TYPE, WITHDRAW_TYPE, REPLAN_TYPE) else None
 
 
-def record_inbox_message(state_directory, message, wanted, offered, authority, allowed, recheck, verify):
+def record_inbox_message(state_directory, message, wanted, offered, authority, allowed, recheck, verify,
+                         *, read_session=None):
     request = offered == REQUEST_TYPE
     withdrawal = offered == WITHDRAW_TYPE
     revision = offered == REPLAN_TYPE
@@ -877,7 +909,7 @@ def record_inbox_message(state_directory, message, wanted, offered, authority, a
         recheck()
         try:
             if request:
-                result = admit_bound(db, wanted, terms, authority, allowed)
+                result = admit_bound(db, wanted, terms, authority, allowed, read_session=read_session)
             elif revision:
                 result = replan_bound(db, wanted, terms, authority, allowed)
             elif withdrawal:
@@ -904,7 +936,7 @@ def acknowledge_message(executable, authority, wanted, env, remaining):
     return result.returncode == 0
 
 
-def intake_once(args, state_directory, after, verify):
+def intake_once(args, state_directory, after, verify, *, read_session=None):
     allowed = set(args.allow_role)
     deadline = time.monotonic() + INBOX_PASS_SECONDS
     with pinned_mailbox(args, "coordinator inbox pass") as (executable, authority, env, recheck):
@@ -931,7 +963,7 @@ def intake_once(args, state_directory, after, verify):
                 continue
             try:
                 recorded = record_inbox_message(state_directory, message, wanted, offered, authority,
-                                                allowed, recheck, verify)
+                                                allowed, recheck, verify, read_session=read_session)
             except RejectedInboxMessage as error:
                 result["rejected"].append({"message_id": wanted, "reason": str(error)})
                 continue
@@ -1136,6 +1168,16 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
                 raise ValueError("The mailbox dispatcher's coordinator directory changed.")
             pin(root_fd, directory_fd, database_fd)
 
+        def read_session(authority, role):
+            if args.ownership_state_dir is None:
+                return None
+            try:
+                with pinned_dispatch_registry(args) as store:
+                    return read_published_wake(store, authority["server"], authority["tenant_id"], role,
+                                               boot, ticks(), include_session=True)
+            except OPERATION_ERRORS:
+                return None
+
         if peer_offers is not None:
             with queue_database(scope, change=False, check_identity=verify) as db:
                 def released(grant_id):
@@ -1148,7 +1190,7 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
             if peer_offers is not None:
                 peer_offers.reap()
             try:
-                intake = intake_once(args, scope, cursor, verify)
+                intake = intake_once(args, scope, cursor, verify, read_session=read_session)
             except OPERATION_ERRORS as error:
                 cursor = None
                 intake = {"error": str(error)}

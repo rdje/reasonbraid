@@ -52786,20 +52786,28 @@ silently promoted.
               holds, one prolonged opportunity per role and exact launch
               deadline. Verify the consumed opportunities across reopen.
           - ID: `PEER-COLLAB.7.2.14.10.2`
-            Status: `pending` — verify and repair admission with native RAM, swap and paging evidence.
-            Owner: engineering, after the current protected-wait repair.
+            Status: `done` — verified admission with swap present and exposed the inputs to holds.
+            Owner: engineering, REASONBRAID-REPAIR-2443 after clean `06942eeb6`.
             Acceptance: compare the coordinator's measurement with
               matched-time native counters and the peer formula in
               `.7.2.14.9`. Reproduce the borderline admission with a
               controlled queue, distinguish existing swap allocation from
               paging pressure, and test the actual effective cap and
               fresh in-budget request. Repair any reproducible accounting
-              or admission defect. Preserve the physical ceiling.
+              or admission defect. Expose the monitor and admission
+              samples used by the dispatcher to diagnose a hold.
+              Preserve the physical ceiling.
             Initial observation: matched commands during an unrelated
               compile returned about 21.28 GiB used by the coordinator
               and 20.77 GiB by the peer formula, with about 1.12 GiB of
               used swap and native pressure 1. Both estimates left zero
               admission headroom at the 86% cap for that observation.
+            Commit retry: the native peer launcher controls failed setup
+              while the host exceeded the configured 86% cap. They used
+              the normal admission path for 64 MiB fixture grants.
+              After the competing build finished, the direct native
+              launcher control ran 12 tests and returned exit code 0
+              without a product or fixture change.
           - ID: `PEER-COLLAB.7.2.14.10.3`
             Status: `pending` — verify independent grant delivery and native wake.
             Owner: engineering, after admission repair.
@@ -52818,6 +52826,29 @@ silently promoted.
               withdrawal and grant handling from all supported peers in
               fixtures. Record and fix any dependency on private
               harness-specific instructions in the coordination contract.
+          - ID: `PEER-COLLAB.7.2.14.10.5`
+            Status: `pending` — detect a disconnected message stream while the listener remains alive.
+            Owner: engineering, after the memory admission evidence.
+            Reproduction: host enrollment health currently reads the
+              worker and native pairing without observing the message
+              subscription. Reproduce with a paired fixture whose stream
+              drops while the same worker stays alive.
+            Acceptance: report disconnected and unverified subscriptions
+              as unhealthy, then recover the same binding when the
+              endpoint returns. Observe a new exact message after
+              recovery and keep explicit operator and session stops.
+          - ID: `PEER-COLLAB.7.2.14.10.6`
+            Status: `pending` — qualify sustained grant progress through real dispatcher scenarios.
+            Owner: engineering, after the grant and mailbox health repairs.
+            Acceptance: test recurring requests, mixed peaks and durations,
+              wait and recovery under memory pressure, interrupted and
+              repeated delivery, dispatcher and watcher restart, active
+              and expired reservations, and long protected waits after
+              every fitting peer has used a window. Require bounded
+              progress for requests that consistently fit and explicit
+              reasons for requests that cannot safely run. Compare
+              transport health, notice delivery, wake and workload start
+              through their normal entry points.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60758,7 +60789,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1coordinator-ram | `PEER-COLLAB.7.2.14.10.2` | `pending` | Reproduce the reported denial with matched native memory, swap and paging evidence. |
+| 1mailbox-health | `PEER-COLLAB.7.2.14.10.5` | `pending` | Reproduce false healthy status while the message stream is disconnected and the owned listener remains alive. |
 | 1fleet-linked | `PEER-COLLAB.4.6.2.7.6.2.2.4` | `pending` | Verify exact binding refusal and preserved stops through the linked CLI alongside the isolated fleet result. |
 | 1ops | `PEER-COLLAB.6.6.1.1` | `done` | Verified durable requests and one exclusive grant through the trusted local coordinator. |
 | 1swap | `PEER-COLLAB.7.2.14.7` | `done` | Verified native swap use and same-boot paging with physical coordinator pressure. |
@@ -111489,3 +111520,17 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same durable queue retained the already-served peer's later request, rejected pressure and peak violations, checked the exact cap and granted the protected request first when it fit. The earlier short-window and one-hour bound controls passed.
 - [x] **LOCKSTEP** — The CLI chapter describes the per-peer opportunity and its deadline, and the resume pointer prioritizes matched native RAM and swap admission.
 - Commit: REASONBRAID-REPAIR-2442 (leaf PEER-COLLAB.7.2.14.10.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.2
+
+- Change record: 2026-12-14 | REASONBRAID-REPAIR-2443 | Show the memory evidence behind dispatch holds
+- Behavior: The dispatcher publishes the exact pressure monitor and admission samples behind a memory decision. Operators can distinguish a stale sample, current native pressure and an otherwise safe sample whose projected RAM exceeds the effective cap. Periodic measurements refresh status without forcing a log entry on each reading.
+- Limits: The retained queue did not include complete samples for the historical refusals. The latest macOS measurements explain the observed gap in matched samples, not every prior mismatch. The controlled queue verifies the admission boundary through the scheduling path. Native wake and sustained mailbox verification remain open. No live state or registrations changed.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — With a fresh pressure observation, existing swap and an ineligible projected peak, the recurring status reported `insufficient_headroom` but omitted both the monitor and admission inputs. The new control initially raised `KeyError: 'capacity'`.
+- [x] **ROOT CAUSE / SCOPE** — `schedule_once` used the retained limit and current physical sample. `describe_dispatch` discarded their capacity evidence. On this host, read `meminfo --csv /dev/stdout --quiet` and compare the coordinator's cache-excluding physical use with the peer's anonymous, wired and compressor sum from `vm_stat`. Near-synchronous samples differed by about 0.52 GiB. One native `meminfo` sample accounted for total physical bytes with 553,762,816 bytes of `static_carveouts`, which the peer formula omits. `man meminfo` identifies this category as boot-reserved physical memory and reports swap outside the physical total.
+- [x] **FIX** — Retain the monitor's effective cap, freshness and swap evidence. Publish only the operator-facing physical byte counts and timestamps when the scheduler sampled admission. Keep raw counters in the pressure report and exclude changing capacity samples from change detection in the console log.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_host_capacity_replan.py -k reports_physical_headroom` passed after the repair. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_host_capacity_replan.py --fresh` returned exit code 0 across 15 controls with native volume access.
+- [x] **NO REGRESSION** — Under an 84% monitor cap and an 86% caller cap, the same 1 GiB request stayed queued at 20 GiB used and was granted at 19 GiB used on a modeled 24 GiB host with 2 GiB of swap in use. A stale monitor and elevated current pressure each refused that same request. The test verifies both actual queue state and reported evidence.
+- [x] **LOCKSTEP** — Update the mdBook dispatcher status and the physical RAM example. Retain the scope for stream health and sustained multi-peer verification in the task tree.
+- Commit: REASONBRAID-REPAIR-2443 (leaf PEER-COLLAB.7.2.14.10.2).

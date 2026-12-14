@@ -105,6 +105,61 @@ class HostCapacityReplanTest(unittest.TestCase):
             with self.subTest(seconds=seconds):
                 self.assertIsNone(pressure(["--record"], seconds, sample, boot=boot)["swap"]["since_previous"])
 
+    def test_scheduling_reports_physical_headroom_when_swap_is_in_use(self):
+        source = self.request(self.peer, GIB)
+        self.assertEqual(len(self.intake(source)["accepted"]), 1)
+        now = int(time.time())
+        boot = lambda: "fixture-boot"
+        ticks = lambda: 10**9
+        clock = lambda: now
+        swap_usage = {"total_bytes": 4 * GIB, "used_bytes": 2 * GIB, "available_bytes": 2 * GIB}
+        reading = Memory(24 * GIB, 5 * GIB, "fixture", pressure_level=1)
+
+        with coordinator.queue_database(self.state, change=True) as db:
+            sample = coordinator.sample_host_memory(lambda: reading, now, clock)
+            report = coordinator.describe_pressure(db, 84, now, sample, swap={"usage": swap_usage, "paging": None})
+            coordinator.record_pressure(db, report, now, boot, ticks, clock)
+
+        @contextmanager
+        def pinned(*_):
+            yield "fixture", self.authority, {}, lambda: None
+
+        def schedule(available, *, pressure_level=1, elapsed=0):
+            observed = Memory(24 * GIB, available, "fixture", pressure_level=pressure_level)
+            args = SimpleNamespace(allow_role=self.allowed.allow_role, max_used_percent=86)
+            with (patch.object(mailbox, "pinned_mailbox", pinned),
+                  patch.object(mailbox.time, "time", return_value=now + elapsed),
+                  patch.object(mailbox, "send_grant", return_value=(f"msg_{uuid4().hex}", False)),
+                  coordinator.pin_queue_identity() as (verify, scope)):
+                decision = mailbox.schedule_once(args, self.state, lambda: observed, boot,
+                                                 lambda: ticks() + elapsed * 10**9, verify, scope)
+            return mailbox.describe_dispatch(decision)
+
+        denied = schedule(4 * GIB)
+        self.assertEqual(denied["decision"], "insufficient_headroom")
+        self.assertEqual(self.request_state(source)[1], "ready")
+        monitor = denied["capacity"]["monitor"]
+        self.assertEqual((monitor["fresh"], monitor["state"], monitor["max_used_percent"]),
+                         (True, "within_budget", 84))
+        self.assertEqual(monitor["swap"]["usage"], swap_usage)
+        admission = denied["capacity"]["admission"]
+        self.assertEqual((admission["used_bytes"], admission["projected_used_bytes"]), (20 * GIB, 21 * GIB))
+        self.assertNotIn("metric", admission)
+
+        stale = schedule(5 * GIB, elapsed=coordinator.PRESSURE_MAX_GAP_SECONDS + 1)
+        self.assertEqual(stale["reason"], "monitor_stale")
+        self.assertFalse(stale["capacity"]["monitor"]["fresh"])
+        self.assertNotIn("admission", stale["capacity"])
+        unsafe = schedule(5 * GIB, pressure_level=2)
+        self.assertEqual(unsafe["decision"], "memory_pressure")
+        self.assertEqual(unsafe["capacity"]["admission"]["pressure_level"], 2)
+
+        granted = schedule(5 * GIB)
+        self.assertEqual(granted["decision"], "granted")
+        self.assertEqual(granted["request_id"], denied["request_id"])
+        self.assertEqual(granted["capacity"]["monitor"]["swap"]["usage"], swap_usage)
+        self.assertEqual(self.request_state(source)[1], "granted")
+
     @staticmethod
     def message(sender, body):
         return {"message_id": f"msg_{uuid4().hex}", "kind": "other", "sender_id": sender,

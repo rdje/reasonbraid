@@ -5377,6 +5377,21 @@ send SIGTERM to stop it. A restart uses the saved queue and active
 grants. A running dispatcher refuses a replacement database in its
 queue directory.
 
+For a capacity hold, read `observation.scheduling.capacity` in
+`--status`. Its `monitor` entry shows whether the retained sample was
+fresh, its pressure state and timestamp, the effective cap and the swap
+observation when available. When the dispatcher took a separate admission
+sample, `admission` shows the physical memory and pressure used for the
+decision, including the reserved peaks and projected use when calculated.
+The status refreshes even if the decision stays the same.
+
+For example, consider a 24 GiB host with an 84% effective cap and a
+1 GiB request. With no existing reservations and 20 GiB of physical RAM
+in use, the projected 21 GiB exceeds the cap. With a fresh, normal-pressure
+sample at 19 GiB used, the same request fits. The recorded swap allocation
+can stay the same between the two decisions. Use the swap and paging fields
+to diagnose pressure. Admission measures physical memory and reserved peaks.
+
 When a scheduling result names an exact `grant_id`, its JSON and
 `--status` output include `grant_state` and the original `expected_end`
 in Unix epoch seconds. After reconnect, a running grant past that time

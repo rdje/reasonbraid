@@ -690,6 +690,21 @@ def reconcile_queued_departures(db, authority, allowed, now, read_session):
     return cancelled
 
 
+def dispatch_pressure(recorded, requested_cap):
+    observation = recorded["observation"]
+    monitor = {"fresh": recorded["fresh"], "requested_max_used_percent": requested_cap}
+    if observation is None:
+        return monitor
+    monitor.update(max_used_percent=min(requested_cap, observation["max_used_percent"]),
+                   observed_at=observation["observed_at"], state=observation["state"])
+    for field in ("reserved_peak_bytes", "remaining_budget_bytes"):
+        if field in observation:
+            monitor[field] = observation[field]
+    if (swap := observation.get("swap")) is not None:
+        monitor["swap"] = {field: swap[field] for field in ("usage", "since_previous") if field in swap}
+    return monitor
+
+
 def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, store_scope, *,
                   managed_execution=False, peer_offers=None, selected_request=None, expected_scope=None,
                   read_session=None):
@@ -733,18 +748,20 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
                     announced.append(holder)
             recorded = last_pressure(db, read_boot, ticks, time.time)
             observation = recorded["observation"]
+            monitor = dispatch_pressure(recorded, requested_cap)
+            capacity = {"monitor": monitor}
             if observation is None:
-                return {"decision": "held", "reason": "monitor_missing"}
+                return {"decision": "held", "reason": "monitor_missing", "capacity": capacity}
             if not recorded["fresh"]:
-                return {"decision": "held", "reason": "monitor_stale"}
+                return {"decision": "held", "reason": "monitor_stale", "capacity": capacity}
             if observation["state"] in UNSAFE_PRESSURE or observation["state"] == "memory_unavailable":
-                return {"decision": "held", "reason": "monitor_unsafe"}
+                return {"decision": "held", "reason": "monitor_unsafe", "capacity": capacity}
 
             def can_assign(request):
                 return request["role"] in allowed and source_matches(request_source(db, request), authority)
 
             if pending is None:
-                cap = min(requested_cap, observation["max_used_percent"])
+                cap = monitor["max_used_percent"]
                 if selected_request is not None:
                     report = grant_selected(db, selected_request, cap, now, read_memory, time.time, can_assign)
                 else:
@@ -780,7 +797,7 @@ def schedule_once(args, state_directory, read_memory, read_boot, ticks, verify, 
             with queue_database(state_directory, change=True, check_identity=verify, expected_scope=expected_scope) as db:
                 report["notice"] = deliver_bound(db, grant_id, allowed, executable, authority, env, recheck,
                                                  peer_offer=offer)
-        return report
+        return {**report, "capacity": capacity}
 
 
 def report_terms(message):
@@ -1040,6 +1057,13 @@ def describe_dispatch(decision):
     waiting = decision.get("wait")
     if waiting is not None:
         status["wait"] = {field: waiting[field] for field in ("reason", "minimum_release_bytes", "forecast")}
+    if "capacity" in decision:
+        status["capacity"] = dict(decision["capacity"])
+        if "memory" in decision:
+            fields = ("sampled_at", "total_bytes", "used_bytes", "pressure_level",
+                      "reserved_peak_bytes", "projected_used_bytes", "max_used_percent")
+            status["capacity"]["admission"] = {field: decision["memory"][field]
+                                               for field in fields if field in decision["memory"]}
     return status
 
 
@@ -1278,9 +1302,12 @@ def dispatch(args, state_directory, read_memory, read_boot, ticks, stopping):
             evidence = {"pid": os.getpid(), "boot_session": boot, "observed_tick": ticks(),
                         "evaluated_at": evaluated, **result}
             publish_dispatch_status(directory, require_writer, evidence)
-            if result != previous:
+            # Keep current samples in status without logging each new reading.
+            comparable = {**result, "scheduling": {field: value for field, value in scheduling.items()
+                                                   if field != "capacity"}}
+            if comparable != previous:
                 print(json.dumps({"evaluated_at": evaluated, **result}, sort_keys=True), flush=True)
-                previous = result
+                previous = comparable
             if not stopping():
                 time.sleep(DISPATCH_POLL_SECONDS)
 

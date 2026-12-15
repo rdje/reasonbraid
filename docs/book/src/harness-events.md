@@ -1244,7 +1244,9 @@ and native state still permit it. The supervisor settles the receipt and
 yields its temporary owner, leaving the conversation available to the
 terminal again. A competing live owner leaves mail queued. The supervisor
 can retry after that owner exits. A paused or expired grant or a retained
-native hold keeps the arrival queued.
+native hold keeps the arrival queued. When the saved working directory
+is the Git worktree root, the launch uses the exact root path expected by
+the native pairing plugin.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py
@@ -1317,9 +1319,10 @@ available. The same peers can exchange fresh mail after the restart.
 python3 -B scripts/project_env.py cargo build --workspace --bins --locked
 make test-multi-peer
 make test-multi-peer-native
+make test-multi-peer-dsh
 ```
 
-Both targets need PostgreSQL 16 and `jq`. On Linux, set
+The targets need PostgreSQL 16 and `jq`. On Linux, set
 `PG_BIN="$(pg_config --bindir)"` in the environment. The first target runs in
 the PostgreSQL CI job. The native target uses stock Codex and Claude Code
 from `PATH` with local fixture model responses. It checks that each
@@ -1329,16 +1332,22 @@ during stream recovery and the acknowledgement retry. A repeated hint
 for one message produces a single settled wake.
 The retained restart adds one Codex wake and two Claude Code wakes.
 
+The DSH target runs stock `dsh` from `PATH` with a fixture model. A saved
+conversation enrolled from the worktree root settles three automatic
+wakes and can return to its original ACP terminal. Its listener remains
+enrolled through the retained restart.
+
 An authenticated local run can also exercise GPT-6 Luna at medium effort and
-DeepSeek Flash through Pi. The run sends synthetic prompts and messages
+DeepSeek Flash through Pi and DSH. The run sends synthetic prompts and messages
 using the local Codex login and `DEEPSEEK_API_KEY`. The Codex fixture
 disables shell execution and code mode. The test driver reads and
-acknowledges mail. With
+acknowledges mail. The DSH fixture uses a private profile with agent tool
+execution, session-log upload, and telemetry disabled. With
 `--claude-wake`, Claude Code continues to use a local model fixture.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py \
-  --live-codex --claude-wake --live-pi --faults --restart
+  --live-codex --claude-wake --live-pi --live-dsh --faults --restart
 ```
 
 The test cleans up its own listeners, server and database and leaves

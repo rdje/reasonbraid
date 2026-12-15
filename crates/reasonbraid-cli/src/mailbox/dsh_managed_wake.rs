@@ -495,7 +495,13 @@ impl Supervisor {
         let root = mailbox_workspace_root()?;
         validate_home(&root, &setup.dsh_home)?;
         read_mailbox_host_profile(&setup.patch)?;
-        let cwd = root.join(&setup.workspace);
+        // Joining an empty path adds a trailing slash. The native pairing
+        // compares this binding with its resolved worktree path as a string.
+        let cwd = if setup.workspace.as_os_str().is_empty() {
+            root.clone()
+        } else {
+            root.join(&setup.workspace)
+        };
         let root_device = root
             .metadata()
             .map_err(|error| {

@@ -257,8 +257,10 @@ qualify the later code.
   queued mail, and durable acknowledgements.
   The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
-  on `PATH` and uses fixture model responses. Both targets require `jq` and the
-  same PostgreSQL tool selection as the development launcher.
+  on `PATH` and uses fixture model responses. `make test-multi-peer-dsh`
+  exercises the stock DSH worktree-root wake path with another fixture
+  model. These targets require `jq` and the same PostgreSQL tool selection
+  as the development launcher.
 - `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
   — exact private server-library send/quota/ACK composition control in an owned
   cluster, also registered in the default full PG bank. Its tracked wrapper

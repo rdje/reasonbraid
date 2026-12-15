@@ -35,6 +35,9 @@ from probe_codex_mailbox_wake import (
     timestamp,
 )
 from probe_codex_terminal_lifecycle import seed
+from probe_dsh_mailbox_arrival import settled_dsh_receipt
+from probe_dsh_mailbox_pairing import PAIRING as DSH_PAIRING
+from probe_dsh_mailbox_wake import acp
 from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
 from probe_multi_peer_mailbox_link import relay
 from probe_pi_listener_exit import wait_for
@@ -474,6 +477,116 @@ def configure_live_pi(peer, sender):
     return settlement
 
 
+def watch_worktree(peer, env):
+    env = {**env, "PATH": f"{RB.parent}{os.pathsep}{env['PATH']}"}
+    command = ["python3", "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+               "--worktree", "--saved-state-dir", str(peer.state.relative_to(peer.workspace))]
+    return local_supervisor(command, peer.workspace, env, peer.home / "host-supervisor.log")
+
+
+@contextmanager
+def dsh_session(peer, sender, *, fixture=None):
+    dsh = shutil.which("dsh")
+    require(dsh, "Install DSH to run the stock native wake fixture")
+    runtime = peer.state.parent / "dsh"
+    runtime.mkdir(mode=0o700)
+    home = runtime / "profile"
+    env = {"PATH": os.environ["PATH"], "DSH_TELEMETRY_MODE": "DISABLED",
+           "NO_PROXY": "localhost,127.0.0.1", "REASONBRAID_CLI_STATE": peer.env["REASONBRAID_CLI_STATE"]}
+    if fixture is None:
+        key = os.environ.get("DEEPSEEK_API_KEY")
+        require(key, "The live DSH test requires DeepSeek credentials")
+        env["DEEPSEEK_API_KEY"] = key
+    else:
+        port, requests, _, _ = fixture
+        env.update(DEEPSEEK_API_KEY="reasonbraid-synthetic-fixture", DEEPSEEK_BASE_URL=f"http://127.0.0.1:{port}")
+    for variable, directory in (("DSH_HOME", "profile"), ("DSH_AGENTS_HOME", "agents"), ("TMPDIR", "tmp"),
+                                ("XDG_CACHE_HOME", "cache"), ("XDG_CONFIG_HOME", "config"),
+                                ("XDG_STATE_HOME", "state"), ("XDG_DATA_HOME", "data")):
+        path = runtime / directory
+        path.mkdir(mode=0o700)
+        env[variable] = str(path)
+
+    guard = runtime / "deny-tools.mjs"
+    guard.write_text(
+        'export const inject = ["tools"];\n'
+        'export function apply(ctx) {\n'
+        '    const reason = "The external test driver handles all mailbox actions.";\n'
+        '    ctx.on("tools/pre-execute", async () => ({kind: "deny", reason}));\n'
+        '    ctx.tools.guard(() => reason);\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    terminal_patch = runtime / "terminal.patch.yml"
+    terminal_patch.write_text(
+        '- id: agent-default-model\n  config: {provider: deepseek-official, model: deepseek-flash}\n'
+        '- id: agent-instructions\n  disabled: true\n'
+        '- id: session-log-deepseek\n  config: {enabled: false}\n'
+        '- id: system-prompt\n  config: {personaPrefix: "This is a synthetic wake test. Reply with exactly '
+        'MAILBOX_FIXTURE_READY to each prompt. The external test driver handles all mailbox actions."}\n'
+        f'- insert:\n    - id: rb-fixture-deny-tools\n      name: {json.dumps(guard.as_uri())}\n',
+        encoding="utf-8",
+    )
+    scope = {"cwd": str(peer.workspace), "mcpServers": []}
+    with acp(dsh, peer.home, env, terminal_patch, "dsh-original") as native:
+        identity = native.call("session/new", scope)["sessionId"]
+        native.session = identity
+        prompt = native.prompt("Initial ordinary prompt")
+        if fixture is not None:
+            provider_request(requests, "ordinary")
+        native.completed(prompt)
+        require(native.assistant_updates > 0, "The ordinary stock DSH model turn produced no reply")
+        native.call("session/close", {"sessionId": identity})
+
+    grant = runtime / "wake.json"
+    write_private(grant, {"role": peer.name, "session": identity, "senders": [sender.role_id],
+                          "kinds": ["question"], "since": timestamp(-60), "expiresAt": timestamp(300)})
+    grant_path = str(grant.relative_to(peer.workspace))
+    recovery_patch = runtime / "recovery.patch.yml"
+    pairing = {"role": peer.name, "session": identity, "workspace": ".", "grant": grant_path,
+               "managedRecovery": True}
+    recovery_patch.write_text(
+        terminal_patch.read_text(encoding="utf-8")
+        + f'    - id: rb-dsh-host-recovery\n      name: {json.dumps(DSH_PAIRING.as_uri())}\n'
+          f'      config: {json.dumps(pairing)}\n',
+        encoding="utf-8",
+    )
+    profile = runtime / "wake-profile.json"
+    write_private(profile, {"server": peer.origin, "tenant_id": peer.tenant_id, "role": peer.name,
+                            "session": identity, "dsh_home": str(home.relative_to(peer.workspace)),
+                            "patch": str(recovery_patch.relative_to(peer.workspace)), "grant": grant_path})
+    peer.mailbox("listener", "save-wake-profile", "--as", peer.name, "--harness", "dsh",
+                 "--profile", str(profile.relative_to(peer.workspace)))
+    bin_dir = runtime / "bin"
+    bin_dir.mkdir(mode=0o700)
+    launcher = bin_dir / "dsh"
+    launch_log = shlex.quote(str(peer.home / "dsh-recovery.log"))
+    launcher.write_text(f'#!/bin/sh\nexec {shlex.quote(dsh)} "$@" 2>>{launch_log}\n', encoding="utf-8")
+    launcher.chmod(0o700)
+
+    def settlement(message_id):
+        if fixture is not None:
+            provider_request(requests, "wake")
+        wait_for(lambda: settled_dsh_receipt(peer.state, message_id), "the exact DSH wake receipt", timeout=40)
+        if fixture is not None:
+            no_request_during_recheck(requests)
+
+    recovery_env = {**env, "PATH": f"{bin_dir}{os.pathsep}{env['PATH']}"}
+    with watch_worktree(peer, recovery_env):
+        wait_for(lambda: peer.status().get("dsh_wake", {}).get("state") == "configured",
+                 "the host to recover the exact DSH wake profile")
+        yield settlement
+        with acp(dsh, peer.home, env, terminal_patch, "dsh-returned") as native:
+            native.session = identity
+
+            def resumed():
+                request = native.send("session/resume", {**scope, "sessionId": identity})
+                return "result" in native.response(request)
+
+            wait_for(resumed, "the original DSH conversation to return to its ordinary terminal")
+            native.call("session/close", {"sessionId": identity})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -481,6 +594,9 @@ def main():
     mode.add_argument("--live-codex", action="store_true", help="exercise repeated wakes with GPT-6 Luna at medium effort")
     parser.add_argument("--claude-wake", action="store_true", help="exercise repeated stock Claude wakes with a fixture model")
     parser.add_argument("--live-pi", action="store_true", help="exercise live wakes with stock Pi and DeepSeek Flash")
+    dsh_mode = parser.add_mutually_exclusive_group()
+    dsh_mode.add_argument("--dsh-wake", action="store_true", help="exercise repeated stock DSH wakes with a fixture model")
+    dsh_mode.add_argument("--live-dsh", action="store_true", help="exercise live wakes with stock DSH and DeepSeek Flash")
     parser.add_argument("--faults", action="store_true", help="interrupt and replay one peer's stream and lose an ACK reply")
     parser.add_argument("--restart", action="store_true", help="restart the server and PostgreSQL while mail is queued")
     args = parser.parse_args()
@@ -498,40 +614,42 @@ def main():
         first = Peer(work, "trial-codex", first_link)
         second = Peer(work, "trial-claude", onboarding)
         peers = [first, second]
+        wakes = {}
+        recovered = set()
         pi = None
         if args.live_pi:
             pi = Peer(work, "trial-pi", onboarding)
             peers.append(pi)
-            pi_wake = configure_live_pi(pi, second)
-            host_env = {**pi.env, "PATH": f"{RB.parent}{os.pathsep}{pi.env['PATH']}"}
-            command = ["python3", "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
-                       "--worktree", "--saved-state-dir", str(pi.state.relative_to(pi.workspace))]
-            sessions.enter_context(local_supervisor(command, pi.workspace, host_env, pi.home / "pi-supervisor.log"))
-        codex_wake = None
+            wakes[pi] = configure_live_pi(pi, second)
+            sessions.enter_context(watch_worktree(pi, pi.env))
+            recovered.add(pi)
+        if args.dsh_wake or args.live_dsh:
+            dsh = Peer(work, "trial-dsh", onboarding)
+            fixture = sessions.enter_context(claude_provider()) if args.dsh_wake else None
+            wakes[dsh] = sessions.enter_context(dsh_session(dsh, peers[-1], fixture=fixture))
+            peers.append(dsh)
+            recovered.add(dsh)
         if args.codex_wake or args.live_codex:
-            codex_wake = sessions.enter_context(codex_session(first, peers[-1], live=args.live_codex))
+            wakes[first] = sessions.enter_context(codex_session(first, peers[-1], live=args.live_codex))
         registrations = []
         for peer in peers:
             listeners.callback(peer.stop)
-            if peer is not pi:
+            if peer not in recovered:
                 peer.mailbox("listener", "start", "--as", peer.name)
             registrations.append(wait_for(peer.ready, f"the {peer.name} fixture listener to become ready"))
         if pi is not None:
             wait_for(lambda: pi.status().get("pi_wake", {}).get("retained_phase") == "closed_idle",
                      "the host to recover the exact Pi wake profile")
         with ExitStack() as native:
-            claude_wake = None
             if args.claude_wake:
-                claude_wake = native.enter_context(claude_session(second, first, expected_wakes=claude_count))
-            for _ in range(3 if codex_wake or claude_wake or pi is not None else 1):
-                exchange_message(first, second, before_read=claude_wake)
-                if pi is not None:
-                    exchange_message(second, pi, before_read=pi_wake)
-                exchange_message(peers[-1], first, before_read=codex_wake)
+                wakes[second] = native.enter_context(claude_session(second, first, expected_wakes=claude_count))
+            for _ in range(3 if wakes else 1):
+                for sender, receiver in zip(peers, peers[1:] + [first]):
+                    exchange_message(sender, receiver, before_read=wakes.get(receiver))
             if args.faults:
-                exercise_link_faults(first, second, peers[-1], link, registrations, codex_wake, claude_wake)
+                exercise_link_faults(first, second, peers[-1], link, registrations, wakes.get(first), wakes.get(second))
             if args.restart:
-                exercise_retained_restart(service, peers, link, registrations, codex_wake, claude_wake)
+                exercise_retained_restart(service, peers, link, registrations, wakes.get(first), wakes.get(second))
         require([peer.ready() for peer in peers] == registrations, "A managed listener changed during the round trips")
     print(f"{len(peers)} independent test worktrees exchanged and acknowledged exact mail on the real loopback server.")
     if args.faults:
@@ -544,6 +662,9 @@ def main():
         print(f"The same stock Claude Code conversation settled {claude_count} distinct automatic wakes.")
     if args.live_pi:
         print("The same saved Pi session settled three DeepSeek Flash wakes and returned to ordinary closure.")
+    if args.dsh_wake or args.live_dsh:
+        provider = "DeepSeek Flash" if args.live_dsh else "fixture-model"
+        print(f"The same saved DSH conversation settled three {provider} wakes and returned to its ordinary terminal.")
 
 
 if __name__ == "__main__":

@@ -53138,13 +53138,57 @@ silently promoted.
                 original conversation. Keep credentials outside Git and
                 continue the independent test work while access is pending.
             - ID: `PEER-COLLAB.7.2.14.10.7.4`
-              Status: `pending` — add the independently enrolled stock DSH peer.
-              Owner: engineering, after the fault bank.
+              Status: `done` — repaired the worktree-root binding and verified the independently enrolled stock DSH peer.
+              Owner: engineering, REASONBRAID-REPAIR-2458 after clean `f1be21e44`.
               Acceptance: link an isolated DSH saved conversation to the
                 same genuine PostgreSQL server and verify three exact
                 mail arrivals and automatic wakes. Use stock DSH with
                 DeepSeek Flash for an authenticated run. Record this
                 separately from the prior fixture coordinator/wake bank.
+              Setup finding: stock DSH 0.2.2-rc.5 treats profile subcommand
+                help as a boot. A discovery command without a fixture
+                home attempted to write the default profile and was
+                refused by the sandbox. Supply the private `DSH_HOME`
+                even for profile probes. Disable session-log upload and
+                telemetry and deny agent tools in the synthetic live test.
+              Defect: a DSH session enrolled at the Git worktree root
+                never woke even while the worker received the arrival and
+                reported that DSH started. The isolated native log reported
+                "The DSH overlay does not match the enrolled supervisor
+                binding." The root-relative work directory is empty.
+                Rust's join adds a trailing slash to the root and its
+                path comparison ignores it, while the DSH pairing plugin
+                compares the resolved worktree path as an exact string.
+                Own the root-worktree binding repair in this leaf and
+                verify it against the real loopback server and stock DSH.
+              Result: the repaired launcher preserves the exact Git
+                worktree root. The DSH fixture target and the live run
+                each settled three native wakes in one saved
+                conversation. The four-peer ring acknowledged twenty
+                exact messages across one-sided outages, replay and a
+                retained restart. The DSH event log recorded
+                `deepseek-official/deepseek-v4-flash`, one ordinary
+                turn, three distinct wake turns, and no agent tool calls
+                or session-log upload acceptance.
+            - ID: `PEER-COLLAB.7.2.14.10.7.5`
+              Status: `pending` — report and recover an inactive DSH wake plugin.
+              Owner: engineering, immediately after the root-worktree
+                DSH binding fix.
+              Reproduction: when the stock recovery profile failed the
+                pairing plugin's exact binding check, the managed DSH ACP
+                process stayed up without a mailbox follower or wake.
+                Listener status retained `process_started` for the
+                entire observer window. The fixture's private stderr
+                captured the plugin activation refusal. The root path
+                trigger is owned by `PEER-COLLAB.7.2.14.10.7.4`.
+              Impact: configuration or native plugin failure can leave an
+                apparently running recovery process with unread eligible
+                mail and no progress.
+              Acceptance: verify actual DSH pairing readiness independently
+                of process spawn. An inactive or unpaired plugin must have
+                a bounded, actionable status and permit recovery after
+                correction without losing the exact original message or
+                displacing a valid native owner.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -61085,7 +61129,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1live-dsh | `PEER-COLLAB.7.2.14.10.7.4` | `pending` | Link stock DSH and authenticated DeepSeek Flash to the same real-server suite. |
+| 1dsh-wake-readiness | `PEER-COLLAB.7.2.14.10.7.5` | `pending` | Report a DSH process that starts without an active pairing plugin and recover pending mail after correction. |
+| 1live-dsh | `PEER-COLLAB.7.2.14.10.7.4` | `done` | Fixed the worktree-root binding and verified three stock DSH wakes in the four-peer real-server ring. |
 | 1live-peer-restart | `PEER-COLLAB.7.2.14.10.7.2.2` | `done` | Verified original subscriptions, queued mail, and acknowledgement replay through the retained restart. |
 | 1live-peer-faults | `PEER-COLLAB.7.2.14.10.7.2.1` | `done` | Verified two outages, replay and lost acknowledgement in both maintained targets and the authenticated mixed-model run. |
 | 1live-peer-messaging | `PEER-COLLAB.7.2.14.10.7.1` | `done` | Added two maintained targets and exercised nine exact deliveries and native wakes across three peers on one isolated server. |
@@ -112016,3 +112061,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-native` passed with seven wakes in each original stock session. The `--live-codex --claude-wake --live-pi --faults --restart` run passed with seventeen exact deliveries and acknowledgements, seven Codex wakes, seven stock Claude Code fixture wakes, and three Pi wakes. The authenticated Codex rollout contained seven distinct wake turn completions plus its ordinary baseline and zero tool calls.
 - [x] **LOCKSTEP** — Add the retained restart scenario and authenticated recipe to the mdBook and CI guide. Continue with the stock DSH and DeepSeek Flash peer, with authenticated Sonnet 5.5 tracked separately.
 - Commit: REASONBRAID-REPAIR-2457 (leaf PEER-COLLAB.7.2.14.10.7.2.2).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.4
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2458 | Fix DSH worktree-root wake binding and verify the four-peer mailbox ring
+- Behavior: The managed launcher sends the exact physical worktree-root path to the DSH pairing plugin. `make test-multi-peer-dsh` verifies an independent worktree-root enrollment, repeated automatic wakes, and an ordinary terminal that can reopen the same saved conversation after recovery. The opt-in suite can run that peer with authenticated DeepSeek Flash alongside Codex, Claude Code and Pi.
+- Limits: Ran with stock DSH 0.2.2-rc.5, the checkout CLI and a private real server and PostgreSQL. Credential-free DSH uses a fixture model. The authenticated run used GPT-6 Luna at medium effort and DeepSeek Flash for Pi and DSH. Claude Code retained fixture responses. Native DSH activation health when a plugin fails is separately owned by `PEER-COLLAB.7.2.14.10.7.5`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Before the fix, managed DSH received a binding with a trailing slash when the saved relative workspace was empty. The running stock native process rejected the binding when its resolved worktree path had no slash. Its private log captured the refusal, and a Rust path check reproduced the trailing slash. The CLI now preserves the exact root when the workspace is empty and retains the existing subdirectory path checks.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo fmt --all -- --check` and the one-job `cargo build --locked -j 1 -p reasonbraid-cli --bin rb` passed. `make test-multi-peer-dsh` and the authenticated root-worktree DSH fault and restart trial each passed. Both settled three exact wakes in the same conversation and allowed a subsequent ordinary ACP terminal to reopen it.
+- [x] **NO REGRESSION** — `make test-multi-peer`, `make test-multi-peer-native` and the prior DSH `--retained-wake` probe passed. The private four-peer `--live-codex --claude-wake --live-pi --live-dsh --faults --restart` run passed twenty exact deliveries and acknowledgements, with seven Codex wakes, seven Claude Code fixture wakes, and three each in Pi and DSH. The DSH native log confirmed `deepseek-official/deepseek-v4-flash`, one ordinary turn and three distinct wake turns.
+- [x] **LOCKSTEP** — Document DSH worktree-root pairing and the three maintained targets in the mdBook and CI guide. Continue with observable DSH plugin readiness. Keep the shared service stopped.
+- Commit: REASONBRAID-REPAIR-2458 (leaf PEER-COLLAB.7.2.14.10.7.4).

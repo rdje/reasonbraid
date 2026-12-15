@@ -51454,12 +51454,18 @@ silently promoted.
                     departure before releasing the binding. The exact
                     interrupted receipt and both queued messages remained.
                 - ID: `PEER-COLLAB.4.6.2.7.6.10.2.3`
-                  Status: `pending` — qualify DSH ACP owned descendants during cancellation.
-                  Owner: engineering, after `.4.6.2.7.6.10.2.2`.
-                  Acceptance: stop the selected instance with DSH ACP
+                  Status: `done` — verify DSH ACP group retirement during startup and active wake.
+                  Owner: engineering, REASONBRAID-REPAIR-2483 after clean `61ef5be80`.
+                  Acceptance: stop the selected worker with DSH ACP
                     initialization or a native wake in flight. Confirm
                     owned descendant departure and a usable independent
-                    session outside the selected instance.
+                    native session. Full launcher composition remains in
+                    `.4.6.2.7.6.10.2.4`.
+                  Result: both the startup stall and the stock in-flight
+                    wake reproduced a live descendant after worker exit.
+                    Both controls now verify its departure. Queued mail,
+                    the active wake receipt and separate ACP work were
+                    preserved.
                 - ID: `PEER-COLLAB.4.6.2.7.6.10.2.4`
                   Status: `pending` — compose managed helper shutdown with the full automatic launcher.
                   Owner: engineering, after the three native helper slices.
@@ -61776,6 +61782,7 @@ silently promoted.
 | 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `active` | Qualify in-flight Kimi, DSH and Pi helpers and preserve independent native owners. |
 | 1instance-kimi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.1` | `done` | Verified that worker cancellation reaps the temporary Kimi group and retains the exact pending receipt. |
 | 1instance-pi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.2` | `done` | Verified the stock Pi group exits on worker stop and preserves the exact pending receipt. |
+| 1instance-dsh-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.3` | `done` | Verified DSH descendant retirement during startup and an active wake. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -113030,3 +113037,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same stock probe passed `--retained-repeat`, `--rapid-exit`, `--unclaimed-owner` and `--interrupted-owner`. One saved conversation resolved two wakes across ordinary closes. A fast exit retained its exact owner evidence, an unclaimed native startup was reaped without losing mailbox readiness, and an abrupt native exit preserved the pending arrival after refusing a contender. Workspace formatting and diff checks passed.
 - [x] **LOCKSTEP** — Update the mdBook's Pi owned-child and stop examples for group retirement and pending receipt behavior. Proceed with DSH ACP cancellation.
 - Commit: REASONBRAID-REPAIR-2482 (leaf PEER-COLLAB.4.6.2.7.6.10.2.2).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.10.2.3
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2483 | Reap the DSH ACP recovery group during startup and an active wake
+- Behavior: The managed DSH worker keeps an exact recovery group through startup, wake, normal exit and cancellation. Stopping closes its ACP input and waits for group departure. The receipt for an unanswered native wake remains pending under the original message. Independently started ACP clients have separate process ownership.
+- Limits: The startup stall uses a controlled child, and the active wake uses stock DSH with a fixture model response. Full automatic-instance composition remains in `.4.6.2.7.6.10.2.4`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Both shutdown controls failed before the repair because a descendant remained alive after the worker retired. The worker closed the ACP input and reaped the direct process. Its ownership ended at that PID.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --stopped-startup` and the same command with `--stopped-wake` passed. Both verified the exact worker-owned process and its descendant had departed while the other ACP session completed another ordinary turn. The original message remained queued in both cases. The submitted wake kept its exact pending receipt.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --retained-wake` settled two stock wakes on the same enrollment and returned the original conversation. Reusing the shared descendant fixture also passed `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker` with the original pending receipt and both queued messages.
+- [x] **LOCKSTEP** — Update the mdBook's DSH ownership and shutdown examples. Proceed to the two-instance controls using the actual launcher.
+- Commit: REASONBRAID-REPAIR-2483 (leaf PEER-COLLAB.4.6.2.7.6.10.2.3).

@@ -127,7 +127,7 @@ def latest_user_input(messages):
 
 
 @contextmanager
-def provider_fixture(*, resumed_history=None, approval_call=None, error_after_denial=False):
+def provider_fixture(*, resumed_history=None, approval_call=None, error_after_denial=False, hold_wake=False):
     requests = Queue()
     resume_busy = Event()
     resume_interrupted = Event()
@@ -175,6 +175,8 @@ def provider_fixture(*, resumed_history=None, approval_call=None, error_after_de
             ):
                 resumed_history.set()
             wait = {"busy": resume_busy, "interrupt": resume_interrupted}.get(label)
+            if label == "wake" and hold_wake:
+                wait = resume_busy
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()

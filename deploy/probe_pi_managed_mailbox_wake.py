@@ -3,7 +3,6 @@
 
 import argparse
 from contextlib import ExitStack
-import fcntl
 from hashlib import sha256
 import json
 import os
@@ -21,6 +20,7 @@ from uuid import uuid4
 from probe_codex_mailbox_wake import ROOT, WAKE, local_directory, mailbox_fixture, require, timestamp
 from probe_coordinator_grant_wake import CoordinatorExchange
 from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
+from probe_owned_descendant import descendant_is_live, launch_descendant
 from probe_pi_listener_exit import wait_for, write_json
 
 
@@ -219,20 +219,10 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
         commands.mkdir()
         launcher = commands / "pi"
         capture = shlex.quote(str(launches.with_suffix(".pending")))
-        launch_descendant = ""
-        if mode == "stopped_worker":
-            hold = """
-import fcntl, pathlib, sys, time
-with pathlib.Path(sys.argv[1]).open('x+') as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX)
-    print('ready', file=lock, flush=True)
-    time.sleep(20)
-"""
-            command = shlex.join([sys.executable, "-B", "-c", hold, str(descendant)])
-            launch_descendant = f"{command} </dev/null >/dev/null 2>&1 &\n"
+        sidecar = launch_descendant(descendant) if mode == "stopped_worker" else ""
         launcher.write_text(f'#!/bin/sh\nprintf "%s\\n" "$$" "$@" > {capture}\n'
                             f'mv {capture} {shlex.quote(str(launches))}\n'
-                            f'{launch_descendant}'
+                            f'{sidecar}'
                             f'exec {shlex.quote(pi)} "$@"\n', encoding="utf-8")
         launcher.chmod(0o700)
         env["PATH"] = f'{commands}{os.pathsep}{env["PATH"]}'
@@ -382,25 +372,17 @@ with pathlib.Path(sys.argv[1]).open('x+') as lock:
         if mode == "stopped_worker":
             pid, _ = fixture_child(launches, original["owner"], source)
 
-            def descendant_departed():
-                with descendant.open("r+") as held:
-                    try:
-                        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    except BlockingIOError:
-                        return False
-                    return True
-
-            wait_for(lambda: descendant.is_file() and descendant.read_text().strip() == "ready",
+            wait_for(lambda: descendant_is_live(descendant),
                      "the stock Pi recovery's deliberately live descendant")
-            require(not descendant_departed(), "The fixture descendant departed before shutdown")
             provider.disconnect_expected.set()
             stopped = json.loads(cli("listener", "stop", "--as", ROLE))
             require(stopped["stop_requested"], "The operator stop did not target the active mailbox worker")
             wait_for(listener_stopped, "explicit mailbox worker and supervisor cleanup")
             wait_for(lambda: not native_process(pid), "the worker reaping its Pi child before shutdown")
-            retired_with_worker = descendant_departed()
+            retired_with_worker = not descendant_is_live(descendant)
             if not retired_with_worker:
-                wait_for(descendant_departed, "the time-limited test descendant to retire", timeout=22)
+                wait_for(lambda: not descendant_is_live(descendant),
+                         "the time-limited test descendant to retire", timeout=22)
             require(retired_with_worker, "The worker reported shutdown with its Pi descendant still alive")
             later = arrive()
             cli("listener", "reconcile", "--as", ROLE)

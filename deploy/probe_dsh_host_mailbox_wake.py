@@ -7,6 +7,7 @@ from http.cookiejar import CookieJar
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import signal
 import subprocess
@@ -24,19 +25,31 @@ from probe_codex_mailbox_wake import mailbox_fixture, process, send, timestamp
 from probe_coordinator_grant_wake import CoordinatorExchange
 from probe_dsh_desktop_lifecycle import desktop_bundle
 from probe_dsh_desktop_owner_mailbox import probe_desktop_owner
-from probe_dsh_mailbox_arrival import prepare_client, settled_dsh_receipt
+from probe_dsh_mailbox_arrival import dsh_receipt_state, prepare_client, settled_dsh_receipt
 from probe_dsh_mailbox_pairing import PAIRING, ROLE
 from probe_dsh_mailbox_wake import (
     APPROVAL_CALL, AcpControl, acp, approval_policy, dsh_environment, request_approval,
 )
 from probe_mailbox_host_supervisor import local_supervisor
 from probe_native_capacity_gate import pause_at_idle
+from probe_owned_descendant import descendant_is_live, launch_descendant
 
 
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
           owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False,
-          interruption=None, web_interruption=False, desktop_interruption=False, exchange=None):
+          interruption=None, web_interruption=False, desktop_interruption=False, exchange=None,
+          stop_phase=None):
     launcher = prepare_client(work, rb, env, mailbox, role)
+    descendant = work / "dsh-descendant.lock"
+    launched_pid = work / "dsh-recovery.pid"
+    if stop_phase is not None:
+        launch = "exec sleep 20" if stop_phase == "startup" else f'exec {shlex.quote(binary)} "$@"'
+        native_launcher = launcher.with_name("dsh")
+        native_launcher.write_text(
+            f'#!/bin/sh\nprintf "%s\\n" "$$" > {shlex.quote(str(launched_pid))}\n'
+            + launch_descendant(descendant) + launch + "\n", encoding="utf-8",
+        )
+        native_launcher.chmod(0o700)
     workspace = work / "workspace"
     scope = {"cwd": str(workspace), "mcpServers": []}
     terminal_patch = approval_policy(work)
@@ -167,6 +180,45 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
         wait_for(resume, "the host to yield native ownership to the ordinary terminal")
 
     with listener() as listener_child:
+        if stop_phase is not None:
+            with acp(binary, work, env, terminal_patch, "independent") as native:
+                native.session = native.call("session/new", scope)["sessionId"]
+                require(native.session != identity, "The unrelated DSH session reused the recovery identity")
+                write_private(grant_path, grant)
+                message_id = arrive()
+                if stop_phase == "wake":
+                    provider_request(requests, "wake")
+                    require(history.is_set(), "The managed DSH wake lost its original conversation")
+                else:
+                    wait_for(lambda: status()["dsh_wake"].get("launcher", {}).get("state") == "process_started",
+                             "ACP startup to reach the worker-owned process")
+                wait_for(lambda: descendant_is_live(descendant), "the DSH recovery's live descendant")
+                pid = int(launched_pid.read_text())
+                expected_parent = str(status()["owner"]["worker"]["pid"])
+                process = ["ps", "-p", str(pid), "-o", "ppid=", "-o", "lstart="]
+                original = subprocess.check_output(process, text=True, timeout=3).strip()
+                require(original.split()[0] == expected_parent, "The observed DSH process belonged to another owner")
+                _, receipt = dsh_receipt_state(work / "mailbox")
+                if stop_phase == "wake":
+                    require(receipt["pending"]["message_id"] == message_id,
+                            "The outstanding DSH wake did not reserve the exact arrival")
+                stop()
+                require(subprocess.run(process, text=True, capture_output=True, timeout=3).stdout.strip() != original,
+                        "The selected DSH child survived worker shutdown")
+                retired_with_worker = not descendant_is_live(descendant)
+                if not retired_with_worker:
+                    wait_for(lambda: not descendant_is_live(descendant),
+                             "the time-limited test descendant to retire", timeout=22)
+                require(retired_with_worker, "The worker reported shutdown with its DSH descendant still alive")
+                _, after_stop = dsh_receipt_state(work / "mailbox")
+                require(after_stop == receipt and not settled(message_id), "Shutdown changed the pending DSH delivery")
+                pending = native.prompt("Ordinary recovery")
+                provider_request(requests, "ordinary")
+                native.completed(pending)
+                native.call("session/close", {"sessionId": native.session})
+                inbox = json.loads(cli("--json", mailbox_command="inbox"))["messages"]
+                require([item["message_id"] for item in inbox] == [message_id], "Worker stop lost the queued message")
+            return
         if desktop_app:
             probe_desktop_owner(desktop_app, work, env, dict(config, managedRecovery=False), terminal_patch,
                                 other, cli, arrive, requests, terminal_interruption=desktop_interruption)
@@ -758,6 +810,10 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--enrolled", action="store_true", help="let host enrollment start the native supervisor")
     modes.add_argument("--retained-wake", action="store_true", help="verify recurring stock wakes after host recovery")
+    modes.add_argument("--stopped-startup", dest="stop_phase", action="store_const", const="startup",
+                       help="verify cancellation of a stalled ACP initialization")
+    modes.add_argument("--stopped-wake", dest="stop_phase", action="store_const", const="wake",
+                       help="verify worker shutdown during a stock DSH model turn")
     modes.add_argument("--coordinator-wake", action="store_true", help="verify native wake from a real coordinator grant")
     modes.add_argument("--owner-lifecycle", action="store_true", help="exercise adopted ACP close and return")
     modes.add_argument("--owner-interruption", action="store_true", help="inspect a paired ACP prompt failure and cancellation")
@@ -771,7 +827,7 @@ def main():
     app_path = args.desktop_app or args.desktop_interruption
     desktop_app = desktop_bundle(app_path) if app_path else None
     owner_lifecycle = args.owner_lifecycle or args.owner_interruption
-    enrolled = args.enrolled or owner_lifecycle
+    enrolled = args.enrolled or owner_lifecycle or args.stop_phase is not None
     retained = args.retained_wake or args.coordinator_wake
     rb = (ROOT / args.rb).resolve(strict=True)
     require(rb.is_relative_to(ROOT) and os.access(rb, os.X_OK), "Use a checkout rb executable")
@@ -782,7 +838,8 @@ def main():
     exchange = CoordinatorExchange(role, sender, tenant) if args.coordinator_wake else None
     history = Event()
     with (TemporaryDirectory(prefix="dl-" if desktop_app else "run-", dir=parent) as scratch,
-          provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL) as (port, requests, release_busy, _),
+          provider_fixture(resumed_history=history, approval_call=APPROVAL_CALL,
+                           hold_wake=args.stop_phase == "wake") as (port, requests, release_busy, _),
           mailbox_fixture(role, sender, enrollment=(ROLE, tenant) if enrolled or retained else None,
                           on_request=exchange.handle if exchange is not None else None) as (mailbox, arrive, _)):
         work = Path(scratch)
@@ -790,7 +847,10 @@ def main():
               requests, history, arrive, enrolled, owner_lifecycle, args.frontend_binding,
               args.web_owner_lifecycle or args.web_interruption, desktop_app, retained=retained,
               interruption=release_busy if args.owner_interruption else None, web_interruption=args.web_interruption,
-              desktop_interruption=args.desktop_interruption is not None, exchange=exchange)
+              desktop_interruption=args.desktop_interruption is not None, exchange=exchange, stop_phase=args.stop_phase)
+    if args.stop_phase:
+        print(f"The DSH worker reaped its process group during {args.stop_phase} and the independent ACP session kept working.")
+        return
     if args.desktop_interruption:
         print("DSH DESKTOP OWNER: the visible paired conversation's exact native refusal survived app exit")
         return

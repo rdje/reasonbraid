@@ -1185,8 +1185,11 @@ active. Install `dsh` on the mailbox listener's `PATH`. The process uses
 the enrolled private home and overlay. The plugin checks the overlay's
 role, session, work directory and grant against the enrollment, then uses
 the listener's CLI, server and canonical role ID. The listener closes the
-ACP connection on stop and keeps its temporary and XDG directories on
-the worktree volume.
+ACP connection on stop and verifies departure of the temporary native
+process group before releasing its ownership. An interrupted wake keeps
+its exact pending receipt. An independently started ACP client has its
+own process ownership. The temporary and XDG directories remain on the
+worktree volume.
 
 `configured` describes the policy. The checkout reports the current
 worker's latest native launch result under `dsh_wake.launcher`. For
@@ -1278,6 +1281,18 @@ hold prevented another native wake.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --enrolled
+```
+
+Two shutdown controls stop the managed worker during a stalled
+initialization and during a stock DSH wake whose model response is held
+open. Both verify departure of the recovery child and its test descendant.
+The queued mail remains available, and during an active wake its exact
+receipt stays pending. The same independent ACP session can complete an
+ordinary turn after each stop.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --stopped-startup
+python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --stopped-wake
 ```
 
 ### Check recurring DSH wake after host recovery

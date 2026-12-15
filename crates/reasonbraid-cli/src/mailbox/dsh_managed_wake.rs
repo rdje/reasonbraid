@@ -4,6 +4,7 @@ use super::{
     claude_wake, codex_wake,
     dsh_acp_owner::{self, native_events},
     kimi_managed_wake, listener_path, mailbox_role_name, pi_managed_wake, role_mailbox,
+    terminal_process::drain_owned_group,
     wake::WakeGrantHold,
     wake_launcher_health::{self, LaunchFailure, LaunchState, Reporter},
     wake_receipt::valid_session_name,
@@ -18,6 +19,7 @@ use crate::{
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
 use reasonbraid_core::{TenantId, UtcTimestamp};
+use rustix::process::Pid;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -393,8 +395,13 @@ async fn confirm_pairing(events: &UnixDatagram, role_id: &str, session: &str) ->
 
 #[derive(Default)]
 pub(super) struct Supervisor {
-    child: Option<Child>,
+    recovery: Option<RecoveryProcess>,
     health: Option<Reporter>,
+}
+
+struct RecoveryProcess {
+    child: Child,
+    group: Pid,
 }
 
 impl Supervisor {
@@ -413,13 +420,13 @@ impl Supervisor {
                 result = inbox.changed() => {
                     if result.is_err() { return; }
                 }
-                _ = tokio::time::sleep(RECHECK), if *inbox.borrow() || self.child.is_some() => (),
+                _ = tokio::time::sleep(RECHECK), if *inbox.borrow() || self.recovery.is_some() => (),
             }
-            if let Some(child) = &mut self.child {
-                match child.try_wait() {
+            if let Some(recovery) = &mut self.recovery {
+                match recovery.child.try_wait() {
                     Ok(None) => continue,
                     Ok(Some(exit)) => {
-                        self.child = None;
+                        self.stop().await;
                         self.report(
                             path,
                             LaunchState::Exited {
@@ -469,11 +476,16 @@ impl Supervisor {
                 let child = command
                     .spawn()
                     .map_err(|error| LaunchFailure::spawn(&error))?;
-                Ok((child, events))
+                let group = child
+                    .id()
+                    .and_then(|id| i32::try_from(id).ok())
+                    .and_then(Pid::from_raw)
+                    .ok_or(LaunchFailure::ProcessObservation)?;
+                Ok((RecoveryProcess { child, group }, events))
             });
         let events = match spawn {
-            Ok((child, events)) => {
-                self.child = Some(child);
+            Ok((recovery, events)) => {
+                self.recovery = Some(recovery);
                 events
             }
             Err(reason) => {
@@ -481,7 +493,11 @@ impl Supervisor {
                 return;
             }
         };
-        let request_written = match self.child.as_mut().and_then(|child| child.stdin.as_mut()) {
+        let request_written = match self
+            .recovery
+            .as_mut()
+            .and_then(|recovery| recovery.child.stdin.as_mut())
+        {
             Some(input) => tokio::time::timeout(RECHECK, input.write_all(INITIALIZE))
                 .await
                 .is_ok_and(|result| result.is_ok()),
@@ -499,7 +515,7 @@ impl Supervisor {
         }
         self.report(path, LaunchState::ProcessStarted);
 
-        let child = self.child.as_mut().expect("started DSH child");
+        let child = &mut self.recovery.as_mut().expect("started DSH child").child;
         let outcome = tokio::select! {
             ready = tokio::time::timeout(
                 PAIRING_TIMEOUT, confirm_pairing(&events, &setup.role_id, &setup.session)
@@ -521,10 +537,8 @@ impl Supervisor {
                 Err(_) => LaunchState::Failed { reason: LaunchFailure::ProcessObservation },
             },
         };
-        match &outcome {
-            LaunchState::PairingReady => {}
-            LaunchState::Exited { .. } => self.child = None,
-            _ => self.stop().await,
+        if !matches!(&outcome, LaunchState::PairingReady) {
+            self.stop().await;
         }
         self.report(path, outcome);
     }
@@ -534,16 +548,12 @@ impl Supervisor {
     }
 
     pub(super) async fn stop(&mut self) {
-        if let Some(mut child) = self.child.take() {
+        if let Some(recovery) = self.recovery.as_mut() {
             // ACP EOF lets the native plugin close its follower and flush its owner.
-            drop(child.stdin.take());
-            if !tokio::time::timeout(SHUTDOWN, child.wait())
-                .await
-                .is_ok_and(|result| result.is_ok())
-            {
-                let _ = child.kill().await;
-            }
+            drop(recovery.child.stdin.take());
+            drain_owned_group(&mut recovery.child, recovery.group, SHUTDOWN).await;
         }
+        self.recovery = None;
     }
 
     fn command(
@@ -627,7 +637,10 @@ impl Supervisor {
             .stdin(Stdio::piped())
             .kill_on_drop(true);
         match connection {
-            Connection::Recovery => command.stdout(Stdio::null()).stderr(Stdio::null()),
+            Connection::Recovery => command
+                .process_group(0)
+                .stdout(Stdio::null())
+                .stderr(Stdio::null()),
             Connection::Frontend => command.stdout(Stdio::piped()).stderr(Stdio::inherit()),
         };
         Ok(command)

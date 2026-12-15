@@ -271,6 +271,11 @@ qualify the later code.
   sample and dispatcher restart. The fixture keeps nonzero swap
   constant and checks every grant against the physical cap, then verifies
   its exact notice, original request acknowledgement and workload release.
+  The same trial queries request status through the peer's saved mailbox.
+  Its relay withholds a committed status reply receipt while another
+  peer withdraws a request and receives a grant for later work. After a
+  dispatcher restart, retry confirms the original snapshot and the
+  peer uses a new query to observe the verified release.
 - `make test-multi-peer-codex-action` runs the authenticated stock Codex
   mailbox action probe. Its private stdio tool adapter delegates reads and
   acknowledgements to the saved role's checkout CLI. The probe verifies

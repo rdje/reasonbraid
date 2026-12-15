@@ -37,6 +37,8 @@ from supervise_mailboxes import resolve_reminder_target, summarize_wake_status, 
 REQUEST_TYPE = "reasonbraid.host.request.v1"
 WITHDRAW_TYPE = "reasonbraid.host.request.withdraw.v1"
 REPLAN_TYPE = "reasonbraid.host.request.replan.v1"
+STATUS_QUERY_TYPE = "reasonbraid.host.request.status.v1"
+STATUS_RESULT_TYPE = "reasonbraid.host.request.status-result.v1"
 REPORT_TYPE = "reasonbraid.host.report.v1"
 CHECK_IN_TYPE = "reasonbraid.host.check-in.v1"
 REQUIRED_FIELDS = {"type", "duration_seconds", "peak_bytes"}
@@ -72,6 +74,13 @@ REQUEST_SESSION_EXITS = """
 CREATE TABLE IF NOT EXISTS mailbox_request_session_exits (
     request_id TEXT PRIMARY KEY NOT NULL REFERENCES mailbox_request_sessions(request_id),
     registration TEXT NOT NULL
+)
+"""
+REQUEST_STATUS_QUERIES = """
+CREATE TABLE IF NOT EXISTS mailbox_request_status_queries (
+    query_message TEXT PRIMARY KEY NOT NULL,
+    request_id TEXT NOT NULL REFERENCES mailbox_requests(request_id),
+    snapshot TEXT NOT NULL
 )
 """
 
@@ -833,13 +842,13 @@ def report_terms(message):
     return identifier(data["grant_id"]), data["action"], message_id(message.get("reply_to"))
 
 
-def withdrawal_source(message):
+def request_reference(message, expected_type, operation):
     body = message.get("body")
     if message.get("kind") != "other" or not isinstance(body, str) or len(body.encode()) > 4096:
-        raise ValueError("Expected a versioned host request withdrawal of kind other.")
+        raise ValueError(f"Expected a versioned host request {operation} of kind other.")
     data = json.loads(body, object_pairs_hook=unique_fields)
-    if not isinstance(data, dict) or data.keys() != {"type", "source_message"} or data["type"] != WITHDRAW_TYPE:
-        raise ValueError("Invalid host request withdrawal.")
+    if not isinstance(data, dict) or data.keys() != {"type", "source_message"} or data["type"] != expected_type:
+        raise ValueError(f"Invalid host request {operation}.")
     return message_id(data["source_message"])
 
 
@@ -859,6 +868,33 @@ def withdraw_bound(db, sender, original, authority, allowed):
         return {"request": describe(row, now), "replayed": True}
     result = cancel(db, row["request_id"], now)
     return {**result, "replayed": row["cancelled_at"] is not None}
+
+
+def status_bound(db, query, sender, original, authority, allowed):
+    row = owned_request(db, sender, original, authority, allowed, operation="status query")
+    request_id = row["request_id"]
+    db.execute(REQUEST_STATUS_QUERIES)
+    saved = db.execute("SELECT request_id, snapshot FROM mailbox_request_status_queries WHERE query_message = ?",
+                       (query,)).fetchone()
+    if saved is not None:
+        if saved["request_id"] != request_id:
+            raise ValueError("The status query already belongs to a different request.")
+        return {"status_response": json.loads(saved["snapshot"]), "replayed": True}
+
+    now = int(time.time())
+    request = describe(row, now)
+    source = request_source(db, row)
+    turn = saved_turn(db)
+    body = {"type": STATUS_RESULT_TYPE, "query_message": query, "source_message": original,
+            "request_id": request_id, "observed_at": now, "state": request["state"],
+            "earliest_at": request["earliest_at"],
+            "protected_since": turn["protected_since"] if turn and turn["request_id"] == request_id else None,
+            "grant_id": request["grant_id"], "grant_notice": source["notice_message_id"],
+            "expected_end": request["expected_end"], "released_at": request["released_at"],
+            "cancelled_at": request["cancelled_at"]}
+    db.execute("INSERT INTO mailbox_request_status_queries VALUES (?, ?, ?)",
+               (query, request_id, json.dumps(body, sort_keys=True)))
+    return {"status_response": body, "replayed": False}
 
 
 def replan_bound(db, wanted, terms, authority, allowed):
@@ -971,7 +1007,7 @@ def coordinator_type(message):
     except (ValueError, RecursionError):
         return None
     offered = data.get("type") if isinstance(data, dict) else None
-    return offered if offered in (REQUEST_TYPE, REPORT_TYPE, WITHDRAW_TYPE, REPLAN_TYPE) else None
+    return offered if offered in (REQUEST_TYPE, REPORT_TYPE, WITHDRAW_TYPE, REPLAN_TYPE, STATUS_QUERY_TYPE) else None
 
 
 def record_inbox_message(state_directory, message, wanted, offered, authority, allowed, recheck, verify,
@@ -979,11 +1015,14 @@ def record_inbox_message(state_directory, message, wanted, offered, authority, a
     request = offered == REQUEST_TYPE
     withdrawal = offered == WITHDRAW_TYPE
     revision = offered == REPLAN_TYPE
+    status_query = offered == STATUS_QUERY_TYPE
     try:
         if request or revision:
             terms = request_terms(message, wanted, allowed, request_type=offered)
         elif withdrawal:
-            terms = withdrawal_source(message)
+            terms = request_reference(message, WITHDRAW_TYPE, "withdrawal")
+        elif status_query:
+            terms = request_reference(message, STATUS_QUERY_TYPE, "status query")
         else:
             terms = report_terms(message)
     except (ValueError, argparse.ArgumentTypeError) as error:
@@ -997,6 +1036,8 @@ def record_inbox_message(state_directory, message, wanted, offered, authority, a
                 result = replan_bound(db, wanted, terms, authority, allowed)
             elif withdrawal:
                 result = withdraw_bound(db, message.get("sender_id"), terms, authority, allowed)
+            elif status_query:
+                result = status_bound(db, wanted, message.get("sender_id"), terms, authority, allowed)
             else:
                 result = apply_report_bound(db, wanted, message.get("sender_id"), terms, authority, allowed)
         except ValueError as error:
@@ -1017,6 +1058,17 @@ def acknowledge_message(executable, authority, wanted, env, remaining):
     except (OSError, subprocess.TimeoutExpired):
         return False
     return result.returncode == 0
+
+
+def deliver_request_status(executable, authority, sender, query, body, env, remaining):
+    if remaining <= 0:
+        return None
+    try:
+        delivery, _ = send_coordinator_message(executable, authority, sender, f"host-request-status-v1-{query}",
+                                               body, env, min(remaining, ACK_TIMEOUT_SECONDS))
+        return delivery
+    except OPERATION_ERRORS:
+        return None
 
 
 def intake_once(args, state_directory, after, verify, *, read_session=None):
@@ -1051,10 +1103,20 @@ def intake_once(args, state_directory, after, verify, *, read_session=None):
                 result["rejected"].append({"message_id": wanted, "reason": str(error)})
                 continue
             recheck()
-            acknowledged = acknowledge_message(executable, authority, wanted, env, deadline - time.monotonic())
+            entry = {"message_id": wanted, "replayed": recorded["replayed"], "acknowledged": False}
+            status_response = recorded.get("status_response")
+            if status_response is not None:
+                delivery = deliver_request_status(executable, authority, message["sender_id"], wanted,
+                                                  status_response, env, deadline - time.monotonic())
+                entry["status_message"] = delivery
+                recheck()
+                if delivery is None:
+                    result["accepted"].append(entry)
+                    continue
+            entry["acknowledged"] = acknowledge_message(executable, authority, wanted, env,
+                                                        deadline - time.monotonic())
             recheck()
-            result["accepted"].append({"message_id": wanted, "replayed": recorded["replayed"],
-                                       "acknowledged": acknowledged})
+            result["accepted"].append(entry)
         return {**result, "next": next_cursor, "page_complete": True}
 
 

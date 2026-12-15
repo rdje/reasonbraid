@@ -356,6 +356,74 @@ class HostCapacityReplanTest(unittest.TestCase):
         self.assertNotIn(withdrawal["message_id"], self.acked)
         self.assertEqual(self.request_state(original), (None, "granted"))
 
+    def test_request_status_delivers_the_first_snapshot_before_acknowledging(self):
+        original = self.request(self.owner, 6 * GIB)
+        self.assertTrue(self.intake(original)["accepted"])
+        self.assertEqual(self.grant(available=6 * GIB)["decision"], "insufficient_headroom")
+        turn, _ = self.request_state(original)
+        terms = {"type": mailbox.STATUS_QUERY_TYPE, "source_message": original["message_id"]}
+        query = self.message(self.owner, terms)
+        delivery = f"msg_{uuid4().hex}"
+        sibling = self.request(self.other, GIB)
+        sent = []
+
+        def send(executable, authority, role, key, body, env, timeout):
+            self.assertEqual(role, self.owner)
+            self.assertGreater(timeout, 0)
+            self.assertLessEqual(timeout, mailbox.ACK_TIMEOUT_SECONDS)
+            with coordinator.queue_database(self.state, change=False) as db:
+                durable = db.execute(
+                    "SELECT snapshot FROM mailbox_request_status_queries WHERE query_message = ?",
+                    (body["query_message"],),
+                ).fetchone()
+                self.assertEqual(json.loads(durable["snapshot"]), body)
+            sent.append((key, body))
+            if len(sent) == 1:
+                raise subprocess.TimeoutExpired(executable, timeout)
+            return (delivery if len(sent) == 2 else f"msg_{uuid4().hex}", len(sent) == 2)
+
+        with patch.object(mailbox, "send_coordinator_message", send):
+            first, independent = self.intake(query, sibling)["accepted"]
+            self.assertEqual(first, {"message_id": query["message_id"], "acknowledged": False,
+                                     "replayed": False, "status_message": None})
+            self.assertTrue(independent["acknowledged"])
+            self.assertNotIn(query["message_id"], self.acked)
+            self.assertEqual(sent[0][1]["protected_since"], turn["protected_since"])
+            self.assertEqual(sent[0][1]["state"], "ready")
+
+            self.assertTrue(self.intake(self.withdraw(self.owner, original))["accepted"][0]["acknowledged"])
+            retry, = self.intake(query)["accepted"]
+            self.assertEqual(retry, {"message_id": query["message_id"], "status_message": delivery,
+                                     "acknowledged": True, "replayed": True})
+            self.assertEqual(sent[0], sent[1])
+
+            fresh = self.message(self.owner, terms)
+            self.assertTrue(self.intake(fresh)["accepted"][0]["acknowledged"])
+            self.assertEqual(sent[2][1]["state"], "cancelled")
+            self.assertIsNone(sent[2][1]["protected_since"])
+            self.assertEqual(sent[2][1]["source_message"], original["message_id"])
+            self.assertEqual(sent[2][1]["query_message"], fresh["message_id"])
+            self.assertNotEqual(sent[0][0], sent[2][0])
+
+    def test_request_status_refuses_a_foreign_request_or_mailbox_binding(self):
+        original = self.request(self.owner, GIB)
+        self.assertTrue(self.intake(original)["accepted"])
+        terms = {"type": mailbox.STATUS_QUERY_TYPE, "source_message": original["message_id"]}
+        cases = [
+            (self.message(self.peer, terms), self.authority),
+            (self.message(self.owner, terms), {**self.authority, "binding": "other-binding"}),
+            (self.message(self.owner, {**terms, "source_message": f"msg_{uuid4().hex}"}), self.authority),
+        ]
+        with patch.object(mailbox, "send_coordinator_message") as send:
+            for query, authority in cases:
+                with self.subTest(query=query["message_id"]):
+                    result = self.intake(query, authority=authority)
+                    self.assertFalse(result["accepted"])
+                    self.assertIn("original requester", result["rejected"][0]["reason"])
+                    self.assertNotIn(query["message_id"], self.acked)
+            send.assert_not_called()
+        self.assertEqual(self.request_state(original), (None, "ready"))
+
     def test_exact_terminal_withdrawal_is_acknowledged_after_release(self):
         original = self.request(self.owner, 2 * GIB)
         self.assertTrue(self.intake(original)["accepted"])

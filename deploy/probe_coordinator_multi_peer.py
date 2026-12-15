@@ -18,6 +18,7 @@ import coordinate_host as host
 import coordinate_host_mailbox as dispatcher
 from guard_startup_diagnostic import Memory
 from probe_multi_peer_mailbox import RB, ROOT, Peer, empty_inbox, local_directory, local_service, require, wait_for
+from probe_multi_peer_mailbox_link import relay
 import run_host_grant as launcher
 
 
@@ -120,8 +121,11 @@ class Trial:
         return json.loads(self.command(self.fixture_command("host", "status")))
 
     def send(self, peer, *, peak=GIB, duration=1200, shared=True):
-        body = json.dumps({"type": dispatcher.REQUEST_TYPE, "peak_bytes": peak,
-                           "duration_seconds": duration, "shared": shared, "pausable": True})
+        return self.post(peer, {"type": dispatcher.REQUEST_TYPE, "peak_bytes": peak,
+                                "duration_seconds": duration, "shared": shared, "pausable": True})
+
+    def post(self, peer, terms):
+        body = json.dumps(terms)
         key = f"capacity-trial-{uuid4().hex}"
         command = ("send", self.role_id, body, "--as", peer.name, "--kind", "other",
                    "--idempotency-key", key, "--json")
@@ -136,6 +140,52 @@ class Trial:
             return any(row["request_id"] == request.id for row in self.snapshot()["queue"])
 
         wait_for(accepted, f"the real coordinator to accept {request.peer.name}'s exact request")
+
+    def sent_receipt(self, message):
+        peer = message.peer
+        sent = json.loads(peer.mailbox("sent", "--as", peer.name, "--json"))
+        row, = (row for row in sent["messages"] if row["message_id"] == message.message_id)
+        return row
+
+    def acknowledged(self, message):
+        wait_for(lambda: self.sent_receipt(message).get("acknowledged_at"),
+                 f"the coordinator to acknowledge {message.message_id}")
+        return self.archive(message)
+
+    def archive(self, message):
+        archived = json.loads(self.rb("read-acknowledged", message.message_id, "--as", self.alias, "--json"))
+        require(archived["message_id"] == message.message_id and archived["body"] == message.body,
+                "The coordinator archive changed the original peer message")
+        return archived
+
+    def query_status(self, request):
+        return self.post(request.peer, {"type": dispatcher.STATUS_QUERY_TYPE, "source_message": request.message_id})
+
+    def receive_status(self, request, query, state):
+        peer = request.peer
+
+        def received():
+            pending = json.loads(peer.mailbox("inbox", "--as", peer.name, "--json"))["messages"]
+            return pending if pending else None
+
+        notice, = wait_for(received, f"the original {peer.name} request status response")
+        body = json.loads(notice["body"])
+        require(notice["sender_id"] == self.role_id and body["type"] == dispatcher.STATUS_RESULT_TYPE
+                and body["query_message"] == query.message_id and body["source_message"] == request.message_id
+                and body["request_id"] == request.id and body["state"] == state,
+                "The peer received a different request snapshot")
+        return notice["message_id"], body
+
+    def finish_status(self, query, notice):
+        self.acknowledged(query)
+        query.peer.mailbox("ack", notice, "--as", query.peer.name)
+        empty_inbox(query.peer)
+
+    def request_status(self, request, state):
+        query = self.query_status(request)
+        notice, body = self.receive_status(request, query, state)
+        self.finish_status(query, notice)
+        return body
 
     @contextmanager
     def watch(self, label):
@@ -228,9 +278,7 @@ class Trial:
                 and len({report["notice_message"] for report in grants}) == len(requests),
                 "The trial reused a grant or notice across requests")
         for request in requests:
-            archived = json.loads(self.rb("read-acknowledged", request.message_id, "--as", self.alias, "--json"))
-            require(archived["message_id"] == request.message_id and archived["body"] == request.body,
-                    "The coordinator did not durably acknowledge the original request")
+            self.archive(request)
         final = self.snapshot()
         require(not final["holders"] and not final["queue"], "The final queue still held a grant or request")
 
@@ -239,7 +287,7 @@ def exercise():
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mc-", dir=local_directory(ROOT, "target")))
     print(f"Isolated recurring grant trial: {work.relative_to(ROOT)}", flush=True)
-    with local_service(work) as service, ExitStack() as listeners:
+    with local_service(work) as service, relay(service.onboarding) as (onboarding, link), ExitStack() as listeners:
         peers = [Peer(work, name, service.onboarding) for name in ("capacity-large", "capacity-first", "capacity-second")]
         large, first, second = peers
         registrations = []
@@ -247,11 +295,25 @@ def exercise():
             listeners.callback(peer.stop)
             peer.mailbox("listener", "start", "--as", peer.name)
             registrations.append(wait_for(peer.ready, f"the {peer.name} fixture listener to become ready"))
-        trial = Trial(work, service.onboarding, peers)
+        trial = Trial(work, onboarding, peers)
         trial.pressure()
         with trial.watch("dispatcher-before-restart") as worker:
             protected = trial.send(large, peak=3 * GIB, shared=False)
             trial.intake(protected)
+            link.hold_send_replies(large.role_id)
+            query = trial.query_status(protected)
+            lost = wait_for(link.lost_receipt, "the relay to withhold the committed request status reply")
+            notice, queued = trial.receive_status(protected, query, "ready")
+            require(notice == lost["message_id"] and queued["grant_id"] is None and queued["protected_since"] is None
+                    and trial.sent_receipt(query).get("acknowledged_at") is None,
+                    "The unconfirmed status response changed or acknowledged the original query")
+            cancelled = trial.send(first)
+            trial.intake(cancelled)
+            withdrawal = trial.post(first, {"type": dispatcher.WITHDRAW_TYPE, "source_message": cancelled.message_id})
+            trial.acknowledged(withdrawal)
+            withdrawn = trial.request_status(cancelled, "cancelled")
+            require(withdrawn["cancelled_at"] is not None and withdrawn["grant_id"] is None,
+                    "The original queued request was not durably withdrawn")
             short = trial.send(first, duration=120)
             trial.intake(short)
             waiting = trial.send(second, duration=1200)
@@ -264,11 +326,17 @@ def exercise():
             trial.pressure()
             short_grant = trial.grant(worker, short, overlap="measured_memory")
             trial.release(worker, short_grant)
+            require(trial.sent_receipt(query).get("acknowledged_at") is None,
+                    "The status query was acknowledged without a matching send receipt")
 
         prolonged_at = fresh_at + host.HEADROOM_BACKFILL_SECONDS + 1
         trial.clock.set(prolonged_at)
+        link.restore_send_replies()
         with trial.watch("dispatcher-after-restart") as worker:
             trial.hold(worker, "monitor_stale", state="within_budget")
+            require(trial.receive_status(protected, query, "ready") == (notice, queued),
+                    "The retry changed the first status snapshot or sent another response")
+            trial.finish_status(query, notice)
             first_again = trial.send(first, duration=2100)
             trial.intake(first_again)
             second_again = trial.send(second, duration=900)
@@ -300,10 +368,15 @@ def exercise():
             trial.pressure()
             large_grant = trial.grant(worker, protected)
             trial.release(worker, large_grant)
+            completed = trial.request_status(protected, "released")
+            require(completed["grant_id"] == large_grant["grant_id"] and completed["released_at"] is not None
+                    and completed["grant_notice"] == large_grant["notice_message"],
+                    "The peer status did not show the original verified release")
             trial.verify_requests((protected, short, waiting, first_again, second_again),
                                   (large_grant, short_grant, waiting_grant, *repeat_grants))
         require([peer.ready() for peer in peers] == registrations, "The grant trial replaced a peer's mailbox listener")
     print("Five exact grants and workload releases survived warning pressure, stale samples, existing swap and dispatcher restart.")
+    print("Independently enrolled peers inspected queued, withdrawn and released requests through their saved mailboxes.")
 
 
 def main():

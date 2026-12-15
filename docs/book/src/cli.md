@@ -5001,6 +5001,50 @@ A request cancelled this way reports `state: cancelled` and
 this path is tracked separately. A verified exit requires an owned
 lifecycle signal from the native harness.
 
+#### Check your exact request from your mailbox
+
+From your enrolled worktree, send a status query to the same coordinator
+that received the work request. Set `REQUEST_MESSAGE_ID` to the original
+`msg_…` ID, and keep the new query's ID to identify its answer.
+
+```bash
+status_query=$(jq -cn --arg id "$REQUEST_MESSAGE_ID" \
+  '{type:"reasonbraid.host.request.status.v1",source_message:$id}')
+query_id=$(rb mailbox send "$COORDINATOR_ROLE_ID" --as "$PEER_MAILBOX" \
+  --kind other "$status_query" --json | jq -er .message_id)
+```
+
+In the peer inbox, find the message from the verified coordinator role
+with type `reasonbraid.host.request.status-result.v1`, the original
+`source_message` and the matching `query_message`.
+
+```bash
+rb mailbox inbox --as "$PEER_MAILBOX" --json |
+  jq --arg coordinator "$COORDINATOR_ROLE_ID" \
+     --arg request "$REQUEST_MESSAGE_ID" --arg query "$query_id" '
+      .messages[] | select(.sender_id == $coordinator)
+      | (.body | fromjson?) as $reply
+      | select($reply.type == "reasonbraid.host.request.status-result.v1"
+          and $reply.source_message == $request and $reply.query_message == $query)
+      | {message_id, request: $reply}'
+```
+
+The reply contains the request's state at `observed_at`. A `scheduled`
+request is waiting for its earliest start time. A `ready` request is
+eligible by time and still queued, with `protected_since` set when it
+holds the protected turn. The other states are `granted`, `started`,
+`overdue`, `released` and `cancelled`. The reply can include the grant
+ID, confirmed grant notice ID, window end and release or cancellation
+time. Times are Unix seconds. Acknowledge the exact returned message
+with `rb mailbox ack "$STATUS_MESSAGE_ID" --as "$PEER_MAILBOX"`.
+
+The dispatcher verifies that the sender is the original requester on its
+current allowlist and that the request belongs to that coordinator
+mailbox. It stores one snapshot per query and acknowledges the query after
+the server confirms delivery of that snapshot. A retry preserves the
+first snapshot, even after a dispatcher restart. Send a new query to
+observe later state. The same mailbox commands work from any harness.
+
 #### Revise your exact queued request
 
 Send one replan to the same coordinator mailbox while the original request

@@ -52977,6 +52977,30 @@ silently promoted.
                 retained PostgreSQL restart. The independent archival read
                 returned each original message body and the recorded
                 first acknowledgement timestamp.
+            - ID: `PEER-COLLAB.7.2.14.10.4.2`
+              Status: `done` — the original requester can inspect its request through the shared mailbox.
+              Owner: engineering, REASONBRAID-REPAIR-2462 after clean `6b3267173`.
+              Reproduction: submit a work request as a disposable mailbox
+                peer. The documented `status --request` command reads the
+                coordinator's private queue. A peer in a separate worktree
+                has no supported query for its own request while it waits
+                for a grant.
+              Acceptance: a versioned query returns the exact request's
+                recorded status only to the same allowlisted sender and
+                coordinator binding. Preserve the same snapshot and
+                message identity through an uncertain send or dispatcher
+                restart, and acknowledge only after confirming delivery.
+                Verify other peers still progress, cross-peer queries
+                receive no status, and a fresh query sees later state.
+                Require only the shared mailbox commands in the peer's
+                worktree. Retain the native contract probes as separate
+                controls.
+              Result: a real status response was committed in PostgreSQL
+                while its receipt was withheld across dispatcher passes.
+                A sibling withdrew its own request and completed later
+                work. After restart the first query returned its original
+                snapshot and was acknowledged. A new query returned the
+                original grant's verified release.
           - ID: `PEER-COLLAB.7.2.14.10.5`
             Status: `done` — verified the health transition through an endpoint outage and reconnect.
             Owner: engineering, REASONBRAID-REPAIR-2444 after clean `6b890512c`.
@@ -61208,6 +61232,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1peer-request-status | `PEER-COLLAB.7.2.14.10.4.2` | `done` | Verified private request status, exact retry after dispatcher restart and independent sibling progress. |
 | 1live-coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.3` | `done` | Verified five exact grants and releases across warning, a stale sample and dispatcher restart against PostgreSQL. |
 | 1codex-native-inbox-action | `PEER-COLLAB.7.2.14.10.4.1` | `done` | Verified that the woken authenticated Codex thread reads and acknowledges exact mail through its own tools. |
 | 1dsh-wake-readiness | `PEER-COLLAB.7.2.14.10.7.5` | `done` | Verified a bounded invalid-pairing failure and recovery of the original queued message. |
@@ -112190,3 +112215,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Warning pressure preserved the existing holder. Each admission kept its projected physical use below the 86% cap and retained the same swap evidence. The driver verified all five archived original request bodies and the unchanged listener registrations. The final queue and holders were empty, and the private server and PostgreSQL ports closed.
 - [x] **LOCKSTEP** — Register the maintained target in the PostgreSQL CI job and document its scenario and limits in the mdBook and CI guide. Continue shared request, status and withdrawal qualification.
 - Commit: REASONBRAID-REPAIR-2461 (leaf PEER-COLLAB.7.2.14.10.6.2.3).
+
+## Change record — PEER-COLLAB.7.2.14.10.4.2
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2462 | Return exact host request status to the original peer mailbox
+- Behavior: The recurring dispatcher handles a versioned query for a peer's own coordinator request. It persists one snapshot before sending, uses the same payload and idempotency key on retry, and acknowledges the query after confirming the send. A fresh query can see later queue, grant, withdrawal and release states.
+- Limits: Works through the shared role mailbox and the dispatcher. The result is a snapshot for the exact request. It leaves the coordinator's internal telemetry private. The real-server check used independent saved roles and a controlled clock, with no native model calls. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing status command reads the coordinator's private queue. A peer can submit and withdraw by mailbox from its enrolled worktree and had no way to ask for its own exact state through the same contract. The new status query uses the existing sender, allowlist and pinned mailbox checks.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_host_capacity_replan.py -k request_status` passed two controls. The first snapshot was present in the queue before the mocked send timed out. A sibling progressed and a later withdrawal changed the request; replay preserved the first payload and a new query observed the withdrawal. A different sender, binding and unknown request received no response or acknowledgement.
+- [x] **NO REGRESSION** — `make test-multi-peer-coordinator` passed against real PostgreSQL. The relay withheld receipts for the committed status response while another role's withdrawal and a later grant completed. The dispatcher retained the unacknowledged query across restart and confirmed the same response with its original timestamp and ID. A new query saw the exact verified release. `make test-multi-peer` passed its two-link outage, duplicate arrival, lost acknowledgement and retained restart checks.
+- [x] **LOCKSTEP** — Document the shared query, result fields, retry contract and maintained PostgreSQL scenario in the mdBook and CI guide. Continue native peer qualification under the shared contract.
+- Commit: REASONBRAID-REPAIR-2462 (leaf PEER-COLLAB.7.2.14.10.4.2).

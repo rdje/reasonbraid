@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 
 _EVENTS = "/v1/messages/events"
+_SEND = "/v1/messages"
 _HOP_HEADERS = {"connection", "keep-alive", "transfer-encoding", "host", "content-length"}
 
 
@@ -25,6 +26,7 @@ class MailboxLink:
         self.streams = set()
         self.duplicated_hints = 0
         self.drop_ack = None
+        self.drop_send_recipient = None
         self.dropped_receipt = None
 
     def block_streams(self):
@@ -44,6 +46,15 @@ class MailboxLink:
         with self.lock:
             self.drop_ack = f"/v1/messages/{message}/ack"
             self.dropped_receipt = None
+
+    def hold_send_replies(self, recipient):
+        with self.lock:
+            self.drop_send_recipient = recipient
+            self.dropped_receipt = None
+
+    def restore_send_replies(self):
+        with self.lock:
+            self.drop_send_recipient = None
 
     def duplicate_count(self):
         with self.lock:
@@ -123,11 +134,19 @@ def relay(onboarding):
 
         def forward_response(self, response, path):
             body = response.read()
+            lose_reply = False
             with link.lock:
-                lose_reply = self.command == "POST" and path == link.drop_ack and response.status == 200
-                if lose_reply:
+                if self.command == "POST" and path == link.drop_ack and response.status == 200:
                     link.dropped_receipt = json.loads(body)
                     link.drop_ack = None
+                    lose_reply = True
+                elif (self.command == "POST" and path == _SEND and response.status in (200, 201)
+                      and link.drop_send_recipient is not None):
+                    receipt = json.loads(body)
+                    if receipt["recipient_role"] == link.drop_send_recipient:
+                        if link.dropped_receipt is None:
+                            link.dropped_receipt = receipt
+                        lose_reply = True
             if lose_reply:
                 disconnect(self.connection)
                 return

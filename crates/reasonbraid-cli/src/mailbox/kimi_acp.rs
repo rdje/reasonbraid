@@ -661,7 +661,12 @@ impl Supervisor {
         if let Some(acp) = self.acp.as_mut() {
             drop(acp.stdin.take());
             if let Some(group) = acp.group {
-                super::terminal_process::drain_owned_group(&mut acp.process, group).await;
+                super::terminal_process::drain_owned_group(
+                    &mut acp.process,
+                    group,
+                    Duration::from_secs(1),
+                )
+                .await;
             }
         }
         // A dropped dispatch or cleanup future leaves the process available

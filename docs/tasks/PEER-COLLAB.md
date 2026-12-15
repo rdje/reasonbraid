@@ -51439,12 +51439,20 @@ silently promoted.
                     before returning and retained the exact pending receipt.
                     Stock Kimi settled two saved-session wakes on one worker.
                 - ID: `PEER-COLLAB.4.6.2.7.6.10.2.2`
-                  Status: `pending` — qualify Pi RPC owned descendants during cancellation.
-                  Owner: engineering, after `.4.6.2.7.6.10.2.1`.
+                  Status: `done` — verify Pi RPC descendant retirement during cancellation.
+                  Owner: engineering, REASONBRAID-REPAIR-2482 after clean `e1aa8561f`.
+                  Reproduction: keep the stock Pi RPC recovery busy on a
+                    fixture model response and give the launched process a
+                    live descendant. Stop the worker and check both owners.
                   Acceptance: start a temporary Pi recovery and stop its
-                    selected instance during an in-flight turn or startup.
+                    managed worker during an in-flight turn or startup.
                     Verify group departure and exact pending receipt. Keep
                     independently started Pi owners outside its process scope.
+                    Full automatic instance stop is in `.4.6.2.7.6.10.2.4`.
+                  Result: the stock worker initially retired only its
+                    direct Pi child. After the repair it verified group
+                    departure before releasing the binding. The exact
+                    interrupted receipt and both queued messages remained.
                 - ID: `PEER-COLLAB.4.6.2.7.6.10.2.3`
                   Status: `pending` — qualify DSH ACP owned descendants during cancellation.
                   Owner: engineering, after `.4.6.2.7.6.10.2.2`.
@@ -61767,6 +61775,7 @@ silently promoted.
 | 1instance-claude-recovery | `PEER-COLLAB.4.6.2.7.6.10.1` | `done` | Verified detached Claude recovery exits with its exact instance. |
 | 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `active` | Qualify in-flight Kimi, DSH and Pi helpers and preserve independent native owners. |
 | 1instance-kimi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.1` | `done` | Verified that worker cancellation reaps the temporary Kimi group and retains the exact pending receipt. |
+| 1instance-pi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.2` | `done` | Verified the stock Pi group exits on worker stop and preserves the exact pending receipt. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -113009,3 +113018,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The linked control also passed normal and paused dispatch, candidate lookup backoff, single-shot wake, and uncertain receipt handling. `python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed, then `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --retained-wake` verified two saved-session wakes on one recovered stock Kimi listener and its original intentional exit behavior.
 - [x] **LOCKSTEP** — Document temporary process ownership and the retained pending receipt in the CLI and harness chapters. Proceed with Pi RPC cancellation.
 - Commit: REASONBRAID-REPAIR-2481 (leaf PEER-COLLAB.4.6.2.7.6.10.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.10.2.2
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2482 | Reap the stock Pi RPC recovery group on mailbox worker shutdown
+- Behavior: The temporary stock Pi RPC process starts in a dedicated group. The mailbox worker closes the RPC input, gives Pi its existing five-second window to finish and verifies group departure before releasing the recovery binding. A cancelled outer watch leaves the owned group available to the shutdown path. An in-flight wake with no confirmed outcome retains the exact pending receipt.
+- Limits: The stock Pi control exercises worker shutdown with a fixture model and a deliberately live descendant. Full automatic-instance composition remains in `.4.6.2.7.6.10.2.4`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The stock stopped-worker control observed the exact RPC child and its live descendant during an unanswered model request. The worker reaped its direct child and retired while the descendant still held its lock. Group ownership also needed to survive cancellation of a cleanup already in progress.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker` passed with both the stock child and descendant retired, the original receipt pending, both questions queued and no second provider request. Reconciliation preserved the explicit stop.
+- [x] **NO REGRESSION** — The same stock probe passed `--retained-repeat`, `--rapid-exit`, `--unclaimed-owner` and `--interrupted-owner`. One saved conversation resolved two wakes across ordinary closes. A fast exit retained its exact owner evidence, an unclaimed native startup was reaped without losing mailbox readiness, and an abrupt native exit preserved the pending arrival after refusing a contender. Workspace formatting and diff checks passed.
+- [x] **LOCKSTEP** — Update the mdBook's Pi owned-child and stop examples for group retirement and pending receipt behavior. Proceed with DSH ACP cancellation.
+- Commit: REASONBRAID-REPAIR-2482 (leaf PEER-COLLAB.4.6.2.7.6.10.2.2).

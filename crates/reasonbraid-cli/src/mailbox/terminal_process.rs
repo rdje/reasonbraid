@@ -8,6 +8,7 @@ use uuid::Uuid;
 pub(super) async fn drain_owned_group(
     child: &mut tokio::process::Child,
     group: rustix::process::Pid,
+    grace: Duration,
 ) {
     use rustix::{
         io::Errno,
@@ -22,14 +23,18 @@ pub(super) async fn drain_owned_group(
     };
     // The caller has closed the control input first. Give the group time to
     // leave on its own, then escalate only against the group it created.
-    for (signal, duration) in [(None, 1), (Some(Signal::TERM), 2), (Some(Signal::KILL), 3)] {
+    for (signal, duration) in [
+        (None, grace),
+        (Some(Signal::TERM), Duration::from_secs(2)),
+        (Some(Signal::KILL), Duration::from_secs(3)),
+    ] {
         if departed() {
             return;
         }
         if let Some(signal) = signal {
             let _ = kill_process_group(group, signal);
         }
-        let deadline = Instant::now() + Duration::from_secs(duration);
+        let deadline = Instant::now() + duration;
         while Instant::now() < deadline {
             if departed() {
                 return;

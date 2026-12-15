@@ -3,7 +3,7 @@
 use super::{competing, recovery::LaunchTarget, retained_owner, Grant, Setup, HEALTH, LAST_OWNER};
 use crate::{
     mailbox::{
-        terminal_process::ChildIdentity,
+        terminal_process::{drain_owned_group, ChildIdentity},
         wake::first_unsettled_candidate,
         wake_launcher_health::{LaunchFailure, LaunchState, Reporter},
         wake_receipt::settled_receipts,
@@ -12,6 +12,7 @@ use crate::{
     ApiClient, CliError, Config, PrincipalRef,
 };
 use reasonbraid_core::{MailboxMessageRef, UtcTimestamp};
+use rustix::process::Pid;
 use serde_json::json;
 use std::{
     path::{Path, PathBuf},
@@ -123,7 +124,7 @@ impl Supervisor {
                         reason: LaunchFailure::NativeOwnerUnconfirmed,
                     }
                 };
-                self.process = None;
+                self.stop().await;
                 self.report(path, state);
             }
             Ok(None) => match process.check_startup() {
@@ -158,16 +159,12 @@ impl Supervisor {
     }
 
     pub(in crate::mailbox) async fn stop(&mut self) {
-        if let Some(mut process) = self.process.take() {
+        if let Some(process) = self.process.as_mut() {
             // RPC EOF requests ordinary shutdown and gives the follower time to release its lease.
             drop(process.child.stdin.take());
-            if !time::timeout(SHUTDOWN, process.child.wait())
-                .await
-                .is_ok_and(|result| result.is_ok())
-            {
-                let _ = process.child.kill().await;
-            }
+            drain_owned_group(&mut process.child, process.group, SHUTDOWN).await;
         }
+        self.process = None;
     }
 }
 
@@ -278,6 +275,7 @@ impl PreparedRecovery {
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
+            .process_group(0)
             .kill_on_drop(true);
         Ok(Some(Self {
             command,
@@ -292,8 +290,14 @@ impl PreparedRecovery {
             .spawn()
             .map_err(|error| LaunchFailure::spawn(&error))?;
         let child_identity = child.id().and_then(ChildIdentity::capture);
+        let group = child
+            .id()
+            .and_then(|id| i32::try_from(id).ok())
+            .and_then(Pid::from_raw)
+            .ok_or(LaunchFailure::ProcessObservation)?;
         Ok(RecoveryProcess {
             child,
+            group,
             child_identity,
             owner_path: self.owner_path,
             startup_deadline: Some(Instant::now() + STARTUP),
@@ -304,6 +308,7 @@ impl PreparedRecovery {
 
 struct RecoveryProcess {
     child: Child,
+    group: Pid,
     child_identity: Option<ChildIdentity>,
     owner_path: PathBuf,
     startup_deadline: Option<Instant>,

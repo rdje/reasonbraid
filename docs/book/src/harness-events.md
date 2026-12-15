@@ -2024,7 +2024,10 @@ agent directory and exact session file. It uses Pi's existing project trust
 decision and the installed project follower. A live native owner, an
 unresolved wake receipt, or missing owned closure evidence keeps mail
 queued. Stopping the listener closes the RPC input and gives Pi time to
-record ordinary closure before reaping the child.
+record ordinary closure before reaping the group started for that recovery.
+If the stop interrupts a wake, the exact pending receipt remains in the
+saved binding. Independently started Pi processes have their own process
+ownership.
 [Pi project trust](https://docs.pi.dev/latest/security#project-trust-without-an-interactive-prompt)
 [Pi RPC shutdown](https://docs.pi.dev/latest/rpc#shutdown)
 
@@ -2117,10 +2120,11 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wak
 ```
 
 During a pending stock Pi wake, this variant runs
-`rb mailbox listener stop --as fixture-pi-enrollment`. The worker reaps
-its child and releases the mailbox listener and supervisor. The original
-receipt stays pending, and both the original and a later question stay
-queued. Profile reconciliation leaves the listener stopped.
+`rb mailbox listener stop --as fixture-pi-enrollment`. The model response
+is held open and a test descendant stays alive until shutdown. The worker
+reaps the Pi group and the mailbox supervisor retires. The original receipt
+stays pending, and both the original and a later question stay queued.
+Profile reconciliation leaves the listener stopped.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker

@@ -17,6 +17,7 @@ use std::{
     os::unix::fs::MetadataExt,
     path::{Component, Path, PathBuf},
     process::Stdio,
+    time::Duration,
 };
 use tokio::{io::AsyncWriteExt, process::Command};
 use uuid::Uuid;
@@ -664,7 +665,7 @@ async fn launch(
     }
     .await;
     if let Some(group) = group {
-        drain_owned_group(&mut child, group).await;
+        drain_owned_group(&mut child, group, Duration::from_secs(1)).await;
     }
     let stopped = observed?;
     let exit = child.wait().await.map_err(|error| {

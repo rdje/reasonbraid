@@ -53449,17 +53449,23 @@ silently promoted.
                 guest-action source review is recorded in
                 `GENERATED-ARTIFACTS.6.39`.
             - ID: `PEER-COLLAB.7.2.14.10.7.8`
-              Status: `active` — the patched checkpoint stopped at the native Node custody test.
-              Owner: engineering, after the dependency repair in `PEER-COLLAB.7.2.14.10.7.7`.
+              Status: `done` — all ten local checkpoint steps passed at `ca1415de2`.
+              Owner: engineering, REASONBRAID-REPAIR-2471 after clean `ca1415de2`.
               Acceptance: verify host memory, run all ten steps from the
                 committed repair, and consume the exact receipts. Verify
                 the maintained mailbox and coordinator banks and the
                 dependency, history and book steps. Keep deployment and
                 external peer enrollment suspended.
-              Result so far: the clean attempt at `a4b966f96` built the
+              Prior attempt: the clean attempt at `a4b966f96` built the
                 workspace and stopped at `02-check`. One Node library
                 test failed at the publisher-loan custody assertion.
                 The mailbox CLI and pinned browser checks passed.
+              Result: no steps skipped at `ca1415de2`. The workspace
+                and pinned browser checks passed, including the custody
+                case. Python, PostgreSQL, both multi-peer banks, the
+                doctrine and dependency gates, Git-history scan and
+                linked book passed. The real Sonnet exercise remains
+                owned by `PEER-COLLAB.7.2.14.10.7.3`.
               - ID: `PEER-COLLAB.7.2.14.10.7.8.1`
                 Status: `done` — verified explicit loan release after the native source child is reaped.
                 Owner: engineering, REASONBRAID-REPAIR-2469 after clean `a4b966f96`.
@@ -61296,16 +61302,43 @@ silently promoted.
         Acceptance: give the proposals durable review criteria and link the
           existing work. Retain the active automatic-watch frontier.
     - ID: `PEER-COLLAB.6.5`
-      Status: `proposed` — DBIQNP discussion of private peer group chat.
-      Owner: engineering, deferred to the director's revisit.
-      Idea: a named chat built around explicit peer membership and one
+      Status: `active` — exercise and deliver private peer group chat through real collaboration scenarios.
+      Owner: engineering, activated by the director's December 15 request.
+      Goal: a named chat built around explicit peer membership and one
         durable transcript. Every current member sees each post, and peers
         can catch up after reconnecting. The existing thread and invitation
         model supplies a starting point for membership and history.
-      Review: make historical visibility for an added member explicit and
-        apply each peer's wake policy independently of group delivery. A
-        compiler handoff meeting is a plausible first workflow.
-      Trigger: director asks to revisit after the active automatic wake work.
+      Acceptance: exercise a compiler handoff with independently enrolled
+        peers that ask and answer questions in the shared discussion while
+        they work in their own checkouts. Verify an idle peer wakes, a busy
+        peer can keep its current turn, and each eligible peer catches up
+        through a lost stream or service restart. Use the same native
+        session throughout each scenario. Cover membership changes and
+        late-join history explicitly. Keep the scenarios in the maintained
+        test suite.
+      - ID: `PEER-COLLAB.6.5.1`
+        Status: `pending` — test a compiler handoff using the current shared thread and directed mail contracts.
+        Owner: engineering, after the full mailbox and coordinator milestone.
+        Acceptance: exercise creation, explicit invitations, shared questions
+          and replies from independent roles on private PostgreSQL. Read the
+          same ordered transcript, recover after interruption and test an
+          outside role. Identify existing room and wake boundaries from
+          actual behavior before qualifying integrated room delivery.
+      - ID: `PEER-COLLAB.6.5.2`
+        Status: `pending` — qualify private room posts and per-member notification and wake behavior.
+        Owner: engineering, after the thread and membership baseline.
+        Acceptance: retain one shared transcript, scope delivery to the
+          intended membership, and verify exact retry and per-peer wake
+          evidence for eligible idle, busy and offline peers. Include the
+          late-join and removed-member controls in the public path.
+      - ID: `PEER-COLLAB.6.5.3`
+        Status: `pending` — exercise continued discussion with independent native harnesses.
+        Owner: engineering, after the maintained room delivery suite.
+        Acceptance: bound each fixture to one native conversation and let
+          its peers exchange answers, validate a handoff and resume that
+          same discussion after a retained restart. Run the credential-free
+          scenarios in local and CI suites and keep real provider runs
+          selectable when the authorized credentials are available.
     - ID: `PEER-COLLAB.6.4`
       Status: `proposed` — DBIQNP discussion of host connection health.
       Owner: engineering, deferred to the director's revisit.
@@ -61422,8 +61455,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1compiler-handoff | `PEER-COLLAB.6.5.1` | `pending` | Verify a compiler handoff and shared conversation using existing public thread and mailbox commands. |
 | 1live-claude-suite | `PEER-COLLAB.7.2.14.10.7.3.1` | `done` | The authenticated mode verifies an original conversation through the linked faults and asks for its first-turn marker. |
-| 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.8` | `active` | The rerun stopped at the native custody fixture. Complete clean qualification after its repair and the live Claude suite change. |
+| 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.8` | `done` | All ten steps passed at clean `ca1415de2`, including both maintained multi-peer suites. |
 | 1native-publisher-release | `PEER-COLLAB.7.2.14.10.7.8.1` | `done` | Verified native source-stop custody with an explicit publisher release. |
 | 1mailbox-checkpoint-json | `PEER-COLLAB.7.2.14.10.7.7` | `done` | Cleared three JSON advisories and replaced the yanked Serde family. |
 | 1local-multi-peer-checkpoint | `PEER-COLLAB.7.2.14.10.7.6` | `done` | Verified both maintained multi-peer targets through the local checkpoint driver. |
@@ -112525,3 +112559,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-native` passed seven exact wakes each in stock Codex and Claude with fixture model responses. A second local run used the checkout-owned Claude storage with the fixture provider. The first attempt exposed the grant path was relative to the work directory instead of the repository root. After correcting that binding, the checkout-owned terminal settled all seven exact wakes, including the link faults and retained PostgreSQL restart.
 - [x] **LOCKSTEP** — Document the dedicated sign-in, standalone target, exact session checks and four-harness command in the CI guide and mdBook. Keep the real Sonnet run pending on the isolated login. Continue the clean milestone checkpoint.
 - Commit: REASONBRAID-REPAIR-2470 (leaf PEER-COLLAB.7.2.14.10.7.3.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.8
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2471 | Verify the complete mailbox and coordinator checkpoint
+- Behavior: The full local checkpoint passed at clean `ca1415de28dbf16bd48380045028b4d862bd9597` from 08:53:58 to 10:35:36 UTC. All ten commands recorded exit zero with no skipped steps. The standard mailbox and coordinator banks ran on private PostgreSQL.
+- Limits: This records local qualification of that revision. Authenticated Sonnet remains in `PEER-COLLAB.7.2.14.10.7.3`. No shared enrollment, deployment or remote CI run was part of this verification. The linked mdBook warned about its 17,477,510-byte search index, already tracked in `GENERATED-ARTIFACTS.7`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The two earlier clean runs stopped on the vulnerable locked JSON dependency and the native test's premature fixture release, respectively. Their repairs are in `PEER-COLLAB.7.2.14.10.7.7` and `PEER-COLLAB.7.2.14.10.7.8.1`.
+- [x] **ADDRESSED / FOCUSED CHECK** — With `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1`, `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py` ran from the clean patched revision with 14.986 GiB available initially. Verify each receipt, command and log. Rust: 2,351 passed, zero failed, 223 ignored. Python: 2,213 passed. PostgreSQL: 905 passed, zero failed, 20 ignored. The demo and pinned browsers completed.
+- [x] **NO REGRESSION** — Both credential-free multi-peer suites passed with exact message and acknowledgement recovery, independent fitting-grant progress, and reservation preservation during uncertain delivery and retained restart. The previously failing native custody test passed in the full Node collection. Dependency and doctrine gates passed, the redacted scan found no leaks in 3,238 commits, and the linked book and API reference built.
+- [x] **LOCKSTEP** — Update the CI guide and building annex with the qualified revision and advance to the realistic compiler handoff. Activate the existing group-chat owner for the director's requested discussion and wake scenarios.
+- Commit: REASONBRAID-REPAIR-2471 (leaf PEER-COLLAB.7.2.14.10.7.8).

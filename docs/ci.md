@@ -1089,8 +1089,11 @@ is tracked by `PEER-COLLAB.7.2.14.10.7.8`.
 Its run on `a4b966f96` built the workspace, passed the 44 mailbox CLI
 tests and completed the pinned browser checks. `02-check` stopped the
 checkpoint because a native Node test's publisher released its loan before
-the parent could observe the reaped source. Both focused native controls
-pass with explicit release. The complete checkpoint is still pending.
+the parent could observe the reaped source. The repaired test and all ten
+clean checkpoint steps passed at `ca1415de2`. The receipts record 2,351
+workspace Rust tests, 2,213 Python tests and 905 PostgreSQL tests passing.
+The pinned browser, both multi-peer suites, dependency gate, history scan
+and linked book also passed. Authenticated Sonnet remains a separate probe.
 
 The configured-command controls no longer read a stored JSON snapshot. Shared
 `scripts/checkpoint_original_source.py` resolves DOC0311's full unit-plus-leaf

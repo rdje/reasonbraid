@@ -1484,8 +1484,10 @@ locked `serde_json` release. The lockfile now selects `serde_json` 1.0.157
 and replaces the yanked Serde 1.0.229 family with 1.0.230. `make deny` passes
 with the current advisory data. The static guest-action review verified the
 lockfile was its only changed input. Both focused guest request and metadata
-tests passed. The next complete checkpoint verifies the patched revision
-through the dependency gate, history scan and linked book.
+tests passed. The complete checkpoint on `ca1415de2` passed all ten steps,
+including both multi-peer suites, the dependency gate, the redacted Git
+history scan, and the linked book and API reference. This verifies the
+local run on that exact revision. The authenticated Sonnet probe is separate.
 The dependency check runs again in the normal pre-push hook. The December 4
 preview detects fresh notices even though the workspace had passed earlier
 builds and tests. The Rustix, URL and MCP SDK upgrades clear their notices.

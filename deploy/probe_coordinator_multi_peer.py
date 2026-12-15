@@ -258,16 +258,23 @@ class Trial:
                 "The grant used an unexpected reservation policy")
         return report
 
-    def grant(self, child, request, *, overlap=None):
-        report = self.observe_grant(child, request, overlap=overlap)
+    def grant_notice(self, request, grant_id, notice_message):
         messages = json.loads(request.peer.mailbox("inbox", "--as", request.peer.name, "--json"))["messages"]
         notice, = messages
         body = json.loads(notice["body"])
-        require(notice["message_id"] == report["notice_message"] and body["type"] == dispatcher.GRANT_TYPE
-                and body["source_message"] == request.message_id and body["grant_id"] == report["grant_id"]
+        require(notice["message_id"] == notice_message and body["type"] == dispatcher.GRANT_TYPE
+                and body["source_message"] == request.message_id and body["grant_id"] == grant_id
                 and body["request_id"] == request.id, "The peer received a different or duplicate grant notice")
-        request.peer.mailbox("ack", notice["message_id"], "--as", request.peer.name)
+        return notice
+
+    def acknowledge_grant(self, request, notice_message):
+        request.peer.mailbox("ack", notice_message, "--as", request.peer.name)
         empty_inbox(request.peer)
+
+    def grant(self, child, request, *, overlap=None):
+        report = self.observe_grant(child, request, overlap=overlap)
+        self.grant_notice(request, report["grant_id"], report["notice_message"])
+        self.acknowledge_grant(request, report["notice_message"])
         return report
 
     def release(self, child, grant):
@@ -289,13 +296,13 @@ class Trial:
         require(not final["holders"] and not final["queue"], "The final queue still held a grant or request")
 
 
-def exercise():
+@contextmanager
+def enrolled_trial(*names):
     os.umask(0o077)
     work = Path(mkdtemp(prefix="mc-", dir=local_directory(ROOT, "target")))
     print(f"Isolated recurring grant trial: {work.relative_to(ROOT)}", flush=True)
     with local_service(work) as service, relay(service.onboarding) as (onboarding, link), ExitStack() as listeners:
-        peers = [Peer(work, name, service.onboarding) for name in ("capacity-large", "capacity-first", "capacity-second")]
-        large, first, second = peers
+        peers = [Peer(work, name, service.onboarding) for name in names]
         registrations = []
         for peer in peers:
             listeners.callback(peer.stop)
@@ -303,6 +310,14 @@ def exercise():
             registrations.append(wait_for(peer.ready, f"the {peer.name} fixture listener to become ready"))
         trial = Trial(work, onboarding, peers)
         trial.pressure()
+        yield trial, service, link, peers, registrations
+
+
+def exercise():
+    with enrolled_trial("capacity-large", "capacity-first", "capacity-second") as (
+        trial, _, link, peers, registrations,
+    ):
+        large, first, second = peers
         with trial.watch("dispatcher-before-restart") as worker:
             protected = trial.send(large, peak=3 * GIB, shared=False)
             trial.intake(protected)
@@ -385,14 +400,86 @@ def exercise():
     print("Independently enrolled peers inspected queued, withdrawn and released requests through their saved mailboxes.")
 
 
+def notice_recovery():
+    with enrolled_trial("notice-original", "notice-sibling", "notice-constrained") as (
+        trial, service, link, peers, registrations,
+    ):
+        original, sibling, constrained = peers
+        with trial.watch("dispatcher-before-restart") as worker:
+            first = trial.send(original)
+            trial.intake(first)
+            second = trial.send(sibling)
+            trial.intake(second)
+            third = trial.send(constrained, peak=2 * GIB)
+            trial.intake(third)
+            link.hold_send_replies(original.role_id)
+            trial.clock.set(trial.now + 1, used=18 * GIB)
+            trial.pressure()
+
+            lost = wait_for(link.lost_receipt, "the relay to withhold the original committed grant receipt")
+            failure = trial.status(worker, "an unconfirmed grant notice",
+                                   lambda row: row.get("unconfirmed_notice_grant") is not None, transition=True)
+            first_id = failure["unconfirmed_notice_grant"]
+            notice_id = lost["message_id"]
+            first_notice = trial.grant_notice(first, first_id, notice_id)
+            sibling_grant = trial.grant(worker, second)
+            require(sibling_grant["capacity"]["admission"]["reserved_peak_bytes"] == GIB,
+                    "The sibling grant did not charge the first peer's unconfirmed reservation")
+            trial.release(worker, sibling_grant)
+            archived = ("read-acknowledged", sibling_grant["notice_message"], "--as", sibling.name, "--json")
+            sibling_receipt = json.loads(sibling.mailbox(*archived))
+            blocked = trial.status(worker, "the third peer's measured headroom hold",
+                                   lambda row: row["decision"] == "insufficient_headroom" and row.get("request_id") == third.id)
+            admission = blocked["capacity"]["admission"]
+            require(admission["reserved_peak_bytes"] == GIB
+                    and 100 * admission["projected_used_bytes"] > CAP * admission["total_bytes"],
+                    "The third peer did not wait for the remaining physical headroom")
+            pending = trial.snapshot()
+            require([row["grant_id"] for row in pending["holders"]] == [first_id]
+                    and [row["request_id"] for row in pending["queue"]] == [third.id],
+                    "The unconfirmed reservation changed or let the over-capacity peer through")
+
+            service.stop()
+            trial.status(worker, "the recurring dispatcher to observe its server outage",
+                         lambda row: row.get("reason") == "inbox_unavailable")
+            wait_for(lambda: all(peer.reconnecting(registration) for peer, registration in zip(peers, registrations)),
+                     "the three original subscriptions to observe the service outage")
+
+        service.start()
+        wait_for(lambda: [peer.ready() for peer in peers] == registrations,
+                 "the three original subscriptions to reconnect after restart")
+        require(trial.grant_notice(first, first_id, notice_id) == first_notice,
+                "The PostgreSQL restart changed the pending original grant notice")
+        require(json.loads(sibling.mailbox(*archived)) == sibling_receipt,
+                "The PostgreSQL restart changed the acknowledged sibling grant")
+        link.restore_send_replies()
+        with trial.watch("dispatcher-after-restart") as worker:
+            confirmed = trial.status(worker, "confirmation of the original committed grant notice",
+                                     lambda row: row["decision"] == "retry_notice" and row.get("grant_id") == first_id
+                                     and row.get("notice_message") == notice_id, transition=True)
+            require(trial.grant_notice(first, first_id, notice_id) == first_notice,
+                    "The dispatcher sent a duplicate or changed grant notice after restart")
+            trial.acknowledge_grant(first, notice_id)
+            trial.release(worker, confirmed)
+            third_grant = trial.grant(worker, third)
+            trial.release(worker, third_grant)
+            trial.verify_requests((first, second, third), (confirmed, sibling_grant, third_grant))
+        require([peer.ready() for peer in peers] == registrations, "The grant recovery replaced a peer's listener")
+    print("A lost grant receipt preserved its reservation while a sibling ran and released its grant.")
+    print("The same grant and notice recovered after retained PostgreSQL and dispatcher restart, then the third peer ran.")
+
+
 def main():
     if sys.argv[1:2] == ["--controlled"]:
         mode, sample, *argv = sys.argv[2:]
         require(mode in ("dispatch", "launch", "host"), "Unknown fixture operation")
         return fixture_entry(mode, FixtureClock(Path(sample)), argv)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--notice-restart", action="store_true", help="also recover an unconfirmed grant across restart")
+    args = parser.parse_args()
     exercise()
+    if args.notice_restart:
+        notice_recovery()
     return 0
 
 

@@ -53099,13 +53099,17 @@ silently promoted.
                 jobs and ensure no new overlap delays a feasible protected
                 request. Preserve strict pressure and process limits.
             - ID: `PEER-COLLAB.7.2.14.10.6.2`
-              Status: `active` — qualify sustained progress through recurring intake, releases and restart.
+              Status: `done` — qualified sustained progress through recurring intake, releases and restart.
               Owner: engineering, after the prolonged-wait repair.
               Acceptance: exercise a rotating mixed-work queue through
                 the recurring mailbox dispatcher and exact launch and
                 release paths. Establish a finite wait for continuously
                 fitting work under the modeled arrival and release
                 conditions. Verify held work and observe any wake failure.
+              Result: the maintained real-server bank verifies repeat
+                grants during a protected wait and partial progress with
+                one unconfirmed notice. The separate native controls
+                verify the original grant and exact wake paths.
               - ID: `PEER-COLLAB.7.2.14.10.6.2.1`
                 Status: `done` — verified independent shared admission and exact retries when notices remain unconfirmed.
                 Owner: engineering, REASONBRAID-REPAIR-2446 after clean `62d34db42`.
@@ -53147,6 +53151,26 @@ silently promoted.
                   departures settled. The original listeners and request
                   acknowledgements survived. PostgreSQL CI invokes the
                   same maintained target.
+              - ID: `PEER-COLLAB.7.2.14.10.6.2.4`
+                Status: `done` — verified a lost grant receipt through real-server recovery.
+                Owner: engineering, REASONBRAID-REPAIR-2466 after clean `bfe61d863`.
+                Acceptance: withhold the receipt of one committed grant
+                  notice from the dispatcher in the PostgreSQL CI trial.
+                  Keep the reservation counted, admit and release an
+                  independent fitting grant, and hold a request that
+                  needs more headroom. Restart the dispatcher and
+                  retained server under the original peer subscriptions.
+                  Confirm the same notice ID and grant without duplicate
+                  delivery. Release the original reservation through
+                  the trusted launcher and check the remaining request
+                  then progresses within the cap.
+                Result: the original 1 GiB reservation held while an
+                  independent 1 GiB grant ran and released. The projected
+                  21 GiB for the 2 GiB request held against the 86% cap
+                  until the original reservation released. The actual
+                  PostgreSQL restart kept the original notice and sibling
+                  acknowledgement. The dispatcher confirmed the same
+                  grant and advanced the third peer.
           - ID: `PEER-COLLAB.7.2.14.10.7`
             Status: `active` — stress the linked mailbox recovery and acknowledgement paths.
             Owner: engineering, after clean `8e7ca704b`.
@@ -61298,6 +61322,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1live-grant-notice-recovery | `PEER-COLLAB.7.2.14.10.6.2.4` | `done` | Verified independent progress and exact grant recovery after a committed notice receipt is lost. |
 | 1pi-repeat-wake-prompt | `PEER-COLLAB.7.2.14.10.4.5` | `done` | Verified two native runs of five distinct ordinary wakes and first mailbox actions in each saved Pi session. |
 | 1pi-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.4` | `done` | Verified five native DeepSeek Flash wakes through the shared coordinator contract. |
 | 1codex-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.3` | `done` | Verified five native GPT-6 Luna wakes through request, status, withdrawal and exact grant custody. |
@@ -112332,3 +112357,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_native_coordinator_actions.py --harness pi --ordinary-wake` passed twice. Each run recorded five exact inbox reads and first acknowledgements, original status and withdrawal, a replacement grant and independent sibling progress during dispatcher shutdown. The normal native provider request carried each current receipt and used ordinary tool choice. The existing `probe_pi_managed_mailbox_wake.py --coordinator-wake` also passed exact grant wake and ordinary closure.
 - [x] **LOCKSTEP** — Document the visible Pi receipt and ordinary-wake command in the mdBook and CI guide. Continue real-server grant-notice recovery qualification.
 - Commit: REASONBRAID-REPAIR-2465 (leaf PEER-COLLAB.7.2.14.10.4.5).
+
+## Change record — PEER-COLLAB.7.2.14.10.6.2.4
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2466 | Verify a lost grant receipt through retained PostgreSQL recovery
+- Behavior: The credential-free `make test-multi-peer-coordinator` bank now withholds the reply to a committed grant notice while its reservation remains active. A sibling receives and releases a fitting grant. A larger request waits. After the isolated service and dispatcher restart, retry confirms the original notice. The last peer advances after the original reservation releases.
+- Limits: Controlled host readings model 18 GiB used on a 24 GiB host at an 86% physical cap. The three roles, receipt loss, PostgreSQL, subscriptions and trusted workload launches are real and private to the fixture. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing independent-grant fault control used a fixture HTTP server. The maintained PostgreSQL bank verifies commit-before-reply loss at the real server, reserved peak accounting and the exact recovery of that same mailbox message and grant.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer-coordinator` passed twice with the new retained scenario. The first reservation counted in the independent sibling's admission. After the sibling released, the original reservation still held the third peer at a 21 GiB projection. The dispatcher reported an unavailable inbox during the real service outage.
+- [x] **NO REGRESSION** — All three original listener registrations survived the retained PostgreSQL restart. The driver verified that the pending original notice and previously acknowledged sibling notice retained their exact bodies and IDs. Retry confirmed the original grant, all three trusted departures settled, and the queue cleared. The existing five-grant pressure, swap, status and withdrawal scenario also passed.
+- [x] **LOCKSTEP** — Keep the second real-server scenario in the PostgreSQL CI command and document its memory example and recovery boundaries in the mdBook and CI guide. Continue checkpoint integration under the multi-peer test owner.
+- Commit: REASONBRAID-REPAIR-2466 (leaf PEER-COLLAB.7.2.14.10.6.2.4).

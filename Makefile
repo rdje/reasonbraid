@@ -124,7 +124,7 @@ test-multi-peer-codex-action:
 	$(PROJECT_RUN) python3 -B deploy/probe_codex_mailbox_action.py
 
 test-multi-peer-coordinator:
-	$(PROJECT_RUN) python3 -B deploy/probe_coordinator_multi_peer.py
+	$(PROJECT_RUN) python3 -B deploy/probe_coordinator_multi_peer.py --notice-restart
 
 test-multi-peer-codex-coordinator:
 	$(PROJECT_RUN) python3 -B deploy/probe_native_coordinator_actions.py --harness codex

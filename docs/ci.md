@@ -276,6 +276,10 @@ qualify the later code.
   peer withdraws a request and receives a grant for later work. After a
   dispatcher restart, retry confirms the original snapshot and the
   peer uses a new query to observe the verified release.
+  A second scenario withholds a committed grant receipt and verifies
+  sibling progress while the original reservation still counts. It
+  restarts the retained PostgreSQL server and dispatcher, then checks
+  the original grant notice, verified releases and all three listeners.
 - `make test-multi-peer-codex-action` runs the authenticated stock Codex
   mailbox action probe. Its private stdio tool adapter delegates reads and
   acknowledgements to the saved role's checkout CLI. The probe verifies

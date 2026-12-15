@@ -5524,6 +5524,19 @@ confirm its notice, peer B can receive 2 GiB of shared capacity when both
 reservations and measured use fit. An exclusive reservation or
 insufficient remaining headroom leaves peer B waiting.
 
+The PostgreSQL CI coordinator trial withholds the HTTP receipt of a
+committed grant notice. On a modeled 24 GiB host at 18 GiB used and an
+86% cap, one peer's outstanding 1 GiB reservation leaves room for a
+sibling's 1 GiB grant and release. A third peer's 2 GiB request waits.
+The trial restarts the isolated server, PostgreSQL and dispatcher,
+confirms the original grant and notice, then releases the original
+reservation and runs the third peer. Its assertions match the original
+mailbox notices and listener registrations.
+
+```bash
+make test-multi-peer-coordinator
+```
+
 Run the linked loopback example to see three 2 GiB shared requests on a
 modeled 16 GiB host. One recipient's notice returns HTTP 503. The second
 receives its grant while both reservations count against the cap, and

@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import ExitStack
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -175,6 +176,7 @@ def exercise():
                 peer.mailbox("listener", "start", "--as", peer.name)
                 registrations.append(wait_for(peer.ready, f"the {peer.name} fixture listener to become ready"))
             baseline = evidence()
+            native_turns = set()
             require(all(call == {"tool": "read_inbox", "message_ids": [], "messages": []} for call in baseline),
                     "The ordinary baseline unexpectedly opened or acknowledged mail")
 
@@ -191,6 +193,17 @@ def exercise():
                         "The native peer did not read the exact notification content and reason")
                 require(acknowledged["message_id"] == message_id and not acknowledged["replayed"],
                         "The native peer did not first acknowledge the exact notification")
+                last_wake = receiver.status()["codex_wake"]["last_wake"]
+                turn = last_wake["turn"]
+                status = last_wake["read_status"]
+                require(last_wake["message_id"] == message_id and turn["status"] == "completed"
+                        and turn["id"] and turn["id"] not in native_turns,
+                        "The listener did not retain the exact distinct terminal wake")
+                require(status and status["opened_at"] and status["acknowledged_at"] and status["expired"] is False
+                        and datetime.fromisoformat(status["acknowledged_at"])
+                        == datetime.fromisoformat(acknowledged["acknowledged_at"]),
+                        "The listener did not retain the recipient's read and original acknowledgement evidence")
+                native_turns.add(turn["id"])
                 archived = json.loads(receiver.mailbox("read-acknowledged", message_id, "--as", receiver.name, "--json"))
                 require(all(archived[field] == value for field, value in original.items())
                         and archived["acknowledged_at"] == acknowledged["acknowledged_at"],
@@ -236,6 +249,7 @@ def exercise():
             require(restored == first and len(evidence()) == len(baseline) + 2 * len(kinds),
                     "The restart changed the original native receipt")
     print("Stock GPT-6 Luna read the exact reasons and bodies for five notifications from two peers in its original thread.")
+    print("The listener reported five distinct completed native turns and the matching read and acknowledgement evidence.")
     print("The compiler handoff kept its first acknowledgement across stream recovery and retained PostgreSQL restart.")
 
 

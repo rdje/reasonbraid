@@ -25,10 +25,25 @@ pub(in crate::mailbox) enum Submission {
 
 pub(in crate::mailbox) enum ReceiptOutcome {
     Unfinished,
-    Settled,
+    Terminal(TerminalTurn),
     QuotaHeld,
     QuotaObserved(Option<QuotaDenial>),
     Retry(RetryProof),
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::mailbox) struct TerminalTurn {
+    pub id: String,
+    pub status: TerminalStatus,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(in crate::mailbox) enum TerminalStatus {
+    Completed,
+    Failed,
+    Interrupted,
 }
 
 #[derive(Clone)]
@@ -401,7 +416,7 @@ pub(in crate::mailbox) async fn receipt_outcome(
         if matching.next().is_some() {
             return Err(Unavailable::Protocol);
         }
-        Ok(match turn.status.as_str() {
+        let status = match turn.status.as_str() {
             "failed" if usage_limit(turn.error.as_ref()) && turn.items.len() == 1 => {
                 let later = latest.data.first().filter(|later| {
                     later.id != turn.id
@@ -437,12 +452,20 @@ pub(in crate::mailbox) async fn receipt_outcome(
                         limits.and_then(|sample| sample.denial()),
                     ));
                 }
-                ReceiptOutcome::QuotaHeld
+                return Ok(ReceiptOutcome::QuotaHeld);
             }
-            "completed" if turn.error.is_none() => ReceiptOutcome::Settled,
-            "interrupted" | "failed" => ReceiptOutcome::Settled,
-            _ => ReceiptOutcome::Unfinished,
-        })
+            "completed" if turn.error.is_none() => TerminalStatus::Completed,
+            "failed" => TerminalStatus::Failed,
+            "interrupted" => TerminalStatus::Interrupted,
+            _ => return Ok(ReceiptOutcome::Unfinished),
+        };
+        if turn.id.is_empty() {
+            return Err(Unavailable::Protocol);
+        }
+        Ok(ReceiptOutcome::Terminal(TerminalTurn {
+            id: turn.id.clone(),
+            status,
+        }))
     })
     .await
 }

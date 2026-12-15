@@ -2048,10 +2048,12 @@ async fn check_codex_mailbox_watcher(managed: bool) {
     state.save(&fixture.0.join("state")).unwrap();
 
     let messages = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let read_statuses = Arc::new(Mutex::new(BTreeMap::<String, Value>::new()));
     let subscriptions = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let origin_subscriptions = subscriptions.clone();
     let (events, _) = broadcast::channel::<Option<&'static str>>(8);
     let origin_messages = messages.clone();
+    let origin_read_statuses = read_statuses.clone();
     let origin_events = events.clone();
     let router = Router::new()
         .route(
@@ -2061,6 +2063,22 @@ async fn check_codex_mailbox_watcher(managed: bool) {
                 async move {
                     assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
                     Json(json!({"next":null,"messages":*messages.lock().await}))
+                }
+            }),
+        )
+        .route(
+            "/v1/messages/{message_id}/read-status",
+            get(move |headers: HeaderMap, Path(message_id): Path<String>| {
+                let statuses = origin_read_statuses.clone();
+                async move {
+                    assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
+                    statuses
+                        .lock()
+                        .await
+                        .get(&message_id)
+                        .cloned()
+                        .map(Json)
+                        .ok_or(StatusCode::NOT_FOUND)
                 }
             }),
         )
@@ -2211,6 +2229,26 @@ async fn check_codex_mailbox_watcher(managed: bool) {
             "created_at":now})
     };
     let changed = Some("event: mailbox_changed\ndata: {}\n\n");
+    let deliver = async |message: Value, read_status: Option<Value>| {
+        let id = message["message_id"].as_str().unwrap().to_owned();
+        if let Some(read_status) = read_status {
+            read_statuses.lock().await.insert(id.clone(), read_status);
+        }
+        messages.lock().await.push(message);
+        events.send(changed).unwrap();
+        id
+    };
+    let check_terminal =
+        async |message_id: &str, index: usize, native_status, read_status: Value| {
+            let current = status().await;
+            let observed = &current["codex_wake"]["last_wake"];
+            assert_eq!(observed["message_id"], message_id);
+            assert_eq!(
+                observed["turn"],
+                json!({"id":format!("wake-turn-{index}"),"status":native_status})
+            );
+            assert_eq!(observed["read_status"], read_status);
+        };
 
     wait(
         &mut output,
@@ -2230,16 +2268,16 @@ async fn check_codex_mailbox_watcher(managed: bool) {
             .await
             .is_err());
     }
-    messages
-        .lock()
-        .await
-        .push(incoming(if managed { "reply" } else { "question" }));
-    events.send(changed).unwrap();
+    let first = incoming(if managed { "reply" } else { "question" });
+    let opened = json!({"opened_at":now,"acknowledged_at":now,"expired":false});
+    let mut first_read = opened.clone();
+    first_read["message_id"] = first["message_id"].clone();
+    let first_id = deliver(first, Some(first_read)).await;
     wait(&mut output, "daemon_unavailable").await;
 
     let daemon = UnixListener::bind(&path).unwrap();
     let phase = Arc::new(Mutex::new(Phase::Busy));
-    let history = Arc::new(Mutex::new(Vec::<(String, bool)>::new()));
+    let history = Arc::new(Mutex::new(Vec::<(String, &'static str)>::new()));
     let mock_phase = phase.clone();
     let mock_history = history.clone();
     let workspace = fixture.0.clone();
@@ -2269,9 +2307,9 @@ async fn check_codex_mailbox_watcher(managed: bool) {
                             .iter()
                             .enumerate()
                             .rev()
-                            .map(|(index, (client_id, finished))| {
+                            .map(|(index, (client_id, status))| {
                                 json!({"id":format!("wake-turn-{index}"),
-                                    "status":if *finished { "completed" } else { "inProgress" },
+                                    "status":status,
                                 "items":[{"type":"userMessage","clientId":client_id}]})
                             })
                             .collect();
@@ -2288,7 +2326,7 @@ async fn check_codex_mailbox_watcher(managed: bool) {
                     "thread/queue/list" => json!({"data":[]}),
                     "thread/queue/add" => {
                         assert!(*phase == Phase::Idle);
-                        assert!(history.iter().all(|(_, complete)| *complete));
+                        assert!(history.iter().all(|(_, status)| *status != "inProgress"));
                         let params = &request["params"];
                         assert_eq!(params["threadId"], thread);
                         let client_id = params["clientUserMessageId"].as_str().unwrap();
@@ -2297,7 +2335,7 @@ async fn check_codex_mailbox_watcher(managed: bool) {
                              Wake receipt {client_id}. Read the inbox for this arrival."
                         ));
                         assert!(!history.iter().any(|(prior, _)| prior == client_id));
-                        history.push((client_id.into(), false));
+                        history.push((client_id.into(), "inProgress"));
                         json!({"queuedSubmission":{"clientUserMessageId":client_id}})
                     }
                     method => panic!("unexpected Codex method {method}"),
@@ -2315,23 +2353,62 @@ async fn check_codex_mailbox_watcher(managed: bool) {
     wait(&mut output, "submitted").await;
     assert_eq!(history.lock().await.len(), 1);
 
-    messages.lock().await.push(incoming("question"));
-    events.send(changed).unwrap();
+    let second = incoming("question");
+    let unread = json!({"opened_at":null,"acknowledged_at":null,"expired":false});
+    let mut second_read = unread.clone();
+    second_read["message_id"] = second["message_id"].clone();
+    let second_id = deliver(second, Some(second_read)).await;
     wait(&mut output, "pending").await;
     assert_eq!(history.lock().await.len(), 1);
-    history.lock().await[0].1 = true;
+    history.lock().await[0].1 = "completed";
     wait(&mut output, "submitted").await;
-    history.lock().await[1].1 = true;
+    if managed {
+        check_terminal(&first_id, 0, "completed", opened).await;
+    }
+    history.lock().await[1].1 = "completed";
     wait(&mut output, "waiting_for_mail").await;
     assert_eq!(history.lock().await.len(), 2);
     assert_eq!(subscriptions.load(std::sync::atomic::Ordering::Relaxed), 1);
 
     // At rest, only a new stream's ready event can surface this backlog.
     if managed {
+        check_terminal(&second_id, 1, "completed", unread.clone()).await;
+        let opened_without_ack = json!({"opened_at":now,"acknowledged_at":null,"expired":false});
+        for (index, (native_status, mut read_status, expected)) in [
+            ("interrupted", unread.clone(), unread),
+            (
+                "interrupted",
+                opened_without_ack.clone(),
+                opened_without_ack.clone(),
+            ),
+            ("failed", opened_without_ack, Value::Null),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let index = index + 2;
+            let message = incoming("question");
+            read_status["message_id"] = if native_status == "failed" {
+                json!(first_id) // A mismatched response must never serve as read evidence.
+            } else {
+                message["message_id"].clone()
+            };
+            let id = deliver(message, Some(read_status)).await;
+            wait(&mut output, "submitted").await;
+            assert_eq!(history.lock().await.len(), index + 1);
+            history.lock().await[index].1 = native_status;
+            wait(&mut output, "waiting_for_mail").await;
+            check_terminal(&id, index, native_status, expected).await;
+        }
+        let before_stop = status().await["codex_wake"]["last_wake"].clone();
         stop(&mut child).await;
-        assert_eq!(status().await["codex_wake"]["state"], "configured");
-        assert!(status().await["codex_wake"]["last_attempt"].is_null());
+        let stopped = status().await;
+        assert_eq!(stopped["codex_wake"]["state"], "configured");
+        assert!(stopped["codex_wake"]["last_attempt"].is_null());
+        assert!(!before_stop.is_null());
+        assert_eq!(stopped["codex_wake"]["last_wake"], before_stop);
     }
+    let previous_wakes = history.lock().await.len();
     *phase.lock().await = Phase::Interrupted;
     messages.lock().await.push(incoming("question"));
     if managed {
@@ -2341,7 +2418,7 @@ async fn check_codex_mailbox_watcher(managed: bool) {
         events.send(None).unwrap();
     }
     wait(&mut output, "thread_held").await;
-    assert_eq!(history.lock().await.len(), 2);
+    assert_eq!(history.lock().await.len(), previous_wakes);
 
     let mut paused = grant;
     paused["paused"] = json!(true);
@@ -2349,16 +2426,16 @@ async fn check_codex_mailbox_watcher(managed: bool) {
     if managed {
         *phase.lock().await = Phase::Idle;
         wait(&mut output, "submitted").await;
-        assert_eq!(history.lock().await.len(), 3);
+        assert_eq!(history.lock().await.len(), previous_wakes + 1);
         let (ok, _, err) = configure(&paused).await;
         assert!(ok, "{err}");
         assert_eq!(status().await["codex_wake"]["state"], "inactive");
         assert_eq!(status().await["stream"], "ready");
-        history.lock().await[2].1 = true;
+        history.lock().await[previous_wakes].1 = "completed";
         messages.lock().await.push(incoming("reply"));
         events.send(changed).unwrap();
         wait(&mut output, "inactive_grant").await;
-        assert_eq!(history.lock().await.len(), 3);
+        assert_eq!(history.lock().await.len(), previous_wakes + 1);
         stop(&mut child).await;
         app.abort();
         server.abort();

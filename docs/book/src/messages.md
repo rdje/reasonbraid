@@ -352,6 +352,8 @@ curl -fsS -H "x-reasonbraid-principal: $A_ROLE" \
 An explicitly acknowledged unread notification has an acknowledgement
 time and a null `opened_at`. A completed wake turn needs independent read
 evidence before an operator can conclude the peer opened its notification.
+The [managed Codex wake status](harness-events.md#inspect-the-previous-codex-wake)
+shows both observations for its latest terminal wake.
 
 ```json
 {

@@ -53559,13 +53559,34 @@ silently promoted.
                     unread acknowledgement, expiry and indistinguishable
                     foreign and missing items. All 43 mailbox tests passed.
                 - ID: `PEER-COLLAB.7.2.14.10.8.2.1.2`
-                  Status: `pending` — preserve native completion, failure and interruption alongside read evidence.
-                  Owner: engineering, after the recipient read-status endpoint.
+                  Status: `done` — verified native completion, failure and interruption alongside read evidence.
+                  Owner: engineering, REASONBRAID-REPAIR-2474 after clean `0bd6667ce`.
                   Acceptance: distinguish the native turn's completed, failed
                     and interrupted outcomes through the operator status.
                     Retain the original notification identity and its
                     independently verified opening state. Test an interruption
                     before and after the read, a failure, and ordinary success.
+                  Result: the managed listener retains the last exact native
+                    result and the recipient's read evidence independently.
+                    The controlled CLI checked completed read and unread
+                    messages, interruption on both sides of the open, and
+                    failure with a mismatched status response. The stock
+                    Codex handoff reported five distinct completed turns
+                    along with the exact native reads and acknowledgements.
+                - ID: `PEER-COLLAB.7.2.14.10.8.2.1.3`
+                  Status: `pending` — recover an eligible notification left unread by a terminal wake.
+                  Owner: engineering, immediately after terminal read evidence.
+                  Reproduction: the managed Codex control completes one wake
+                    while the exact notification's open time stays null.
+                    The duplicate-suppression index then retires its wake.
+                  Impact: a peer can remain unaware of an eligible message
+                    even after the listener observed a completed turn.
+                  Acceptance: recheck the original notification when evidence
+                    is unavailable. Admit bounded recovery for an exact unread
+                    notification when the saved native session is eligible.
+                    Preserve expiry, operator holds and progress for later mail.
+                    Verify that restarting the owner cannot renew a retry budget,
+                    and that an already opened notification is left alone.
               - ID: `PEER-COLLAB.7.2.14.10.8.2.2`
                 Status: `pending` — verify that a normally stopped peer reopens and reads its original notification.
                 Owner: engineering, after read evidence can distinguish native completion.
@@ -61551,7 +61572,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `pending` | Preserve native completion, failure and interruption alongside exact read evidence. |
+| 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
+| 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
 | 1wake-read-evidence | `PEER-COLLAB.7.2.14.10.8.2.1` | `active` | Verify opening of the exact notification independently of wake-turn completion. |
 | 1recipient-read-status | `PEER-COLLAB.7.2.14.10.8.2.1.1` | `done` | The private PostgreSQL route verifies opening, acknowledgement and expiry without recording a read. |
 | 1wake-reason-codex | `PEER-COLLAB.7.2.14.10.8.1` | `done` | The same real Codex thread read all five original notification reasons and bodies from two peers. |
@@ -112695,3 +112717,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same real PostgreSQL suite passed the existing message reply chains, recipient scope, acknowledgement, post-acknowledgement retained reads, and committed sender-receipt controls. The runner shut down and removed its owned cluster.
 - [x] **LOCKSTEP** — Document the route and unread-acknowledgement example in the mdBook. Continue the ReasonBraid native turn mapping with the exact recipient evidence available.
 - Commit: REASONBRAID-REPAIR-2473 (leaf PEER-COLLAB.7.2.14.10.8.2.1.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.8.2.1.2
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2474 | Retain exact Codex wake outcomes and read evidence
+- Behavior: The managed listener reports the latest terminal wake's original message, native correlation, exact turn and its completed, failed or interrupted outcome. Its separate read-status object describes the recipient's stored open, acknowledgement and expiry. It reports null when the read check gives no valid exact evidence. The observation survives a stop and an interrupted index write.
+- Limits: This change keeps the existing duplicate-suppression and quota policies. The scheduled recovery of an eligible unread notification is in `PEER-COLLAB.7.2.14.10.8.2.1.3`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous ledger mapped all ordinary terminal statuses to one settled ID. The managed CLI control verifies that completion can leave the original pending body unopened, and that interruption can occur before or after an opening.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test -p reasonbraid-cli --test mailbox_commands codex_mailbox` passed three linked CLI checks. The expanded managed test separately checks successful opens and unread completion, both interruption cases, rejected mismatched read evidence on failure, and stopped-owner status. `python3 -B scripts/project_env.py cargo test -p reasonbraid-cli --lib codex_receipt` passed both ledger controls, including interrupted observation recovery and an unrelated client-correlation control.
+- [x] **NO REGRESSION** — The linked CLI controls retained the ordinary busy, interrupted, paused and quota holds. `make test-multi-peer-codex-action` passed with stock GPT-6 Luna at medium effort and real PostgreSQL. All five distinct turns in one original thread had exact body, sender and reason reads with their first acknowledgements, matching the ledger observations through repeated stream loss and retained PostgreSQL restart. `python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p test_probe_multi_peer_mailbox.py` passed all three surrounding probe controls.
+- [x] **LOCKSTEP** — Document the operator status example and unavailable evidence in the mdBook. Own the exact unread recovery slice before the normally stopped harness scenarios.
+- Commit: REASONBRAID-REPAIR-2474 (leaf PEER-COLLAB.7.2.14.10.8.2.1.2).

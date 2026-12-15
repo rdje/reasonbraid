@@ -5,7 +5,7 @@ mod terminal;
 pub use terminal::run as run_codex_terminal;
 
 use super::{
-    attempt, quota_status, receipt_path, Grant, Pairing, ReceiptStore, Status, WAKE_RECHECK,
+    attempt, read_ledger, receipt_path, Grant, Pairing, ReceiptStore, Status, WAKE_RECHECK,
 };
 use crate::{
     bootstrap_state::canonical_server,
@@ -525,11 +525,15 @@ pub(in crate::mailbox) fn status(path: &Path) -> Result<Option<Value>, CliError>
     if let Some(reason) = hold_reason {
         observation["hold_reason"] = json!(reason);
     }
+    let ledger = read_ledger(path, &managed.grant);
+    if let Some(last_wake) = ledger.as_ref().and_then(|ledger| ledger.last_wake.as_ref()) {
+        observation["last_wake"] = json!(last_wake);
+    }
     if quota_held {
         let quota = if listener_status(path)
             .is_ok_and(|listener| listener.stream == Some(ListenerStreamState::Ready))
         {
-            quota_status(path, &managed.grant, UtcTimestamp::now())
+            ledger.and_then(|ledger| ledger.quota_status(&managed.grant, UtcTimestamp::now()))
         } else {
             None
         };

@@ -2,8 +2,8 @@
 
 use super::{
     events::{can_reconnect, receive_mail, SubscriptionEvent, SubscriptionMode},
-    listener_path, mailbox_read_error, role_mailbox,
-    session::{read_input, wake, Pairing, Unavailable},
+    listener_path, mailbox_read_error, message_endpoint, role_mailbox,
+    session::{read_input, wake, Pairing, Unavailable, PROBE_TIMEOUT},
     wake::{candidate_page, WakeGrantHold},
     wake_receipt::index::{Index, SettledMessages},
 };
@@ -105,6 +105,37 @@ impl<P> Grant<P> {
 struct Ledger {
     pending: Option<Wake>,
     settled: SettledMessages,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_wake: Option<WakeObservation>,
+}
+
+impl Ledger {
+    fn quota_status(&self, grant: &Grant, now: UtcTimestamp) -> Option<Value> {
+        let pending = self.pending.as_ref()?;
+        let scope = grant.retry_scope();
+        if pending.retry_scope.as_deref() != Some(scope.as_str()) {
+            return None;
+        }
+        pending.quota_observation.as_ref()?.public_view(now)
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct WakeObservation {
+    message_id: MailboxMessageRef,
+    client_id: String,
+    turn: wake::TerminalTurn,
+    read_status: Option<NotificationRead>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct NotificationRead {
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    opened_at: Option<UtcTimestamp>,
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    acknowledged_at: Option<UtcTimestamp>,
+    expired: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -231,6 +262,52 @@ mod tests {
         drop(receipt);
         std::fs::remove_dir_all(path).unwrap();
     }
+
+    #[test]
+    fn codex_receipt_recovers_terminal_observation_before_index_write() {
+        let path = crate::state_store::mailbox_workspace_root()
+            .unwrap()
+            .join("target/cli-wake-receipt-tests")
+            .join(Uuid::now_v7().to_string());
+        let message = MailboxMessageRef::new("msg_interrupted").unwrap();
+        let client_id = Uuid::now_v7().to_string();
+        let pending = json!({"message_id":message, "client_id":client_id, "submitted":true});
+        let last_wake = json!({
+            "message_id": message,
+            "client_id": client_id,
+            "turn": {"id":"wake-turn", "status":"interrupted"},
+            "read_status": {"opened_at":"2026-12-15T10:00:00Z",
+                            "acknowledged_at":null, "expired":false},
+        });
+        let receipt = ReceiptStore::open(&path).unwrap();
+        for interrupted_client in ["different-client", &client_id] {
+            let mut observed = last_wake.clone();
+            observed["client_id"] = json!(interrupted_client);
+            receipt
+                .record
+                .publish(
+                    &serde_json::to_vec(&json!({
+                        "pending": pending, "settled": "indexed_v1", "last_wake": observed,
+                    }))
+                    .unwrap(),
+                )
+                .unwrap();
+            let matches = interrupted_client == client_id;
+            let loaded = receipt.load().unwrap();
+            assert_eq!(loaded.pending.is_none(), matches);
+            assert_eq!(receipt.contains(&message).unwrap(), matches);
+            assert_eq!(serde_json::to_value(loaded.last_wake).unwrap(), observed);
+        }
+        drop(receipt);
+
+        let receipt = ReceiptStore::open(&path).unwrap();
+        let loaded = receipt.load().unwrap();
+        assert!(loaded.pending.is_none());
+        assert!(receipt.contains(&message).unwrap());
+        assert_eq!(serde_json::to_value(loaded.last_wake).unwrap(), last_wake);
+        drop(receipt);
+        std::fs::remove_dir_all(path).unwrap();
+    }
 }
 
 struct ReceiptStore {
@@ -259,6 +336,14 @@ impl ReceiptStore {
             .transpose()?
             .unwrap_or_default();
         let migrated = ledger.settled.migrate(self.settled())?;
+        if let Some(pending) = &ledger.pending {
+            // Recover an observation saved before its duplicate-suppression index entry.
+            if ledger.last_wake.as_ref().is_some_and(|last| {
+                last.message_id == pending.message_id && last.client_id == pending.client_id
+            }) {
+                self.settled().record_message(&pending.message_id)?;
+            }
+        }
         let completed = ledger
             .pending
             .as_ref()
@@ -289,6 +374,26 @@ impl ReceiptStore {
         // A restart can clear the pending slot from this durable settlement.
         self.settled().record_message(message)?;
         self.save(ledger)
+    }
+
+    fn record_terminal(
+        &self,
+        ledger: &mut Ledger,
+        pending: Wake,
+        turn: wake::TerminalTurn,
+        read_status: Option<NotificationRead>,
+    ) -> Result<(), CliError> {
+        let message_id = pending.message_id.clone();
+        ledger.last_wake = Some(WakeObservation {
+            message_id: message_id.clone(),
+            client_id: pending.client_id.clone(),
+            turn,
+            read_status,
+        });
+        ledger.pending = Some(pending);
+        self.save(ledger)?;
+        ledger.pending = None;
+        self.settle(ledger, &message_id)
     }
 }
 
@@ -433,16 +538,33 @@ fn receipt_path(binding: &Path, grant: &Grant) -> PathBuf {
     binding.join("wake-receipts").join(scope)
 }
 
-fn quota_status(binding: &Path, grant: &Grant, now: UtcTimestamp) -> Option<Value> {
+fn read_ledger(binding: &Path, grant: &Grant) -> Option<Ledger> {
     let bytes = MailboxRecord::read_current(&receipt_path(binding, grant))
         .ok()
         .flatten()?;
-    let pending = serde_json::from_slice::<Ledger>(&bytes).ok()?.pending?;
-    let scope = grant.retry_scope();
-    if pending.retry_scope.as_deref() != Some(scope.as_str()) {
+    serde_json::from_slice(&bytes).ok()
+}
+
+async fn notification_read(
+    api: &ApiClient,
+    role: &str,
+    message: &MailboxMessageRef,
+) -> Option<NotificationRead> {
+    let endpoint = message_endpoint(api, message, "read-status").ok()?;
+    let request = async {
+        let response = api
+            .http
+            .get(endpoint)
+            .header(crate::PRINCIPAL_HEADER, role)
+            .send()
+            .await?;
+        api.parse(response).await
+    };
+    let response = time::timeout(PROBE_TIMEOUT, request).await.ok()?.ok()?;
+    if response["message_id"].as_str() != Some(message.as_str()) {
         return None;
     }
-    pending.quota_observation?.public_view(now)
+    NotificationRead::deserialize(&response).ok()
 }
 
 async fn attempt(
@@ -515,8 +637,9 @@ async fn attempt(
                 }
                 retry = Some((pending, proof));
             }
-            wake::ReceiptOutcome::Settled => {
-                receipts.settle(&ledger, &pending.message_id)?;
+            wake::ReceiptOutcome::Terminal(turn) => {
+                let read_status = notification_read(api, role, &pending.message_id).await;
+                receipts.record_terminal(&mut ledger, pending, turn, read_status)?;
             }
         }
     }

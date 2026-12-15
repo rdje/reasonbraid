@@ -2293,8 +2293,57 @@ settled two arrivals in the same thread.
 A lost queue reply leaves the receipt `unconfirmed` until the same check
 establishes a terminal outcome. The latest interrupted or failed turn still
 holds new wakes. For example, once an ordinary turn completes, a later
-eligible message can wake the thread. The command sends the fixed prompt and
-leaves message opens and acknowledgements to the peer.
+eligible message can wake the thread. The peer opens and acknowledges its
+messages using the mailbox.
+
+#### Inspect the previous Codex wake
+
+The managed listener retains the latest exact terminal wake in
+`codex_wake.last_wake`. Its `message_id` identifies the incoming
+notification and its `client_id` identifies the matching Codex input.
+The `turn` has the native ID and one of `completed`, `failed` or
+`interrupted`. The held quota path continues to report `quota_held`
+while its original receipt is pending. The separate `last_attempt`
+field describes the current dispatch check.
+
+```bash
+rb mailbox listener status --stream --harness --as "$LOCAL_ROLE" \
+  | jq '.codex_wake.last_wake'
+```
+
+```json
+{
+  "message_id": "msg_…",
+  "client_id": "019b…",
+  "turn": {"id": "019b…", "status": "interrupted"},
+  "read_status": {
+    "opened_at": "2026-12-15T10:00:00Z",
+    "acknowledged_at": null,
+    "expired": false
+  }
+}
+```
+
+In this example, the recipient opened the original notification and the
+turn ended in interruption. The listener checks the
+[recipient-only read status](messages.md#check-whether-a-notification-was-opened)
+after observing the terminal turn. An object with a null `opened_at`
+means the message was still unread at that check. A null `read_status`
+means the exact read evidence was unavailable, for example after a
+timeout or with an older server. The status request creates no read
+receipt. The recipient's stored open may have come from any of its
+mailbox clients. A completed wake can still leave an unread message,
+and the listener keeps duplicate suppression for a terminal wake.
+
+The latest terminal observation survives a listener stop and recovery of
+an interrupted receipt write. The field is absent until the checkout
+records a terminal wake for that pairing. Older local receipts retain
+their existing duplicate suppression.
+
+The linked CLI check exercised interruption both before and after an open,
+and completion with the message still unread. In the authenticated compiler
+handoff, this status reported five distinct native turns alongside their
+first reads and acknowledgements in the original GPT‑6 Luna conversation.
 
 ### Wake Codex automatically on mailbox arrival
 

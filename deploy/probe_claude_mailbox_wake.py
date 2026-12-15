@@ -235,8 +235,8 @@ class Session:
     def prompt(self, text):
         self.send({"type": "user", "message": {"role": "user", "content": text}})
 
-    def wait_frame(self, predicate):
-        deadline = monotonic() + 12
+    def wait_frame(self, predicate, *, timeout=12):
+        deadline = monotonic() + timeout
         while monotonic() < deadline:
             try:
                 frame = self.frames.get(timeout=max(0.01, deadline - monotonic()))
@@ -291,21 +291,24 @@ class Session:
         self.output.join()
 
 
-def prepare_claude_fixture(claude, work, port, configure=None):
+def prepare_claude_fixture(claude, work, port, configure=None, *, config_dir=None):
     workspace = work / "workspace"
-    state = work / "state"
     temporary = work / "tmp"
-    for directory in (workspace, state, temporary):
+    for directory in (workspace, temporary):
         directory.mkdir(mode=0o700)
+    if config_dir is None:
+        config_dir = work / "state"
+        config_dir.mkdir(mode=0o700)
     session_id = str(uuid4())
     environment = {
         "PATH": os.environ["PATH"], "TERM": "dumb", "LANG": "en_US.UTF-8",
-        "CLAUDE_CONFIG_DIR": str(state), "TMPDIR": str(temporary), "TMP": str(temporary),
+        "CLAUDE_CONFIG_DIR": str(config_dir), "TMPDIR": str(temporary), "TMP": str(temporary),
         "TEMP": str(temporary), "NO_PROXY": "127.0.0.1,localhost",
-        "ANTHROPIC_API_KEY": "reasonbraid-loopback-fixture",
-        "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
     }
+    if port is not None:
+        environment.update(ANTHROPIC_API_KEY="reasonbraid-loopback-fixture",
+                           ANTHROPIC_BASE_URL=f"http://127.0.0.1:{port}")
     settings = {"permissions": {"ask": ["Bash"]}}
     plugin = fixture_plugin(work)
     if configure:
@@ -317,8 +320,9 @@ def prepare_claude_fixture(claude, work, port, configure=None):
         "--permission-prompt-tool", "stdio", "--permission-mode", "default",
         "--settings", json.dumps(settings), "--model", "claude-sonnet-5",
         "--max-turns", "4", "--system-prompt", "Reply with a short fixture answer.",
-        "--debug-file", str(work / "claude-debug.log"),
     ]
+    if port is not None:
+        command.extend(("--debug-file", str(work / "claude-debug.log")))
     return command, workspace, environment, session_id
 
 

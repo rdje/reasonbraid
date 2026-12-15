@@ -263,6 +263,14 @@ qualify the later code.
   mailbox stays available and that the corrected profile wakes the exact
   pending message. These targets require `jq` and the same PostgreSQL tool
   selection as the development launcher.
+- `make test-multi-peer-live-claude` adds authenticated Sonnet 5.5 at
+  medium effort. It uses the dedicated `target/multi-peer-claude-auth`
+  Claude Code profile and a disposable work directory under `target/`.
+  The same native session settles seven distinct wakes during repeated
+  mail, stream faults and a retained restart. A final ordinary turn
+  recalls a marker supplied only in the first turn. This option uses
+  synthetic mail and the regular Claude Code provider. The PostgreSQL CI
+  job continues to use the credential-free target.
 - `make test-multi-peer-coordinator` uses three independent saved roles, a
   private PostgreSQL server, the recurring dispatcher and the trusted
   workload launcher. The `pg-tests` job runs it alongside the mailbox

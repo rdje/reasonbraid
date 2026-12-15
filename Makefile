@@ -7,7 +7,7 @@ SCHEMA_TEST = $(PROJECT_RUN) cargo test --locked -j 1 \
 	--config profile.test.package.reasonbraid-server.codegen-units=2 \
 	--config profile.test.package.reasonbraid-core.codegen-units=2
 
-.PHONY: help gate check fmt clippy test test-multi-peer test-multi-peer-native test-multi-peer-dsh test-multi-peer-codex-action test-multi-peer-coordinator test-multi-peer-codex-coordinator test-multi-peer-pi-coordinator deny secret-scan book docs schemas demo start start-service reload install-cli dev showcase release hooks bootstrap update-scaffold
+.PHONY: help gate check fmt clippy test test-multi-peer test-multi-peer-native test-multi-peer-live-claude test-multi-peer-dsh test-multi-peer-codex-action test-multi-peer-coordinator test-multi-peer-codex-coordinator test-multi-peer-pi-coordinator deny secret-scan book docs schemas demo start start-service reload install-cli dev showcase release hooks bootstrap update-scaffold
 
 help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
@@ -17,6 +17,7 @@ help:
 	@echo "make test            - build workers + locked tests with pinned browser"
 	@echo "make test-multi-peer - round-trip mail between separate worktrees on an isolated PostgreSQL server"
 	@echo "make test-multi-peer-native - add stock Codex and Claude Code automatic wakes with fixture models"
+	@echo "make test-multi-peer-live-claude - verify Sonnet 5.5 wakes and same-session history with an isolated login"
 	@echo "make test-multi-peer-dsh - add stock DSH automatic wakes with a fixture model"
 	@echo "make test-multi-peer-codex-action - verify authenticated Codex reads and acknowledges its own test mail"
 	@echo "make test-multi-peer-coordinator - test recurring peer grants against PostgreSQL with controlled pressure"
@@ -116,6 +117,9 @@ test-multi-peer:
 
 test-multi-peer-native:
 	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --codex-wake --claude-wake --faults --restart
+
+test-multi-peer-live-claude:
+	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --live-claude --faults --restart
 
 test-multi-peer-dsh:
 	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --dsh-wake --faults --restart

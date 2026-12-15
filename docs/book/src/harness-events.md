@@ -1365,6 +1365,34 @@ The test cleans up its own listeners, server and database and leaves
 diagnostic files under `target/`. All mail uses the isolated enrollment
 created for that run.
 
+### Verify the same authenticated Claude Code conversation
+
+From the checkout, sign in once for this test using a dedicated private
+Claude Code profile.
+
+```bash
+mkdir -m 700 -p target/multi-peer-claude-auth
+CLAUDE_CONFIG_DIR="$PWD/target/multi-peer-claude-auth" claude auth login
+make test-multi-peer-live-claude
+```
+
+The test starts Sonnet 5.5 at medium effort in a disposable work directory
+and keeps its original conversation open. The native process settles seven
+automatic wakes while the test checks repeated messages, stream recovery,
+and a private server and PostgreSQL restart. The final ordinary turn must
+recall a marker supplied only in the first turn. The test driver verifies
+and acknowledges exact mail through `rb`. Claude's model turns use synthetic
+prompts and run with tools disabled. The dedicated profile and test
+diagnostics stay under `target/`.
+
+To include the other authenticated peers in the same run, add the Codex,
+Pi and DSH options to the Claude mode.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py \
+  --live-codex --live-claude --live-pi --live-dsh --faults --restart
+```
+
 ### Verify that native Codex acts on its own mail
 
 ```bash

@@ -2,7 +2,7 @@
 """Exercise independent mailbox peers against a private ReasonBraid instance."""
 
 import argparse
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 from hashlib import sha256
 import json
 import os
@@ -45,6 +45,8 @@ from probe_wake_receipts import codex_settled_messages, settled_wake_receipt
 
 
 RB = ROOT / "target/debug/rb"
+CLAUDE_PROFILE = ROOT / "target/multi-peer-claude-auth"
+CLAUDE_MODEL = "claude-sonnet-5-5"
 
 
 def open_ports():
@@ -117,15 +119,21 @@ def local_service(work):
 
 
 class Peer:
-    def __init__(self, work, name, onboarding):
+    def __init__(self, work, name, onboarding, *, checkout_state=False):
         self.name = name
         self.origin = onboarding.partition("/onboarding?")[0]
         self.home = work / name
         self.home.mkdir(mode=0o700)
         self.workspace = self.home / "workspace"
-        private = fixture_worktree(self.workspace)
+        if checkout_state:
+            self.workspace.mkdir(mode=0o700)
+            private = self.workspace / ".mailbox"
+            private.mkdir(mode=0o700)
+        else:
+            private = fixture_worktree(self.workspace)
+        self.repository = ROOT if checkout_state else self.workspace
         self.state = private / "cli"
-        self.env = {**os.environ, "REASONBRAID_CLI_STATE": str(self.state.relative_to(self.workspace)),
+        self.env = {**os.environ, "REASONBRAID_CLI_STATE": str(self.state.relative_to(self.repository)),
                     "NO_PROXY": "localhost,127.0.0.1"}
         self.env.pop("REASONBRAID_SERVER", None)
         self.mailbox("connect", onboarding, "--enroll", name, "--save-only")
@@ -354,8 +362,50 @@ def codex_session(peer, sender, *, live, mailbox_mcp=None, developer_instruction
                         "The authenticated Codex thread did not complete one turn per tested wake")
 
 
+def claude_auth_profile():
+    claude = shutil.which("claude")
+    require(claude, "Install Claude Code to run the authenticated wake test")
+    require(CLAUDE_PROFILE.is_dir() and CLAUDE_PROFILE.resolve() == CLAUDE_PROFILE,
+            "Create the private target/multi-peer-claude-auth directory before signing in")
+    info = CLAUDE_PROFILE.stat()
+    require(info.st_uid == os.geteuid() and info.st_mode & 0o077 == 0
+            and info.st_dev == ROOT.stat().st_dev, "The Claude test profile must be private and on the checkout volume")
+    environment = {"PATH": os.environ["PATH"], "CLAUDE_CONFIG_DIR": str(CLAUDE_PROFILE),
+                   "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
+    status = subprocess.run([claude, "auth", "status"], cwd=ROOT, env=environment,
+                            capture_output=True, timeout=15, check=False)
+    try:
+        signed_in = status.returncode == 0 and json.loads(status.stdout).get("loggedIn") is True
+    except (ValueError, AttributeError):
+        signed_in = False
+    require(signed_in, "Sign in with Claude Code using the dedicated target/multi-peer-claude-auth profile")
+    return CLAUDE_PROFILE
+
+
+def authenticated_claude_result(session, expected=None):
+    observed_model = False
+
+    def finished(frame):
+        nonlocal observed_model
+        if frame.get("type") == "assistant":
+            message = frame["message"]
+            model = message.get("model", "")
+            require(model == CLAUDE_MODEL or model.startswith(f"{CLAUDE_MODEL}-"),
+                    "The authenticated Claude turn used an unexpected model")
+            require(all(block.get("type") != "tool_use" for block in message.get("content", ())),
+                    "The authenticated Claude turn attempted a tool call")
+            observed_model = True
+        return frame.get("type") == "result"
+
+    result = session.wait_frame(finished, timeout=60)
+    require(observed_model and result.get("session_id") == session.identity and result.get("subtype") == "success",
+            "The authenticated Claude turn did not finish in its original Sonnet session")
+    if expected is not None:
+        require(result.get("result", "").strip() == expected, "Claude did not return the exact history check")
+
+
 @contextmanager
-def claude_session(peer, sender, *, expected_wakes):
+def claude_session(peer, sender, *, expected_wakes, live_profile=None):
     claude = shutil.which("claude")
     require(claude, "Install Claude Code to run the stock native wake fixture")
     runtime = peer.state.parent / "native"
@@ -366,17 +416,21 @@ def claude_session(peer, sender, *, expected_wakes):
         for module in ("register.js", "wake.js"):
             shutil.copyfile(MOD / "hooks" / module, plugin / "hooks" / module)
         manifest = json.loads((MOD / ".claude-plugin/plugin.json").read_text())
-        manifest["userConfig"]["wakeGrant"]["default"] = str(grant.relative_to(peer.workspace))
+        manifest["userConfig"]["wakeGrant"]["default"] = str(grant.relative_to(peer.repository))
         (plugin / ".claude-plugin/plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
         settings["sandbox"] = {"enabled": True, "network": {"strictAllowlist": True,
                                                               "allowedDomains": [urlsplit(peer.origin).netloc]}}
 
-    with claude_provider() as (port, requests, _, _):
-        command, _, env, _ = prepare_claude_fixture(claude, runtime, port, configure)
-        command[command.index("--model") + 1] = "claude-sonnet-5-5"
+    provider = nullcontext((None, None, None, None)) if live_profile else claude_provider()
+    with provider as (port, requests, _, _):
+        command, _, env, _ = prepare_claude_fixture(claude, runtime, port, configure, config_dir=live_profile)
+        command[command.index("--model") + 1] = CLAUDE_MODEL
         # Leave room to detect an unexpected model request after the planned turns.
-        command[command.index("--max-turns") + 1] = str(expected_wakes + 2)
+        command[command.index("--max-turns") + 1] = str(expected_wakes + (3 if live_profile else 2))
         command.extend(("--effort", "medium"))
+        if live_profile:
+            env["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] = "1"
+            command[command.index("--tools") + 1] = ""
         flag = command.index("--session-id")
         options = shlex.join(command[flag + 2:])
         wrappers = runtime / "bin"
@@ -398,7 +452,7 @@ exec {shlex.join(command[:flag])} "$@" {options}
         env.update(PATH=f"{wrappers}{os.pathsep}{RB.parent}{os.pathsep}{env['PATH']}",
                    REASONBRAID_CLI_STATE=peer.env["REASONBRAID_CLI_STATE"],
                    CLAUDE_CODE_DISABLE_TERMINAL_TITLE="1")
-        configured = Path(env["CLAUDE_CONFIG_DIR"]).relative_to(peer.workspace)
+        configured = Path(env["CLAUDE_CONFIG_DIR"]).relative_to(peer.repository)
         terminal = [RB, "mailbox", "listener", "claude-terminal", "--as", peer.name,
                     "--config-dir", str(configured)]
         with run_claude_fixture(terminal, peer.workspace, env, None) as session:
@@ -406,19 +460,28 @@ exec {shlex.join(command[:flag])} "$@" {options}
             identity = owner["session_id"]
             session.identity = identity
             write_private(grant, {"role": peer.name, "session": identity, "senders": [sender.role_id],
-                                  "kinds": ["question"], "since": timestamp(-60), "expiresAt": timestamp(300)})
+                                  "kinds": ["question"], "since": timestamp(-60),
+                                  "expiresAt": timestamp(900 if live_profile else 300)})
             session.control("initialize")
-            session.prompt("Initial ordinary prompt")
-            provider_request(requests, "ordinary")
-            result = session.wait_frame(lambda item: item.get("type") == "result")
-            require(result.get("subtype") == "success", "The ordinary Claude turn did not complete")
+            if live_profile:
+                marker = f"RB_RETENTION_{uuid4().hex[:12]}"
+                session.prompt(f"Remember this marker for later: {marker}. Reply exactly RB_READY.")
+                authenticated_claude_result(session, "RB_READY")
+            else:
+                session.prompt("Initial ordinary prompt")
+                provider_request(requests, "ordinary")
+                result = session.wait_frame(lambda item: item.get("type") == "result")
+                require(result.get("subtype") == "success", "The ordinary Claude turn did not complete")
             report = peer.status()
             binding = report["owner"]["binding"]
             scope = sha256(json.dumps(["claude", identity], separators=(",", ":")).encode()).hexdigest()
             receipts = peer.state / "listeners" / binding / "wake-receipts" / scope
 
             def settlement(message_id):
-                provider_request(requests, "wake")
+                if live_profile:
+                    authenticated_claude_result(session)
+                else:
+                    provider_request(requests, "wake")
 
                 def complete():
                     record = receipts / "state.json"
@@ -427,9 +490,13 @@ exec {shlex.join(command[:flag])} "$@" {options}
                 wait_for(complete, "the exact Claude Code wake receipt")
                 require(peer.status()["claude_terminal"]["session_id"] == identity,
                         "Claude Code replaced the original session during wake")
-                no_request_during_recheck(requests)
+                if not live_profile:
+                    no_request_during_recheck(requests)
 
             yield settlement
+            if live_profile:
+                session.prompt("Return exactly the marker I asked you to remember in the first turn.")
+                authenticated_claude_result(session, marker)
         require(session.process.returncode == 0, "The Claude Code fixture did not stop cleanly")
 
 
@@ -632,7 +699,9 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--codex-wake", action="store_true", help="exercise repeated stock Codex wakes with a fixture model")
     mode.add_argument("--live-codex", action="store_true", help="exercise repeated wakes with GPT-6 Luna at medium effort")
-    parser.add_argument("--claude-wake", action="store_true", help="exercise repeated stock Claude wakes with a fixture model")
+    claude_mode = parser.add_mutually_exclusive_group()
+    claude_mode.add_argument("--claude-wake", action="store_true", help="exercise repeated stock Claude wakes with a fixture model")
+    claude_mode.add_argument("--live-claude", action="store_true", help="exercise live wakes with Sonnet 5.5 at medium effort")
     parser.add_argument("--live-pi", action="store_true", help="exercise live wakes with stock Pi and DeepSeek Flash")
     dsh_mode = parser.add_mutually_exclusive_group()
     dsh_mode.add_argument("--dsh-wake", action="store_true", help="exercise repeated stock DSH wakes with a fixture model")
@@ -641,6 +710,7 @@ def main():
     parser.add_argument("--restart", action="store_true", help="restart the server and PostgreSQL while mail is queued")
     args = parser.parse_args()
     os.umask(0o077)
+    live_claude = claude_auth_profile() if args.live_claude else None
     require(all(os.access(binary, os.X_OK) for binary in (RB, RB.with_name("rb-server"))),
             "Prepare the checkout rb and rb-server before running this probe")
     work = Path(mkdtemp(prefix="mp-", dir=local_directory(ROOT, "target")))
@@ -652,7 +722,7 @@ def main():
         first_link, link = (transport.enter_context(relay(onboarding))
                             if args.faults or args.restart else (onboarding, None))
         first = Peer(work, "trial-codex", first_link)
-        second = Peer(work, "trial-claude", onboarding)
+        second = Peer(work, "trial-claude", onboarding, checkout_state=args.live_claude)
         peers = [first, second]
         wakes = {}
         recovered = set()
@@ -681,8 +751,9 @@ def main():
             wait_for(lambda: pi.status().get("pi_wake", {}).get("retained_phase") == "closed_idle",
                      "the host to recover the exact Pi wake profile")
         with ExitStack() as native:
-            if args.claude_wake:
-                wakes[second] = native.enter_context(claude_session(second, first, expected_wakes=claude_count))
+            if args.claude_wake or live_claude:
+                wakes[second] = native.enter_context(claude_session(second, first, expected_wakes=claude_count,
+                                                                   live_profile=live_claude))
             for _ in range(3 if wakes else 1):
                 for sender, receiver in zip(peers, peers[1:] + [first]):
                     exchange_message(sender, receiver, before_read=wakes.get(receiver))
@@ -691,14 +762,16 @@ def main():
             if args.restart:
                 exercise_retained_restart(service, peers, link, registrations, wakes.get(first), wakes.get(second))
         require([peer.ready() for peer in peers] == registrations, "A managed listener changed during the round trips")
-    print(f"{len(peers)} independent test worktrees exchanged and acknowledged exact mail on the real loopback server.")
+    print(f"{len(peers)} independently enrolled test peers exchanged and acknowledged exact mail on the real loopback server.")
     if args.faults:
         print("The same receiver recovered from two stream interruptions. A duplicate arrival and lost ACK reply preserved one message and receipt.")
     if args.restart:
         print("The original subscriptions recovered after the server and PostgreSQL restarted with queued mail and a prior acknowledgement intact.")
     if args.codex_wake or args.live_codex:
         print(f"The same stock Codex thread settled {codex_count} distinct automatic wakes.")
-    if args.claude_wake:
+    if live_claude:
+        print(f"The same Sonnet 5.5 conversation settled {claude_count} distinct automatic wakes and recalled its first turn.")
+    elif args.claude_wake:
         print(f"The same stock Claude Code conversation settled {claude_count} distinct automatic wakes.")
     if args.live_pi:
         print("The same saved Pi session settled three DeepSeek Flash wakes and returned to ordinary closure.")

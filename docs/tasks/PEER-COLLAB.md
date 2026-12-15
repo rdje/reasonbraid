@@ -53312,13 +53312,19 @@ silently promoted.
                 original conversation. Keep credentials outside Git and
                 continue the independent test work while access is pending.
               - ID: `PEER-COLLAB.7.2.14.10.7.3.1`
-                Status: `pending` — add the live Sonnet option to the maintained multi-peer suite.
-                Owner: engineering, after the native custody test repair.
+                Status: `done` — added the live Sonnet option and verified the storage and result controls.
+                Owner: engineering, REASONBRAID-REPAIR-2470 after clean `cde22308b`.
                 Acceptance: use only the operator-authorized private
                   Claude Code profile. Keep the fixture-model path usable
                   without credentials. Verify the original session ID,
                   previous turn history and independent wake receipts
                   across repeated mail, stream faults and retained restart.
+                Result: the maintained target checks the signed-in test
+                  profile before resource startup. Fixture checks verify
+                  the original session, exact result expectations and the
+                  checkout-owned profile path through seven native wakes.
+                  The authenticated run remains in
+                  `PEER-COLLAB.7.2.14.10.7.3` pending sign-in.
             - ID: `PEER-COLLAB.7.2.14.10.7.4`
               Status: `done` — repaired the worktree-root binding and verified the independently enrolled stock DSH peer.
               Owner: engineering, REASONBRAID-REPAIR-2458 after clean `f1be21e44`.
@@ -61416,7 +61422,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1live-claude-suite | `PEER-COLLAB.7.2.14.10.7.3.1` | `pending` | Add the authenticated Sonnet mode and keep the same conversation through all linked faults. |
+| 1live-claude-suite | `PEER-COLLAB.7.2.14.10.7.3.1` | `done` | The authenticated mode verifies an original conversation through the linked faults and asks for its first-turn marker. |
 | 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.8` | `active` | The rerun stopped at the native custody fixture. Complete clean qualification after its repair and the live Claude suite change. |
 | 1native-publisher-release | `PEER-COLLAB.7.2.14.10.7.8.1` | `done` | Verified native source-stop custody with an explicit publisher release. |
 | 1mailbox-checkpoint-json | `PEER-COLLAB.7.2.14.10.7.7` | `done` | Cleared three JSON advisories and replaced the yanked Serde family. |
@@ -112507,3 +112513,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **PREMISE REVIEW** — `GENERATED-ARTIFACTS.6.40` renews the scoped source review for the one test change. Compared with `a4b966f96`, the other 662 reviewed source inputs and the review instruments match.
 - [x] **LOCKSTEP** — Update CI and the mdBook with the stopped run and the revised fixture synchronization. Continue the authenticated Claude suite and the clean checkpoint under their task owners.
 - Commit: REASONBRAID-REPAIR-2469 (leaf PEER-COLLAB.7.2.14.10.7.8.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.3.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2470 | Add authenticated Claude same-session verification to the multi-peer suite
+- Behavior: `make test-multi-peer-live-claude` adds stock Sonnet 5.5 at medium effort to the existing PostgreSQL scenario. The authenticated mode keeps one native process and conversation through seven exact automatic wakes, verifies each completed turn's model and session, and requests recall of a marker supplied only in the first turn. It can run with the authenticated Codex, Pi and DSH modes.
+- Limits: The tool-disabled Claude model uses synthetic prompts. The external test driver verifies and acknowledges exact stored mail. The authenticated Claude peer runs from a disposable checkout-owned directory so the managed terminal can bind the existing isolated profile in place. The account profile still reported signed out during verification. Actual Sonnet qualification remains in `PEER-COLLAB.7.2.14.10.7.3`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The stock Claude branch previously used only the loopback fixture model. Add a dedicated auth preflight and pin the stock terminal to its original conversation and explicitly requested model. Use the same CLI and wake plugin for both provider modes.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_probe_multi_peer_mailbox.py` passed all three controls, including refused wrong-model, replacement-session, tool and history results. The actual live target refused a signed-out profile before creating a peer workspace or starting PostgreSQL.
+- [x] **NO REGRESSION** — `make test-multi-peer-native` passed seven exact wakes each in stock Codex and Claude with fixture model responses. A second local run used the checkout-owned Claude storage with the fixture provider. The first attempt exposed the grant path was relative to the work directory instead of the repository root. After correcting that binding, the checkout-owned terminal settled all seven exact wakes, including the link faults and retained PostgreSQL restart.
+- [x] **LOCKSTEP** — Document the dedicated sign-in, standalone target, exact session checks and four-harness command in the CI guide and mdBook. Keep the real Sonnet run pending on the isolated login. Continue the clean milestone checkpoint.
+- Commit: REASONBRAID-REPAIR-2470 (leaf PEER-COLLAB.7.2.14.10.7.3.1).

@@ -3341,6 +3341,11 @@ confirmed the exact native lease, and settled the receipt. Shared
 activation remains pending.
 [Stock enrollment wake check](harness-events.md#check-the-first-enrolled-pi-wake)
 
+Each Pi wake prompt identifies the current wake by its opaque receipt
+and asks for a fresh read of the inbox. The prompt carries that receipt
+and the instruction. The enrolled role reads the sender, message ID
+and body from its mailbox and acknowledges the exact message there.
+
 Run Pi with a DeepSeek model in the ReasonBraid checkout and use a dedicated
 role such as `reasonbraid-pi` in the same tenant. Follow the [role enrollment
 and mailbox instructions](#first-use-after-role-enrollment) and send the
@@ -5069,6 +5074,14 @@ each native turn. [Pi extension API](https://docs.pi.dev/latest/extensions)
 
 ```bash
 make test-multi-peer-pi-coordinator
+```
+
+To exercise the ordinary Pi prompt and model tool choice in the same
+isolated scenario, run the probe with `--ordinary-wake`.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_native_coordinator_actions.py \
+  --harness pi --ordinary-wake
 ```
 
 #### Revise your exact queued request

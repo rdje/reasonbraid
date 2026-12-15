@@ -255,12 +255,17 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
         require(finished["stream"] == "ready" and finished["owner"] == original["owner"],
                 "The mailbox worker changed during the stock wake")
         require(receipt("status")["status"] == "idle", "The stock Pi wake left a pending reservation")
-        require(receipt("reserve", message)["status"] == "settled", "The exact arrival's receipt did not settle")
+        settled = receipt("reserve", message)
+        require(settled["status"] == "settled", "The exact arrival's receipt did not settle")
         require(len(provider.calls) == count, "The stock Pi owner made an unexpected number of requests")
         request = provider.calls[-1]
         prompt = next((entry["content"] for entry in reversed(request["messages"]) if entry["role"] == "user"), None)
-        require(WAKE in json.dumps(prompt) and BASELINE in json.dumps(request),
-                "Stock Pi did not run the fixed inbox check in the saved conversation")
+        rendered = json.dumps(prompt)
+        require(WAKE in rendered and BASELINE in json.dumps(request),
+                "Stock Pi did not run the inbox check in the saved conversation")
+        require(f"Wake receipt: {settled['receipt']['id']}" in rendered
+                and message not in rendered and sender not in rendered,
+                "The provider wake prompt lost its exact receipt or included mailbox routing metadata")
         records = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines()]
         require(records[0]["id"] == session and records[-1]["data"]["phase"] == "closed_idle",
                 "Pi did not finish in the exact enrolled session file")

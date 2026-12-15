@@ -199,7 +199,8 @@ export function createMailboxWake(pi, inlineGrant) {
                     session.reserving = false;
                     await pi.sendMessage({
                         customType: WAKE_TYPE,
-                        content: INBOX_CHECK,
+                        content: `${INBOX_CHECK}\nRead the current inbox now, even when an earlier wake already checked it.\n`
+                            + `Wake receipt: ${session.receipt}`,
                         display: true,
                         details: { receipt: session.receipt },
                     }, { triggerTurn: true });

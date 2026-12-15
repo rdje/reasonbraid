@@ -53,7 +53,7 @@ def status_delivery(trial, query):
 
 
 @contextmanager
-def native_session(harness, peer, sibling, coordinator, audit):
+def native_session(harness, peer, sibling, coordinator, audit, *, ordinary_wake):
     wake_policy = {"wake_senders": (coordinator,), "wake_kinds": ("question", "other")}
     if harness == "codex":
         config = mcp_config(RB, peer, audit, coordinator=coordinator)
@@ -72,6 +72,7 @@ def native_session(harness, peer, sibling, coordinator, audit):
         (extensions / "fixture-coordinator-tools.json").write_text(
             json.dumps({"tools": tools, "python": sys.executable, "instructions": INSTRUCTIONS,
                         "activeAudit": str(active_audit), "providerAudit": str(provider_audit),
+                        "ordinaryWake": ordinary_wake,
                         "args": ["-B", str(helper), "--call", str(RB), peer.origin, peer.name, str(audit),
                                  "--coordinator", coordinator]}), encoding="utf-8",
         )
@@ -87,11 +88,15 @@ def native_session(harness, peer, sibling, coordinator, audit):
     require(len(receipts) == 5 and all(turn["tools"] == names for turn in active),
             "Pi did not use the exact five wake receipts and fixture tool selection")
     requests = [json.loads(line) for line in provider_audit.read_text().splitlines()]
-    require({row["receipt"] for row in requests if row["requireRead"] and row["freshPrompt"]} == receipts,
-            "The provider did not receive the current wake marker and required inbox read for every receipt")
+    if ordinary_wake:
+        require({row["receipt"] for row in requests if row["visibleWake"] and not row["requireRead"]} == receipts,
+                "The provider did not receive five ordinary wake prompts with their current receipts")
+    else:
+        require({row["receipt"] for row in requests if row["requireRead"] and row["freshPrompt"]} == receipts,
+                "The provider did not receive the current wake marker and required inbox read for every receipt")
 
 
-def exercise(harness):
+def exercise(harness, *, ordinary_wake):
     os.umask(0o077)
     work = Path(mkdtemp(prefix="ca-", dir=local_directory(ROOT, "target")))
     print(f"Isolated native coordinator trial: {work.relative_to(ROOT)}", flush=True)
@@ -105,7 +110,7 @@ def exercise(harness):
                                   for name in (f"coordinator-{harness}", "coordinator-sibling", "coordinator-witness"))
         trial = Trial(work, service.onboarding, (peer, sibling, witness))
         trial.pressure()
-        with (native_session(harness, peer, sibling, trial.role_id, audit) as wake,
+        with (native_session(harness, peer, sibling, trial.role_id, audit, ordinary_wake=ordinary_wake) as wake,
               ExitStack() as listeners):
             registrations = []
             for role in (peer, sibling, witness):
@@ -188,4 +193,8 @@ def exercise(harness):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--harness", choices=("codex", "pi"), required=True)
-    exercise(parser.parse_args().harness)
+    parser.add_argument("--ordinary-wake", action="store_true", help="use Pi's ordinary wake prompt and tool choice")
+    args = parser.parse_args()
+    if args.ordinary_wake and args.harness != "pi":
+        parser.error("--ordinary-wake requires --harness pi")
+    exercise(args.harness, ordinary_wake=args.ordinary_wake)

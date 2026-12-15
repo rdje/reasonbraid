@@ -295,6 +295,10 @@ qualify the later code.
   prompts and requires a fresh initial inbox read. The check verifies
   five exact native wakes and ordinary closure of the original session.
   Supply the local Pi installation and DeepSeek credentials.
+  Run `deploy/probe_native_coordinator_actions.py --harness pi --ordinary-wake`
+  through `scripts/project_env.py` to check the production prompt with
+  ordinary default tool choice. The provider trace matches the newest
+  prompt to its exact wake receipt.
 - `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
   — exact private server-library send/quota/ACK composition control in an owned
   cluster, also registered in the default full PG bank. Its tracked wrapper

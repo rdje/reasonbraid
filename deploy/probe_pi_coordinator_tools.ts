@@ -10,6 +10,7 @@ type Settings = {
   instructions: string;
   activeAudit: string;
   providerAudit: string;
+  ordinaryWake: boolean;
 };
 
 export default function coordinatorTools(pi: ExtensionAPI) {
@@ -55,19 +56,23 @@ export default function coordinatorTools(pi: ExtensionAPI) {
     currentReceipt = receipt;
     openedInbox = false;
     appendFileSync(settings.activeAudit, JSON.stringify({ receipt, tools: pi.getActiveTools().sort() }) + "\n");
+    if (settings.ordinaryWake) return { systemPrompt: settings.instructions };
     return {
       systemPrompt: settings.instructions + "\nOnly act on the newest wake. " +
         `Wake receipt ${receipt} requires a new inbox check even if an earlier wake already checked the mailbox.`,
     };
   });
   pi.on("before_provider_request", (event) => {
-    const payload = event.payload as { messages?: Array<{ content?: unknown }> };
-    const requireRead = !openedInbox;
+    const payload = event.payload as { messages?: Array<{ role: string; content?: unknown }> };
+    const requireRead = !settings.ordinaryWake && !openedInbox;
+    const wake = payload.messages?.findLast((message) => message.role === "user");
     appendFileSync(settings.providerAudit, JSON.stringify({
       receipt: currentReceipt,
       requireRead,
       freshPrompt: payload.messages?.some((message) => JSON.stringify(message.content ?? "").includes(currentReceipt)),
+      visibleWake: JSON.stringify(wake?.content ?? "").includes(`Wake receipt: ${currentReceipt}`),
     }) + "\n");
+    if (settings.ordinaryWake) return;
     // The fixture requires one fresh read per wake. DeepSeek accepts a named
     // tool choice with thinking disabled.
     return {

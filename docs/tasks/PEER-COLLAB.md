@@ -53049,8 +53049,8 @@ silently promoted.
                 recorded wake. A separate live Pi mailbox fault and
                 retained restart run kept its three exact wake receipts.
             - ID: `PEER-COLLAB.7.2.14.10.4.5`
-              Status: `pending` — verify and harden repeat Pi wake prompts in ordinary usage.
-              Owner: engineering, after the stock Pi coordinator control.
+              Status: `done` — verified repeat inbox actions with the ordinary Pi wake prompt.
+              Owner: engineering, REASONBRAID-REPAIR-2465 after clean `dd272c269`.
               Reproduction: the first authenticated Pi coordinator trial
                 completed two distinct wake turns. On the second the
                 model reused the first wake's inbox read, leaving the
@@ -53061,6 +53061,12 @@ silently promoted.
                 receipt instruction. Distinguish the newest wake if
                 needed without including mailbox content in prompts or
                 weakening the exact receipt and session lease checks.
+              Result: the latest provider prompt now carries the current
+                opaque receipt. The stock managed probe matched two
+                exact receipts and the existing coordinator grant
+                route. Two authenticated stock Pi runs each completed
+                five exact inbox reads and acknowledgements with
+                ordinary model tool choice.
           - ID: `PEER-COLLAB.7.2.14.10.5`
             Status: `done` — verified the health transition through an endpoint outage and reconnect.
             Owner: engineering, REASONBRAID-REPAIR-2444 after clean `6b890512c`.
@@ -61292,7 +61298,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1pi-repeat-wake-prompt | `PEER-COLLAB.7.2.14.10.4.5` | `pending` | Verify repeated inbox reads with the ordinary production Pi signal. |
+| 1pi-repeat-wake-prompt | `PEER-COLLAB.7.2.14.10.4.5` | `done` | Verified two native runs of five distinct ordinary wakes and first mailbox actions in each saved Pi session. |
 | 1pi-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.4` | `done` | Verified five native DeepSeek Flash wakes through the shared coordinator contract. |
 | 1codex-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.3` | `done` | Verified five native GPT-6 Luna wakes through request, status, withdrawal and exact grant custody. |
 | 1peer-request-status | `PEER-COLLAB.7.2.14.10.4.2` | `done` | Verified private request status, exact retry after dispatcher restart and independent sibling progress. |
@@ -112314,3 +112320,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py --live-pi --faults --restart` passed. Three independent worktrees used the real server, one receiver recovered through two stream interruptions, prior mail survived a retained server and PostgreSQL restart, and Pi's three exact wakes returned to ordinary closure.
 - [x] **LOCKSTEP** — Document the maintained Pi target and fixture control in the mdBook and CI guide. Track ordinary repeat wake behavior and its provider action boundary in `PEER-COLLAB.7.2.14.10.4.5`.
 - Commit: REASONBRAID-REPAIR-2464 (leaf PEER-COLLAB.7.2.14.10.4.4).
+
+## Change record — PEER-COLLAB.7.2.14.10.4.5
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2465 | Identify each ordinary Pi wake in the provider prompt
+- Behavior: The stock Pi extension adds the current opaque wake receipt to its visible inbox prompt and asks for a fresh read. Mailbox bodies and routing identifiers stay under the enrolled role's mailbox commands. The extension still reserves and settles the same exact wake under the existing native lease.
+- Limits: Two authenticated isolated runs verified this controlled five-wake scenario. The ordinary probe uses the saved stock Pi session and fixture mailbox tools with normal DeepSeek Flash tool choice. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — In the prior authenticated runs, two distinct Pi wake receipts produced identical user-visible prompts and the model sometimes reused an earlier inbox read. The receipt was stored only in local custom-message details. The strengthened `--retained-repeat` control reproduced a missing exact receipt in the provider prompt before the change.
+- [x] **ADDRESSED / FOCUSED CHECK** — `node --check crates/reasonbraid-cli/integrations/pi/wake.mjs` and `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --retained-repeat` passed. The stock provider fixture observed the exact current opaque receipt at each wake, with the original message and sender identifiers absent from the prompt.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_native_coordinator_actions.py --harness pi --ordinary-wake` passed twice. Each run recorded five exact inbox reads and first acknowledgements, original status and withdrawal, a replacement grant and independent sibling progress during dispatcher shutdown. The normal native provider request carried each current receipt and used ordinary tool choice. The existing `probe_pi_managed_mailbox_wake.py --coordinator-wake` also passed exact grant wake and ordinary closure.
+- [x] **LOCKSTEP** — Document the visible Pi receipt and ordinary-wake command in the mdBook and CI guide. Continue real-server grant-notice recovery qualification.
+- Commit: REASONBRAID-REPAIR-2465 (leaf PEER-COLLAB.7.2.14.10.4.5).

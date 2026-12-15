@@ -4744,6 +4744,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Keep the product slice as the commit owner and retain existing runtime
     qualification scope. General task-file capacity remains in `PEER-COLLAB.8`.
 
+- ID: `GENERATED-ARTIFACTS.6.39`
+  Status: `done` — reviewed the patched JSON graph against the guest action source baseline.
+  Owner: engineering, supporting `PEER-COLLAB.7.2.14.10.7.7` in REASONBRAID-REPAIR-2468.
+  Reproduction: the normal commit hook refuses the changed `Cargo.lock`
+    against the baseline from REASONBRAID-REPAIR-2398. The product owning
+    task file exceeds the 8 MiB source-review reader bound.
+  Acceptance: compare the full source inventory against the previous
+    review, inspect the exact dependency changes, verify the guest request
+    JSON controls and bind the renewed review to the index. Keep the product
+    slice as commit owner. Broader task-file containment stays in `PEER-COLLAB.8`.
+  Result: `Cargo.lock` is the only changed input across 663 sources. Its
+    four version and checksum changes preserve package sources and edges.
+    Both focused guest adapter tests passed.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -9751,3 +9765,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Browser guard attempt `2026121403` passed ten controls, regenerated 680 entries by extracting the exact pinned archive, and verified surviving evidence and removal of 704 files and 660 directories. The `census_retained_fixtures.py --population pg --retire --confirm` residue check verified seven payload reductions with every fixture directory retained. The mutation worktree remained clean at `072020197`. A native census found zero scoped RB processes and zero restart jobs, both local ports refused connections, and the retained database marker was present.
 - [x] **MEASUREMENT / LOCKSTEP** — Single-traversal `du -k -x -d 1 target` measured 377,400,040 KiB before and 83,606,620 KiB after, a 293,793,420 KiB reduction. Update the cleanup clock, building annex and resume pointer. Keep the local instance stopped at the clean handoff.
 - Commit: REASONBRAID-CLEANUP-0042 (leaf GENERATED-ARTIFACTS.5.8.14.2).
+
+## Change record — GENERATED-ARTIFACTS.6.39
+
+- Change record: 2026-12-15 | REASONBRAID-REVIEW-2468 | Review the locked JSON security update against the guest action source baseline
+- Behavior: The authored guest-action baseline binds the repaired lockfile to the previous review's 663-input scope. The 8 MiB task reader can verify this supporting record. The product commit stays owned by `PEER-COLLAB.7.2.14.10.7.7`.
+- Limits: This records static source review and focused JSON validation. Guest runtime qualification keeps its recorded scope. Task-file containment remains in `PEER-COLLAB.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The normal commit hook detected drift in `Cargo.lock`. Compare the previous review at `626619da1` with the exact staged graph. Only the lockfile changed across 663 source inputs, with the same profile and review instruments. The four package rows change versions and registry checksums with the sources and dependency edges preserved.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_adapter::tests` passed both tests. They cover exact guest request recognition and preservation of deadline, usage and capability boundaries.
+- [x] **LOCKSTEP** — Bind the review marker to this authored record, keep the advisory repair under its product owner, and describe the static review and focused JSON checks in the building annex.
+- Commit: supporting static review for REASONBRAID-REPAIR-2468 (leaf PEER-COLLAB.7.2.14.10.7.7).

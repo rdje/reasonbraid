@@ -1478,6 +1478,14 @@ checks, redacted Git-history scanning and the complete linked book/API reference
 The local `04a-multi-peer-mailbox` and `04b-multi-peer-coordinator` steps run
 the same credential-free targets as PostgreSQL CI. Each step retains its own
 checkpoint log and receipt.
+The December 15 run on `cb7635e4e` passed both multi-peer suites and the
+doctrine gate. It stopped at the dependency gate on three advisories for the
+locked `serde_json` release. The lockfile now selects `serde_json` 1.0.157
+and replaces the yanked Serde 1.0.229 family with 1.0.230. `make deny` passes
+with the current advisory data. The static guest-action review verified the
+lockfile was its only changed input. Both focused guest request and metadata
+tests passed. The next complete checkpoint verifies the patched revision
+through the dependency gate, history scan and linked book.
 The dependency check runs again in the normal pre-push hook. The December 4
 preview detects fresh notices even though the workspace had passed earlier
 builds and tests. The Rustix, URL and MCP SDK upgrades clear their notices.

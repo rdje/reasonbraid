@@ -53402,13 +53402,46 @@ silently promoted.
                 A resumed component run executed both real suites and
                 returned two successful receipts.
             - ID: `PEER-COLLAB.7.2.14.10.7.7`
-              Status: `pending` — verify the mailbox and coordinator milestone through the full clean local checkpoint.
-              Owner: engineering, after integrating the permanent test banks.
+              Status: `done` — repaired the locked JSON dependency and verified the saved-role mailbox path.
+              Owner: engineering, REASONBRAID-REPAIR-2468 after clean `cb7635e4e`.
+              Reproduction: the full checkpoint at `cb7635e4e` passed
+                its first seven steps, including both maintained
+                multi-peer banks and the doctrine gate. `make deny`
+                then failed on RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+                RUSTSEC-2026-0659 for locked `serde_json` 1.0.151.
+                The checkpoint stopped before the history scan and
+                book build. This blocks milestone qualification.
+              Repair: resolve `serde_json` to 1.0.157 or newer, keep
+                advisory checks enabled, and verify the locked graph
+                and affected JSON handling before another clean run.
+                The follow-up gate exposed a yanked Serde 1.0.229
+                family in the same graph. Resolve its three linked
+                packages together to the published 1.0.230 release.
+                Preserve the three historic `serde_json` panic locations
+                in `docs/tasks/SIGNOFF-REPAIR.md` as observations tied
+                to the original build.
               Acceptance: verify host headroom, run the canonical
                 checkpoint at the clean committed revision and consume
                 each exact command and outcome. Include the two new
-                multi-peer entries. Diagnose and own any failure. Keep
-                deployment and external peer enrollment suspended.
+                multi-peer entries. Verify the patched locked graph
+                and the saved-role mailbox JSON through the focused
+                CLI test. Keep deployment and external peer enrollment
+                suspended. Run the clean replacement checkpoint under
+                `PEER-COLLAB.7.2.14.10.7.8`.
+              Result: Cargo changed only the four locked JSON and Serde
+                packages. The online dependency gate passed all four
+                checks without warnings, and the focused loopback CLI
+                test passed against the patched graph. The mandatory
+                guest-action source review is recorded in
+                `GENERATED-ARTIFACTS.6.39`.
+            - ID: `PEER-COLLAB.7.2.14.10.7.8`
+              Status: `pending` — repeat the complete clean checkpoint with the patched JSON graph.
+              Owner: engineering, after the dependency repair in `PEER-COLLAB.7.2.14.10.7.7`.
+              Acceptance: verify host memory, run all ten steps from the
+                committed repair, and consume the exact receipts. Verify
+                the maintained mailbox and coordinator banks and the
+                dependency, history and book steps. Keep deployment and
+                external peer enrollment suspended.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -61339,6 +61372,8 @@ silently promoted.
       review uses `GENERATED-ARTIFACTS.6.38` as the bounded review owner.
       R2383 reproduced the refusal at 9,992,155 bytes and used the bounded
       original journal owner `PHASE-0.3.1.1` for the scoped CLI review.
+      R2468 uses `GENERATED-ARTIFACTS.6.39` for the lockfile security repair
+      with the product slice still owning the commit.
       General task-file containment remains here.
     Acceptance: keep new reviewed task records within the bounded reader
       contract. Preserve open ownership, all dated change records, exact
@@ -61349,7 +61384,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.7` | `pending` | Run the complete clean checkpoint after the focused mailbox and coordinator milestone. |
+| 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.8` | `pending` | Run the complete clean checkpoint with the repaired JSON dependency graph. |
+| 1mailbox-checkpoint-json | `PEER-COLLAB.7.2.14.10.7.7` | `done` | Cleared three JSON advisories and replaced the yanked Serde family. |
 | 1local-multi-peer-checkpoint | `PEER-COLLAB.7.2.14.10.7.6` | `done` | Verified both maintained multi-peer targets through the local checkpoint driver. |
 | 1live-grant-notice-recovery | `PEER-COLLAB.7.2.14.10.6.2.4` | `done` | Verified independent progress and exact grant recovery after a committed notice receipt is lost. |
 | 1pi-repeat-wake-prompt | `PEER-COLLAB.7.2.14.10.4.5` | `done` | Verified two native runs of five distinct ordinary wakes and first mailbox actions in each saved Pi session. |
@@ -112411,3 +112447,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **COMMIT INTEGRITY** — The first normal commit attempt found the built-in self-test still expected eight steps. Its list control now verifies all ten exact names in order. `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py --self-test` passed all seven controls, and the 13 configured-command tests passed again.
 - [x] **LOCKSTEP** — Update the commit guide, CI guide and mdBook. Schedule the complete clean run separately and continue the authenticated harness work as credentials allow.
 - Commit: REASONBRAID-REPAIR-2467 (leaf PEER-COLLAB.7.2.14.10.7.6).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.7
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2468 | Update the locked JSON parser after the checkpoint advisory failure
+- Behavior: The workspace uses `serde_json` 1.0.157 and Serde 1.0.230. The lockfile replaces one JSON parser and three linked Serde packages. Advisory policy and manifests are unchanged.
+- Limits: The complete checkpoint on `cb7635e4e` stopped at `06-deny`. Its build, Rust, Python, PostgreSQL, both multi-peer suites and doctrine gate passed. The history scan and linked book were unrun. The patched revision's complete checkpoint is owned by `PEER-COLLAB.7.2.14.10.7.8`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — `make deny` failed on RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 for locked `serde_json` 1.0.151. RustSec identifies `1.0.157` as sufficient to clear all three. After that update the gate exposed warnings for the yanked Serde 1.0.229 family. The registry confirmed all three linked Serde 1.0.230 packages are published and unyanked.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo update -p serde_json --precise 1.0.157` and `cargo update -p serde --precise 1.0.230` ran through `scripts/project_env.py` and changed only four package versions and checksums. `make deny` returned zero and reported advisories, bans, licenses and sources OK without warnings.
+- [x] **NO REGRESSION** — With `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1`, `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-cli --test mailbox_commands role_inbox_reuses_the_saved_role_and_lists_mail_without_writes` passed. It verifies exact mailbox JSON, request role and pagination, refused selectors, and preservation of the saved state. An earlier build for the single-dependency update was stopped before the test so the focused result would cover the final locked graph.
+- [x] **PREMISE REVIEW** — The first commit attempt correctly required a new guest-action baseline for the changed lockfile. `GENERATED-ARTIFACTS.6.39` records the scoped comparison and two passing guest adapter checks in a task file within the review reader's bound.
+- [x] **LOCKSTEP** — Update the CI guide and mdBook with the stopped checkpoint and the repaired graph. The second commit attempt found three positional citations to the former parser version. Preserve their original version, line and panic message as historical observations. `python3 -B scripts/project_env.py python3 -B scripts/census_positional_refs.py --check` passed with 923 references classified. Keep the complete clean rerun separate.
+- Commit: REASONBRAID-REPAIR-2468 (leaf PEER-COLLAB.7.2.14.10.7.7).

@@ -1071,6 +1071,14 @@ same Make targets as PostgreSQL CI. Each gets its own log and status.
 The targets start private PostgreSQL instances and require no model
 credentials. The authenticated native probes remain separately selectable.
 
+The December 15 checkpoint on `cb7635e4e` passed both multi-peer steps
+and the doctrine gate, then stopped at `06-deny`. The locked `serde_json`
+1.0.151 triggered RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+RUSTSEC-2026-0659. The lockfile now selects `serde_json` 1.0.157 and
+Serde 1.0.230, which also replaces the yanked 1.0.229 family. `make deny`
+passes with the current advisory data. The replacement clean checkpoint
+is tracked by `PEER-COLLAB.7.2.14.10.7.8`.
+
 The configured-command controls no longer read a stored JSON snapshot. Shared
 `scripts/checkpoint_original_source.py` resolves DOC0311's full unit-plus-leaf
 subject, checks the complete original source fingerprint and parses its eight

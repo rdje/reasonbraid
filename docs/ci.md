@@ -291,9 +291,11 @@ qualify the later code.
 - `make test-multi-peer-codex-action` runs the authenticated stock Codex
   mailbox action probe. Its private stdio tool adapter delegates reads and
   acknowledgements to the saved role's checkout CLI. The probe verifies
-  native acknowledgement through ordinary delivery, a one-sided outage
-  and a retained restart. This target uses the local Codex login with
-  GPT-6 Luna at medium effort.
+  exact sender, kind, body, reply target and acknowledgement for five
+  notifications from two peers in a compiler handoff, including a one-sided
+  outage and retained restart. The original conversation uses per-arrival
+  wake receipts. This target uses the local Codex login with GPT-6 Luna at
+  medium effort.
 - `make test-multi-peer-codex-coordinator` uses that same authenticated
   stock harness and a fixture tool adapter restricted to its own role
   and coordinator. It verifies five native wakes as Codex submits,

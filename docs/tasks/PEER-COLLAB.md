@@ -53486,6 +53486,76 @@ silently promoted.
                   native credential controls passed with the delay
                   removed. The test synchronizes release with the
                   parent observation and retains the actual source cutoff.
+          - ID: `PEER-COLLAB.7.2.14.10.8`
+            Status: `active` — qualify basic wake and notification reading before restoring shared enrollment.
+            Owner: engineering, the director's December 15 release priority.
+            Acceptance: every authorized user-facing notification intended
+              for a configured peer should wake its idle session or reopen
+              its ordinarily stopped session, then let the same peer inspect
+              its content and reason. Verify peer messages, replies, shared
+              discussion notices and coordinator or service notifications
+              without relying on the chatroom feature to verify basic mail.
+              Cover repeated arrivals, busy deferral, lost stream and server
+              restart. Retain the original session identity and respect
+              explicit holds and authorized scope. Keep reliable peer talk
+              and wake tests in the maintained suites.
+            - ID: `PEER-COLLAB.7.2.14.10.8.1`
+              Status: `done` — live Codex read five exact notification reasons and bodies in one original thread.
+              Owner: engineering, REASONBRAID-REPAIR-2472 after clean `b2e0423c5`.
+              Reproduction: the existing actual Codex action probe uses one
+                sender and only questions. Its model-facing tool reports the
+                body and ID, leaving the sender, kind and reply relationship
+                implicit. A settled wake alone does not verify a peer read.
+                The expanded real drill also settled a second Codex turn
+                without opening its notification. The recorded user prompt
+                was identical to the earlier wake and the model returned
+                the ordinary baseline response.
+              Acceptance: keep the original authenticated Codex thread and
+                run a realistic compiler handoff from independent peers
+                through the real loopback server and PostgreSQL. Verify the
+                exact sender, kind, body and reply target seen by its own
+                mailbox tool, one first acknowledgement, and durable recovery
+                through stream loss and retained restart. Distinguish each
+                ordinary wake by its opaque correlation in the prompt.
+              Result: after giving each wake its own visible receipt, the
+                same authenticated thread opened and acknowledged all five
+                original notifications. The native Codex and Pi coordinator
+                controls also passed with the updated inbox tool.
+            - ID: `PEER-COLLAB.7.2.14.10.8.2`
+              Status: `pending` — audit and qualify eligible wake causes across the supported harnesses.
+              Owner: engineering, after the first native read controls.
+              Acceptance: enumerate durable mailbox and user-facing service
+                notifications. Exercise each eligible source independent
+                of transport readiness, heartbeat and recovery hints. Check
+                that opening a message cannot produce an endless sequence of
+                new wake requests. Test the normal stopped path using the same
+                saved conversation, and verify safe deferral while busy.
+              - ID: `PEER-COLLAB.7.2.14.10.8.2.1`
+                Status: `pending` — expose evidence that the peer actually opened its notification.
+                Owner: engineering, after the distinct Codex prompt repair.
+                Reproduction: the second completed Codex wake in the
+                  handoff drill settled even though the peer never opened
+                  its mailbox. A distinct prompt corrected the observed case.
+                Acceptance: keep completion of the native turn and verified
+                  notification opening observable through the normal owner
+                  path. Detect an unread original after a completed turn,
+                  preserve the exact identity, and verify bounded recovery.
+              - ID: `PEER-COLLAB.7.2.14.10.8.2.2`
+                Status: `pending` — verify that a normally stopped peer reopens and reads its original notification.
+                Owner: engineering, after read evidence can distinguish native completion.
+                Acceptance: enroll one native conversation per applicable
+                  harness, stop it normally while the mailbox stays enrolled,
+                  then verify its original conversation reopens and reads
+                  each eligible notification. Use explicit close and stable
+                  context witnesses before attempting recovery.
+            - ID: `PEER-COLLAB.7.2.14.10.8.3`
+              Status: `pending` — run sustained mixed-harness peer exchange and gate shared restoration.
+              Owner: engineering, after the common notification coverage.
+              Acceptance: keep one native conversation per harness through
+                real peer dialogue, normal stops, repeated automatic wakes,
+                durable notification reads and service recovery. Exercise the
+                credential-free version in CI and record authenticated runs
+                separately. Keep shared enrollment suspended through review.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -61455,6 +61525,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1wake-read-evidence | `PEER-COLLAB.7.2.14.10.8.2.1` | `pending` | Verify opening of the exact notification independently of wake-turn completion. |
+| 1wake-reason-codex | `PEER-COLLAB.7.2.14.10.8.1` | `done` | The same real Codex thread read all five original notification reasons and bodies from two peers. |
 | 1compiler-handoff | `PEER-COLLAB.6.5.1` | `pending` | Verify a compiler handoff and shared conversation using existing public thread and mailbox commands. |
 | 1live-claude-suite | `PEER-COLLAB.7.2.14.10.7.3.1` | `done` | The authenticated mode verifies an original conversation through the linked faults and asks for its first-turn marker. |
 | 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.8` | `done` | All ten steps passed at clean `ca1415de2`, including both maintained multi-peer suites. |
@@ -112571,3 +112643,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Both credential-free multi-peer suites passed with exact message and acknowledgement recovery, independent fitting-grant progress, and reservation preservation during uncertain delivery and retained restart. The previously failing native custody test passed in the full Node collection. Dependency and doctrine gates passed, the redacted scan found no leaks in 3,238 commits, and the linked book and API reference built.
 - [x] **LOCKSTEP** — Update the CI guide and building annex with the qualified revision and advance to the realistic compiler handoff. Activate the existing group-chat owner for the director's requested discussion and wake scenarios.
 - Commit: REASONBRAID-REPAIR-2471 (leaf PEER-COLLAB.7.2.14.10.7.8).
+
+## Change record — PEER-COLLAB.7.2.14.10.8.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2472 | Distinguish Codex wake arrivals and verify the original notification read
+- Behavior: Codex sees the opaque client receipt in each inbox-check prompt and is asked to read again for that arrival. The authenticated compiler-handoff probe checks the peer's own mailbox tool reads the exact sender, kind, body and reply target before acknowledging. A question, bug report, feature request, handoff update and linked reply from two enrolled peers all settle in one original stock GPT-6 Luna thread.
+- Limits: The proof uses private PostgreSQL, the actual checkout CLI, stock GPT-6 Luna at medium effort and synthetic mail. The CLI driver stages the senders' side of the handoff. Broader notification sources, normally stopped native sessions, busy deferral and explicit read evidence remain under `PEER-COLLAB.7.2.14.10.8.2`. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous probe sent questions from one role and gave the model only the body and ID. During the expanded trial the second wake produced a completed turn and a baseline reply without an inbox tool call. Its recorded native user input was byte-identical to the previous wake. Use the existing opaque enqueue ID to distinguish each arrival in the prompt. The first handoff trial also confirmed the recipient must open a question before acknowledging it. The fixture now performs the ordinary read before the acknowledgement and linked reply.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-cli --test mailbox_commands codex_mailbox` passed all three queue and managed listener controls. They check the exact new prompt text using the same opaque enqueue ID. `make test-multi-peer-codex-action` passed with five exact native reads and first acknowledgements, including two interruptions and a retained PostgreSQL restart. The earlier acknowledgement timestamp remained exact.
+- [x] **NO REGRESSION** — `make test-multi-peer-codex-coordinator` and `make test-multi-peer-pi-coordinator` passed their five-wake lifecycle checks in sequence with the enriched inbox projection. Each still submitted, queried and withdrew the original request, accepted and acknowledged its next grant, and allowed an independent sibling exchange.
+- [x] **LOCKSTEP** — Update the mdBook and CI guide with the handoff, the observed skipped read, and the per-arrival receipt. Continue basic notification read and normally stopped session verification before shared restoration.
+- Commit: REASONBRAID-REPAIR-2472 (leaf PEER-COLLAB.7.2.14.10.8.1).

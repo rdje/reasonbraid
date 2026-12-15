@@ -300,7 +300,9 @@ impl PreparedWake {
             "thread/queue/add",
             json!({
                 "threadId": pairing.thread_id,
-                "input": [{"type": "text", "text": INBOX_CHECK}],
+                "input": [{"type": "text", "text": format!(
+                    "{INBOX_CHECK}\nWake receipt {client_id}. Read the inbox for this arrival."
+                )}],
                 "clientUserMessageId": client_id,
             }),
         ))

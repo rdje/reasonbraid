@@ -1484,10 +1484,14 @@ async fn codex_mailbox_wake_resumes_only_ordinary_idle_or_saved_turns() {
                 let mut ids = client_ids.lock().await;
                 assert!(!ids.contains(&client_uuid));
                 ids.push(client_uuid);
+                let prompt = format!(
+                    "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.\n\
+                     Wake receipt {client_id}. Read the inbox for this arrival."
+                );
                 assert_eq!(
                     request["params"],
                     json!({"threadId":thread,"clientUserMessageId":client_id,"input":[{"type":"text",
-                    "text":"Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention."}]})
+                    "text":prompt}]})
                 );
                 if result.is_some() {
                     result = Some(json!({"queuedSubmission":{"id":"queue-entry",
@@ -2287,9 +2291,11 @@ async fn check_codex_mailbox_watcher(managed: bool) {
                         assert!(history.iter().all(|(_, complete)| *complete));
                         let params = &request["params"];
                         assert_eq!(params["threadId"], thread);
-                        assert_eq!(params["input"][0]["text"],
-                            "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.");
                         let client_id = params["clientUserMessageId"].as_str().unwrap();
+                        assert_eq!(params["input"][0]["text"], format!(
+                            "Check the ReasonBraid mailbox for newly arrived coordination messages and summarize what needs attention.\n\
+                             Wake receipt {client_id}. Read the inbox for this arrival."
+                        ));
                         assert!(!history.iter().any(|(prior, _)| prior == client_id));
                         history.push((client_id.into(), false));
                         json!({"queuedSubmission":{"clientUserMessageId":client_id}})

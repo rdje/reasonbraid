@@ -1406,12 +1406,14 @@ that call the enrolled role's `rb mailbox inbox` and `rb mailbox ack`
 commands. The target checks that stock shell, image, app and sub-agent
 tools are disabled. [Codex MCP configuration](https://developers.openai.com/codex/mcp)
 
-The native peer reads and acknowledges one message during ordinary
-delivery, another after its stream recovers, and a third after a retained
-server and database restart. The independent driver verifies the exact
-body and stored acknowledgement timestamp through `read-acknowledged`.
-The fixture's tool record identifies the native read and acknowledgement
-for each message.
+The probe follows a parser build handoff. Two peers send a question, bug
+report, feature request, handoff update and linked reply. Codex wakes in
+its original thread, opens each notification through its own mailbox tool,
+and acknowledges it. The tool exposes the exact sender, kind, body and
+reply target. The test interrupts the listener stream for the bug report
+and restarts the server and PostgreSQL while the feature request is queued.
+The independent driver verifies each archived notification and the first
+acknowledgement timestamp through `read-acknowledged`.
 
 ## Choosing subscriptions
 
@@ -2336,10 +2338,11 @@ message on the same thread. A native history query confirmed the completed
 turn, and the message was acknowledged.
 
 Two later self-addressed messages also woke the same live Codex thread
-on the original ready listener. The managed mailbox worker submitted the
-standard inbox check on each idle return, and native history matched both
-receipts to completed turns. Each message was acknowledged after
-settlement. A second live Codex role used the same saved-profile path
+on the original ready listener. The managed mailbox worker includes the
+opaque wake receipt in each inbox-check prompt and asks for a fresh read.
+Native history matches the receipts to their exact turns. The fixture
+opened and acknowledged each message after its turn settled. A second
+live Codex role used the same saved-profile path
 with an existing ready worker. Two ordinary messages from its authorized
 coordinator and peer each woke the same exact idle thread. Both distinct
 turns completed, and both messages were acknowledged. The grant remains scoped

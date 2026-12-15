@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 
 TOOLS = [
-    {"name": "read_inbox", "description": "Open the saved test peer's waiting ReasonBraid messages.",
+    {"name": "read_inbox", "description": "Open waiting messages and read their sender, kind, body and reply target.",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
      "annotations": {"readOnlyHint": False}},
     {"name": "acknowledge", "description": "Acknowledge one previously opened ReasonBraid message by exact ID.",
@@ -74,8 +74,10 @@ def mailbox_action(binary, origin, role, params, coordinator=None):
         raise ValueError(result.stderr.strip() or "The ReasonBraid mailbox command failed.")
     response = json.loads(result.stdout)
     if name == "read_inbox":
-        messages = [{"message_id": row["message_id"], "body": row["body"]} for row in response["messages"]]
-        return {"messages": messages}, {"tool": name, "message_ids": [row["message_id"] for row in messages]}
+        fields = ("message_id", "sender_id", "kind", "body", "reply_to")
+        messages = [{field: row[field] for field in fields} for row in response["messages"]]
+        return {"messages": messages}, {"tool": name, "message_ids": [row["message_id"] for row in messages],
+                                        "messages": messages}
     if body is not None:
         return {"message_id": response["message_id"]}, {"tool": name, "body": body, **response, **arguments}
     return response, {"tool": name, **response}
@@ -148,7 +150,7 @@ def mcp_config(binary, peer, audit, *, coordinator=None):
 def exercise():
     from probe_multi_peer_mailbox import (
         RB, ROOT, Peer, codex_session, empty_inbox, exchange_message, local_directory,
-        local_service, relay, require, send_message, wait_for,
+        local_service, relay, require, send_message, settle_message, wait_for,
     )
 
     os.umask(0o077)
@@ -161,42 +163,54 @@ def exercise():
 
     with local_service(work) as service, relay(service.onboarding) as (onboarding, link):
         receiver = Peer(work, "action-codex", onboarding)
-        sender = Peer(work, "action-sibling", service.onboarding)
-        with codex_session(receiver, sender, live=True, mailbox_mcp=mcp_config(RB, receiver, audit)) as wake, ExitStack() as listeners:
+        sender = Peer(work, "handoff-maintainer", service.onboarding)
+        reviewer = Peer(work, "handoff-reviewer", service.onboarding)
+        kinds = ("question", "bug_report", "feature_request", "other", "reply")
+        with (codex_session(receiver, sender, live=True, mailbox_mcp=mcp_config(RB, receiver, audit),
+                            wake_senders=(reviewer.role_id,), wake_kinds=kinds) as wake,
+              ExitStack() as listeners):
             registrations = []
-            for peer in (receiver, sender):
+            for peer in (receiver, sender, reviewer):
                 listeners.callback(peer.stop)
                 peer.mailbox("listener", "start", "--as", peer.name)
                 registrations.append(wait_for(peer.ready, f"the {peer.name} fixture listener to become ready"))
             baseline = evidence()
-            require(all(call == {"tool": "read_inbox", "message_ids": []} for call in baseline),
+            require(all(call == {"tool": "read_inbox", "message_ids": [], "messages": []} for call in baseline),
                     "The ordinary baseline unexpectedly opened or acknowledged mail")
 
-            def verify(delivery, before):
+            def verify(delivery, before, expected_sender, kind, reply_to=None):
                 message_id, body = delivery
                 wake(message_id)
                 calls = evidence()[before:]
                 require([call["tool"] for call in calls] == ["read_inbox", "acknowledge"],
                         "The native peer did not read and acknowledge exactly once")
                 opened, acknowledged = calls
-                require(opened["message_ids"] == [message_id] and acknowledged["message_id"] == message_id
-                        and acknowledged["replayed"] is False, "The native tools changed the original mailbox identity")
+                original = {"message_id": message_id, "sender_id": expected_sender.role_id, "kind": kind,
+                            "body": body, "reply_to": reply_to}
+                require(opened["messages"] == [original] and opened["message_ids"] == [message_id],
+                        "The native peer did not read the exact notification content and reason")
+                require(acknowledged["message_id"] == message_id and not acknowledged["replayed"],
+                        "The native peer did not first acknowledge the exact notification")
                 archived = json.loads(receiver.mailbox("read-acknowledged", message_id, "--as", receiver.name, "--json"))
-                require((archived["message_id"], archived["body"], archived["acknowledged_at"])
-                        == (message_id, body, acknowledged["acknowledged_at"]),
-                        "The server did not retain the native acknowledgement and original body")
+                require(all(archived[field] == value for field, value in original.items())
+                        and archived["acknowledged_at"] == acknowledged["acknowledged_at"],
+                        "The server did not retain the native acknowledgement and original notification")
                 empty_inbox(receiver)
                 return archived
 
-            initial = send_message(sender, receiver)
-            first = verify(initial, len(baseline))
-            for restart in (False, True):
+            initial = send_message(sender, receiver, body="The parser build is ready. Could you verify signed integer literals?")
+            first = verify(initial, len(baseline), sender, "question")
+            for restart, origin, kind, body in (
+                (False, reviewer, "bug_report", "The build accepts a trailing sign without digits. Please check the lexer."),
+                (True, sender, "feature_request", "Please add a signed hexadecimal case to the parser handoff."),
+            ):
                 before = len(evidence())
                 require(link.block_streams(), "The native receiver had no active link to interrupt")
                 wait_for(lambda: receiver.reconnecting(registrations[0]), "the native receiver to report reconnecting")
-                queued = send_message(sender, receiver)
+                queued = send_message(origin, receiver, body=body, kind=kind)
                 exchange_message(receiver, sender)
-                require(len(evidence()) == before and sender.ready() == registrations[1],
+                require(len(evidence()) == before and sender.ready() == registrations[1]
+                        and reviewer.ready() == registrations[2],
                         "The held receiver invoked a mailbox tool or disrupted its sibling")
                 if restart:
                     service.stop()
@@ -205,11 +219,24 @@ def exercise():
                     wait_for(lambda: sender.ready() == registrations[1], "the sibling to recover after restart")
                 link.restore_streams()
                 wait_for(lambda: receiver.ready() == registrations[0], "the original native receiver to reconnect")
-                verify(queued, before)
+                verify(queued, before, origin, kind)
+
+            before = len(evidence())
+            update = send_message(reviewer, receiver, kind="other",
+                                  body="The lexer fix is committed. The checksum in the handoff is current.")
+            verify(update, before, reviewer, "other")
+
+            question = send_message(receiver, sender, body="Which test should I run against the lexer fix?")
+            settle_message(sender, question, None)
+            before = len(evidence())
+            body = "Run the signed-literal regression and report the first failing input if any."
+            reply = json.loads(sender.mailbox("reply", question[0], body, "--as", sender.name, "--json"))
+            verify((reply["message_id"], body), before, sender, "reply", question[0])
             restored = json.loads(receiver.mailbox("read-acknowledged", initial[0], "--as", receiver.name, "--json"))
-            require(restored == first and len(evidence()) == len(baseline) + 6,
+            require(restored == first and len(evidence()) == len(baseline) + 2 * len(kinds),
                     "The restart changed the original native receipt")
-    print("Stock GPT-6 Luna read and acknowledged three exact messages in its original thread, including after outage and restart.")
+    print("Stock GPT-6 Luna read the exact reasons and bodies for five notifications from two peers in its original thread.")
+    print("The compiler handoff kept its first acknowledgement across stream recovery and retained PostgreSQL restart.")
 
 
 def main():

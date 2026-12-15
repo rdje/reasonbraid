@@ -119,7 +119,7 @@ def exercise(harness, *, ordinary_wake):
                     role.mailbox("listener", "start", "--as", role.name)
                 registrations.append(wait_for(role.ready, f"the {role.name} fixture listener to become ready"))
             baseline = evidence()
-            require(all(call == {"tool": "read_inbox", "message_ids": []} for call in baseline),
+            require(all(call == {"tool": "read_inbox", "message_ids": [], "messages": []} for call in baseline),
                     "The baseline unexpectedly used coordinator mail")
             observed = len(baseline)
 

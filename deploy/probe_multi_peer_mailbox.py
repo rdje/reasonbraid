@@ -170,11 +170,12 @@ class Peer:
         wait_for(lambda: not self.status()["owned"], f"the {self.name} fixture listener to stop")
 
 
-def send_message(sender, recipient):
-    body = f"Synthetic round trip from {sender.name} to {recipient.name} for {uuid4().hex}."
+def send_message(sender, recipient, *, body=None, kind="question"):
+    if body is None:
+        body = f"Synthetic round trip from {sender.name} to {recipient.name} for {uuid4().hex}."
     key = f"peer-trial-{uuid4().hex}"
     options = ("send", recipient.name, body, "--as", sender.name, "--enrollment-name",
-               "--kind", "question", "--idempotency-key", key, "--json")
+               "--kind", kind, "--idempotency-key", key, "--json")
     original = json.loads(sender.mailbox(*options))
     replay = json.loads(sender.mailbox(*options))
     message_id = original["message_id"]

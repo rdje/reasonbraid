@@ -1358,6 +1358,9 @@ The second instance delivers a fresh message with its original registration.
 Reopening the first instance recovers queued mail on the original role.
 The probe also holds a test attachment open during a second stop and checks
 that the command reports the unconfirmed shutdown and retains diagnostics.
+The publication checkpoint runs both mailbox probes through this target.
+A failure in the local-instance probe stops the mailbox stage before the
+coordinator bank and leaves a receipt in the checkpoint's log directory.
 See
 [Connect one peer to more than one instance](cli.md#connect-one-peer-to-more-than-one-instance)
 for the commands.

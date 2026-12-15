@@ -51373,6 +51373,11 @@ silently promoted.
                 `02-check` with five CLI test failures. See the actual
                 receipt and log under `target/checkpoint/20261215T171833Z-ba7201af-q044pu6y/`.
                 Repairs are required before restarting the full gate.
+                The subsequent clean checkpoint at `fe3cba72ec1c6ffb469cf7bb20f83090ab3b1fd1`
+                passed the workspace build and all 2,356 executed Rust
+                tests, including the five previously failing controls.
+                It stopped on two of 2,213 Python tests at `03-python`.
+                See `target/checkpoint/20261215T183931Z-fe3cba72-lbrzlff3/`.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51405,6 +51410,22 @@ silently promoted.
                   now recovers the verified replacement and refuses a
                   snapshot removed without a replacement. All 15 writer
                   tests passed, including the original checkpoint failure.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.3`
+                Status: `done` — verified the full mailbox command at the checkpoint boundary.
+                Owner: engineering, REASONBRAID-REPAIR-2490 after clean `fe3cba72`.
+                Reproduction: the checkpoint command fixture copies the
+                  Makefile and supplies providers for the earlier probes.
+                  The composite mailbox target now also calls the local
+                  instance probe. The missing fixture file stops both
+                  nominal mailbox and coordinator-failure controls.
+                Acceptance: exercise both mailbox children and the
+                  coordinator through the published target commands.
+                  Verify that a local-instance failure stops the mailbox
+                  stage, keeps its exact receipt and prevents later work.
+                Result: all 14 command controls passed. The nominal
+                  fixture ran both mailbox children and the coordinator.
+                  An exact local-instance failure preserved the failed
+                  mailbox receipt and stopped before the coordinator.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -61862,7 +61883,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Restart the full exact-revision checkpoint after both focused repairs, then monitor remote CI. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Restart the full exact-revision checkpoint after the focused repairs, then monitor remote CI. |
+| 1publication-probe-commands | `PEER-COLLAB.4.6.2.7.6.8.3` | `done` | Verified both mailbox children in order and the exact local-instance failure receipt. |
 | 1publication-state-snapshot | `PEER-COLLAB.4.6.2.7.6.8.2` | `done` | Verified replacement, disappearance refusal and unread-output recovery. |
 | 1publication-wake-profile | `PEER-COLLAB.4.6.2.7.6.8.1` | `done` | Verified the ready subscription and visible wake profile while identity is held. |
 | 1instance-port-options | `PEER-COLLAB.4.6.2.7.6.11` | `done` | Verified both port options, mixed automatic selection and conflict refusal on real instances. |
@@ -113220,3 +113242,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **LOCAL CLI INSTALLATION** — `cargo build --locked -p reasonbraid-cli --bin rb` and `make install-cli` passed. The installed executable and the tested binary hashed to `091ce96e101522d1a6d41c69d4a991d66e804b271dc9917dde7aea9aec915bb4`. `rb instance start --help` still reports both port options through PATH.
 - [x] **LOCKSTEP** — Update the mdBook's local state recovery contract and checkout build fingerprint. Resume the exact clean publication gate.
 - Commit: REASONBRAID-REPAIR-2489 (leaf PEER-COLLAB.4.6.2.7.6.8.2).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.3
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2490 | Exercise both mailbox probes in the checkpoint command fixture
+- Behavior: The checkpoint command fixture runs stand-ins for the mailbox exchange and local-instance probes through the published Make target. It checks prepared environment, invocation order and the mailbox stage receipt if the local-instance probe fails.
+- Limits: This change verifies the checkpoint command fixture. The real runtime probes and full verification remain part of the publication gate in `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact clean `fe3cba72` gate stopped at `03-python` after two of 2,213 cases failed. Both fixture logs show the copied Make target called `deploy/probe_local_instances.py` and Python could not find that stand-in. The coordinator refusal control consequently stopped one stage too early.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_run_checkpoint.py -v` passed all 14 controls. The nominal case observed the two mailbox and coordinator children in order with the prepared environment. The local-instance refusal returned its original child status in the stage log, recorded the Make failure receipt and stopped the next step.
+- [x] **NO REGRESSION** — The coordinator-failure, required browser, complete-reference and historical checkpoint command controls passed in the same focused run. Python syntax, book links and diff integrity passed.
+- [x] **LOCKSTEP** — Update the mdBook and CI guide for the checkpoint's composed mailbox command. Restart the exact clean publication gate.
+- Commit: REASONBRAID-REPAIR-2490 (leaf PEER-COLLAB.4.6.2.7.6.8.3).

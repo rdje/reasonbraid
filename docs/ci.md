@@ -272,6 +272,9 @@ qualify the later code.
   each with an automatic counterpart. It verifies the live inventory,
   refusal of invalid, equal and occupied ports, and preservation of a
   stopped retained store at a requested port.
+  The checkpoint command tests check both mailbox probes in order. A
+  local instance probe failure produces a failed mailbox stage receipt
+  and stops the checkpoint before the coordinator bank.
   The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
   on `PATH` and uses fixture model responses. It verifies an exact detached

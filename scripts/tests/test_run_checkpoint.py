@@ -58,13 +58,18 @@ if __name__ == '__main__':
     if kind == 'pg':
         Path('pg.marker').write_text('entered')
         sys.exit(int(os.environ.get('RB_CHECKPOINT_PG_RC', '0')))
-    if kind in ('multi-peer-mailbox', 'multi-peer-coordinator'):
+    if kind in ('multi-peer-mailbox', 'multi-peer-local-instances', 'multi-peer-coordinator'):
         if os.environ.get('RB_CHECKPOINT_ENV') != 'ready':
             sys.exit(98)
-        if kind == 'multi-peer-coordinator':
-            status = int(os.environ.get('RB_CHECKPOINT_COORDINATOR_RC', '0'))
+        failure = {
+            'multi-peer-local-instances': ('RB_CHECKPOINT_LOCAL_INSTANCES_RC', 'controlled local instance refusal'),
+            'multi-peer-coordinator': ('RB_CHECKPOINT_COORDINATOR_RC', 'controlled multi-peer coordinator refusal'),
+        }.get(kind)
+        if failure is not None:
+            variable, message = failure
+            status = int(os.environ.get(variable, '0'))
             if status:
-                print('controlled multi-peer coordinator refusal', flush=True)
+                print(message, flush=True)
                 sys.exit(status)
         sys.exit(0)
     if kind == 'cargo':
@@ -122,6 +127,7 @@ class CheckpointCommands(unittest.TestCase):
             path.write_text(program)
             path.chmod(0o700)
         for filename, kind in (('probe_multi_peer_mailbox.py', 'multi-peer-mailbox'),
+                               ('probe_local_instances.py', 'multi-peer-local-instances'),
                                ('probe_coordinator_multi_peer.py', 'multi-peer-coordinator')):
             (probes / filename).write_text(
                 'import runpy, sys\nsys.argv.insert(1, ' + repr(kind) + ')\n'
@@ -129,7 +135,8 @@ class CheckpointCommands(unittest.TestCase):
         shutil.copyfile(ROOT / 'Makefile', self.root / 'Makefile')
         self.environment = dict(os.environ)
         for name in ('R3_BROWSER_BIN', 'RB_CHECKPOINT_ENV', 'RB_CHECKPOINT_BROWSER_RC',
-                     'RB_CHECKPOINT_PG_RC', 'RB_CHECKPOINT_DOCS_RC', 'RB_CHECKPOINT_COORDINATOR_RC'):
+                     'RB_CHECKPOINT_PG_RC', 'RB_CHECKPOINT_DOCS_RC',
+                     'RB_CHECKPOINT_LOCAL_INSTANCES_RC', 'RB_CHECKPOINT_COORDINATOR_RC'):
             self.environment.pop(name, None)
         self.environment['PATH'] = str(binaries) + os.pathsep + self.environment.get('PATH', os.defpath)
 
@@ -246,7 +253,26 @@ class CheckpointCommands(unittest.TestCase):
         events = [row for row in self.events() if row['kind'].startswith('multi-peer')]
         self.assertEqual([(row['kind'], row['argv'], row['prepared']) for row in events],
                          [('multi-peer-mailbox', ['--faults', '--restart'], True),
+                          ('multi-peer-local-instances', [], True),
                           ('multi-peer-coordinator', ['--notice-restart'], True)])
+        self.success = True
+
+    def test_local_instance_failure_stops_the_mailbox_step(self):
+        mailbox = self.step('04a-multi-peer-mailbox')
+        coordinator = self.step('04b-multi-peer-coordinator')
+        status, summary, receipts = self.execute(
+            (mailbox, coordinator, self.later()), RB_CHECKPOINT_LOCAL_INSTANCES_RC='42'
+        )
+        self.assertEqual(status, 1)
+        self.assertEqual(summary['stopped_at'], mailbox.name)
+        self.assertEqual(summary['passed'], [])
+        self.assertEqual([(row['step'], row['rc']) for row in receipts], [(mailbox.name, 2)])
+        self.assertFalse((self.root / 'later.marker').exists())
+        events = [row['kind'] for row in self.events() if row['kind'].startswith('multi-peer')]
+        self.assertEqual(events, ['multi-peer-mailbox', 'multi-peer-local-instances'])
+        log = (self.run_dir / f'{mailbox.name}.log').read_text()
+        self.assertIn('controlled local instance refusal', log)
+        self.assertIn('Error 42', log)
         self.success = True
 
     def test_multi_peer_failure_stops_the_checkpoint_and_records_its_own_receipt(self):

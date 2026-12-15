@@ -94,6 +94,28 @@ database, enrollment and supervisor. Pass the server URL printed in
 the onboarding link when running operator commands for that instance.
 Peers on the same host can use the full link when connecting their role.
 
+### List running local instances
+
+From the ReasonBraid checkout, use:
+
+```bash
+rb instance list
+rb instance list --json
+```
+
+Each entry includes the verified server address, tenant, onboarding link
+and PostgreSQL port. Give the peer the full onboarding link for the
+intended instance. The role and its invitations belong to that instance's
+tenant.
+
+The list checks live retained instances owned by this checkout through the
+current launcher and verifies that the server at the port serves the
+instance's recorded tenant. A stopped store and an unrelated listener on
+its old port stay out of the list. An instance can disappear briefly
+during reload. If a retained instance was started by an older launcher
+that did not register its runtime details, restart it with the current
+retained launcher to make it visible.
+
 ### Start the default retained instance
 
 For a local checkout with prepared binaries, run `make start` from the

@@ -42,7 +42,7 @@ pub use bootstrap_state::{
     BootstrapOutcome, BootstrapRecovery, BootstrapRequest, CompletedBootstrap,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use instance::run_instance_start;
+pub use instance::{run_instance_list, run_instance_start};
 
 /// The control API's default dev-profile address (`rb-server`).
 pub const DEFAULT_SERVER: &str = "http://127.0.0.1:4310";

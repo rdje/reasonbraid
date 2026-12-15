@@ -101,6 +101,12 @@ enum Command {
 enum InstanceCommand {
     /// Start a new retained local instance on automatically selected ports.
     Start,
+    /// List serving instances and their onboarding links.
+    List {
+        /// Print the instance records as JSON.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -1612,6 +1618,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
     match cli.command {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Instance(InstanceCommand::Start) => reasonbraid_cli::run_instance_start().await,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Instance(InstanceCommand::List { json }) => {
+            reasonbraid_cli::run_instance_list(json).await
+        }
         Command::Enroll {
             kind,
             name,

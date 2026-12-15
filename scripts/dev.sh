@@ -562,6 +562,14 @@ if [ -n "$LOCAL_HOST_APP" ]; then
     fi
 fi
 
+if [ "$RETAIN_DATA" = "1" ]; then
+    jq -nc --argjson port "$SERVER_PORT" --argjson pg_port "$PG_PORT" \
+        --arg tenant "$TRIAL_TENANT" --arg operator "$OPERATOR" \
+        '{port: $port, pg_port: $pg_port, tenant_id: $tenant, operator_id: $operator}' \
+        >"$RELOAD_CONTROL/instance.pending"
+    mv -f "$RELOAD_CONTROL/instance.pending" "$RELOAD_CONTROL/instance.json"
+fi
+
 echo
 echo "ReasonBraid is ready."
 if [ "$PREBUILT" = "1" ]; then

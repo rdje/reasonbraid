@@ -51322,13 +51322,19 @@ silently promoted.
                 The second stayed live through the first instance's stop
                 and restart. Both owned test services were then retired.
             - ID: `PEER-COLLAB.4.6.2.7.6.6`
-              Status: `pending` — list live local instances and their onboarding details.
-              Owner: engineering, immediately after automatic instance startup.
+              Status: `done` — verified the live local instance list and its onboarding details.
+              Owner: engineering, REASONBRAID-REPAIR-2476 after clean `20c1963f7`.
               Acceptance: `rb instance list` shows each running retained
                 instance owned by this checkout, including its server origin,
                 tenant and onboarding URL. Qualify two running instances
                 and exclude a stopped instance and a stale or unrelated
                 process on a retained port. Leave service state untouched.
+              Result: both text and JSON listed the two active tenants
+                with the exact server origin and onboarding URL. A
+                separate process binding the first instance's old port
+                did not restore its stopped entry. A retained restart
+                listed the original tenant and both final stops removed
+                their entries.
             - ID: `PEER-COLLAB.4.6.2.7.6.7`
               Status: `pending` — verify that one peer works on two independent instances.
               Owner: engineering, after the operator's instance list.
@@ -51340,12 +51346,28 @@ silently promoted.
                 and handle the same enrollment name on separate servers.
             - ID: `PEER-COLLAB.4.6.2.7.6.8`
               Status: `pending` — qualify and publish the instance milestone.
-              Owner: engineering, director's December 15 authorization after the instance and binding slices.
+              Owner: engineering, director's December 15 authorization after the instance, binding and ownership slices.
               Acceptance: verify the exact outgoing source-only history on
                 the actual remote base and run the complete local checkpoint
                 and schema export on the same clean tip. Use the normal
                 fast-forward push, then monitor and consume hosted CI on the
                 exact pushed revision before resuming the next feature slice.
+            - ID: `PEER-COLLAB.4.6.2.7.6.9`
+              Status: `pending` — retire all processes owned by the instance that stops.
+              Owner: engineering, director's December 15 requirement before the instance milestone push.
+              Reproduction: the detached managed listener can be started by
+                a peer CLI without sharing the instance launcher's process
+                tree. The startup probe verifies server and PostgreSQL
+                retirement and does not exercise those peer listeners.
+              Impact: a stopped instance can leave its workers attempting
+                to reconnect while another instance remains active.
+              Acceptance: verify exact lifetime ownership for ReasonBraid's
+                server, PostgreSQL, coordinator, workers, helpers and peer
+                listeners created for the selected instance. Stop the
+                first of two active instances and verify all its owned
+                processes depart while the other instance and any
+                independently started native sessions keep working.
+                Recovery of application state is separate.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -61629,8 +61651,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
-| 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `pending` | List live instances and the onboarding link for each tenant. |
+| 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
 | 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `pending` | Verify two independent instance bindings in one peer worktree. |
+| 1instance-stop-ownership | `PEER-COLLAB.4.6.2.7.6.9` | `pending` | Retire the stopped instance's own processes while its sibling stays active. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -112801,3 +112824,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same real-service probe verified a held loopback port was refused before startup, then reopened the first fixture through the existing retained launcher and read the original onboarding link while the second stayed live. Both PostgreSQL listeners and server ports stopped on owned shutdown. `bash -n scripts/dev.sh` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the no-argument command, per-instance storage, existing retained restart and peer onboarding in the mdBook. Continue with the instance listing and parallel peer bindings.
 - Commit: REASONBRAID-REPAIR-2475 (leaf PEER-COLLAB.4.6.2.7.6.5).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.6
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2476 | List serving local ReasonBraid instances
+- Behavior: `rb instance list` shows the origin, PostgreSQL port, tenant and onboarding URL for each serving retained instance owned by this checkout. `--json` returns the same records. The inventory reads the current launch record and requires the owned store lock and a successful identity check of its serving tenant.
+- Limits: A retained instance launched before the current runtime record needs a retained restart to be listed. The command reports serving instances on the local checkout. Multi-connection and complete shutdown qualification remain in `PEER-COLLAB.4.6.2.7.6.7` and `PEER-COLLAB.4.6.2.7.6.9`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Automatic instance startup printed a connection link once. An operator starting several separately retained tenants needed a live inventory that could distinguish an active instance from a stopped one whose port was reused.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed with two real loopback services and PostgreSQL clusters. Both text and JSON reported the exact onboarding links. An unrelated listener on the stopped first port was excluded, and the final inventory excluded both fixture instances.
+- [x] **NO REGRESSION** — The same real-service probe verified unchanged automatic port selection, the occupied-port refusal, independent service teardown and a retained restart with its original tenant. Both owned test services were reaped. `bash -n scripts/dev.sh` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the instance inventory and its readiness boundaries in the mdBook. Continue with two simultaneous peer bindings and exact instance shutdown before publication.
+- Commit: REASONBRAID-REPAIR-2476 (leaf PEER-COLLAB.4.6.2.7.6.6).

@@ -1099,6 +1099,8 @@ To create an isolated local instance, run
 [`rb instance start`](cli.md#start-a-separate-local-instance) from the
 prepared checkout. It selects two loopback ports and creates a new
 retained store. The printed control-plane port selects that store.
+[`rb instance list`](cli.md#list-running-local-instances) shows serving
+instances and their onboarding links.
 To reopen the same retained instance, select its printed ports with
 `REASONBRAID_LOCAL_PORT` and `REASONBRAID_LOCAL_PG_PORT` before invoking
 the retained launcher. Use the same `REASONBRAID_LOCAL_PORT` for reload.

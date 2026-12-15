@@ -99,8 +99,15 @@ enum Command {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[derive(Debug, Subcommand)]
 enum InstanceCommand {
-    /// Start a new retained local instance on automatically selected ports.
-    Start,
+    /// Start a new retained local instance.
+    Start {
+        /// ReasonBraid loopback port. Defaults to an unused port.
+        #[arg(long)]
+        port: Option<std::num::NonZeroU16>,
+        /// PostgreSQL loopback port. Defaults to an unused port.
+        #[arg(long)]
+        pg_port: Option<std::num::NonZeroU16>,
+    },
     /// List serving instances and their onboarding links.
     List {
         /// Print the instance records as JSON.
@@ -1630,7 +1637,9 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
     };
     match cli.command {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
-        Command::Instance(InstanceCommand::Start) => reasonbraid_cli::run_instance_start().await,
+        Command::Instance(InstanceCommand::Start { port, pg_port }) => {
+            reasonbraid_cli::run_instance_start_with_ports(port, pg_port).await
+        }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Instance(InstanceCommand::List { json }) => {
             reasonbraid_cli::run_instance_list(json).await

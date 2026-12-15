@@ -262,11 +262,11 @@ def verify_parallel_bindings(first, second):
 
 
 @contextmanager
-def instance(*, restart=None, unconfirmed=False):
+def instance(*, restart=None, unconfirmed=False, start_options=()):
     environment = dict(os.environ)
     environment.pop("REASONBRAID_LOCAL_HOST_APP", None)
     if restart is None:
-        command = [RB, "instance", "start"]
+        command = [RB, "instance", "start", *start_options]
     else:
         port, pg_port = restart
         environment.update(REASONBRAID_LOCAL_PORT=str(port), REASONBRAID_LOCAL_PG_PORT=str(pg_port))
@@ -305,6 +305,80 @@ def instance(*, restart=None, unconfirmed=False):
         wait_for(lambda: not listening(port) and not listening(pg_port)
                  and stop_notice in log_path.read_text(),
                  f"the retained instance on {port} to stop", timeout=25)
+
+
+def remove_fixture_store(service):
+    port, pg_port, *_ = service
+    require(not listening(port) and not listening(pg_port), "A fixture stayed live after shutdown")
+    store = ROOT / ".project-data/reasonbraid-local" / str(port)
+    require_private(store, stat.S_ISDIR)
+    require(store.resolve() == store, "The retired fixture's storage changed")
+    shutil.rmtree(store)
+
+
+@contextmanager
+def reserved_fixture_port():
+    for _ in range(32):
+        with socket.socket() as held:
+            held.bind(("127.0.0.1", 0))
+            port = held.getsockname()[1]
+            if not os.path.lexists(ROOT / ".project-data/reasonbraid-local" / str(port)):
+                yield port
+                return
+    raise RuntimeError("Could not reserve a fixture port with no retained store")
+
+
+def refuse_start(options, reason):
+    result = subprocess.run([RB, "instance", "start", *options], cwd=ROOT, capture_output=True,
+                            text=True, timeout=15)
+    require(result.returncode != 0 and reason in result.stderr,
+            f"The requested options were not refused as expected. {result.stderr.strip()}")
+
+
+def exercise_configured_ports():
+    with reserved_fixture_port() as port, reserved_fixture_port() as pg_port:
+        server = ("--port", str(port))
+        database = ("--pg-port", str(pg_port))
+        refuse_start(server + ("--pg-port", str(port)), "need different ports")
+        refuse_start(("--port", "0"), "invalid value")
+        refuse_start(("--pg-port", "65536"), "invalid value")
+        refuse_start(server, f"ReasonBraid port {port} is unavailable")
+        refuse_start(database, f"PostgreSQL port {pg_port} is unavailable")
+        require(not os.path.lexists(ROOT / ".project-data/reasonbraid-local" / str(port)),
+                "A refused start created a retained store")
+
+    with instance(start_options=server + database) as fixed:
+        require(fixed[:2] == (port, pg_port), "The instance changed an explicitly requested port")
+        verify_listing(fixed, listed())
+        state = ROOT / ".project-data/reasonbraid-local" / str(port) / "cli/state.json"
+        saved = state.read_bytes()
+        stop_instance(port)
+    refuse_start(server, f"port {port} already names a retained instance")
+    require(state.read_bytes() == saved and port not in listed(),
+            "The refused port reused or changed a stopped instance")
+    remove_fixture_store(fixed)
+
+    with reserved_fixture_port() as server_port:
+        pass
+    with instance(start_options=("--port", str(server_port))) as server_only:
+        require(server_only[0] == server_port, "The instance changed the requested ReasonBraid port")
+        # Pick a free database port while both ports of the first instance
+        # are live, and keep that instance alive while opening the second.
+        with reserved_fixture_port() as database_port:
+            pass
+        with instance(start_options=("--pg-port", str(database_port))) as database_only:
+            require(database_only[1] == database_port, "The instance changed the requested PostgreSQL port")
+            require(len({*server_only[:2], *database_only[:2]}) == 4,
+                    "The automatic selections shared a live or explicitly requested port")
+            inventory = listed()
+            verify_listing(server_only, inventory)
+            verify_listing(database_only, inventory)
+            stop_instance(database_only[0])
+        verify_listing(server_only, listed())
+    remove_fixture_store(server_only)
+    remove_fixture_store(database_only)
+    print("New instances honored both requested ports and either requested port with the other automatic.")
+    print("Invalid, equal, occupied and retained-store port requests were refused and left the sibling independent.")
 
 
 def exercise():
@@ -360,11 +434,8 @@ def exercise():
     listings = listed()
     require(all(instance[0] not in listings for instance in (first, second)),
             "The live inventory retained a stopped fixture")
-    for port, pg_port, *_ in (first, second):
-        require(not listening(port) and not listening(pg_port), "A fixture stayed live after shutdown")
-        store = ROOT / ".project-data/reasonbraid-local" / str(port)
-        require(store.resolve() == store, "The retired fixture's storage changed")
-        shutil.rmtree(store)
+    for service in (first, second):
+        remove_fixture_store(service)
     shutil.rmtree(work)
     print("Two automatic starts used four different ports and two supervisor groups.")
     print("Both onboarding links appeared in the live inventory. An unrelated listener on a stopped port was excluded.")
@@ -505,12 +576,16 @@ def exercise_codex_shutdown():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--configured-ports", action="store_true", help="exercise explicit or mixed port choices")
     mode.add_argument("--claude-shutdown", action="store_true", help="exercise stock Claude recovery at instance shutdown")
     mode.add_argument("--codex-shutdown", action="store_true", help="exercise stock Codex daemon recovery at instance shutdown")
     options = parser.parse_args()
-    if options.claude_shutdown:
+    if options.configured_ports:
+        exercise_configured_ports()
+    elif options.claude_shutdown:
         exercise_claude_shutdown()
     elif options.codex_shutdown:
         exercise_codex_shutdown()
     else:
         exercise()
+        exercise_configured_ports()

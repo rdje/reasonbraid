@@ -5,7 +5,24 @@ use std::num::NonZeroU16;
 use tokio::process::Command;
 
 pub async fn run_instance_start() -> Result<String, CliError> {
-    run_instance_helper("deploy/start_local_service.py", &["--new"]).await
+    run_instance_start_with_ports(None, None).await
+}
+
+/// Start a fresh instance, selecting an unused port for each omitted argument.
+pub async fn run_instance_start_with_ports(
+    port: Option<NonZeroU16>,
+    pg_port: Option<NonZeroU16>,
+) -> Result<String, CliError> {
+    let port = port.map(|port| port.to_string());
+    let pg_port = pg_port.map(|port| port.to_string());
+    let mut args = vec!["--new"];
+    if let Some(port) = port.as_deref() {
+        args.extend(["--port", port]);
+    }
+    if let Some(pg_port) = pg_port.as_deref() {
+        args.extend(["--pg-port", pg_port]);
+    }
+    run_instance_helper("deploy/start_local_service.py", &args).await
 }
 
 pub async fn run_instance_list(json: bool) -> Result<String, CliError> {

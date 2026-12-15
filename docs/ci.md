@@ -268,6 +268,10 @@ qualify the later code.
   A retained restart recovers an exact queued message on the original role.
   A deliberately held attachment yields an unconfirmed shutdown with the
   runtime diagnostics still present and the sibling still serving.
+  The local instance probe also checks both explicit ports together and
+  each with an automatic counterpart. It verifies the live inventory,
+  refusal of invalid, equal and occupied ports, and preservation of a
+  stopped retained store at a requested port.
   The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
   on `PATH` and uses fixture model responses. It verifies an exact detached

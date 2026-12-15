@@ -24,11 +24,27 @@ PORT_ATTEMPTS = 32
 START_ATTEMPTS = 3
 
 
-def reserve_new_instance(storage: Path) -> tuple[str, str]:
+def bind_port(listener: socket.socket, requested: int | None, service: str) -> None:
+    try:
+        listener.bind(("127.0.0.1", requested or 0))
+    except OSError as error:
+        if requested is None:
+            raise
+        raise ValueError(f"{service} port {requested} is unavailable ({error.strerror}).") from error
+
+
+def reserve_new_instance(
+    storage: Path, requested_port: int | None, requested_pg_port: int | None,
+) -> tuple[str, str]:
     for _ in range(PORT_ATTEMPTS):
         with socket.socket() as server, socket.socket() as database:
-            server.bind(("127.0.0.1", 0))
-            database.bind(("127.0.0.1", 0))
+            # Hold the explicit database port before asking the OS for an
+            # automatic server port, so it cannot give both the same port.
+            if requested_pg_port is not None:
+                bind_port(database, requested_pg_port, "PostgreSQL")
+            bind_port(server, requested_port, "ReasonBraid")
+            if requested_pg_port is None:
+                bind_port(database, None, "PostgreSQL")
             port = str(server.getsockname()[1])
             pg_port = str(database.getsockname()[1])
             try:
@@ -37,13 +53,18 @@ def reserve_new_instance(storage: Path) -> tuple[str, str]:
                 instance = storage / port
                 instance.mkdir(mode=0o700)
             except FileExistsError:
+                if requested_port is not None:
+                    raise ValueError(
+                        f"ReasonBraid port {port} already names a retained instance."
+                        " Choose another port for a new instance."
+                    ) from None
                 continue
             (instance / "peer-lifetime-v1").touch(mode=0o600, exist_ok=False)
             return port, pg_port
     raise ValueError("could not select unused ports for a fresh local instance")
 
 
-def start_new_instance() -> int:
+def start_new_instance(requested_port: int | None, requested_pg_port: int | None) -> int:
     state = ROOT / ".project-data"
     state.mkdir(mode=0o700, exist_ok=True)
     require_private(state, stat.S_ISDIR)
@@ -51,17 +72,17 @@ def start_new_instance() -> int:
     owner = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     try:
         require_private(lock, stat.S_ISREG)
-        # PostgreSQL and the server bind their own sockets. Serialize automatic
-        # launches between choosing the ports and confirming those binds.
+        # PostgreSQL and the server bind their own sockets. Serialize launches
+        # between reserving the ports and confirming those binds.
         fcntl.flock(owner, fcntl.LOCK_EX)
         storage = local_directory(ROOT, ".project-data/reasonbraid-local")
         require_private(storage, stat.S_ISDIR)
         for _ in range(START_ATTEMPTS):
-            port, pg_port = reserve_new_instance(storage)
+            port, pg_port = reserve_new_instance(storage, requested_port, requested_pg_port)
             status = start_service(port, pg_port)
             if status == 0:
                 print(f"Instance ports are {port} for ReasonBraid and {pg_port} for PostgreSQL.")
-            if status != os.EX_TEMPFAIL:
+            if status != os.EX_TEMPFAIL or requested_port is not None:
                 return status
     finally:
         os.close(owner)
@@ -116,24 +137,36 @@ def start_service(port: str, database_port: str) -> int:
     return os.EX_TEMPFAIL if supervisor.returncode == os.EX_TEMPFAIL else 1
 
 
+def valid_port(value: str) -> bool:
+    return re.fullmatch(r"[1-9][0-9]{0,4}", value) is not None and int(value) <= 65535
+
+
+def requested_port(value: str) -> int:
+    if not valid_port(value):
+        raise argparse.ArgumentTypeError("choose a port from 1 to 65535")
+    return int(value)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--new", action="store_true", help="start a new instance on unused ports")
+    parser.add_argument("--new", action="store_true", help="start a new retained instance")
+    parser.add_argument("--port", type=requested_port, help="ReasonBraid port for a new instance")
+    parser.add_argument("--pg-port", type=requested_port, help="PostgreSQL port for a new instance")
     options = parser.parse_args()
     if options.new:
+        if options.port is not None and options.port == options.pg_port:
+            parser.error("ReasonBraid and PostgreSQL need different ports")
         try:
-            return start_new_instance()
+            return start_new_instance(options.port, options.pg_port)
         except (OSError, ValueError) as error:
             print(f"ReasonBraid could not prepare a new local instance. {error}", file=sys.stderr)
             return 1
+    if options.port is not None or options.pg_port is not None:
+        parser.error("--port and --pg-port apply to --new")
 
     port = os.environ.get("REASONBRAID_LOCAL_PORT") or "4310"
     database_port = os.environ.get("REASONBRAID_LOCAL_PG_PORT") or "55432"
-    ports = (port, database_port)
-    if port == database_port or not all(
-        re.fullmatch(r"[1-9][0-9]{0,4}", number) and int(number) <= 65535
-        for number in ports
-    ):
+    if port == database_port or not all(map(valid_port, (port, database_port))):
         print("ReasonBraid needs two different port numbers from 1 to 65535.", file=sys.stderr)
         return 2
     try:

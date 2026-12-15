@@ -72,7 +72,7 @@ invocations and the extension's loaded source each have their own update step.
 The last shared enrollment check used CLI build `a6db2f5848b9` with
 onboarding Guide 38 and recovered an exact acknowledged message using an
 existing saved role. The December 15 checkout installation uses build
-`7a416062829c`. The current CLI supports a detached
+`c9336c4be713`. The current CLI supports a detached
 listener during connect, [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal),
 and [automatic wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
@@ -94,6 +94,18 @@ Run the same command again to create another instance with its own
 database, enrollment and supervisor. Pass the server URL printed in
 the onboarding link when running operator commands for that instance.
 Peers on the same host can use the full link when connecting their role.
+
+Set both options when you need specific loopback ports for a new instance.
+
+```bash
+rb instance start --port 53104 --pg-port 53105
+```
+
+`--port` selects the ReasonBraid server port. `--pg-port` selects PostgreSQL.
+You can provide either option by itself and let ReasonBraid select the
+other port. Requested ports must be different and unused. Choose a new
+ReasonBraid port if the requested one already names a retained instance.
+To reopen that database, use the [retained start example](#stop-one-local-instance).
 
 When the launcher for a new instance stops, it closes that instance's
 server and database and drains the current CLI's attached managed mailbox

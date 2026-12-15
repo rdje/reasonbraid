@@ -51526,6 +51526,21 @@ silently promoted.
                   stop. The corrected test keeps both registrations,
                   closes the exact processes with the server suspended
                   again, and preserves delivery on the sibling.
+            - ID: `PEER-COLLAB.4.6.2.7.6.11`
+              Status: `done` — verified explicit and automatic port choices for a new instance.
+              Owner: engineering, REASONBRAID-REPAIR-2487 after clean `2545e7576`, at the director's request.
+              Acceptance: `rb instance start` keeps automatic selection
+                with no options. Each of `--port` and `--pg-port` selects
+                its exact unused loopback port and leaves an omitted port
+                automatic. Verify both together and each individually with
+                real server and PostgreSQL binds and the live inventory.
+                Refuse invalid, equal and occupied ports, and preserve
+                stopped retained data at an explicitly requested port.
+                Keep the shared enrollment suspended.
+              Result: both fixed ports and either fixed port with an
+                automatic counterpart appeared in the live inventory.
+                Refused requests preserved the stopped role store and a
+                sibling instance stayed live through the mixed-port stop.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -61809,6 +61824,7 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
+| 1instance-port-options | `PEER-COLLAB.4.6.2.7.6.11` | `done` | Verified both port options, mixed automatic selection and conflict refusal on real instances. |
 | 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
 | 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
 | 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `done` | Verified two concurrent listeners, exact mail, and independent listener stop in one peer worktree. |
@@ -113125,3 +113141,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **LOCAL CLI INSTALLATION** — `make install-cli` refreshed the existing launcher from the tested build. Both executables hashed to `7a416062829c705a435cf85e8e417471d489994d182c3a6e132ac554b8bfda35`. The PATH resolved to the checkout installation. `rb --version` and `rb instance --help` succeeded. Shared enrollment remains paused.
 - [x] **LOCKSTEP** — Update the mdBook and CI guide for late attachment, the identity outage and the selected instance stop. Continue with the exact clean publication gate.
 - Commit: REASONBRAID-REPAIR-2486 (leaf PEER-COLLAB.4.6.2.7.6.10.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.11
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2487 | Allow explicit ReasonBraid and PostgreSQL ports at instance start
+- Behavior: `rb instance start` accepts `--port` and `--pg-port` independently. It preserves any provided number and chooses an unused loopback port for each omitted argument. The command refuses invalid, equal or occupied ports. It also refuses a server port that belongs to a retained store. A stopped database remains available through the retained launcher.
+- Limits: Shared enrollment remains paused. Complete local and hosted publication checks remain in `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The existing start command rejected both flags. The launcher now holds the explicitly requested ports during allocation and reserves a distinct port for each omitted value before creating a fresh retained store.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo build --locked -p reasonbraid-cli --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py --configured-ports` passed both exact ports, each exact port with an automatic counterpart, the live inventory and invalid, equal, occupied and retained-store refusals. The stopped CLI state was byte-identical after the refused request.
+- [x] **NO REGRESSION** — `make test-multi-peer` passed both automatic instances, the composed mailbox faults and retained restart, the late shutdown case and the new port controls. A sibling instance stayed listed after the mixed-port stop. Formatting, book links, Python syntax and diff integrity passed.
+- [x] **LOCAL CLI INSTALLATION** — `make install-cli` refreshed the existing launcher. The installed executable and the tested binary hashed to `c9336c4be713d996d3446f475346cb39e7b7199ddf9794e07fd9d87a99c58e59`. `rb instance start --help` through PATH showed both options.
+- [x] **LOCKSTEP** — Update the mdBook example and CI guide for the optional ports and retained-store refusal. Continue with the clean publication gate.
+- Commit: REASONBRAID-REPAIR-2487 (leaf PEER-COLLAB.4.6.2.7.6.11).

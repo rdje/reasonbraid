@@ -18,6 +18,8 @@ mod events;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod host_wake_expectation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod instance_lifetime;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_acp;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod kimi_cli;
@@ -1727,6 +1729,11 @@ pub async fn run_managed_listener(
             None => Ok(true),
         }
     };
+    let instance = if supervisor.is_none() {
+        instance_lifetime::InstanceLifetime::observe(&api, &role).await?
+    } else {
+        None
+    };
     if !supervisor_alive()? {
         return Err(supervisor_changed());
     }
@@ -1795,6 +1802,7 @@ pub async fn run_managed_listener(
     let mut dsh = dsh_managed_wake::Supervisor::default();
     let mut pi = pi_managed_wake::Supervisor::default();
     let result = tokio::select! {
+        result = instance_lifetime::wait_for_shutdown(instance.as_ref()) => result,
         result = stop => result,
         result = receive => result,
         () = watch_host_wake_profile(cfg, &api, &role, saved, &path, running) => Ok(()),

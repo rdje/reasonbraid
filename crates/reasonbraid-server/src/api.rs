@@ -7711,8 +7711,9 @@ async fn mailbox_owner(pool: &PgPool, principal: &GrantSubject) -> Result<String
 
 async fn mailbox_identity(
     State(state): State<Arc<ApiState>>,
+    lease: Option<axum::Extension<crate::app::MailboxInstanceLease>>,
     headers: HeaderMap,
-) -> Result<Json<Value>, ControlApiError> {
+) -> Result<impl IntoResponse, ControlApiError> {
     let principal = resolve_principal(&headers)?;
     let tenant_id = mailbox_owner(&state.pool, &principal).await?;
     let principal_id = principal.id_string();
@@ -7722,8 +7723,17 @@ async fn mailbox_identity(
             .bind(&principal_id)
             .fetch_one(&state.pool)
             .await?;
-    Ok(Json(
-        json!({"principal_id": principal_id, "tenant_id": tenant_id, "name": name}),
+    let mut response_headers = HeaderMap::new();
+    if let Some(axum::Extension(lease)) = lease {
+        response_headers.insert("x-reasonbraid-local-instance-lease", lease.0);
+        response_headers.insert(
+            header::CACHE_CONTROL,
+            axum::http::HeaderValue::from_static("no-store"),
+        );
+    }
+    Ok((
+        response_headers,
+        Json(json!({"principal_id": principal_id, "tenant_id": tenant_id, "name": name})),
     ))
 }
 

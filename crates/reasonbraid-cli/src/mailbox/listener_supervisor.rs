@@ -1,7 +1,7 @@
 //! Own and recover one mailbox worker in an independent terminal.
 
 use super::{
-    claude_terminal, dsh_managed_wake, listener_origin_required, listener_path,
+    claude_terminal, dsh_managed_wake, instance_lifetime, listener_origin_required, listener_path,
     listener_should_run, listener_status, listener_worker, mailbox_role_name, role_mailbox,
     validate_connect_name, ActivityVerbosity, ListenerSessionExit, ListenerStreamState,
 };
@@ -372,8 +372,9 @@ pub async fn run_listener_supervisor_when(
     let path = listener_path(cfg, &api, &role);
     condition.check_binding(&path)?;
     let managed = path.join("managed");
+    let instance = instance_lifetime::InstanceLifetime::observe(&api, &role).await?;
     let generation = Uuid::now_v7().to_string();
-    let (_lease, control) = {
+    let (lease, control) = {
         let control_path = managed.join("control");
         let control = if matches!(condition, ListenerStartCondition::AfterSessionExit(_)) {
             MailboxRecord::open_with_observers(&control_path)?
@@ -417,9 +418,23 @@ pub async fn run_listener_supervisor_when(
         .kill_on_drop(true);
 
     while listener_should_run(control.read_current()?)? {
-        let exit = worker.status().await.map_err(|error| {
+        let mut child = worker.spawn().map_err(|error| {
             CliError::state(format!("Could not run a managed mailbox worker: {error}"))
         })?;
+        let exit = tokio::select! {
+            biased;
+            stopped = instance_lifetime::wait_for_shutdown(instance.as_ref()) => {
+                // Closing the supervisor's lease tells the worker to drain and exit.
+                drop(lease);
+                child.wait().await.map_err(|error| {
+                    CliError::state(format!("Could not reap the managed mailbox worker: {error}"))
+                })?;
+                return stopped.map(|()| String::new());
+            }
+            exit = child.wait() => exit.map_err(|error| {
+                CliError::state(format!("Could not wait for a managed mailbox worker: {error}"))
+            })?,
+        };
         if exit.success() || !listener_should_run(control.read_current()?)? {
             break;
         }

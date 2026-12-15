@@ -24,6 +24,10 @@ use sqlx::PgPool;
 #[derive(Clone, Copy)]
 pub struct MailboxReminderAge(pub NonZeroU32);
 
+/// Advertise the private local launcher lifetime to an authenticated mailbox role.
+#[derive(Clone)]
+pub struct MailboxInstanceLease(pub axum::http::HeaderValue);
+
 impl Default for MailboxReminderAge {
     fn default() -> Self {
         Self(NonZeroU32::new(30 * 60).expect("positive reminder age"))

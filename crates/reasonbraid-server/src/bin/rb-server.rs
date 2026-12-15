@@ -163,6 +163,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         args.mailbox_reminder_seconds,
     )))
     .layer(axum::Extension(service_status));
+    let app = if addr.ip().is_loopback() {
+        match std::env::var_os("REASONBRAID_INSTANCE_LEASE") {
+            Some(path) => {
+                let url = url::Url::from_file_path(std::fs::canonicalize(path)?)
+                    .map_err(|()| std::io::Error::other("Invalid local instance lifetime path"))?;
+                let lease = app::MailboxInstanceLease(url.as_str().parse()?);
+                app.layer(axum::Extension(lease))
+            }
+            None => app,
+        }
+    } else {
+        app
+    };
     let listener = tokio::net::TcpListener::bind(addr).await?;
     // The startup line NAMES the exposure it has taken. It used to say
     // "(Phase 0 dev profile)" for every bind, so a log could not tell a

@@ -51292,11 +51292,15 @@ silently promoted.
                   cleanly restartable and preserve unrelated clusters.
             - ID: `PEER-COLLAB.4.6.2.7.6.3`
               Status: `pending` — qualify one-step shutdown and explicit restart through the normal entry point.
-              Owner: engineering, after `.4.6.2.7.6.2`.
-              Acceptance: exercise a complete disposable local instance,
-                terminate only the top process, census all assigned RB
-                processes, and verify native agents continue. Restart
-                explicitly and read the original enrollment and mail.
+              Owner: engineering, implement the public stop after
+                `.4.6.2.7.6.9`, then finish native-helper qualification in
+                `.4.6.2.7.6.10` before publication.
+              Acceptance: request a stop for one entry from `rb instance list`
+                through `rb instance stop`. The exact owning launcher reports
+                confirmed teardown or a bounded failure. Use no manual PID
+                selection. Refuse a stale or unrelated runtime address and
+                preserve a sibling instance. Restart explicitly and read the
+                original enrollment and mail.
             - ID: `PEER-COLLAB.4.6.2.7.6.4`
               Status: `done` — verified the director-requested shutdown of the live instance and its assigned RB processes.
               Owner: engineering, after the current checkpoint and PGEN's clean handoff.
@@ -51351,28 +51355,78 @@ silently promoted.
                 other registration able to deliver and acknowledge mail.
             - ID: `PEER-COLLAB.4.6.2.7.6.8`
               Status: `pending` — qualify and publish the instance milestone.
-              Owner: engineering, director's December 15 authorization after the instance, binding and ownership slices.
+              Owner: engineering, director's December 15 authorization after the instance, binding and ownership slices, including `.4.6.2.7.6.3` and `.4.6.2.7.6.10`.
               Acceptance: verify the exact outgoing source-only history on
                 the actual remote base and run the complete local checkpoint
                 and schema export on the same clean tip. Use the normal
                 fast-forward push, then monitor and consume hosted CI on the
                 exact pushed revision before resuming the next feature slice.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
-              Status: `pending` — retire all processes owned by the instance that stops.
-              Owner: engineering, director's December 15 requirement before the instance milestone push.
+              Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
+              Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
               Reproduction: the detached managed listener can be started by
                 a peer CLI without sharing the instance launcher's process
                 tree. The startup probe verifies server and PostgreSQL
                 retirement and does not exercise those peer listeners.
               Impact: a stopped instance can leave its workers attempting
                 to reconnect while another instance remains active.
-              Acceptance: verify exact lifetime ownership for ReasonBraid's
-                server, PostgreSQL, coordinator, workers, helpers and peer
-                listeners created for the selected instance. Stop the
-                first of two active instances and verify all its owned
-                processes depart while the other instance and any
-                independently started native sessions keep working.
-                Recovery of application state is separate.
+              Diagnosis: the live shutdown control stopped the first server
+                and PostgreSQL while the second delivered fresh mail. The
+                first listener worker and supervisor both survived it.
+                An asynchronous FIFO watcher also timed out on macOS.
+                A separate nonblocking read of the same pipe confirmed EOF
+                while that waiter and its attached process were still alive.
+              Acceptance: stop the first of two automatic retained instances;
+                check departure of its server, PostgreSQL, foreground listener,
+                detached supervisor and worker while the other instance keeps
+                delivering through its original registration.
+              Result: both the standalone probe and the maintained multi-peer
+                bank passed. Application state recovery is separate. The
+                instance's operator stop path and automatically created native
+                helper groups remain owned by `.4.6.2.7.6.3` and
+                `.4.6.2.7.6.10` before publication.
+            - ID: `PEER-COLLAB.4.6.2.7.6.10`
+              Status: `pending` — close the remaining lifetime gaps for processes created on behalf of an automatic instance.
+              Owner: engineering, after `.4.6.2.7.6.3` and before publication.
+              Acceptance: exercise a real managed wake in the selected
+                instance with the native child active at shutdown. Confirm
+                departure of the exact owned process group before success.
+                The same peer's other instance and independently started
+                native sessions keep working. Preserve explicit holds and
+                existing native conversation state.
+              - ID: `PEER-COLLAB.4.6.2.7.6.10.1`
+                Status: `pending` — bind detached Claude recovery to its automatic instance.
+                Owner: engineering, after the exact operator stop command.
+                Reproduction: approve a managed Claude wake. After the
+                  listener launches `claude-recover`, it intentionally detaches
+                  the recovery process with `kill_on_drop(false)`. Its native
+                  child waits for normal exit independently of the listener.
+                  The launcher currently has no separate attachment for it.
+                Impact: a stop can report success while a ReasonBraid-started
+                  recovery wrapper and its native process are still alive.
+                Acceptance: preserve the normal worker-replacement behavior;
+                  tear down and verify the same recovery group only when its
+                  selected instance stops.
+              - ID: `PEER-COLLAB.4.6.2.7.6.10.2`
+                Status: `pending` — qualify in-flight Kimi, DSH and Pi helper departure.
+                Owner: engineering, after `.4.6.2.7.6.10.1`.
+                Acceptance: stop the automatic instance during an in-flight
+                  native wake. Verify exact owned descendants and bounded
+                  failure when departure is unconfirmed. Check that external
+                  native owners contacted over an existing session survive.
+              - ID: `PEER-COLLAB.4.6.2.7.6.10.3`
+                Status: `pending` — join the exact instance lifetime after a transient discovery failure.
+                Owner: engineering, after native wake shutdown qualification.
+                Reproduction: start the saved listener when its initial exact
+                  role identity request is unreachable, then resume the
+                  instance's endpoint. The listener currently treats the
+                  initial failure as an independent deployment for the
+                  remainder of that process.
+                Impact: a listener can reconnect to a managed instance without
+                  becoming part of its next shutdown.
+                Acceptance: verify late attachment and stop during reconnection
+                  while preserving recovery on a legacy deployment and
+                  refusing a relayed or mismatched lifetime.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -61658,7 +61712,9 @@ silently promoted.
 | 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
 | 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
 | 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `done` | Verified two concurrent listeners, exact mail, and independent listener stop in one peer worktree. |
-| 1instance-stop-ownership | `PEER-COLLAB.4.6.2.7.6.9` | `pending` | Retire the stopped instance's own processes while its sibling stays active. |
+| 1instance-stop-ownership | `PEER-COLLAB.4.6.2.7.6.9` | `done` | The automatic instance drains its direct managed listeners while its sibling stays active. |
+| 1instance-stop-command | `PEER-COLLAB.4.6.2.7.6.3` | `pending` | Use the exact local launcher as the public stop entry point. |
+| 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `pending` | Close native helper and late listener lifetime gaps before publication. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -112853,3 +112909,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer` passed both the original loopback scenarios and the new two-instance test. The original cases kept the same receiving worker through two outages, duplicated a real arrival hint, recovered an acknowledgement with a lost response and retained mail and enrollment through server and PostgreSQL restart. Both fixture sets retired their own processes.
 - [x] **LOCKSTEP** — Document the existing-role aliases, exact instance selection and the maintained target in the mdBook and CI guide. Continue with instance-wide process shutdown before publication.
 - Commit: REASONBRAID-REPAIR-2477 (leaf PEER-COLLAB.4.6.2.7.6.7).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.9
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2478 | Drain the managed mailbox listeners of the selected local instance
+- Behavior: An automatic retained launch publishes a private same-host lifetime on its exact role identity response. An attached managed listener watches that lifetime, and the launcher waits for its attachment before confirming shutdown. Replacement of the serving process keeps the same lifetime. A saved peer binding and enrollment remain available after an explicit restart.
+- Limits: This qualifies the direct managed listener and its worker under the automatic local launcher. Independent deployments keep their reconnect behavior. The public stop command, detached native wake helpers and late discovery are owned by `.4.6.2.7.6.3` and `.4.6.2.7.6.10`. Abrupt PostgreSQL owner loss remains in `.4.6.2.7.6.2.3`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — In the failing control the first server and database stopped while its worker and detached supervisor remained alive. The other instance delivered mail. On macOS, the first asynchronous pipe watcher stayed pending after a separate nonblocking read of the same pipe confirmed EOF. The final implementation uses nonblocking reads with a bounded polling interval and an attachment lock that remains held until the worker is reaped.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-server -p reasonbraid-cli --bin rb-server --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` verified two automatic retained instances, with the first instance's exact direct listener, managed worker and supervisor departed when its launcher stopped. The second kept its original listener registration and acknowledged a new message. The first instance restarted with its retained tenant and both final stops retired the fixture servers and database ports.
+- [x] **NO REGRESSION** — `make test-multi-peer` passed both banks. Two one-sided outages, one duplicated arrival and a lost acknowledgement response preserved the original subscription and exact acknowledgement. The original bindings reconnected and caught up after retained server and PostgreSQL restart. The two-instance bank also preserved the second binding during a manual stop of the first listener.
+- [x] **LOCKSTEP** — Document the lifetime and retained reconnect behavior in the CLI and harness chapters and update the maintained test description. Proceed with the native stop entry point.
+- Commit: REASONBRAID-REPAIR-2478 (leaf PEER-COLLAB.4.6.2.7.6.9).

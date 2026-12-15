@@ -94,6 +94,12 @@ database, enrollment and supervisor. Pass the server URL printed in
 the onboarding link when running operator commands for that instance.
 Peers on the same host can use the full link when connecting their role.
 
+When the launcher for a new instance stops, it closes that instance's
+server and database and drains the current CLI's attached managed mailbox
+listeners. A serving process reload keeps the same instance and its
+listeners. The service log confirms a stop only after the launcher can
+verify departure. A retained launch keeps the existing database.
+
 ### List running local instances
 
 From the ReasonBraid checkout, use:
@@ -722,6 +728,13 @@ inbox, and acknowledgement stay scoped to the instance selected by
 For thread commands, also pass the selected instance's origin with
 `--server`.
 
+If the first instance was created with `rb instance start`, shutting down
+its launcher also stops its attached managed listeners. The other alias
+keeps delivering on its existing listener. After an explicit retained
+restart, run `rb mailbox listener start --as fsmgen-a` to resume the first
+listener with its saved role. Listeners on older retained stores and
+independent deployments still use their usual outage-and-reconnect flow.
+
 #### Install the first Codex wake grant during host enrollment
 
 On macOS and Linux, a Codex host launcher can provide an exact wake profile
@@ -1324,12 +1337,13 @@ as the default.
 rb mailbox listener supervise --as myproject-agent --activity verbose
 ```
 
-The worker reconnects after an endpoint outage. When it crashes, the
-supervisor announces recovery, waits one second and starts a replacement
-for the same saved binding. A command error, such as a changed binding,
-ends supervision so the operator can correct it. During replacement,
-`status --stream` can show the binding has no live worker. The supervisor
-still owns the binding while its process is running.
+The worker reconnects after an endpoint outage while its owning launcher
+is still running, or when it uses an independent deployment. After a
+worker crash, the supervisor announces recovery, waits one second and
+starts a replacement for the same saved binding. A command error, such
+as a changed binding, ends supervision so the operator can correct it.
+During replacement, `status --stream` can show the binding has no live
+worker. The supervisor still owns the binding while its process is running.
 
 Use the same `rb mailbox listener stop --as myproject-agent` from another
 task to stop the worker and supervisor, including during recovery. `Ctrl-C`

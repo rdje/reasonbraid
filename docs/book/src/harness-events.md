@@ -1326,7 +1326,12 @@ The standard target includes a second test with two retained instances.
 One peer keeps both listeners running from the same worktree and CLI
 store. It uses the same enrollment name with a distinct local alias
 for each instance, exchanges exact mail in both directions, and verifies
-that stopping one listener leaves the other delivering mail. See
+that stopping one listener leaves the other delivering mail. The test then
+restarts that listener, starts a foreground listener on another role and
+stops the first instance. It checks departure of the first instance's
+server, database, foreground listener, managed worker and its supervisor.
+The second instance delivers a fresh message with its original registration.
+See
 [Connect one peer to more than one instance](cli.md#connect-one-peer-to-more-than-one-instance)
 for the commands.
 

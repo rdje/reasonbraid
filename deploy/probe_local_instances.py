@@ -60,6 +60,22 @@ def stop_binding(peer, alias):
     wait_for(stopped, f"the {alias} listener and supervisor to stop")
 
 
+def process_fingerprint(pid):
+    observed = subprocess.run(["ps", "-p", str(pid), "-o", "lstart="],
+                              capture_output=True, text=True, timeout=3)
+    return observed.stdout if observed.returncode == 0 else None
+
+
+def reap_direct_listener(listener):
+    if listener.poll() is None:
+        listener.terminate()
+        try:
+            listener.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            listener.kill()
+            listener.wait(timeout=5)
+
+
 def receive_on_binding(peer, alias, sender, delivery):
     message_id, body = delivery
     messages = json.loads(peer.mailbox("wait", "--as", alias, "--until-mail", "--json"))["messages"]
@@ -70,7 +86,7 @@ def receive_on_binding(peer, alias, sender, delivery):
             f"{alias} did not first acknowledge its exact message")
 
 
-def verify_parallel_bindings(first, second):
+def verify_parallel_bindings(first, second, stop_first_instance):
     work = Path(mkdtemp(prefix="peer-instances-", dir=local_directory(ROOT, "target")))
     with ExitStack() as listeners:
         peer = Peer(work, "shared-peer", first[3])
@@ -114,6 +130,38 @@ def verify_parallel_bindings(first, second):
         receive_on_binding(peer, alternate, second_sender, remaining)
         require(ready_registration(peer, alternate) == registrations[alternate],
                 "Stopping the first listener changed the second listener")
+
+        peer.mailbox("listener", "start", "--as", peer.name)
+        wait_for(lambda: ready_registration(peer, peer.name), "the first peer listener to recover")
+        worker = listener_status(peer, peer.name)["owner"]["worker"]["pid"]
+        supervisor = int(subprocess.check_output(
+            ["ps", "-p", str(worker), "-o", "ppid="], text=True, timeout=3,
+        ))
+        direct = subprocess.Popen(
+            [RB, "mailbox", "listener", "run", "--as", first_sender.name],
+            cwd=first_sender.workspace, env=first_sender.env,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        listeners.callback(reap_direct_listener, direct)
+        wait_for(lambda: ready_registration(first_sender, first_sender.name),
+                 "the direct first-instance listener to become ready")
+        processes = {pid: process_fingerprint(pid) for pid in (worker, supervisor, direct.pid)}
+        supervisor_command = subprocess.check_output(
+            ["ps", "-p", str(supervisor), "-o", "command="], text=True, timeout=3,
+        )
+        require(all(processes.values()) and "mailbox listener supervise" in supervisor_command,
+                "The first instance did not have an exact managed worker and its supervisor")
+        stop_first_instance()
+        surviving = send_message(second_sender, peer, body="The first instance shut down.")
+        receive_on_binding(peer, alternate, second_sender, surviving)
+        require(ready_registration(peer, alternate) == registrations[alternate],
+                "Stopping the first instance changed the second listener")
+        wait_for(lambda: direct.poll() is not None
+                 and all(process_fingerprint(pid) != expected for pid, expected in processes.items()),
+                 "the stopped instance's direct listener, peer worker, and supervisor to exit", timeout=10)
+        require(direct.wait(timeout=3) == 0, "The direct mailbox listener did not exit cleanly")
+        require(not listener_status(peer, peer.name)["owned"],
+                "An owned listener remained registered after instance shutdown")
     shutil.rmtree(work)
 
 
@@ -175,7 +223,8 @@ def exercise():
                 "The retained launcher did not identify a confirmed port collision")
 
     with ExitStack() as running:
-        with instance() as first:
+        with ExitStack() as first_instance:
+            first = first_instance.enter_context(instance())
             second = running.enter_context(instance())
             require(len({*first[:2], *second[:2]}) == 4 and first[2] != second[2],
                     "Independent instances shared a port or supervisor")
@@ -186,7 +235,7 @@ def exercise():
             verify_listing(second, listings)
             human = subprocess.check_output([RB, "instance", "list"], cwd=ROOT, text=True, timeout=15)
             require(first[3] in human and second[3] in human, "The text view omitted a peer onboarding link")
-            verify_parallel_bindings(first, second)
+            verify_parallel_bindings(first, second, first_instance.close)
         require(listening(second[0]) and listening(second[1]) and os.getpgid(second[2]) == second[2],
                 "Stopping the first instance affected the second")
         with socket.socket() as other:
@@ -212,6 +261,7 @@ def exercise():
     print("Two automatic starts used four different ports and two supervisor groups.")
     print("Both onboarding links appeared in the live inventory. An unrelated listener on a stopped port was excluded.")
     print("One peer exchanged exact mail on two independent listeners with the same enrollment name.")
+    print("Stopping the first instance retired its direct listener and peer supervisor while the other listener kept delivering.")
     print("Stopping and reopening the first retained its tenant and left the second instance running.")
 
 

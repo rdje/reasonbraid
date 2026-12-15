@@ -317,6 +317,12 @@ a client can compare the returned tenant with its onboarding link before
 saving a server and role for future use. The request makes no changes. A
 Human, unknown or retired role receives `403 unauthorized`.
 
+A loopback server started by `rb instance start` also returns a private
+`X-ReasonBraid-Local-Instance-Lease` header with `Cache-Control: no-store`.
+The current same-host CLI verifies that lifetime against the instance's
+port and tenant before attaching a managed listener. The identity JSON
+has the same fields on all deployments.
+
 ```json
 {
   "principal_id": "rol_…",

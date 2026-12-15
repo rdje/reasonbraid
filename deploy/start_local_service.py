@@ -34,9 +34,11 @@ def reserve_new_instance(storage: Path) -> tuple[str, str]:
             try:
                 # The HTTP port also names the retained store. Never adopt an
                 # old enrollment just because its service is currently stopped.
-                (storage / port).mkdir(mode=0o700)
+                instance = storage / port
+                instance.mkdir(mode=0o700)
             except FileExistsError:
                 continue
+            (instance / "peer-lifetime-v1").touch(mode=0o600, exist_ok=False)
             return port, pg_port
     raise ValueError("could not select unused ports for a fresh local instance")
 

@@ -20,6 +20,7 @@
 #     URL reaches no command line (rb-server reads DATABASE_URL).
 set -euo pipefail
 umask 077
+unset REASONBRAID_INSTANCE_LEASE
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -184,6 +185,7 @@ TORN_DOWN=""
 PG_LAUNCH_ATTEMPT=0
 RELOAD_CONTROL=""
 OWNER_PIPE=""
+MAILBOX_ATTACHMENTS=""
 UNVERIFIED_SERVER_SHUTDOWN=125 # Matches deploy/run_local_server.py.
 SERVER_UNVERIFIED=0
 HOST_SERVICES_UNVERIFIED=0
@@ -202,6 +204,30 @@ wait_host_services() {
     HOST_SERVICES_PID=""
     if [ "$status" -eq "$UNVERIFIED_SERVER_SHUTDOWN" ]; then HOST_SERVICES_UNVERIFIED=1; fi
     return "$status"
+}
+
+wait_mailbox_attachments() {
+    if [ -z "$MAILBOX_ATTACHMENTS" ]; then return 0; fi
+    python3 -B - "$MAILBOX_ATTACHMENTS" <<'PY'
+import fcntl
+import os
+import sys
+import time
+
+fd = os.open(sys.argv[1], os.O_RDWR | os.O_NOFOLLOW)
+try:
+    deadline = time.monotonic() + 15
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except BlockingIOError:
+            if time.monotonic() >= deadline:
+                sys.exit(1)
+            time.sleep(0.1)
+finally:
+    os.close(fd)
+PY
 }
 
 # Reap the processes this run started before cleaning its runtime directory.
@@ -229,7 +255,10 @@ teardown() {
         stopped=1
         echo "dev: pg_ctl reported the stop failed, but no server is running on the cluster" >&2
     fi
-    if [ "$stopped" = "1" ] && [ "$SERVER_UNVERIFIED" = "0" ] && [ "$HOST_SERVICES_UNVERIFIED" = "0" ]; then
+    local mailbox_stopped=0
+    if wait_mailbox_attachments; then mailbox_stopped=1; fi
+    if [ "$stopped" = "1" ] && [ "$SERVER_UNVERIFIED" = "0" ] && [ "$HOST_SERVICES_UNVERIFIED" = "0" ] &&
+        [ "$mailbox_stopped" = "1" ]; then
         rm -rf "$TMP"
         if [ "$RETAIN_DATA" = "1" ]; then
             echo "ReasonBraid stopped. Your local data is saved."
@@ -246,6 +275,9 @@ teardown() {
     fi
     if [ "$HOST_SERVICES_UNVERIFIED" = "1" ]; then
         echo "ReasonBraid could not confirm host process departure. Its log is at $TMP/host-services.log." >&2
+    fi
+    if [ "$mailbox_stopped" = "0" ]; then
+        echo "ReasonBraid could not confirm departure of its attached mailbox processes. Its runtime directory is at $TMP." >&2
     fi
     return 1
 }
@@ -334,6 +366,10 @@ if [ "$RETAIN_DATA" = "1" ]; then
     OWNER_PIPE="$TMP/launcher-lifetime"
     mkfifo "$OWNER_PIPE"
     exec 7<>"$OWNER_PIPE"
+    if [ -f "$STORE/peer-lifetime-v1" ] && [ ! -L "$STORE/peer-lifetime-v1" ]; then
+        MAILBOX_ATTACHMENTS="$TMP/mailbox-attachments.lock"
+        : >"$MAILBOX_ATTACHMENTS"
+    fi
 fi
 
 server_ready() {
@@ -345,6 +381,9 @@ start_server() {
     local executable="$1" log="$2" deadline=$((SECONDS + 10))
     local command=("$executable" --host 127.0.0.1 --port "$SERVER_PORT")
     if [ -n "$OWNER_PIPE" ]; then
+        if [ -n "$MAILBOX_ATTACHMENTS" ]; then
+            command=(env "REASONBRAID_INSTANCE_LEASE=$OWNER_PIPE" "${command[@]}")
+        fi
         command=(python3 -B deploy/run_local_server.py "$OWNER_PIPE" "${command[@]}")
     fi
     "${command[@]}" >"$log" 2>&1 7>&- 8>&- &

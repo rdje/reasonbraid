@@ -1300,6 +1300,13 @@ separate temporary Git worktrees. It checks that a repeated send returns
 the original message ID, the recipient reads the exact body, and
 acknowledgement empties the inbox while the listener stays healthy.
 
+The standard suite also cuts one receiver's live event stream twice. The
+same receiver reports reconnecting, a second peer continues to work, and
+the first receiver catches up on the mail that arrived during the outage.
+The suite repeats a real arrival hint and loses one acknowledgement reply
+after PostgreSQL commits it. On retry the original message keeps the same
+acknowledgement timestamp and stays out of the inbox.
+
 ```bash
 python3 -B scripts/project_env.py cargo build --workspace --bins --locked
 make test-multi-peer
@@ -1311,15 +1318,20 @@ Both targets need PostgreSQL 16 and `jq`. On Linux, set
 the PostgreSQL CI job. The native target uses stock Codex and Claude Code
 from `PATH` with local fixture model responses. It checks that each
 original session settles three automatic wakes for three distinct messages.
+It then settles three more Codex wakes and two more Claude Code wakes
+during stream recovery and the acknowledgement retry. A repeated hint
+for one message produces a single settled wake.
 
 An authenticated local run can also exercise GPT-6 Luna at medium effort and
 DeepSeek Flash through Pi. The run sends synthetic prompts and messages
-using the local Codex login and `DEEPSEEK_API_KEY`. With
+using the local Codex login and `DEEPSEEK_API_KEY`. The Codex fixture
+disables shell execution and code mode. The test driver reads and
+acknowledges mail. With
 `--claude-wake`, Claude Code continues to use a local model fixture.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py \
-  --live-codex --claude-wake --live-pi
+  --live-codex --claude-wake --live-pi --faults
 ```
 
 The test cleans up its own listeners, server and database and leaves

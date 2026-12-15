@@ -107,10 +107,10 @@ dev:
 
 # Real loopback server and PostgreSQL, with independent client worktrees.
 test-multi-peer:
-	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py
+	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --faults
 
 test-multi-peer-native:
-	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --codex-wake --claude-wake
+	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --codex-wake --claude-wake --faults
 
 # The local/LAN deployment package (PHASE-1.7.2): the four self-contained
 # binaries (migrations + the console embed at compile time). The LAN runbook

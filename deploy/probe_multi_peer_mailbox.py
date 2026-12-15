@@ -36,6 +36,7 @@ from probe_codex_mailbox_wake import (
 )
 from probe_codex_terminal_lifecycle import seed
 from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
+from probe_multi_peer_mailbox_link import relay
 from probe_pi_listener_exit import wait_for
 from probe_wake_receipts import codex_settled_messages, settled_wake_receipt
 
@@ -107,9 +108,13 @@ class Peer:
         self.role_id = principal["id"]
         self.tenant_id = principal["tenant"]
 
-    def mailbox(self, *args, payload=None):
+    def mailbox(self, *args, payload=None, failure=False):
         result = subprocess.run([RB, "mailbox", *args], cwd=self.workspace, env=self.env,
                                 input=payload, capture_output=True, text=True, timeout=15)
+        if failure:
+            require(result.returncode != 0 and result.stderr.strip(),
+                    f"{self.name} mailbox {args[0]} succeeded despite the fixture fault")
+            return result.stderr
         require(result.returncode == 0, f"{self.name} mailbox {args[0]} failed: {result.stderr.strip()}")
         return result.stdout
 
@@ -122,12 +127,17 @@ class Peer:
             return status["owner"]["worker"]["registration"]
         return None
 
+    def reconnecting(self, registration):
+        status = self.status()
+        return (status["stream"] == "reconnecting" and status["owned"] and status["managed"]
+                and status["owner"]["worker"]["registration"] == registration)
+
     def stop(self):
         self.mailbox("listener", "stop", "--as", self.name)
         wait_for(lambda: not self.status()["owned"], f"the {self.name} fixture listener to stop")
 
 
-def exchange_message(sender, recipient, *, before_read=None):
+def send_message(sender, recipient):
     body = f"Synthetic round trip from {sender.name} to {recipient.name} for {uuid4().hex}."
     key = f"peer-trial-{uuid4().hex}"
     options = ("send", recipient.name, body, "--as", sender.name, "--enrollment-name",
@@ -136,14 +146,62 @@ def exchange_message(sender, recipient, *, before_read=None):
     replay = json.loads(sender.mailbox(*options))
     message_id = original["message_id"]
     require(replay["message_id"] == message_id and replay["replayed"], "Retry changed the original send receipt")
+    return message_id, body
+
+
+def read_message(recipient, delivery, before_read):
+    message_id, body = delivery
     if before_read is not None:
         before_read(message_id)
     messages = json.loads(recipient.mailbox("wait", "--as", recipient.name, "--until-mail", "--json"))["messages"]
     require([(item["message_id"], item["body"]) for item in messages] == [(message_id, body)],
             "The recipient did not read the single exact message")
-    recipient.mailbox("ack", message_id, "--as", recipient.name)
+
+
+def empty_inbox(recipient):
     remaining = json.loads(recipient.mailbox("inbox", "--as", recipient.name, "--json"))["messages"]
     require(not remaining, "The acknowledged message remained queued")
+
+
+def settle_message(recipient, delivery, before_read):
+    read_message(recipient, delivery, before_read)
+    recipient.mailbox("ack", delivery[0], "--as", recipient.name)
+    empty_inbox(recipient)
+
+
+def exchange_message(sender, recipient, *, before_read=None):
+    settle_message(recipient, send_message(sender, recipient), before_read)
+
+
+def exercise_link_faults(peer, sibling, sender, link, registrations, wake, sibling_wake):
+    original, unaffected = registrations[:2]
+    for _ in range(2):
+        require(link.block_streams(), "The receiver had no active link to interrupt")
+        wait_for(lambda: peer.reconnecting(original), "the same receiver to report a stream interruption")
+        # HTTP mail stays usable for both worktrees while this receiver's SSE is held.
+        exchange_message(peer, sibling, before_read=sibling_wake)
+        queued = send_message(sender, peer)
+        require(peer.reconnecting(original) and sibling.ready() == unaffected,
+                "The isolated stream failure disrupted the other worktree")
+        link.restore_streams()
+        wait_for(lambda: peer.ready() == original, "the same receiver to recover its stream")
+        settle_message(peer, queued, wake)
+
+    hints = link.duplicate_count()
+    delivery = send_message(sender, peer)
+    wait_for(lambda: link.duplicate_count() > hints, "the relay to replay an actual server arrival hint")
+    read_message(peer, delivery, wake)
+    message_id = delivery[0]
+    link.lose_ack_reply(message_id)
+    ack = ("ack", message_id, "--as", peer.name, "--json")
+    peer.mailbox(*ack, failure=True)
+    original_ack = link.lost_receipt()
+    require(original_ack and original_ack["message_id"] == message_id and not original_ack["replayed"],
+            "The relay lost no successful first acknowledgement")
+    empty_inbox(peer)
+    replay = json.loads(peer.mailbox(*ack))
+    require(replay == {**original_ack, "replayed": True}, "Retry changed the first acknowledgement receipt")
+    empty_inbox(peer)
 
 
 @contextmanager
@@ -168,10 +226,13 @@ def codex_session(peer, sender, *, live):
             (native / "config.toml").write_text(
                 'model = "gpt-6-luna"\nmodel_reasoning_effort = "medium"\n'
                 'approval_policy = "never"\nsandbox_mode = "read-only"\nweb_search = "disabled"\n'
+                'developer_instructions = "This is a synthetic wake test. Reply with exactly '
+                'MAILBOX_FIXTURE_READY to each prompt. The test driver reads and acknowledges mail."\n'
                 'cli_auth_credentials_store = "file"\ncheck_for_update_on_startup = false\n'
                 'project_doc_max_bytes = 0\n[analytics]\nenabled = false\n'
                 '[feedback]\nenabled = false\n[features]\nhooks = false\napps = false\nplugins = false\n'
-                'shell_snapshot = false\n', encoding="utf-8",
+                'shell_snapshot = false\nshell_tool = false\nview_image = false\nmulti_agent = false\n'
+                'goals = false\n[features.code_mode]\nenabled = false\n', encoding="utf-8",
             )
             model_env = {"PATH": f"{RB.parent}{os.pathsep}{os.defpath}", "CODEX_HOME": str(native),
                          "TMPDIR": str(temporary), "NO_PROXY": "localhost,127.0.0.1",
@@ -205,10 +266,17 @@ def codex_session(peer, sender, *, live):
             if requests is not None:
                 posts = provider_posts(requests, expected_count=1 + len(expected))
                 require(all(WAKE in row["body"] for row in posts[1:]), "A native Codex wake used a different prompt")
+            else:
+                rollout, = native.glob(f"sessions/**/rollout-*{thread}.jsonl")
+                with rollout.open(encoding="utf-8") as lines:
+                    items = [json.loads(line) for line in lines]
+                tool_types = {"function_call", "custom_tool_call"}
+                require(not any(row["type"] == "response_item" and row["payload"].get("type") in tool_types
+                                for row in items), "The authenticated Codex fixture attempted a tool call")
 
 
 @contextmanager
-def claude_session(peer, sender):
+def claude_session(peer, sender, *, expected_wakes):
     claude = shutil.which("claude")
     require(claude, "Install Claude Code to run the stock native wake fixture")
     runtime = peer.state.parent / "native"
@@ -227,6 +295,8 @@ def claude_session(peer, sender):
     with claude_provider() as (port, requests, _, _):
         command, _, env, _ = prepare_claude_fixture(claude, runtime, port, configure)
         command[command.index("--model") + 1] = "claude-sonnet-5-5"
+        # Leave room to detect an unexpected model request after the planned turns.
+        command[command.index("--max-turns") + 1] = str(expected_wakes + 2)
         command.extend(("--effort", "medium"))
         flag = command.index("--session-id")
         options = shlex.join(command[flag + 2:])
@@ -353,15 +423,20 @@ def main():
     mode.add_argument("--live-codex", action="store_true", help="exercise repeated wakes with GPT-6 Luna at medium effort")
     parser.add_argument("--claude-wake", action="store_true", help="exercise repeated stock Claude wakes with a fixture model")
     parser.add_argument("--live-pi", action="store_true", help="exercise live wakes with stock Pi and DeepSeek Flash")
+    parser.add_argument("--faults", action="store_true", help="interrupt and replay one peer's stream and lose an ACK reply")
     args = parser.parse_args()
     os.umask(0o077)
     require(all(os.access(binary, os.X_OK) for binary in (RB, RB.with_name("rb-server"))),
             "Prepare the checkout rb and rb-server before running this probe")
     work = Path(mkdtemp(prefix="mp-", dir=local_directory(ROOT, "target")))
     print(f"Isolated peer trial: {work.relative_to(ROOT)}", flush=True)
-    with local_service(work) as onboarding, ExitStack() as sessions, ExitStack() as listeners:
-        peers = [Peer(work, name, onboarding) for name in ("trial-codex", "trial-claude")]
-        first, second = peers
+    codex_count = 6 if args.faults else 3
+    claude_count = 5 if args.faults else 3
+    with local_service(work) as onboarding, ExitStack() as transport, ExitStack() as sessions, ExitStack() as listeners:
+        first_link, link = transport.enter_context(relay(onboarding)) if args.faults else (onboarding, None)
+        first = Peer(work, "trial-codex", first_link)
+        second = Peer(work, "trial-claude", onboarding)
+        peers = [first, second]
         pi = None
         if args.live_pi:
             pi = Peer(work, "trial-pi", onboarding)
@@ -384,18 +459,24 @@ def main():
             wait_for(lambda: pi.status().get("pi_wake", {}).get("retained_phase") == "closed_idle",
                      "the host to recover the exact Pi wake profile")
         with ExitStack() as native:
-            claude_wake = native.enter_context(claude_session(second, first)) if args.claude_wake else None
+            claude_wake = None
+            if args.claude_wake:
+                claude_wake = native.enter_context(claude_session(second, first, expected_wakes=claude_count))
             for _ in range(3 if codex_wake or claude_wake or pi is not None else 1):
                 exchange_message(first, second, before_read=claude_wake)
                 if pi is not None:
                     exchange_message(second, pi, before_read=pi_wake)
                 exchange_message(peers[-1], first, before_read=codex_wake)
+            if link is not None:
+                exercise_link_faults(first, second, peers[-1], link, registrations, codex_wake, claude_wake)
         require([peer.ready() for peer in peers] == registrations, "A managed listener changed during the round trips")
     print(f"{len(peers)} independent test worktrees exchanged and acknowledged exact mail on the real loopback server.")
+    if args.faults:
+        print("The same receiver recovered from two stream interruptions. A duplicate arrival and lost ACK reply preserved one message and receipt.")
     if args.codex_wake or args.live_codex:
-        print("The same stock Codex thread settled three distinct automatic wakes.")
+        print(f"The same stock Codex thread settled {codex_count} distinct automatic wakes.")
     if args.claude_wake:
-        print("The same stock Claude Code conversation settled three distinct automatic wakes.")
+        print(f"The same stock Claude Code conversation settled {claude_count} distinct automatic wakes.")
     if args.live_pi:
         print("The same saved Pi session settled three DeepSeek Flash wakes and returned to ordinary closure.")
 

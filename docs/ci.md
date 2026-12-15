@@ -250,8 +250,10 @@ qualify the later code.
   `--port`/`--demo` examples. Requires PostgreSQL 16; the demo also needs `jq`.
 - `make test-multi-peer` connects the prepared checkout CLI from two disposable
   Git worktrees to a loopback server and its own PostgreSQL. It checks send
-  replay, exact delivery, acknowledgement, and listener continuity. The
-  `pg-tests` job runs it after preparing the workspace binaries. The separate
+  replay, exact delivery and listener continuity through two one-sided
+  stream interruptions. A real arrival hint is relayed twice, and retrying an
+  acknowledgement after a lost response preserves the original timestamp.
+  The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
   on `PATH` and uses fixture model responses. Both targets require `jq` and the
   same PostgreSQL tool selection as the development launcher.

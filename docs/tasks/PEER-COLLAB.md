@@ -51418,7 +51418,7 @@ silently promoted.
                   instance's stop. Its sibling delivered fresh mail and an
                   independent native process completed another turn.
               - ID: `PEER-COLLAB.4.6.2.7.6.10.2`
-                Status: `active` — qualify in-flight Kimi, DSH and Pi helper departure.
+                Status: `done` — verified in-flight Kimi, DSH and Pi helper departure.
                 Owner: engineering, after `.4.6.2.7.6.10.1`.
                 Acceptance: stop the automatic instance during an in-flight
                   native wake. Verify exact owned descendants and bounded
@@ -51467,12 +51467,22 @@ silently promoted.
                     the active wake receipt and separate ACP work were
                     preserved.
                 - ID: `PEER-COLLAB.4.6.2.7.6.10.2.4`
-                  Status: `pending` — compose managed helper shutdown with the full automatic launcher.
-                  Owner: engineering, after the remaining Codex daemon repair.
+                  Status: `done` — verified managed helper shutdown with the full automatic launcher.
+                  Owner: engineering, REASONBRAID-REPAIR-2485 after clean `cde04d563`.
                   Acceptance: exercise the `rb instance stop` path with
                     Kimi, Pi and DSH recovery in flight on the selected
                     instance. Verify the selected processes and exact
                     messages, sibling delivery and independent native work.
+                    Use three serial shutdowns against one continuing sibling
+                    instance so the native controls share the existing RAM
+                    budget. Read and acknowledge the exact interrupted mail
+                    after each retained restart.
+                  Result: `make test-multi-peer-shutdown` passed the three
+                    exact shutdowns. Core process identities and each
+                    native recovery group departed. A continuing sibling
+                    read and acknowledged three fresh deliveries during
+                    teardown. Each original tenant returned with the
+                    exact queued question and pending wake receipt.
                 - ID: `PEER-COLLAB.4.6.2.7.6.10.2.5`
                   Status: `done` — verify a ReasonBraid-started Codex daemon retires with its selected instance.
                   Owner: engineering, REASONBRAID-REPAIR-2484 after clean `01f006e33`.
@@ -61800,11 +61810,12 @@ silently promoted.
 | 1instance-stop-command | `PEER-COLLAB.4.6.2.7.6.3` | `done` | Verified exact local shutdown, sibling continuity and honest unconfirmed stop. |
 | 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `active` | Close native helper and late listener lifetime gaps before publication. |
 | 1instance-claude-recovery | `PEER-COLLAB.4.6.2.7.6.10.1` | `done` | Verified detached Claude recovery exits with its exact instance. |
-| 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `active` | Qualify in-flight Kimi, DSH and Pi helpers and preserve independent native owners. |
+| 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `done` | Verified in-flight Kimi, DSH and Pi helpers depart while the sibling and independent DSH session keep working. |
 | 1instance-kimi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.1` | `done` | Verified that worker cancellation reaps the temporary Kimi group and retains the exact pending receipt. |
 | 1instance-pi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.2` | `done` | Verified the stock Pi group exits on worker stop and preserves the exact pending receipt. |
 | 1instance-dsh-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.3` | `done` | Verified DSH descendant retirement during startup and an active wake. |
 | 1instance-codex-daemon | `PEER-COLLAB.4.6.2.7.6.10.2.5` | `done` | Verified the managed Codex App Server retires with its instance while separate native work continues. |
+| 1instance-composed-shutdown | `PEER-COLLAB.4.6.2.7.6.10.2.4` | `done` | Maintained automatic launcher test covers three in-flight recoveries, sibling deliveries and retained mail. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -113083,3 +113094,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control` passed three exact native wakes on the original thread through a normal exit and a forced daemon crash. `make test-multi-peer-native` also passed seven wakes each in the original stock Codex and Claude conversations across repeated mail, two transport outages and a retained PostgreSQL restart. The detached Claude and sibling shutdown control passed in the same suite.
 - [x] **LOCKSTEP** — Document exact daemon ownership, worker replacement and the independently started App Server control in the mdBook and CI guide. Continue with the remaining composed launcher tests.
 - Commit: REASONBRAID-REPAIR-2484 (leaf PEER-COLLAB.4.6.2.7.6.10.2.5).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.10.2.4
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2485 | Verify automatic instance shutdown through three in-flight native recoveries
+- Behavior: `make test-multi-peer-shutdown` keeps one real sibling instance and listener live during three selected local instance shutdowns. It checks the selected launcher, server wrapper, serving process, PostgreSQL processes, attached worker and native recovery group. The sibling reads and acknowledges exact new mail during each teardown. After each retained restart, the original role reads and acknowledges the exact interrupted message.
+- Limits: The test runs the three cases serially under one continuing sibling. Pi and DSH use stock binaries with controlled model responses. Kimi uses a controlled ACP child for the in-flight stop. The stock Kimi normal wake is separately verified in `.4.6.2.7.6.10.2.1`. Late attachment remains in `.4.6.2.7.6.10.3`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The individual worker controls verified only their own lifecycle. The composed test opens real retained instances and sends the public `rb instance stop` request during an in-flight recovery, with the sibling exchanging mail in the same interval.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 make test-multi-peer-shutdown` passed all three scenarios on the final test code. Every stop retired the exact selected process identities and preserved the pending receipt before re-opening. The same sibling listener verified the sender, body, message ID and first acknowledgement during each stop. The retained original roles matched the same four fields for their interrupted questions.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker` passed without the real instance adapter. The corresponding DSH `--stopped-wake` control still reaped its group and left the independent stock ACP session usable. The composed DSH case also completed ordinary work on that independent session after the instance stop. Python syntax, book links and diff integrity passed.
+- [x] **LOCKSTEP** — Document the maintained target, prerequisites, real and controlled components, and receipts in the mdBook and CI guide. Continue with the transient identity and close race.
+- Commit: REASONBRAID-REPAIR-2485 (leaf PEER-COLLAB.4.6.2.7.6.10.2.4).

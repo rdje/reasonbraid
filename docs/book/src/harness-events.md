@@ -1388,6 +1388,18 @@ wake path. It keeps that server through worker replacement, then uses
 descendant. The sibling keeps delivering mail. A separately launched
 App Server completes an ordinary turn after shutdown.
 
+Run the combined instance shutdown test with stock Pi and DSH on `PATH`.
+It uses fixture models for Pi and DSH and a controlled Kimi ACP prompt.
+Each recovery is in flight when `rb instance stop` starts. The sibling
+uses the same listener registration to read and acknowledge fresh mail
+during shutdown. The test checks the selected launcher, server wrapper,
+server, PostgreSQL processes, worker and recovery group. Each retained
+restart lets the original role read and acknowledge its interrupted mail.
+
+```bash
+make test-multi-peer-shutdown
+```
+
 The DSH target runs stock `dsh` from `PATH` with a fixture model. A saved
 conversation enrolled from the worktree root settles three automatic
 wakes and can return to its original ACP terminal. Its listener remains

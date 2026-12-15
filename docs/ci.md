@@ -278,6 +278,13 @@ qualify the later code.
   mailbox stays available and that the corrected profile wakes the exact
   pending message. These targets require `jq` and the same PostgreSQL tool
   selection as the development launcher.
+- `make test-multi-peer-shutdown` keeps one sibling inbox live through three
+  automatic local instance shutdowns with Kimi, Pi and DSH recoveries in flight.
+  It uses stock Pi and DSH with fixture models and an ACP fixture for Kimi.
+  Each stop verifies exact instance and recovery process departure, a fresh
+  delivery and acknowledgement on the sibling during teardown, and recovery
+  of the original queued message after retained restart. Install `pi` and
+  `dsh` on `PATH` for this target.
 - `make test-multi-peer-live-claude` adds authenticated Sonnet 5.5 at
   medium effort. It uses the dedicated `target/multi-peer-claude-auth`
   Claude Code profile and a disposable work directory under `target/`.

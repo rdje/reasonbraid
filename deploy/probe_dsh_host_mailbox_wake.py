@@ -38,7 +38,7 @@ from probe_owned_descendant import descendant_is_live, launch_descendant
 def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, history, arrive, enrolled,
           owner_lifecycle, frontend_binding, web_lifecycle, desktop_app, *, retained=False,
           interruption=None, web_interruption=False, desktop_interruption=False, exchange=None,
-          stop_phase=None):
+          stop_phase=None, stop_instance=None):
     launcher = prepare_client(work, rb, env, mailbox, role)
     descendant = work / "dsh-descendant.lock"
     launched_pid = work / "dsh-recovery.pid"
@@ -81,10 +81,10 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                                   f"      config: {json.dumps(config)}\n")
     supervisor_patch.chmod(0o600)
 
-    def cli(*parts, mailbox_command="listener"):
+    def cli(*parts, mailbox_command="listener", payload=None):
         command = [str(launcher), "mailbox", mailbox_command, *parts, "--as", ROLE]
         return subprocess.run(command, cwd=workspace, env=env, text=True, capture_output=True,
-                              timeout=8, check=True).stdout
+                              input=payload, timeout=8, check=True).stdout
 
     def status():
         return json.loads(cli("status", "--stream", "--harness", "--owner"))
@@ -133,6 +133,12 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                                    "--worktree", "--catalog", str(catalog.relative_to(ROOT))]
                         host.enter_context(local_supervisor(command, ROOT, env, work / "host-recovery.log"))
                         wait_for(lambda: status().get("dsh_wake"), "the recovered saved DSH wake profile")
+                    elif stop_instance is not None:
+                        state.unlink()
+                        cli(f"{mailbox}/onboarding?tenant_id={tenant}", "--save-only",
+                            mailbox_command="connect", payload=f"{role}\n")
+                        cli("save-wake-profile", "--harness", "dsh", "--profile", str(profile.relative_to(ROOT)))
+                        cli("start")
                     else:
                         state.unlink()
                         connect()
@@ -202,7 +208,13 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                 if stop_phase == "wake":
                     require(receipt["pending"]["message_id"] == message_id,
                             "The outstanding DSH wake did not reserve the exact arrival")
-                stop()
+                if stop_instance is not None:
+                    stop_instance()
+                    report = status()
+                    require(not report["owned"] and report.get("supervisor_gap") is None,
+                            "Instance shutdown left a DSH mailbox owner active")
+                else:
+                    stop()
                 require(subprocess.run(process, text=True, capture_output=True, timeout=3).stdout.strip() != original,
                         "The selected DSH child survived worker shutdown")
                 retired_with_worker = not descendant_is_live(descendant)
@@ -216,8 +228,9 @@ def probe(binary, rb, work, env, mailbox, role, sender, tenant, requests, histor
                 provider_request(requests, "ordinary")
                 native.completed(pending)
                 native.call("session/close", {"sessionId": native.session})
-                inbox = json.loads(cli("--json", mailbox_command="inbox"))["messages"]
-                require([item["message_id"] for item in inbox] == [message_id], "Worker stop lost the queued message")
+                if stop_instance is None:
+                    inbox = json.loads(cli("--json", mailbox_command="inbox"))["messages"]
+                    require([item["message_id"] for item in inbox] == [message_id], "Worker stop lost the queued message")
             return
         if desktop_app:
             probe_desktop_owner(desktop_app, work, env, dict(config, managedRecovery=False), terminal_patch,

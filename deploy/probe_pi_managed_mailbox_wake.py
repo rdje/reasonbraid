@@ -2,7 +2,7 @@
 """Verify stock Pi wake through the managed mailbox and host supervisor."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import json
 import os
@@ -205,7 +205,8 @@ def verify_relocation(cli, status, work, workspace, source, session):
     print("Stock Pi prepared and adopted the same conversation with its complete history and original listener.")
 
 
-def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, session, *, mode, exchange=None):
+def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, session, *, mode, exchange=None,
+          stop_instance=None):
     retained = mode in {"retained_repeat", "coordinator_wake"}
     follower_role = "fixture-refused-pi-role" if mode == "early_exit" else ROLE
     workspace, source, profile, env = prepare(work, provider, mailbox, sender, tenant, session,
@@ -227,9 +228,9 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
         launcher.chmod(0o700)
         env["PATH"] = f'{commands}{os.pathsep}{env["PATH"]}'
 
-    def cli(*args, timeout=10):
+    def cli(*args, timeout=10, payload=None):
         result = subprocess.run([rb, "mailbox", *args], cwd=workspace, env=env, text=True,
-                                capture_output=True, timeout=timeout)
+                                input=payload, capture_output=True, timeout=timeout)
         require(result.returncode == 0, result.stderr.strip() or result.stdout)
         return result.stdout
 
@@ -303,6 +304,21 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
                 return observed if observed["stream"] == "ready" and observed["owner"] is not None else None
 
             original = wait_for(adopted, "host recovery of the saved Pi enrollment")
+        elif stop_instance is not None:
+            del env["REASONBRAID_PI_ONBOARDING_PROFILE"]
+            cli("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--as", ROLE, "--save-only",
+                payload=f"{role_id}\n")
+            cli("listener", "save-wake-profile", "--as", ROLE, "--harness", "pi", "--profile",
+                str(profile.relative_to(ROOT)))
+            cli("listener", "start", "--as", ROLE)
+
+            def adopted():
+                observed = status()
+                if observed["stream"] == "ready" and observed.get("pi_wake", {}).get("retained_phase") == "closed_idle":
+                    return observed
+                return None
+
+            original = wait_for(adopted, "the attached Pi worker and saved profile")
         else:
             connected = cli("connect", f"{mailbox}/onboarding?tenant_id={tenant}", "--enroll", ROLE)
             require("Saved the host Pi wake grant" in connected, "Enrollment did not install the first host grant")
@@ -375,8 +391,11 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
             wait_for(lambda: descendant_is_live(descendant),
                      "the stock Pi recovery's deliberately live descendant")
             provider.disconnect_expected.set()
-            stopped = json.loads(cli("listener", "stop", "--as", ROLE))
-            require(stopped["stop_requested"], "The operator stop did not target the active mailbox worker")
+            if stop_instance is not None:
+                stop_instance()
+            else:
+                stopped = json.loads(cli("listener", "stop", "--as", ROLE))
+                require(stopped["stop_requested"], "The operator stop did not target the active mailbox worker")
             wait_for(listener_stopped, "explicit mailbox worker and supervisor cleanup")
             wait_for(lambda: not native_process(pid), "the worker reaping its Pi child before shutdown")
             retired_with_worker = not descendant_is_live(descendant)
@@ -384,6 +403,10 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
                 wait_for(lambda: not descendant_is_live(descendant),
                          "the time-limited test descendant to retire", timeout=22)
             require(retired_with_worker, "The worker reported shutdown with its Pi descendant still alive")
+            if stop_instance is not None:
+                require(receipt("status") == pending and len(provider.calls) == 1,
+                        "Instance shutdown changed the pending Pi receipt or restarted its wake")
+                return
             later = arrive()
             cli("listener", "reconcile", "--as", ROLE)
             require(listener_stopped(), "A queued arrival or reconciliation restarted the stopped listener")
@@ -451,6 +474,23 @@ def probe(rb, pi, work, provider, mailbox, arrive, role_id, sender, tenant, sess
         print("Stock Pi first enrollment launched and settled one wake with an exact native lease and ordinary close.")
 
 
+@contextmanager
+def pi_provider():
+    with ThreadingHTTPServer(("127.0.0.1", 0), Provider) as provider:
+        provider.calls = []
+        provider.requested = Event()
+        provider.release = Event()
+        provider.disconnect_expected = Event()
+        thread = Thread(target=provider.serve_forever)
+        thread.start()
+        try:
+            yield provider
+        finally:
+            provider.release.set()
+            provider.shutdown()
+            thread.join()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -479,22 +519,11 @@ def main():
     os.umask(0o077)
     work = Path(mkdtemp(prefix="pi-enrolled-wake.", dir=local_directory(ROOT, "target")))
     print(f"Probe diagnostics: {work.relative_to(ROOT)}", flush=True)
-    with (ThreadingHTTPServer(("127.0.0.1", 0), Provider) as provider,
+    with (pi_provider() as provider,
           mailbox_fixture(role, sender, enrollment=(ROLE, tenant),
                           on_request=exchange.handle if exchange is not None else None) as (mailbox, arrive, _)):
-        provider.calls = []
-        provider.requested = Event()
-        provider.release = Event()
-        provider.disconnect_expected = Event()
-        thread = Thread(target=provider.serve_forever)
-        thread.start()
-        try:
-            probe(rb, pi, work, provider, mailbox, arrive, role, sender, tenant, str(uuid4()),
-                  mode=args.mode, exchange=exchange)
-        finally:
-            provider.release.set()
-            provider.shutdown()
-            thread.join()
+        probe(rb, pi, work, provider, mailbox, arrive, role, sender, tenant, str(uuid4()),
+              mode=args.mode, exchange=exchange)
 
 
 if __name__ == "__main__":

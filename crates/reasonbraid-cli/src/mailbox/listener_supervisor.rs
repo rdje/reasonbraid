@@ -372,7 +372,7 @@ pub async fn run_listener_supervisor_when(
     let path = listener_path(cfg, &api, &role);
     condition.check_binding(&path)?;
     let managed = path.join("managed");
-    let instance = instance_lifetime::InstanceLifetime::observe(&api, &role).await?;
+    let mut instance = instance_lifetime::InstanceObservation::Unconfirmed;
     let generation = Uuid::now_v7().to_string();
     let (lease, control) = {
         let control_path = managed.join("control");
@@ -423,7 +423,10 @@ pub async fn run_listener_supervisor_when(
         })?;
         let exit = tokio::select! {
             biased;
-            stopped = instance_lifetime::wait_for_shutdown(instance.as_ref()) => {
+            stopped = async {
+                let attached = instance.confirm(&api, &role).await?;
+                instance_lifetime::wait_for_shutdown(attached).await
+            } => {
                 // Closing the supervisor's lease tells the worker to drain and exit.
                 drop(lease);
                 child.wait().await.map_err(|error| {

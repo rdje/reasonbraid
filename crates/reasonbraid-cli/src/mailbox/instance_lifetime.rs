@@ -2,7 +2,7 @@
 
 use super::MailboxIdentity;
 use crate::{ApiClient, CliError, PrincipalRef, PRINCIPAL_HEADER};
-use reqwest::Url;
+use reqwest::{StatusCode, Url};
 use rustix::{
     fs::{self, FlockOperation, Mode, OFlags},
     process::geteuid,
@@ -20,6 +20,7 @@ use tokio::time;
 
 const LEASE_HEADER: &str = "x-reasonbraid-local-instance-lease";
 const IDENTITY_WAIT: Duration = Duration::from_secs(2);
+const IDENTITY_RETRY: Duration = Duration::from_secs(1);
 
 pub(super) struct InstanceLifetime {
     owner: File,
@@ -33,28 +34,18 @@ struct RuntimeIdentity {
     tenant_id: String,
 }
 
-impl InstanceLifetime {
-    pub(super) fn endpoint(&self) -> &Path {
-        &self.endpoint
-    }
+pub(super) enum InstanceObservation {
+    Unconfirmed,
+    Independent,
+    Attached(InstanceLifetime),
+}
 
-    pub(super) fn attachment_stdin(&self) -> Result<Stdio, CliError> {
-        // The child's copy keeps the shared lock held before it can open its
-        // own lifetime. Its native subprocess receives a separate stdin.
-        self.attachment
-            .try_clone()
-            .map(Stdio::from)
-            .map_err(lease_error)
-    }
-
-    pub(super) async fn observe(
-        api: &ApiClient,
-        role: &PrincipalRef,
-    ) -> Result<Option<Self>, CliError> {
+impl InstanceObservation {
+    async fn discover(api: &ApiClient, role: &PrincipalRef) -> Result<Self, CliError> {
         let endpoint = Url::parse(&api.base)
             .map_err(|_| CliError::usage("The mailbox server address is invalid.".into()))?;
         if endpoint.scheme() != "http" || endpoint.host_str() != Some("127.0.0.1") {
-            return Ok(None);
+            return Ok(Self::Independent);
         }
         let request = api
             .http
@@ -62,10 +53,19 @@ impl InstanceLifetime {
             .header(PRINCIPAL_HEADER, &role.id)
             .send();
         let Ok(Ok(response)) = time::timeout(IDENTITY_WAIT, request).await else {
-            return Ok(None);
+            return Ok(Self::Unconfirmed);
         };
+        let status = response.status();
+        if status.is_server_error()
+            || matches!(
+                status,
+                StatusCode::REQUEST_TIMEOUT | StatusCode::TOO_MANY_REQUESTS
+            )
+        {
+            return Ok(Self::Unconfirmed);
+        }
         let Some(header) = response.headers().get(LEASE_HEADER) else {
-            return Ok(None);
+            return Ok(Self::Independent);
         };
         let owner = header
             .to_str()
@@ -86,7 +86,55 @@ impl InstanceLifetime {
         {
             return Err(invalid_lease());
         }
-        Self::open(owner, endpoint.port_or_known_default(), &identity.tenant_id)
+        Ok(
+            InstanceLifetime::open(owner, endpoint.port_or_known_default(), &identity.tenant_id)?
+                .map_or(Self::Independent, Self::Attached),
+        )
+    }
+
+    pub(super) async fn confirm(
+        &mut self,
+        api: &ApiClient,
+        role: &PrincipalRef,
+    ) -> Result<Option<&InstanceLifetime>, CliError> {
+        while matches!(self, Self::Unconfirmed) {
+            *self = Self::discover(api, role).await?;
+            if matches!(self, Self::Unconfirmed) {
+                time::sleep(IDENTITY_RETRY).await;
+            }
+        }
+        match self {
+            Self::Attached(instance) => Ok(Some(instance)),
+            _ => Ok(None),
+        }
+    }
+}
+
+impl InstanceLifetime {
+    pub(super) fn endpoint(&self) -> &Path {
+        &self.endpoint
+    }
+
+    pub(super) fn attachment_stdin(&self) -> Result<Stdio, CliError> {
+        // The child's copy keeps the shared lock held before it can open its
+        // own lifetime. Its native subprocess receives a separate stdin.
+        self.attachment
+            .try_clone()
+            .map(Stdio::from)
+            .map_err(lease_error)
+    }
+
+    pub(super) async fn observe(
+        api: &ApiClient,
+        role: &PrincipalRef,
+    ) -> Result<Option<Self>, CliError> {
+        match InstanceObservation::discover(api, role).await? {
+            InstanceObservation::Attached(instance) => Ok(Some(instance)),
+            InstanceObservation::Independent => Ok(None),
+            InstanceObservation::Unconfirmed => Err(CliError::state(
+                "Could not confirm the local ReasonBraid instance's lifetime. Try again when the server responds.".into(),
+            )),
+        }
     }
 
     fn open(owner: PathBuf, port: Option<u16>, tenant: &str) -> Result<Option<Self>, CliError> {
@@ -130,6 +178,11 @@ impl InstanceLifetime {
         if !pipe.metadata().map_err(lease_error)?.file_type().is_fifo() {
             return Err(invalid_lease());
         }
+        if owner_closed(&pipe)? {
+            return Err(CliError::state(
+                "The local ReasonBraid instance has already stopped.".into(),
+            ));
+        }
         Ok(Some(Self {
             owner: pipe,
             attachment,
@@ -171,18 +224,81 @@ pub(super) async fn wait_for_shutdown(instance: Option<&InstanceLifetime>) -> Re
     let Some(instance) = instance else {
         return std::future::pending().await;
     };
-    let mut pipe = &instance.owner;
+    while !owner_closed(&instance.owner)? {
+        time::sleep(Duration::from_millis(100)).await;
+    }
+    Ok(())
+}
+
+fn owner_closed(mut pipe: &File) -> Result<bool, CliError> {
     loop {
         // A nonblocking read observes EOF even when macOS does not wake
         // an asynchronous readiness waiter for a named pipe's close.
         match pipe.read(&mut [0u8; 1]) {
-            Ok(0) => return Ok(()),
+            Ok(0) => return Ok(true),
             Ok(_) => return Err(invalid_lease()),
             Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                time::sleep(Duration::from_millis(100)).await;
-            }
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(false),
             Err(error) => return Err(lease_error(error)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mailbox::listener_tests::Fixture;
+    use std::{fs::OpenOptions, io::Write, os::unix::fs::OpenOptionsExt, process::Command};
+
+    #[test]
+    fn closed_launcher_rejects_late_attachments() {
+        let fixture = Fixture::new("http://127.0.0.1:53104".into());
+        let root = fixture.cfg.state_dir.canonicalize().unwrap();
+        let runtime = root.join("target/dev-runtime.abcdef");
+        let control = runtime.join("reload");
+        std::fs::create_dir_all(&control).unwrap();
+        std::fs::create_dir_all(root.join("crates/reasonbraid-cli")).unwrap();
+        File::create(root.join("crates/reasonbraid-cli/Cargo.toml")).unwrap();
+        let private_file = |path: PathBuf| {
+            OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(path)
+                .unwrap()
+        };
+        private_file(runtime.join("mailbox-attachments.lock"));
+        write!(
+            private_file(control.join("instance.json")),
+            r#"{{"port":53104,"tenant_id":"fixture"}}"#
+        )
+        .unwrap();
+        let endpoint = runtime.join("launcher-lifetime");
+        assert!(Command::new("mkfifo")
+            .args(["-m", "600"])
+            .arg(&endpoint)
+            .status()
+            .unwrap()
+            .success());
+        let launcher = fs::open(&endpoint, OFlags::RDWR | OFlags::NONBLOCK, Mode::empty()).unwrap();
+
+        assert!(
+            InstanceLifetime::open(endpoint.clone(), Some(53105), "fixture")
+                .unwrap()
+                .is_none()
+        );
+        let attached = InstanceLifetime::open(endpoint.clone(), Some(53104), "fixture")
+            .unwrap()
+            .unwrap();
+        assert!(!owner_closed(&attached.owner).unwrap());
+
+        // The runtime record and its lock are still present after the owner
+        // closes the pipe. A stale response cannot grant a new attachment.
+        drop(launcher);
+        assert!(owner_closed(&attached.owner).unwrap());
+        let error = InstanceLifetime::open(endpoint, Some(53104), "fixture")
+            .err()
+            .unwrap();
+        assert!(error.to_string().contains("already stopped"));
     }
 }

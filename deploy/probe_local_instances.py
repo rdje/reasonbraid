@@ -110,6 +110,45 @@ def process_fingerprint(pid):
     return observed.stdout if observed.returncode == 0 else None
 
 
+def process_rows():
+    result = subprocess.check_output(["ps", "-ax", "-o", "pid=", "-o", "ppid=", "-o", "command="],
+                                     text=True, timeout=3)
+    return [(int(pid), int(parent), command) for pid, parent, command in
+            (line.split(maxsplit=2) for line in result.splitlines())]
+
+
+def server_processes(service, processes):
+    port, _, launcher, *_ = service
+    runtime = reload_control(str(port)).parent
+    wrappers = [pid for pid, parent, command in processes if parent == launcher
+                and f"deploy/run_local_server.py {runtime / 'launcher-lifetime'} " in command]
+    require(len(wrappers) == 1, "The selected launcher did not have one exact server wrapper")
+    servers = [pid for pid, parent, command in processes if parent == wrappers[0]
+               and command.startswith(f"{runtime / 'rb-server'} ")]
+    require(len(servers) == 1, "The selected wrapper did not own its exact serving binary")
+    return wrappers[0], servers[0]
+
+
+@contextmanager
+def temporarily_suspend_server(service):
+    _, server = server_processes(service, process_rows())
+    started = process_fingerprint(server)
+    require(started, "The fixture server was absent before the transport interruption")
+    os.kill(server, signal.SIGSTOP)
+    try:
+        yield
+    finally:
+        if process_fingerprint(server) == started:
+            os.kill(server, signal.SIGCONT)
+
+
+def connecting_registration(peer):
+    status = listener_status(peer, peer.name)
+    if status["owned"] and status["managed"] and status["stream"] in {"connecting", "reconnecting"}:
+        return status["owner"]["worker"]["registration"]
+    return None
+
+
 def reap_direct_listener(listener):
     if listener.poll() is None:
         listener.terminate()
@@ -175,20 +214,27 @@ def verify_parallel_bindings(first, second):
         require(ready_registration(peer, alternate) == registrations[alternate],
                 "Stopping the first listener changed the second listener")
 
-        peer.mailbox("listener", "start", "--as", peer.name)
-        wait_for(lambda: ready_registration(peer, peer.name), "the first peer listener to recover")
+        with temporarily_suspend_server(first):
+            direct = subprocess.Popen(
+                [RB, "mailbox", "listener", "run", "--as", first_sender.name],
+                cwd=first_sender.workspace, env=first_sender.env,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            listeners.callback(reap_direct_listener, direct)
+            peer.mailbox("listener", "start", "--as", peer.name)
+            during = [wait_for(lambda: connecting_registration(binding),
+                               f"{binding.name} to register while the instance cannot answer identity")
+                      for binding in (peer, first_sender)]
+        after = [wait_for(lambda: ready_registration(binding, binding.name),
+                          f"{binding.name} to recover within its original listener")
+                 for binding in (peer, first_sender)]
+        require(after == during, "The identity interruption replaced a listener registration")
+        caught_up = send_message(first_sender, peer, body="The first instance has returned from its outage.")
+        receive_on_binding(peer, peer.name, first_sender, caught_up)
         worker = listener_status(peer, peer.name)["owner"]["worker"]["pid"]
         supervisor = int(subprocess.check_output(
             ["ps", "-p", str(worker), "-o", "ppid="], text=True, timeout=3,
         ))
-        direct = subprocess.Popen(
-            [RB, "mailbox", "listener", "run", "--as", first_sender.name],
-            cwd=first_sender.workspace, env=first_sender.env,
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-        listeners.callback(reap_direct_listener, direct)
-        wait_for(lambda: ready_registration(first_sender, first_sender.name),
-                 "the direct first-instance listener to become ready")
         processes = {pid: process_fingerprint(pid) for pid in (worker, supervisor, direct.pid)}
         supervisor_command = subprocess.check_output(
             ["ps", "-p", str(supervisor), "-o", "command="], text=True, timeout=3,
@@ -198,7 +244,8 @@ def verify_parallel_bindings(first, second):
         queued = send_message(first_sender, peer, body="Read this after the first instance restarts.")
         launcher = process_fingerprint(first[2])
         require(launcher, "The first instance's launcher departed before the stop request")
-        stop_instance(first[0])
+        with temporarily_suspend_server(first):
+            stop_instance(first[0])
         wait_for(lambda: process_fingerprint(first[2]) != launcher,
                  "the first instance's launcher to exit")
         surviving = send_message(second_sender, peer, body="The first instance shut down.")
@@ -322,7 +369,8 @@ def exercise():
     print("Two automatic starts used four different ports and two supervisor groups.")
     print("Both onboarding links appeared in the live inventory. An unrelated listener on a stopped port was excluded.")
     print("One peer exchanged exact mail on two independent listeners with the same enrollment name.")
-    print("Stopping the first instance retired its direct listener and peer supervisor while the other listener kept delivering.")
+    print("The late listeners kept their registrations after the identity outage and exited when their unavailable instance stopped.")
+    print("The sibling instance kept delivering on its original registration through shutdown.")
     print("The stop command refused an unrelated listener. The original tenant and queued mail survived restart.")
     print("An outstanding attachment returned a bounded, unconfirmed stop while the sibling stayed available.")
 

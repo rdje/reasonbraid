@@ -51359,7 +51359,7 @@ silently promoted.
                 server was refused and stopping one listener left the
                 other registration able to deliver and acknowledge mail.
             - ID: `PEER-COLLAB.4.6.2.7.6.8`
-              Status: `pending` — qualify and publish the instance milestone.
+              Status: `active` — qualify and publish the instance milestone.
               Owner: engineering, director's December 15 authorization after the instance, binding and ownership slices, including `.4.6.2.7.6.3` and `.4.6.2.7.6.10`.
               Acceptance: verify the exact outgoing source-only history on
                 the actual remote base and run the complete local checkpoint
@@ -51391,7 +51391,7 @@ silently promoted.
                 helper groups remain owned by `.4.6.2.7.6.3` and
                 `.4.6.2.7.6.10` before publication.
             - ID: `PEER-COLLAB.4.6.2.7.6.10`
-              Status: `active` — close the remaining lifetime gaps for processes created on behalf of an automatic instance.
+              Status: `done` — verified managed listener and native recovery lifetime for automatic instances.
               Owner: engineering, after `.4.6.2.7.6.3` and before publication.
               Acceptance: exercise a real managed wake in the selected
                 instance with the native child active at shutdown. Confirm
@@ -51505,14 +51505,14 @@ silently promoted.
                     App Server completed a turn, and the sibling delivered
                     fresh mail on its original mailbox registration.
               - ID: `PEER-COLLAB.4.6.2.7.6.10.3`
-                Status: `pending` — join the exact instance lifetime after a transient discovery failure.
-                Owner: engineering, after native wake shutdown qualification.
+                Status: `done` — verified late attachment to the exact instance lifetime.
+                Owner: engineering, REASONBRAID-REPAIR-2486 after clean `1208b506b`.
                 Reproduction: start the saved listener when its initial exact
                   role identity request is unreachable, then resume the
-                  instance's endpoint. The listener currently treats the
+                  instance's endpoint. The previous listener treated the
                   initial failure as an independent deployment for the
                   remainder of that process.
-                Impact: a listener can reconnect to a managed instance without
+                Impact: a listener could reconnect to a managed instance without
                   becoming part of its next shutdown.
                 Also cover the close-versus-attach race. A delayed observer
                   can still open the old runtime files while the launcher
@@ -51521,6 +51521,11 @@ silently promoted.
                 Acceptance: verify late attachment and stop during reconnection
                   while preserving recovery on a legacy deployment and
                   refusing a relayed or mismatched lifetime.
+                Result: the suspended-server baseline reconnected and then
+                  left the worker, supervisor or direct listener alive at
+                  stop. The corrected test keeps both registrations,
+                  closes the exact processes with the server suspended
+                  again, and preserves delivery on the sibling.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -61803,12 +61808,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
 | 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
 | 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `done` | Verified two concurrent listeners, exact mail, and independent listener stop in one peer worktree. |
 | 1instance-stop-ownership | `PEER-COLLAB.4.6.2.7.6.9` | `done` | The automatic instance drains its direct managed listeners while its sibling stays active. |
 | 1instance-stop-command | `PEER-COLLAB.4.6.2.7.6.3` | `done` | Verified exact local shutdown, sibling continuity and honest unconfirmed stop. |
-| 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `active` | Close native helper and late listener lifetime gaps before publication. |
+| 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `done` | Verified managed recovery process departure and listener lifetime through server interruption. |
 | 1instance-claude-recovery | `PEER-COLLAB.4.6.2.7.6.10.1` | `done` | Verified detached Claude recovery exits with its exact instance. |
 | 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `done` | Verified in-flight Kimi, DSH and Pi helpers depart while the sibling and independent DSH session keep working. |
 | 1instance-kimi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.1` | `done` | Verified that worker cancellation reaps the temporary Kimi group and retains the exact pending receipt. |
@@ -61816,7 +61822,7 @@ silently promoted.
 | 1instance-dsh-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.3` | `done` | Verified DSH descendant retirement during startup and an active wake. |
 | 1instance-codex-daemon | `PEER-COLLAB.4.6.2.7.6.10.2.5` | `done` | Verified the managed Codex App Server retires with its instance while separate native work continues. |
 | 1instance-composed-shutdown | `PEER-COLLAB.4.6.2.7.6.10.2.4` | `done` | Maintained automatic launcher test covers three in-flight recoveries, sibling deliveries and retained mail. |
-| 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
+| 1instance-late-attachment | `PEER-COLLAB.4.6.2.7.6.10.3` | `done` | Both late listeners kept their registrations and exited at stop during a second identity outage. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
 | 1wake-read-evidence | `PEER-COLLAB.7.2.14.10.8.2.1` | `active` | Verify opening of the exact notification independently of wake-turn completion. |
@@ -113106,3 +113112,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker` passed without the real instance adapter. The corresponding DSH `--stopped-wake` control still reaped its group and left the independent stock ACP session usable. The composed DSH case also completed ordinary work on that independent session after the instance stop. Python syntax, book links and diff integrity passed.
 - [x] **LOCKSTEP** — Document the maintained target, prerequisites, real and controlled components, and receipts in the mdBook and CI guide. Continue with the transient identity and close race.
 - Commit: REASONBRAID-REPAIR-2485 (leaf PEER-COLLAB.4.6.2.7.6.10.2.4).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.10.3
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2486 | Attach late managed mailbox listeners to the exact local instance
+- Behavior: A temporary identity failure leaves the instance lifetime unconfirmed. The foreground worker and the detached supervisor and worker retry independently while mailbox activity stays available. Managed wake recovery waits for confirmation. A verified attachment stays held through shutdown and native cleanup. An already closed launcher refuses a new attachment even while its runtime files are present.
+- Limits: The lifetime applies to verified direct loopback instances with the launcher lease. Other origins and compatible deployments without a lease retain their existing reconnect behavior. The native regression bank uses fixture model responses. The complete publication checkpoint and live shared enrollment are outside this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first transport timeout was stored as an independent deployment. The real two-instance probe let both workers reconnect on their original registrations and then failed waiting for the selected instance's listener processes to exit. The lifetime open path also accepted an already closed FIFO.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -p reasonbraid-cli --lib mailbox::instance_lifetime::tests` passed the real FIFO close and mismatched-port control. `cargo build --locked -p reasonbraid-cli --bin rb` passed. `make test-multi-peer` passed with both listeners starting under an identity outage, recovering without changing registration, reading exact mail, and exiting when the selected server was suspended again at stop. The sibling delivered and acknowledged its fresh message on the original registration. Retained restart recovered the original queued message.
+- [x] **NO REGRESSION** — The standard bank still passed the legacy retained restart, duplicate arrival and lost acknowledgement controls. `make test-multi-peer-native` passed seven repeated wakes on each original Codex and Claude conversation, the detached recovery departures, and the independent-session controls. `make test-multi-peer-shutdown` passed all three Kimi, Pi and DSH in-flight shutdowns with the sibling live. Rust formatting, Python syntax, book links and diff integrity passed.
+- [x] **LOCAL CLI INSTALLATION** — `make install-cli` refreshed the existing launcher from the tested build. Both executables hashed to `7a416062829c705a435cf85e8e417471d489994d182c3a6e132ac554b8bfda35`. The PATH resolved to the checkout installation. `rb --version` and `rb instance --help` succeeded. Shared enrollment remains paused.
+- [x] **LOCKSTEP** — Update the mdBook and CI guide for late attachment, the identity outage and the selected instance stop. Continue with the exact clean publication gate.
+- Commit: REASONBRAID-REPAIR-2486 (leaf PEER-COLLAB.4.6.2.7.6.10.3).

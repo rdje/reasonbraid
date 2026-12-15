@@ -1348,10 +1348,12 @@ One peer keeps both listeners running from the same worktree and CLI
 store. It uses the same enrollment name with a distinct local alias
 for each instance, exchanges exact mail in both directions, and verifies
 that stopping one listener leaves the other delivering mail. The test then
-restarts that listener, starts a foreground listener on another role and
-uses `rb instance stop` on the first instance. It checks that the first
-instance's server, database, foreground listener, managed worker and
-supervisor have exited.
+pauses the first instance's serving process and starts a detached listener
+and a foreground listener on two roles. Both must keep their original
+registrations and become ready after the server resumes. The probe sends
+fresh mail and then uses `rb instance stop` while the first serving
+process is suspended again. It checks that the first instance's server,
+database, foreground listener, managed worker and supervisor have exited.
 The second instance delivers a fresh message with its original registration.
 Reopening the first instance recovers queued mail on the original role.
 The probe also holds a test attachment open during a second stop and checks

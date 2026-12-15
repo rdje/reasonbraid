@@ -259,9 +259,12 @@ qualify the later code.
   under the same name on both. From one worktree and state store, it
   verifies two simultaneous subscriptions, exact replies and acknowledgements
   on both, and continued delivery on the second after stopping the first
-  listener and then using `rb instance stop` on the first instance. The
-  first instance's direct listener, detached worker and supervisor must
-  all exit. The command refuses an unrelated service on the retired port.
+  listener. While the first server is temporarily suspended, the probe
+  starts both a direct listener and a detached supervisor on that instance.
+  They must keep their registrations as the server resumes and then all
+  owned listener processes must exit when the probe suspends the server
+  again and runs `rb instance stop`. The command refuses an unrelated
+  service on the retired port.
   A retained restart recovers an exact queued message on the original role.
   A deliberately held attachment yields an unconfirmed shutdown with the
   runtime diagnostics still present and the sibling still serving.

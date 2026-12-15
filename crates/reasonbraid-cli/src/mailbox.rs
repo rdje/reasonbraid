@@ -1729,11 +1729,7 @@ pub async fn run_managed_listener(
             None => Ok(true),
         }
     };
-    let instance = if supervisor.is_none() {
-        instance_lifetime::InstanceLifetime::observe(&api, &role).await?
-    } else {
-        None
-    };
+    let mut instance = instance_lifetime::InstanceObservation::Unconfirmed;
     if !supervisor_alive()? {
         return Err(supervisor_changed());
     }
@@ -1779,6 +1775,12 @@ pub async fn run_managed_listener(
         Ok(())
     };
     let (inbox, changes) = tokio::sync::watch::channel(false);
+    let (confirmed, mut readiness) = tokio::sync::watch::channel(false);
+    let lifetime = async {
+        let attached = instance.confirm(&api, &role).await?;
+        confirmed.send_replace(true);
+        instance_lifetime::wait_for_shutdown(attached).await
+    };
     let mut previous_state = ListenerStreamState::Connecting;
     let receive = listen_notices(&api, &role.id, Some(activity), true, output, |event| {
         let state = event.stream_state();
@@ -1802,17 +1804,27 @@ pub async fn run_managed_listener(
     let mut dsh = dsh_managed_wake::Supervisor::default();
     let mut kimi = kimi_acp::Supervisor::managed();
     let mut pi = pi_managed_wake::Supervisor::default();
+    let recovery = async {
+        // Keep listening while the identity endpoint is unavailable. The wake
+        // consumers start with the latest inbox state once ownership is known.
+        if readiness.wait_for(|ready| *ready).await.is_err() {
+            return;
+        }
+        tokio::select! {
+            () = watch_host_wake_profile(cfg, &api, &role, saved, &path, running) => (),
+            () = codex_wake::managed::policy::watch(cfg, &api, &role, saved, &path, codex_policy, running) => (),
+            () = claude_wake::watch(cfg, &api, &role, &path, changes.clone(), running) => (),
+            () = kimi_managed_wake::watch(&mut kimi, cfg, &api, &role.id, &path, changes.clone(), running) => (),
+            () = dsh.watch(cfg, &api, &role, &path, changes.clone(), running) => (),
+            () = pi.watch(cfg, &api, &role, &path, changes.clone(), running) => (),
+            () = codex_wake::managed::watch(&api, &role, &path, &codex_outcome, changes, running) => (),
+        }
+    };
     let result = tokio::select! {
-        result = instance_lifetime::wait_for_shutdown(instance.as_ref()) => result,
+        result = lifetime => result,
         result = stop => result,
         result = receive => result,
-        () = watch_host_wake_profile(cfg, &api, &role, saved, &path, running) => Ok(()),
-        () = codex_wake::managed::policy::watch(cfg, &api, &role, saved, &path, codex_policy, running) => Ok(()),
-        () = claude_wake::watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
-        () = kimi_managed_wake::watch(&mut kimi, cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
-        () = dsh.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
-        () = pi.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
-        () = codex_wake::managed::watch(&api, &role, &path, &codex_outcome, changes, running) => Ok(()),
+        () = recovery => Ok(()),
     };
     tokio::join!(dsh.stop(), kimi.stop(), pi.stop());
     result

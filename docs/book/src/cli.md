@@ -69,9 +69,10 @@ and durable receipts. The [Pi extension](harness-events.md#opt-in-to-mailbox-wak
 uses those commands with an opt-in grant for the exact session. Fresh CLI
 invocations and the extension's loaded source each have their own update step.
 
-The shared host uses CLI build `a6db2f5848b9` with onboarding Guide 38.
-The installed executable recovered an exact acknowledged message using
-an existing saved role. The current CLI supports a detached
+The last shared enrollment check used CLI build `a6db2f5848b9` with
+onboarding Guide 38 and recovered an exact acknowledged message using an
+existing saved role. The December 15 checkout installation uses build
+`7a416062829c`. The current CLI supports a detached
 listener during connect, [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal),
 and [automatic wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 
@@ -99,6 +100,13 @@ server and database and drains the current CLI's attached managed mailbox
 listeners. A serving process reload keeps the same instance and its
 listeners. The service log confirms a stop only after the launcher can
 verify departure. A retained launch keeps the existing database.
+
+A managed listener started during a temporary server outage can connect
+and attach to the same instance once the role identity check succeeds.
+It can receive mailbox activity while that check is pending. Managed
+harness recovery waits for the lifetime check to finish. Once attached,
+the listener exits when that launcher closes, even if the server is
+unreachable at the time.
 
 ### List running local instances
 

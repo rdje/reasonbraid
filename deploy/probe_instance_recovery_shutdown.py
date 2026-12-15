@@ -17,11 +17,12 @@ from probe_claude_mailbox_wake import provider_fixture as dsh_provider
 from probe_codex_mailbox_wake import timestamp
 from probe_dsh_host_mailbox_wake import ROLE as DSH_ROLE, probe as probe_dsh
 from probe_dsh_mailbox_wake import APPROVAL_CALL, dsh_environment
-from probe_local_instances import instance, listed, listening, process_fingerprint, receive_on_binding, require_private
+from probe_local_instances import (
+    instance, listed, listening, process_fingerprint, process_rows, receive_on_binding, require_private, server_processes,
+)
 from probe_multi_peer_mailbox import RB, ROOT, Peer, empty_inbox, local_directory, require, send_message, wait_for
 from probe_owned_descendant import descendant_is_live, launch_descendant
 from probe_pi_managed_mailbox_wake import ROLE as PI_ROLE, pi_provider, probe as probe_pi
-from request_local_reload import reload_control
 
 
 KIMI_ROLE = "fixture-kimi-enrollment"
@@ -126,22 +127,12 @@ def retired_store(service):
 
 def owned_service_processes(service):
     port, _, launcher, *_ = service
-    runtime = reload_control(str(port)).parent
     data = ROOT / ".project-data/reasonbraid-local" / str(port) / "data"
     pid, recorded_data, *_ = (data / "postmaster.pid").read_text().splitlines()
     require(data == Path(recorded_data), "PostgreSQL reported a different retained data path")
     postgres = int(pid)
-    rows = [line.split(maxsplit=2) for line in subprocess.check_output(
-        ["ps", "-ax", "-o", "pid=", "-o", "ppid=", "-o", "command="], text=True, timeout=3,
-    ).splitlines()]
-    children = [(int(pid), int(parent), command) for pid, parent, command in rows]
-    wrappers = [pid for pid, parent, command in children if parent == launcher
-                and f"deploy/run_local_server.py {runtime / 'launcher-lifetime'} " in command]
-    require(len(wrappers) == 1, "The selected launcher did not have one exact server wrapper")
-    servers = [pid for pid, parent, command in children if parent == wrappers[0]
-               and command.startswith(f"{runtime / 'rb-server'} ")]
-    require(len(servers) == 1, "The selected wrapper did not own its exact serving binary")
-    core = [launcher, postgres, wrappers[0], servers[0]]
+    children = process_rows()
+    core = [launcher, postgres, *server_processes(service, children)]
     running = {pid: process_fingerprint(pid) for pid in core}
     require(all(running.values()), "An instance core process was absent before stop")
     for pid, parent, _ in children:

@@ -115,10 +115,10 @@ verify departure. A retained launch keeps the existing database.
 
 A managed listener started during a temporary server outage can connect
 and attach to the same instance once the role identity check succeeds.
-It can receive mailbox activity while that check is pending. Managed
-harness recovery waits for the lifetime check to finish. Once attached,
-the listener exits when that launcher closes, even if the server is
-unreachable at the time.
+It can receive mailbox activity and report saved wake profile checks while
+that check is pending. Managed harness recovery waits for the lifetime
+check to finish. Once attached, the listener exits when that launcher
+closes, even if the server is unreachable at the time.
 
 ### List running local instances
 

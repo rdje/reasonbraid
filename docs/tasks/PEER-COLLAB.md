@@ -51366,6 +51366,40 @@ silently promoted.
                 and schema export on the same clean tip. Use the normal
                 fast-forward push, then monitor and consume hosted CI on the
                 exact pushed revision before resuming the next feature slice.
+              Result so far: origin advertised `c5ce888061a41ab130074884cc032071e4b7f61b`.
+                The outgoing source-only audit passed 535 commits through
+                `ba7201afa23442108ad61f78f9dfe7d7ba688d49`. That clean
+                checkpoint passed the workspace build and stopped at
+                `02-check` with five CLI test failures. See the actual
+                receipt and log under `target/checkpoint/20261215T171833Z-ba7201af-q044pu6y/`.
+                Repairs are required before restarting the full gate.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
+                Status: `done` — verified wake profile observation during lifetime discovery.
+                Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
+                Reproduction: run the mailbox command tests in the just
+                  stopped checkpoint. Holding the role identity response
+                  also hides the profile status, and exact request arrays
+                  reject the added lifetime discovery reads.
+                Acceptance: preserve the visible profile verification
+                  and ready subscription during the held identity response.
+                  Keep actual managed native wake starts behind confirmed
+                  lifetime discovery. Verify the saved role and original
+                  ordered mailbox actions despite extra identity reads.
+                Result: all four CLI controls passed. Holding identity
+                  preserved the original ready subscription and visible
+                  profile status. Releasing identity installed the
+                  profile on the same worker.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.2`
+                Status: `active` — resolve snapshot read failure during enrollment completion.
+                Owner: engineering, after `.4.6.2.7.6.8.1` and before publication.
+                Reproduction: the state writer test
+                  `losing_the_process_with_unread_output_recovers_the_completed_receipt`
+                  failed at `StateFile::load` while polling a concurrent
+                  enrollment publication. The previous clean checkpoint
+                  passed this test.
+                Acceptance: reproduce and identify the metadata transition,
+                  preserve local state ownership and hard-link rejection,
+                  and verify actual unread-output recovery with two owners.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -61823,7 +61857,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8.2` | `active` | Resolve the state snapshot failure from the full checkpoint before publication. |
+| 1publication-wake-profile | `PEER-COLLAB.4.6.2.7.6.8.1` | `done` | Verified the ready subscription and visible wake profile while identity is held. |
+| 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1instance-port-options | `PEER-COLLAB.4.6.2.7.6.11` | `done` | Verified both port options, mixed automatic selection and conflict refusal on real instances. |
 | 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
 | 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
@@ -113154,3 +113190,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **LOCAL CLI INSTALLATION** — `make install-cli` refreshed the existing launcher. The installed executable and the tested binary hashed to `c9336c4be713d996d3446f475346cb39e7b7199ddf9794e07fd9d87a99c58e59`. `rb instance start --help` through PATH showed both options.
 - [x] **LOCKSTEP** — Update the mdBook example and CI guide for the optional ports and retained-store refusal. Continue with the clean publication gate.
 - Commit: REASONBRAID-REPAIR-2487 (leaf PEER-COLLAB.4.6.2.7.6.11).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2488 | Keep wake profile checks visible during local lifetime discovery
+- Behavior: The managed mailbox listener observes and verifies the saved host wake profile while the instance lifetime check is pending. The managed wake consumers wait for the lifetime result before they can start native recovery. Tests account for the added identity reads and verify each request's saved role and the ordered mailbox actions.
+- Limits: Four mailbox regressions and the standard real-instance mailbox suite are verified. The checkpoint's state snapshot failure remains owned by `.4.6.2.7.6.8.2`. Shared enrollment remains paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The late-attachment gate accidentally moved profile observation behind lifetime confirmation. In the actual checkpoint, two controls lost expected profile status while identity was held. Two request sequence controls also treated each new lifetime identity read as a changed mailbox action.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -p reasonbraid-cli --test mailbox_commands` with each of the four failing test names and `--exact --test-threads=1` passed. Both host profile fixtures held all identity requests, observed the ready stream and verifying status, then installed the profile with the original subscription and worker.
+- [x] **NO REGRESSION** — `make test-multi-peer` passed the real mailbox interruption and restart bank, late attachment, exact instance shutdown, sibling delivery and optional port controls. Rust formatting, book links and diff integrity passed.
+- [x] **LOCKSTEP** — Update the mdBook to describe the visible profile checks during instance discovery. Continue with the separate state snapshot failure.
+- Commit: REASONBRAID-REPAIR-2488 (leaf PEER-COLLAB.4.6.2.7.6.8.1).

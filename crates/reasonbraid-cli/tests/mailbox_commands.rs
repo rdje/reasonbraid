@@ -4322,21 +4322,31 @@ async fn connect_saves_an_existing_role_and_reuses_its_verified_server() {
     let (ok, out, err) =
         rb_with_input(&fixture, None, &["mailbox", "inbox", "--as", &role], None).await;
     assert!(!ok && out.is_empty() && err.contains("more than one server"));
+    let requests = requests.lock().await;
+    assert!(requests.iter().all(|(principal, _)| principal == &role));
+    // Lifetime discovery also reads identity. The ordered subscription and
+    // inbox operations still use the saved role and its verified server.
+    assert!(
+        requests
+            .iter()
+            .filter(|(_, event)| *event == "identity")
+            .count()
+            >= 5
+    );
     assert_eq!(
-        *requests.lock().await,
+        requests
+            .iter()
+            .map(|(_, event)| event.as_str().unwrap())
+            .filter(|event| *event != "identity")
+            .collect::<Vec<_>>(),
         [
-            (role.clone(), json!("identity")),
-            (role.clone(), json!("identity")),
-            (role.clone(), json!("subscribe")),
-            (role.clone(), json!("limit=20")),
-            (role.clone(), json!("limit=20")),
-            (role.clone(), json!("limit=20")),
-            (role.clone(), json!("identity")),
-            (role.clone(), json!("identity")),
-            (role.clone(), json!("limit=20")),
-            (role.clone(), json!("identity")),
-            (role.clone(), json!("subscribe")),
-            (role, json!("limit=20")),
+            "subscribe",
+            "limit=20",
+            "limit=20",
+            "limit=20",
+            "limit=20",
+            "subscribe",
+            "limit=20"
         ]
     );
     server.abort();
@@ -5048,7 +5058,7 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
         time::Duration,
     };
     use tokio::{
-        sync::Notify,
+        sync::watch,
         time::{timeout, Instant},
     };
 
@@ -5060,22 +5070,17 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
     let tenant = TenantId::new();
     let alias = "existing-peer";
     let canonical = "host-codex";
-    let verify = Arc::new(Notify::new());
-    let reply = Arc::clone(&verify);
-    let checking = Arc::new(Notify::new());
-    let requested = Arc::clone(&checking);
+    let (release_identity, identity_allowed) = watch::channel(false);
     let subscriptions = Arc::new(AtomicUsize::new(0));
     let subscribed = Arc::clone(&subscriptions);
     let router = Router::new()
         .route(
             "/v1/messages/identity",
             get(move |headers: HeaderMap| {
-                let reply = Arc::clone(&reply);
-                let requested = Arc::clone(&requested);
+                let mut identity_allowed = identity_allowed.clone();
                 async move {
                     assert_eq!(headers[reasonbraid_cli::PRINCIPAL_HEADER], role.to_string());
-                    requested.notify_one();
-                    reply.notified().await;
+                    identity_allowed.wait_for(|allowed| *allowed).await.unwrap();
                     Json(json!({"principal_id":role, "tenant_id":tenant, "name":canonical}))
                 }
             }),
@@ -5219,14 +5224,20 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
         assert_eq!(status().await["owner"], before["owner"]);
         Duration::from_secs(40)
     };
-    timeout(profile_wait, checking.notified())
-        .await
-        .expect("the worker did not verify the saved role");
-    let verifying = status().await;
+    let verifying = timeout(profile_wait, async {
+        loop {
+            let report = status().await;
+            if report["automatic_wake"] == "verifying" {
+                break report;
+            }
+            tokio::time::sleep(Duration::from_millis(30)).await;
+        }
+    })
+    .await
+    .expect("the worker did not report profile verification while identity was held");
     assert_eq!(verifying["stream"], "ready");
-    assert_eq!(verifying["automatic_wake"], "verifying");
     assert!(verifying.get("codex_wake").is_none());
-    verify.notify_one();
+    release_identity.send_replace(true);
     let installed = timeout(Duration::from_secs(5), async {
         loop {
             let report = status().await;
@@ -8821,14 +8832,20 @@ async fn mailbox_cli_uses_the_callers_ignored_worktree_storage() {
         assert!(ok && out.contains("Can we build now?"), "{err}");
     }
     assert_eq!(std::fs::read(&store).unwrap(), saved);
+    let requests = requests.lock().await;
+    assert!(requests.iter().all(|(principal, _)| principal == &role));
+    assert_eq!(requests.first().unwrap().1, json!("identity"));
     assert_eq!(
-        *requests.lock().await,
+        requests
+            .iter()
+            .map(|(_, event)| event.as_str().unwrap())
+            .filter(|event| *event != "identity")
+            .collect::<Vec<_>>(),
         [
-            (role.clone(), json!("identity")),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
-            (role.clone(), json!("metadata")),
-            (role.clone(), json!("limit=20")),
-            (role, json!("limit=20")),
+            "metadata",
+            "limit=20",
+            "limit=20",
         ]
     );
     server.abort();

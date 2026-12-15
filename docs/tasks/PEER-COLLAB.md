@@ -52942,8 +52942,8 @@ silently promoted.
               for reads. The earlier read-only test peer could not reach
               its saved loopback origin from its native tool sandbox.
             - ID: `PEER-COLLAB.7.2.14.10.4.1`
-              Status: `pending` — verify a woken native Codex peer reads and acknowledges exact mail.
-              Owner: engineering, after the DSH pairing readiness repair.
+              Status: `done` — verified a woken native Codex peer reads and acknowledges exact mail.
+              Owner: engineering, REASONBRAID-REPAIR-2460 after clean `0c26121f9`.
               Acceptance: keep the test peer in its disposable worktree
                 and expose only a test-owned mailbox interface. Use the
                 native wake prompt, prove the original authenticated
@@ -52951,6 +52951,32 @@ silently promoted.
                 and verify a peer can act on its own mail through the
                 supported contract. Record whether the native client or
                 the external driver performed each operation.
+              Route: stock Codex MCP stdio with a fixture-only service
+                that delegates the exact saved role's inbox and
+                acknowledgement to the checkout `rb mailbox` commands.
+                The released `rb-mcp list_inbox` serves node inbox
+                delivery rows and offers no role mailbox acknowledgement.
+                Keep shell tools and general outbound tool access disabled.
+                Verify the native tools' exact IDs and the recorded ACK
+                independently through `read-acknowledged`.
+              Native trace: the local feature listing reported shell,
+                image, app and sub-agent tools disabled. The hosted
+                tool dispatcher still rendered calls through its
+                `exec` wrapper even with the local code-mode flag off.
+                The observed calls only discovered the two mailbox
+                tools and performed their read and acknowledgement
+                operations. A replay made one harmless baseline read of
+                an empty inbox. Count each wake's tool calls from its own
+                boundary and reject a baseline that touches mail. The
+                stock client deprecated the old multi-agent flag. Use
+                `agents.enabled = false` and disable `multi_agent_v2`
+                in this fixture.
+              Result: the authenticated original GPT-6 Luna thread
+                performed each of three exact reads and acknowledgements,
+                including one after a peer stream outage and one after a
+                retained PostgreSQL restart. The independent archival read
+                returned each original message body and the recorded
+                first acknowledgement timestamp.
           - ID: `PEER-COLLAB.7.2.14.10.5`
             Status: `done` — verified the health transition through an endpoint outage and reconnect.
             Owner: engineering, REASONBRAID-REPAIR-2444 after clean `6b890512c`.
@@ -53007,6 +53033,19 @@ silently promoted.
                   recipient's delivery, exercise the next eligible peer,
                   then restore delivery and restart. Check exact receipts,
                   expiry or verified release, and sibling progress.
+              - ID: `PEER-COLLAB.7.2.14.10.6.2.3`
+                Status: `pending` — verify fitting requests progress through real-server memory changes.
+                Owner: engineering, after the native mailbox action trial.
+                Acceptance: use independently enrolled peers, the real
+                  isolated PostgreSQL server and the recurring dispatcher.
+                  Drive repeated fitting requests alongside one that
+                  cannot fit. Use controlled fresh normal, warning and
+                  stale samples, with existing swap present, to exercise
+                  denial and recovery while maintaining the physical cap.
+                  Verify every continuously fitting request progresses
+                  under the test's release and arrival conditions. Retain
+                  the original message and grant identities and expose
+                  why the other request is held.
           - ID: `PEER-COLLAB.7.2.14.10.7`
             Status: `active` — stress the linked mailbox recovery and acknowledgement paths.
             Owner: engineering, after clean `8e7ca704b`.
@@ -61158,7 +61197,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1codex-native-inbox-action | `PEER-COLLAB.7.2.14.10.4.1` | `pending` | Verify exact read and acknowledgement through the woken Codex peer's own mailbox interface. |
+| 1live-coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.3` | `pending` | Verify recurring fitting requests and measured pressure holds against the real PostgreSQL server. |
+| 1codex-native-inbox-action | `PEER-COLLAB.7.2.14.10.4.1` | `done` | Verified that the woken authenticated Codex thread reads and acknowledges exact mail through its own tools. |
 | 1dsh-wake-readiness | `PEER-COLLAB.7.2.14.10.7.5` | `done` | Verified a bounded invalid-pairing failure and recovery of the original queued message. |
 | 1live-dsh | `PEER-COLLAB.7.2.14.10.7.4` | `done` | Fixed the worktree-root binding and verified three stock DSH wakes in the four-peer real-server ring. |
 | 1live-peer-restart | `PEER-COLLAB.7.2.14.10.7.2.2` | `done` | Verified original subscriptions, queued mail, and acknowledgement replay through the retained restart. |
@@ -112115,3 +112155,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `cargo fmt --all -- --check`, the one-job CLI build and the exact Rust test `mailbox::dsh_managed_wake::tests::pairing_readiness_requires_the_exact_role_session_and_frame` passed. The stock `--owner-lifecycle` probe passed exact close, resume, queued delivery and EOF behavior. The authentic `--live-dsh --faults --restart` trial also passed with three DeepSeek Flash wakes in the same conversation.
 - [x] **LOCKSTEP** — Update launcher status and the inactive-profile recovery recipe in the mdBook and CI guide. Continue at the native Codex mailbox action through the shared contract.
 - Commit: REASONBRAID-REPAIR-2459 (leaf PEER-COLLAB.7.2.14.10.7.5).
+
+## Change record — PEER-COLLAB.7.2.14.10.4.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2460 | Verify native Codex reads and acknowledges exact mail after wake
+- Behavior: `make test-multi-peer-codex-action` runs the native GPT-6 Luna thread with two limited fixture MCP tools that delegate to the saved role's public CLI. The authenticated thread reads and acknowledges the exact mail after ordinary arrival, a receiver stream interruption, and a retained ReasonBraid and PostgreSQL restart. The independent observer verifies the original body and first acknowledgement timestamp.
+- Limits: Requires the local Codex login and the real loopback server and PostgreSQL. The fixture MCP adapter is scoped to a disposable enrollment. The released `rb-mcp` node inbox tool covers a separate delivery surface. The shared service stays stopped and the native test sends synthetic content to the authenticated model.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The earlier authenticated wake probe deliberately delegated mail actions to its driver after the sandboxed agent failed to reach its saved origin. Use stock MCP stdio with a test-owned adapter for the exact saved role's `inbox` and `ack` commands, keeping the general tools disabled. Define each wake's tool count independently of an optional empty baseline check.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer-codex-action` passed twice with the exact native thread. Three wake turns each opened one original message and made its first acknowledgement. A sibling continued exchanging mail while the receiver's stream was held. After restart the older archive remained exact. The effective local stock settings disabled shell, image, app and sub-agent tools.
+- [x] **NO REGRESSION** — `make test-multi-peer-native` passed with seven wakes in each original stock session across the existing faults. A fresh `--live-codex` run passed three authenticated wake-only turns with zero tool calls. Private copies of the model login were removed at teardown.
+- [x] **LOCKSTEP** — Document the authenticated native action target in the mdBook and CI guide. Continue at the real-server recurring grant qualification.
+- Commit: REASONBRAID-REPAIR-2460 (leaf PEER-COLLAB.7.2.14.10.4.1).

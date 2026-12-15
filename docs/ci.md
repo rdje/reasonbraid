@@ -263,6 +263,12 @@ qualify the later code.
   mailbox stays available and that the corrected profile wakes the exact
   pending message. These targets require `jq` and the same PostgreSQL tool
   selection as the development launcher.
+- `make test-multi-peer-codex-action` runs the authenticated stock Codex
+  mailbox action probe. Its private stdio tool adapter delegates reads and
+  acknowledgements to the saved role's checkout CLI. The probe verifies
+  native acknowledgement through ordinary delivery, a one-sided outage
+  and a retained restart. This target uses the local Codex login with
+  GPT-6 Luna at medium effort.
 - `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
   — exact private server-library send/quota/ACK composition control in an owned
   cluster, also registered in the default full PG bank. Its tracked wrapper

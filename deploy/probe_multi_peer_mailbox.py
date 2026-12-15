@@ -262,7 +262,7 @@ def exercise_retained_restart(service, peers, link, registrations, wake, sibling
 
 
 @contextmanager
-def codex_session(peer, sender, *, live):
+def codex_session(peer, sender, *, live, mailbox_mcp=None):
     codex = shutil.which("codex")
     require(codex, "Install Codex to run the stock native wake fixture")
     expected = set()
@@ -280,20 +280,36 @@ def codex_session(peer, sender, *, live):
             contexts.callback(auth.unlink, missing_ok=True)
             shutil.copyfile(Path.home() / ".codex/auth.json", auth)
             auth.chmod(0o600)
+            instructions = (
+                "This is a synthetic wake test. On the initial baseline, reply MAILBOX_FIXTURE_READY. "
+                "On each ReasonBraid mailbox wake, call read_inbox once, acknowledge the exact message ID once, "
+                "and reply MAILBOX_FIXTURE_DONE. Use only these two mailbox tools."
+                if mailbox_mcp else
+                "This is a synthetic wake test. Reply with exactly MAILBOX_FIXTURE_READY to each prompt. "
+                "The test driver reads and acknowledges mail."
+            )
             (native / "config.toml").write_text(
                 'model = "gpt-6-luna"\nmodel_reasoning_effort = "medium"\n'
                 'approval_policy = "never"\nsandbox_mode = "read-only"\nweb_search = "disabled"\n'
-                'developer_instructions = "This is a synthetic wake test. Reply with exactly '
-                'MAILBOX_FIXTURE_READY to each prompt. The test driver reads and acknowledges mail."\n'
+                f'developer_instructions = {json.dumps(instructions)}\n'
                 'cli_auth_credentials_store = "file"\ncheck_for_update_on_startup = false\n'
                 'project_doc_max_bytes = 0\n[analytics]\nenabled = false\n'
-                '[feedback]\nenabled = false\n[features]\nhooks = false\napps = false\nplugins = false\n'
-                'shell_snapshot = false\nshell_tool = false\nview_image = false\nmulti_agent = false\n'
-                'goals = false\n[features.code_mode]\nenabled = false\n', encoding="utf-8",
+                '[feedback]\nenabled = false\n[agents]\nenabled = false\n'
+                '[features]\nhooks = false\napps = false\nplugins = false\n'
+                'shell_snapshot = false\nshell_tool = false\nview_image = false\nmulti_agent_v2 = false\n'
+                'goals = false\n[features.code_mode]\nenabled = false\n'
+                + (mailbox_mcp or ""), encoding="utf-8",
             )
             model_env = {"PATH": f"{RB.parent}{os.pathsep}{os.defpath}", "CODEX_HOME": str(native),
                          "TMPDIR": str(temporary), "NO_PROXY": "localhost,127.0.0.1",
                          "REASONBRAID_CLI_STATE": peer.env["REASONBRAID_CLI_STATE"]}
+            if mailbox_mcp:
+                status = subprocess.run([codex, "features", "list"], cwd=peer.workspace, env=model_env,
+                                        capture_output=True, text=True, timeout=10)
+                disabled = {fields[0] for line in status.stdout.splitlines()
+                            if (fields := line.split()) and fields[-1] == "false"}
+                require(status.returncode == 0 and {"shell_tool", "view_image", "apps", "multi_agent_v2"} <= disabled,
+                        "The authenticated mailbox fixture did not disable unrelated stock tools")
         else:
             port, requests = contexts.enter_context(provider_fixture())
             model_env = isolate_codex(native_work, port)
@@ -328,8 +344,9 @@ def codex_session(peer, sender, *, live):
                 with rollout.open(encoding="utf-8") as lines:
                     items = [json.loads(line) for line in lines]
                 tool_types = {"function_call", "custom_tool_call"}
-                require(not any(row["type"] == "response_item" and row["payload"].get("type") in tool_types
-                                for row in items), "The authenticated Codex fixture attempted a tool call")
+                if not mailbox_mcp:
+                    require(not any(row["type"] == "response_item" and row["payload"].get("type") in tool_types
+                                    for row in items), "The authenticated Codex fixture attempted a tool call")
                 completed = [row["payload"]["turn_id"] for row in items
                              if row["type"] == "event_msg" and row["payload"].get("type") == "task_complete"]
                 require(len(set(completed)) == len(completed) == len(expected) + 1,

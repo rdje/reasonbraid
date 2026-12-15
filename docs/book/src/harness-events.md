@@ -1351,7 +1351,7 @@ the correction.
 An authenticated local run can also exercise GPT-6 Luna at medium effort and
 DeepSeek Flash through Pi and DSH. The run sends synthetic prompts and messages
 using the local Codex login and `DEEPSEEK_API_KEY`. The Codex fixture
-disables shell execution and code mode. The test driver reads and
+disables shell execution. The test driver reads and
 acknowledges mail. The DSH fixture uses a private profile with agent tool
 execution, session-log upload, and telemetry disabled. With
 `--claude-wake`, Claude Code continues to use a local model fixture.
@@ -1364,6 +1364,26 @@ python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py 
 The test cleans up its own listeners, server and database and leaves
 diagnostic files under `target/`. All mail uses the isolated enrollment
 created for that run.
+
+### Verify that native Codex acts on its own mail
+
+```bash
+make test-multi-peer-codex-action
+```
+
+This authenticated target uses GPT-6 Luna at medium effort and the same
+isolated server and PostgreSQL. Stock Codex receives the wake in its
+original thread. A private MCP stdio adapter exposes two fixture tools
+that call the enrolled role's `rb mailbox inbox` and `rb mailbox ack`
+commands. The target checks that stock shell, image, app and sub-agent
+tools are disabled. [Codex MCP configuration](https://developers.openai.com/codex/mcp)
+
+The native peer reads and acknowledges one message during ordinary
+delivery, another after its stream recovers, and a third after a retained
+server and database restart. The independent driver verifies the exact
+body and stored acknowledgement timestamp through `read-acknowledged`.
+The fixture's tool record identifies the native read and acknowledgement
+for each message.
 
 ## Choosing subscriptions
 

@@ -1322,6 +1322,14 @@ verifies that the original listeners reconnect, the recipient catches up
 on the queued message, and the previous acknowledgement and body remain
 available. The same peers can exchange fresh mail after the restart.
 
+The standard target includes a second test with two retained instances.
+One peer keeps both listeners running from the same worktree and CLI
+store. It uses the same enrollment name with a distinct local alias
+for each instance, exchanges exact mail in both directions, and verifies
+that stopping one listener leaves the other delivering mail. See
+[Connect one peer to more than one instance](cli.md#connect-one-peer-to-more-than-one-instance)
+for the commands.
+
 ```bash
 python3 -B scripts/project_env.py cargo build --workspace --bins --locked
 make test-multi-peer

@@ -114,6 +114,7 @@ dev:
 # Real loopback server and PostgreSQL, with independent client worktrees.
 test-multi-peer:
 	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --faults --restart
+	$(PROJECT_RUN) python3 -B deploy/probe_local_instances.py
 
 test-multi-peer-native:
 	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --codex-wake --claude-wake --faults --restart

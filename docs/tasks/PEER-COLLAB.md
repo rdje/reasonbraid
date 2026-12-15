@@ -51336,14 +51336,19 @@ silently promoted.
                 listed the original tenant and both final stops removed
                 their entries.
             - ID: `PEER-COLLAB.4.6.2.7.6.7`
-              Status: `pending` — verify that one peer works on two independent instances.
-              Owner: engineering, after the operator's instance list.
+              Status: `done` — verified that one peer works on two independent instances.
+              Owner: engineering, REASONBRAID-REPAIR-2477 after clean `b29f3d837`.
               Acceptance: from one peer worktree and one CLI state store,
                 save two local names and hold one subscription to each
                 instance. Send, receive and acknowledge exact messages on
                 both, with no cross-instance delivery. Stop one listener
                 and preserve the other. Document how peers select a binding
                 and handle the same enrollment name on separate servers.
+              Result: one saved CLI state held two distinct role and origin
+                bindings with the same enrollment name. Both listeners
+                exchanged exact messages and replies. The wrong explicit
+                server was refused and stopping one listener left the
+                other registration able to deliver and acknowledge mail.
             - ID: `PEER-COLLAB.4.6.2.7.6.8`
               Status: `pending` — qualify and publish the instance milestone.
               Owner: engineering, director's December 15 authorization after the instance, binding and ownership slices.
@@ -61652,7 +61657,7 @@ silently promoted.
 | --- | --- | --- | --- |
 | 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
 | 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
-| 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `pending` | Verify two independent instance bindings in one peer worktree. |
+| 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `done` | Verified two concurrent listeners, exact mail, and independent listener stop in one peer worktree. |
 | 1instance-stop-ownership | `PEER-COLLAB.4.6.2.7.6.9` | `pending` | Retire the stopped instance's own processes while its sibling stays active. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
@@ -112836,3 +112841,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same real-service probe verified unchanged automatic port selection, the occupied-port refusal, independent service teardown and a retained restart with its original tenant. Both owned test services were reaped. `bash -n scripts/dev.sh` and `git diff --check` passed.
 - [x] **LOCKSTEP** — Document the instance inventory and its readiness boundaries in the mdBook. Continue with two simultaneous peer bindings and exact instance shutdown before publication.
 - Commit: REASONBRAID-REPAIR-2476 (leaf PEER-COLLAB.4.6.2.7.6.6).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.7
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2477 | Verify one peer's simultaneous connections to two local instances
+- Behavior: The maintained multi-peer target now verifies two concurrent listeners in one peer's worktree and CLI store. The same enrollment name on both instances uses distinct local aliases and exact origin and role bindings. Both connections carry independent delivery, replies and acknowledgements.
+- Limits: This verifies independent listener stop. The complete instance-owned shutdown remains in `PEER-COLLAB.4.6.2.7.6.9`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The CLI already saves per-role origins and keys managed listeners by origin and role. The real-service suite previously exercised separate worktrees but lacked the same-peer, two-origin scenario with identical enrollment names.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed the two-instance test. One CLI store held two different role IDs and listener registrations for the same enrollment name. Both subscriptions routed exact bodies, sender IDs, replies and acknowledgements. A wrong explicitly selected server was refused. Stopping the first listener preserved the second's original registration and fresh delivery.
+- [x] **NO REGRESSION** — `make test-multi-peer` passed both the original loopback scenarios and the new two-instance test. The original cases kept the same receiving worker through two outages, duplicated a real arrival hint, recovered an acknowledgement with a lost response and retained mail and enrollment through server and PostgreSQL restart. Both fixture sets retired their own processes.
+- [x] **LOCKSTEP** — Document the existing-role aliases, exact instance selection and the maintained target in the mdBook and CI guide. Continue with instance-wide process shutdown before publication.
+- Commit: REASONBRAID-REPAIR-2477 (leaf PEER-COLLAB.4.6.2.7.6.7).

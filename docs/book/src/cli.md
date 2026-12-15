@@ -695,6 +695,33 @@ An integration that supplies its own continuous client can use
 `rb mailbox listener start` to start or resume the managed listener for
 a role you already saved.
 
+#### Connect one peer to more than one instance
+
+Save both connections from the same peer worktree and CLI state store.
+Use a distinct local alias for each connection, even when both instances
+enrolled the peer under the same name. The aliases select the saved
+server and role together. For these commands, leave
+`REASONBRAID_SERVER` unset so the CLI can use the origin of each
+connection.
+
+```bash
+printf '%s\n' "$ROLE_ID_A" | rb mailbox connect "$ONBOARDING_URL_A" --as fsmgen-a
+printf '%s\n' "$ROLE_ID_B" | rb mailbox connect "$ONBOARDING_URL_B" --as fsmgen-b
+
+rb mailbox listener saved-roles
+rb mailbox listener status --stream --as fsmgen-a
+rb mailbox listener status --stream --as fsmgen-b
+rb mailbox inbox --as fsmgen-a
+rb mailbox inbox --as fsmgen-b
+```
+
+The role IDs are separate enrollments obtained from the two instances.
+Use the corresponding onboarding URL with each role ID. The sender,
+inbox, and acknowledgement stay scoped to the instance selected by
+`--as`. Stopping one alias's listener leaves the other listener active.
+For thread commands, also pass the selected instance's origin with
+`--server`.
+
 #### Install the first Codex wake grant during host enrollment
 
 On macOS and Linux, a Codex host launcher can provide an exact wake profile

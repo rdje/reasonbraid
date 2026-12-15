@@ -255,6 +255,11 @@ qualify the later code.
   acknowledgement after a lost response preserves the original timestamp.
   A retained server and PostgreSQL restart checks the original enrollments,
   queued mail, and durable acknowledgements.
+  The target also launches two retained instances and enrolls one peer
+  under the same name on both. From one worktree and state store, it
+  verifies two simultaneous subscriptions, exact replies and acknowledgements
+  on both, and continued delivery on the second after stopping the first
+  listener.
   The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
   on `PATH` and uses fixture model responses. `make test-multi-peer-dsh`

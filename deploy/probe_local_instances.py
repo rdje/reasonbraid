@@ -4,13 +4,15 @@
 from contextlib import contextmanager, ExitStack
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import signal
 import socket
 import subprocess
+from tempfile import mkdtemp
 
-from probe_multi_peer_mailbox import RB, ROOT, require, wait_for
+from probe_multi_peer_mailbox import RB, ROOT, Peer, local_directory, require, send_message, settle_message, wait_for
 
 
 def listening(port):
@@ -35,6 +37,84 @@ def verify_listing(instance, listings):
         "tenant_id": onboarding.split("=")[-1],
         "onboarding_url": onboarding,
     }, "The instance list did not show the exact serving tenant and onboarding URL")
+
+
+def listener_status(peer, alias):
+    return json.loads(peer.mailbox("listener", "status", "--as", alias, "--stream", "--owner"))
+
+
+def ready_registration(peer, alias):
+    status = listener_status(peer, alias)
+    if status["stream"] == "ready" and status["owned"] and status["managed"]:
+        return status["owner"]["worker"]["registration"]
+    return None
+
+
+def stop_binding(peer, alias):
+    peer.mailbox("listener", "stop", "--as", alias)
+
+    def stopped():
+        status = listener_status(peer, alias)
+        return not status["owned"] and "supervisor_gap" not in status
+
+    wait_for(stopped, f"the {alias} listener and supervisor to stop")
+
+
+def receive_on_binding(peer, alias, sender, delivery):
+    message_id, body = delivery
+    messages = json.loads(peer.mailbox("wait", "--as", alias, "--until-mail", "--json"))["messages"]
+    require([(item["message_id"], item["sender_id"], item["body"]) for item in messages]
+            == [(message_id, sender.role_id, body)], f"The wrong notification reached {alias}")
+    acknowledgement = json.loads(peer.mailbox("ack", message_id, "--as", alias, "--json"))
+    require(acknowledgement["message_id"] == message_id and not acknowledgement["replayed"],
+            f"{alias} did not first acknowledge its exact message")
+
+
+def verify_parallel_bindings(first, second):
+    work = Path(mkdtemp(prefix="peer-instances-", dir=local_directory(ROOT, "target")))
+    with ExitStack() as listeners:
+        peer = Peer(work, "shared-peer", first[3])
+        first_sender = Peer(work, "first-sender", first[3])
+        second_sender = Peer(work, "second-sender", second[3])
+        second_origin, _, second_tenant = second[3].partition("/onboarding?tenant_id=")
+        second_state = f".project-data/reasonbraid-local/{second[0]}/cli"
+        mirror = json.loads(subprocess.check_output(
+            [RB, "--server", second_origin, "enroll", "role", peer.name, "--tenant", second_tenant, "--json"],
+            cwd=ROOT, env=dict(os.environ, REASONBRAID_CLI_STATE=second_state),
+            text=True, timeout=15,
+        ))
+        alternate = "shared-peer-second"
+        require(peer.role_id != mirror["principal_id"], "The peer roles shared an identity across instances")
+        peer.mailbox("connect", second[3], "--as", alternate, "--save-only",
+                     payload=f'{mirror["principal_id"]}\n')
+        saved = json.loads(peer.mailbox("listener", "saved-roles"))["roles"]
+        require(set(saved) == {peer.name, alternate}, "The original saved connection was lost")
+        peer.mailbox("inbox", "--as", alternate, "--server", peer.origin, "--json", failure=True)
+
+        registrations = {}
+        for alias in (peer.name, alternate):
+            listeners.callback(stop_binding, peer, alias)
+            peer.mailbox("listener", "start", "--as", alias)
+            registrations[alias] = wait_for(lambda: ready_registration(peer, alias),
+                                            f"the {alias} listener to become ready")
+        require(registrations[peer.name] != registrations[alternate],
+                "The two saved connections shared a listener registration")
+
+        first_delivery = send_message(first_sender, peer, body="Verify the specification in the first instance.")
+        second_delivery = send_message(second_sender, peer, body="Review the generated model in the second instance.")
+        for alias, sender, delivery in ((peer.name, first_sender, first_delivery),
+                                        (alternate, second_sender, second_delivery)):
+            receive_on_binding(peer, alias, sender, delivery)
+            reply = f"The review for {alias} is complete."
+            receipt = json.loads(peer.mailbox("reply", delivery[0], reply, "--as", alias, "--json"))
+            settle_message(sender, (receipt["message_id"], reply), None)
+
+        stop_binding(peer, peer.name)
+        remaining = send_message(second_sender, peer, body="The second connection is still needed.")
+        receive_on_binding(peer, alternate, second_sender, remaining)
+        require(ready_registration(peer, alternate) == registrations[alternate],
+                "Stopping the first listener changed the second listener")
+    shutil.rmtree(work)
 
 
 @contextmanager
@@ -106,6 +186,7 @@ def exercise():
             verify_listing(second, listings)
             human = subprocess.check_output([RB, "instance", "list"], cwd=ROOT, text=True, timeout=15)
             require(first[3] in human and second[3] in human, "The text view omitted a peer onboarding link")
+            verify_parallel_bindings(first, second)
         require(listening(second[0]) and listening(second[1]) and os.getpgid(second[2]) == second[2],
                 "Stopping the first instance affected the second")
         with socket.socket() as other:
@@ -130,6 +211,7 @@ def exercise():
         shutil.rmtree(store)
     print("Two automatic starts used four different ports and two supervisor groups.")
     print("Both onboarding links appeared in the live inventory. An unrelated listener on a stopped port was excluded.")
+    print("One peer exchanged exact mail on two independent listeners with the same enrollment name.")
     print("Stopping and reopening the first retained its tenant and left the second instance running.")
 
 

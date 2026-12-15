@@ -666,6 +666,7 @@ mod unix {
         Strict,
         Polling,
         Current,
+        CurrentState,
     }
 
     impl Directory {
@@ -779,8 +780,8 @@ mod unix {
             Ok(file)
         }
 
-        fn load(&self) -> Result<StateFile, CliError> {
-            self.read_bytes()?
+        fn load(&self, purpose: SnapshotRead) -> Result<StateFile, CliError> {
+            self.read_snapshot(purpose)?
                 .map_or_else(|| Ok(StateFile::default()), |bytes| decode(&bytes))
         }
 
@@ -790,9 +791,15 @@ mod unix {
 
         fn read_snapshot(&self, purpose: SnapshotRead) -> Result<Option<Vec<u8>>, CliError> {
             // A live reader can retry a replacement without waiting on the writer.
-            let mut remaining_reopens = 2;
+            const MAX_REOPENS: u8 = 2;
+            let mut remaining_reopens = MAX_REOPENS;
             let (file, meta) = loop {
                 let Some(file) = self.open_descriptor(STATE)? else {
+                    if matches!(purpose, SnapshotRead::CurrentState)
+                        && remaining_reopens < MAX_REOPENS
+                    {
+                        return Err(invalid("local state disappeared while being read"));
+                    }
                     return Ok(None);
                 };
                 #[cfg(test)]
@@ -803,11 +810,13 @@ mod unix {
                 if meta.nlink() == 0 {
                     match purpose {
                         SnapshotRead::Polling => return Ok(None),
-                        SnapshotRead::Current if remaining_reopens > 0 => {
+                        SnapshotRead::Current | SnapshotRead::CurrentState
+                            if remaining_reopens > 0 =>
+                        {
                             remaining_reopens -= 1;
                             continue;
                         }
-                        SnapshotRead::Current => {
+                        SnapshotRead::Current | SnapshotRead::CurrentState => {
                             return Err(invalid("local state changed repeatedly while being read"));
                         }
                         SnapshotRead::Strict => (),
@@ -902,7 +911,7 @@ mod unix {
         fn publish(&self, held: &File, bytes: &[u8]) -> Result<(), CliError> {
             self.check_lock(held)?;
             // Refuse corrupt/linked current state instead of silently erasing it.
-            let current = self.load()?;
+            let current = self.load(SnapshotRead::Strict)?;
             // Validate continuity against the exact encoded replacement, before
             // any working-file cleanup or write can change the old snapshot.
             let replacement = decode(bytes)?;
@@ -998,8 +1007,10 @@ mod unix {
     }
 
     pub(super) fn load_in(path: &Path, workspace: Workspace) -> Result<StateFile, CliError> {
-        Directory::open(path, false, workspace)?
-            .map_or_else(|| Ok(StateFile::default()), |dir| dir.load())
+        Directory::open(path, false, workspace)?.map_or_else(
+            || Ok(StateFile::default()),
+            |dir| dir.load(SnapshotRead::CurrentState),
+        )
     }
 
     pub(super) struct Publication {
@@ -1016,7 +1027,7 @@ mod unix {
         }
 
         pub(super) fn load(&self) -> Result<StateFile, CliError> {
-            self.directory.load()
+            self.directory.load(SnapshotRead::Strict)
         }
 
         pub(super) fn publish(&self, bytes: &[u8]) -> Result<(), CliError> {
@@ -1725,6 +1736,38 @@ mod unix {
         }
 
         #[test]
+        fn unlocked_state_load_reopens_a_replaced_snapshot() {
+            let fixture = Fixture::new();
+            let path = fixture.dir();
+            state("original").save(&path).unwrap();
+            let writer_path = path.clone();
+            after_next_snapshot_open(move |original| {
+                assert_eq!(original.metadata().unwrap().nlink(), 1);
+                state("replacement").save(&writer_path).unwrap();
+                assert_eq!(original.metadata().unwrap().nlink(), 0);
+            });
+
+            let observed = StateFile::load(&path).unwrap();
+            assert_eq!(observed.principals.len(), 1);
+            assert!(observed.principals.contains_key("replacement"));
+        }
+
+        #[test]
+        fn unlocked_state_load_refuses_a_snapshot_removed_during_read() {
+            let fixture = Fixture::new();
+            let path = fixture.dir();
+            state("original").save(&path).unwrap();
+            let snapshot_path = path.join(STATE);
+            after_next_snapshot_open(move |original| {
+                std::fs::remove_file(snapshot_path).unwrap();
+                assert_eq!(original.metadata().unwrap().nlink(), 0);
+            });
+
+            let error = StateFile::load(&path).unwrap_err();
+            assert!(error.to_string().contains("disappeared while being read"));
+        }
+
+        #[test]
         fn publication_failures_keep_complete_snapshots_and_recover_reserved_work() {
             for point in [
                 Checkpoint::Created,
@@ -1893,7 +1936,11 @@ mod unix {
             let selected = Directory::from_cwd(relative, false, &cwd, Workspace::ReasonBraid)
                 .unwrap()
                 .unwrap();
-            assert!(selected.load().unwrap().principals.contains_key("original"));
+            assert!(selected
+                .load(SnapshotRead::Strict)
+                .unwrap()
+                .principals
+                .contains_key("original"));
             std::fs::create_dir_all(cwd.join(relative)).unwrap();
             let Err(error) = Directory::from_cwd(relative, false, &cwd, Workspace::ReasonBraid)
             else {

@@ -125,10 +125,12 @@ that lease while the managed worker is registered and gives precedence
 to a reconciliation result or an existing harness wake setup.
 [Reconcile wake for a saved mailbox role](cli.md#reconcile-wake-for-a-saved-mailbox-role)
 
-Stream status and stop observers reopen a snapshot when publication has
-already replaced the file they opened. They validate the replacement
-before using it. If publication keeps replacing the opened file, the
-bounded retries end with a local-state error.
+Saved CLI state readers, stream status and stop observers reopen a
+snapshot when publication has already replaced the file they opened.
+They validate the replacement before using it. Repeated replacements can
+exhaust the bounded retries and produce a local-state error. An ordinary
+state read also reports an error if its opened file disappears without a
+replacement.
 
 `rb mailbox listener supervise` holds a per-binding supervisor lease during
 worker replacement. A generation stored with that lease binds the child to

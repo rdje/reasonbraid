@@ -72,7 +72,7 @@ invocations and the extension's loaded source each have their own update step.
 The last shared enrollment check used CLI build `a6db2f5848b9` with
 onboarding Guide 38 and recovered an exact acknowledged message using an
 existing saved role. The December 15 checkout installation uses build
-`c9336c4be713`. The current CLI supports a detached
+`091ce96e1015`. The current CLI supports a detached
 listener during connect, [paired Kimi Code CLI observations](#observe-a-kimi-code-terminal),
 and [automatic wake after terminal close](#enable-automatic-wake-for-a-saved-kimi-code-session).
 

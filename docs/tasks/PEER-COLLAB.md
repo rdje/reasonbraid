@@ -51390,8 +51390,8 @@ silently promoted.
                   profile status. Releasing identity installed the
                   profile on the same worker.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.2`
-                Status: `active` — resolve snapshot read failure during enrollment completion.
-                Owner: engineering, after `.4.6.2.7.6.8.1` and before publication.
+                Status: `done` — verified concurrent CLI state snapshot reads.
+                Owner: engineering, REASONBRAID-REPAIR-2489 after clean `1ff6cda54` and before publication.
                 Reproduction: the state writer test
                   `losing_the_process_with_unread_output_recovers_the_completed_receipt`
                   failed at `StateFile::load` while polling a concurrent
@@ -51400,6 +51400,11 @@ silently promoted.
                 Acceptance: reproduce and identify the metadata transition,
                   preserve local state ownership and hard-link rejection,
                   and verify actual unread-output recovery with two owners.
+                Result: replacing the open snapshot reproduced its zero
+                  link count and the original metadata error. The reader
+                  now recovers the verified replacement and refuses a
+                  snapshot removed without a replacement. All 15 writer
+                  tests passed, including the original checkpoint failure.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -61857,9 +61862,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8.2` | `active` | Resolve the state snapshot failure from the full checkpoint before publication. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Restart the full exact-revision checkpoint after both focused repairs, then monitor remote CI. |
+| 1publication-state-snapshot | `PEER-COLLAB.4.6.2.7.6.8.2` | `done` | Verified replacement, disappearance refusal and unread-output recovery. |
 | 1publication-wake-profile | `PEER-COLLAB.4.6.2.7.6.8.1` | `done` | Verified the ready subscription and visible wake profile while identity is held. |
-| 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1instance-port-options | `PEER-COLLAB.4.6.2.7.6.11` | `done` | Verified both port options, mixed automatic selection and conflict refusal on real instances. |
 | 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
 | 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
@@ -113202,3 +113207,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer` passed the real mailbox interruption and restart bank, late attachment, exact instance shutdown, sibling delivery and optional port controls. Rust formatting, book links and diff integrity passed.
 - [x] **LOCKSTEP** — Update the mdBook to describe the visible profile checks during instance discovery. Continue with the separate state snapshot failure.
 - Commit: REASONBRAID-REPAIR-2488 (leaf PEER-COLLAB.4.6.2.7.6.8.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.2
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2489 | Reopen a CLI state snapshot superseded during a read
+- Behavior: An unlocked saved state reader reopens the verified snapshot when an atomic publication replaces its open file. It validates the replacement through the same directory descriptor and rejects a disappearance or repeated replacement within the existing bounded retry limit. Writers keep the strict read under their lock.
+- Limits: The checks cover native store metadata and the real CLI writer fixture on the current macOS host. Full local and hosted verification remains in `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact unit baseline opened a private one-link snapshot, published a replacement, and observed zero links on the original descriptor. `StateFile::load` then returned the same metadata error as the failed checkpoint writer control. The unlocked reader was using the strict writer snapshot path.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -p reasonbraid-cli --lib state_store::unix::tests -- --test-threads=1` passed 11 tests. The replacement and disappearance controls both passed, alongside the existing traversal, link, mode and bounded size checks. The embedded helper ran through its owning test.
+- [x] **NO REGRESSION** — `cargo test --locked -p reasonbraid-cli --test state_writers -- --test-threads=1` passed all 15 process and server fixture tests. The original unread-output test recovered its completed receipt. Both writer orders, held-lock refusal, process loss and intermediate publication controls passed. Formatting, book links and diff integrity passed.
+- [x] **LOCAL CLI INSTALLATION** — `cargo build --locked -p reasonbraid-cli --bin rb` and `make install-cli` passed. The installed executable and the tested binary hashed to `091ce96e101522d1a6d41c69d4a991d66e804b271dc9917dde7aea9aec915bb4`. `rb instance start --help` still reports both port options through PATH.
+- [x] **LOCKSTEP** — Update the mdBook's local state recovery contract and checkout build fingerprint. Resume the exact clean publication gate.
+- Commit: REASONBRAID-REPAIR-2489 (leaf PEER-COLLAB.4.6.2.7.6.8.2).

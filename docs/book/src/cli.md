@@ -3770,6 +3770,12 @@ attempt used that budget. A later mailbox event can trigger another attempt.
 For an uncertain submitted wake, the receipt stays outstanding and the
 listener leaves that wake pending.
 
+When a managed listener stops during an ACP wake, it closes the input
+and reaps the temporary Kimi process group it started for that wake.
+If the turn was still in progress, the exact receipt remains pending
+for reconciliation. Independently started Kimi terminals have their
+own process ownership.
+
 To pause managed wake, set `paused` to true in the grant and repeat
 `kimi-configure`. The same command with `paused` false and a valid time
 window restores authorization. Stopping the managed listener also

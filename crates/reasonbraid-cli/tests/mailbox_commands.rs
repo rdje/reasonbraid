@@ -6427,13 +6427,16 @@ async fn kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes()
     let binary = fixture.0.join("kimi");
     let mode = fixture.0.join("mode");
     let methods = fixture.0.join("calls");
+    let descendant = fixture.0.join("descendant.lock");
     std::fs::create_dir(&home).unwrap();
     std::fs::write(&mode, "held").unwrap();
     std::fs::write(&binary, r#"#!/usr/bin/env python3
 import json
 import os
 import pathlib
+import subprocess
 import sys
+import time
 
 assert sys.argv[1:] == ["acp"]
 assert os.environ["KIMI_CODE_NO_AUTO_UPDATE"] == "1"
@@ -6452,6 +6455,17 @@ for line in sys.stdin:
         del response["result"]
         response["error"] = {"code": -32603, "data": {"details": "This session is in use by another Kimi Code CLI instance."}}
     elif method == "session/prompt" and mode == "unsubmitted":
+        break
+    elif method == "session/prompt" and mode == "stalled":
+        subprocess.Popen([sys.executable, "-c", '''
+import fcntl, pathlib, sys, time
+with pathlib.Path(sys.argv[1]).open("x+") as held:
+    fcntl.flock(held, fcntl.LOCK_EX)
+    print("locked", file=held, flush=True)
+    time.sleep(12)
+''', os.environ["RB_KIMI_TEST_DESCENDANT"]],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(20)
         break
     elif method == "session/prompt":
         assert request["params"]["_meta"]["rejectIfBusy"] is True
@@ -6472,6 +6486,7 @@ for line in sys.stdin:
             .env("PATH", std::env::join_paths(path).unwrap())
             .env("RB_KIMI_TEST_MODE", &mode)
             .env("RB_KIMI_TEST_METHODS", &methods)
+            .env("RB_KIMI_TEST_DESCENDANT", &descendant)
             .env("REASONBRAID_CLI_STATE", &state_dir)
             .env("REASONBRAID_KIMI_LAUNCH_ID", &launcher)
             .env("REASONBRAID_SERVER", &base);
@@ -6769,6 +6784,35 @@ for line in sys.stdin:
     let completed_fourth = std::fs::read_to_string(&methods).unwrap();
     wake("waiting_for_mail").await;
     assert_eq!(std::fs::read_to_string(&methods).unwrap(), completed_fourth);
+
+    let (ok, _, err) = invoke(&["mailbox", "wake", "kimi-configure"], Some(&grant)).await;
+    assert!(ok, "{err}");
+    *pending.lock().await = "msg_kimi_shutdown".into();
+    std::fs::write(&mode, "stalled").unwrap();
+    arrivals.send_replace(5);
+    tokio::time::timeout(Duration::from_secs(8), async {
+        while std::fs::read_to_string(&descendant).as_deref().ok() != Some("locked\n") {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("the stalled Kimi prompt should have an active descendant");
+    let descendant = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&descendant)
+        .unwrap();
+    let descendant_departed = || {
+        rustix::fs::flock(
+            &descendant,
+            rustix::fs::FlockOperation::NonBlockingLockExclusive,
+        )
+        .is_ok()
+    };
+    assert!(
+        !descendant_departed(),
+        "the fixture descendant must start alive"
+    );
     let (ok, out, err) = invoke(&["mailbox", "listener", "stop"], None).await;
     assert!(
         ok && out.contains("\"stop_requested\":true"),
@@ -6781,6 +6825,26 @@ for line in sys.stdin:
             .unwrap()
             .success()
     );
+    let retired_with_worker = descendant_departed();
+    if !retired_with_worker {
+        // A red baseline still retires its own time-limited test process.
+        tokio::time::timeout(Duration::from_secs(13), async {
+            while !descendant_departed() {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await
+        .unwrap();
+    }
+    assert!(
+        retired_with_worker,
+        "the worker exited while its Kimi ACP descendant was alive"
+    );
+    let (ok, out, err) = invoke(&prepare, None).await;
+    assert!(ok, "{err}");
+    let interrupted: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(interrupted["status"], "pending");
+    assert_eq!(interrupted["message_id"], "msg_kimi_shutdown");
     wake("inactive_grant").await;
     server.abort();
 }

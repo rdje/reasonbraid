@@ -627,8 +627,13 @@ terminal reopen. With the verified matching record, the terminal reopens
 under a fresh launch UUID. Its subsequent `/exit` releases the exact
 listener and stays stopped under the host supervisor.
 
-This passed with stock Kimi Code CLI 2.9.0 and 2.10.0. ReasonBraid accepts
-both release lines for saved-session wake when Kimi identifies as Kimi
+The linked CLI check also stalls an ACP prompt while its temporary
+process has a child. It stops the managed listener, verifies that the
+child has departed by the time the worker exits, and reads the exact
+pending receipt from the original saved binding.
+
+The saved-enrollment probe passed with stock Kimi Code CLI 2.9.0 and 2.10.0.
+ReasonBraid accepts both release lines for saved-session wake when Kimi identifies as Kimi
 Code CLI and speaks ACP protocol 1. An external wake of an already-open
 idle terminal remains tracked upstream. [Kimi Code issue #4232](https://github.com/MoonshotAI/kimi-code/issues/4232)
 

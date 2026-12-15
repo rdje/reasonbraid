@@ -522,6 +522,7 @@ pub(super) fn status(path: &Path) -> Result<Option<Value>, CliError> {
 }
 
 pub(super) async fn watch(
+    supervisor: &mut kimi_acp::Supervisor,
     cfg: &Config,
     api: &ApiClient,
     role_id: &str,
@@ -590,7 +591,9 @@ pub(super) async fn watch(
         };
         let attempt = match managed.workspace() {
             Ok(workspace) => {
-                kimi_acp::dispatch(cfg, api, path, &workspace, &managed.grant, admitted).await
+                supervisor
+                    .dispatch(cfg, api, path, &workspace, &managed.grant, admitted)
+                    .await
             }
             Err(error) => Err(DispatchError::Other(error)),
         };

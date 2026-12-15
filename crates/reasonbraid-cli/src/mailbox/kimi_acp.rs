@@ -8,6 +8,7 @@ use super::{
 };
 use crate::{state_store::MailboxRecord, ApiClient, CliError, Config, StateFile};
 use reasonbraid_core::{AgentRoleId, MailboxMessageRef, UtcTimestamp};
+use rustix::process::Pid;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -448,7 +449,8 @@ mod receipt_tests {
 
 struct Acp {
     process: Child,
-    stdin: ChildStdin,
+    group: Option<Pid>,
+    stdin: Option<ChildStdin>,
     stdout: BufReader<ChildStdout>,
 }
 
@@ -493,8 +495,15 @@ impl From<CliError> for DispatchError {
 }
 
 impl Acp {
-    fn launch(home: &Path, workspace: &Path, cfg: &Config, base: &str) -> Result<Self, Status> {
-        let mut process = Command::new("kimi")
+    fn launch(
+        home: &Path,
+        workspace: &Path,
+        cfg: &Config,
+        base: &str,
+        managed: bool,
+    ) -> Result<Self, Status> {
+        let mut command = Command::new("kimi");
+        command
             .arg("acp")
             .current_dir(workspace)
             .env("KIMI_CODE_HOME", home)
@@ -505,25 +514,39 @@ impl Acp {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
-            .kill_on_drop(true)
-            .spawn()
-            .map_err(|_| Status::HarnessUnavailable)?;
+            .kill_on_drop(true);
+        if managed {
+            command.process_group(0);
+        }
+        let mut process = command.spawn().map_err(|_| Status::HarnessUnavailable)?;
         let stdin = process.stdin.take().ok_or(Status::HarnessUnavailable)?;
         let stdout = BufReader::new(process.stdout.take().ok_or(Status::HarnessUnavailable)?);
+        let group = if managed {
+            let group = process
+                .id()
+                .and_then(|id| i32::try_from(id).ok())
+                .and_then(Pid::from_raw)
+                .ok_or(Status::HarnessUnavailable)?;
+            Some(group)
+        } else {
+            None
+        };
         Ok(Self {
             process,
-            stdin,
+            group,
+            stdin: Some(stdin),
             stdout,
         })
     }
 
     async fn call(&mut self, id: u32, method: &str, params: Value) -> Result<Value, Status> {
         let message = json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}).to_string();
-        self.stdin
+        let input = self.stdin.as_mut().ok_or(Status::Unconfirmed)?;
+        input
             .write_all(message.as_bytes())
             .await
             .map_err(|_| Status::Unconfirmed)?;
-        self.stdin
+        input
             .write_all(b"\n")
             .await
             .map_err(|_| Status::Unconfirmed)?;
@@ -607,16 +630,57 @@ impl Acp {
         Ok(())
     }
 
-    async fn close(mut self, session: &str) -> Result<(), Status> {
+    async fn close(&mut self, session: &str) -> Result<(), Status> {
         self.call(4, "session/close", json!({"sessionId":session}))
             .await?;
-        drop(self.stdin);
+        drop(self.stdin.take());
         let exit = self.process.wait().await.map_err(|_| Status::Unconfirmed)?;
         if exit.success() {
             Ok(())
         } else {
             Err(Status::Unconfirmed)
         }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Supervisor {
+    acp: Option<Acp>,
+    managed: bool,
+}
+
+impl Supervisor {
+    pub(super) fn managed() -> Self {
+        Self {
+            acp: None,
+            managed: true,
+        }
+    }
+
+    pub(super) async fn stop(&mut self) {
+        if let Some(acp) = self.acp.as_mut() {
+            drop(acp.stdin.take());
+            if let Some(group) = acp.group {
+                super::terminal_process::drain_owned_group(&mut acp.process, group).await;
+            }
+        }
+        // A dropped dispatch or cleanup future leaves the process available
+        // for the worker's outer shutdown path to verify and reap.
+        self.acp = None;
+    }
+
+    pub(super) async fn dispatch(
+        &mut self,
+        cfg: &Config,
+        api: &ApiClient,
+        path: &Path,
+        workspace: &Path,
+        grant: &Grant,
+        admitted: impl Fn() -> Result<bool, CliError>,
+    ) -> Result<Status, DispatchError> {
+        let result = dispatch_once(self, cfg, api, path, workspace, grant, admitted).await;
+        self.stop().await;
+        result
     }
 }
 
@@ -646,11 +710,12 @@ pub async fn run(
         ));
     }
     let workspace = current_workspace()?;
-    let status = dispatch(cfg, &api, &path, &workspace, &grant, || {
-        Ok(!stopped()? && kimi_cli::is_paired_session(&path, &grant.session_id)?)
-    })
-    .await
-    .map_err(DispatchError::into_source)?;
+    let status = Supervisor::default()
+        .dispatch(cfg, &api, &path, &workspace, &grant, || {
+            Ok(!stopped()? && kimi_cli::is_paired_session(&path, &grant.session_id)?)
+        })
+        .await
+        .map_err(DispatchError::into_source)?;
     Ok(status.json())
 }
 
@@ -662,7 +727,8 @@ pub(super) fn current_workspace() -> Result<PathBuf, CliError> {
     })
 }
 
-pub(super) async fn dispatch(
+async fn dispatch_once(
+    owner: &mut Supervisor,
     cfg: &Config,
     api: &ApiClient,
     path: &Path,
@@ -714,8 +780,8 @@ pub(super) async fn dispatch(
         return Ok(Status::InactiveGrant);
     }
     let home = grant.home()?;
-    let mut acp = match Acp::launch(&home, workspace, cfg, &api.base) {
-        Ok(acp) => acp,
+    let acp = match Acp::launch(&home, workspace, cfg, &api.base, owner.managed) {
+        Ok(acp) => owner.acp.insert(acp),
         Err(status) => return Ok(status),
     };
     match timeout(REQUEST_TIMEOUT, acp.prepare(&grant.session_id, workspace)).await {

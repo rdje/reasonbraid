@@ -51418,12 +51418,47 @@ silently promoted.
                   instance's stop. Its sibling delivered fresh mail and an
                   independent native process completed another turn.
               - ID: `PEER-COLLAB.4.6.2.7.6.10.2`
-                Status: `pending` — qualify in-flight Kimi, DSH and Pi helper departure.
+                Status: `active` — qualify in-flight Kimi, DSH and Pi helper departure.
                 Owner: engineering, after `.4.6.2.7.6.10.1`.
                 Acceptance: stop the automatic instance during an in-flight
                   native wake. Verify exact owned descendants and bounded
                   failure when departure is unconfirmed. Check that external
                   native owners contacted over an existing session survive.
+                - ID: `PEER-COLLAB.4.6.2.7.6.10.2.1`
+                  Status: `done` — verify Kimi ACP group cleanup through worker cancellation.
+                  Owner: engineering, REASONBRAID-REPAIR-2481 after clean `799410493`.
+                  Reproduction: stop the managed worker while the temporary
+                    Kimi ACP process is in an unanswered prompt and owns a
+                    child. The worker currently cancels the future containing
+                    the native process. The direct kill-on-drop guard does
+                    not wait for or reap the process group.
+                  Acceptance: exercise a deterministic stalled ACP prompt
+                    and descendant through worker shutdown, then verify the
+                    retained exact pending receipt and stock Kimi normal wake.
+                  Result: the linked shutdown retired the descendant
+                    before returning and retained the exact pending receipt.
+                    Stock Kimi settled two saved-session wakes on one worker.
+                - ID: `PEER-COLLAB.4.6.2.7.6.10.2.2`
+                  Status: `pending` — qualify Pi RPC owned descendants during cancellation.
+                  Owner: engineering, after `.4.6.2.7.6.10.2.1`.
+                  Acceptance: start a temporary Pi recovery and stop its
+                    selected instance during an in-flight turn or startup.
+                    Verify group departure and exact pending receipt. Keep
+                    independently started Pi owners outside its process scope.
+                - ID: `PEER-COLLAB.4.6.2.7.6.10.2.3`
+                  Status: `pending` — qualify DSH ACP owned descendants during cancellation.
+                  Owner: engineering, after `.4.6.2.7.6.10.2.2`.
+                  Acceptance: stop the selected instance with DSH ACP
+                    initialization or a native wake in flight. Confirm
+                    owned descendant departure and a usable independent
+                    session outside the selected instance.
+                - ID: `PEER-COLLAB.4.6.2.7.6.10.2.4`
+                  Status: `pending` — compose managed helper shutdown with the full automatic launcher.
+                  Owner: engineering, after the three native helper slices.
+                  Acceptance: exercise the `rb instance stop` path with
+                    Kimi, Pi and DSH recovery in flight on the selected
+                    instance. Verify the selected processes and exact
+                    messages, sibling delivery and independent native work.
               - ID: `PEER-COLLAB.4.6.2.7.6.10.3`
                 Status: `pending` — join the exact instance lifetime after a transient discovery failure.
                 Owner: engineering, after native wake shutdown qualification.
@@ -61730,7 +61765,8 @@ silently promoted.
 | 1instance-stop-command | `PEER-COLLAB.4.6.2.7.6.3` | `done` | Verified exact local shutdown, sibling continuity and honest unconfirmed stop. |
 | 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `active` | Close native helper and late listener lifetime gaps before publication. |
 | 1instance-claude-recovery | `PEER-COLLAB.4.6.2.7.6.10.1` | `done` | Verified detached Claude recovery exits with its exact instance. |
-| 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `pending` | Qualify in-flight Kimi, DSH and Pi helpers and preserve independent native owners. |
+| 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `active` | Qualify in-flight Kimi, DSH and Pi helpers and preserve independent native owners. |
+| 1instance-kimi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.1` | `done` | Verified that worker cancellation reaps the temporary Kimi group and retains the exact pending receipt. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -112961,3 +112997,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-native` settled seven wake receipts each in the original stock Codex and Claude conversations across repeated mail, two transport outages and a retained PostgreSQL restart. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py` also passed the ordinary managed recovery, paused grant, worker replacement and native approval hold controls. Workspace Rust formatting, book links and diff checks passed.
 - [x] **LOCKSTEP** — Document the distinction between mailbox replacement and instance shutdown in the CLI and harness chapters. Add the stock shutdown scenario to the maintained native multi-peer suite. Proceed to qualify the other in-flight helpers.
 - Commit: REASONBRAID-REPAIR-2480 (leaf PEER-COLLAB.4.6.2.7.6.10.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.10.2.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2481 | Reap the managed Kimi ACP group when its mailbox worker stops
+- Behavior: The managed worker owns its temporary Kimi ACP process group across dispatch and cancellation. Closing the worker closes the ACP input and verifies group departure before releasing its process ownership. When shutdown interrupts an unanswered prompt, the receipt stays pending for the exact message. Ordinary manually launched Kimi terminals have separate process ownership.
+- Limits: The deterministic descendant control runs through the linked mailbox worker. The stock retained-wake check uses fixture model responses. Full automatic-launcher composition for Kimi, Pi and DSH is owned by `.4.6.2.7.6.10.2.4`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The linked control stalled a Kimi ACP prompt and verified that an owned descendant held a live lock. Before the fix the listener returned while that descendant still held its lock. Cancelling dispatch dropped the direct native child handle without draining its process group.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-cli --test mailbox_commands kimi_wake_dispatches_from_the_managed_listener_after_the_owner_closes -- --exact --test-threads=1` passed with one passing control in 32.71 seconds. The descendant had departed at worker return. The saved receipt remained pending for `msg_kimi_shutdown`.
+- [x] **NO REGRESSION** — The linked control also passed normal and paused dispatch, candidate lookup backoff, single-shot wake, and uncertain receipt handling. `python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed, then `python3 -B scripts/project_env.py python3 -B scripts/tests/probe_kimi_terminal_lifecycle.py --retained-wake` verified two saved-session wakes on one recovered stock Kimi listener and its original intentional exit behavior.
+- [x] **LOCKSTEP** — Document temporary process ownership and the retained pending receipt in the CLI and harness chapters. Proceed with Pi RPC cancellation.
+- Commit: REASONBRAID-REPAIR-2481 (leaf PEER-COLLAB.4.6.2.7.6.10.2.1).

@@ -1800,6 +1800,7 @@ pub async fn run_managed_listener(
         activity_log.record(event)
     });
     let mut dsh = dsh_managed_wake::Supervisor::default();
+    let mut kimi = kimi_acp::Supervisor::managed();
     let mut pi = pi_managed_wake::Supervisor::default();
     let result = tokio::select! {
         result = instance_lifetime::wait_for_shutdown(instance.as_ref()) => result,
@@ -1808,12 +1809,12 @@ pub async fn run_managed_listener(
         () = watch_host_wake_profile(cfg, &api, &role, saved, &path, running) => Ok(()),
         () = codex_wake::managed::policy::watch(cfg, &api, &role, saved, &path, codex_policy, running) => Ok(()),
         () = claude_wake::watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
-        () = kimi_managed_wake::watch(cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
+        () = kimi_managed_wake::watch(&mut kimi, cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
         () = dsh.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = pi.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = codex_wake::managed::watch(&api, &role.id, &path, &codex_outcome, changes, running) => Ok(()),
     };
-    tokio::join!(dsh.stop(), pi.stop());
+    tokio::join!(dsh.stop(), kimi.stop(), pi.stop());
     result
 }
 

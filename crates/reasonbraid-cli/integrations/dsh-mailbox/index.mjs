@@ -128,9 +128,10 @@ export function apply(ctx, config) {
     const supervisor = supervisorBinding(binding, config, recover);
     if (recover || config.grant !== undefined) requirePrivateProfile(binding);
     const logger = ctx.logger("reasonbraid-mailbox");
-    const nativeEvents = supervisor?.interactive ? Number(process.env.REASONBRAID_DSH_ACP_EVENTS_FD) : NaN;
-    if (supervisor?.interactive) delete process.env.REASONBRAID_DSH_ACP_EVENTS_FD;
-    const reportToOwner = Number.isSafeInteger(nativeEvents) && nativeEvents >= 3;
+    const nativeEvents = supervisor ? Number(process.env.REASONBRAID_DSH_ACP_EVENTS_FD) : NaN;
+    if (supervisor) delete process.env.REASONBRAID_DSH_ACP_EVENTS_FD;
+    const canReport = Number.isSafeInteger(nativeEvents) && nativeEvents >= 3;
+    const reportToOwner = supervisor?.interactive && canReport;
     const reportFromFrontend = !recover && relativePath(config.grant);
     let owner;
     let managedOwner;
@@ -140,6 +141,20 @@ export function apply(ctx, config) {
     let ordinaryIdle = false;
     let turn;
     let wake;
+    let pairingReported = false;
+
+    function reportPairingReady() {
+        if (pairingReported || !canReport || supervisor.interactive) return;
+        try {
+            if (!fstatSync(nativeEvents).isSocket()) return;
+            writeSync(nativeEvents, JSON.stringify({
+                event: "pairing_ready", role_id: supervisor.roleId, session: binding.session,
+            }));
+            pairingReported = true;
+        } catch {
+            logger.warn("ReasonBraid could not confirm the DSH mailbox pairing.");
+        }
+    }
 
     function reportNativeInterruption({ turn, reason }) {
         if ((!reportToOwner && !reportFromFrontend) || !Number.isSafeInteger(turn) || turn < 1) return;
@@ -326,7 +341,8 @@ export function apply(ctx, config) {
     ctx.provide("reasonbraidMailboxPairing", service);
     if (config.grant !== undefined) {
         if (!relativePath(config.grant)) throw new Error("Supply a worktree-relative DSH wake grant path.");
-        watchMailbox(ctx, binding, service, config.grant, recover && !supervisor?.interactive, supervisor);
+        watchMailbox(ctx, binding, service, config.grant, recover && !supervisor?.interactive, supervisor,
+            reportPairingReady);
         if (!recover) {
             const lifecycleOwner = {
                 current: () => owner === ctx.agents.get(binding.session) ? owner : undefined,

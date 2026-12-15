@@ -52928,7 +52928,7 @@ silently promoted.
                   mailbox, hold the notice during native ownership, then
                   verify one inbox check in the saved conversation.
           - ID: `PEER-COLLAB.7.2.14.10.4`
-            Status: `pending` — verify the same request and grant contract across supported harnesses.
+            Status: `active` — verify the same request and grant contract across supported harnesses.
             Owner: engineering, after scheduling and wake verification.
             Acceptance: exercise the shared mailbox request, status,
               withdrawal and grant handling from all supported peers in
@@ -52941,6 +52941,16 @@ silently promoted.
               native turn settlement and uses an independent CLI driver
               for reads. The earlier read-only test peer could not reach
               its saved loopback origin from its native tool sandbox.
+            - ID: `PEER-COLLAB.7.2.14.10.4.1`
+              Status: `pending` — verify a woken native Codex peer reads and acknowledges exact mail.
+              Owner: engineering, after the DSH pairing readiness repair.
+              Acceptance: keep the test peer in its disposable worktree
+                and expose only a test-owned mailbox interface. Use the
+                native wake prompt, prove the original authenticated
+                peer reads and acknowledges an exact eligible message,
+                and verify a peer can act on its own mail through the
+                supported contract. Record whether the native client or
+                the external driver performed each operation.
           - ID: `PEER-COLLAB.7.2.14.10.5`
             Status: `done` — verified the health transition through an endpoint outage and reconnect.
             Owner: engineering, REASONBRAID-REPAIR-2444 after clean `6b890512c`.
@@ -53171,9 +53181,8 @@ silently promoted.
                 turn, three distinct wake turns, and no agent tool calls
                 or session-log upload acceptance.
             - ID: `PEER-COLLAB.7.2.14.10.7.5`
-              Status: `pending` — report and recover an inactive DSH wake plugin.
-              Owner: engineering, immediately after the root-worktree
-                DSH binding fix.
+              Status: `done` — verified readiness failure and exact recovery of an inactive DSH wake plugin.
+              Owner: engineering, REASONBRAID-REPAIR-2459 after clean `af18e1ada`.
               Reproduction: when the stock recovery profile failed the
                 pairing plugin's exact binding check, the managed DSH ACP
                 process stayed up without a mailbox follower or wake.
@@ -53188,7 +53197,27 @@ silently promoted.
                 of process spawn. An inactive or unpaired plugin must have
                 a bounded, actionable status and permit recovery after
                 correction without losing the exact original message or
-                displacing a valid native owner.
+                displacing a valid native owner. Reuse the private
+                DSH event channel to confirm the exact pairing when its
+                follower is ready. Test an inactive overlay with a
+                real worker and the stock DSH fixture. Keep the mailbox
+                stream, saved role and original message live through
+                startup timeout and recovery.
+              First recovery check: the bad plugin correctly timed out.
+                After correction the exact wake settled, but startup
+                still showed `process_started`. A newly attached local
+                follower starts with the latest activity. The queued
+                message makes that activity `mailbox_changed`, rather
+                than the initial `ready`. Confirm readiness on any
+                usable managed activity that establishes an online
+                follower.
+              Result: a mismatched native overlay reported
+                `pairing_unconfirmed` within the bounded startup
+                window. The same worker and queued message stayed
+                available. The corrected overlay reported
+                `pairing_ready` and settled that message in the original
+                conversation. The private channel ignored wrong role,
+                wrong session, incompatible event and oversized frames.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -61129,7 +61158,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1dsh-wake-readiness | `PEER-COLLAB.7.2.14.10.7.5` | `pending` | Report a DSH process that starts without an active pairing plugin and recover pending mail after correction. |
+| 1codex-native-inbox-action | `PEER-COLLAB.7.2.14.10.4.1` | `pending` | Verify exact read and acknowledgement through the woken Codex peer's own mailbox interface. |
+| 1dsh-wake-readiness | `PEER-COLLAB.7.2.14.10.7.5` | `done` | Verified a bounded invalid-pairing failure and recovery of the original queued message. |
 | 1live-dsh | `PEER-COLLAB.7.2.14.10.7.4` | `done` | Fixed the worktree-root binding and verified three stock DSH wakes in the four-peer real-server ring. |
 | 1live-peer-restart | `PEER-COLLAB.7.2.14.10.7.2.2` | `done` | Verified original subscriptions, queued mail, and acknowledgement replay through the retained restart. |
 | 1live-peer-faults | `PEER-COLLAB.7.2.14.10.7.2.1` | `done` | Verified two outages, replay and lost acknowledgement in both maintained targets and the authenticated mixed-model run. |
@@ -112073,3 +112103,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer`, `make test-multi-peer-native` and the prior DSH `--retained-wake` probe passed. The private four-peer `--live-codex --claude-wake --live-pi --live-dsh --faults --restart` run passed twenty exact deliveries and acknowledgements, with seven Codex wakes, seven Claude Code fixture wakes, and three each in Pi and DSH. The DSH native log confirmed `deepseek-official/deepseek-v4-flash`, one ordinary turn and three distinct wake turns.
 - [x] **LOCKSTEP** — Document DSH worktree-root pairing and the three maintained targets in the mdBook and CI guide. Continue with observable DSH plugin readiness. Keep the shared service stopped.
 - Commit: REASONBRAID-REPAIR-2458 (leaf PEER-COLLAB.7.2.14.10.7.4).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.5
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2459 | Bound DSH mailbox pairing startup and recover pending mail
+- Behavior: The DSH launcher reports `pairing_ready` after the exact plugin confirms online follower activity on its private native event channel. If confirmation misses the 20-second startup deadline, the listener stops only its owned recovery process and reports `failed` with `pairing_unconfirmed`. Pending mail and the managed listener survive and the corrected profile can wake the same original message.
+- Limits: Ran with the rebuilt checkout CLI, stock DSH 0.2.2-rc.5, and an isolated PostgreSQL server. The readiness signal establishes an active paired follower. The receipt and native turn still establish message-specific completion. No shared service activation occurred.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The old launcher treated a successful write to the ACP child as its last startup evidence. Stock DSH can keep that process alive when a plugin refuses its configuration. The follower's initial replay can be its latest `mailbox_changed` event when mail was already queued. Use the existing private event channel and accept online activity for the exact authorized role and session.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer-dsh` passed. A deliberately mismatched overlay reached the readiness timeout with the wake unsettled and no model request. The same ready managed listener survived. Correcting the overlay yielded `pairing_ready` and three exact settled wakes, including the first queued message.
+- [x] **NO REGRESSION** — `cargo fmt --all -- --check`, the one-job CLI build and the exact Rust test `mailbox::dsh_managed_wake::tests::pairing_readiness_requires_the_exact_role_session_and_frame` passed. The stock `--owner-lifecycle` probe passed exact close, resume, queued delivery and EOF behavior. The authentic `--live-dsh --faults --restart` trial also passed with three DeepSeek Flash wakes in the same conversation.
+- [x] **LOCKSTEP** — Update launcher status and the inactive-profile recovery recipe in the mdBook and CI guide. Continue at the native Codex mailbox action through the shared contract.
+- Commit: REASONBRAID-REPAIR-2459 (leaf PEER-COLLAB.7.2.14.10.7.5).

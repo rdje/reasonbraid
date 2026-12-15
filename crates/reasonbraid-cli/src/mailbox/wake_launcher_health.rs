@@ -10,6 +10,7 @@ use std::{io, path::Path};
 #[serde(tag = "state", rename_all = "snake_case")]
 pub(super) enum LaunchState {
     ProcessStarted,
+    PairingReady,
     NativeOwnerConfirmed,
     Exited { successful: bool },
     Failed { reason: LaunchFailure },
@@ -23,6 +24,8 @@ pub(super) enum LaunchFailure {
     ProcessStart,
     InitializationWrite,
     ProcessObservation,
+    ReadinessChannel,
+    PairingUnconfirmed,
     NativeOwnerUnconfirmed,
 }
 

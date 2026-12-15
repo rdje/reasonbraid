@@ -41,7 +41,7 @@ function isActive(grant) {
     return grant && !grant.paused && grant.since <= now && now < grant.expires;
 }
 
-export function watchMailbox(ctx, binding, pairing, grantPath, recover, supervisor) {
+export function watchMailbox(ctx, binding, pairing, grantPath, recover, supervisor, reportPairingReady) {
     const path = resolve(binding.root, grantPath);
     const abort = new AbortController();
     const logger = ctx.logger("reasonbraid-mailbox");
@@ -230,6 +230,7 @@ export function watchMailbox(ctx, binding, pairing, grantPath, recover, supervis
                 const { event } = JSON.parse(line);
                 if (["unavailable", "disconnected"].includes(event)) online = false;
                 if (["ready", "mailbox_changed", "unread_reminder"].includes(event)) {
+                    reportPairingReady();
                     online = true;
                     dirty = true;
                     void check();

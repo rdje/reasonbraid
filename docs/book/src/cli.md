@@ -2720,6 +2720,10 @@ saved records for the selected role, independent of the harness that runs
 the command. When present, `codex_wake`, `claude_terminal`, `claude_wake`,
 `pi_wake` and `dsh_wake` show their separate records for the role. A
 worker can receive mail while its native wake profile is still missing.
+The DSH launcher reports when the native pairing is ready. A pairing
+that fails to confirm has its own failure reason while the mailbox
+stream can remain ready. [DSH launcher status](harness-events.md#bind-a-private-dsh-supervisor-during-host-enrollment)
+
 For `dsh_wake.last_interruption`, see
 [Read a paired DSH prompt interruption](harness-events.md#read-a-paired-dsh-prompt-interruption).
 The [native DSH status](harness-events.md#compare-dsh-native-interruption-events)

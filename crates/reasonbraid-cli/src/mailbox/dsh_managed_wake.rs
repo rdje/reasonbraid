@@ -1,8 +1,9 @@
 //! Host enrollment and lifecycle for an exact private DSH supervisor.
 
 use super::{
-    claude_wake, codex_wake, dsh_acp_owner, kimi_managed_wake, listener_path, mailbox_role_name,
-    pi_managed_wake, role_mailbox,
+    claude_wake, codex_wake,
+    dsh_acp_owner::{self, native_events},
+    kimi_managed_wake, listener_path, mailbox_role_name, pi_managed_wake, role_mailbox,
     wake::WakeGrantHold,
     wake_launcher_health::{self, LaunchFailure, LaunchState, Reporter},
     wake_receipt::valid_session_name,
@@ -28,6 +29,7 @@ use std::{
 };
 use tokio::{
     io::AsyncWriteExt,
+    net::UnixDatagram,
     process::{Child, Command as AsyncCommand},
     sync::watch,
     time::Instant,
@@ -40,6 +42,7 @@ const CONFIG: &str = "dsh-managed-wake";
 const HEALTH: &str = "dsh-launcher";
 const RECHECK: Duration = Duration::from_secs(5);
 const SHUTDOWN: Duration = Duration::from_secs(5);
+const PAIRING_TIMEOUT: Duration = Duration::from_secs(20);
 const INITIALIZE: &[u8] = b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":1,\"clientCapabilities\":{}}}\n";
 
 #[derive(Deserialize)]
@@ -366,6 +369,28 @@ enum Connection {
     Frontend,
 }
 
+#[derive(Deserialize)]
+#[serde(tag = "event", rename_all = "snake_case", deny_unknown_fields)]
+enum RecoveryEvent {
+    PairingReady { role_id: String, session: String },
+}
+
+async fn confirm_pairing(events: &UnixDatagram, role_id: &str, session: &str) -> io::Result<()> {
+    let mut buffer = [0; native_events::FRAME_BYTES];
+    loop {
+        let count = events.recv(&mut buffer).await?;
+        if count < buffer.len()
+            && matches!(
+                serde_json::from_slice(&buffer[..count]),
+                Ok(RecoveryEvent::PairingReady { role_id: reported_role, session: reported_session })
+                    if reported_role == role_id && reported_session == session
+            )
+        {
+            return Ok(());
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Supervisor {
     child: Option<Child>,
@@ -431,6 +456,7 @@ impl Supervisor {
                 continue;
             }
             self.start(cfg, api, path, &setup).await;
+            next_attempt = Instant::now() + RECHECK;
         }
     }
 
@@ -438,26 +464,30 @@ impl Supervisor {
         let spawn = Self::command(cfg, api, path, setup, Connection::Recovery)
             .map_err(|_| LaunchFailure::InvalidInputs)
             .and_then(|mut command| {
-                command
+                let events = native_events::channel(&mut command)
+                    .map_err(|_| LaunchFailure::ReadinessChannel)?;
+                let child = command
                     .spawn()
-                    .map_err(|error| LaunchFailure::spawn(&error))
+                    .map_err(|error| LaunchFailure::spawn(&error))?;
+                Ok((child, events))
             });
-        match spawn {
-            Ok(child) => self.child = Some(child),
+        let events = match spawn {
+            Ok((child, events)) => {
+                self.child = Some(child);
+                events
+            }
             Err(reason) => {
                 self.report(path, LaunchState::Failed { reason });
                 return;
             }
-        }
+        };
         let request_written = match self.child.as_mut().and_then(|child| child.stdin.as_mut()) {
             Some(input) => tokio::time::timeout(RECHECK, input.write_all(INITIALIZE))
                 .await
                 .is_ok_and(|result| result.is_ok()),
             None => false,
         };
-        if request_written {
-            self.report(path, LaunchState::ProcessStarted);
-        } else {
+        if !request_written {
             self.stop().await;
             self.report(
                 path,
@@ -465,7 +495,38 @@ impl Supervisor {
                     reason: LaunchFailure::InitializationWrite,
                 },
             );
+            return;
         }
+        self.report(path, LaunchState::ProcessStarted);
+
+        let child = self.child.as_mut().expect("started DSH child");
+        let outcome = tokio::select! {
+            ready = tokio::time::timeout(
+                PAIRING_TIMEOUT, confirm_pairing(&events, &setup.role_id, &setup.session)
+            ) => match ready {
+                Ok(Ok(())) => LaunchState::PairingReady,
+                Ok(Err(_)) => LaunchState::Failed { reason: LaunchFailure::ReadinessChannel },
+                Err(_) => LaunchState::Failed { reason: LaunchFailure::PairingUnconfirmed },
+            },
+            // Child::wait would close the ACP input before readiness.
+            exit = async {
+                loop {
+                    if let Some(status) = child.try_wait()? {
+                        return Ok::<_, io::Error>(status);
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+            } => match exit {
+                Ok(status) => LaunchState::Exited { successful: status.success() },
+                Err(_) => LaunchState::Failed { reason: LaunchFailure::ProcessObservation },
+            },
+        };
+        match &outcome {
+            LaunchState::PairingReady => {}
+            LaunchState::Exited { .. } => self.child = None,
+            _ => self.stop().await,
+        }
+        self.report(path, outcome);
     }
 
     fn report(&mut self, path: &Path, state: LaunchState) {
@@ -570,5 +631,40 @@ impl Supervisor {
             Connection::Frontend => command.stdout(Stdio::piped()).stderr(Stdio::inherit()),
         };
         Ok(command)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn pairing_readiness_requires_the_exact_role_session_and_frame() {
+        let (worker, native) = UnixDatagram::pair().unwrap();
+        let valid = br#"{"event":"pairing_ready","role_id":"role","session":"session"}"#;
+        let mut oversized = valid.to_vec();
+        oversized.resize(native_events::FRAME_BYTES + 1, b' ');
+        for invalid in [
+            br#"{"event":"pairing_ready","role_id":"other","session":"session"}"#.as_slice(),
+            br#"{"event":"pairing_ready","role_id":"role","session":"other"}"#.as_slice(),
+            br#"{"session":"session","turn":1,"outcome":"aborted"}"#.as_slice(),
+            oversized.as_slice(),
+        ] {
+            native.send(invalid).await.unwrap();
+        }
+        assert!(tokio::time::timeout(
+            Duration::from_millis(20),
+            confirm_pairing(&worker, "role", "session"),
+        )
+        .await
+        .is_err());
+        native.send(valid).await.unwrap();
+        tokio::time::timeout(
+            Duration::from_secs(1),
+            confirm_pairing(&worker, "role", "session"),
+        )
+        .await
+        .unwrap()
+        .unwrap();
     }
 }

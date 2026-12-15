@@ -259,8 +259,10 @@ qualify the later code.
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
   on `PATH` and uses fixture model responses. `make test-multi-peer-dsh`
   exercises the stock DSH worktree-root wake path with another fixture
-  model. These targets require `jq` and the same PostgreSQL tool selection
-  as the development launcher.
+  model. It also checks that an inactive pairing times out while its
+  mailbox stays available and that the corrected profile wakes the exact
+  pending message. These targets require `jq` and the same PostgreSQL tool
+  selection as the development launcher.
 - `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
   — exact private server-library send/quota/ACK composition control in an owned
   cluster, also registered in the default full PG bank. Its tracked wrapper

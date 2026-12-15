@@ -1205,13 +1205,20 @@ binding. If the competing binding cannot be checked, DSH reports
 launcher observation stays visible.
 
 `process_started` means the worker spawned DSH and wrote the ACP
-initialization request. An `exited` observation includes whether the
-child exited successfully. After the worker stops, its launch observation
-is no longer current. To verify an inbox wake, check the exact native
-turn and its settled receipt. Unprocessed messages stay queued while
-startup fails, and the listener can retry. An explicitly stopped mailbox
-listener stays stopped on connect replay. `rb mailbox listener start --as
-myproject-dsh-main` resumes it. [ACP initialization](https://agentclientprotocol.com/protocol/v1/initialization)
+initialization request. `pairing_ready` means the matching plugin received
+online mailbox activity from its local follower. If the pairing has yet
+to confirm after 20 seconds, the launcher stops its own recovery process
+and reports `failed` with `reason: "pairing_unconfirmed"`. Check that the
+saved profile enables the pairing plugin for the exact role, worktree and
+conversation. When mail is pending and the grant remains active, the
+listener can retry the corrected profile without reenrolling.
+
+An `exited` observation includes whether the child exited successfully.
+After the worker stops, its launch observation is no longer current.
+Check the native turn and its settled receipt to verify an exact inbox
+wake. Unprocessed messages stay queued while startup fails. An explicitly
+stopped mailbox listener stays stopped on connect replay. `rb mailbox
+listener start --as myproject-dsh-main` resumes it. [ACP initialization](https://agentclientprotocol.com/protocol/v1/initialization)
 
 The rebuilt linked check rejected a public overlay, kept the mailbox
 ready, and then installed the exact grant with private permissions. It
@@ -1335,7 +1342,11 @@ The retained restart adds one Codex wake and two Claude Code wakes.
 The DSH target runs stock `dsh` from `PATH` with a fixture model. A saved
 conversation enrolled from the worktree root settles three automatic
 wakes and can return to its original ACP terminal. Its listener remains
-enrolled through the retained restart.
+enrolled through the retained restart. The test starts with a mismatched
+pairing and verifies the bounded failure, the same healthy mailbox
+listener, and the exact queued wake after installing the corrected
+profile. The fixture provider receives its first wake request after
+the correction.
 
 An authenticated local run can also exercise GPT-6 Luna at medium effort and
 DeepSeek Flash through Pi and DSH. The run sends synthetic prompts and messages

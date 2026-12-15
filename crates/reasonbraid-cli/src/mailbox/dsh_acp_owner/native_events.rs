@@ -1,4 +1,4 @@
-//! Receive typed terminal events through a private socket inherited by the DSH owner.
+//! Receive typed events through a private socket inherited by an owned DSH process.
 
 use crate::{state_store::MailboxRecord, CliError};
 use reasonbraid_core::UtcTimestamp;
@@ -14,7 +14,7 @@ pub(in crate::mailbox) const FRAME_BYTES: usize = 1024;
 const RECORD: &str = "dsh-native-interruption";
 const EVENTS_FD: &str = "REASONBRAID_DSH_ACP_EVENTS_FD";
 
-pub(super) fn channel(command: &mut Command) -> io::Result<UnixDatagram> {
+pub(in crate::mailbox) fn channel(command: &mut Command) -> io::Result<UnixDatagram> {
     let (parent, child) = net::UnixDatagram::pair()?;
     parent.set_nonblocking(true)?;
     child.set_nonblocking(true)?;

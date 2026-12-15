@@ -545,12 +545,16 @@ def dsh_session(peer, sender, *, fixture=None):
     recovery_patch = runtime / "recovery.patch.yml"
     pairing = {"role": peer.name, "session": identity, "workspace": ".", "grant": grant_path,
                "managedRecovery": True}
-    recovery_patch.write_text(
-        terminal_patch.read_text(encoding="utf-8")
-        + f'    - id: rb-dsh-host-recovery\n      name: {json.dumps(DSH_PAIRING.as_uri())}\n'
-          f'      config: {json.dumps(pairing)}\n',
-        encoding="utf-8",
-    )
+    recovery_overlay = (terminal_patch.read_text(encoding="utf-8")
+                        + f'    - id: rb-dsh-host-recovery\n      name: {json.dumps(DSH_PAIRING.as_uri())}\n')
+
+    def install_pairing(configuration):
+        replacement = runtime / "recovery-next.patch.yml"
+        replacement.write_text(recovery_overlay + f'      config: {json.dumps(configuration)}\n', encoding="utf-8")
+        replacement.replace(recovery_patch)
+
+    inactive = fixture is not None
+    install_pairing({**pairing, "session": str(uuid4())} if inactive else pairing)
     profile = runtime / "wake-profile.json"
     write_private(profile, {"server": peer.origin, "tenant_id": peer.tenant_id, "role": peer.name,
                             "session": identity, "dsh_home": str(home.relative_to(peer.workspace)),
@@ -564,7 +568,21 @@ def dsh_session(peer, sender, *, fixture=None):
     launcher.write_text(f'#!/bin/sh\nexec {shlex.quote(dsh)} "$@" 2>>{launch_log}\n', encoding="utf-8")
     launcher.chmod(0o700)
 
+    def launch_status():
+        return peer.status().get("dsh_wake", {}).get("launcher", {})
+
     def settlement(message_id):
+        nonlocal inactive
+        if inactive:
+            wait_for(lambda: launch_status().get("reason") == "pairing_unconfirmed",
+                     "the inactive DSH plugin to report a bounded readiness failure", timeout=35)
+            require(peer.ready() == registration and not settled_dsh_receipt(peer.state, message_id),
+                    "The inactive DSH plugin disrupted its listener or settled a wake")
+            no_request_during_recheck(requests)
+            install_pairing(pairing)
+            inactive = False
+        wait_for(lambda: launch_status().get("state") == "pairing_ready",
+                 "the exact DSH pairing to confirm its subscription", timeout=35)
         if fixture is not None:
             provider_request(requests, "wake")
         wait_for(lambda: settled_dsh_receipt(peer.state, message_id), "the exact DSH wake receipt", timeout=40)
@@ -575,6 +593,7 @@ def dsh_session(peer, sender, *, fixture=None):
     with watch_worktree(peer, recovery_env):
         wait_for(lambda: peer.status().get("dsh_wake", {}).get("state") == "configured",
                  "the host to recover the exact DSH wake profile")
+        registration = wait_for(peer.ready, "the DSH listener to become ready")
         yield settlement
         with acp(dsh, peer.home, env, terminal_patch, "dsh-returned") as native:
             native.session = identity

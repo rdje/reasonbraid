@@ -51378,6 +51378,17 @@ silently promoted.
                 tests, including the five previously failing controls.
                 It stopped on two of 2,213 Python tests at `03-python`.
                 See `target/checkpoint/20261215T183931Z-fe3cba72-lbrzlff3/`.
+                After the focused repairs, the complete clean checkpoint
+                passed all ten steps on `30b1fbf6f265b18d90bf1119024d6b49b48c1c49`.
+                Its receipts and schema export are under
+                `target/checkpoint/20261215T195648Z-30b1fbf6-mhu_zg4b/`.
+                The ordinary fast-forward moved origin main from
+                `c5ce888061a41ab130074884cc032071e4b7f61b` through 539
+                source-only commits. The normal pre-push checks passed.
+                Hosted supply-chain run `49657350292` and doctrine run
+                `49657350151` passed. Rust run `49657350249` passed
+                Rust check, book and rollback rehearsal. The remaining
+                PostgreSQL job is `152946267583` in that run.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51426,6 +51437,19 @@ silently promoted.
                   fixture ran both mailbox children and the coordinator.
                   An exact local-instance failure preserved the failed
                   mailbox receipt and stopped before the coordinator.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.4`
+                Status: `done` — verified the pushed revision and published artifacts.
+                Owner: engineering, REASONBRAID-REPAIR-2491 after clean `30b1fbf6`.
+                Acceptance: record the actual fast-forward and full clean
+                  checkpoint. Consume the downloaded rollback, book and
+                  schema artifacts for that exact revision. Resolve the
+                  local schema count difference by checking the writers
+                  and the generated file identities.
+                Result: all 98 files refreshed by `make schemas` matched
+                  the hosted artifact. Three older local files were the
+                  optional channel-9 aliases. Their bytes matched the
+                  corresponding canonical files. The hosted book and
+                  all three rollback paths passed.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -61883,7 +61907,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Restart the full exact-revision checkpoint after the focused repairs, then monitor remote CI. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Consume the exact hosted PostgreSQL and multi-peer job on published `30b1fbf6`. |
+| 1publication-artifacts | `PEER-COLLAB.4.6.2.7.6.8.4` | `done` | Verified the fast-forward, book, rollback receipt and all 98 canonical schemas. |
 | 1publication-probe-commands | `PEER-COLLAB.4.6.2.7.6.8.3` | `done` | Verified both mailbox children in order and the exact local-instance failure receipt. |
 | 1publication-state-snapshot | `PEER-COLLAB.4.6.2.7.6.8.2` | `done` | Verified replacement, disappearance refusal and unread-output recovery. |
 | 1publication-wake-profile | `PEER-COLLAB.4.6.2.7.6.8.1` | `done` | Verified the ready subscription and visible wake profile while identity is held. |
@@ -113254,3 +113279,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The coordinator-failure, required browser, complete-reference and historical checkpoint command controls passed in the same focused run. Python syntax, book links and diff integrity passed.
 - [x] **LOCKSTEP** — Update the mdBook and CI guide for the checkpoint's composed mailbox command. Restart the exact clean publication gate.
 - Commit: REASONBRAID-REPAIR-2490 (leaf PEER-COLLAB.4.6.2.7.6.8.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.4
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2491 | Record publication and verify the hosted artifacts
+- Behavior: The standard fast-forward published `30b1fbf6` after the full clean checkpoint and serial schema export. The hosted release artifacts provide the linked book, exact rollback receipt and 98 canonical JSON schemas.
+- Limits: The hosted PostgreSQL and multi-peer job remains in progress under `.4.6.2.7.6.8`. Shared enrollment remains paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The initial local schema count included three separately generated version-9 aliases with November modification times. Their authored recipes and the actual nine-writer export establish the canonical population. All 98 canonical files were refreshed during the December 15 export. Each optional alias matched its canonical counterpart.
+- [x] **ADDRESSED / FOCUSED CHECK** — The exact clean `30b1fbf6` checkpoint passed all ten receipts and all nine schema writers exited successfully. `git push origin main:main` passed the normal outgoing artifact and dependency hooks. A fresh remote ref read confirmed the full published SHA. The downloaded `reasonbraid-schemas` artifact matched all 98 paths and SHA-256 digests in the local export.
+- [x] **NO REGRESSION** — The downloaded rollback receipt matched both commits and passed restore, server rollback, node rollback and owned worktree cleanup. The downloaded book contained the current instance port options, mailbox checkpoint and state recovery examples with nine linked API indexes. Supply-chain, doctrine, Rust check, rollback and book jobs passed. The PostgreSQL job is still tracked.
+- [x] **LOCKSTEP** — Update the mdBook protocol guidance and CI publication proof. Keep the final hosted PostgreSQL receipt and publication closure in the parent task.
+- Commit: REASONBRAID-REPAIR-2491 (leaf PEER-COLLAB.4.6.2.7.6.8.4).

@@ -59,8 +59,12 @@ produce 98 current and historical contract files, including all three
 channel-9 mailbox contracts in the root node-channel directory. The November 19
 cold regeneration recorded 79 files for that earlier revision. Separate
 recipes can add the three byte-identical version-9 aliases in a local checkout.
-Linux generation and upload remain pending the next coordinated publication.
-Earlier remote runs did not include this step.
+Compare the files written by the current `make schemas` run with the
+hosted bundle. Separately generated aliases can remain in the local
+directories. GitHub published all 98 canonical files for `30b1fbf6`.
+The downloaded artifact matched each file's path and SHA-256 digest.
+[Hosted Rust workflow](https://github.com/rdje/reasonbraid/actions/runs/49657350249)
+
 Before pushing, run `make schemas` on the same clean revision as the complete
 checkpoint, then consume the actual remote export and download as well.
 See `docs/runbooks/git-push-preparation.md` for the audited source-only history

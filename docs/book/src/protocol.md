@@ -186,6 +186,8 @@ with no new field or command added to8. The production9/8 router mounts
 session. Current `write_node_channel_schemas` and `make schemas` include these
 three contracts in the root `node-channel/` publication. The explicit9 recipes
 below remain useful aliases for exporting just this family.
+The hosted schema artifact follows `make schemas`. When comparing it
+with a local checkout, use the canonical files written by that run.
 
 Regenerate this prepared request schema separately:
 

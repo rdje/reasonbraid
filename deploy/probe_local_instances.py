@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify automatic retained instance allocation and independent lifecycle."""
 
+import argparse
 from contextlib import contextmanager, ExitStack
 import fcntl
 import json
@@ -13,7 +14,12 @@ import socket
 import stat
 import subprocess
 from tempfile import mkdtemp
+from threading import Event
 
+from probe_claude_cli_mailbox_wake import ROLE, probe as probe_claude
+from probe_claude_mailbox_wake import (
+    prepare_claude_fixture, provider_fixture as claude_provider, provider_request, run_claude_fixture,
+)
 from probe_multi_peer_mailbox import RB, ROOT, Peer, local_directory, require, send_message, settle_message, wait_for
 from request_local_reload import reload_control, require_private
 
@@ -317,5 +323,76 @@ def exercise():
     print("An outstanding attachment returned a bounded, unconfirmed stop while the sibling stayed available.")
 
 
+def exercise_claude_shutdown():
+    claude = shutil.which("claude")
+    require(claude, "Install Claude Code to run the stock shutdown control")
+    work = Path(mkdtemp(prefix="peer-claude-stop-", dir=local_directory(ROOT, "target")))
+    native = work / "native"
+    native.mkdir(mode=0o700)
+    independent = work / "independent"
+    independent.mkdir(mode=0o700)
+    history = Event()
+    with instance() as primary, instance() as secondary:
+        receiver = Peer(work, ROLE, primary[3])
+        sender = Peer(work, "claude-sender", primary[3])
+        survivor = Peer(work, "sibling-recipient", secondary[3])
+        correspondent = Peer(work, "sibling-sender", secondary[3])
+        survivor.mailbox("listener", "start", "--as", survivor.name)
+        try:
+            registration = wait_for(survivor.ready, "the sibling instance's listener")
+
+            with (claude_provider() as (independent_port, independent_requests, _, _),
+                  run_claude_fixture(*prepare_claude_fixture(claude, independent, independent_port)) as session,
+                  claude_provider(resumed_history=history) as (port, requests, _, _)):
+                session.control("initialize")
+
+                def ordinary_turn(prompt):
+                    session.prompt(prompt)
+                    provider_request(independent_requests, "ordinary")
+                    result = session.wait_frame(lambda item: item.get("type") == "result")
+                    require(result.get("subtype") == "success", "The unrelated native session could not work")
+
+                ordinary_turn("Initial ordinary prompt")
+                independent_process = process_fingerprint(session.process.pid)
+                require(independent_process, "The unrelated session departed before the stop")
+
+                def stop_with_recovery_active(native_pid):
+                    recovery = int(subprocess.check_output(["ps", "-p", str(native_pid), "-o", "ppid="],
+                                                           text=True, timeout=3))
+                    command = subprocess.check_output(["ps", "-p", str(recovery), "-o", "command="],
+                                                      text=True, timeout=3)
+                    require("mailbox listener claude-recover" in command and "--managed-grant" in command,
+                            "Claude Code did not belong to the exact managed recovery wrapper")
+                    processes = {pid: process_fingerprint(pid) for pid in (recovery, native_pid)}
+                    require(all(processes.values()), "Recovery departed before the instance stop")
+                    stop_instance(primary[0])
+                    delivery = send_message(correspondent, survivor, body="Keep this sibling instance active.")
+                    settle_message(survivor, delivery, None)
+                    require(survivor.ready() == registration, "The sibling changed mailbox listeners")
+                    wait_for(lambda: all(process_fingerprint(pid) != started for pid, started in processes.items()),
+                             "the selected instance's recovered Claude process and wrapper to exit", timeout=6)
+                    require(process_fingerprint(session.process.pid) == independent_process,
+                            "Instance shutdown affected an independently started native owner")
+                    ordinary_turn("Ordinary recovery")
+
+                probe_claude(native, claude, RB, port, receiver.origin, receiver.role_id, sender.role_id,
+                             requests, history, lambda: send_message(sender, receiver)[0], "managed",
+                             tenant=receiver.tenant_id, stop_instance=stop_with_recovery_active)
+        finally:
+            survivor.stop()
+    for port, *_ in (primary, secondary):
+        store = ROOT / ".project-data/reasonbraid-local" / str(port)
+        require_private(store, stat.S_ISDIR)
+        shutil.rmtree(store)
+    shutil.rmtree(work)
+    print("The same native Claude session survived mailbox worker replacement and departed with its exact instance.")
+    print("The sibling mailbox and original independently launched Claude process kept working.")
+
+
 if __name__ == "__main__":
-    exercise()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--claude-shutdown", action="store_true", help="exercise stock Claude recovery at instance shutdown")
+    if parser.parse_args().claude_shutdown:
+        exercise_claude_shutdown()
+    else:
+        exercise()

@@ -118,6 +118,7 @@ test-multi-peer:
 
 test-multi-peer-native:
 	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --codex-wake --claude-wake --faults --restart
+	$(PROJECT_RUN) python3 -B deploy/probe_local_instances.py --claude-shutdown
 
 test-multi-peer-live-claude:
 	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --live-claude --faults --restart

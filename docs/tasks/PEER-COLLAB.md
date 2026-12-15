@@ -51391,7 +51391,7 @@ silently promoted.
                 helper groups remain owned by `.4.6.2.7.6.3` and
                 `.4.6.2.7.6.10` before publication.
             - ID: `PEER-COLLAB.4.6.2.7.6.10`
-              Status: `pending` — close the remaining lifetime gaps for processes created on behalf of an automatic instance.
+              Status: `active` — close the remaining lifetime gaps for processes created on behalf of an automatic instance.
               Owner: engineering, after `.4.6.2.7.6.3` and before publication.
               Acceptance: exercise a real managed wake in the selected
                 instance with the native child active at shutdown. Confirm
@@ -51400,8 +51400,8 @@ silently promoted.
                 native sessions keep working. Preserve explicit holds and
                 existing native conversation state.
               - ID: `PEER-COLLAB.4.6.2.7.6.10.1`
-                Status: `pending` — bind detached Claude recovery to its automatic instance.
-                Owner: engineering, after the exact operator stop command.
+                Status: `done` — verified detached Claude recovery under its automatic instance.
+                Owner: engineering, REASONBRAID-REPAIR-2480 after clean `d280f528e`.
                 Reproduction: approve a managed Claude wake. After the
                   listener launches `claude-recover`, it intentionally detaches
                   the recovery process with `kill_on_drop(false)`. Its native
@@ -51412,6 +51412,11 @@ silently promoted.
                 Acceptance: preserve the normal worker-replacement behavior;
                   tear down and verify the same recovery group only when its
                   selected instance stops.
+                Result: the real shutdown initially left the detached
+                  wrapper and native child alive. The corrected managed
+                  wake survived a worker replacement and departed at that
+                  instance's stop. Its sibling delivered fresh mail and an
+                  independent native process completed another turn.
               - ID: `PEER-COLLAB.4.6.2.7.6.10.2`
                 Status: `pending` — qualify in-flight Kimi, DSH and Pi helper departure.
                 Owner: engineering, after `.4.6.2.7.6.10.1`.
@@ -51429,6 +51434,10 @@ silently promoted.
                   remainder of that process.
                 Impact: a listener can reconnect to a managed instance without
                   becoming part of its next shutdown.
+                Also cover the close-versus-attach race. A delayed observer
+                  can still open the old runtime files while the launcher
+                  is cleaning up after its attachment check. Refuse an
+                  attachment when the lifetime is already closed.
                 Acceptance: verify late attachment and stop during reconnection
                   while preserving recovery on a legacy deployment and
                   refusing a relayed or mismatched lifetime.
@@ -61719,7 +61728,9 @@ silently promoted.
 | 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `done` | Verified two concurrent listeners, exact mail, and independent listener stop in one peer worktree. |
 | 1instance-stop-ownership | `PEER-COLLAB.4.6.2.7.6.9` | `done` | The automatic instance drains its direct managed listeners while its sibling stays active. |
 | 1instance-stop-command | `PEER-COLLAB.4.6.2.7.6.3` | `done` | Verified exact local shutdown, sibling continuity and honest unconfirmed stop. |
-| 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `pending` | Close native helper and late listener lifetime gaps before publication. |
+| 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `active` | Close native helper and late listener lifetime gaps before publication. |
+| 1instance-claude-recovery | `PEER-COLLAB.4.6.2.7.6.10.1` | `done` | Verified detached Claude recovery exits with its exact instance. |
+| 1instance-other-harnesses | `PEER-COLLAB.4.6.2.7.6.10.2` | `pending` | Qualify in-flight Kimi, DSH and Pi helpers and preserve independent native owners. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -112938,3 +112949,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same two-instance bank verified the existing reload command and fresh delivery from the sibling's original listener after the selected stop. The original outage bank passed two one-sided interruptions, duplicate hint and lost acknowledgement recovery, and a retained PostgreSQL restart on the original bindings. `bash -n scripts/dev.sh` and `python3 -B scripts/project_env.py cargo fmt --all -- --check` passed.
 - [x] **LOCKSTEP** — Document the selector, confirmed and unconfirmed results, and exact retained restart in the CLI and development chapters. Proceed with detached native wake helper ownership.
 - Commit: REASONBRAID-REPAIR-2479 (leaf PEER-COLLAB.4.6.2.7.6.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.10.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2480 | Retire managed Claude Code recovery with the selected local instance
+- Behavior: The managed Claude recovery wrapper attaches to the exact automatic local instance and starts its native child in a dedicated group. Mailbox worker replacement leaves the recovery and its original conversation active. Instance shutdown closes the recovery's control input, drains its group and keeps the attachment held until departure is confirmed. An independently started Claude session has its own lifecycle.
+- Limits: This qualifies the stock Claude Code lifecycle using fixture model responses. The authenticated Sonnet 5.5 control is separate. Kimi, Pi and DSH in-flight helpers and late attachment remain separately owned in `.4.6.2.7.6.10`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The stock control reproduced both the recovered Claude wrapper and its native child surviving a reported successful stop. A sibling delivered fresh mail after the selected stop. The managed recovery had deliberately detached from the mailbox worker and lacked its own instance attachment.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py --claude-shutdown` passed the two-instance shutdown with an active recovered Claude owner. The maintained `make test-multi-peer-native` repeats this scenario and checks a fresh ordinary turn on the same independent stock Claude process after the stop. The sibling delivered and acknowledged exact mail through its original registration.
+- [x] **NO REGRESSION** — `make test-multi-peer-native` settled seven wake receipts each in the original stock Codex and Claude conversations across repeated mail, two transport outages and a retained PostgreSQL restart. `python3 -B scripts/project_env.py python3 -B deploy/probe_claude_cli_mailbox_wake.py` also passed the ordinary managed recovery, paused grant, worker replacement and native approval hold controls. Workspace Rust formatting, book links and diff checks passed.
+- [x] **LOCKSTEP** — Document the distinction between mailbox replacement and instance shutdown in the CLI and harness chapters. Add the stock shutdown scenario to the maintained native multi-peer suite. Proceed to qualify the other in-flight helpers.
+- Commit: REASONBRAID-REPAIR-2480 (leaf PEER-COLLAB.4.6.2.7.6.10.1).

@@ -343,10 +343,11 @@ can bind the private grant before the first managed owner starts. The
 launcher uses that exact session UUID. Delivery readiness and the native
 owner's admission are reported independently.
 
-A recovered native session has an independent lifetime. In a December 10
-isolated test, the native owner and its activity follower stayed alive after
-the mailbox listener and synthetic provider had stopped. The saved grant
-was inactive when the test processes were found and retired. Use
+A recovered native session can outlast a mailbox worker replacement.
+When it was started by automatic recovery on a local `rb instance start`
+instance, its lifetime still belongs to that instance's launcher. Stopping
+the instance closes the recovered process and its own native process group.
+Independently started sessions have their own process ownership. Use
 `rb mailbox listener status --harness --stream --owner` to see those states
 for the selected saved role.
 
@@ -1354,7 +1355,12 @@ original session settles three automatic wakes for three distinct messages.
 It then settles three more Codex wakes and two more Claude Code wakes
 during stream recovery and the acknowledgement retry. A repeated hint
 for one message produces a single settled wake.
-The retained restart adds one Codex wake and two Claude Code wakes.
+The retained restart adds one Codex wake and two Claude Code wakes. A
+separate scenario in the native target stops one of two automatic local
+instances during a recovered Claude Code session. It checks departure of
+that exact recovery wrapper and its native child after a listener replacement.
+The sibling still delivers mail. The same independently started Claude Code
+process completes an ordinary turn after the stop.
 
 The DSH target runs stock `dsh` from `PATH` with a fixture model. A saved
 conversation enrolled from the worktree root settles three automatic

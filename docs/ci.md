@@ -267,7 +267,10 @@ qualify the later code.
   runtime diagnostics still present and the sibling still serving.
   The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
-  on `PATH` and uses fixture model responses. `make test-multi-peer-dsh`
+  on `PATH` and uses fixture model responses. It verifies an exact detached
+  Claude recovery surviving worker replacement and departing at instance
+  shutdown. The sibling instance and an independent Claude session keep
+  working. `make test-multi-peer-dsh`
   exercises the stock DSH worktree-root wake path with another fixture
   model. It also checks that an inactive pairing times out while its
   mailbox stays available and that the corrected profile wakes the exact

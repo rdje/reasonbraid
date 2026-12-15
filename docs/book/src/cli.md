@@ -3414,7 +3414,11 @@ is gone and its exact admission record confirms ordinary idle. It passes
 initialization to that process and the native mod checks admission before
 starting any mailbox turn.
 The recovered process has its own owner lock and can outlast a listener
-restart. Set `"paused": true` in the same file to pause new recovery.
+restart. For an instance created with `rb instance start`, the recovered
+process also attaches to that instance's launcher. `rb instance stop`
+drains that recovery's native process group before confirming shutdown.
+An independently started Claude Code terminal keeps its own lifetime.
+Set `"paused": true` in the same file to pause new recovery.
 The status reports the grant separately from the mailbox stream and the
 terminal owner. For a configured grant, `claude_wake.admission` is `idle`,
 `working`, `held`, or `null` when the last owner left no confirmed phase.

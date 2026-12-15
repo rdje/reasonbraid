@@ -1,8 +1,48 @@
 //! Native process identity for host-managed terminal sessions.
 
 use serde::{Deserialize, Serialize};
-use std::io;
+use std::{io, time::Duration};
 use uuid::Uuid;
+
+/// A dedicated native process group remains attached until its departure can be verified.
+pub(super) async fn drain_owned_group(
+    child: &mut tokio::process::Child,
+    group: rustix::process::Pid,
+) {
+    use rustix::{
+        io::Errno,
+        process::{kill_process_group, test_kill_process_group, Signal},
+    };
+    use tokio::time::{sleep, Instant};
+
+    let mut departed = || {
+        // Reap the direct child so it does not hold a departing group open.
+        let _ = child.try_wait();
+        test_kill_process_group(group) == Err(Errno::SRCH)
+    };
+    // The caller has closed the control input first. Give the group time to
+    // leave on its own, then escalate only against the group it created.
+    for (signal, duration) in [(None, 1), (Some(Signal::TERM), 2), (Some(Signal::KILL), 3)] {
+        if departed() {
+            return;
+        }
+        if let Some(signal) = signal {
+            let _ = kill_process_group(group, signal);
+        }
+        let deadline = Instant::now() + Duration::from_secs(duration);
+        while Instant::now() < deadline {
+            if departed() {
+                return;
+            }
+            sleep(Duration::from_millis(50)).await;
+        }
+    }
+    // A surviving group must not release its instance attachment. The
+    // launcher has its own deadline and reports an unconfirmed shutdown.
+    while !departed() {
+        sleep(Duration::from_millis(250)).await;
+    }
+}
 
 #[derive(Clone, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]

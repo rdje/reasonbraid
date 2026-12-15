@@ -1,12 +1,15 @@
 //! Exclusive ownership for Claude Code sessions started by this host.
 
 use super::{
+    instance_lifetime::{wait_for_shutdown, InstanceLifetime},
     listener_path, mailbox_role_name, role_mailbox, run_listener_start_when,
-    stop_after_native_exit, terminal_process::ChildIdentity, HostWakeHarness,
-    ListenerNativeSession, ListenerSessionExit, ListenerStartCondition,
+    stop_after_native_exit,
+    terminal_process::{drain_owned_group, ChildIdentity},
+    HostWakeHarness, ListenerNativeSession, ListenerSessionExit, ListenerStartCondition,
 };
 use crate::{state_store, state_store::MailboxRecord, CliError, Config, StateFile};
 use reasonbraid_core::UtcTimestamp;
+use rustix::process::Pid;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -493,6 +496,11 @@ async fn launch(
         Launch::Recovery { managed_grant } => (None, managed_grant),
     };
     let path = listener_path(cfg, &api, &role);
+    let instance = if managed_grant.is_some() {
+        InstanceLifetime::observe(&api, &role).await?
+    } else {
+        None
+    };
     let owner = MailboxRecord::open_with_observers(&path.join(OWNER))?;
     let previous = owner.load()?;
     let existing = decode(previous.as_deref())?;
@@ -585,6 +593,9 @@ async fn launch(
     } else if let Some(rb) = terminal_cli {
         command.env(TERMINAL_ROLE, name).env(TERMINAL_CLI, rb);
     }
+    if instance.is_some() {
+        command.process_group(0);
+    }
     let child = command
         .arg(session_flag)
         .arg(&binding.session_id)
@@ -616,39 +627,56 @@ async fn launch(
             )));
         }
     };
-    // A wrapper that disappears after spawn must leave a durable owner or an
-    // uncertain launch, so a second wrapper cannot start an overlapping process.
-    let identity = child.id().and_then(ChildIdentity::capture).ok_or_else(|| {
-        CliError::state("Could not verify the native Claude Code process owner.".into())
-    })?;
-    binding.process = Process::Running { child: identity };
-    save(&owner, &binding)?;
-    // Keep the stream open without sending a user message. The installed mod
-    // retains responsibility for admission, payloads and native wake receipts.
-    let stream = if recovery {
-        let mut input = child.stdin.take().ok_or_else(|| {
-            CliError::state("Could not open Claude Code's initialization input.".into())
+    let group = instance.as_ref().and_then(|_| {
+        child
+            .id()
+            .and_then(|id| i32::try_from(id).ok())
+            .and_then(Pid::from_raw)
+    });
+    let observed = async {
+        // Persist an exact child or leave an uncertain launch for recovery.
+        let identity = child.id().and_then(ChildIdentity::capture).ok_or_else(|| {
+            CliError::state("Could not verify the native Claude Code process owner.".into())
         })?;
-        input.write_all(INITIALIZE).await.map_err(|error| {
-            CliError::state(format!(
-                "Could not initialize the resumed Claude Code session: {error}"
-            ))
-        })?;
-        Some(input)
-    } else {
-        None
-    };
+        binding.process = Process::Running { child: identity };
+        save(&owner, &binding)?;
+        // Keep the control stream open without sending a user message. The
+        // mod retains responsibility for admission, payloads and receipts.
+        let _stream = if recovery {
+            let mut input = child.stdin.take().ok_or_else(|| {
+                CliError::state("Could not open Claude Code's initialization input.".into())
+            })?;
+            input.write_all(INITIALIZE).await.map_err(|error| {
+                CliError::state(format!(
+                    "Could not initialize the resumed Claude Code session: {error}"
+                ))
+            })?;
+            Some(input)
+        } else {
+            None
+        };
+        tokio::select! {
+            stopped = wait_for_shutdown(instance.as_ref()) => stopped.map(|()| true),
+            exit = child.wait() => exit.map(|_| false).map_err(|error| {
+                CliError::state(format!("Could not observe the Claude Code process exit: {error}"))
+            }),
+        }
+    }
+    .await;
+    if let Some(group) = group {
+        drain_owned_group(&mut child, group).await;
+    }
+    let stopped = observed?;
     let exit = child.wait().await.map_err(|error| {
         CliError::state(format!(
             "Could not observe the Claude Code process exit: {error}"
         ))
     })?;
-    drop(stream);
     binding.process = Process::Exited {
         successful: exit.success(),
     };
     save(&owner, &binding)?;
-    if exit.success() {
+    if exit.success() || stopped {
         Ok(String::new())
     } else {
         Err(CliError::state(format!("Claude Code exited with {exit}.")))

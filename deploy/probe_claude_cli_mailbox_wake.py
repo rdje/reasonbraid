@@ -55,7 +55,7 @@ def no_request_during_recheck(requests):
     raise RuntimeError(f"Unexpected synthetic provider request while held: {actual}")
 
 
-def prepare(work, claude, rb, provider, mailbox, role):
+def prepare(work, claude, rb, provider, mailbox, role, tenant):
     grant_path = work / "workspace" / "wake.json"
     launches = work / "recoveries"
 
@@ -104,7 +104,7 @@ exec {initial} "$@" {options}
     state = workspace / "mailbox"
     state.mkdir(mode=0o700)
     write_private(state / "state.json", {"version": 1, "threads": {}, "principals": {
-        ROLE: {"id": role, "kind": "role", "tenant": f"ten_{uuid4()}"},
+        ROLE: {"id": role, "kind": "role", "tenant": tenant},
     }})
     env.update(PATH=f'{commands}{os.pathsep}{env["PATH"]}',
                REASONBRAID_CLI_STATE=str(state), REASONBRAID_SERVER=mailbox)
@@ -132,8 +132,11 @@ def stop_fixture_owner(pid, debug_path):
     require(not owns_process(), "The exact recovered fixture process did not stop")
 
 
-def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, arrive, mode):
-    workspace, env, grant_path, launches, debug_path = prepare(work, claude, rb, provider, mailbox, role)
+def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, arrive, mode,
+          *, tenant=None, stop_instance=None):
+    workspace, env, grant_path, launches, debug_path = prepare(
+        work, claude, rb, provider, mailbox, role, tenant or f"ten_{uuid4()}",
+    )
     base = [str(rb), "mailbox"]
     profile = Path(env["CLAUDE_CONFIG_DIR"]).relative_to(ROOT)
 
@@ -250,6 +253,12 @@ def probe(work, claude, rb, provider, mailbox, role, sender, requests, history, 
         with listener("restarted-listener"):
             receive(arrive())
             require(len(read_pids(launches)) == 1, "Listener restart created a duplicate native owner")
+            if stop_instance is not None:
+                stop_instance(read_pids(launches)[0])
+                terminal_status = status().get("claude_terminal", {})
+                require(terminal_status.get("session_id") == identity and terminal_status["state"] != "running",
+                        "The selected instance kept the recovered Claude owner alive")
+                return
             stop_fixture_owner(read_pids(launches)[0], debug_path)
             wait_for(lambda: exact_owner("exited") or exact_owner("failed"), "the recovered owner to exit")
             with run_claude_fixture(terminal, workspace, env, identity, stderr_name="approval-terminal.log") as resumed:

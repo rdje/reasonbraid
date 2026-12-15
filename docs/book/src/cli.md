@@ -4411,6 +4411,23 @@ releases. It reports the longest wait for each role in fixture order.
 python3 -B scripts/project_env.py python3 -B deploy/probe_host_coordinator.py --fourteen-peers
 ```
 
+The PostgreSQL CI suite also runs a recurring grant trial with three
+independently enrolled Git worktrees. It records controlled readings for
+a 24 GiB host with an 86% physical cap and 2 GiB of swap in use. Warning
+pressure and a stale reading each hold new grants. With fresh normal
+pressure and 19 GiB in physical use, the smaller peers receive a short
+grant and then recurring longer grants while the older 3 GiB request
+keeps its turn across a dispatcher restart. After the reading falls to
+17 GiB in use, that original request receives its grant. Each peer
+receives one exact notice per request. The trusted launcher runs a real
+local workload, and the dispatcher verifies each of the five departures
+and clears the queue. The trial controls the host readings while
+exercising the real mailbox, PostgreSQL and coordinator.
+
+```bash
+make test-multi-peer-coordinator
+```
+
 The macOS capacity check runs the linked mailbox supervisor and native
 pressure monitor with 14 enrolled loopback mailbox listeners. It starts
 two trusted shared workloads, each with a 96 MiB allocation and a 128 MiB

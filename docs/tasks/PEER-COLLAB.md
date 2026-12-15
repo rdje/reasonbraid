@@ -53034,8 +53034,8 @@ silently promoted.
                   then restore delivery and restart. Check exact receipts,
                   expiry or verified release, and sibling progress.
               - ID: `PEER-COLLAB.7.2.14.10.6.2.3`
-                Status: `pending` — verify fitting requests progress through real-server memory changes.
-                Owner: engineering, after the native mailbox action trial.
+                Status: `done` — verified recurring fitting grants and pressure holds through the real server.
+                Owner: engineering, REASONBRAID-REPAIR-2461 after clean `86920b935`.
                 Acceptance: use independently enrolled peers, the real
                   isolated PostgreSQL server and the recurring dispatcher.
                   Drive repeated fitting requests alongside one that
@@ -53046,6 +53046,17 @@ silently promoted.
                   under the test's release and arrival conditions. Retain
                   the original message and grant identities and expose
                   why the other request is held.
+                Use the recurring dispatcher and trusted launcher with
+                  their existing injected clock and memory observers.
+                  Keep the mailbox API, PostgreSQL, role enrollments and
+                  workload departure real. Hold a larger protected role
+                  across repeated grants to fitting peers, then give that
+                  same older request its grant when measured headroom
+                  permits it.
+                Result: all five grant notices and verified workload
+                  departures settled. The original listeners and request
+                  acknowledgements survived. PostgreSQL CI invokes the
+                  same maintained target.
           - ID: `PEER-COLLAB.7.2.14.10.7`
             Status: `active` — stress the linked mailbox recovery and acknowledgement paths.
             Owner: engineering, after clean `8e7ca704b`.
@@ -61197,7 +61208,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1live-coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.3` | `pending` | Verify recurring fitting requests and measured pressure holds against the real PostgreSQL server. |
+| 1live-coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.3` | `done` | Verified five exact grants and releases across warning, a stale sample and dispatcher restart against PostgreSQL. |
 | 1codex-native-inbox-action | `PEER-COLLAB.7.2.14.10.4.1` | `done` | Verified that the woken authenticated Codex thread reads and acknowledges exact mail through its own tools. |
 | 1dsh-wake-readiness | `PEER-COLLAB.7.2.14.10.7.5` | `done` | Verified a bounded invalid-pairing failure and recovery of the original queued message. |
 | 1live-dsh | `PEER-COLLAB.7.2.14.10.7.4` | `done` | Fixed the worktree-root binding and verified three stock DSH wakes in the four-peer real-server ring. |
@@ -112167,3 +112178,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-native` passed with seven wakes in each original stock session across the existing faults. A fresh `--live-codex` run passed three authenticated wake-only turns with zero tool calls. Private copies of the model login were removed at teardown.
 - [x] **LOCKSTEP** — Document the authenticated native action target in the mdBook and CI guide. Continue at the real-server recurring grant qualification.
 - Commit: REASONBRAID-REPAIR-2460 (leaf PEER-COLLAB.7.2.14.10.4.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.6.2.3
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2461 | Maintain a real-server recurring multi-peer grant trial
+- Behavior: `make test-multi-peer-coordinator` drives five requests through three independent Git enrollments, the real ReasonBraid and PostgreSQL service, the recurring dispatcher and the trusted launcher. The PostgreSQL CI job runs it. Warning pressure and a stale reading leave requests queued. Fresh normal pressure admits the fitting peers repeatedly, and the original protected request receives its grant once it fits.
+- Limits: Controlled memory and clock values model a 24 GiB host and 86% physical cap. The sample carries 2 GiB of swap in use across the whole run. The trusted workloads are local `/usr/bin/true` processes. The local run establishes progress for these arrivals, holds and releases. The new CI job invocation has yet to run on the remote. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous linked dispatcher used a small HTTP fixture for independent mailbox roles. Run against real PostgreSQL and preserve the original mailbox bindings across a recurring dispatcher restart. Inject the clock and memory observers to control holds without increasing physical use on the host. The initial test expected the first CLI send receipt to include a false replay flag. The CLI omits it, and the test now verifies the retry flag and original message ID.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer-coordinator` passed. No grant was issued with warning pressure or a stale sample. Five exact grant notices and trusted workload releases were observed, with one pre-cutoff short grant and repeated longer fitting grants during the same protected wait. The original exclusive request was granted after use fell from 19 to 17 GiB.
+- [x] **NO REGRESSION** — Warning pressure preserved the existing holder. Each admission kept its projected physical use below the 86% cap and retained the same swap evidence. The driver verified all five archived original request bodies and the unchanged listener registrations. The final queue and holders were empty, and the private server and PostgreSQL ports closed.
+- [x] **LOCKSTEP** — Register the maintained target in the PostgreSQL CI job and document its scenario and limits in the mdBook and CI guide. Continue shared request, status and withdrawal qualification.
+- Commit: REASONBRAID-REPAIR-2461 (leaf PEER-COLLAB.7.2.14.10.6.2.3).

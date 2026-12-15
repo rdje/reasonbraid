@@ -11,7 +11,7 @@ Three GitHub Actions workflows fire on every push and pull request:
 | Workflow | Purpose | Local equivalent |
 | --- | --- | --- |
 | `rust` (job `check`) | local pinned compiler, required Chrome, strict format/lint, locked workspace worker build and tests, then source-driven schema exports/upload; database suites skip here and run live in pg-tests | worker build + `make check` + `make schemas` |
-| `rust` (job `pg-tests`) | Python controls, owned PostgreSQL 16 collection and crash/reconnect demonstration, then the separate two-peer mailbox round trip. The pinned browser runs the PostgreSQL-backed console controls. | Python unittest discovery, `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo`, `make test-multi-peer` |
+| `rust` (job `pg-tests`) | Python controls, owned PostgreSQL 16 tests and crash/reconnect demonstration, then multi-peer mailbox and coordinator trials. The pinned browser runs the PostgreSQL-backed console controls. | Python unittest discovery, `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo`, `make test-multi-peer`, `make test-multi-peer-coordinator` |
 | `rust` (job `rollback-rehearsal`, on push only) | the release this push replaced (`github.event.before`) built in a worktree and rehearsed against this one: the restore path always, and rollback by binary for the server and the node whenever that release has the rollback window and nothing was contracted since (`PHASE-8.6.6.5`); the first exact7e64a44f run failed cold-cache setup; exact8695f5b8 now passes all required restore/server/node rehearsals and owned worktree cleanup | `python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]` |
 | `rust` (job `book`) | pinned local mdBook 0.5.4 plus strict workspace library reference and rendered local-file checks; complete linked documentation artifact | `make docs` with the matching installed renderer |
 | `doctrines` | the full doctrine registry; the local pre-commit hook selects its conservative fast schedule | `make gate` |
@@ -263,6 +263,14 @@ qualify the later code.
   mailbox stays available and that the corrected profile wakes the exact
   pending message. These targets require `jq` and the same PostgreSQL tool
   selection as the development launcher.
+- `make test-multi-peer-coordinator` uses three independent saved roles, a
+  private PostgreSQL server, the recurring dispatcher and the trusted
+  workload launcher. The `pg-tests` job runs it alongside the mailbox
+  trial. Controlled clock and memory samples test repeated fitting
+  grants during prolonged queue protection, warning pressure, a stale
+  sample and dispatcher restart. The fixture keeps nonzero swap
+  constant and checks every grant against the physical cap, then verifies
+  its exact notice, original request acknowledgement and workload release.
 - `make test-multi-peer-codex-action` runs the authenticated stock Codex
   mailbox action probe. Its private stdio tool adapter delegates reads and
   acknowledgements to the saved role's checkout CLI. The probe verifies

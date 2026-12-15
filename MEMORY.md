@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2460` — verify native Codex reads and acknowledges exact mail after wake.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.6.2.3` (`pending`).
-- next_action: Check memory before driving recurring coordinator grants through real PostgreSQL and independently enrolled peers. Use controlled host samples to check fitting requests during pressure, existing swap and recovery. Continue the separate Sonnet 5.5 trial when authentication is available. Keep the shared service stopped.
+- latest_commit: `REASONBRAID-REPAIR-2461` — maintain the real-server multi-peer coordinator trial in PostgreSQL CI.
+- active_work_unit: `PEER-COLLAB` → frontier: `.7.2.14.10.4` (`active`).
+- next_action: Check memory before exercising shared request, status and withdrawal through the supported peer harnesses. Continue the separate Sonnet 5.5 trial when authentication is available. Keep the shared service stopped.

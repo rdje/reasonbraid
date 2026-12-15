@@ -2,6 +2,7 @@
 """Verify automatic retained instance allocation and independent lifecycle."""
 
 from contextlib import contextmanager, ExitStack
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -9,10 +10,12 @@ import re
 import shutil
 import signal
 import socket
+import stat
 import subprocess
 from tempfile import mkdtemp
 
 from probe_multi_peer_mailbox import RB, ROOT, Peer, local_directory, require, send_message, settle_message, wait_for
+from request_local_reload import reload_control, require_private
 
 
 def listening(port):
@@ -37,6 +40,37 @@ def verify_listing(instance, listings):
         "tenant_id": onboarding.split("=")[-1],
         "onboarding_url": onboarding,
     }, "The instance list did not show the exact serving tenant and onboarding URL")
+
+
+def stop_instance(port, *, missing=False):
+    result = subprocess.run([RB, "instance", "stop", str(port)], cwd=ROOT, capture_output=True,
+                            text=True, timeout=100)
+    if missing:
+        require(result.returncode != 0 and "No running retained ReasonBraid instance" in result.stderr,
+                "A stop request accepted an unrelated service")
+    else:
+        require(result.returncode == 0 and "ReasonBraid stopped." in result.stdout,
+                f"The stop command did not confirm shutdown. {result.stderr.strip()}")
+
+
+def verify_unconfirmed_stop(instance):
+    port, pg_port, pid, _, _ = instance
+    runtime = reload_control(str(port)).parent
+    attachment = runtime / "mailbox-attachments.lock"
+    require_private(attachment, stat.S_ISREG)
+    launcher = process_fingerprint(pid)
+    require(launcher, "The launcher was absent before the unconfirmed shutdown control")
+    with attachment.open("rb") as lease:
+        fcntl.flock(lease, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        result = subprocess.run([RB, "instance", "stop", str(port)], cwd=ROOT, capture_output=True,
+                                text=True, timeout=40)
+        require(result.returncode != 0 and "could not confirm shutdown" in result.stderr,
+                f"The stop did not report the outstanding attachment. {result.stderr.strip()}")
+        require(attachment.is_file() and not listening(port) and not listening(pg_port),
+                "An unconfirmed stop must retain diagnostics and retire its two ports")
+    wait_for(lambda: process_fingerprint(pid) != launcher, "the unconfirmed launcher to exit")
+    require_private(runtime, stat.S_ISDIR)
+    shutil.rmtree(runtime)
 
 
 def listener_status(peer, alias):
@@ -86,7 +120,7 @@ def receive_on_binding(peer, alias, sender, delivery):
             f"{alias} did not first acknowledge its exact message")
 
 
-def verify_parallel_bindings(first, second, stop_first_instance):
+def verify_parallel_bindings(first, second):
     work = Path(mkdtemp(prefix="peer-instances-", dir=local_directory(ROOT, "target")))
     with ExitStack() as listeners:
         peer = Peer(work, "shared-peer", first[3])
@@ -151,7 +185,12 @@ def verify_parallel_bindings(first, second, stop_first_instance):
         )
         require(all(processes.values()) and "mailbox listener supervise" in supervisor_command,
                 "The first instance did not have an exact managed worker and its supervisor")
-        stop_first_instance()
+        queued = send_message(first_sender, peer, body="Read this after the first instance restarts.")
+        launcher = process_fingerprint(first[2])
+        require(launcher, "The first instance's launcher departed before the stop request")
+        stop_instance(first[0])
+        wait_for(lambda: process_fingerprint(first[2]) != launcher,
+                 "the first instance's launcher to exit")
         surviving = send_message(second_sender, peer, body="The first instance shut down.")
         receive_on_binding(peer, alternate, second_sender, surviving)
         require(ready_registration(peer, alternate) == registrations[alternate],
@@ -162,11 +201,11 @@ def verify_parallel_bindings(first, second, stop_first_instance):
         require(direct.wait(timeout=3) == 0, "The direct mailbox listener did not exit cleanly")
         require(not listener_status(peer, peer.name)["owned"],
                 "An owned listener remained registered after instance shutdown")
-    shutil.rmtree(work)
+    return work, peer, first_sender, queued
 
 
 @contextmanager
-def instance(*, restart=None):
+def instance(*, restart=None, unconfirmed=False):
     environment = dict(os.environ)
     environment.pop("REASONBRAID_LOCAL_HOST_APP", None)
     if restart is None:
@@ -200,12 +239,14 @@ def instance(*, restart=None):
                 "The instance did not bind two separate live ports")
         yield port, pg_port, pid, onboarding[0], log_bytes
     finally:
+        stop_notice = ("ReasonBraid could not confirm departure of its attached mailbox processes."
+                       if unconfirmed else "ReasonBraid stopped.")
         current = subprocess.run(process_query, capture_output=True, text=True)
-        if current.returncode == 0:
+        if current.returncode == 0 and stop_notice not in log_path.read_text():
             require(current.stdout == command_line, "The original supervisor's process ID was reused")
             os.kill(pid, signal.SIGTERM)
         wait_for(lambda: not listening(port) and not listening(pg_port)
-                 and "ReasonBraid stopped." in log_path.read_text(),
+                 and stop_notice in log_path.read_text(),
                  f"the retained instance on {port} to stop", timeout=25)
 
 
@@ -223,8 +264,7 @@ def exercise():
                 "The retained launcher did not identify a confirmed port collision")
 
     with ExitStack() as running:
-        with ExitStack() as first_instance:
-            first = first_instance.enter_context(instance())
+        with instance() as first:
             second = running.enter_context(instance())
             require(len({*first[:2], *second[:2]}) == 4 and first[2] != second[2],
                     "Independent instances shared a port or supervisor")
@@ -235,7 +275,12 @@ def exercise():
             verify_listing(second, listings)
             human = subprocess.check_output([RB, "instance", "list"], cwd=ROOT, text=True, timeout=15)
             require(first[3] in human and second[3] in human, "The text view omitted a peer onboarding link")
-            verify_parallel_bindings(first, second, first_instance.close)
+            reload = subprocess.run(["python3", "-B", "deploy/request_local_reload.py"], cwd=ROOT,
+                                    env=dict(os.environ, REASONBRAID_LOCAL_PORT=str(first[0])),
+                                    capture_output=True, text=True, timeout=65)
+            require(reload.returncode == 0 and "already serving" in reload.stdout,
+                    f"The existing reload request no longer works. {reload.stderr.strip()}")
+            work, peer, sender, queued = verify_parallel_bindings(first, second)
         require(listening(second[0]) and listening(second[1]) and os.getpgid(second[2]) == second[2],
                 "Stopping the first instance affected the second")
         with socket.socket() as other:
@@ -245,11 +290,16 @@ def exercise():
             listings = listed()
             require(first[0] not in listings, "An unrelated listener revived a stopped instance record")
             verify_listing(second, listings)
-        with instance(restart=first[:2]) as recovered:
+            stop_instance(first[0], missing=True)
+            require(listening(first[0]), "A refused stop affected an unrelated listener")
+        with instance(restart=first[:2], unconfirmed=True) as recovered:
             require(recovered[3] == first[3] and "Reused the local database." in recovered[4],
                     "Restart changed the original retained database or tenant")
             require(listening(second[0]) and listening(second[1]), "Restart affected the second instance")
             verify_listing(recovered, listed())
+            receive_on_binding(peer, peer.name, sender, queued)
+            verify_unconfirmed_stop(recovered)
+            verify_listing(second, listed())
     listings = listed()
     require(all(instance[0] not in listings for instance in (first, second)),
             "The live inventory retained a stopped fixture")
@@ -258,11 +308,13 @@ def exercise():
         store = ROOT / ".project-data/reasonbraid-local" / str(port)
         require(store.resolve() == store, "The retired fixture's storage changed")
         shutil.rmtree(store)
+    shutil.rmtree(work)
     print("Two automatic starts used four different ports and two supervisor groups.")
     print("Both onboarding links appeared in the live inventory. An unrelated listener on a stopped port was excluded.")
     print("One peer exchanged exact mail on two independent listeners with the same enrollment name.")
     print("Stopping the first instance retired its direct listener and peer supervisor while the other listener kept delivering.")
-    print("Stopping and reopening the first retained its tenant and left the second instance running.")
+    print("The stop command refused an unrelated listener. The original tenant and queued mail survived restart.")
+    print("An outstanding attachment returned a bounded, unconfirmed stop while the sibling stayed available.")
 
 
 if __name__ == "__main__":

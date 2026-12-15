@@ -122,6 +122,32 @@ during reload. If a retained instance was started by an older launcher
 that did not register its runtime details, restart it with the current
 retained launcher to make it visible.
 
+### Stop one local instance
+
+Use the ReasonBraid port shown by `rb instance list`. For example, if the
+instance shows `http://127.0.0.1:53104`, run this from the same checkout.
+
+```bash
+rb instance stop 53104
+rb instance list
+```
+
+The command asks that port's verified local launcher to stop and waits
+for its teardown result. A successful stop preserves the database and
+removes the instance from the live list. Other instances keep running.
+If the launcher reports an unconfirmed stop, check the service log
+printed at startup or the instance's terminal. A launcher started before
+this command was available needs a retained restart to accept it.
+
+To reopen the same instance, use its original ReasonBraid and PostgreSQL
+ports with the retained launcher. If its PostgreSQL port was `53105`, run
+the following command. The original onboarding link, enrollment and
+queued mail are available from that database.
+
+```bash
+REASONBRAID_LOCAL_PORT=53104 REASONBRAID_LOCAL_PG_PORT=53105 make start-service
+```
+
 ### Start the default retained instance
 
 For a local checkout with prepared binaries, run `make start` from the

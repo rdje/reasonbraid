@@ -1328,9 +1328,13 @@ store. It uses the same enrollment name with a distinct local alias
 for each instance, exchanges exact mail in both directions, and verifies
 that stopping one listener leaves the other delivering mail. The test then
 restarts that listener, starts a foreground listener on another role and
-stops the first instance. It checks departure of the first instance's
-server, database, foreground listener, managed worker and its supervisor.
+uses `rb instance stop` on the first instance. It checks that the first
+instance's server, database, foreground listener, managed worker and
+supervisor have exited.
 The second instance delivers a fresh message with its original registration.
+Reopening the first instance recovers queued mail on the original role.
+The probe also holds a test attachment open during a second stop and checks
+that the command reports the unconfirmed shutdown and retains diagnostics.
 See
 [Connect one peer to more than one instance](cli.md#connect-one-peer-to-more-than-one-instance)
 for the commands.

@@ -604,7 +604,7 @@ fi
 if [ "$RETAIN_DATA" = "1" ]; then
     jq -nc --argjson port "$SERVER_PORT" --argjson pg_port "$PG_PORT" \
         --arg tenant "$TRIAL_TENANT" --arg operator "$OPERATOR" \
-        '{port: $port, pg_port: $pg_port, tenant_id: $tenant, operator_id: $operator}' \
+        '{port: $port, pg_port: $pg_port, tenant_id: $tenant, operator_id: $operator, stop_protocol: 1}' \
         >"$RELOAD_CONTROL/instance.pending"
     mv -f "$RELOAD_CONTROL/instance.pending" "$RELOAD_CONTROL/instance.json"
 fi
@@ -654,8 +654,23 @@ if [ "$RETAIN_DATA" = "1" ]; then
             exit 1
         fi
         if IFS=' ' read -r -t 1 -u 8 action request_id extra &&
-            [ "$action" = "reload" ] && [[ "$request_id" =~ ^[0-9a-f]{32}$ ]] && [ -z "$extra" ]; then
-            reload_server "$request_id"
+            [[ "$request_id" =~ ^[0-9a-f]{32}$ ]] && [ -z "$extra" ]; then
+            case "$action" in
+                reload) reload_server "$request_id" ;;
+                stop)
+                    result="ok"
+                    message="ReasonBraid stopped. Your local data is saved."
+                    if ! teardown; then
+                        result="error"
+                        message="ReasonBraid could not confirm shutdown. Check the instance's service log or terminal."
+                    fi
+                    reply="$STORE/stop-$request_id"
+                    printf '%s\n%s\n' "$result" "$message" >"$reply.pending"
+                    mv -f "$reply.pending" "$reply.reply"
+                    if [ "$result" = "ok" ]; then exit 0; fi
+                    exit 1
+                    ;;
+            esac
         fi
     done
 fi

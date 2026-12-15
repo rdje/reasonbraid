@@ -259,8 +259,12 @@ qualify the later code.
   under the same name on both. From one worktree and state store, it
   verifies two simultaneous subscriptions, exact replies and acknowledgements
   on both, and continued delivery on the second after stopping the first
-  listener and then the first instance. The first instance's direct
-  listener, detached worker and supervisor must all exit.
+  listener and then using `rb instance stop` on the first instance. The
+  first instance's direct listener, detached worker and supervisor must
+  all exit. The command refuses an unrelated service on the retired port.
+  A retained restart recovers an exact queued message on the original role.
+  A deliberately held attachment yields an unconfirmed shutdown with the
+  runtime diagnostics still present and the sibling still serving.
   The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
   on `PATH` and uses fixture model responses. `make test-multi-peer-dsh`

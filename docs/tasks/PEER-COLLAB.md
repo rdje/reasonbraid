@@ -51291,16 +51291,21 @@ silently promoted.
                   when its launcher disappears. Keep PostgreSQL data
                   cleanly restartable and preserve unrelated clusters.
             - ID: `PEER-COLLAB.4.6.2.7.6.3`
-              Status: `pending` — qualify one-step shutdown and explicit restart through the normal entry point.
-              Owner: engineering, implement the public stop after
-                `.4.6.2.7.6.9`, then finish native-helper qualification in
-                `.4.6.2.7.6.10` before publication.
+              Status: `done` — verified the public stop command and exact retained restart.
+              Owner: engineering, REASONBRAID-REPAIR-2479 after clean
+                `4de084d65`, followed by `.4.6.2.7.6.10` before publication.
               Acceptance: request a stop for one entry from `rb instance list`
                 through `rb instance stop`. The exact owning launcher reports
                 confirmed teardown or a bounded failure. Use no manual PID
                 selection. Refuse a stale or unrelated runtime address and
                 preserve a sibling instance. Restart explicitly and read the
                 original enrollment and mail.
+              Result: the selected launcher's private control returned
+                success after teardown, and the launcher and its direct
+                managed listeners departed. The sibling kept delivering.
+                After retained restart, the original role received its queued
+                mail. An unrelated listener was refused. An outstanding
+                attachment returned a bounded error with diagnostics retained.
             - ID: `PEER-COLLAB.4.6.2.7.6.4`
               Status: `done` — verified the director-requested shutdown of the live instance and its assigned RB processes.
               Owner: engineering, after the current checkpoint and PGEN's clean handoff.
@@ -61713,7 +61718,7 @@ silently promoted.
 | 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `done` | Verified two serving tenants and exclusion of a stopped instance with a reused port. |
 | 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `done` | Verified two concurrent listeners, exact mail, and independent listener stop in one peer worktree. |
 | 1instance-stop-ownership | `PEER-COLLAB.4.6.2.7.6.9` | `done` | The automatic instance drains its direct managed listeners while its sibling stays active. |
-| 1instance-stop-command | `PEER-COLLAB.4.6.2.7.6.3` | `pending` | Use the exact local launcher as the public stop entry point. |
+| 1instance-stop-command | `PEER-COLLAB.4.6.2.7.6.3` | `done` | Verified exact local shutdown, sibling continuity and honest unconfirmed stop. |
 | 1instance-native-helpers | `PEER-COLLAB.4.6.2.7.6.10` | `pending` | Close native helper and late listener lifetime gaps before publication. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
@@ -112921,3 +112926,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer` passed both banks. Two one-sided outages, one duplicated arrival and a lost acknowledgement response preserved the original subscription and exact acknowledgement. The original bindings reconnected and caught up after retained server and PostgreSQL restart. The two-instance bank also preserved the second binding during a manual stop of the first listener.
 - [x] **LOCKSTEP** — Document the lifetime and retained reconnect behavior in the CLI and harness chapters and update the maintained test description. Proceed with the native stop entry point.
 - Commit: REASONBRAID-REPAIR-2478 (leaf PEER-COLLAB.4.6.2.7.6.9).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.3
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2479 | Stop one retained local instance through its owning launcher
+- Behavior: `rb instance stop PORT` selects the local ReasonBraid port shown in the live list. It sends a request through the selected launcher's private control. The launcher writes the request's result after teardown. The command reports an unconfirmed stop on failure and keeps the existing database.
+- Limits: The command uses the selected checkout's retained launcher with the current stop protocol. Existing launchers without this protocol need a retained restart. Detached native wake helper retirement and late attachment remain in `.4.6.2.7.6.10`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Automatic instance startup and listing lacked a public stop entry point. The exercised shutdown required discovering and signaling a shell PID. The public command now uses the existing per-launch control channel and checks that its protected instance record matches the selected port.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed. `target/debug/rb instance stop --help` documented the instance selector. The real two-instance bank in `make test-multi-peer` exercised the public stop, exact launcher and peer process departure, a refused stop of an unrelated listener, queued mail read and acknowledgement after retained restart, and a bounded unconfirmed result while an attachment was deliberately held open. The unconfirmed shutdown retained its diagnostics and the other instance still listed and served.
+- [x] **NO REGRESSION** — The same two-instance bank verified the existing reload command and fresh delivery from the sibling's original listener after the selected stop. The original outage bank passed two one-sided interruptions, duplicate hint and lost acknowledgement recovery, and a retained PostgreSQL restart on the original bindings. `bash -n scripts/dev.sh` and `python3 -B scripts/project_env.py cargo fmt --all -- --check` passed.
+- [x] **LOCKSTEP** — Document the selector, confirmed and unconfirmed results, and exact retained restart in the CLI and development chapters. Proceed with detached native wake helper ownership.
+- Commit: REASONBRAID-REPAIR-2479 (leaf PEER-COLLAB.4.6.2.7.6.3).

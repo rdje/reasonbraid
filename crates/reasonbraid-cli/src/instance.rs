@@ -1,6 +1,7 @@
 //! Manage retained instances owned by the local ReasonBraid checkout.
 
 use crate::{state_store::mailbox_workspace_root, CliError};
+use std::num::NonZeroU16;
 use tokio::process::Command;
 
 pub async fn run_instance_start() -> Result<String, CliError> {
@@ -10,6 +11,14 @@ pub async fn run_instance_start() -> Result<String, CliError> {
 pub async fn run_instance_list(json: bool) -> Result<String, CliError> {
     let args: &[&str] = if json { &["--json"] } else { &[] };
     run_instance_helper("deploy/list_local_instances.py", args).await
+}
+
+pub async fn run_instance_stop(port: NonZeroU16) -> Result<String, CliError> {
+    run_instance_helper(
+        "deploy/request_local_reload.py",
+        &["--stop", &port.to_string()],
+    )
+    .await
 }
 
 async fn run_instance_helper(helper: &str, args: &[&str]) -> Result<String, CliError> {

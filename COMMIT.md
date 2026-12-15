@@ -156,8 +156,9 @@ the ordinary fast-forward requirements.
 
 The checkpoint builds the workspace binaries, runs format/strict lint/tests,
 Python controls, the full owned PG/demo collection through the required pinned
-browser, doctrines, dependency/history checks and the complete linked book/API
-reference. A stopped, resumed or dirty run is not a full clean checkpoint pass.
+browser, the credential-free multi-peer mailbox and coordinator banks,
+doctrines, dependency/history checks and the complete linked book/API reference.
+A stopped, resumed or dirty run is not a full clean checkpoint pass.
 The separate serial schema export matches the new Rust CI artifact step; run it
 on the same clean revision and consume its actual result. Generated schemas stay
 ignored and untracked. Actual remote export/upload/download remains required.

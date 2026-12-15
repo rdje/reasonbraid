@@ -53382,6 +53382,33 @@ silently promoted.
                 `pairing_ready` and settled that message in the original
                 conversation. The private channel ignored wrong role,
                 wrong session, incompatible event and oversized frames.
+            - ID: `PEER-COLLAB.7.2.14.10.7.6`
+              Status: `done` — the full local checkpoint includes both credential-free multi-peer suites.
+              Owner: engineering, REASONBRAID-REPAIR-2467 after clean `664633787`.
+              Reproduction: PostgreSQL CI already runs both multi-peer
+                Make targets. The full local checkpoint ends its
+                PostgreSQL block after the owned collection and demo and
+                omits those two cases.
+              Acceptance: run the same mailbox and coordinator targets
+                in the same order after the PostgreSQL demo. Preserve
+                the existing step names and independent receipt and
+                stop-on-failure behavior. Verify both configured
+                commands through the actual Make recipes in the focused
+                checkpoint control. Verify existing source history and
+                resume names remain readable.
+              Result: separate `04a-multi-peer-mailbox` and
+                `04b-multi-peer-coordinator` entries match PostgreSQL CI.
+                The focused checkpoint control retained each exit status.
+                A resumed component run executed both real suites and
+                returned two successful receipts.
+            - ID: `PEER-COLLAB.7.2.14.10.7.7`
+              Status: `pending` — verify the mailbox and coordinator milestone through the full clean local checkpoint.
+              Owner: engineering, after integrating the permanent test banks.
+              Acceptance: verify host headroom, run the canonical
+                checkpoint at the clean committed revision and consume
+                each exact command and outcome. Include the two new
+                multi-peer entries. Diagnose and own any failure. Keep
+                deployment and external peer enrollment suspended.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -61322,6 +61349,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.7` | `pending` | Run the complete clean checkpoint after the focused mailbox and coordinator milestone. |
+| 1local-multi-peer-checkpoint | `PEER-COLLAB.7.2.14.10.7.6` | `done` | Verified both maintained multi-peer targets through the local checkpoint driver. |
 | 1live-grant-notice-recovery | `PEER-COLLAB.7.2.14.10.6.2.4` | `done` | Verified independent progress and exact grant recovery after a committed notice receipt is lost. |
 | 1pi-repeat-wake-prompt | `PEER-COLLAB.7.2.14.10.4.5` | `done` | Verified two native runs of five distinct ordinary wakes and first mailbox actions in each saved Pi session. |
 | 1pi-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.4` | `done` | Verified five native DeepSeek Flash wakes through the shared coordinator contract. |
@@ -112369,3 +112398,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — All three original listener registrations survived the retained PostgreSQL restart. The driver verified that the pending original notice and previously acknowledged sibling notice retained their exact bodies and IDs. Retry confirmed the original grant, all three trusted departures settled, and the queue cleared. The existing five-grant pressure, swap, status and withdrawal scenario also passed.
 - [x] **LOCKSTEP** — Keep the second real-server scenario in the PostgreSQL CI command and document its memory example and recovery boundaries in the mdBook and CI guide. Continue checkpoint integration under the multi-peer test owner.
 - Commit: REASONBRAID-REPAIR-2466 (leaf PEER-COLLAB.7.2.14.10.6.2.4).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.6
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2467 | Run both multi-peer banks in the full local checkpoint
+- Behavior: The local checkpoint runs the same credential-free mailbox and coordinator Make targets as PostgreSQL CI, immediately after the PostgreSQL demo. Each target has its own resumable step name, log and result. The driver stops on either failed step.
+- Limits: The component run executed just the two new real steps and retained its dirty and resumed markers. The complete clean checkpoint remains owned by `PEER-COLLAB.7.2.14.10.7.7`. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The remote PostgreSQL workflow already invoked both maintained targets, while the local checkpoint moved directly from the PostgreSQL demo to doctrines. Add the exact same Make commands and preserve the original eight identifiers and historical source reader.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_run_checkpoint.py` passed all 13 controls. The new controls compared actual workflow commands, exercised both Make recipes, and verified stop-on-failure and independent receipts. The first fault expectation used the child script's status 41. The Make command correctly returned status 2 and preserved the child status in its log; the test now verifies both facts.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py --list` lists both new entries and the original names. A focused execution of the two new real steps returned exit 0 for each against private PostgreSQL, exercising the mailbox fault and restart bank and both recurring coordinator cases.
+- [x] **COMMIT INTEGRITY** — The first normal commit attempt found the built-in self-test still expected eight steps. Its list control now verifies all ten exact names in order. `python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py --self-test` passed all seven controls, and the 13 configured-command tests passed again.
+- [x] **LOCKSTEP** — Update the commit guide, CI guide and mdBook. Schedule the complete clean run separately and continue the authenticated harness work as credentials allow.
+- Commit: REASONBRAID-REPAIR-2467 (leaf PEER-COLLAB.7.2.14.10.7.6).

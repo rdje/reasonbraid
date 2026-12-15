@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the full local checkpoint, one receipt per command (`PHASE-8.6.8.1`).
 
-`docs/ci.md` lists the checkpoint's eight commands and says how to drive them: a
+`docs/ci.md` lists the checkpoint commands and says how to drive them: a
 script that records a receipt per command and STOPS at the first failure, read by
 its receipts, never by a caller's exit status. Until this file every checkpoint
 was driven by a throwaway under `target/`, and one of them was reported
@@ -55,7 +55,7 @@ class Step:
     unset: tuple[str, ...] = ()
 
 
-# The eight commands of `docs/ci.md`, in its order. Binaries are built first so
+# The commands of `docs/ci.md`, in its order. Binaries are built first so
 # the extraction test cannot pass by skipping a missing worker.
 STEPS: tuple[Step, ...] = (
     Step("01-build", ("python3", "-B", "scripts/project_env.py", "cargo", "build",
@@ -67,6 +67,8 @@ STEPS: tuple[Step, ...] = (
     Step("04-pg-demo", ("python3", "-B", "scripts/project_env.py", "python3", "-B",
                        "scripts/ci_browser.py", "--timeout", "5400", "--",
                        "bash", "scripts/run_pg_tests.sh", "--demo")),
+    Step("04a-multi-peer-mailbox", ("make", "test-multi-peer")),
+    Step("04b-multi-peer-coordinator", ("make", "test-multi-peer-coordinator")),
     Step("05-gate", ("make", "gate")),
     Step("06-deny", ("make", "deny")),
     Step("07-secret-scan", ("make", "secret-scan")),
@@ -241,10 +243,15 @@ def self_test() -> int:
         finally:
             del os.environ["RB_SELFTEST_VAR"]
 
-    # (7) the real list is the eight of docs/ci.md, uniquely named, in order.
+    # (7) the configured step names and order match the documented checkpoint.
     names = [step.name for step in STEPS]
-    if len(names) != 8 or len(set(names)) != 8 or names != sorted(names):
-        failures.append(f"the checkpoint is eight uniquely named commands in order: {names}")
+    expected_names = [
+        "01-build", "02-check", "03-python", "04-pg-demo",
+        "04a-multi-peer-mailbox", "04b-multi-peer-coordinator",
+        "05-gate", "06-deny", "07-secret-scan", "08-book",
+    ]
+    if names != expected_names:
+        failures.append(f"the checkpoint steps match the documented order: {names}")
 
     if failures:
         for failure in failures:

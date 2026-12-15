@@ -1022,9 +1022,10 @@ The source census at 6bc76c6 identifies 12 workspace packages and 86 test-enable
 Cargo targets; these are targets, not test functions. All 38 registered server
 suites exist. The three other server integration targets (mtls, publisher and
 reconciler) require no PostgreSQL. The full checkpoint requires workspace checks,
-the owned full PG collection with explicit `--demo`, all Python control
-modules, doctrines, fresh dependency checks, redacted history scanning and the
-complete linked book/API reference.
+the owned full PG collection with explicit `--demo`, the credential-free
+multi-peer mailbox and coordinator banks, all Python control modules, doctrines,
+fresh dependency checks, redacted history scanning and the complete linked
+book/API reference.
 Build workspace binaries before runtime checks so the extraction test cannot pass
 by skipping a missing worker. Browser availability and actual execution must be
 reported; an absent-browser early return is not browser qualification.
@@ -1034,6 +1035,8 @@ python3 -B scripts/project_env.py cargo build --workspace --bins --locked
 env -u DATABASE_URL make check
 python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p 'test_*.py' -v
 python3 -B scripts/project_env.py python3 -B scripts/ci_browser.py --timeout 5400 -- bash scripts/run_pg_tests.sh --demo
+make test-multi-peer
+make test-multi-peer-coordinator
 make gate
 make deny
 make secret-scan
@@ -1061,6 +1064,12 @@ status was the echo's, and the real result — `CHECKPOINT STOPPED at 04-pg-demo
 — was only in the driver's own summary. A command whose last statement is an
 `echo` has thrown its status away. A checkpoint that stopped is a FAILED
 checkpoint, never a partial pass, however many earlier gates were green.
+
+The local checkpoint runs `04a-multi-peer-mailbox` and
+`04b-multi-peer-coordinator` immediately after `04-pg-demo`, using the
+same Make targets as PostgreSQL CI. Each gets its own log and status.
+The targets start private PostgreSQL instances and require no model
+credentials. The authenticated native probes remain separately selectable.
 
 The configured-command controls no longer read a stored JSON snapshot. Shared
 `scripts/checkpoint_original_source.py` resolves DOC0311's full unit-plus-leaf

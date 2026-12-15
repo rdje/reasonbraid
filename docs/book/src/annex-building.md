@@ -1450,7 +1450,7 @@ boundary, and remote results are consumed afterwards.
 
 The October 25 checkpoint repair now requires the pinned browser before the
 full owned PG/demo collection and the complete linked reference at its final
-step. The public eight step identifiers stay unchanged, including `08-book`,
+step. The original public step identifiers retain their names, including `08-book`,
 so saved resume commands and receipts keep their names. The two repaired entries
 are:
 
@@ -1472,9 +1472,12 @@ controls and scope are in
 Ordinary slices run focused checks and commit. The normal push cadence is
 about 500 commits. Before a push, the scheduled checkpoint also runs workspace
 format, strict lint and tests, the full owned PostgreSQL
-collection with explicit `--demo`, Python runner/environment controls, doctrine
-checks, fresh dependency checks, redacted Git-history scanning and the complete
-linked book/API reference.
+collection with explicit `--demo`, the multi-peer mailbox and coordinator
+suites, Python runner/environment controls, doctrine checks, fresh dependency
+checks, redacted Git-history scanning and the complete linked book/API reference.
+The local `04a-multi-peer-mailbox` and `04b-multi-peer-coordinator` steps run
+the same credential-free targets as PostgreSQL CI. Each step retains its own
+checkpoint log and receipt.
 The dependency check runs again in the normal pre-push hook. The December 4
 preview detects fresh notices even though the workspace had passed earlier
 builds and tests. The Rustix, URL and MCP SDK upgrades clear their notices.

@@ -58,6 +58,15 @@ if __name__ == '__main__':
     if kind == 'pg':
         Path('pg.marker').write_text('entered')
         sys.exit(int(os.environ.get('RB_CHECKPOINT_PG_RC', '0')))
+    if kind in ('multi-peer-mailbox', 'multi-peer-coordinator'):
+        if os.environ.get('RB_CHECKPOINT_ENV') != 'ready':
+            sys.exit(98)
+        if kind == 'multi-peer-coordinator':
+            status = int(os.environ.get('RB_CHECKPOINT_COORDINATOR_RC', '0'))
+            if status:
+                print('controlled multi-peer coordinator refusal', flush=True)
+                sys.exit(status)
+        sys.exit(0)
     if kind == 'cargo':
         if argv[:2] != ['xtask', 'docs']:
             sys.exit(96)
@@ -84,7 +93,7 @@ def ci_command(*required):
     candidates = []
     for line in (ROOT / '.github/workflows/rust.yml').read_text().splitlines():
         line = line.strip()
-        if line.startswith(('python3 ', 'cargo ')):
+        if line.startswith(('python3 ', 'cargo ', 'make ')):
             argv = shlex.split(line)
             if all(token in argv for token in required):
                 candidates.append(argv)
@@ -99,9 +108,10 @@ class CheckpointCommands(unittest.TestCase):
         parent.mkdir(parents=True, exist_ok=True)
         self.root = Path(tempfile.mkdtemp(dir=parent, prefix=self._testMethodName + '-'))
         self.success = False
-        scripts, binaries = self.root / 'scripts', self.root / 'bin'
+        scripts, binaries, probes = self.root / 'scripts', self.root / 'bin', self.root / 'deploy'
         scripts.mkdir()
         binaries.mkdir()
+        probes.mkdir()
         (scripts / 'spy.py').write_text(SPY)
         for filename, function in (('project_env.py', 'environment'), ('ci_browser.py', 'browser')):
             (scripts / filename).write_text('import sys\nfrom spy import ' + function + '\n' + function + '(sys.argv[1:])\n')
@@ -111,10 +121,15 @@ class CheckpointCommands(unittest.TestCase):
             path = binaries / name
             path.write_text(program)
             path.chmod(0o700)
+        for filename, kind in (('probe_multi_peer_mailbox.py', 'multi-peer-mailbox'),
+                               ('probe_coordinator_multi_peer.py', 'multi-peer-coordinator')):
+            (probes / filename).write_text(
+                'import runpy, sys\nsys.argv.insert(1, ' + repr(kind) + ')\n'
+                'runpy.run_path("scripts/spy.py", run_name="__main__")\n')
         shutil.copyfile(ROOT / 'Makefile', self.root / 'Makefile')
         self.environment = dict(os.environ)
         for name in ('R3_BROWSER_BIN', 'RB_CHECKPOINT_ENV', 'RB_CHECKPOINT_BROWSER_RC',
-                     'RB_CHECKPOINT_PG_RC', 'RB_CHECKPOINT_DOCS_RC'):
+                     'RB_CHECKPOINT_PG_RC', 'RB_CHECKPOINT_DOCS_RC', 'RB_CHECKPOINT_COORDINATOR_RC'):
             self.environment.pop(name, None)
         self.environment['PATH'] = str(binaries) + os.pathsep + self.environment.get('PATH', os.defpath)
 
@@ -209,11 +224,42 @@ class CheckpointCommands(unittest.TestCase):
 
     def test_step_identifiers_and_other_commands_are_preserved(self):
         before = original.commands(ROOT)
-        self.assertEqual([step.name for step in checkpoint.STEPS], list(before))
-        for step in checkpoint.STEPS:
+        preserved = [step for step in checkpoint.STEPS if step.name in before]
+        self.assertEqual([step.name for step in preserved], list(before))
+        for step in preserved:
             self.assertEqual(list(step.unset), before[step.name]['unset'])
             if step.name not in ('03-python', '04-pg-demo', '08-book'):
                 self.assertEqual(list(step.argv), before[step.name]['argv'])
+        self.success = True
+
+    def test_multi_peer_commands_match_pg_ci_and_run_after_the_demo(self):
+        steps = checkpoint.STEPS
+        start = steps.index(self.step('04-pg-demo'))
+        end = steps.index(self.step('05-gate'))
+        mailbox, coordinator = steps[start + 1:end]
+        self.assertEqual(list(mailbox.argv), ci_command('make', 'test-multi-peer'))
+        self.assertEqual(list(coordinator.argv), ci_command('make', 'test-multi-peer-coordinator'))
+        status, summary, receipts = self.execute(steps[start:end])
+        self.assertEqual(status, 0)
+        self.assertEqual(summary['passed'], ['04-pg-demo', '04a-multi-peer-mailbox', '04b-multi-peer-coordinator'])
+        self.assertEqual([(row['step'], row['rc']) for row in receipts], [(step.name, 0) for step in steps[start:end]])
+        events = [row for row in self.events() if row['kind'].startswith('multi-peer')]
+        self.assertEqual([(row['kind'], row['argv'], row['prepared']) for row in events],
+                         [('multi-peer-mailbox', ['--faults', '--restart'], True),
+                          ('multi-peer-coordinator', ['--notice-restart'], True)])
+        self.success = True
+
+    def test_multi_peer_failure_stops_the_checkpoint_and_records_its_own_receipt(self):
+        mailbox = self.step('04a-multi-peer-mailbox')
+        coordinator = self.step('04b-multi-peer-coordinator')
+        status, summary, receipts = self.execute((mailbox, coordinator, self.later()), RB_CHECKPOINT_COORDINATOR_RC='41')
+        self.assertEqual(status, 1)
+        self.assertEqual(summary['stopped_at'], coordinator.name)
+        self.assertEqual([(row['step'], row['rc']) for row in receipts], [(mailbox.name, 0), (coordinator.name, 2)])
+        self.assertFalse((self.root / 'later.marker').exists())
+        log = (self.run_dir / f'{coordinator.name}.log').read_text()
+        self.assertIn('controlled multi-peer coordinator refusal', log)
+        self.assertIn('Error 41', log)
         self.success = True
 
     def test_python_uses_immediate_runner_with_the_original_discovery_scope(self):
@@ -233,7 +279,7 @@ class OriginalCheckpointSource(unittest.TestCase):
     def test_named_source_and_parser_never_execute_historical_code(self):
         expected = original.literal_commands(self.source)
         self.assertEqual(len(expected), 8)
-        self.assertEqual(list(expected), [step.name for step in checkpoint.STEPS])
+        self.assertEqual(list(expected), [step.name for step in checkpoint.STEPS if step.name in expected])
         self.assertEqual(original.literal_commands(self.source + b'\nraise RuntimeError("must not execute")\n'), expected)
         # Two real subjects reuse DOC0311; the full leaf is part of its identity.
         with self.assertRaisesRegex(ValueError, 'one named checkpoint'):

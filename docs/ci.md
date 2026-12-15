@@ -269,6 +269,10 @@ qualify the later code.
   owned listener processes must exit when the probe suspends the server
   again and runs `rb instance stop`. The command refuses an unrelated
   service on the retired port.
+  A failing direct listener reports its exit code and stderr in the
+  test output. The CLI lifetime controls also hold the identity reply
+  until the verified launcher closes. They require a clean listener
+  stop and continued refusal of an explicit recovery against that launch.
   A retained restart recovers an exact queued message on the original role.
   A deliberately held attachment yields an unconfirmed shutdown with the
   runtime diagnostics still present and the sibling still serving.

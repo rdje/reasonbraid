@@ -214,11 +214,12 @@ def verify_parallel_bindings(first, second):
         require(ready_registration(peer, alternate) == registrations[alternate],
                 "Stopping the first listener changed the second listener")
 
-        with temporarily_suspend_server(first):
+        direct_stderr = work / "direct-mailbox-listener.stderr"
+        with temporarily_suspend_server(first), direct_stderr.open("wb") as diagnostics:
             direct = subprocess.Popen(
                 [RB, "mailbox", "listener", "run", "--as", first_sender.name],
                 cwd=first_sender.workspace, env=first_sender.env,
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=diagnostics,
             )
             listeners.callback(reap_direct_listener, direct)
             peer.mailbox("listener", "start", "--as", peer.name)
@@ -255,7 +256,10 @@ def verify_parallel_bindings(first, second):
         wait_for(lambda: direct.poll() is not None
                  and all(process_fingerprint(pid) != expected for pid, expected in processes.items()),
                  "the stopped instance's direct listener, peer worker, and supervisor to exit", timeout=10)
-        require(direct.wait(timeout=3) == 0, "The direct mailbox listener did not exit cleanly")
+        exit_code = direct.wait(timeout=3)
+        require(exit_code == 0,
+                f"The direct mailbox listener exited with {exit_code}. "
+                f"{direct_stderr.read_text(errors='replace').strip()}")
         require(not listener_status(peer, peer.name)["owned"],
                 "An owned listener remained registered after instance shutdown")
     return work, peer, first_sender, queued

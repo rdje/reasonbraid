@@ -51387,8 +51387,12 @@ silently promoted.
                 source-only commits. The normal pre-push checks passed.
                 Hosted supply-chain run `49657350292` and doctrine run
                 `49657350151` passed. Rust run `49657350249` passed
-                Rust check, book and rollback rehearsal. The remaining
-                PostgreSQL job is `152946267583` in that run.
+                Rust check, book and rollback rehearsal. PostgreSQL job
+                `152946267583` passed the database collection, demo and
+                two-peer reconnect trial. Its local-instance probe found
+                a nonzero direct listener exit, so the coordinator bank
+                did not run. The job did not capture the listener's stderr.
+                The repair and diagnostic coverage are in `.4.6.2.7.6.8.5`.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51450,6 +51454,36 @@ silently promoted.
                   optional channel-9 aliases. Their bytes matched the
                   corresponding canonical files. The hosted book and
                   all three rollback paths passed.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.5`
+                Status: `done` — verify clean listener retirement when the launcher closes during identity discovery.
+                Owner: engineering, REASONBRAID-REPAIR-2492 after clean `5eec0a38b`.
+                Reproduction: run `make test-multi-peer` on the published
+                  `30b1fbf6` with PostgreSQL on Linux. Job `152946267583`
+                  passed the PostgreSQL demo and the two-peer reconnect
+                  trial, then `verify_parallel_bindings` found a nonzero
+                  exit from the direct listener after the second outage.
+                  The fixture discarded that listener's stderr.
+                Impact: hosted instance lifecycle and coordinator coverage
+                  could not complete. An already recovered foreground
+                  listener may have an error exit during confirmed teardown.
+                Diagnosis: a loopback control let the actual direct `rb`
+                  listener become ready while holding its identity response.
+                  Closing the FIFO of that exact launcher before releasing
+                  the identity response returned exit 1 and `The local
+                  ReasonBraid instance has already stopped.` The hosted
+                  stderr is unavailable, so its original error text is
+                  unknown. Six timed variations and the normal instance
+                  probe on macOS all passed before the repair.
+                Acceptance: trace the listener's exact exit, reproduce
+                  the affected transition, and preserve the original
+                  registration, exact mail, stopped process ownership,
+                  queued mail and sibling continuity. Retain the listener's
+                  exit diagnostics. The parent owns the exact clean gate
+                  and Linux verification on the repair.
+                Result: the same synchronized CLI probe returned exit 0
+                  with empty stderr. Both focused Rust lifetime controls,
+                  all 14 checkpoint command controls and both real
+                  `make test-multi-peer` probes passed on macOS.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -61907,7 +61941,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Consume the exact hosted PostgreSQL and multi-peer job on published `30b1fbf6`. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schemas on the repair, then consume hosted Linux CI. |
+| 1publication-direct-shutdown | `PEER-COLLAB.4.6.2.7.6.8.5` | `done` | Verified clean direct listener retirement during delayed identity discovery and retained failure diagnostics. |
 | 1publication-artifacts | `PEER-COLLAB.4.6.2.7.6.8.4` | `done` | Verified the fast-forward, book, rollback receipt and all 98 canonical schemas. |
 | 1publication-probe-commands | `PEER-COLLAB.4.6.2.7.6.8.3` | `done` | Verified both mailbox children in order and the exact local-instance failure receipt. |
 | 1publication-state-snapshot | `PEER-COLLAB.4.6.2.7.6.8.2` | `done` | Verified replacement, disappearance refusal and unread-output recovery. |
@@ -113291,3 +113326,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The downloaded rollback receipt matched both commits and passed restore, server rollback, node rollback and owned worktree cleanup. The downloaded book contained the current instance port options, mailbox checkpoint and state recovery examples with nine linked API indexes. Supply-chain, doctrine, Rust check, rollback and book jobs passed. The PostgreSQL job is still tracked.
 - [x] **LOCKSTEP** — Update the mdBook protocol guidance and CI publication proof. Keep the final hosted PostgreSQL receipt and publication closure in the parent task.
 - Commit: REASONBRAID-REPAIR-2491 (leaf PEER-COLLAB.4.6.2.7.6.8.4).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.5
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2492 | Retire managed listeners after a verified launcher closes during discovery
+- Behavior: A direct or supervised mailbox listener exits cleanly when its identity reply reaches an already closed, verified launcher. The closure admits neither an attachment nor native recovery. An explicit recovery command still reports the stopped instance. The real local-instance probe reports a failed direct listener's exit code and stderr.
+- Limits: The hosted job discarded the original listener's stderr. The exact synchronized failure and repair are verified on macOS. The full clean checkpoint, schema export and corrected hosted Linux result are owned by `.4.6.2.7.6.8`. Shared enrollment remains paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — A private loopback control delayed the identity answer, observed readiness on the actual `rb mailbox listener run` process, closed the matching launcher FIFO, and released the verified reply. The original CLI returned exit 1 and `The local ReasonBraid instance has already stopped.` The normal macOS probe and six identity timing variations passed before the repair. Hosted job `152946267583` observed a nonzero direct listener exit in its second outage after PostgreSQL and reconnect succeeded. Its stderr is unavailable.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j 1 -p reasonbraid-cli --lib mailbox::instance_lifetime::tests` passed both the exact held identity and closed FIFO with an exclusive drain lock. The watcher settled without invoking recovery. Explicit recovery still refused the closed launcher. After `cargo build --locked -j 1 -p reasonbraid-cli --bin rb`, the original synchronized CLI reproduction returned exit 0 with empty stderr.
+- [x] **NO REGRESSION** — `make test-multi-peer` passed both tests with real PostgreSQL and loopback instances. The original late direct and supervised registrations persisted through recovery and retired during the next outage. Exact replies, ACKs, sibling delivery, retained queued mail, port handling and an unconfirmed drain passed. `scripts/check_script_controls.py --run test_run_checkpoint.py` passed all 14 controls.
+- [x] **LOCKSTEP** — Update the CLI book and CI documentation. Advance the parent to the clean publication checkpoint and the unresolved Linux outcome.
+- Commit: REASONBRAID-REPAIR-2492 (leaf PEER-COLLAB.4.6.2.7.6.8.5).

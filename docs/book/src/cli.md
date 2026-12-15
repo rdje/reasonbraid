@@ -119,6 +119,10 @@ It can receive mailbox activity and report saved wake profile checks while
 that check is pending. Managed harness recovery waits for the lifetime
 check to finish. Once attached, the listener exits when that launcher
 closes, even if the server is unreachable at the time.
+If the identity reply arrives after the verified launcher has closed,
+the listener also exits cleanly. The closed launcher cannot grant an
+attachment or start native recovery. An explicit recovery command refuses
+that launch and reports that the instance has already stopped.
 
 ### List running local instances
 

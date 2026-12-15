@@ -1776,11 +1776,9 @@ pub async fn run_managed_listener(
     };
     let (inbox, changes) = tokio::sync::watch::channel(false);
     let (confirmed, mut readiness) = tokio::sync::watch::channel(false);
-    let lifetime = async {
-        let attached = instance.confirm(&api, &role).await?;
+    let lifetime = instance.watch_shutdown(&api, &role, || {
         confirmed.send_replace(true);
-        instance_lifetime::wait_for_shutdown(attached).await
-    };
+    });
     let mut previous_state = ListenerStreamState::Connecting;
     let receive = listen_notices(&api, &role.id, Some(activity), true, output, |event| {
         let state = event.stream_state();

@@ -38,6 +38,7 @@ pub(super) enum InstanceObservation {
     Unconfirmed,
     Independent,
     Attached(InstanceLifetime),
+    Stopped,
 }
 
 impl InstanceObservation {
@@ -86,27 +87,30 @@ impl InstanceObservation {
         {
             return Err(invalid_lease());
         }
-        Ok(
-            InstanceLifetime::open(owner, endpoint.port_or_known_default(), &identity.tenant_id)?
-                .map_or(Self::Independent, Self::Attached),
-        )
+        InstanceLifetime::open(owner, endpoint.port_or_known_default(), &identity.tenant_id)
     }
 
-    pub(super) async fn confirm(
+    pub(super) async fn watch_shutdown(
         &mut self,
         api: &ApiClient,
         role: &PrincipalRef,
-    ) -> Result<Option<&InstanceLifetime>, CliError> {
+        on_running: impl FnOnce(),
+    ) -> Result<(), CliError> {
         while matches!(self, Self::Unconfirmed) {
             *self = Self::discover(api, role).await?;
             if matches!(self, Self::Unconfirmed) {
                 time::sleep(IDENTITY_RETRY).await;
             }
         }
-        match self {
-            Self::Attached(instance) => Ok(Some(instance)),
-            _ => Ok(None),
+        if matches!(self, Self::Stopped) {
+            return Ok(());
         }
+        on_running();
+        wait_for_shutdown(match self {
+            Self::Attached(instance) => Some(instance),
+            _ => None,
+        })
+        .await
     }
 }
 
@@ -131,13 +135,20 @@ impl InstanceLifetime {
         match InstanceObservation::discover(api, role).await? {
             InstanceObservation::Attached(instance) => Ok(Some(instance)),
             InstanceObservation::Independent => Ok(None),
+            InstanceObservation::Stopped => Err(CliError::state(
+                "The local ReasonBraid instance has already stopped.".into(),
+            )),
             InstanceObservation::Unconfirmed => Err(CliError::state(
                 "Could not confirm the local ReasonBraid instance's lifetime. Try again when the server responds.".into(),
             )),
         }
     }
 
-    fn open(owner: PathBuf, port: Option<u16>, tenant: &str) -> Result<Option<Self>, CliError> {
+    fn open(
+        owner: PathBuf,
+        port: Option<u16>,
+        tenant: &str,
+    ) -> Result<InstanceObservation, CliError> {
         let runtime = owner.parent().ok_or_else(invalid_lease)?;
         let target = runtime.parent().ok_or_else(invalid_lease)?;
         let root = target.parent().ok_or_else(invalid_lease)?;
@@ -167,23 +178,23 @@ impl InstanceLifetime {
             serde_json::from_reader(record.take(2048)).map_err(|_| invalid_lease())?;
         if Some(identity.port) != port || identity.tenant_id != tenant {
             // A relay can forward the header at a different origin.
-            return Ok(None);
+            return Ok(InstanceObservation::Independent);
         }
         let attachment = open_private(&runtime.join("mailbox-attachments.lock"), device)?;
         if !attachment.metadata().map_err(lease_error)?.is_file() {
             return Err(invalid_lease());
         }
-        fs::flock(&attachment, FlockOperation::NonBlockingLockShared).map_err(lease_error)?;
         let pipe = open_private(&owner, device)?;
         if !pipe.metadata().map_err(lease_error)?.file_type().is_fifo() {
             return Err(invalid_lease());
         }
+        let locked = fs::flock(&attachment, FlockOperation::NonBlockingLockShared);
+        // The launcher closes the pipe before taking the exclusive drain lock.
         if owner_closed(&pipe)? {
-            return Err(CliError::state(
-                "The local ReasonBraid instance has already stopped.".into(),
-            ));
+            return Ok(InstanceObservation::Stopped);
         }
-        Ok(Some(Self {
+        locked.map_err(lease_error)?;
+        Ok(InstanceObservation::Attached(Self {
             owner: pipe,
             attachment,
             endpoint: owner,
@@ -247,12 +258,13 @@ fn owner_closed(mut pipe: &File) -> Result<bool, CliError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mailbox::listener_tests::Fixture;
+    use crate::mailbox::{listener_tests::Fixture, role_mailbox};
+    use axum::{routing::get, Json, Router};
+    use serde_json::json;
     use std::{fs::OpenOptions, io::Write, os::unix::fs::OpenOptionsExt, process::Command};
+    use tokio::{net::TcpListener, sync::watch};
 
-    #[test]
-    fn closed_launcher_rejects_late_attachments() {
-        let fixture = Fixture::new("http://127.0.0.1:53104".into());
+    fn launcher_fixture(fixture: &Fixture, port: u16, tenant: &str) -> (PathBuf, File) {
         let root = fixture.cfg.state_dir.canonicalize().unwrap();
         let runtime = root.join("target/dev-runtime.abcdef");
         let control = runtime.join("reload");
@@ -270,7 +282,8 @@ mod tests {
         private_file(runtime.join("mailbox-attachments.lock"));
         write!(
             private_file(control.join("instance.json")),
-            r#"{{"port":53104,"tenant_id":"fixture"}}"#
+            "{}",
+            json!({"port": port, "tenant_id": tenant}),
         )
         .unwrap();
         let endpoint = runtime.join("launcher-lifetime");
@@ -280,25 +293,83 @@ mod tests {
             .status()
             .unwrap()
             .success());
-        let launcher = fs::open(&endpoint, OFlags::RDWR | OFlags::NONBLOCK, Mode::empty()).unwrap();
-
-        assert!(
-            InstanceLifetime::open(endpoint.clone(), Some(53105), "fixture")
-                .unwrap()
-                .is_none()
+        let launcher = File::from(
+            fs::open(&endpoint, OFlags::RDWR | OFlags::NONBLOCK, Mode::empty()).unwrap(),
         );
-        let attached = InstanceLifetime::open(endpoint.clone(), Some(53104), "fixture")
-            .unwrap()
-            .unwrap();
+        (endpoint, launcher)
+    }
+
+    #[test]
+    fn closed_launcher_rejects_late_attachments() {
+        let fixture = Fixture::new("http://127.0.0.1:53104".into());
+        let (endpoint, launcher) = launcher_fixture(&fixture, 53104, "fixture");
+        assert!(matches!(
+            InstanceLifetime::open(endpoint.clone(), Some(53105), "fixture").unwrap(),
+            InstanceObservation::Independent,
+        ));
+        let InstanceObservation::Attached(attached) =
+            InstanceLifetime::open(endpoint.clone(), Some(53104), "fixture").unwrap()
+        else {
+            panic!("the live matching launcher should admit an attachment");
+        };
         assert!(!owner_closed(&attached.owner).unwrap());
 
         // The runtime record and its lock are still present after the owner
         // closes the pipe. A stale response cannot grant a new attachment.
         drop(launcher);
         assert!(owner_closed(&attached.owner).unwrap());
-        let error = InstanceLifetime::open(endpoint, Some(53104), "fixture")
-            .err()
-            .unwrap();
+        drop(attached);
+        let draining = File::open(endpoint.with_file_name("mailbox-attachments.lock")).unwrap();
+        fs::flock(&draining, FlockOperation::NonBlockingLockExclusive).unwrap();
+        assert!(matches!(
+            InstanceLifetime::open(endpoint, Some(53104), "fixture").unwrap(),
+            InstanceObservation::Stopped,
+        ));
+    }
+
+    #[tokio::test]
+    async fn identity_reply_after_launcher_close_retires_monitor_without_admitting_recovery() {
+        let http = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = http.local_addr().unwrap();
+        let fixture = Fixture::new(format!("http://{address}"));
+        let (api, role) =
+            role_mailbox(&fixture.cfg, &fixture.state, Some("fixture"), false).unwrap();
+        let tenant = role.tenant.as_deref().unwrap();
+        let (endpoint, launcher) = launcher_fixture(&fixture, address.port(), tenant);
+        let uri = Url::from_file_path(endpoint).unwrap().to_string();
+        let body = json!({"principal_id": role.id, "tenant_id": tenant, "name": "fixture"});
+        let (reply_started, mut started) = watch::channel(false);
+        let (release_reply, release) = watch::channel(false);
+        let app = Router::new().route(
+            "/v1/messages/identity",
+            get(move || {
+                let mut release = release.clone();
+                let (reply_started, uri, body) = (reply_started.clone(), uri.clone(), body.clone());
+                async move {
+                    reply_started.send_replace(true);
+                    release.wait_for(|ready| *ready).await.unwrap();
+                    ([(LEASE_HEADER, uri)], Json(body))
+                }
+            }),
+        );
+        let server = tokio::spawn(async move { axum::serve(http, app).await.unwrap() });
+        let close = async {
+            started.wait_for(|observed| *observed).await.unwrap();
+            drop(launcher);
+            release_reply.send_replace(true);
+        };
+        let mut observation = InstanceObservation::Unconfirmed;
+        let observe = observation.watch_shutdown(&api, &role, || {
+            panic!("a verified stop must not enable managed recovery");
+        });
+        let (stopped, ()) = time::timeout(Duration::from_secs(3), async {
+            tokio::join!(observe, close)
+        })
+        .await
+        .expect("the matched launcher close should settle the listener");
+        stopped.unwrap();
+        let error = InstanceLifetime::observe(&api, &role).await.err().unwrap();
         assert!(error.to_string().contains("already stopped"));
+        server.abort();
     }
 }

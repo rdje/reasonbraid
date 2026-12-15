@@ -52991,8 +52991,8 @@ silently promoted.
                   then restore delivery and restart. Check exact receipts,
                   expiry or verified release, and sibling progress.
           - ID: `PEER-COLLAB.7.2.14.10.7`
-            Status: `pending` — stress the linked mailbox recovery and acknowledgement paths.
-            Owner: engineering, after the current stock DSH grant wake check.
+            Status: `active` — stress the linked mailbox recovery and acknowledgement paths.
+            Owner: engineering, after clean `8e7ca704b`.
             Director request on 2026-12-15: run multiple independent stock
               harness peers in disposable Git repositories and control the
               peers through realistic failures. Create the fixture repos
@@ -53013,6 +53013,75 @@ silently promoted.
               ordinary peer work and recovery through the normal CLI and
               native harness paths. Keep the shared service stopped and
               distinguish actual model turns from fixture model responses.
+            - ID: `PEER-COLLAB.7.2.14.10.7.1`
+              Status: `done` — independently enrolled peers passed exact delivery and repeated native wake against the real loopback server.
+              Owner: engineering, REASONBRAID-REPAIR-2455 after clean `8e7ca704b`.
+              Acceptance: enroll peers in separate disposable Git worktrees
+                through the real loopback server and PostgreSQL. Drive their
+                native sessions through the public harness interface,
+                exchange exact messages, and
+                witness repeated automatic wakes with distinct message and
+                turn identities. Confirm the requested provider and effort
+                settings where the test credentials allow actual model turns.
+                Record fixture-provider coverage explicitly and retire the
+                exact isolated children and database at teardown.
+                Director requirement: include the repeatable multi-peer
+                  cases in the maintained integration suites. Keep real
+                  model runs selectable so ordinary CI can execute the same
+                  message and recovery checks without provider credentials.
+                Fixture findings: the managed Codex scope refused a socket
+                  outside the peer's Git worktree. Move the socket and native
+                  state into that peer's ignored `.mailbox` directory. One
+                  live Luna turn then completed in about 24 seconds and
+                  settled after the 25-second fixture observation expired.
+                  Use a separate bounded observer for live provider turns.
+                  The first three-peer run reached all three Codex and
+                  Claude receipts. Pi had a ready stream and a saved profile
+                  but its host had not reconciled native wake. Use the normal
+                  worktree supervisor and verify the recovered profile before
+                  sending the first eligible Pi message. The supervisor then
+                  reported `installation_pending`. The Pi recovery verifier
+                  rejects a session at the agent directory root because Pi
+                  moves such files on launch. Put it in `sessions/` under the
+                  peer's ignored private agent directory.
+                Native result: one isolated PostgreSQL server, three
+                  temporary Git worktrees, nine exact message IDs read and
+                  acknowledged. The original Codex thread, Claude Code
+                  conversation and Pi session each settled three native
+                  wakes. Codex used authenticated GPT-6 Luna at medium
+                  effort and Pi used authenticated DeepSeek Flash. Claude
+                  Code used a fixture model. Both available local Claude
+                  profiles reported signed out. The authenticated run has a
+                  separate owner in `.7.3`.
+            - ID: `PEER-COLLAB.7.2.14.10.7.2`
+              Status: `pending` — exercise multi-peer messaging under repeat delivery and outages.
+              Owner: engineering, after the interactive peer baseline.
+              Acceptance: interrupt one receiver's stream without disrupting
+                its sibling, queue mail during the interruption, repeat
+                arrival hints and lose one confirmed acknowledgement reply.
+                Verify health and ordinary work throughout, exact-once wake
+                per eligible arrival, and durable recovery through normal
+                commands. Compare with the real service's retained restart.
+            - ID: `PEER-COLLAB.7.2.14.10.7.3`
+              Status: `pending` — qualify authenticated Claude Code native wakes.
+              Owner: engineering, after the fault bank when isolated Claude
+                Code authentication is available.
+              Blocker: the default and isolated Claude Code profiles
+                both reported signed out. Requested an authenticated
+                fixture-only profile from the director.
+              Acceptance: run the existing linked multi-peer suite with
+                stock Claude Code and authenticated Sonnet 5.5 at medium
+                effort. Confirm ordinary work and three exact wakes in the
+                original conversation. Keep credentials outside Git and
+                continue the independent test work while access is pending.
+            - ID: `PEER-COLLAB.7.2.14.10.7.4`
+              Status: `pending` — add the independently enrolled stock DSH peer.
+              Owner: engineering, after the fault bank.
+              Acceptance: link an isolated DSH saved conversation to the
+                same genuine PostgreSQL server and verify three exact
+                mail arrivals and automatic wakes. Use stock DSH with
+                DeepSeek Flash for an authenticated run. Record this
+                separately from the prior fixture coordinator/wake bank.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -60953,7 +61022,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1live-peer-messaging | `PEER-COLLAB.7.2.14.10.7` | `pending` | Exercise independent stock peers against an isolated ReasonBraid server and PostgreSQL. |
+| 1live-peer-faults | `PEER-COLLAB.7.2.14.10.7.2` | `pending` | Exercise repeated stream interruption, replay and lost acknowledgement in the isolated multi-peer suite. |
+| 1live-peer-messaging | `PEER-COLLAB.7.2.14.10.7.1` | `done` | Added two maintained targets and exercised nine exact deliveries and native wakes across three peers on one isolated server. |
 | 1dsh-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.4` | `done` | Verified the original grant and exact DSH wake after the native owner closed. |
 | 1pi-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.3` | `done` | Verified the linked Pi grant, shared owner observation and exact inbox wake. |
 | 1kimi-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.2` | `done` | Verified the Kimi Code grant hold and exact wake after native departure. |
@@ -111845,3 +111915,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The same command with `--retained-wake` exited 0 and verified two ordinary arrivals held and settled by one recovered listener. Both probes stopped their isolated listener, supervisor and owned native processes.
 - [x] **LOCKSTEP** — Add the replay command to the DSH harness chapter and link it from grant delivery. Continue at the director's isolated multi-peer messaging trial.
 - Commit: REASONBRAID-REPAIR-2454 (leaf PEER-COLLAB.7.2.14.10.3.3.4).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2455 | Add maintained multi-peer mailbox integration tests
+- Behavior: The PostgreSQL CI job runs `make test-multi-peer` against the real checkout server and CLI. Each disposable Git worktree has its own saved enrollment. The suite verifies the same receipt on send replay, exact body and message ID on delivery, empty inbox after acknowledgement, and the original healthy listener. `make test-multi-peer-native` adds three automatic wakes each in stock Codex and Claude Code with fixture models. Local opt-in flags can run authenticated Codex and Pi in the same mailbox ring.
+- Limits: Ran on this macOS host. Remote CI has yet to execute the new target. The mixed live run used the local Claude model fixture pending authentication. It used the real Pi model and a saved ordinary-close fixture for recovery. A separate leaf owns an authenticated Claude run, and the DSH and network fault banks are scheduled. Only the isolated service was exercised.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Existing linked wake tests each used a single recipient and a focused mailbox fixture. Add a reusable loopback server and database recipe with separately enrolled worktrees and exact message and wake checks.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer` and `make test-multi-peer-native` both exited 0. The first verified the exact two-way exchange and its idempotent retry. The second settled all six automatic wakes in the original stock sessions and verified managed listener continuity and acknowledgements.
+- [x] **NO REGRESSION** — The same real-server probe with `--live-codex --claude-wake --live-pi` exited 0 with three distinct peers. Its nine round trips settled three wakes in each original native session and acknowledged the nine exact messages. Its teardown confirmed closure of both loopback ports. Codex used GPT-6 Luna at medium effort and Pi used DeepSeek Flash.
+- [x] **LOCKSTEP** — Document the CI and authenticated local commands, the fixture model boundary and isolated cleanup in the mdBook. Continue at the real-server multi-peer failure cases.
+- Commit: REASONBRAID-REPAIR-2455 (leaf PEER-COLLAB.7.2.14.10.7.1).

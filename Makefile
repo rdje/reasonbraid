@@ -7,7 +7,7 @@ SCHEMA_TEST = $(PROJECT_RUN) cargo test --locked -j 1 \
 	--config profile.test.package.reasonbraid-server.codegen-units=2 \
 	--config profile.test.package.reasonbraid-core.codegen-units=2
 
-.PHONY: help gate check fmt clippy test deny secret-scan book docs schemas demo start start-service reload install-cli dev showcase release hooks bootstrap update-scaffold
+.PHONY: help gate check fmt clippy test test-multi-peer test-multi-peer-native deny secret-scan book docs schemas demo start start-service reload install-cli dev showcase release hooks bootstrap update-scaffold
 
 help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
@@ -15,6 +15,8 @@ help:
 	@echo "make fmt             - cargo fmt --all"
 	@echo "make clippy          - cargo clippy --all-targets --all-features -- -D warnings"
 	@echo "make test            - build workers + locked tests with pinned browser"
+	@echo "make test-multi-peer - round-trip mail between separate worktrees on an isolated PostgreSQL server"
+	@echo "make test-multi-peer-native - add stock Codex and Claude Code automatic wakes with fixture models"
 	@echo "make deny            - cargo deny check: advisories/bans/licenses/sources (requires cargo-deny)"
 	@echo "make secret-scan     - gitleaks detect (secret scan; requires gitleaks)"
 	@echo "make book            - build the mdBook (requires mdbook)"
@@ -102,6 +104,13 @@ install-cli:
 # `bash scripts/dev.sh --check` verifies the development loop.
 dev:
 	$(PROJECT_RUN) scripts/dev.sh
+
+# Real loopback server and PostgreSQL, with independent client worktrees.
+test-multi-peer:
+	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py
+
+test-multi-peer-native:
+	$(PROJECT_RUN) python3 -B deploy/probe_multi_peer_mailbox.py --codex-wake --claude-wake
 
 # The local/LAN deployment package (PHASE-1.7.2): the four self-contained
 # binaries (migrations + the console embed at compile time). The LAN runbook

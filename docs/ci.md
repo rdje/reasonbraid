@@ -11,7 +11,7 @@ Three GitHub Actions workflows fire on every push and pull request:
 | Workflow | Purpose | Local equivalent |
 | --- | --- | --- |
 | `rust` (job `check`) | local pinned compiler, required Chrome, strict format/lint, locked workspace worker build and tests, then source-driven schema exports/upload; database suites skip here and run live in pg-tests | worker build + `make check` + `make schemas` |
-| `rust` (job `pg-tests`) | all Python controls, then the full owned PostgreSQL 16 collection and required crash/reconnect demonstration, run through the pinned-browser launcher so the console's browser controls (`console_browser`, which need both) run rather than skip | Python unittest discovery + `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo` |
+| `rust` (job `pg-tests`) | Python controls, owned PostgreSQL 16 collection and crash/reconnect demonstration, then the separate two-peer mailbox round trip. The pinned browser runs the PostgreSQL-backed console controls. | Python unittest discovery, `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo`, `make test-multi-peer` |
 | `rust` (job `rollback-rehearsal`, on push only) | the release this push replaced (`github.event.before`) built in a worktree and rehearsed against this one: the restore path always, and rollback by binary for the server and the node whenever that release has the rollback window and nothing was contracted since (`PHASE-8.6.6.5`); the first exact7e64a44f run failed cold-cache setup; exact8695f5b8 now passes all required restore/server/node rehearsals and owned worktree cleanup | `python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]` |
 | `rust` (job `book`) | pinned local mdBook 0.5.4 plus strict workspace library reference and rendered local-file checks; complete linked documentation artifact | `make docs` with the matching installed renderer |
 | `doctrines` | the full doctrine registry; the local pre-commit hook selects its conservative fast schedule | `make gate` |
@@ -248,6 +248,13 @@ qualify the later code.
   only the stopped owned workspace; failure preserves diagnostic data under
   `target/pg-tests/run-*`. See `docs/book/src/deployment.md` for recovery and
   `--port`/`--demo` examples. Requires PostgreSQL 16; the demo also needs `jq`.
+- `make test-multi-peer` connects the prepared checkout CLI from two disposable
+  Git worktrees to a loopback server and its own PostgreSQL. It checks send
+  replay, exact delivery, acknowledgement, and listener continuity. The
+  `pg-tests` job runs it after preparing the workspace binaries. The separate
+  `make test-multi-peer-native` target also requires stock Codex and Claude Code
+  on `PATH` and uses fixture model responses. Both targets require `jq` and the
+  same PostgreSQL tool selection as the development launcher.
 - `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
   — exact private server-library send/quota/ACK composition control in an owned
   cluster, also registered in the default full PG bank. Its tracked wrapper

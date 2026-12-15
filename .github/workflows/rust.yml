@@ -88,6 +88,7 @@ jobs:
           # database AND the pinned Chrome, and this is the job with the
           # database: without the browser they would skip in both jobs.
           python3 -B scripts/ci_browser.py --timeout 5400 -- bash scripts/run_pg_tests.sh --demo
+          make test-multi-peer
           CHECKS
       - name: Retain mailbox transaction control evidence
         if: always()

@@ -1292,6 +1292,40 @@ The fixture uses loopback mail and synthetic model responses.
 python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --coordinator-wake
 ```
 
+## Verify mail between independent peers
+
+Run the integration suite from the checkout. It starts a private
+ReasonBraid server and PostgreSQL on loopback and enrolls test peers in
+separate temporary Git worktrees. It checks that a repeated send returns
+the original message ID, the recipient reads the exact body, and
+acknowledgement empties the inbox while the listener stays healthy.
+
+```bash
+python3 -B scripts/project_env.py cargo build --workspace --bins --locked
+make test-multi-peer
+make test-multi-peer-native
+```
+
+Both targets need PostgreSQL 16 and `jq`. On Linux, set
+`PG_BIN="$(pg_config --bindir)"` in the environment. The first target runs in
+the PostgreSQL CI job. The native target uses stock Codex and Claude Code
+from `PATH` with local fixture model responses. It checks that each
+original session settles three automatic wakes for three distinct messages.
+
+An authenticated local run can also exercise GPT-6 Luna at medium effort and
+DeepSeek Flash through Pi. The run sends synthetic prompts and messages
+using the local Codex login and `DEEPSEEK_API_KEY`. With
+`--claude-wake`, Claude Code continues to use a local model fixture.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py \
+  --live-codex --claude-wake --live-pi
+```
+
+The test cleans up its own listeners, server and database and leaves
+diagnostic files under `target/`. All mail uses the isolated enrollment
+created for that run.
+
 ## Choosing subscriptions
 
 ### Planned event, hook and command coverage

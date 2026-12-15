@@ -22,9 +22,9 @@ Requires CPython 3.11+ and headers, a C compiler, pinned Rust and curl; mdBook b
 ```bash
 git config core.hooksPath .githooks
 make check    # fmt, lint, browser tests
+make test-multi-peer  # dedicated PostgreSQL and separate mailbox peers
 make gate     # doctrine enforcer
-make book     # mdBook (requires mdbook)
-make docs     # mdBook with the complete linked Rust API reference
+make book     # mdBook (make docs includes the Rust API reference)
 make start    # foreground launch (make start-service runs independently)
 make reload   # apply a prepared server build (make install-cli puts rb on PATH)
 ```

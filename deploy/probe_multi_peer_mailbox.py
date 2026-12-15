@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""Exercise independent mailbox peers against a private ReasonBraid instance."""
+
+import argparse
+from contextlib import ExitStack, contextmanager
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import signal
+import socket
+import subprocess
+from tempfile import mkdtemp
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from probe_claude_cli_mailbox_wake import MOD, no_request_during_recheck, write_private
+from probe_claude_mailbox_wake import (
+    prepare_claude_fixture,
+    provider_fixture as claude_provider,
+    provider_request,
+    run_claude_fixture,
+)
+from probe_codex_mailbox_wake import (
+    ROOT,
+    WAKE,
+    app_server,
+    isolate_codex,
+    local_directory,
+    provider_fixture,
+    provider_posts,
+    require,
+    timestamp,
+)
+from probe_codex_terminal_lifecycle import seed
+from probe_mailbox_host_supervisor import fixture_worktree, local_supervisor
+from probe_pi_listener_exit import wait_for
+from probe_wake_receipts import codex_settled_messages, settled_wake_receipt
+
+
+RB = ROOT / "target/debug/rb"
+
+
+def open_ports():
+    with socket.socket() as server, socket.socket() as postgres:
+        for endpoint in (server, postgres):
+            endpoint.bind(("127.0.0.1", 0))
+        return server.getsockname()[1], postgres.getsockname()[1]
+
+
+@contextmanager
+def local_service(work):
+    port, pg_port = open_ports()
+    origin = f"http://127.0.0.1:{port}"
+    storage = ROOT / ".project-data/reasonbraid-local" / str(port)
+    require(not storage.exists(), "The selected port already has a retained ReasonBraid instance")
+    log_path = work / "server-launch.log"
+    env = {**os.environ, "NO_PROXY": "localhost,127.0.0.1"}
+    env.pop("REASONBRAID_LOCAL_HOST_APP", None)
+    env.pop("REASONBRAID_LOCAL_SERVICE_START", None)
+    command = ["bash", "scripts/dev.sh", "--prebuilt", "--retain-data", "--port", str(port),
+               "--pg-port", str(pg_port)]
+    started = False
+    with log_path.open("wb") as log:
+        child = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            def onboarding():
+                require(child.poll() is None, f"The isolated service stopped. See {log_path.relative_to(ROOT)}")
+                return next((line for line in log_path.read_text().splitlines()
+                             if line.startswith(f"{origin}/onboarding?tenant_id=ten_")), None)
+
+            link = wait_for(onboarding, "the isolated server's onboarding link", timeout=30)
+            started = True
+            yield link
+        finally:
+            if child.poll() is None:
+                child.send_signal(signal.SIGTERM)
+                require(child.wait(timeout=25) == 143,
+                        f"The isolated service did not shut down cleanly. See {log_path.relative_to(ROOT)}")
+            for stopped_port in (port, pg_port):
+                with socket.socket() as probe:
+                    probe.settimeout(1)
+                    require(probe.connect_ex(("127.0.0.1", stopped_port)) != 0,
+                            "An isolated server port stayed open after shutdown")
+            if started:
+                require(storage.is_dir() and not storage.is_symlink(), "The isolated data directory changed")
+                shutil.rmtree(storage)
+
+
+class Peer:
+    def __init__(self, work, name, onboarding):
+        self.name = name
+        self.origin = onboarding.partition("/onboarding?")[0]
+        self.home = work / name
+        self.home.mkdir(mode=0o700)
+        self.workspace = self.home / "workspace"
+        private = fixture_worktree(self.workspace)
+        self.state = private / "cli"
+        self.env = {**os.environ, "REASONBRAID_CLI_STATE": str(self.state.relative_to(self.workspace)),
+                    "NO_PROXY": "localhost,127.0.0.1"}
+        self.env.pop("REASONBRAID_SERVER", None)
+        self.mailbox("connect", onboarding, "--enroll", name, "--save-only")
+        principal = json.loads((self.state / "state.json").read_text())["principals"][name]
+        self.role_id = principal["id"]
+        self.tenant_id = principal["tenant"]
+
+    def mailbox(self, *args, payload=None):
+        result = subprocess.run([RB, "mailbox", *args], cwd=self.workspace, env=self.env,
+                                input=payload, capture_output=True, text=True, timeout=15)
+        require(result.returncode == 0, f"{self.name} mailbox {args[0]} failed: {result.stderr.strip()}")
+        return result.stdout
+
+    def status(self):
+        return json.loads(self.mailbox("listener", "status", "--as", self.name, "--stream", "--owner", "--harness"))
+
+    def ready(self):
+        status = self.status()
+        if status["stream"] == "ready" and status["owned"] and status["managed"]:
+            return status["owner"]["worker"]["registration"]
+        return None
+
+    def stop(self):
+        self.mailbox("listener", "stop", "--as", self.name)
+        wait_for(lambda: not self.status()["owned"], f"the {self.name} fixture listener to stop")
+
+
+def exchange_message(sender, recipient, *, before_read=None):
+    body = f"Synthetic round trip from {sender.name} to {recipient.name} for {uuid4().hex}."
+    key = f"peer-trial-{uuid4().hex}"
+    options = ("send", recipient.name, body, "--as", sender.name, "--enrollment-name",
+               "--kind", "question", "--idempotency-key", key, "--json")
+    original = json.loads(sender.mailbox(*options))
+    replay = json.loads(sender.mailbox(*options))
+    message_id = original["message_id"]
+    require(replay["message_id"] == message_id and replay["replayed"], "Retry changed the original send receipt")
+    if before_read is not None:
+        before_read(message_id)
+    messages = json.loads(recipient.mailbox("wait", "--as", recipient.name, "--until-mail", "--json"))["messages"]
+    require([(item["message_id"], item["body"]) for item in messages] == [(message_id, body)],
+            "The recipient did not read the single exact message")
+    recipient.mailbox("ack", message_id, "--as", recipient.name)
+    remaining = json.loads(recipient.mailbox("inbox", "--as", recipient.name, "--json"))["messages"]
+    require(not remaining, "The acknowledged message remained queued")
+
+
+@contextmanager
+def codex_session(peer, sender, *, live):
+    codex = shutil.which("codex")
+    require(codex, "Install Codex to run the stock native wake fixture")
+    expected = set()
+    with ExitStack() as contexts:
+        cwd = peer.home
+        native_work = peer.state.parent / "native"
+        native_work.mkdir(mode=0o700)
+        native = native_work / "codex"
+        requests = None
+        if live:
+            native.mkdir(mode=0o700)
+            temporary = native_work / "temporary"
+            temporary.mkdir(mode=0o700)
+            auth = native / "auth.json"
+            contexts.callback(auth.unlink, missing_ok=True)
+            shutil.copyfile(Path.home() / ".codex/auth.json", auth)
+            auth.chmod(0o600)
+            (native / "config.toml").write_text(
+                'model = "gpt-6-luna"\nmodel_reasoning_effort = "medium"\n'
+                'approval_policy = "never"\nsandbox_mode = "read-only"\nweb_search = "disabled"\n'
+                'cli_auth_credentials_store = "file"\ncheck_for_update_on_startup = false\n'
+                'project_doc_max_bytes = 0\n[analytics]\nenabled = false\n'
+                '[feedback]\nenabled = false\n[features]\nhooks = false\napps = false\nplugins = false\n'
+                'shell_snapshot = false\n', encoding="utf-8",
+            )
+            model_env = {"PATH": f"{RB.parent}{os.pathsep}{os.defpath}", "CODEX_HOME": str(native),
+                         "TMPDIR": str(temporary), "NO_PROXY": "localhost,127.0.0.1",
+                         "REASONBRAID_CLI_STATE": peer.env["REASONBRAID_CLI_STATE"]}
+        else:
+            port, requests = contexts.enter_context(provider_fixture())
+            model_env = isolate_codex(native_work, port)
+        endpoint = peer.state.parent / "s"
+        with app_server(codex, model_env, cwd, endpoint, "codex-daemon"):
+            thread = seed(codex, peer.workspace, endpoint, model_env)
+            profile = {
+                "pairing": {"role_id": peer.role_id, "thread_id": thread,
+                            "workspace": str(peer.workspace), "socket": str(endpoint)},
+                "senders": [sender.role_id], "kinds": ["question"],
+                "since": timestamp(-60), "expires_at": timestamp(300),
+            }
+            peer.env["CODEX_HOME"] = str(native)
+            peer.mailbox("wake", "codex-configure", "--as", peer.name, payload=json.dumps(profile))
+
+            def settlement(message_id):
+                expected.add(message_id)
+
+                def complete():
+                    if not any(peer.state.glob("listeners/*/wake-receipts/*/settled-index/state.json")):
+                        return False
+                    return codex_settled_messages(peer.state, thread) == expected
+
+                wait_for(complete, "the exact Codex wake receipt", timeout=90 if live else 25)
+
+            yield settlement
+            if requests is not None:
+                posts = provider_posts(requests, expected_count=1 + len(expected))
+                require(all(WAKE in row["body"] for row in posts[1:]), "A native Codex wake used a different prompt")
+
+
+@contextmanager
+def claude_session(peer, sender):
+    claude = shutil.which("claude")
+    require(claude, "Install Claude Code to run the stock native wake fixture")
+    runtime = peer.state.parent / "native"
+    runtime.mkdir(mode=0o700)
+    grant = runtime / "wake.json"
+
+    def configure(plugin, _workspace, _session, _env, settings):
+        for module in ("register.js", "wake.js"):
+            shutil.copyfile(MOD / "hooks" / module, plugin / "hooks" / module)
+        manifest = json.loads((MOD / ".claude-plugin/plugin.json").read_text())
+        manifest["userConfig"]["wakeGrant"]["default"] = str(grant.relative_to(peer.workspace))
+        (plugin / ".claude-plugin/plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
+        settings["sandbox"] = {"enabled": True, "network": {"strictAllowlist": True,
+                                                              "allowedDomains": [urlsplit(peer.origin).netloc]}}
+
+    with claude_provider() as (port, requests, _, _):
+        command, _, env, _ = prepare_claude_fixture(claude, runtime, port, configure)
+        command[command.index("--model") + 1] = "claude-sonnet-5-5"
+        command.extend(("--effort", "medium"))
+        flag = command.index("--session-id")
+        options = shlex.join(command[flag + 2:])
+        wrappers = runtime / "bin"
+        wrappers.mkdir(mode=0o700)
+        wrapper = wrappers / "claude"
+        wrapper.write_text(f'''#!/bin/sh
+attempt=0
+while [ ! -r {shlex.quote(str(grant))} ]; do
+    [ "$attempt" -lt 100 ] || exit 1
+    attempt=$((attempt + 1))
+    sleep 0.05
+done
+exec {shlex.join(command[:flag])} "$@" {options}
+''', encoding="utf-8")
+        wrapper.chmod(0o700)
+        client = wrappers / "rb"
+        client.write_text(f'#!/bin/sh\nunset NO_PROXY no_proxy\nexec {shlex.quote(str(RB))} "$@"\n', encoding="utf-8")
+        client.chmod(0o700)
+        env.update(PATH=f"{wrappers}{os.pathsep}{RB.parent}{os.pathsep}{env['PATH']}",
+                   REASONBRAID_CLI_STATE=peer.env["REASONBRAID_CLI_STATE"],
+                   CLAUDE_CODE_DISABLE_TERMINAL_TITLE="1")
+        configured = Path(env["CLAUDE_CONFIG_DIR"]).relative_to(peer.workspace)
+        terminal = [RB, "mailbox", "listener", "claude-terminal", "--as", peer.name,
+                    "--config-dir", str(configured)]
+        with run_claude_fixture(terminal, peer.workspace, env, None) as session:
+            owner = wait_for(lambda: peer.status().get("claude_terminal"), "the exact Claude session owner")
+            identity = owner["session_id"]
+            session.identity = identity
+            write_private(grant, {"role": peer.name, "session": identity, "senders": [sender.role_id],
+                                  "kinds": ["question"], "since": timestamp(-60), "expiresAt": timestamp(300)})
+            session.control("initialize")
+            session.prompt("Initial ordinary prompt")
+            provider_request(requests, "ordinary")
+            result = session.wait_frame(lambda item: item.get("type") == "result")
+            require(result.get("subtype") == "success", "The ordinary Claude turn did not complete")
+            report = peer.status()
+            binding = report["owner"]["binding"]
+            scope = sha256(json.dumps(["claude", identity], separators=(",", ":")).encode()).hexdigest()
+            receipts = peer.state / "listeners" / binding / "wake-receipts" / scope
+
+            def settlement(message_id):
+                provider_request(requests, "wake")
+
+                def complete():
+                    record = receipts / "state.json"
+                    return record.is_file() and settled_wake_receipt(receipts, json.loads(record.read_text()), message_id)
+
+                wait_for(complete, "the exact Claude Code wake receipt")
+                require(peer.status()["claude_terminal"]["session_id"] == identity,
+                        "Claude Code replaced the original session during wake")
+                no_request_during_recheck(requests)
+
+            yield settlement
+        require(session.process.returncode == 0, "The Claude Code fixture did not stop cleanly")
+
+
+def configure_live_pi(peer, sender):
+    pi = shutil.which("pi")
+    require(pi and os.environ.get("DEEPSEEK_API_KEY"), "The live Pi test requires stock Pi and DeepSeek credentials")
+    private = peer.state.parent
+    agent = private / "pi"
+    agent.mkdir(mode=0o700)
+    sessions = agent / "sessions"
+    sessions.mkdir(mode=0o700)
+    identity = str(uuid4())
+    session = sessions / "ordinary.jsonl"
+    session.write_text(json.dumps({"type": "session", "version": 3, "id": identity,
+                                   "cwd": str(peer.workspace), "timestamp": timestamp()}) + "\n", encoding="utf-8")
+    write_private(agent / "settings.json", {"defaultProvider": "deepseek", "defaultModel": "deepseek-flash",
+                                           "defaultProjectTrust": "always"})
+    peer.env.update(PI_CODING_AGENT_DIR=str(agent), BUN_INSTALL_CACHE_DIR=str(private / "bun"))
+    result = subprocess.run([pi, "--provider", "deepseek", "--model", "deepseek-flash", "--approve", "--no-tools",
+                             "--no-extensions", "--session", str(session), "--print",
+                             "Reply with exactly MAILBOX_FIXTURE_READY. This is synthetic test data."],
+                            cwd=peer.workspace, env=peer.env, capture_output=True, text=True, timeout=35)
+    require(result.returncode == 0 and result.stdout.strip() == "MAILBOX_FIXTURE_READY",
+            "The DeepSeek Flash baseline did not finish in stock Pi")
+    history = [json.loads(line) for line in session.read_text().splitlines()]
+    # Start from the same retained ordinary close as the stock Pi recovery probe.
+    closure = {"type": "custom", "customType": "reasonbraid-mailbox-session-phase", "id": uuid4().hex[:8],
+               "parentId": history[-1]["id"], "timestamp": timestamp(),
+               "data": {"version": 1, "session": identity, "phase": "closed_idle", "ownerLease": True}}
+    with session.open("a", encoding="utf-8") as output:
+        print(json.dumps(closure, separators=(",", ":")), file=output)
+    extensions = peer.workspace / ".pi/extensions"
+    extensions.mkdir(parents=True, mode=0o700)
+    follower = ROOT / "crates/reasonbraid-cli/integrations/pi/mailbox.mjs"
+    (extensions / "reasonbraid-mailbox.js").write_text(
+        f"import mailbox from {json.dumps(str(follower))};\n"
+        f"export default pi => mailbox(pi, {{ role: {json.dumps(peer.name)}, follow: true }});\n",
+        encoding="utf-8",
+    )
+    profile = private / "pi-wake.json"
+    write_private(profile, {"server": peer.origin, "tenant_id": peer.tenant_id, "role": peer.name,
+                            "grant": {"session": identity, "senders": [sender.role_id], "kinds": ["question"],
+                                      "since": timestamp(-60), "expiresAt": timestamp(300)},
+                            "recovery": {"agent_directory": str(agent.relative_to(peer.workspace)),
+                                         "session_file": str(session.relative_to(peer.workspace))}})
+    peer.mailbox("listener", "save-wake-profile", "--as", peer.name, "--harness", "pi",
+                 "--profile", str(profile.relative_to(peer.workspace)))
+    scope = sha256(json.dumps(["pi", identity], separators=(",", ":")).encode()).hexdigest()
+
+    def settlement(message_id):
+        binding = peer.status()["owner"]["binding"]
+        receipts = peer.state / "listeners" / binding / "wake-receipts" / scope
+
+        def complete():
+            native = peer.status().get("pi_wake", {})
+            launch = native.get("launcher", {})
+            record = receipts / "state.json"
+            return (launch.get("successful") is True and native.get("retained_phase") == "closed_idle"
+                    and record.is_file() and settled_wake_receipt(receipts, json.loads(record.read_text()), message_id))
+
+        wait_for(complete, "the exact live Pi wake to settle and close", timeout=40)
+
+    return settlement
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--codex-wake", action="store_true", help="exercise repeated stock Codex wakes with a fixture model")
+    mode.add_argument("--live-codex", action="store_true", help="exercise repeated wakes with GPT-6 Luna at medium effort")
+    parser.add_argument("--claude-wake", action="store_true", help="exercise repeated stock Claude wakes with a fixture model")
+    parser.add_argument("--live-pi", action="store_true", help="exercise live wakes with stock Pi and DeepSeek Flash")
+    args = parser.parse_args()
+    os.umask(0o077)
+    require(all(os.access(binary, os.X_OK) for binary in (RB, RB.with_name("rb-server"))),
+            "Prepare the checkout rb and rb-server before running this probe")
+    work = Path(mkdtemp(prefix="mp-", dir=local_directory(ROOT, "target")))
+    print(f"Isolated peer trial: {work.relative_to(ROOT)}", flush=True)
+    with local_service(work) as onboarding, ExitStack() as sessions, ExitStack() as listeners:
+        peers = [Peer(work, name, onboarding) for name in ("trial-codex", "trial-claude")]
+        first, second = peers
+        pi = None
+        if args.live_pi:
+            pi = Peer(work, "trial-pi", onboarding)
+            peers.append(pi)
+            pi_wake = configure_live_pi(pi, second)
+            host_env = {**pi.env, "PATH": f"{RB.parent}{os.pathsep}{pi.env['PATH']}"}
+            command = ["python3", "-B", str(ROOT / "deploy/supervise_mailboxes.py"),
+                       "--worktree", "--saved-state-dir", str(pi.state.relative_to(pi.workspace))]
+            sessions.enter_context(local_supervisor(command, pi.workspace, host_env, pi.home / "pi-supervisor.log"))
+        codex_wake = None
+        if args.codex_wake or args.live_codex:
+            codex_wake = sessions.enter_context(codex_session(first, peers[-1], live=args.live_codex))
+        registrations = []
+        for peer in peers:
+            listeners.callback(peer.stop)
+            if peer is not pi:
+                peer.mailbox("listener", "start", "--as", peer.name)
+            registrations.append(wait_for(peer.ready, f"the {peer.name} fixture listener to become ready"))
+        if pi is not None:
+            wait_for(lambda: pi.status().get("pi_wake", {}).get("retained_phase") == "closed_idle",
+                     "the host to recover the exact Pi wake profile")
+        with ExitStack() as native:
+            claude_wake = native.enter_context(claude_session(second, first)) if args.claude_wake else None
+            for _ in range(3 if codex_wake or claude_wake or pi is not None else 1):
+                exchange_message(first, second, before_read=claude_wake)
+                if pi is not None:
+                    exchange_message(second, pi, before_read=pi_wake)
+                exchange_message(peers[-1], first, before_read=codex_wake)
+        require([peer.ready() for peer in peers] == registrations, "A managed listener changed during the round trips")
+    print(f"{len(peers)} independent test worktrees exchanged and acknowledged exact mail on the real loopback server.")
+    if args.codex_wake or args.live_codex:
+        print("The same stock Codex thread settled three distinct automatic wakes.")
+    if args.claude_wake:
+        print("The same stock Claude Code conversation settled three distinct automatic wakes.")
+    if args.live_pi:
+        print("The same saved Pi session settled three DeepSeek Flash wakes and returned to ordinary closure.")
+
+
+if __name__ == "__main__":
+    main()

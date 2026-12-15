@@ -7803,6 +7803,13 @@ the original readiness cut. A failed spawn or publication retains its original
 builder, child, source and root custody. Native cancellation errors survive the
 exact direct wait; owned descriptor drop supplies no cleanup confirmation.
 
+The native source-stop test keeps the publisher and its original key loan
+paused until the parent has reaped the child and checked custody. The parent
+then releases the test thread, which verifies that publication is refused
+and allows the key to close. A delay longer than the old two-second fixture
+timer reproduced premature release. The fixture now waits for the parent's
+signal or disconnect. Its readiness wait uses the original source cutoff.
+
 The original Node/VM/Call/eight-right source/TLS exchange passes through this
 routing with body/FIFO/observations, direct waits and source-fact consumption.
 The outer root charge remains held. Small legacy socket controls separately

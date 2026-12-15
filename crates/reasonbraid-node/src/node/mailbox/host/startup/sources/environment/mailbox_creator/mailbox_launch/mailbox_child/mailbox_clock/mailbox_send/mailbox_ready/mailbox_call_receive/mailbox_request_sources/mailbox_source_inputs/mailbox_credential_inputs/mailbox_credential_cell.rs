@@ -406,7 +406,9 @@ mod tests {
                 let mut control = control;
                 let loan = native_cell.prepare_stdin().unwrap();
                 ready_tx.send(()).unwrap();
-                if release_rx.recv_timeout(Duration::from_secs(2)).is_err() {
+                // The parent releases this loan after inspecting the reaped child.
+                // Unwinding drops the scoped sender and wakes the receiver.
+                if release_rx.recv().is_err() {
                     return false;
                 }
                 let refused = loan.publish_source_control(&mut control, cut).is_err();
@@ -414,7 +416,9 @@ mod tests {
                     && loan.borrowed.file.as_ref().unwrap().check().is_ok()
                     && rustix::io::fcntl_getfd(&loan.reader).is_ok()
             });
-            let ready = ready_rx.recv_timeout(Duration::from_secs(2)).is_ok();
+            let ready = ready_rx
+                .recv_timeout(cut.saturating_duration_since(Instant::now()))
+                .is_ok();
             cell.stop();
             let stopped = probe.stop.cancel();
             let status = probe.finish();

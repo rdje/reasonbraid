@@ -4758,6 +4758,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     four version and checksum changes preserve package sources and edges.
     Both focused guest adapter tests passed.
 
+- ID: `GENERATED-ARTIFACTS.6.40`
+  Status: `done` — reviewed the native mailbox custody test synchronization repair.
+  Owner: engineering, supporting `PEER-COLLAB.7.2.14.10.7.8.1` in REASONBRAID-REPAIR-2469.
+  Acceptance: compare the guest-action inventory against the previous
+    review and verify the scoped native credential tests. Bind the renewed
+    review to the same-index test-only change. The product leaf owns the commit.
+  Result: the reviewed inventory and instruments match the previous
+    baseline except for the expected native test section. Both focused
+    native credential controls passed.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -9776,3 +9786,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib guest_adapter::tests` passed both tests. They cover exact guest request recognition and preservation of deadline, usage and capability boundaries.
 - [x] **LOCKSTEP** — Bind the review marker to this authored record, keep the advisory repair under its product owner, and describe the static review and focused JSON checks in the building annex.
 - Commit: supporting static review for REASONBRAID-REPAIR-2468 (leaf PEER-COLLAB.7.2.14.10.7.7).
+
+## Change record — GENERATED-ARTIFACTS.6.40
+
+- Change record: 2026-12-15 | REASONBRAID-REVIEW-2469 | Verify the test-only native publisher synchronization change
+- Behavior: The staged source review includes the fixed test publisher in `mailbox_credential_cell.rs`. The product commit stays owned by `PEER-COLLAB.7.2.14.10.7.8.1`.
+- Limits: This records static source review and two actual native fixture checks. Protected runtime admission and qualification keep their recorded scope.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Of 663 reviewed sources, only the credential cell's test section changes. The other inputs and both review instrument files match `a4b966f96`. The publisher waits for explicit release or disconnect and the parent waits for readiness within the original cut.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_credential_cell::tests::native_` passed the two actual native tests.
+- [x] **LOCKSTEP** — Record the source review decision here and the scoped fixture proof in the product leaf. The adapter-boundary chapter describes how the native test pauses the publisher through child reap.
+- Commit: supporting static review for REASONBRAID-REPAIR-2469 (leaf PEER-COLLAB.7.2.14.10.7.8.1).

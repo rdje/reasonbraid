@@ -53311,6 +53311,14 @@ silently promoted.
                 effort. Confirm ordinary work and three exact wakes in the
                 original conversation. Keep credentials outside Git and
                 continue the independent test work while access is pending.
+              - ID: `PEER-COLLAB.7.2.14.10.7.3.1`
+                Status: `pending` — add the live Sonnet option to the maintained multi-peer suite.
+                Owner: engineering, after the native custody test repair.
+                Acceptance: use only the operator-authorized private
+                  Claude Code profile. Keep the fixture-model path usable
+                  without credentials. Verify the original session ID,
+                  previous turn history and independent wake receipts
+                  across repeated mail, stream faults and retained restart.
             - ID: `PEER-COLLAB.7.2.14.10.7.4`
               Status: `done` — repaired the worktree-root binding and verified the independently enrolled stock DSH peer.
               Owner: engineering, REASONBRAID-REPAIR-2458 after clean `f1be21e44`.
@@ -53435,13 +53443,37 @@ silently promoted.
                 guest-action source review is recorded in
                 `GENERATED-ARTIFACTS.6.39`.
             - ID: `PEER-COLLAB.7.2.14.10.7.8`
-              Status: `pending` — repeat the complete clean checkpoint with the patched JSON graph.
+              Status: `active` — the patched checkpoint stopped at the native Node custody test.
               Owner: engineering, after the dependency repair in `PEER-COLLAB.7.2.14.10.7.7`.
               Acceptance: verify host memory, run all ten steps from the
                 committed repair, and consume the exact receipts. Verify
                 the maintained mailbox and coordinator banks and the
                 dependency, history and book steps. Keep deployment and
                 external peer enrollment suspended.
+              Result so far: the clean attempt at `a4b966f96` built the
+                workspace and stopped at `02-check`. One Node library
+                test failed at the publisher-loan custody assertion.
+                The mailbox CLI and pinned browser checks passed.
+              - ID: `PEER-COLLAB.7.2.14.10.7.8.1`
+                Status: `done` — verified explicit loan release after the native source child is reaped.
+                Owner: engineering, REASONBRAID-REPAIR-2469 after clean `a4b966f96`.
+                Reproduction: the publisher fixture exits independently
+                  after two seconds even if the parent has not finished
+                  waiting for the real child. The stopped checkpoint
+                  passed the child status assertion and failed at
+                  the next assertion that the publisher still holds
+                  the actual key loan.
+                Acceptance: confirm the failure by controlling ordering
+                  within the existing source cutoff. Preserve actual
+                  child EOF and reap, exact loan custody, refused
+                  publication and final close. Keep the publisher
+                  releasable on error. Pass the affected native
+                  checks and renew the scoped source review.
+                Result: the same 2.2-second parent delay reproduced the
+                  failure before the change and passed after it. Both
+                  native credential controls passed with the delay
+                  removed. The test synchronizes release with the
+                  parent observation and retains the actual source cutoff.
     - ID: `PEER-COLLAB.7.3`
       Status: `active`
       Goal: check commands exposed to agents and other interfaces as those
@@ -61384,7 +61416,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.8` | `pending` | Run the complete clean checkpoint with the repaired JSON dependency graph. |
+| 1live-claude-suite | `PEER-COLLAB.7.2.14.10.7.3.1` | `pending` | Add the authenticated Sonnet mode and keep the same conversation through all linked faults. |
+| 1mailbox-clean-checkpoint | `PEER-COLLAB.7.2.14.10.7.8` | `active` | The rerun stopped at the native custody fixture. Complete clean qualification after its repair and the live Claude suite change. |
+| 1native-publisher-release | `PEER-COLLAB.7.2.14.10.7.8.1` | `done` | Verified native source-stop custody with an explicit publisher release. |
 | 1mailbox-checkpoint-json | `PEER-COLLAB.7.2.14.10.7.7` | `done` | Cleared three JSON advisories and replaced the yanked Serde family. |
 | 1local-multi-peer-checkpoint | `PEER-COLLAB.7.2.14.10.7.6` | `done` | Verified both maintained multi-peer targets through the local checkpoint driver. |
 | 1live-grant-notice-recovery | `PEER-COLLAB.7.2.14.10.6.2.4` | `done` | Verified independent progress and exact grant recovery after a committed notice receipt is lost. |
@@ -112460,3 +112494,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **PREMISE REVIEW** — The first commit attempt correctly required a new guest-action baseline for the changed lockfile. `GENERATED-ARTIFACTS.6.39` records the scoped comparison and two passing guest adapter checks in a task file within the review reader's bound.
 - [x] **LOCKSTEP** — Update the CI guide and mdBook with the stopped checkpoint and the repaired graph. The second commit attempt found three positional citations to the former parser version. Preserve their original version, line and panic message as historical observations. `python3 -B scripts/project_env.py python3 -B scripts/census_positional_refs.py --check` passed with 923 references classified. Keep the complete clean rerun separate.
 - Commit: REASONBRAID-REPAIR-2468 (leaf PEER-COLLAB.7.2.14.10.7.7).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.8.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2469 | Hold the native credential test publisher through the real source reap
+- Behavior: The native source-stop fixture keeps the original publisher and key loan paused until the parent reaps the actual source and inspects custody. The parent releases the publisher explicitly. Unwinding drops the scoped sender and wakes the receiver. Readiness observes the original source cut.
+- Limits: The update affects fixture ordering. It preserves real child exit, custody, refused-publication and close checks. The full checkpoint at `a4b966f96` stopped at `02-check` on this one Node failure. Further steps of that run were unrun. The clean rerun remains in `PEER-COLLAB.7.2.14.10.7.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact native Node test allowed its publisher to exit after a separate two-second timer. A temporary 2.2-second parent delay reproduced the same held-loan assertion after the verified source exit. With the explicit release channel, the identical delayed `cargo test` passed and kept the original loan through the child join.
+- [x] **ADDRESSED / FOCUSED CHECK** — After removing the reproduction delay, `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_credential_cell::tests::native_` passed the source-stop test with explicit release.
+- [x] **NO REGRESSION** — The same command passed the native three-role bootstrap test, including generic refusal, source EOF and key close against actual resources. The run finished with two passed and zero failed.
+- [x] **PREMISE REVIEW** — `GENERATED-ARTIFACTS.6.40` renews the scoped source review for the one test change. Compared with `a4b966f96`, the other 662 reviewed source inputs and the review instruments match.
+- [x] **LOCKSTEP** — Update CI and the mdBook with the stopped run and the revised fixture synchronization. Continue the authenticated Claude suite and the clean checkpoint under their task owners.
+- Commit: REASONBRAID-REPAIR-2469 (leaf PEER-COLLAB.7.2.14.10.7.8.1).

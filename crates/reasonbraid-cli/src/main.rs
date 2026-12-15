@@ -461,6 +461,14 @@ enum MailboxWakeCommand {
         #[arg(long)]
         daemon_state: Option<std::path::PathBuf>,
     },
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[command(hide = true)]
+    CodexInstanceDaemon {
+        #[arg(long)]
+        revision: String,
+        #[arg(long)]
+        lease: std::path::PathBuf,
+    },
     /// Request one inbox-check turn for an authorized saved Kimi Code CLI session.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     KimiOnce,
@@ -2127,6 +2135,18 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
                     explicit_server,
                     daemon_state,
                 )
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            MailboxWakeCommand::CodexInstanceDaemon { revision, lease } => {
+                reasonbraid_cli::mailbox::run_instance_codex_daemon(
+                    cfg,
+                    &state,
+                    as_.as_deref(),
+                    explicit_server,
+                    &revision,
+                    &lease,
+                )
+                .await
             }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             MailboxWakeCommand::KimiOnce => {

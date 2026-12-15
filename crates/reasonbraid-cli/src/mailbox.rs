@@ -67,7 +67,7 @@ pub use claude_wake::configure as configure_claude_wake;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::managed::{
     configure as configure_codex_wake, configure_with_daemon as configure_codex_wake_with_daemon,
-    run_codex_terminal,
+    run_codex_terminal, run_instance_codex_daemon,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use codex_wake::{run_codex_wake, run_codex_wake_watch};
@@ -1812,7 +1812,7 @@ pub async fn run_managed_listener(
         () = kimi_managed_wake::watch(&mut kimi, cfg, &api, &role.id, &path, changes.clone(), running) => Ok(()),
         () = dsh.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
         () = pi.watch(cfg, &api, &role, &path, changes.clone(), running) => Ok(()),
-        () = codex_wake::managed::watch(&api, &role.id, &path, &codex_outcome, changes, running) => Ok(()),
+        () = codex_wake::managed::watch(&api, &role, &path, &codex_outcome, changes, running) => Ok(()),
     };
     tokio::join!(dsh.stop(), kimi.stop(), pi.stop());
     result

@@ -51468,11 +51468,32 @@ silently promoted.
                     preserved.
                 - ID: `PEER-COLLAB.4.6.2.7.6.10.2.4`
                   Status: `pending` — compose managed helper shutdown with the full automatic launcher.
-                  Owner: engineering, after the three native helper slices.
+                  Owner: engineering, after the remaining Codex daemon repair.
                   Acceptance: exercise the `rb instance stop` path with
                     Kimi, Pi and DSH recovery in flight on the selected
                     instance. Verify the selected processes and exact
                     messages, sibling delivery and independent native work.
+                - ID: `PEER-COLLAB.4.6.2.7.6.10.2.5`
+                  Status: `done` — verify a ReasonBraid-started Codex daemon retires with its selected instance.
+                  Owner: engineering, REASONBRAID-REPAIR-2484 after clean `01f006e33`.
+                  Reproduction: enable daemon recovery for an exact saved
+                    Codex grant and submit one eligible wake on an automatic
+                    instance with no server already listening on its socket.
+                    The managed worker starts the App Server in its own
+                    process group so it survives worker replacement. No
+                    code attaches that group to the instance lifetime.
+                  Impact: an instance stop can report success with its
+                    automatically launched Codex process still serving.
+                  Acceptance: exercise a real stock Codex launch through
+                    the normal wake path and stop the exact instance. Verify
+                    the owned daemon and helpers depart, worker replacement
+                    still preserves the daemon, and a pre-existing native
+                    App Server continues working.
+                  Result: the initial stop left the actual App Server
+                    serving. The corrected stop retired its daemon,
+                    instance wrapper and controlled descendant. A separate
+                    App Server completed a turn, and the sibling delivered
+                    fresh mail on its original mailbox registration.
               - ID: `PEER-COLLAB.4.6.2.7.6.10.3`
                 Status: `pending` — join the exact instance lifetime after a transient discovery failure.
                 Owner: engineering, after native wake shutdown qualification.
@@ -61783,6 +61804,7 @@ silently promoted.
 | 1instance-kimi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.1` | `done` | Verified that worker cancellation reaps the temporary Kimi group and retains the exact pending receipt. |
 | 1instance-pi-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.2` | `done` | Verified the stock Pi group exits on worker stop and preserves the exact pending receipt. |
 | 1instance-dsh-recovery | `PEER-COLLAB.4.6.2.7.6.10.2.3` | `done` | Verified DSH descendant retirement during startup and an active wake. |
+| 1instance-codex-daemon | `PEER-COLLAB.4.6.2.7.6.10.2.5` | `done` | Verified the managed Codex App Server retires with its instance while separate native work continues. |
 | 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
@@ -113049,3 +113071,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_dsh_host_mailbox_wake.py --retained-wake` settled two stock wakes on the same enrollment and returned the original conversation. Reusing the shared descendant fixture also passed `python3 -B scripts/project_env.py python3 -B deploy/probe_pi_managed_mailbox_wake.py --stopped-worker` with the original pending receipt and both queued messages.
 - [x] **LOCKSTEP** — Update the mdBook's DSH ownership and shutdown examples. Proceed to the two-instance controls using the actual launcher.
 - Commit: REASONBRAID-REPAIR-2483 (leaf PEER-COLLAB.4.6.2.7.6.10.2.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.10.2.5
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2484 | Retire the managed Codex App Server with its selected local instance
+- Behavior: On an automatic local instance, a worker that launches its absent, authorized Codex App Server starts a dedicated wrapper with a shared instance attachment. The wrapper confirms the exact instance and grant before starting the daemon. It survives mailbox worker replacement and retains the attachment until its own native process group has exited. A separately launched App Server has its own process ownership.
+- Limits: The stock Codex control uses local fixture model responses. Late and concurrent attachment remain owned by `.4.6.2.7.6.10.3`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The real two-instance control reproduced a native App Server still accepting connections after the selected launcher's successful stop. The original managed worker had started the daemon in a separate process group with no instance attachment.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py --codex-shutdown` passed with a stock App Server. The maintained `make test-multi-peer-native` exercises its wrapper and descendant, the exact sibling's fresh delivery, and another ordinary turn on the independent App Server after shutdown.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_codex_mailbox_wake.py --managed-daemon-control` passed three exact native wakes on the original thread through a normal exit and a forced daemon crash. `make test-multi-peer-native` also passed seven wakes each in the original stock Codex and Claude conversations across repeated mail, two transport outages and a retained PostgreSQL restart. The detached Claude and sibling shutdown control passed in the same suite.
+- [x] **LOCKSTEP** — Document exact daemon ownership, worker replacement and the independently started App Server control in the mdBook and CI guide. Continue with the remaining composed launcher tests.
+- Commit: REASONBRAID-REPAIR-2484 (leaf PEER-COLLAB.4.6.2.7.6.10.2.5).

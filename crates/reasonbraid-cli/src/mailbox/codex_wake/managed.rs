@@ -10,12 +10,16 @@ use super::{
 use crate::{
     bootstrap_state::canonical_server,
     mailbox::{
-        kimi_managed_wake, listener_path, listener_status, role_mailbox, ListenerStreamState,
+        instance_lifetime::{wait_for_shutdown, InstanceLifetime},
+        kimi_managed_wake, listener_path, listener_status, role_mailbox,
+        terminal_process::drain_owned_group,
+        ListenerStreamState,
     },
     state_store::{mailbox_workspace_root, read_mailbox_host_profile, MailboxRecord},
     ApiClient, CliError, Config, PrincipalRef, StateFile,
 };
 use reasonbraid_core::{TenantId, UtcTimestamp};
+use rustix::process::Pid;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -325,9 +329,9 @@ impl Daemon {
     async fn restore(
         &mut self,
         root: &Path,
-        state: &Path,
-        workspace: &Path,
-        configured_socket: &Path,
+        api: &ApiClient,
+        role: &PrincipalRef,
+        managed: &ManagedGrant,
         admitted: impl FnOnce() -> Result<bool, CliError>,
     ) -> Result<(), CliError> {
         if self
@@ -341,40 +345,36 @@ impl Daemon {
             return Ok(());
         }
         self.child = None;
-        let state = directory(root, state)?;
-        let endpoint = socket(root, configured_socket)?;
-        private_directory(&state)?;
-        private_socket(&endpoint.logical)?;
-        let absent =
-            match time::timeout(SOCKET_PROBE, UnixStream::connect(&endpoint.transport)).await {
-                Ok(Err(error)) => matches!(
-                    error.kind(),
-                    io::ErrorKind::NotFound | io::ErrorKind::ConnectionRefused
-                ),
-                _ => false,
-            };
-        if !absent || !admitted()? {
+        let Some(mut command) = daemon_command(root, managed).await? else {
+            return Ok(());
+        };
+        let instance = InstanceLifetime::observe(api, role).await?;
+        if !admitted()? {
             return Ok(());
         }
-
         self.retry_after = Some(time::Instant::now() + LAUNCH_RETRY);
-        let temporary = daemon_temporary(root, &state)?;
-        let mut listen = OsString::from("unix://");
-        listen.push(endpoint.logical);
-        let mut command = Command::new("codex");
-        command
-            .args(["app-server", "--listen"])
-            .arg(listen)
-            .current_dir(workspace)
-            .env("CODEX_HOME", &state)
-            .env("TMPDIR", &temporary)
-            .env("TMP", &temporary)
-            .env("TEMP", &temporary)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
         // The native daemon owns its socket and survives a mailbox worker replacement.
-        command.process_group(0);
+        if let Some(instance) = instance {
+            let executable = std::env::current_exe().map_err(|error| {
+                CliError::state(format!("Could not locate the ReasonBraid CLI: {error}"))
+            })?;
+            command = Command::new(executable);
+            command
+                .args([
+                    "--server",
+                    &api.base,
+                    "mailbox",
+                    "wake",
+                    "codex-instance-daemon",
+                ])
+                .arg(format!("--as={}", role.id))
+                .args(["--revision", &managed.revision, "--lease"])
+                .arg(instance.endpoint())
+                .stdin(instance.attachment_stdin()?)
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .process_group(0);
+        }
         self.child = Some(command.spawn().map_err(|error| {
             CliError::state(format!(
                 "Could not start the host-owned Codex daemon: {error}"
@@ -382,6 +382,97 @@ impl Daemon {
         })?);
         Ok(())
     }
+}
+
+async fn daemon_command(root: &Path, managed: &ManagedGrant) -> Result<Option<Command>, CliError> {
+    let Some(state) = managed.daemon_state.as_deref() else {
+        return Ok(None);
+    };
+    let state = directory(root, state)?;
+    let pairing = &managed.grant.pairing;
+    let workspace = directory(root, &pairing.workspace)?;
+    let endpoint = socket(root, &pairing.socket)?;
+    private_directory(&state)?;
+    private_socket(&endpoint.logical)?;
+    let absent = match time::timeout(SOCKET_PROBE, UnixStream::connect(&endpoint.transport)).await {
+        Ok(Err(error)) => matches!(
+            error.kind(),
+            io::ErrorKind::NotFound | io::ErrorKind::ConnectionRefused
+        ),
+        _ => false,
+    };
+    if !absent {
+        return Ok(None);
+    }
+    let temporary = daemon_temporary(root, &state)?;
+    let mut listen = OsString::from("unix://");
+    listen.push(endpoint.logical);
+    let mut command = Command::new("codex");
+    command
+        .args(["app-server", "--listen"])
+        .arg(listen)
+        .current_dir(workspace)
+        .env("CODEX_HOME", &state)
+        .env("TMPDIR", &temporary)
+        .env("TMP", &temporary)
+        .env("TEMP", &temporary)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0);
+    Ok(Some(command))
+}
+
+/// Own one automatically started Codex daemon through mailbox worker replacement.
+pub async fn run_instance_codex_daemon(
+    cfg: &Config,
+    state: &StateFile,
+    selected_role: Option<&str>,
+    explicit_server: bool,
+    revision: &str,
+    endpoint: &Path,
+) -> Result<String, CliError> {
+    let (api, role) = role_mailbox(cfg, state, selected_role, explicit_server)?;
+    let instance = InstanceLifetime::observe(&api, &role)
+        .await?
+        .filter(|instance| instance.endpoint() == endpoint)
+        .ok_or_else(|| CliError::state("The Codex daemon's local instance has changed.".into()))?;
+    let path = listener_path(cfg, &api, &role);
+    let Some(managed) = ManagedGrant::read(&path)?
+        .filter(|managed| managed.revision == revision && managed.grant.active())
+    else {
+        return Ok(String::new());
+    };
+    managed.grant.validate_role(&role.id)?;
+    let root = mailbox_workspace_root()?;
+    let Some(mut command) = daemon_command(&root, &managed).await? else {
+        return Ok(String::new());
+    };
+    let launch_error = |error| {
+        CliError::state(format!(
+            "Could not run the instance's Codex daemon: {error}"
+        ))
+    };
+    let mut child = tokio::select! {
+        biased;
+        stopped = wait_for_shutdown(Some(&instance)) => {
+            stopped?;
+            return Ok(String::new());
+        }
+        child = async { command.kill_on_drop(true).spawn() } => child.map_err(launch_error)?,
+    };
+    let group = child
+        .id()
+        .and_then(|id| i32::try_from(id).ok())
+        .and_then(Pid::from_raw)
+        .ok_or_else(|| CliError::state("Could not observe the Codex daemon group.".into()))?;
+    let result = tokio::select! {
+        stopped = wait_for_shutdown(Some(&instance)) => stopped,
+        exit = child.wait() => exit.map(|_| ()).map_err(launch_error),
+    };
+    drain_owned_group(&mut child, group, Duration::from_secs(1)).await;
+    result?;
+    Ok(String::new())
 }
 
 pub(in crate::mailbox) fn reserves_binding(path: &Path) -> Result<bool, CliError> {
@@ -550,7 +641,7 @@ pub(in crate::mailbox) fn open_outcome(path: &Path) -> Result<MailboxRecord, Cli
 
 pub(in crate::mailbox) async fn watch(
     api: &ApiClient,
-    role: &str,
+    role: &PrincipalRef,
     path: &Path,
     report: &MailboxRecord,
     mut inbox: watch::Receiver<bool>,
@@ -574,7 +665,7 @@ pub(in crate::mailbox) async fn watch(
             previous = None;
             continue;
         }
-        let Ok(Some(mut managed)) = ManagedGrant::read(path) else {
+        let Ok(Some(managed)) = ManagedGrant::read(path) else {
             continue;
         };
         let revision = managed.revision.clone();
@@ -594,21 +685,16 @@ pub(in crate::mailbox) async fn watch(
                 && !crate::mailbox::dsh_managed_wake::reserves_binding(path)?
                 && ManagedGrant::read(path)?.is_some_and(|saved| saved.revision == revision))
         };
-        let configured_socket = managed.grant.pairing.socket.clone();
-        let mut result = check(api, role, path, &root, &mut managed, &admitted).await;
-        if let (Status::DaemonUnavailable, Some(state)) = (result, &managed.daemon_state) {
+        let mut result = check(api, &role.id, path, &root, &managed.grant, &admitted).await;
+        if result == Status::DaemonUnavailable && managed.daemon_state.is_some() {
             if daemon_revision.as_ref() != Some(&revision) {
                 daemon = Daemon::default();
                 daemon_revision = Some(revision.clone());
             }
             if daemon
-                .restore(
-                    &root,
-                    state,
-                    &managed.grant.pairing.workspace,
-                    &configured_socket,
-                    || Ok(managed.grant.active() && admitted()?),
-                )
+                .restore(&root, api, role, &managed, || {
+                    Ok(managed.grant.active() && admitted()?)
+                })
                 .await
                 .is_err()
             {
@@ -640,18 +726,18 @@ async fn check(
     role: &str,
     path: &Path,
     root: &Path,
-    managed: &mut ManagedGrant,
+    grant: &Grant,
     admitted: impl Fn() -> Result<bool, CliError>,
 ) -> Status {
-    let grant = &mut managed.grant;
     if !grant.active() {
         return Status::InactiveGrant;
     }
     let result = async {
+        let mut grant = grant.clone();
         grant.validate_role(role)?;
         resolve_pairing(root, &mut grant.pairing)?;
-        let receipts = ReceiptStore::open(&receipt_path(path, grant))?;
-        attempt(api, role, grant, &receipts, admitted).await
+        let receipts = ReceiptStore::open(&receipt_path(path, &grant))?;
+        attempt(api, role, &grant, &receipts, admitted).await
     }
     .await;
     match result {

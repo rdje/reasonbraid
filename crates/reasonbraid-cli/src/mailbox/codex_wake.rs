@@ -27,7 +27,7 @@ const QUOTA_STATUS_FRESHNESS_MS: i64 = 60_000;
 
 pub(super) mod managed;
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Grant<P = Pairing> {
     pairing: P,

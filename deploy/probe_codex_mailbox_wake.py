@@ -23,6 +23,7 @@ from time import monotonic, sleep
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
+from probe_owned_descendant import descendant_is_live, launch_descendant
 from probe_wake_receipts import codex_settled_messages
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -452,7 +453,7 @@ def daemon_restart_probe(codex, rb, work, grant, env, requests, arrive):
     print(f"CODEX-DAEMON-RESTART: live owner kept, normal exit and crash recovered (stale_socket={stale})")
 
 
-def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
+def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive, *, stop_instance=None):
     endpoint = Path(grant["pairing"]["socket"])
     state = Path(env["CODEX_HOME"]).relative_to(ROOT)
     mailbox_state = Path(env["REASONBRAID_CLI_STATE"])
@@ -461,8 +462,12 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
     binary_dir.mkdir(mode=0o700)
     launches = work / "daemon-pids"
     daemon_log = work / "managed-daemon.log"
+    attach_fixture = work / "attach-test-descendant"
+    descendant = work / "daemon-descendant.lock"
     wrapper = binary_dir / "codex"
     wrapper.write_text(f'#!/bin/sh\nprintf "%s\\n" "$$" >> {shlex.quote(str(launches))}\n'
+                       f'if [ -f {shlex.quote(str(attach_fixture))} ]; then\n'
+                       + launch_descendant(descendant) + 'fi\n'
                        f'exec {shlex.quote(str(codex))} "$@" 2>> {shlex.quote(str(daemon_log))}\n')
     wrapper.chmod(0o700)
     env = dict(env, PATH=str(binary_dir) + os.pathsep + env["PATH"])
@@ -551,11 +556,29 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
                     sleep(0.05)
                 require(not accepts_connections(endpoint), "The owned daemon did not exit")
                 run_started = datetime.now(timezone.utc)
+                if stop_instance is not None and how == signal.SIGKILL:
+                    attach_fixture.touch()
                 messages.add(arrive())
                 settled(expected, run_started, original_owner, messages)
             require(len(observed_pids()) == 3, "Managed recovery launched an unexpected process")
         require(accepts_connections(endpoint) and is_daemon(observed_pids()[-1]),
                 "Stopping the mailbox worker stopped its paired daemon")
+        if stop_instance is not None:
+            with process(args, env, work / "replacement-daemon-watcher.log"):
+                replacement = wait_for(lambda status: status["stream"] == "ready", "the replacement listener")
+                require(replacement["owner"]["worker"]["registration"] != original_owner["worker"]["registration"],
+                        "The original mailbox worker unexpectedly survived replacement")
+                pid = observed_pids()[-1]
+                require(accepts_connections(endpoint) and is_daemon(pid),
+                        "The existing native daemon did not survive listener replacement")
+                require(descendant_is_live(descendant), "The managed daemon's test descendant did not start")
+                stop_instance(pid)
+                deadline = monotonic() + 6
+                while is_daemon(pid) and monotonic() < deadline:
+                    sleep(0.05)
+                require(not is_daemon(pid) and not accepts_connections(endpoint),
+                        "The selected instance kept its managed Codex App Server alive")
+                require(not descendant_is_live(descendant), "The selected daemon's descendant survived shutdown")
     finally:
         for pid in observed_pids():
             if signal_daemon(pid, signal.SIGTERM):
@@ -567,6 +590,10 @@ def managed_daemon_probe(codex, rb, work, grant, env, requests, arrive):
                     while is_daemon(pid) and monotonic() < deadline:
                         sleep(0.05)
                 require(not is_daemon(pid), "The fixture's managed daemon did not exit")
+        deadline = monotonic() + 21
+        while descendant_is_live(descendant) and monotonic() < deadline:
+            sleep(0.05)
+        require(not descendant_is_live(descendant), "The time-limited test descendant did not depart")
 
     posts = provider_posts(requests, expected_count=4)
     require(all(WAKE in row["body"] for row in posts[1:]), "Expected the fixed wake input")

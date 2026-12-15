@@ -36,7 +36,7 @@ const MAX_MESSAGE_BYTES: usize = 256 * 1024;
 const REVIEW_TURN_LIMIT: usize = 20;
 pub(super) const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Pairing {
     pub(super) role_id: AgentRoleId,

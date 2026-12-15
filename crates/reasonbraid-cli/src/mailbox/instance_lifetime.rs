@@ -13,6 +13,7 @@ use std::{
     io::{self, Read},
     os::unix::fs::{FileTypeExt, MetadataExt},
     path::{Path, PathBuf},
+    process::Stdio,
     time::Duration,
 };
 use tokio::time;
@@ -22,7 +23,8 @@ const IDENTITY_WAIT: Duration = Duration::from_secs(2);
 
 pub(super) struct InstanceLifetime {
     owner: File,
-    _attachment: File,
+    attachment: File,
+    endpoint: PathBuf,
 }
 
 #[derive(Deserialize)]
@@ -32,6 +34,19 @@ struct RuntimeIdentity {
 }
 
 impl InstanceLifetime {
+    pub(super) fn endpoint(&self) -> &Path {
+        &self.endpoint
+    }
+
+    pub(super) fn attachment_stdin(&self) -> Result<Stdio, CliError> {
+        // The child's copy keeps the shared lock held before it can open its
+        // own lifetime. Its native subprocess receives a separate stdin.
+        self.attachment
+            .try_clone()
+            .map(Stdio::from)
+            .map_err(lease_error)
+    }
+
     pub(super) async fn observe(
         api: &ApiClient,
         role: &PrincipalRef,
@@ -111,13 +126,14 @@ impl InstanceLifetime {
             return Err(invalid_lease());
         }
         fs::flock(&attachment, FlockOperation::NonBlockingLockShared).map_err(lease_error)?;
-        let owner = open_private(&owner, device)?;
-        if !owner.metadata().map_err(lease_error)?.file_type().is_fifo() {
+        let pipe = open_private(&owner, device)?;
+        if !pipe.metadata().map_err(lease_error)?.file_type().is_fifo() {
             return Err(invalid_lease());
         }
         Ok(Some(Self {
-            owner,
-            _attachment: attachment,
+            owner: pipe,
+            attachment,
+            endpoint: owner,
         }))
     }
 }

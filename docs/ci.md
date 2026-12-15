@@ -270,7 +270,9 @@ qualify the later code.
   on `PATH` and uses fixture model responses. It verifies an exact detached
   Claude recovery surviving worker replacement and departing at instance
   shutdown. The sibling instance and an independent Claude session keep
-  working. `make test-multi-peer-dsh`
+  working. It also checks the same lifetime boundary for a stock Codex
+  App Server, its managed wrapper and a test descendant while a separate
+  App Server completes an ordinary turn. `make test-multi-peer-dsh`
   exercises the stock DSH worktree-root wake path with another fixture
   model. It also checks that an inactive pairing times out while its
   mailbox stays available and that the corrected profile wakes the exact

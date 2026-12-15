@@ -20,6 +20,10 @@ from probe_claude_cli_mailbox_wake import ROLE, probe as probe_claude
 from probe_claude_mailbox_wake import (
     prepare_claude_fixture, provider_fixture as claude_provider, provider_request, run_claude_fixture,
 )
+from probe_codex_mailbox_wake import (
+    accepts_connections as codex_connections, app_server, isolate_codex, managed_daemon_probe,
+    prepare_probe as prepare_codex, provider_fixture as codex_provider,
+)
 from probe_multi_peer_mailbox import RB, ROOT, Peer, local_directory, require, send_message, settle_message, wait_for
 from request_local_reload import reload_control, require_private
 
@@ -389,10 +393,76 @@ def exercise_claude_shutdown():
     print("The sibling mailbox and original independently launched Claude process kept working.")
 
 
+def exercise_codex_shutdown():
+    codex = shutil.which("codex")
+    require(codex, "Install Codex to run the stock daemon shutdown control")
+    codex = Path(codex).resolve()
+    work = Path(mkdtemp(prefix="cx-stop-", dir=local_directory(ROOT, "target")))
+    native = work / "native"
+    independent = work / "independent"
+    for path in (native, independent):
+        path.mkdir(mode=0o700)
+    independent_workspace = independent / "workspace"
+    independent_workspace.mkdir(mode=0o700)
+    with instance() as primary, instance() as secondary:
+        receiver = Peer(work, "wake-probe", primary[3])
+        sender = Peer(work, "codex-sender", primary[3])
+        survivor = Peer(work, "sibling-recipient", secondary[3])
+        correspondent = Peer(work, "sibling-sender", secondary[3])
+        survivor.mailbox("listener", "start", "--as", survivor.name)
+        try:
+            registration = wait_for(survivor.ready, "the sibling instance's listener")
+            with codex_provider() as (independent_port, _), codex_provider() as (port, requests):
+                separate_env = isolate_codex(independent, independent_port)
+                endpoint = independent / "s"
+                with app_server(codex, separate_env, independent, endpoint, "independent") as daemon:
+                    grant, env = prepare_codex(codex, native, port, receiver.origin, receiver.role_id, sender.role_id,
+                                               tenant=receiver.tenant_id)
+
+                    def stop_with_daemon_active(pid):
+                        require(pid != daemon.pid, "The managed and independent App Servers shared a process")
+                        owner = int(subprocess.check_output(["ps", "-p", str(pid), "-o", "ppid="],
+                                                           text=True, timeout=3))
+                        command = subprocess.check_output(["ps", "-p", str(owner), "-o", "command="],
+                                                          text=True, timeout=3)
+                        require("codex-instance-daemon" in command, "The stock daemon has no instance wrapper")
+                        started = process_fingerprint(owner)
+                        stop_instance(primary[0])
+                        wait_for(lambda: process_fingerprint(owner) != started, "the daemon's instance wrapper to exit")
+
+                    managed_daemon_probe(codex, str(RB), native, grant, env, requests,
+                                         lambda: send_message(sender, receiver)[0],
+                                         stop_instance=stop_with_daemon_active)
+                    delivery = send_message(correspondent, survivor, body="The sibling instance can still deliver.")
+                    settle_message(survivor, delivery, None)
+                    require(survivor.ready() == registration, "The sibling changed mailbox listeners")
+                    require(daemon.poll() is None and codex_connections(endpoint), "The independent Codex App Server stopped")
+                    result = subprocess.run(
+                        [codex, "exec", "--remote", f"unix://{endpoint}", "--json", "synthetic baseline"],
+                        cwd=independent_workspace, env=separate_env, stdin=subprocess.DEVNULL, capture_output=True,
+                        text=True, timeout=25,
+                    )
+                    require(result.returncode == 0, f"The independent Codex daemon could not work. {result.stderr}")
+        finally:
+            survivor.stop()
+    for port, *_ in (primary, secondary):
+        store = ROOT / ".project-data/reasonbraid-local" / str(port)
+        require_private(store, stat.S_ISDIR)
+        shutil.rmtree(store)
+    shutil.rmtree(work)
+    print("The selected Codex daemon survived worker replacement and departed with its exact instance.")
+    print("The sibling mailbox and independently launched Codex App Server kept working.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--claude-shutdown", action="store_true", help="exercise stock Claude recovery at instance shutdown")
-    if parser.parse_args().claude_shutdown:
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--claude-shutdown", action="store_true", help="exercise stock Claude recovery at instance shutdown")
+    mode.add_argument("--codex-shutdown", action="store_true", help="exercise stock Codex daemon recovery at instance shutdown")
+    options = parser.parse_args()
+    if options.claude_shutdown:
         exercise_claude_shutdown()
+    elif options.codex_shutdown:
+        exercise_codex_shutdown()
     else:
         exercise()

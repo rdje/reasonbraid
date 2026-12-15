@@ -1382,6 +1382,12 @@ that exact recovery wrapper and its native child after a listener replacement.
 The sibling still delivers mail. The same independently started Claude Code
 process completes an ordinary turn after the stop.
 
+A Codex scenario also starts a stock App Server through the managed
+wake path. It keeps that server through worker replacement, then uses
+`rb instance stop` to retire the exact daemon, its wrapper and a test
+descendant. The sibling keeps delivering mail. A separately launched
+App Server completes an ordinary turn after shutdown.
+
 The DSH target runs stock `dsh` from `PATH` with a fixture model. A saved
 conversation enrolled from the worktree root settles three automatic
 wakes and can return to its original ACP terminal. Its listener remains
@@ -2587,7 +2593,10 @@ native server using the configured worktree and Codex state. Codex reuses
 its own socket path and saved thread. The worker checks the thread and the
 grant again before asking for a wake. It keeps existing approval, interrupt
 and receipt holds. The daemon can keep serving the paired frontend while
-the mailbox worker is replaced.
+the mailbox worker is replaced. When ReasonBraid starts that daemon for
+an automatic local instance, the daemon belongs to that instance's
+launcher. `rb instance stop` waits for the daemon group to leave. A
+separately started App Server has its own process ownership.
 
 `codex_wake.last_attempt.status` can show `daemon_unavailable` while the
 worker waits for the socket. `daemon_launch_unavailable` means its launch

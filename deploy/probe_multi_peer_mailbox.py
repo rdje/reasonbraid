@@ -433,7 +433,7 @@ exec {shlex.join(command[:flag])} "$@" {options}
         require(session.process.returncode == 0, "The Claude Code fixture did not stop cleanly")
 
 
-def configure_live_pi(peer, sender):
+def configure_live_pi(peer, sender, *, prepare_extensions=None, wake_senders=(), wake_kinds=("question",)):
     pi = shutil.which("pi")
     require(pi and os.environ.get("DEEPSEEK_API_KEY"), "The live Pi test requires stock Pi and DeepSeek credentials")
     private = peer.state.parent
@@ -446,12 +446,13 @@ def configure_live_pi(peer, sender):
     session.write_text(json.dumps({"type": "session", "version": 3, "id": identity,
                                    "cwd": str(peer.workspace), "timestamp": timestamp()}) + "\n", encoding="utf-8")
     write_private(agent / "settings.json", {"defaultProvider": "deepseek", "defaultModel": "deepseek-flash",
-                                           "defaultProjectTrust": "always"})
+                                           "defaultProjectTrust": "always", "defaultTools": []})
     peer.env.update(PI_CODING_AGENT_DIR=str(agent), BUN_INSTALL_CACHE_DIR=str(private / "bun"))
     result = subprocess.run([pi, "--provider", "deepseek", "--model", "deepseek-flash", "--approve", "--no-tools",
                              "--no-extensions", "--session", str(session), "--print",
                              "Reply with exactly MAILBOX_FIXTURE_READY. This is synthetic test data."],
-                            cwd=peer.workspace, env=peer.env, capture_output=True, text=True, timeout=35)
+                            cwd=peer.workspace, env=peer.env, stdin=subprocess.DEVNULL,
+                            capture_output=True, text=True, timeout=35)
     require(result.returncode == 0 and result.stdout.strip() == "MAILBOX_FIXTURE_READY",
             "The DeepSeek Flash baseline did not finish in stock Pi")
     history = [json.loads(line) for line in session.read_text().splitlines()]
@@ -469,9 +470,11 @@ def configure_live_pi(peer, sender):
         f"export default pi => mailbox(pi, {{ role: {json.dumps(peer.name)}, follow: true }});\n",
         encoding="utf-8",
     )
+    if prepare_extensions is not None:
+        prepare_extensions(extensions)
     profile = private / "pi-wake.json"
     write_private(profile, {"server": peer.origin, "tenant_id": peer.tenant_id, "role": peer.name,
-                            "grant": {"session": identity, "senders": [sender.role_id], "kinds": ["question"],
+                            "grant": {"session": identity, "senders": [sender.role_id, *wake_senders], "kinds": list(wake_kinds),
                                       "since": timestamp(-60), "expiresAt": timestamp(300)},
                             "recovery": {"agent_directory": str(agent.relative_to(peer.workspace)),
                                          "session_file": str(session.relative_to(peer.workspace))}})

@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Verify authenticated stock Codex uses the shared host coordinator mailbox."""
+"""Verify authenticated stock peers use the shared host coordinator mailbox."""
 
-from contextlib import ExitStack
+import argparse
+from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
+import shutil
+import sys
 from tempfile import mkdtemp
 import time
 from uuid import uuid4
 
-from probe_codex_mailbox_action import mcp_config
+from probe_codex_mailbox_action import COORDINATOR_TOOLS, TOOLS, mcp_config
 from probe_coordinator_multi_peer import Request, Trial, dispatcher
 from probe_multi_peer_mailbox import (
-    RB, ROOT, Peer, codex_session, empty_inbox, exchange_message, local_directory,
-    local_service, require, wait_for,
+    RB, ROOT, Peer, codex_session, configure_live_pi, empty_inbox, exchange_message, local_directory,
+    local_service, require, wait_for, watch_worktree,
 )
 
 
@@ -49,7 +52,46 @@ def status_delivery(trial, query):
     return None
 
 
-def exercise():
+@contextmanager
+def native_session(harness, peer, sibling, coordinator, audit):
+    wake_policy = {"wake_senders": (coordinator,), "wake_kinds": ("question", "other")}
+    if harness == "codex":
+        config = mcp_config(RB, peer, audit, coordinator=coordinator)
+        with codex_session(peer, sibling, live=True, mailbox_mcp=config, developer_instructions=INSTRUCTIONS,
+                           **wake_policy) as wake:
+            yield wake
+        return
+
+    tools = TOOLS + COORDINATOR_TOOLS
+    active_audit = audit.with_name("pi-active-tools.jsonl")
+    provider_audit = audit.with_name("pi-provider-wakes.jsonl")
+
+    def install(extensions):
+        helper = ROOT / "deploy/probe_codex_mailbox_action.py"
+        shutil.copyfile(ROOT / "deploy/probe_pi_coordinator_tools.ts", extensions / "fixture-coordinator-tools.ts")
+        (extensions / "fixture-coordinator-tools.json").write_text(
+            json.dumps({"tools": tools, "python": sys.executable, "instructions": INSTRUCTIONS,
+                        "activeAudit": str(active_audit), "providerAudit": str(provider_audit),
+                        "args": ["-B", str(helper), "--call", str(RB), peer.origin, peer.name, str(audit),
+                                 "--coordinator", coordinator]}), encoding="utf-8",
+        )
+
+    wake = configure_live_pi(peer, sibling, prepare_extensions=install, **wake_policy)
+    with watch_worktree(peer, peer.env):
+        wait_for(lambda: peer.status().get("pi_wake", {}).get("retained_phase") == "closed_idle",
+                 "the host to recover the original Pi session")
+        yield wake
+    active = [json.loads(line) for line in active_audit.read_text().splitlines()]
+    names = sorted(tool["name"] for tool in tools)
+    receipts = {turn["receipt"] for turn in active}
+    require(len(receipts) == 5 and all(turn["tools"] == names for turn in active),
+            "Pi did not use the exact five wake receipts and fixture tool selection")
+    requests = [json.loads(line) for line in provider_audit.read_text().splitlines()]
+    require({row["receipt"] for row in requests if row["requireRead"] and row["freshPrompt"]} == receipts,
+            "The provider did not receive the current wake marker and required inbox read for every receipt")
+
+
+def exercise(harness):
     os.umask(0o077)
     work = Path(mkdtemp(prefix="ca-", dir=local_directory(ROOT, "target")))
     print(f"Isolated native coordinator trial: {work.relative_to(ROOT)}", flush=True)
@@ -60,16 +102,16 @@ def exercise():
 
     with local_service(work) as service:
         peer, sibling, witness = (Peer(work, name, service.onboarding)
-                                  for name in ("coordinator-codex", "coordinator-sibling", "coordinator-witness"))
+                                  for name in (f"coordinator-{harness}", "coordinator-sibling", "coordinator-witness"))
         trial = Trial(work, service.onboarding, (peer, sibling, witness))
         trial.pressure()
-        config = mcp_config(RB, peer, audit, coordinator=trial.role_id)
-        with codex_session(peer, sibling, live=True, mailbox_mcp=config, developer_instructions=INSTRUCTIONS,
-                           wake_senders=(trial.role_id,), wake_kinds=("question", "other")) as wake, ExitStack() as listeners:
+        with (native_session(harness, peer, sibling, trial.role_id, audit) as wake,
+              ExitStack() as listeners):
             registrations = []
             for role in (peer, sibling, witness):
                 listeners.callback(role.stop)
-                role.mailbox("listener", "start", "--as", role.name)
+                if role is not peer or harness != "pi":
+                    role.mailbox("listener", "start", "--as", role.name)
                 registrations.append(wait_for(role.ready, f"the {role.name} fixture listener to become ready"))
             baseline = evidence()
             require(all(call == {"tool": "read_inbox", "message_ids": []} for call in baseline),
@@ -139,9 +181,11 @@ def exercise():
             trial.archive(original)
             require(len(evidence()) == observed and [role.ready() for role in (peer, sibling, witness)] == registrations,
                     "The native trial replaced a listener or performed an extra mailbox action")
-    print("Authenticated stock Codex submitted, queried and withdrew its own request and acknowledged its next exact grant.")
+    print(f"Authenticated stock {harness} submitted, queried and withdrew its own request and acknowledged its next exact grant.")
     print("Five native wakes, one dispatcher restart and an independent sibling exchange settled.")
 
 
 if __name__ == "__main__":
-    exercise()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--harness", choices=("codex", "pi"), required=True)
+    exercise(parser.parse_args().harness)

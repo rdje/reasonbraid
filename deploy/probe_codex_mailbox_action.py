@@ -81,15 +81,20 @@ def mailbox_action(binary, origin, role, params, coordinator=None):
     return response, {"tool": name, **response}
 
 
-def serve(binary, origin, role, audit, coordinator=None):
+def fixture_coordinator(origin, coordinator):
     endpoint = urlsplit(origin)
     if (endpoint.scheme != "http" or endpoint.hostname != "127.0.0.1" or endpoint.username is not None
             or not endpoint.port or endpoint.path or endpoint.query or endpoint.fragment):
         raise ValueError("The test mailbox adapter requires its own bare loopback origin.")
-    if coordinator is not None:
-        from coordinate_host import enrolled_role
+    if coordinator is None:
+        return None
+    from coordinate_host import enrolled_role
 
-        coordinator = enrolled_role(coordinator)
+    return enrolled_role(coordinator)
+
+
+def serve(binary, origin, role, audit, coordinator=None):
+    coordinator = fixture_coordinator(origin, coordinator)
     tools = TOOLS if coordinator is None else TOOLS + COORDINATOR_TOOLS
     with audit.open("a", encoding="utf-8") as log:
         for line in sys.stdin:
@@ -209,12 +214,21 @@ def exercise():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stdio", nargs=4, metavar=("RB", "ORIGIN", "ROLE", "AUDIT"))
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--stdio", nargs=4, metavar=("RB", "ORIGIN", "ROLE", "AUDIT"))
+    modes.add_argument("--call", nargs=4, metavar=("RB", "ORIGIN", "ROLE", "AUDIT"))
     parser.add_argument("--coordinator")
     args = parser.parse_args()
     if args.stdio:
         binary, origin, role, audit = args.stdio
         serve(binary, origin, role, Path(audit), args.coordinator)
+    elif args.call:
+        binary, origin, role, audit = args.call
+        coordinator = fixture_coordinator(origin, args.coordinator)
+        result, evidence = mailbox_action(binary, origin, role, json.load(sys.stdin), coordinator)
+        with Path(audit).open("a", encoding="utf-8") as log:
+            print(json.dumps(evidence), file=log)
+        print(json.dumps(result))
     else:
         exercise()
 

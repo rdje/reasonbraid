@@ -289,6 +289,12 @@ qualify the later code.
   replacement request. Another pair exchanges mail while the dispatcher
   is stopped. The driver checks the original grant and verified release
   through the isolated PostgreSQL coordinator.
+- `make test-multi-peer-pi-coordinator` runs the same scenario with stock
+  Pi and live DeepSeek Flash. The private extension restricts the tool
+  selection to the test role's mailbox, identifies each wake in its
+  prompts and requires a fresh initial inbox read. The check verifies
+  five exact native wakes and ordinary closure of the original session.
+  Supply the local Pi installation and DeepSeek credentials.
 - `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
   — exact private server-library send/quota/ACK composition control in an owned
   cluster, also registered in the default full PG bank. Its tracked wrapper

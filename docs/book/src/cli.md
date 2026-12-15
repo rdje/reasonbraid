@@ -5058,6 +5058,19 @@ and an independent mailbox exchange while the dispatcher is down.
 make test-multi-peer-codex-coordinator
 ```
 
+The same coordinator scenario also runs with stock Pi and DeepSeek Flash.
+Use the local Pi installation and its DeepSeek credentials. The fixture
+installs only its mailbox tools in the disposable worktree and requires
+an initial inbox read for each wake. It checks the exact request and
+grant in the same saved Pi session and waits for ordinary closure after
+each native turn. [Pi extension API](https://docs.pi.dev/latest/extensions)
+[Pi tool settings](https://docs.pi.dev/latest/settings)
+[DeepSeek tool choice](https://api-docs.deepseek.com/api/create-chat-completion/)
+
+```bash
+make test-multi-peer-pi-coordinator
+```
+
 #### Revise your exact queued request
 
 Send one replan to the same coordinator mailbox while the original request

@@ -53019,6 +53019,48 @@ silently promoted.
                 to withdraw the exact request, then acknowledged the
                 grant for its separate request. A sibling and witness
                 exchanged exact mail during dispatcher shutdown.
+            - ID: `PEER-COLLAB.7.2.14.10.4.4`
+              Status: `done` — verified the shared coordinator contract from stock Pi.
+              Owner: engineering, REASONBRAID-REPAIR-2464 after clean `eb6ef4561`.
+              Acceptance: run the existing three-worktree coordinator
+                scenario with authenticated DeepSeek Flash in stock Pi.
+                Use Pi's published extension API to expose only fixture
+                mailbox operations. Verify the original saved session
+                wakes for its exact queued status and later grant,
+                performs the withdrawal and first acknowledgements,
+                and returns to ordinary closure. Keep the Codex variant
+                runnable and the shared service stopped.
+              First native trial: DeepSeek Flash performed the first
+                submission, then replied that the mailbox had already been
+                checked when the second wake had the same visible prompt
+                and the earlier tool transcript in its saved session.
+                Pi stored a separate receipt for each wake in its custom
+                message details. A later repeat skipped the read even
+                with the current receipt in its system instructions.
+                The fixture design now supplies the wake receipt and
+                requires the first inbox read. Pi's initial print command
+                also consumed the next Make line from a parent here
+                document; the saved synthetic baseline exposed it. The
+                baseline now explicitly uses empty standard input.
+              Result: the final serial run passed in Pi and Codex.
+                Pi retained five distinct receipts, five first
+                acknowledgements and its original DeepSeek Flash
+                session. Each forced first read was scoped to the current
+                recorded wake. A separate live Pi mailbox fault and
+                retained restart run kept its three exact wake receipts.
+            - ID: `PEER-COLLAB.7.2.14.10.4.5`
+              Status: `pending` — verify and harden repeat Pi wake prompts in ordinary usage.
+              Owner: engineering, after the stock Pi coordinator control.
+              Reproduction: the first authenticated Pi coordinator trial
+                completed two distinct wake turns. On the second the
+                model reused the first wake's inbox read, leaving the
+                later message pending. The visible Pi prompt was identical
+                and the opaque receipts existed only in message details.
+              Acceptance: qualify repeated stock inbox actions using the
+                ordinary production Pi signal without the fixture's
+                receipt instruction. Distinguish the newest wake if
+                needed without including mailbox content in prompts or
+                weakening the exact receipt and session lease checks.
           - ID: `PEER-COLLAB.7.2.14.10.5`
             Status: `done` — verified the health transition through an endpoint outage and reconnect.
             Owner: engineering, REASONBRAID-REPAIR-2444 after clean `6b890512c`.
@@ -61250,6 +61292,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1pi-repeat-wake-prompt | `PEER-COLLAB.7.2.14.10.4.5` | `pending` | Verify repeated inbox reads with the ordinary production Pi signal. |
+| 1pi-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.4` | `done` | Verified five native DeepSeek Flash wakes through the shared coordinator contract. |
 | 1codex-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.3` | `done` | Verified five native GPT-6 Luna wakes through request, status, withdrawal and exact grant custody. |
 | 1peer-request-status | `PEER-COLLAB.7.2.14.10.4.2` | `done` | Verified private request status, exact retry after dispatcher restart and independent sibling progress. |
 | 1live-coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.3` | `done` | Verified five exact grants and releases across warning, a stale sample and dispatcher restart against PostgreSQL. |
@@ -112258,3 +112302,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-coordinator` and `make test-multi-peer-codex-action` passed against the reused fixtures. The existing authenticated action path still acknowledged exact mail after a one-sided outage and a retained ReasonBraid and PostgreSQL restart.
 - [x] **LOCKSTEP** — Document the native coordinator target, controlled samples and scope in the mdBook and CI guide. Continue the shared native contract with Pi and DeepSeek Flash.
 - Commit: REASONBRAID-REPAIR-2463 (leaf PEER-COLLAB.7.2.14.10.4.3).
+
+## Change record — PEER-COLLAB.7.2.14.10.4.4
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2464 | Run the shared coordinator lifecycle in stock Pi with DeepSeek Flash
+- Behavior: `make test-multi-peer-pi-coordinator` runs the same three-worktree coordinator scenario as the native Codex target. Stock Pi uses an extension scoped to the fixture mailbox tools. It submits, queries and withdraws its own request and acknowledges the separate replacement grant in the same saved session.
+- Limits: Requires the local Pi installation and DeepSeek credentials. The fixture restricts tools, supplies the current receipt in the system prompt and requires the first inbox read per wake. Ordinary prompt behavior remains owned by `PEER-COLLAB.7.2.14.10.4.5`. The driver supplies controlled host samples and runs the trusted workload. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — In the first Pi trial two separate wake receipts reached the saved session with identical visible inbox prompts, and the second turn reused the prior read. One retry also skipped the read after the current receipt was present in the system prompt. Use the published Pi extension API and DeepSeek's named tool choice in the fixture. The Pi baseline had also consumed a following diagnostic Make command from a shell here document. The synthetic session revealed the exact line, and explicit empty standard input fixed the issue.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer-pi-coordinator` and `make test-multi-peer-codex-coordinator` passed serially after the input fix. The final Pi transcript contained only its intended baseline prompt, one baseline and five settled wakes in `deepseek/deepseek-flash`. The fixture recorded five required initial reads, five first acknowledgements, two separate submissions, one query, one withdrawal and the replacement grant's verified release.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py --live-pi --faults --restart` passed. Three independent worktrees used the real server, one receiver recovered through two stream interruptions, prior mail survived a retained server and PostgreSQL restart, and Pi's three exact wakes returned to ordinary closure.
+- [x] **LOCKSTEP** — Document the maintained Pi target and fixture control in the mdBook and CI guide. Track ordinary repeat wake behavior and its provider action boundary in `PEER-COLLAB.7.2.14.10.4.5`.
+- Commit: REASONBRAID-REPAIR-2464 (leaf PEER-COLLAB.7.2.14.10.4.4).

@@ -32,6 +32,8 @@ use uuid::Uuid;
 
 mod bootstrap_flow;
 mod bootstrap_state;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod instance;
 mod kill_point;
 pub mod mailbox;
 mod state_store;
@@ -39,6 +41,8 @@ mod state_store;
 pub use bootstrap_state::{
     BootstrapOutcome, BootstrapRecovery, BootstrapRequest, CompletedBootstrap,
 };
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use instance::run_instance_start;
 
 /// The control API's default dev-profile address (`rb-server`).
 pub const DEFAULT_SERVER: &str = "http://127.0.0.1:4310";

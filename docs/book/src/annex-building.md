@@ -1095,12 +1095,22 @@ roles and mail. Applying the same build reports that it is already serving.
 If a prepared replacement cannot start, the command returns an error and
 reports whether the previous compatible build was restored.
 
-For an isolated local instance, set `REASONBRAID_LOCAL_PORT` and
-`REASONBRAID_LOCAL_PG_PORT` to two unused loopback ports before running
-`make start`. Use the same `REASONBRAID_LOCAL_PORT` for `make reload`.
-The control-plane port selects the data directory. If the
-database for an existing local enrollment or the enrollment file for an
-existing tenant is missing, startup stops and asks for recovery.
+To create an isolated local instance, run
+[`rb instance start`](cli.md#start-a-separate-local-instance) from the
+prepared checkout. It selects two loopback ports and creates a new
+retained store. The printed control-plane port selects that store.
+To reopen the same retained instance, select its printed ports with
+`REASONBRAID_LOCAL_PORT` and `REASONBRAID_LOCAL_PG_PORT` before invoking
+the retained launcher. Use the same `REASONBRAID_LOCAL_PORT` for reload.
+If the database for an existing local enrollment or the enrollment file
+for an existing tenant is missing, startup stops and asks for recovery.
+The local instance probe exercises two startup requests, independent
+supervisors, and the original tenant surviving a retained restart.
+
+```bash
+python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py
+```
+
 `make dev` builds and runs a separate disposable instance whose
 PostgreSQL data lives under ignored `target/` until Ctrl-C.
 [Share an onboarding link](cli.md#share-an-onboarding-link)

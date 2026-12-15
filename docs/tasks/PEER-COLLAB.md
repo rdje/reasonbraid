@@ -51307,6 +51307,45 @@ silently promoted.
                 and all ReasonBraid processes are gone. Preserve native
                 agents, retained enrollment and queued mail. Coordinate
                 the subsequent guarded cleanup in `GENERATED-ARTIFACTS.5.8.14.2`.
+            - ID: `PEER-COLLAB.4.6.2.7.6.5`
+              Status: `done` — verified automatic independent retained instances through the ReasonBraid CLI.
+              Owner: engineering, REASONBRAID-REPAIR-2475 after clean `413e1a2cf`, at the director's request.
+              Acceptance: `rb instance start` picks both loopback ports
+                without configuration and uses the existing retained supervisor.
+                Verify that two instances have separate process ownership,
+                storage and tenant onboarding, and that stopping and
+                restarting one preserves its state and leaves the other
+                running. Keep the shared enrollment suspended.
+              Result: a real two-instance probe chose four different ports,
+                two supervisor groups and separate tenant links. Reopening
+                the first instance kept its database and onboarding link.
+                The second stayed live through the first instance's stop
+                and restart. Both owned test services were then retired.
+            - ID: `PEER-COLLAB.4.6.2.7.6.6`
+              Status: `pending` — list live local instances and their onboarding details.
+              Owner: engineering, immediately after automatic instance startup.
+              Acceptance: `rb instance list` shows each running retained
+                instance owned by this checkout, including its server origin,
+                tenant and onboarding URL. Qualify two running instances
+                and exclude a stopped instance and a stale or unrelated
+                process on a retained port. Leave service state untouched.
+            - ID: `PEER-COLLAB.4.6.2.7.6.7`
+              Status: `pending` — verify that one peer works on two independent instances.
+              Owner: engineering, after the operator's instance list.
+              Acceptance: from one peer worktree and one CLI state store,
+                save two local names and hold one subscription to each
+                instance. Send, receive and acknowledge exact messages on
+                both, with no cross-instance delivery. Stop one listener
+                and preserve the other. Document how peers select a binding
+                and handle the same enrollment name on separate servers.
+            - ID: `PEER-COLLAB.4.6.2.7.6.8`
+              Status: `pending` — qualify and publish the instance milestone.
+              Owner: engineering, director's December 15 authorization after the instance and binding slices.
+              Acceptance: verify the exact outgoing source-only history on
+                the actual remote base and run the complete local checkpoint
+                and schema export on the same clean tip. Use the normal
+                fast-forward push, then monitor and consume hosted CI on the
+                exact pushed revision before resuming the next feature slice.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -61436,6 +61475,16 @@ silently promoted.
       - ID: `PEER-COLLAB.6.5.1`
         Status: `pending` — test a compiler handoff using the current shared thread and directed mail contracts.
         Owner: engineering, after the full mailbox and coordinator milestone.
+        Documentation gap: the operator needs one worked late-join example
+          for two peers on a separate retained instance. The existing-role
+          connection preserves thread grants. `rb mailbox connect --enroll`
+          requests only `message_send`, and replay does not add thread
+          permissions to an existing role. Verify and document operator
+          enrollment with the thread grants before the peers connect.
+          The current invite narrative also names `--expires-in-seconds`,
+          which `rb thread invite --help` omits. The server
+          `threads::InviteBody` accepts `expires_in_seconds`. Correct the
+          CLI and API examples when qualifying the shared workflow.
         Acceptance: exercise creation, explicit invitations, shared questions
           and replies from independent roles on private PostgreSQL. Read the
           same ordered transcript, recover after interruption and test an
@@ -61470,6 +61519,13 @@ silently promoted.
       Owner: repo-local engineering.
       Goal: evaluate action-first operator presentation against existing
         approval-throughput requirements, with questions/reviews/blockers visible.
+      Design discussion from December 15: a single local instance view could
+        show the server's readiness, tenant, connected peers and onboarding
+        link. In the two-peer handoff it could show whether a peer still
+        needs enrollment, has a pending invitation, or has joined the thread.
+        Reuse the verified instance and membership operations after
+        `.4.6.2.7.6.6`, `.4.6.2.7.6.7` and `.6.5.1`. The director agreed
+        this is a starting point during discussion without pivot.
       Revisit trigger: an operator trial measures a missed decision, unclear
         blocker or excessive reviewer effort in the existing queue.
       Acceptance if activated: reproduce measured presentation problem, compare
@@ -61572,6 +61628,10 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1local-instance-start | `PEER-COLLAB.4.6.2.7.6.5` | `done` | Verified two default CLI starts, independent process groups and retained restart. |
+| 1local-instance-list | `PEER-COLLAB.4.6.2.7.6.6` | `pending` | List live instances and the onboarding link for each tenant. |
+| 1peer-multiple-instances | `PEER-COLLAB.4.6.2.7.6.7` | `pending` | Verify two independent instance bindings in one peer worktree. |
+| 1instance-milestone-push | `PEER-COLLAB.4.6.2.7.6.8` | `pending` | Qualify outgoing history and the exact instance milestone, then monitor remote CI. |
 | 1wake-open-recovery | `PEER-COLLAB.7.2.14.10.8.2.1.3` | `pending` | Recover eligible unread notifications with an exact bounded retry. |
 | 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `done` | Verified distinct terminal outcomes and read evidence through controlled and authenticated Codex wakes. |
 | 1wake-read-evidence | `PEER-COLLAB.7.2.14.10.8.2.1` | `active` | Verify opening of the exact notification independently of wake-turn completion. |
@@ -112729,3 +112789,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The linked CLI controls retained the ordinary busy, interrupted, paused and quota holds. `make test-multi-peer-codex-action` passed with stock GPT-6 Luna at medium effort and real PostgreSQL. All five distinct turns in one original thread had exact body, sender and reason reads with their first acknowledgements, matching the ledger observations through repeated stream loss and retained PostgreSQL restart. `python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p test_probe_multi_peer_mailbox.py` passed all three surrounding probe controls.
 - [x] **LOCKSTEP** — Document the operator status example and unavailable evidence in the mdBook. Own the exact unread recovery slice before the normally stopped harness scenarios.
 - Commit: REASONBRAID-REPAIR-2474 (leaf PEER-COLLAB.7.2.14.10.8.2.1.2).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.5
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2475 | Start an independent local instance with one ReasonBraid command
+- Behavior: `rb instance start` starts a fresh retained instance through the existing detached supervisor. It selects two loopback ports, reserves a fresh repository-owned store and prints the confirmed onboarding link, ports and service log path. Automatic launches serialize port allocation through readiness. A reported preflight port collision can be retried without adopting an existing store.
+- Limits: The command starts a prepared local checkout. The operator's instance list and same-peer parallel connection verification remain in `PEER-COLLAB.4.6.2.7.6.6` and `PEER-COLLAB.4.6.2.7.6.7`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous local workflow required the Make target and operator-selected ports to create a second instance. The director requested a single native command whose default selects both ports.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo build --locked -p reasonbraid-cli --bin rb` passed. `target/debug/rb instance start --help` exposed the command without required configuration. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed real startup of two instances on four distinct ports, with independent supervisor groups and tenant onboarding links.
+- [x] **NO REGRESSION** — The same real-service probe verified a held loopback port was refused before startup, then reopened the first fixture through the existing retained launcher and read the original onboarding link while the second stayed live. Both PostgreSQL listeners and server ports stopped on owned shutdown. `bash -n scripts/dev.sh` and `git diff --check` passed.
+- [x] **LOCKSTEP** — Document the no-argument command, per-instance storage, existing retained restart and peer onboarding in the mdBook. Continue with the instance listing and parallel peer bindings.
+- Commit: REASONBRAID-REPAIR-2475 (leaf PEER-COLLAB.4.6.2.7.6.5).

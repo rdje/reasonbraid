@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Start the retained checkout service independently of the caller's terminal."""
 
+import argparse
+import fcntl
 import os
 from pathlib import Path
 import re
+import socket
 import stat
 import subprocess
 import sys
@@ -17,6 +20,50 @@ from project_env import local_directory
 
 
 STARTED = "ReasonBraid is running independently of its launch terminal."
+PORT_ATTEMPTS = 32
+START_ATTEMPTS = 3
+
+
+def reserve_new_instance(storage: Path) -> tuple[str, str]:
+    for _ in range(PORT_ATTEMPTS):
+        with socket.socket() as server, socket.socket() as database:
+            server.bind(("127.0.0.1", 0))
+            database.bind(("127.0.0.1", 0))
+            port = str(server.getsockname()[1])
+            pg_port = str(database.getsockname()[1])
+            try:
+                # The HTTP port also names the retained store. Never adopt an
+                # old enrollment just because its service is currently stopped.
+                (storage / port).mkdir(mode=0o700)
+            except FileExistsError:
+                continue
+            return port, pg_port
+    raise ValueError("could not select unused ports for a fresh local instance")
+
+
+def start_new_instance() -> int:
+    state = ROOT / ".project-data"
+    state.mkdir(mode=0o700, exist_ok=True)
+    require_private(state, stat.S_ISDIR)
+    lock = state / "reasonbraid-instance-start.lock"
+    owner = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        require_private(lock, stat.S_ISREG)
+        # PostgreSQL and the server bind their own sockets. Serialize automatic
+        # launches between choosing the ports and confirming those binds.
+        fcntl.flock(owner, fcntl.LOCK_EX)
+        storage = local_directory(ROOT, ".project-data/reasonbraid-local")
+        require_private(storage, stat.S_ISDIR)
+        for _ in range(START_ATTEMPTS):
+            port, pg_port = reserve_new_instance(storage)
+            status = start_service(port, pg_port)
+            if status == 0:
+                print(f"Instance ports are {port} for ReasonBraid and {pg_port} for PostgreSQL.")
+            if status != os.EX_TEMPFAIL:
+                return status
+    finally:
+        os.close(owner)
+    return 1
 
 
 def start_service(port: str, database_port: str) -> int:
@@ -64,10 +111,20 @@ def start_service(port: str, database_port: str) -> int:
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines()[-8:]:
         print(line, file=sys.stderr)
     print(f"Service log is at {log.relative_to(ROOT)}.", file=sys.stderr)
-    return 1
+    return os.EX_TEMPFAIL if supervisor.returncode == os.EX_TEMPFAIL else 1
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--new", action="store_true", help="start a new instance on unused ports")
+    options = parser.parse_args()
+    if options.new:
+        try:
+            return start_new_instance()
+        except (OSError, ValueError) as error:
+            print(f"ReasonBraid could not prepare a new local instance. {error}", file=sys.stderr)
+            return 1
+
     port = os.environ.get("REASONBRAID_LOCAL_PORT") or "4310"
     database_port = os.environ.get("REASONBRAID_LOCAL_PG_PORT") or "55432"
     ports = (port, database_port)
@@ -78,7 +135,7 @@ def main() -> int:
         print("ReasonBraid needs two different port numbers from 1 to 65535.", file=sys.stderr)
         return 2
     try:
-        return start_service(port, database_port)
+        return int(start_service(port, database_port) != 0)
     except (OSError, ValueError) as error:
         print(f"ReasonBraid could not prepare its local service. {error}", file=sys.stderr)
         return 1

@@ -77,6 +77,25 @@ and [automatic wake after terminal close](#enable-automatic-wake-for-a-saved-kim
 
 ## Starting the control plane
 
+### Start a separate local instance
+
+From the prepared ReasonBraid checkout on macOS or Linux, run:
+
+```bash
+rb instance start
+```
+
+The command selects two unused loopback ports for the server and its
+PostgreSQL database, creates a fresh retained store, and starts the
+supervisor independently of your terminal. It prints the new tenant's
+onboarding link, both ports, and the relative path to its service log.
+Run the same command again to create another instance with its own
+database, enrollment and supervisor. Pass the server URL printed in
+the onboarding link when running operator commands for that instance.
+Peers on the same host can use the full link when connecting their role.
+
+### Start the default retained instance
+
 For a local checkout with prepared binaries, run `make start` from the
 repository root. The console and API share `http://127.0.0.1:4310`. The start
 command prints a single onboarding link for the shared tenant. Keep the

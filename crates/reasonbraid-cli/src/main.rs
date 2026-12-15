@@ -45,6 +45,10 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
+    /// Manage retained ReasonBraid instances on this host.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[command(subcommand)]
+    Instance(InstanceCommand),
     /// Enroll a development principal. A human without --tenant bootstraps a NEW
     /// tenant (boundary + admin grant); a role enrolls into an existing tenant.
     Enroll {
@@ -90,6 +94,13 @@ enum Command {
         after_help = "Use rb mailbox guide --version-only to print the hosted guide version."
     )]
     Mailbox(MailboxCommand),
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[derive(Debug, Subcommand)]
+enum InstanceCommand {
+    /// Start a new retained local instance on automatically selected ports.
+    Start,
 }
 
 #[derive(Debug, Subcommand)]
@@ -1559,6 +1570,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
     let explicit_server = cli.server.is_some() || std::env::var_os("REASONBRAID_SERVER").is_some();
     // Writers load under their own store lock. Read-only commands take a snapshot.
     let state = match &cli.command {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Instance(_) => StateFile::default(),
         Command::Enroll { .. }
         | Command::Thread(ThreadCommand::Create { .. })
         | Command::Mailbox(MailboxCommand::Connect { .. }) => StateFile::default(),
@@ -1597,6 +1610,8 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         _ => StateFile::load(&cfg.state_dir)?,
     };
     match cli.command {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Instance(InstanceCommand::Start) => reasonbraid_cli::run_instance_start().await,
         Command::Enroll {
             kind,
             name,

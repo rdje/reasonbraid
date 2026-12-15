@@ -114,6 +114,7 @@ if [ "$RETAIN_DATA" = "1" ]; then
         exit 1
     fi
     STORE="$(python3 -B - "$SERVER_PORT" "$PG_PORT" <<'PY'
+import errno
 import os
 import socket
 import sys
@@ -126,8 +127,10 @@ for port in (server_port, pg_port):
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             listener.bind(("127.0.0.1", port))
-        except OSError:
-            sys.exit(f"ReasonBraid could not open port {port}. If ReasonBraid is already running, keep using its existing link.")
+        except OSError as error:
+            print(f"ReasonBraid could not open port {port}. If ReasonBraid is already running, keep using its existing link.",
+                  file=sys.stderr)
+            sys.exit(os.EX_TEMPFAIL if error.errno == errno.EADDRINUSE else 1)
 
 relative = f".project-data/reasonbraid-local/{server_port}"
 try:

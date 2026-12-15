@@ -51,44 +51,66 @@ def open_ports():
         return server.getsockname()[1], postgres.getsockname()[1]
 
 
+class LocalService:
+    def __init__(self, work):
+        self.work = work
+        self.port, self.pg_port = open_ports()
+        self.origin = f"http://127.0.0.1:{self.port}"
+        self.storage = ROOT / ".project-data/reasonbraid-local" / str(self.port)
+        require(not self.storage.exists(), "The selected port already has a retained ReasonBraid instance")
+        self.child = None
+        self.onboarding = None
+        self.launches = 0
+
+    def start(self):
+        require(self.child is None, "Stop the private service before restarting it")
+        self.launches += 1
+        log_path = self.work / f"server-launch-{self.launches}.log"
+        detail = f"See {log_path.relative_to(ROOT)}"
+        env = {**os.environ, "NO_PROXY": "localhost,127.0.0.1"}
+        env.pop("REASONBRAID_LOCAL_HOST_APP", None)
+        env.pop("REASONBRAID_LOCAL_SERVICE_START", None)
+        command = ["bash", "scripts/dev.sh", "--prebuilt", "--retain-data", "--port", str(self.port),
+                   "--pg-port", str(self.pg_port)]
+        with log_path.open("wb") as log:
+            self.child = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                          stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+        def link():
+            require(self.child.poll() is None, f"The isolated service stopped. {detail}")
+            return next((line for line in log_path.read_text().splitlines()
+                         if line.startswith(f"{self.origin}/onboarding?tenant_id=ten_")), None)
+
+        current = wait_for(link, "the isolated server's onboarding link", timeout=30)
+        require(self.onboarding is None or self.onboarding == current, "Restart changed the isolated onboarding link")
+        self.onboarding = current
+
+    def stop(self):
+        if self.child is None:
+            return
+        if self.child.poll() is None:
+            self.child.send_signal(signal.SIGTERM)
+        require(self.child.wait(timeout=25) == 143,
+                f"The isolated service did not shut down cleanly. See {self.work.relative_to(ROOT)}")
+        for port in (self.port, self.pg_port):
+            with socket.socket() as probe:
+                probe.settimeout(1)
+                require(probe.connect_ex(("127.0.0.1", port)) != 0,
+                        "An isolated server port stayed open after shutdown")
+        self.child = None
+
+
 @contextmanager
 def local_service(work):
-    port, pg_port = open_ports()
-    origin = f"http://127.0.0.1:{port}"
-    storage = ROOT / ".project-data/reasonbraid-local" / str(port)
-    require(not storage.exists(), "The selected port already has a retained ReasonBraid instance")
-    log_path = work / "server-launch.log"
-    env = {**os.environ, "NO_PROXY": "localhost,127.0.0.1"}
-    env.pop("REASONBRAID_LOCAL_HOST_APP", None)
-    env.pop("REASONBRAID_LOCAL_SERVICE_START", None)
-    command = ["bash", "scripts/dev.sh", "--prebuilt", "--retain-data", "--port", str(port),
-               "--pg-port", str(pg_port)]
-    started = False
-    with log_path.open("wb") as log:
-        child = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
-                                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-        try:
-            def onboarding():
-                require(child.poll() is None, f"The isolated service stopped. See {log_path.relative_to(ROOT)}")
-                return next((line for line in log_path.read_text().splitlines()
-                             if line.startswith(f"{origin}/onboarding?tenant_id=ten_")), None)
-
-            link = wait_for(onboarding, "the isolated server's onboarding link", timeout=30)
-            started = True
-            yield link
-        finally:
-            if child.poll() is None:
-                child.send_signal(signal.SIGTERM)
-                require(child.wait(timeout=25) == 143,
-                        f"The isolated service did not shut down cleanly. See {log_path.relative_to(ROOT)}")
-            for stopped_port in (port, pg_port):
-                with socket.socket() as probe:
-                    probe.settimeout(1)
-                    require(probe.connect_ex(("127.0.0.1", stopped_port)) != 0,
-                            "An isolated server port stayed open after shutdown")
-            if started:
-                require(storage.is_dir() and not storage.is_symlink(), "The isolated data directory changed")
-                shutil.rmtree(storage)
+    service = LocalService(work)
+    try:
+        service.start()
+        yield service
+    finally:
+        service.stop()
+        if service.onboarding is not None:
+            require(service.storage.is_dir() and not service.storage.is_symlink(), "The isolated data directory changed")
+            shutil.rmtree(service.storage)
 
 
 class Peer:
@@ -204,6 +226,38 @@ def exercise_link_faults(peer, sibling, sender, link, registrations, wake, sibli
     empty_inbox(peer)
 
 
+def exercise_retained_restart(service, peers, link, registrations, wake, sibling_wake):
+    receiver, sibling = peers[:2]
+    original, unaffected = registrations[:2]
+    acknowledged = send_message(receiver, sibling)
+    read_message(sibling, acknowledged, sibling_wake)
+    ack = ("ack", acknowledged[0], "--as", sibling.name, "--json")
+    first_ack = json.loads(sibling.mailbox(*ack))
+    empty_inbox(sibling)
+
+    require(link.block_streams(), "The receiver had no active link before the restart")
+    wait_for(lambda: receiver.reconnecting(original), "the receiver to report reconnecting before mail is queued")
+    pending = send_message(peers[-1], receiver)
+    service.stop()
+    wait_for(lambda: all(peer.reconnecting(registration) for peer, registration in zip(peers, registrations)),
+             "all original subscriptions to report the retained service outage")
+    service.start()
+    wait_for(lambda: sibling.ready() == unaffected, "the sibling to reconnect to the retained service")
+    require(receiver.reconnecting(original), "The paused stream recovered before the relay was restored")
+    link.restore_streams()
+    wait_for(lambda: [peer.ready() for peer in peers] == registrations, "all original subscriptions to reconnect")
+    settle_message(receiver, pending, wake)
+
+    replay = json.loads(sibling.mailbox(*ack))
+    require(not first_ack["replayed"] and replay == {**first_ack, "replayed": True},
+            "The retained restart changed the original acknowledgement")
+    archived = json.loads(sibling.mailbox("read-acknowledged", acknowledged[0], "--as", sibling.name, "--json"))
+    require((archived["message_id"], archived["body"], archived["acknowledged_at"])
+            == (*acknowledged, first_ack["acknowledged_at"]), "The retained restart changed the acknowledged mail")
+    empty_inbox(sibling)
+    exchange_message(receiver, sibling, before_read=sibling_wake)
+
+
 @contextmanager
 def codex_session(peer, sender, *, live):
     codex = shutil.which("codex")
@@ -273,6 +327,10 @@ def codex_session(peer, sender, *, live):
                 tool_types = {"function_call", "custom_tool_call"}
                 require(not any(row["type"] == "response_item" and row["payload"].get("type") in tool_types
                                 for row in items), "The authenticated Codex fixture attempted a tool call")
+                completed = [row["payload"]["turn_id"] for row in items
+                             if row["type"] == "event_msg" and row["payload"].get("type") == "task_complete"]
+                require(len(set(completed)) == len(completed) == len(expected) + 1,
+                        "The authenticated Codex thread did not complete one turn per tested wake")
 
 
 @contextmanager
@@ -424,16 +482,19 @@ def main():
     parser.add_argument("--claude-wake", action="store_true", help="exercise repeated stock Claude wakes with a fixture model")
     parser.add_argument("--live-pi", action="store_true", help="exercise live wakes with stock Pi and DeepSeek Flash")
     parser.add_argument("--faults", action="store_true", help="interrupt and replay one peer's stream and lose an ACK reply")
+    parser.add_argument("--restart", action="store_true", help="restart the server and PostgreSQL while mail is queued")
     args = parser.parse_args()
     os.umask(0o077)
     require(all(os.access(binary, os.X_OK) for binary in (RB, RB.with_name("rb-server"))),
             "Prepare the checkout rb and rb-server before running this probe")
     work = Path(mkdtemp(prefix="mp-", dir=local_directory(ROOT, "target")))
     print(f"Isolated peer trial: {work.relative_to(ROOT)}", flush=True)
-    codex_count = 6 if args.faults else 3
-    claude_count = 5 if args.faults else 3
-    with local_service(work) as onboarding, ExitStack() as transport, ExitStack() as sessions, ExitStack() as listeners:
-        first_link, link = transport.enter_context(relay(onboarding)) if args.faults else (onboarding, None)
+    codex_count = 3 + 3 * args.faults + args.restart
+    claude_count = 3 + 2 * args.faults + 2 * args.restart
+    with local_service(work) as service, ExitStack() as transport, ExitStack() as sessions, ExitStack() as listeners:
+        onboarding = service.onboarding
+        first_link, link = (transport.enter_context(relay(onboarding))
+                            if args.faults or args.restart else (onboarding, None))
         first = Peer(work, "trial-codex", first_link)
         second = Peer(work, "trial-claude", onboarding)
         peers = [first, second]
@@ -467,12 +528,16 @@ def main():
                 if pi is not None:
                     exchange_message(second, pi, before_read=pi_wake)
                 exchange_message(peers[-1], first, before_read=codex_wake)
-            if link is not None:
+            if args.faults:
                 exercise_link_faults(first, second, peers[-1], link, registrations, codex_wake, claude_wake)
+            if args.restart:
+                exercise_retained_restart(service, peers, link, registrations, codex_wake, claude_wake)
         require([peer.ready() for peer in peers] == registrations, "A managed listener changed during the round trips")
     print(f"{len(peers)} independent test worktrees exchanged and acknowledged exact mail on the real loopback server.")
     if args.faults:
         print("The same receiver recovered from two stream interruptions. A duplicate arrival and lost ACK reply preserved one message and receipt.")
+    if args.restart:
+        print("The original subscriptions recovered after the server and PostgreSQL restarted with queued mail and a prior acknowledgement intact.")
     if args.codex_wake or args.live_codex:
         print(f"The same stock Codex thread settled {codex_count} distinct automatic wakes.")
     if args.claude_wake:

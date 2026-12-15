@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2456` — verify multi-peer mail during stream outages and acknowledgement replay.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.7.2.2` (`pending`).
-- next_action: Check memory, then exercise a restart of the private real server and retained PostgreSQL in the multi-peer suite. Verify original subscriptions, pending notifications and prior acknowledgements. Keep the shared service stopped.
+- latest_commit: `REASONBRAID-REPAIR-2457` — verify multi-peer mail across a retained ReasonBraid and PostgreSQL restart.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.7.2.14.10.7.4` (`pending`).
+- next_action: Check memory before adding the independently enrolled stock DSH peer to the private real-server suite. Qualify its saved conversation with authenticated DeepSeek Flash. Continue the separate Sonnet 5.5 trial when authentication is available. Keep the shared service stopped.

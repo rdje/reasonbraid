@@ -253,6 +253,8 @@ qualify the later code.
   replay, exact delivery and listener continuity through two one-sided
   stream interruptions. A real arrival hint is relayed twice, and retrying an
   acknowledgement after a lost response preserves the original timestamp.
+  A retained server and PostgreSQL restart checks the original enrollments,
+  queued mail, and durable acknowledgements.
   The `pg-tests` job runs it after preparing the workspace binaries. The separate
   `make test-multi-peer-native` target also requires stock Codex and Claude Code
   on `PATH` and uses fixture model responses. Both targets require `jq` and the

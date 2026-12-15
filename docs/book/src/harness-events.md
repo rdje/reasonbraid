@@ -1307,6 +1307,12 @@ The suite repeats a real arrival hint and loses one acknowledgement reply
 after PostgreSQL commits it. On retry the original message keeps the same
 acknowledgement timestamp and stays out of the inbox.
 
+The suite also stops both the isolated server and PostgreSQL while one
+recipient has unread mail. It restarts at the same onboarding link and
+verifies that the original listeners reconnect, the recipient catches up
+on the queued message, and the previous acknowledgement and body remain
+available. The same peers can exchange fresh mail after the restart.
+
 ```bash
 python3 -B scripts/project_env.py cargo build --workspace --bins --locked
 make test-multi-peer
@@ -1321,6 +1327,7 @@ original session settles three automatic wakes for three distinct messages.
 It then settles three more Codex wakes and two more Claude Code wakes
 during stream recovery and the acknowledgement retry. A repeated hint
 for one message produces a single settled wake.
+The retained restart adds one Codex wake and two Claude Code wakes.
 
 An authenticated local run can also exercise GPT-6 Luna at medium effort and
 DeepSeek Flash through Pi. The run sends synthetic prompts and messages
@@ -1331,7 +1338,7 @@ acknowledges mail. With
 
 ```bash
 python3 -B scripts/project_env.py python3 -B deploy/probe_multi_peer_mailbox.py \
-  --live-codex --claude-wake --live-pi --faults
+  --live-codex --claude-wake --live-pi --faults --restart
 ```
 
 The test cleans up its own listeners, server and database and leaves

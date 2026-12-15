@@ -53061,7 +53061,7 @@ silently promoted.
                   profiles reported signed out. The authenticated run has a
                   separate owner in `.7.3`.
             - ID: `PEER-COLLAB.7.2.14.10.7.2`
-              Status: `active` — exercise multi-peer messaging under repeat delivery and outages.
+              Status: `done` — verified multi-peer messaging through repeat delivery, one-sided outages and a retained restart.
               Owner: engineering, after the interactive peer baseline.
               Acceptance: interrupt one receiver's stream without disrupting
                 its sibling, queue mail during the interruption, repeat
@@ -53104,13 +53104,27 @@ silently promoted.
                   tool calls. The maintained fixture-model native target
                   and the credential-free PostgreSQL CI target both passed.
               - ID: `PEER-COLLAB.7.2.14.10.7.2.2`
-                Status: `pending` — test a retained real-server restart with queued mail and native peer wake.
-                Owner: engineering, after the one-sided stream fault checks.
+                Status: `done` — verified a retained real-server restart with queued mail and native peer wake.
+                Owner: engineering, REASONBRAID-REPAIR-2457 after clean `a1234d1a1`.
                 Acceptance: restart only the isolated launcher and retained
                   database. Verify that multiple peer subscriptions recover,
                   durable unacknowledged mail still settles exactly once
                   in the expected session, and all prior acknowledgements
-                  remain durable.
+                  remain durable. Require the same onboarding link and
+                  saved peer enrollments, and verify both service ports close
+                  between starts. Include this case in both maintained
+                  multi-peer test targets.
+                Result: the private launcher reported creation on the
+                  first start and reuse of the local database on the
+                  second. All original receivers reported reconnecting and
+                  recovered without a new registration. The recipient
+                  acknowledged the pending exact message. The earlier
+                  acknowledgement replay kept its timestamp and
+                  `read-acknowledged` returned the original message body.
+                  The two-peer native control settled seven wakes in each
+                  original session. The three-peer ring settled seven in
+                  GPT-6 Luna, seven in fixture Claude Code and three in Pi
+                  with DeepSeek Flash.
             - ID: `PEER-COLLAB.7.2.14.10.7.3`
               Status: `pending` — qualify authenticated Claude Code native wakes.
               Owner: engineering, after the fault bank when isolated Claude
@@ -61071,7 +61085,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1live-peer-restart | `PEER-COLLAB.7.2.14.10.7.2.2` | `pending` | Exercise a retained restart of the real isolated service with peer subscriptions and pending mail. |
+| 1live-dsh | `PEER-COLLAB.7.2.14.10.7.4` | `pending` | Link stock DSH and authenticated DeepSeek Flash to the same real-server suite. |
+| 1live-peer-restart | `PEER-COLLAB.7.2.14.10.7.2.2` | `done` | Verified original subscriptions, queued mail, and acknowledgement replay through the retained restart. |
 | 1live-peer-faults | `PEER-COLLAB.7.2.14.10.7.2.1` | `done` | Verified two outages, replay and lost acknowledgement in both maintained targets and the authenticated mixed-model run. |
 | 1live-peer-messaging | `PEER-COLLAB.7.2.14.10.7.1` | `done` | Added two maintained targets and exercised nine exact deliveries and native wakes across three peers on one isolated server. |
 | 1dsh-grant-wake | `PEER-COLLAB.7.2.14.10.3.3.4` | `done` | Verified the original grant and exact DSH wake after the native owner closed. |
@@ -111989,3 +112004,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-native` passed with six original-thread Codex and five original-conversation Claude Code wakes. The isolated `--live-codex --claude-wake --live-pi --faults` run passed with six, five and three settled wakes respectively and acknowledged all fourteen messages. The authenticated Codex rollout contained no tool calls. The tests confirmed closure of the isolated server and database ports.
 - [x] **LOCKSTEP** — Document the maintained CI fault bank and authenticated local recipe in the mdBook and CI guide. Continue with the private retained restart.
 - Commit: REASONBRAID-REPAIR-2456 (leaf PEER-COLLAB.7.2.14.10.7.2.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.7.2.2
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2457 | Verify multi-peer mail across a retained ReasonBraid and PostgreSQL restart
+- Behavior: Both maintained multi-peer targets stop their owned launcher while unread mail is queued and restart the same endpoint with retained PostgreSQL data. All enrolled listeners report the outage and reconnect with their original registration. The queued message settles in the original session. A previous acknowledged message is restorable with its exact body and timestamp, and fresh mail works after restart.
+- Limits: Ran with the private loopback instance, the prepared checkout binary, and locally controlled stock harnesses. The uncredentialed target is wired into the PostgreSQL CI job. The authenticated run covers Codex and Pi. Claude Code uses fixture responses while its isolated authentication is pending. The shared service stays stopped.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The previous fixture interrupted one transport link while the server remained alive. Exercise real lifecycle boundaries with prior committed acknowledgements, unread pending delivery, the same saved tenant and listener registrations, and new mail after both processes restart.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer` passed. The two launches logged database creation and reuse. The fixture verified both ports closed between launches, the same onboarding link came back, pending mail was delivered and acknowledged, a previous ACK replay retained its timestamp, and the original body remained available.
+- [x] **NO REGRESSION** — `make test-multi-peer-native` passed with seven wakes in each original stock session. The `--live-codex --claude-wake --live-pi --faults --restart` run passed with seventeen exact deliveries and acknowledgements, seven Codex wakes, seven stock Claude Code fixture wakes, and three Pi wakes. The authenticated Codex rollout contained seven distinct wake turn completions plus its ordinary baseline and zero tool calls.
+- [x] **LOCKSTEP** — Add the retained restart scenario and authenticated recipe to the mdBook and CI guide. Continue with the stock DSH and DeepSeek Flash peer, with authenticated Sonnet 5.5 tracked separately.
+- Commit: REASONBRAID-REPAIR-2457 (leaf PEER-COLLAB.7.2.14.10.7.2.2).

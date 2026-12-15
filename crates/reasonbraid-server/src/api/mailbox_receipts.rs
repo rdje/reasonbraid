@@ -69,6 +69,43 @@ pub(super) async fn open(
     }
 }
 
+pub(super) async fn read_status(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(message_id): Path<String>,
+) -> Result<impl IntoResponse, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let missing = || ControlApiError::not_found("No message with that ID in this mailbox.");
+    let message_id = MailboxMessageRef::new(message_id).map_err(|_| missing())?;
+    let mut connection = state.pool.acquire().await?;
+    let status = messages::incoming_read_status(
+        &mut connection,
+        &tenant,
+        &principal.id_string(),
+        message_id.as_str(),
+    )
+    .await?
+    .ok_or_else(missing)?;
+    let opened_at = status
+        .opened_at
+        .map(|at| crate::db::decode_utc_timestamp(at, "opened_at"))
+        .transpose()?;
+    let acknowledged_at = status
+        .acknowledged_at
+        .map(|at| crate::db::decode_utc_timestamp(at, "acknowledged_at"))
+        .transpose()?;
+    Ok((
+        [(header::CACHE_CONTROL, "no-store")],
+        Json(json!({
+            "message_id": message_id,
+            "opened_at": opened_at.map(|at| at.to_rfc3339()),
+            "acknowledged_at": acknowledged_at.map(|at| at.to_rfc3339()),
+            "expired": status.expired,
+        })),
+    ))
+}
+
 pub(super) async fn read_acknowledged(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

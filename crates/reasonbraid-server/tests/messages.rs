@@ -1299,6 +1299,115 @@ async fn a_mailbox_is_read_and_acknowledged_by_its_role_alone() {
     );
 }
 
+#[tokio::test]
+async fn recipient_read_status_observes_without_opening_mail() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, admin, sender, recipient) = tenant_with_two_roles(&client, &base, "read-status").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &base, "read-status-foreign").await;
+    let (_, sent) = send(
+        &client,
+        &base,
+        &sender,
+        question(&recipient, "status-original"),
+    )
+    .await;
+    let message = sent["message_id"].as_str().unwrap();
+    let path = format!("/v1/messages/{message}/read-status");
+
+    let unread = json!({
+        "message_id": message, "opened_at": null, "acknowledged_at": null, "expired": false,
+    });
+    assert_eq!(
+        read(&client, &base, &recipient, &path).await,
+        (200, unread.clone())
+    );
+    assert_eq!(ack(&client, &base, &recipient, message).await.0, 409);
+    assert_eq!(read(&client, &base, &recipient, &path).await, (200, unread));
+    let (_, sent) = read(&client, &base, &sender, "/v1/messages/sent").await;
+    assert!(sent["messages"][0].get("opened_at").is_none());
+
+    assert_eq!(read(&client, &base, &admin, &path).await.0, 403);
+    for outsider in [&sender, &foreign] {
+        let hidden = read(&client, &base, outsider, &path).await;
+        assert_eq!(hidden.0, 404);
+        assert_eq!(
+            hidden,
+            read(
+                &client,
+                &base,
+                outsider,
+                "/v1/messages/msg_missing/read-status"
+            )
+            .await,
+        );
+    }
+
+    let (status, inbox) = read(&client, &base, &recipient, "/v1/messages").await;
+    assert_eq!(status, 200);
+    assert_eq!(ids(&inbox), vec![message.to_owned()]);
+    let (status, opened) = read(&client, &base, &recipient, &path).await;
+    assert_eq!(status, 200);
+    assert!(opened["opened_at"].is_string());
+    assert!(opened["acknowledged_at"].is_null());
+    let (status, acked) = ack(&client, &base, &recipient, message).await;
+    assert_eq!(status, 200);
+    let (status, retained) = read(&client, &base, &recipient, &path).await;
+    assert_eq!(status, 200);
+    assert_eq!(retained["opened_at"], opened["opened_at"]);
+    assert_eq!(retained["acknowledged_at"], acked["acknowledged_at"]);
+
+    let (_, skipped) = send(
+        &client,
+        &base,
+        &sender,
+        question(&recipient, "status-skipped"),
+    )
+    .await;
+    let skipped = skipped["message_id"].as_str().unwrap();
+    let forced = ack_request(&client, &base, &recipient, skipped)
+        .query(&[("allow_unread", true)])
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(forced.status(), 200);
+    let skipped_path = format!("/v1/messages/{skipped}/read-status");
+    let (status, skipped) = read(&client, &base, &recipient, &skipped_path).await;
+    assert_eq!(status, 200);
+    assert!(skipped["opened_at"].is_null());
+    assert!(skipped["acknowledged_at"].is_string());
+
+    let (_, expired) = send(
+        &client,
+        &base,
+        &sender,
+        question(&recipient, "status-expired"),
+    )
+    .await;
+    let expired = expired["message_id"].as_str().unwrap();
+    sqlx::query(
+        "UPDATE role_messages SET created_at = now() - INTERVAL '2 minutes', \
+                 expires_at = now() - INTERVAL '1 minute' WHERE message_id = $1",
+    )
+    .bind(expired)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let expired_path = format!("/v1/messages/{expired}/read-status");
+    assert_eq!(
+        read(&client, &base, &recipient, &expired_path).await,
+        (
+            200,
+            json!({
+                "message_id": expired, "opened_at": null, "acknowledged_at": null, "expired": true,
+            })
+        ),
+    );
+}
+
 /// An acknowledgement takes the message out of the mailbox; the first stands
 /// and a repeat is answered with it; the sender sees it acknowledged.
 #[tokio::test]

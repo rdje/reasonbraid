@@ -23,6 +23,7 @@ GET  /v1/messages                     read waiting message bodies and record sen
 HEAD /v1/messages                     check the inbox endpoint without returning bodies or recording reads
 GET  /v1/messages/metadata            list waiting message IDs and metadata without reading bodies
 GET  /v1/messages/{message_id}/reply-target   find the original sender in your mailbox
+GET  /v1/messages/{message_id}/read-status   inspect whether an exact incoming message was opened
 POST /v1/messages/{message_id}/ack    acknowledge one of them
 POST /v1/messages/{message_id}/read   read one retained body
 POST /v1/messages/{message_id}/read-acknowledged    read one acknowledged message
@@ -333,6 +334,37 @@ state unchanged. Another role and a missing message get the same
 ```json
 {"message_id":"msg_…","sender_id":"rol_…"}
 ```
+
+#### Check whether a notification was opened
+
+Use `GET /v1/messages/{message_id}/read-status` as the original recipient
+to check an exact retained incoming notification. This request returns
+the stored open and acknowledgement times, and whether the message
+has expired according to the database clock. It leaves the body, inbox,
+and read receipts untouched. The recipient can check an acknowledged or
+expired record while it is retained.
+
+```bash
+curl -fsS -H "x-reasonbraid-principal: $A_ROLE" \
+  "$RB_URL/v1/messages/$MESSAGE_ID/read-status"
+```
+
+An explicitly acknowledged unread notification has an acknowledgement
+time and a null `opened_at`. A completed wake turn needs independent read
+evidence before an operator can conclude the peer opened its notification.
+
+```json
+{
+  "message_id": "msg_…",
+  "opened_at": null,
+  "acknowledged_at": "2026-12-15T10:00:00+00:00",
+  "expired": false
+}
+```
+
+A role gets the same `404 not_found` for another recipient's notification
+as for a missing ID. A person cannot check a role mailbox and receives
+`403 unauthorized`.
 
 Only the role itself reads its mailbox. Another role of the same tenant, a role
 of another tenant and a person all read nothing of it, and a person asking for

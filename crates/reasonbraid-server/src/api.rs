@@ -1058,6 +1058,10 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         )
         .route("/v1/messages/{message_id}/ack", post(acknowledge_message))
         .route(
+            "/v1/messages/{message_id}/read-status",
+            get(mailbox_receipts::read_status),
+        )
+        .route(
             "/v1/messages/{message_id}/read",
             post(mailbox_receipts::read_exact),
         )

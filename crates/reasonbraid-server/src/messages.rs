@@ -346,6 +346,31 @@ pub(crate) async fn incoming_sender(
     .await
 }
 
+#[derive(sqlx::FromRow)]
+pub(crate) struct ReadStatus {
+    pub opened_at: Option<time::OffsetDateTime>,
+    pub acknowledged_at: Option<time::OffsetDateTime>,
+    pub expired: bool,
+}
+
+/// Observe one retained incoming message without delivering or opening it.
+pub(crate) async fn incoming_read_status(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    recipient_role: &str,
+    message_id: &str,
+) -> Result<Option<ReadStatus>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT opened_at, acknowledged_at, expires_at <= statement_timestamp() AS expired \
+         FROM role_messages WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
+    )
+    .bind(tenant_id)
+    .bind(recipient_role)
+    .bind(message_id)
+    .fetch_optional(connection)
+    .await
+}
+
 /// Write the message, created at `now` and expiring `ttl` seconds later.
 /// `None` when a concurrent send with the same key committed first: the caller
 /// rolls back and answers with that one.

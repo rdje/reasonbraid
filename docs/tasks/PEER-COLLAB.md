@@ -53531,15 +53531,41 @@ silently promoted.
                 new wake requests. Test the normal stopped path using the same
                 saved conversation, and verify safe deferral while busy.
               - ID: `PEER-COLLAB.7.2.14.10.8.2.1`
-                Status: `pending` — expose evidence that the peer actually opened its notification.
+                Status: `active` — expose evidence that the peer actually opened its notification.
                 Owner: engineering, after the distinct Codex prompt repair.
                 Reproduction: the second completed Codex wake in the
                   handoff drill settled even though the peer never opened
                   its mailbox. A distinct prompt corrected the observed case.
+                  The current wake receipt also treats interrupted or failed
+                  native turns as terminal without inspecting the original
+                  notification's read evidence.
                 Acceptance: keep completion of the native turn and verified
                   notification opening observable through the normal owner
                   path. Detect an unread original after a completed turn,
                   preserve the exact identity, and verify bounded recovery.
+                - ID: `PEER-COLLAB.7.2.14.10.8.2.1.1`
+                  Status: `done` — verified recipient-only read evidence in PostgreSQL.
+                  Owner: engineering, REASONBRAID-REPAIR-2473 after clean `e08c01c7e`.
+                  Acceptance: a recipient can check an exact retained message
+                    for opening, acknowledgement and expiry without making a
+                    read receipt, changing the inbox, or accessing the body.
+                    The status distinguishes an explicitly acknowledged
+                    unread item, an expired item, and one that was opened.
+                    A different role cannot observe this status. Verify the
+                    public route against PostgreSQL before using it in wake.
+                  Result: the new route returns the exact retained message's
+                    stored opening and acknowledgement times and database
+                    expiry. The test verifies an ordinary read, explicit
+                    unread acknowledgement, expiry and indistinguishable
+                    foreign and missing items. All 43 mailbox tests passed.
+                - ID: `PEER-COLLAB.7.2.14.10.8.2.1.2`
+                  Status: `pending` — preserve native completion, failure and interruption alongside read evidence.
+                  Owner: engineering, after the recipient read-status endpoint.
+                  Acceptance: distinguish the native turn's completed, failed
+                    and interrupted outcomes through the operator status.
+                    Retain the original notification identity and its
+                    independently verified opening state. Test an interruption
+                    before and after the read, a failure, and ordinary success.
               - ID: `PEER-COLLAB.7.2.14.10.8.2.2`
                 Status: `pending` — verify that a normally stopped peer reopens and reads its original notification.
                 Owner: engineering, after read evidence can distinguish native completion.
@@ -61525,7 +61551,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1wake-read-evidence | `PEER-COLLAB.7.2.14.10.8.2.1` | `pending` | Verify opening of the exact notification independently of wake-turn completion. |
+| 1wake-turn-outcome | `PEER-COLLAB.7.2.14.10.8.2.1.2` | `pending` | Preserve native completion, failure and interruption alongside exact read evidence. |
+| 1wake-read-evidence | `PEER-COLLAB.7.2.14.10.8.2.1` | `active` | Verify opening of the exact notification independently of wake-turn completion. |
+| 1recipient-read-status | `PEER-COLLAB.7.2.14.10.8.2.1.1` | `done` | The private PostgreSQL route verifies opening, acknowledgement and expiry without recording a read. |
 | 1wake-reason-codex | `PEER-COLLAB.7.2.14.10.8.1` | `done` | The same real Codex thread read all five original notification reasons and bodies from two peers. |
 | 1compiler-handoff | `PEER-COLLAB.6.5.1` | `pending` | Verify a compiler handoff and shared conversation using existing public thread and mailbox commands. |
 | 1live-claude-suite | `PEER-COLLAB.7.2.14.10.7.3.1` | `done` | The authenticated mode verifies an original conversation through the linked faults and asks for its first-turn marker. |
@@ -112655,3 +112683,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-codex-coordinator` and `make test-multi-peer-pi-coordinator` passed their five-wake lifecycle checks in sequence with the enriched inbox projection. Each still submitted, queried and withdrew the original request, accepted and acknowledged its next grant, and allowed an independent sibling exchange.
 - [x] **LOCKSTEP** — Update the mdBook and CI guide with the handoff, the observed skipped read, and the per-arrival receipt. Continue basic notification read and normally stopped session verification before shared restoration.
 - Commit: REASONBRAID-REPAIR-2472 (leaf PEER-COLLAB.7.2.14.10.8.1).
+
+## Change record — PEER-COLLAB.7.2.14.10.8.2.1.1
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2473 | Expose recipient-only read status for retained notifications
+- Behavior: `GET /v1/messages/{message_id}/read-status` exposes the recorded opening and acknowledgement times and database expiry for one exact incoming message. The recipient can check an acknowledged or expired record while retained. The response carries no body and the check leaves the original message and sender receipts untouched.
+- Limits: This supplies the database evidence needed by the wake owner. Native turn outcome mapping stays in `PEER-COLLAB.7.2.14.10.8.2.1.2`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact body and explicit open routes can record a read. The pending metadata list omits the original after acknowledgement. A wake controller needs a read-only exact observation covering retained messages and preserving the distinction between an open and an allowed unread acknowledgement.
+- [x] **ADDRESSED / FOCUSED CHECK** — `CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py messages` passed all 43 tests. The new route returned no opening evidence before the recipient read, preserved the existing unread acknowledgement refusal, reported the stored times afterward, and kept the allowed unread acknowledgement distinct from an open. It also checked expiry, a denied human, and identical missing and foreign responses.
+- [x] **NO REGRESSION** — The same real PostgreSQL suite passed the existing message reply chains, recipient scope, acknowledgement, post-acknowledgement retained reads, and committed sender-receipt controls. The runner shut down and removed its owned cluster.
+- [x] **LOCKSTEP** — Document the route and unread-acknowledgement example in the mdBook. Continue the ReasonBraid native turn mapping with the exact recipient evidence available.
+- Commit: REASONBRAID-REPAIR-2473 (leaf PEER-COLLAB.7.2.14.10.8.2.1.1).

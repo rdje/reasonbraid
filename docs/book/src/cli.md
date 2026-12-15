@@ -5045,6 +5045,19 @@ the server confirms delivery of that snapshot. A retry preserves the
 first snapshot, even after a dispatcher restart. Send a new query to
 observe later state. The same mailbox commands work from any harness.
 
+Run the authenticated Codex coordinator check with a local GPT-6 Luna
+login. It starts an isolated PostgreSQL server and three enrolled Git
+worktrees. Stock Codex at medium effort uses its original thread and
+scoped mailbox tools to submit a shared request, query it while the
+dispatcher is stopped, and withdraw it after the status reply wakes that
+thread. A new request receives a grant and wakes the thread again. The
+test verifies the native acknowledgements, the verified workload release
+and an independent mailbox exchange while the dispatcher is down.
+
+```bash
+make test-multi-peer-codex-coordinator
+```
+
 #### Revise your exact queued request
 
 Send one replan to the same coordinator mailbox while the original request

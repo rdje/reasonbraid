@@ -282,6 +282,13 @@ qualify the later code.
   native acknowledgement through ordinary delivery, a one-sided outage
   and a retained restart. This target uses the local Codex login with
   GPT-6 Luna at medium effort.
+- `make test-multi-peer-codex-coordinator` uses that same authenticated
+  stock harness and a fixture tool adapter restricted to its own role
+  and coordinator. It verifies five native wakes as Codex submits,
+  queries and withdraws a held request, then receives the grant for a
+  replacement request. Another pair exchanges mail while the dispatcher
+  is stopped. The driver checks the original grant and verified release
+  through the isolated PostgreSQL coordinator.
 - `python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py message_transactions`
   — exact private server-library send/quota/ACK composition control in an owned
   cluster, also registered in the default full PG bank. Its tracked wrapper

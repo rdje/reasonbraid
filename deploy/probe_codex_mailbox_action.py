@@ -6,6 +6,7 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import mkdtemp
@@ -20,20 +21,54 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"message_id": {"type": "string"}},
                      "required": ["message_id"], "additionalProperties": False}},
 ]
+COORDINATOR_TOOLS = [
+    {"name": name, "description": description,
+     "inputSchema": {"type": "object", "properties": {field: {"type": "string"} for field in fields},
+                     "required": fields, "additionalProperties": False}}
+    for name, description, fields in (
+        ("submit_host_request", "Submit one synthetic shared host request for this test peer.",
+         ["trigger_message"]),
+        ("query_host_request", "Ask the coordinator for this peer's exact original request status.",
+         ["trigger_message", "source_message"]),
+        ("withdraw_host_request", "Withdraw this peer's exact original queued request.",
+         ["trigger_message", "source_message"]),
+    )
+]
 
 
-def mailbox_action(binary, origin, role, params):
+def coordinator_action(name, arguments):
+    from coordinate_host_mailbox import REQUEST_TYPE, STATUS_QUERY_TYPE, WITHDRAW_TYPE
+
+    fields = ("trigger_message",) if name == "submit_host_request" else ("trigger_message", "source_message")
+    if (not isinstance(arguments, dict) or set(arguments) != set(fields)
+            or any(not isinstance(value, str) or re.fullmatch(r"msg_[0-9a-f]{32}", value) is None
+                   for value in arguments.values())):
+        raise ValueError("Use the exact original message IDs with the fixture coordinator tool.")
+    if name == "submit_host_request":
+        terms = {"type": REQUEST_TYPE, "peak_bytes": 64 * 1024**2, "duration_seconds": 600,
+                 "shared": True, "pausable": True}
+    else:
+        terms = {"type": STATUS_QUERY_TYPE if name == "query_host_request" else WITHDRAW_TYPE,
+                 "source_message": arguments["source_message"]}
+    return f"native-{name}-{arguments['trigger_message']}", json.dumps(terms)
+
+
+def mailbox_action(binary, origin, role, params, coordinator=None):
     env = {"PATH": os.defpath, "REASONBRAID_CLI_STATE": ".mailbox/cli", "NO_PROXY": "127.0.0.1"}
     name = params.get("name")
     arguments = params.get("arguments", {})
+    body = None
     if name == "read_inbox" and arguments == {}:
         command = ("inbox", "--as", role, "--json")
     elif (name == "acknowledge" and isinstance(arguments, dict) and set(arguments) == {"message_id"}
           and isinstance(arguments["message_id"], str) and arguments["message_id"].startswith("msg_")):
         command = ("ack", "--as", role, "--json", "--", arguments["message_id"])
+    elif coordinator is not None and name in {tool["name"] for tool in COORDINATOR_TOOLS}:
+        key, body = coordinator_action(name, arguments)
+        command = ("send", coordinator, "--as", role, "--kind", "other", "--idempotency-key", key, "--json")
     else:
         raise ValueError("Use the configured mailbox tool with its exact input fields.")
-    result = subprocess.run([binary, f"--server={origin}", "mailbox", *command], env=env,
+    result = subprocess.run([binary, f"--server={origin}", "mailbox", *command], env=env, input=body,
                             capture_output=True, text=True, timeout=8)
     if result.returncode:
         raise ValueError(result.stderr.strip() or "The ReasonBraid mailbox command failed.")
@@ -41,14 +76,21 @@ def mailbox_action(binary, origin, role, params):
     if name == "read_inbox":
         messages = [{"message_id": row["message_id"], "body": row["body"]} for row in response["messages"]]
         return {"messages": messages}, {"tool": name, "message_ids": [row["message_id"] for row in messages]}
+    if body is not None:
+        return {"message_id": response["message_id"]}, {"tool": name, "body": body, **response, **arguments}
     return response, {"tool": name, **response}
 
 
-def serve(binary, origin, role, audit):
+def serve(binary, origin, role, audit, coordinator=None):
     endpoint = urlsplit(origin)
     if (endpoint.scheme != "http" or endpoint.hostname != "127.0.0.1" or endpoint.username is not None
             or not endpoint.port or endpoint.path or endpoint.query or endpoint.fragment):
         raise ValueError("The test mailbox adapter requires its own bare loopback origin.")
+    if coordinator is not None:
+        from coordinate_host import enrolled_role
+
+        coordinator = enrolled_role(coordinator)
+    tools = TOOLS if coordinator is None else TOOLS + COORDINATOR_TOOLS
     with audit.open("a", encoding="utf-8") as log:
         for line in sys.stdin:
             request = json.loads(line)
@@ -67,10 +109,10 @@ def serve(binary, origin, role, audit):
             elif method == "ping":
                 reply["result"] = {}
             elif method == "tools/list":
-                reply["result"] = {"tools": TOOLS}
+                reply["result"] = {"tools": tools}
             elif method == "tools/call" and isinstance(params, dict):
                 try:
-                    result, evidence = mailbox_action(binary, origin, role, params)
+                    result, evidence = mailbox_action(binary, origin, role, params, coordinator)
                 except (ValueError, subprocess.TimeoutExpired) as error:
                     reply["result"] = {"content": [{"type": "text", "text": str(error)}], "isError": True}
                 else:
@@ -81,14 +123,18 @@ def serve(binary, origin, role, audit):
             print(json.dumps(reply), flush=True)
 
 
-def mcp_config(binary, peer, audit):
+def mcp_config(binary, peer, audit, *, coordinator=None):
     args = ["-B", str(Path(__file__).resolve()), "--stdio", str(binary), peer.origin, peer.name, str(audit)]
+    tools = TOOLS
+    if coordinator is not None:
+        args.extend(("--coordinator", coordinator))
+        tools = TOOLS + COORDINATOR_TOOLS
     return (
         "\n[mcp_servers.reasonbraid_mailbox]\n"
         f"command = {json.dumps(sys.executable)}\n"
         f"args = {json.dumps(args)}\n"
         f"cwd = {json.dumps(str(peer.workspace))}\n"
-        'enabled_tools = ["read_inbox", "acknowledge"]\n'
+        f'enabled_tools = {json.dumps([tool["name"] for tool in tools])}\n'
         'default_tools_approval_mode = "approve"\n'
         'required = true\ntool_timeout_sec = 10\n'
     )
@@ -164,10 +210,11 @@ def exercise():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stdio", nargs=4, metavar=("RB", "ORIGIN", "ROLE", "AUDIT"))
+    parser.add_argument("--coordinator")
     args = parser.parse_args()
     if args.stdio:
         binary, origin, role, audit = args.stdio
-        serve(binary, origin, role, Path(audit))
+        serve(binary, origin, role, Path(audit), args.coordinator)
     else:
         exercise()
 

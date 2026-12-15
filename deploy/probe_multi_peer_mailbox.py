@@ -262,7 +262,8 @@ def exercise_retained_restart(service, peers, link, registrations, wake, sibling
 
 
 @contextmanager
-def codex_session(peer, sender, *, live, mailbox_mcp=None):
+def codex_session(peer, sender, *, live, mailbox_mcp=None, developer_instructions=None,
+                  wake_senders=(), wake_kinds=("question",)):
     codex = shutil.which("codex")
     require(codex, "Install Codex to run the stock native wake fixture")
     expected = set()
@@ -280,7 +281,7 @@ def codex_session(peer, sender, *, live, mailbox_mcp=None):
             contexts.callback(auth.unlink, missing_ok=True)
             shutil.copyfile(Path.home() / ".codex/auth.json", auth)
             auth.chmod(0o600)
-            instructions = (
+            instructions = developer_instructions or (
                 "This is a synthetic wake test. On the initial baseline, reply MAILBOX_FIXTURE_READY. "
                 "On each ReasonBraid mailbox wake, call read_inbox once, acknowledge the exact message ID once, "
                 "and reply MAILBOX_FIXTURE_DONE. Use only these two mailbox tools."
@@ -319,7 +320,7 @@ def codex_session(peer, sender, *, live, mailbox_mcp=None):
             profile = {
                 "pairing": {"role_id": peer.role_id, "thread_id": thread,
                             "workspace": str(peer.workspace), "socket": str(endpoint)},
-                "senders": [sender.role_id], "kinds": ["question"],
+                "senders": [sender.role_id, *wake_senders], "kinds": list(wake_kinds),
                 "since": timestamp(-60), "expires_at": timestamp(300),
             }
             peer.env["CODEX_HOME"] = str(native)

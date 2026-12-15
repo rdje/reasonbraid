@@ -53001,6 +53001,24 @@ silently promoted.
                 work. After restart the first query returned its original
                 snapshot and was acknowledged. A new query returned the
                 original grant's verified release.
+            - ID: `PEER-COLLAB.7.2.14.10.4.3`
+              Status: `done` — verified the shared coordinator contract from stock Codex.
+              Owner: engineering, REASONBRAID-REPAIR-2463 after clean `abd2b1f9b`.
+              Acceptance: run authenticated GPT-6 Luna at medium effort
+                in an independent enrolled fixture. Use its original
+                thread and limited test tools to submit, query and
+                withdraw an exact held request. Use the same mailbox
+                contract to submit and receive a separate real grant.
+                Observe repeated automatic wakes and exact first
+                acknowledgements. Verify the original queue, notice and
+                release independently and prove a sibling remains able
+                to exchange messages. Keep the shared service stopped.
+              Result: one ordinary baseline and five native wakes
+                completed in the original GPT-6 Luna thread. The peer
+                sent its own request and query, used the status response
+                to withdraw the exact request, then acknowledged the
+                grant for its separate request. A sibling and witness
+                exchanged exact mail during dispatcher shutdown.
           - ID: `PEER-COLLAB.7.2.14.10.5`
             Status: `done` — verified the health transition through an endpoint outage and reconnect.
             Owner: engineering, REASONBRAID-REPAIR-2444 after clean `6b890512c`.
@@ -61232,6 +61250,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1codex-coordinator-actions | `PEER-COLLAB.7.2.14.10.4.3` | `done` | Verified five native GPT-6 Luna wakes through request, status, withdrawal and exact grant custody. |
 | 1peer-request-status | `PEER-COLLAB.7.2.14.10.4.2` | `done` | Verified private request status, exact retry after dispatcher restart and independent sibling progress. |
 | 1live-coordinator-progress | `PEER-COLLAB.7.2.14.10.6.2.3` | `done` | Verified five exact grants and releases across warning, a stale sample and dispatcher restart against PostgreSQL. |
 | 1codex-native-inbox-action | `PEER-COLLAB.7.2.14.10.4.1` | `done` | Verified that the woken authenticated Codex thread reads and acknowledges exact mail through its own tools. |
@@ -112227,3 +112246,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer-coordinator` passed against real PostgreSQL. The relay withheld receipts for the committed status response while another role's withdrawal and a later grant completed. The dispatcher retained the unacknowledged query across restart and confirmed the same response with its original timestamp and ID. A new query saw the exact verified release. `make test-multi-peer` passed its two-link outage, duplicate arrival, lost acknowledgement and retained restart checks.
 - [x] **LOCKSTEP** — Document the shared query, result fields, retry contract and maintained PostgreSQL scenario in the mdBook and CI guide. Continue native peer qualification under the shared contract.
 - Commit: REASONBRAID-REPAIR-2462 (leaf PEER-COLLAB.7.2.14.10.4.2).
+
+## Change record — PEER-COLLAB.7.2.14.10.4.3
+
+- Change record: 2026-12-15 | REASONBRAID-REPAIR-2463 | Verify the coordinator lifecycle in an authenticated stock Codex thread
+- Behavior: `make test-multi-peer-codex-coordinator` runs GPT-6 Luna at medium effort with a scoped fixture tool adapter that delegates to the same public role mailbox commands. The native peer submits an exact request, queries it during dispatcher shutdown, withdraws it after the status wakes the thread, then submits a fresh request and acknowledges the exact grant.
+- Limits: Requires a locally authenticated stock Codex and the isolated real ReasonBraid and PostgreSQL services. The driver controls host readings and runs the trusted local workload. The synthetic peer tool adapter is private to the test. Native agent, shell, image and app tools remain disabled in its local profile. No shared service activation occurred.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The credential-free bank verified the new status protocol through a driver. The existing authenticated native fixture exposed only inbox reads and acknowledgements. Reuse its stdio adapter and isolate the three additional coordinator tools to the fixture's exact saved role and coordinator.
+- [x] **ADDRESSED / FOCUSED CHECK** — `make test-multi-peer-codex-coordinator` passed. The original thread recorded one baseline and five settled wakes. Its tools made five first acknowledgements, two separate submissions, one exact status query and one exact withdrawal. The independent sibling exchange settled while the dispatcher was stopped. The driver verified the original cancellation and matching grant notice and trusted workload release for the replacement. The copied login was removed.
+- [x] **NO REGRESSION** — `make test-multi-peer-coordinator` and `make test-multi-peer-codex-action` passed against the reused fixtures. The existing authenticated action path still acknowledged exact mail after a one-sided outage and a retained ReasonBraid and PostgreSQL restart.
+- [x] **LOCKSTEP** — Document the native coordinator target, controlled samples and scope in the mdBook and CI guide. Continue the shared native contract with Pi and DeepSeek Flash.
+- Commit: REASONBRAID-REPAIR-2463 (leaf PEER-COLLAB.7.2.14.10.4.3).

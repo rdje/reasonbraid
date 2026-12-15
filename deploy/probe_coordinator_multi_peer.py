@@ -211,16 +211,18 @@ class Trial:
                     require(was_running and code == 0,
                             f"The fixture dispatcher did not stop cleanly. See {log.relative_to(ROOT)}")
 
+    def frames(self):
+        for line in self.dispatch_log.read_text().splitlines(keepends=True):
+            if line.startswith("{") and line.endswith("\n"):
+                yield json.loads(line)
+
     def status(self, child, description, matches, *, transition=False):
         def observed():
             require(child.poll() is None, f"The fixture dispatcher exited before {description}")
             if transition:
                 # The next recurring pass can replace a grant or release
                 # transition in the live status before the observer polls.
-                for line in self.dispatch_log.read_text().splitlines(keepends=True):
-                    if not line.startswith("{") or not line.endswith("\n"):
-                        continue
-                    frame = json.loads(line)
+                for frame in self.frames():
                     if frame["evaluated_at"] == self.clock.time() and matches(frame["scheduling"]):
                         return frame["scheduling"]
             state = dispatcher.dispatch_status(self.queue_name, self.clock.boot, self.clock.ticks)
@@ -241,7 +243,7 @@ class Trial:
             require(not self.snapshot()["holders"], "The dispatcher granted while capacity was held")
         return report
 
-    def grant(self, child, request, *, overlap=None):
+    def observe_grant(self, child, request, *, overlap=None):
         report = self.status(child, f"the exact grant for {request.peer.name}",
                              lambda row: row["decision"] == "granted" and row.get("request_id") == request.id,
                              transition=True)
@@ -254,6 +256,10 @@ class Trial:
         band = report.get("managed_overlap")
         require((band is None) if overlap is None else band is not None and band["basis"] == overlap,
                 "The grant used an unexpected reservation policy")
+        return report
+
+    def grant(self, child, request, *, overlap=None):
+        report = self.observe_grant(child, request, overlap=overlap)
         messages = json.loads(request.peer.mailbox("inbox", "--as", request.peer.name, "--json"))["messages"]
         notice, = messages
         body = json.loads(notice["body"])

@@ -1616,6 +1616,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and exact residue for each selection. Preserve mutable evidence and the
     stored service bindings for explicit restart.
 
+- ID: `GENERATED-ARTIFACTS.5.8.14.3`
+  Status: `done` — retired two verified loopback test stores at the daily review.
+  Owner: engineering, REASONBRAID-CLEANUP-0043 after clean `3d3ae6ec0`.
+  Acceptance: match the two retained stores to the early shutdown failure
+    in the isolated late-listener probe. Verify that the exact launchers,
+    database and service ports, and file handles have departed. Remove
+    only the ignored synthetic stores and check residue. Preserve the
+    fixture worktree evidence, live or retained peer state, prepared
+    binaries and cited checkpoint logs. Update the cleanup clock and book.
+  Result: the two stores had 3,622 entries and 106,823,680 allocated
+    bytes. Both paths are absent.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4798,6 +4810,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
+| 1a9 | `GENERATED-ARTIFACTS.5.8.14.3` | `done` | Verified daily cleanup of two retired synthetic loopback stores. |
 | 1a8 | `GENERATED-ARTIFACTS.5.8.14.2` | `done` | Verified stopped-instance cleanup reduced `target/` allocation by 280.18 GiB. |
 | 1a7 | `GENERATED-ARTIFACTS.5.8.14.1` | `done` | Retired 33,525 compiler files and verified the retained state and live mailbox. |
 | 1a6 | `GENERATED-ARTIFACTS.5.8.13` | `done` | Verified daily artifact counts and removed six unused app-reuse test roots. |
@@ -9797,3 +9810,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_credential_cell::tests::native_` passed the two actual native tests.
 - [x] **LOCKSTEP** — Record the source review decision here and the scoped fixture proof in the product leaf. The adapter-boundary chapter describes how the native test pauses the publisher through child reap.
 - Commit: supporting static review for REASONBRAID-REPAIR-2469 (leaf PEER-COLLAB.7.2.14.10.7.8.1).
+
+## Change record — GENERATED-ARTIFACTS.5.8.14.3
+
+- Change record: 2026-12-15 | REASONBRAID-CLEANUP-0043 | Retire the isolated shutdown reproduction's stopped stores
+- Behavior: The daily review retired the exact disposable stores at `.project-data/reasonbraid-local/57524` and `.project-data/reasonbraid-local/57540`. It preserved the ignored peer fixture worktrees and the retained release checkpoint logs.
+- Limits: Two synthetic loopback stores. The allocated bytes describe the removed entries before deletion.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The intentionally failing pre-repair shutdown probe kept both generated stores after their services stopped. The saved shared-peer roles in `target/peer-instances-z5oay0zx` identify both exact origins. The authored regeneration recipe is `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py`.
+- [x] **ADDRESSED / FOCUSED CHECK** — `git check-ignore` confirmed both roots and `git ls-files` found no tracked content. The private stores had the exact start marker, original supervisor PID records, successful stop logs and PostgreSQL port arguments. The process census found the recorded launchers and listeners absent, socket checks found all four ports closed, and `lsof -nP +D` found no handles in either store. The existing `remove_fixture_store` guard retired the two exact roots. Post-removal census found zero of the two paths. The original population contained 3,622 entries and 106,790,704 logical bytes.
+- [x] **LOCKSTEP** — Update the overwrite-only cleanup clock and building annex. Resume the clean publication gate in `PEER-COLLAB.4.6.2.7.6.8`.
+- Commit: REASONBRAID-CLEANUP-0043 (leaf GENERATED-ARTIFACTS.5.8.14.3).

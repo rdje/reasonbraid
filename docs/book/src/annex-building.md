@@ -2473,6 +2473,12 @@ Daily review uses the guards in
 `docs/tasks/artifacts/peer-collab/cleanup_2026_11_08/README.md`. The current
 cleanup clock and receipt pointer live in `docs/ARTIFACT_CLEANUP.md`.
 
+The December 15 review retired two private loopback stores left by a
+failed shutdown test. The saved fixture bindings identified both stores.
+The cleanup verified the original launcher and listener departures, all
+four closed ports and the absence of file handles before removal. Both
+store paths are now absent. See `GENERATED-ARTIFACTS.5.8.14.3`.
+
 At the December 14 stopped handoff, `target/` allocation went from 359.92 to
 79.73 GiB. The cleanup removed verified Rust compiler output and 167 synthetic
 mailbox test disks, plus rebuildable browser and PostgreSQL test payloads. Each

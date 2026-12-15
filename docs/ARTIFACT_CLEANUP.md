@@ -17,4 +17,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-12-14T17:12:07Z — reduced `target/` allocation by 280.18 GiB through verified compiler, synthetic disk, browser and PostgreSQL test payload removal. Owner `GENERATED-ARTIFACTS.5.8.14.2`.
+Last cleanup: 2026-12-15T18:26:23Z — retired two stopped synthetic loopback stores with 106,823,680 allocated bytes and verified both paths are absent. Owner `GENERATED-ARTIFACTS.5.8.14.3`.

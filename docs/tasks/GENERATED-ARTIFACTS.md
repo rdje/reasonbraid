@@ -1628,6 +1628,33 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Result: the two stores had 3,622 entries and 106,823,680 allocated
     bytes. Both paths are absent.
 
+- ID: `GENERATED-ARTIFACTS.5.8.14.4`
+  Status: `active` — reclaim safely removable storage at the December 16 request.
+  Owner: engineering, after the clean fixed-main test commit `80207a9c`.
+  Trigger: the director reports 190.7 GB for the checkout and requests the
+    largest safe artifact reclamation.
+  Acceptance: reclaim evidenced compiler and regenerable fixture payloads
+    using fresh ownership, citation, liveness and residue checks. Record
+    the allocation change with the same method before and after. Preserve
+    the installed CLI, retained instance state, unique evidence, inputs
+    and worktree source. Return to the publication owner after cleanup.
+
+- ID: `GENERATED-ARTIFACTS.5.8.14.4.1`
+  Status: `done` — verify the storage baseline and qualify the cleanup scope.
+  Owner: engineering, REASONBRAID-CLEANUP-0044, after `80207a9c`.
+  Acceptance: measure both ignored roots, identify the largest safe
+    candidates and establish a clean committed starting point for the
+    guarded retirement commands.
+
+- ID: `GENERATED-ARTIFACTS.5.8.14.4.2`
+  Status: `pending` — retire the reviewed generated populations.
+  Owner: engineering, after the cleanup scope commit.
+  Acceptance: review fresh compiler inode groups, native scratch disk
+    receipts, and browser/PostgreSQL payload guards. Remove only candidates
+    whose exact paths are ignored, uncited, inactive and on the repository
+    volume. Verify absence and unchanged protected artifacts. Update
+    the latest cleanup entry and mdBook from the measured result.
+
 - ID: `GENERATED-ARTIFACTS.5.9`
   Status: `done` — CLEANUP0028 reduced eight PostgreSQL payloads
   Owner: REASONBRAID-CLEANUP-0028 after clean `2a59427e`.
@@ -4828,7 +4855,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
+| 1 | `GENERATED-ARTIFACTS.5.8.14.4` | `active` | Director-requested reclamation. Retire only newly verified generated payloads. |
+| 1a10 | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
 | 1a9 | `GENERATED-ARTIFACTS.5.8.14.3` | `done` | Verified daily cleanup of two retired synthetic loopback stores. |
 | 1a8 | `GENERATED-ARTIFACTS.5.8.14.2` | `done` | Verified stopped-instance cleanup reduced `target/` allocation by 280.18 GiB. |
 | 1a7 | `GENERATED-ARTIFACTS.5.8.14.1` | `done` | Retired 33,525 compiler files and verified the retained state and live mailbox. |
@@ -9851,6 +9879,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / FOCUSED CHECK** — `git check-ignore` confirmed both roots and `git ls-files` found no tracked content. The private stores had the exact start marker, original supervisor PID records, successful stop logs and PostgreSQL port arguments. The process census found the recorded launchers and listeners absent, socket checks found all four ports closed, and `lsof -nP +D` found no handles in either store. The existing `remove_fixture_store` guard retired the two exact roots. Post-removal census found zero of the two paths. The original population contained 3,622 entries and 106,790,704 logical bytes.
 - [x] **LOCKSTEP** — Update the overwrite-only cleanup clock and building annex. Resume the clean publication gate in `PEER-COLLAB.4.6.2.7.6.8`.
 - Commit: REASONBRAID-CLEANUP-0043 (leaf GENERATED-ARTIFACTS.5.8.14.3).
+
+## Change record — GENERATED-ARTIFACTS.5.8.14.4.1
+
+- Change record: 2026-12-16 | REASONBRAID-CLEANUP-0044 | Verify the December 16 allocation baseline and cleanup scope
+- Behavior: The December 16 review measures `target` and `.project-data` with a single native allocated-size traversal. The largest initial candidate is the Cargo intermediate root, followed by verified scratch disks and stopped fixture payloads.
+- Limits: Initial inventory and scope only. The fresh retirement plan, liveness checks, actual reduction and residue verification belong to `.5.8.14.4.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The director requests safe reclamation from the 190.7 GB checkout. `du -k -x -d 1 target .project-data` measured 198,543,196 KiB under `target`, including 114,563,508 KiB under `target/cargo-build`, and 3,928,644 KiB under `.project-data`.
+- [x] **ADDRESSED** — The native census separates compiler outputs, scratch disks, PostgreSQL, browser and installed tool stores. The committed index contains no path under either ignored root. The registered mutation worktree status is clean and its source is outside the removal scope.
+- [x] **NO REGRESSION** — Reuse the December 14 complete-inode and scratch-disk custody procedure with a fresh attempt. Use the reviewed compiler and fixture guards for any additional eligible populations. Keep the existing protected instance and verification paths through the actual residue checks.
+- [x] **LOCKSTEP** — Update the active frontier, building annex and resume pointer. Retain the previous cleanup timestamp until verified removal.
+- Commit: REASONBRAID-CLEANUP-0044 (leaf GENERATED-ARTIFACTS.5.8.14.4.1).
 
 ## Change record — GENERATED-ARTIFACTS.6.42
 

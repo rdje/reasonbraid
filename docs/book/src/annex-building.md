@@ -2488,11 +2488,13 @@ Subsequent builds regenerate compiler output through the standard Cargo commands
 Fresh mailbox test preparations regenerate the scratch disks from their fixture
 inputs. See `GENERATED-ARTIFACTS.5.8.14.2` for the checks and measurements.
 
-The December 16 review measured 189.35 GiB under `target/` and 3.75 GiB under
-`.project-data/`. Cargo intermediate output accounted for 109.26 GiB. The review
-uses the compiler and fixture guards to select regenerable payloads while keeping
-runtime state, installed tools and unique diagnostics. The fresh retirement and
-allocation comparison are tracked in `GENERATED-ARTIFACTS.5.8.14.4`.
+The December 16 cleanup reduced `target/` allocation from 189.34 GiB to 76.53 GiB.
+It removed verified compiler outputs from the checkout and its registered mutation
+worktree, four inactive browser payloads and two stopped PostgreSQL payloads.
+The installed `rb`, retained instance storage and cited fixtures passed their
+preservation checks. `.project-data/` measured 3.75 GiB before and after. The
+normal locked Cargo build regenerates the removed compiler outputs. See
+`GENERATED-ARTIFACTS.5.8.14.4.2` for the allocation and residue results.
 
 The December 3 review found no eligible legacy compiler files or reducible
 browser and console payload. The scoped PostgreSQL reducer removed 12,616

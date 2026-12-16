@@ -1629,7 +1629,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     bytes. Both paths are absent.
 
 - ID: `GENERATED-ARTIFACTS.5.8.14.4`
-  Status: `active` — reclaim safely removable storage at the December 16 request.
+  Status: `done` — reclaim safely removable storage at the December 16 request.
   Owner: engineering, after the clean fixed-main test commit `80207a9c`.
   Trigger: the director reports 190.7 GB for the checkout and requests the
     largest safe artifact reclamation.
@@ -1647,8 +1647,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     guarded retirement commands.
 
 - ID: `GENERATED-ARTIFACTS.5.8.14.4.2`
-  Status: `pending` — retire the reviewed generated populations.
-  Owner: engineering, after the cleanup scope commit.
+  Status: `done` — retire the reviewed generated populations.
+  Owner: engineering, REASONBRAID-CLEANUP-0045, after the clean scope commit `cfb6f154`.
   Acceptance: review fresh compiler inode groups, native scratch disk
     receipts, and browser/PostgreSQL payload guards. Remove only candidates
     whose exact paths are ignored, uncited, inactive and on the repository
@@ -4855,8 +4855,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5.8.14.4` | `active` | Director-requested reclamation. Retire only newly verified generated payloads. |
-| 1a10 | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
+| 1 | `GENERATED-ARTIFACTS.6` | `active` | Timestamp and write census follow-ups stay queued after product work. |
+| 1a10 | `GENERATED-ARTIFACTS.5.8.14.4` | `done` | Verified 112.81 GiB of allocated target storage reclaimed. |
 | 1a9 | `GENERATED-ARTIFACTS.5.8.14.3` | `done` | Verified daily cleanup of two retired synthetic loopback stores. |
 | 1a8 | `GENERATED-ARTIFACTS.5.8.14.2` | `done` | Verified stopped-instance cleanup reduced `target/` allocation by 280.18 GiB. |
 | 1a7 | `GENERATED-ARTIFACTS.5.8.14.1` | `done` | Retired 33,525 compiler files and verified the retained state and live mailbox. |
@@ -9891,6 +9891,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — Reuse the December 14 complete-inode and scratch-disk custody procedure with a fresh attempt. Use the reviewed compiler and fixture guards for any additional eligible populations. Keep the existing protected instance and verification paths through the actual residue checks.
 - [x] **LOCKSTEP** — Update the active frontier, building annex and resume pointer. Retain the previous cleanup timestamp until verified removal.
 - Commit: REASONBRAID-CLEANUP-0044 (leaf GENERATED-ARTIFACTS.5.8.14.4.1).
+
+## Change record — GENERATED-ARTIFACTS.5.8.14.4.2
+
+- Change record: 2026-12-16 | REASONBRAID-CLEANUP-0045 | Reclaim 112.81 GiB of verified generated artifacts
+- Behavior: Retire 571,206 compiler paths across the main checkout and its registered mutation worktree. Reduce two stopped PostgreSQL payloads and four verified browser archive/runtime pairs. The same native census measured `target/` at 76.53 GiB after cleanup.
+- Limits: Cited fixture data, unique diagnostics, the retained instance and installed tool stores stay available. The measurements describe checkout allocation on its APFS volume.
+- Documentation: current
+- [x] **ROOT CAUSE** — The new same-volume baseline measured 198,536,176 KiB under `target/`, including 114,563,508 KiB of Cargo intermediate output. The compiler plan selected complete link groups under exact generated paths. The initial Rust-process check deferred removal until the other build exited.
+- [x] **ADDRESSED** — The fresh `reclaim.py` controls passed. Native liveness and identity revalidation permitted removal of 570,535 paths in 130,413 complete inode groups and verified zero residue. The published compiler guard qualified 515 additional files and checked 3,653 retained entries. The scoped Mach-O worktree controls passed and the guarded operation confirmed absence of 156 more compiler files.
+- [x] **NO REGRESSION** — The PostgreSQL guard verified 226,584,108 bytes removed from two eligible stopped payloads with both fixture directories present. The browser guard regenerated the pinned extract and verified four payload pairs removed with 1,408 files and all non-payload evidence exact. The installed `rb --version` runs, all eight independently pinned files match their original identities and digests, and the retained instance store and registered worktree source match.
+- [x] **MEASUREMENT** — Native `du -k -x -d 1 target .project-data` measured 198,536,176 to 80,247,012 KiB under `target/`, a 118,289,164 KiB reduction. `.project-data/` measured 3,928,644 KiB on both reads. The remainder includes cited PostgreSQL and native VM fixtures. Commands, manifests and readback are stored under `target/cleanup-20261216-request/`.
+- [x] **LOCKSTEP** — Update the latest-only cleanup clock, building annex and resume pointer. Return to the pending broker controls and maximum-reply timing under `PEER-COLLAB.4.6.2.7.6.8.12`.
+- Commit: REASONBRAID-CLEANUP-0045 (leaf GENERATED-ARTIFACTS.5.8.14.4.2).
 
 ## Change record — GENERATED-ARTIFACTS.6.42
 

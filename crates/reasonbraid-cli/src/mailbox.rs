@@ -1384,8 +1384,18 @@ pub fn run_listener_status(
     if with_owner {
         status["owner"] = match lock {
             Some(lock) => {
-                let worker = match listener_worker::observe(&path.join("managed")) {
-                    Ok(worker) => json!(worker),
+                let managed = path.join("managed");
+                let worker = match listener_worker::observe(&managed) {
+                    Ok(worker) => {
+                        if let Some(attachment) = worker.as_ref().and_then(|worker| {
+                            listener_worker::observe_attachment(&managed, worker)
+                                .ok()
+                                .flatten()
+                        }) {
+                            status["instance_attachment"] = json!(attachment);
+                        }
+                        json!(worker)
+                    }
                     Err(_) => json!({"state": "unavailable", "reason": "status_unavailable"}),
                 };
                 json!({
@@ -1734,7 +1744,7 @@ pub async fn run_managed_listener(
         return Err(supervisor_changed());
     }
     let _ownership = claim_listener(&path, supervised_by.is_some())?;
-    let (_registration, _worker, control, stream, mut activity_log, codex_outcome, codex_policy) = {
+    let (_registration, worker, control, stream, mut activity_log, codex_outcome, codex_policy) = {
         // A stop and a new registration observe the same serialization lock.
         let record = MailboxRecord::open_with_observers(&managed.join("control"))?;
         if !supervisor_alive()? {
@@ -1776,7 +1786,10 @@ pub async fn run_managed_listener(
     };
     let (inbox, changes) = tokio::sync::watch::channel(false);
     let (confirmed, mut readiness) = tokio::sync::watch::channel(false);
-    let lifetime = instance.watch_shutdown(&api, &role, || {
+    let lifetime = instance.watch_shutdown(&api, &role, |attachment| {
+        if let Some(worker) = &worker {
+            worker.record_attachment(attachment);
+        }
         confirmed.send_replace(true);
     });
     let mut previous_state = ListenerStreamState::Connecting;

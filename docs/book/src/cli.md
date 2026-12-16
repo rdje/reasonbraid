@@ -1508,6 +1508,13 @@ includes the observed owner lock and mailbox stream.
 An older listener or an unavailable image identity gives `owner.worker: null`.
 The binding and lock identity are still available while the role lock is held.
 
+`instance_attachment` describes the same current worker when the checkout can
+verify its observation. `unconfirmed` means the worker is still discovering
+its instance lifetime. `attached` means it holds the matching local launcher's
+lifetime attachment. `independent` means this connection follows its own
+lifetime. The field is absent if the worker has no matching observation.
+The mailbox stream can be ready while attachment is still unconfirmed.
+
 To target an exact worker with the checkout CLI, pass the saved role's
 `owner.worker.registration` from `status --owner` to the stop command:
 

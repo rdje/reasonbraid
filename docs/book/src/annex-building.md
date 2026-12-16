@@ -1389,6 +1389,16 @@ in the crash-and-reconnect demonstration. The rollback rehearsal, linked book,
 doctrine gate and both supply-chain checks also passed.
 [GitHub publication check](https://github.com/rdje/reasonbraid/actions/runs/47674502025)
 
+The December 16 corrective publication `825e6ee3` passed the clean local
+checkpoint, the hosted Rust, doctrine and supply-chain checks, and all three
+downloaded release artifacts. The hosted PostgreSQL tests and two-peer
+mailbox round trip passed. The separate local-instance probe timed out
+observing listener and supervisor departure after a second outage. The
+probe now waits for each original listener's verified instance attachment
+before interrupting the server again. The Linux replay remains open in
+`PEER-COLLAB.4.6.2.7.6.8.13`.
+[Hosted release checks](https://github.com/rdje/reasonbraid/actions/runs/49889276411)
+
 The runner supplies a private matching synthetic passfile under its owned cluster
 and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not

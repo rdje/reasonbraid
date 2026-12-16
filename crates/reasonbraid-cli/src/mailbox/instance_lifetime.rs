@@ -7,7 +7,7 @@ use rustix::{
     fs::{self, FlockOperation, Mode, OFlags},
     process::geteuid,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::{
     fs::File,
     io::{self, Read},
@@ -39,6 +39,14 @@ pub(super) enum InstanceObservation {
     Independent,
     Attached(InstanceLifetime),
     Stopped,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum InstanceAttachment {
+    Unconfirmed,
+    Independent,
+    Attached,
 }
 
 impl InstanceObservation {
@@ -96,7 +104,7 @@ impl InstanceObservation {
         &mut self,
         api: &ApiClient,
         role: &PrincipalRef,
-        on_running: impl FnOnce(),
+        on_running: impl FnOnce(InstanceAttachment),
     ) -> Result<(), CliError> {
         while matches!(self, Self::Unconfirmed) {
             *self = Self::discover(api, role).await?;
@@ -107,12 +115,16 @@ impl InstanceObservation {
         if matches!(self, Self::Stopped) {
             return Ok(());
         }
-        on_running();
-        wait_for_shutdown(match self {
-            Self::Attached(instance) => Some(instance),
+        let instance = match self {
+            Self::Attached(instance) => Some(&*instance),
             _ => None,
-        })
-        .await
+        };
+        on_running(if instance.is_some() {
+            InstanceAttachment::Attached
+        } else {
+            InstanceAttachment::Independent
+        });
+        wait_for_shutdown(instance).await
     }
 }
 
@@ -416,7 +428,7 @@ mod tests {
             release_reply.send_replace(true);
         };
         let mut observation = InstanceObservation::Unconfirmed;
-        let observe = observation.watch_shutdown(&api, &role, || {
+        let observe = observation.watch_shutdown(&api, &role, |_| {
             panic!("a verified stop must not enable managed recovery");
         });
         let (stopped, ()) = time::timeout(Duration::from_secs(3), async {

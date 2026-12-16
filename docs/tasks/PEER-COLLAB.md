@@ -51772,6 +51772,40 @@ silently promoted.
                   Acceptance: identify the actual missing result in both
                     cases, preserve the original response and join guards,
                     and verify the full affected broker control module.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.13`
+                Status: `active` — resolve hosted Linux mailbox departure after the second outage.
+                Owner: engineering, P1 after the clean CLI UX commit `eae9aff5`.
+                Reproduction: GitHub job `153745565256` on `825e6ee3`
+                  passed its Python and PostgreSQL controls and the retained
+                  mailbox round trip. The real local-instance probe timed out
+                  observing the direct listener, worker and supervisor after
+                  stopping the first instance during a second outage. The
+                  combined assertion did not show which process remained.
+                Acceptance: distinguish stream readiness, verified launcher
+                  attachment, process departure and verified reaping. Reproduce
+                  the transition with controlled identity timing. Preserve
+                  exact listener ownership, queued mail and sibling progress.
+                  Verify the corrected maintained bank on Linux.
+                - ID: `PEER-COLLAB.4.6.2.7.6.8.13.1`
+                  Status: `done` — isolate and observe launcher attachment separately from streaming.
+                  Owner: engineering, REASONBRAID-REPAIR-2506 after clean `eae9aff5`.
+                  Acceptance: demonstrate the observed timing relationship
+                    with real listener entry points and add a precise pre-stop
+                    and post-stop witness for the selected original workers.
+                    Preserve valid independent listeners and the normal
+                    shutdown bounds.
+                  Result: the linked controls observed ready streaming with
+                    unconfirmed identity, then independent lifetime after
+                    verification. The real macOS probe verified both original
+                    attachments, observed clean stop and preserved the sibling.
+                - ID: `PEER-COLLAB.4.6.2.7.6.8.13.2`
+                  Status: `pending` — replay the exact shutdown failure on isolated Linux.
+                  Owner: engineering, after the targeted native diagnostic.
+                  Acceptance: record architecture, Ubuntu release, live
+                    process states and readiness observations for the two
+                    outages. Use a small same-volume QEMU guest if useful,
+                    and distinguish that replay from the exact hosted
+                    x86-64 runner verification. Keep one heavy job at a time.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -62279,7 +62313,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schema export after the Node fixture repair, then consume Linux CI. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Resolve the hosted Linux peer departure failure after the clean checkpoint and verified schema export on `825e6ee3`. |
+| 1publication-linux-departure | `PEER-COLLAB.4.6.2.7.6.8.13.1` | `done` | Verified current worker attachment and precise real-instance shutdown diagnostics on macOS. |
+| 1publication-linux-replay | `PEER-COLLAB.4.6.2.7.6.8.13.2` | `pending` | Replay the remaining checkout-owned listener departure failure in isolation on Ubuntu. |
 | 1operator-status | `PEER-COLLAB.4.6.2.7.6.12.1` | `done` | Verified selected-instance status through actual outage, shutdown, an unrelated listener and retained return. |
 | 1operator-lifecycle | `PEER-COLLAB.4.6.2.7.6.12.2` | `pending` | Show process and service diagnostics and expose the authorized retained lifecycle through the CLI. |
 | 1operator-plugins | `PEER-COLLAB.7.3.2` | `pending` | Qualify the normal ReasonBraid workflows in all five harness plugin experiences. |
@@ -113842,3 +113878,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `cargo fmt -p reasonbraid-cli -- --check` and `cargo build --locked -p reasonbraid-cli --bin rb` passed. The linked `rb instance status --help` exposes its JSON option. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed the real selected-instance and existing multi-instance controls. It checked the human and JSON views, two serving tenants, a suspended server, the healthy sibling, an inactive instance with an unrelated listener on its port, a missing retained store and return with the exact tenant and queued mail. Launch headroom was 13.91 GiB with normal pressure.
 - [x] **LOCKSTEP** — Document selected status in the mdBook. Record the director's CLI, web, desktop and plugin UX priority, and keep hosted publication qualification under its original owner.
 - Commit: REASONBRAID-REPAIR-2505 (leaf PEER-COLLAB.4.6.2.7.6.12.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.13.1
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2506 | Report exact listener attachment before observing instance shutdown
+- Behavior: `rb mailbox listener status --owner` reports the current worker's verified instance attachment separately from stream state. Its `instance_attachment` is `unconfirmed`, `independent` or `attached` when the exact worker has an observation. The real two-instance probe requires attachment of both original listeners before the second outage. A departure timeout names the exact surviving processes and their states.
+- Limits: The macOS control passes with the verified prerequisite. The surviving process and the cause of the hosted timeout remain unknown. The Ubuntu replay and exact hosted result remain owned by `.4.6.2.7.6.8.13.2` and `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact published `825e6ee3` passed the clean checkpoint and hosted Rust and artifact checks. Job `153745565256` passed Python, PostgreSQL and the retained mailbox round trip, then timed out just after the second instance outage. The probe previously treated ready streaming as enough before shutdown. The original linked CLI control passed with a deliberately held identity and an already-ready stream, proving that readiness can precede lifetime verification.
+- [x] **ADDRESSED** — Publish attachment state with the exact current worker registration after matching the held lifetime. Missing or retired evidence is absent from status. Preserve existing mailbox activity and wake admission. The maintained stop probe checks both original attachments and reports which original processes are still present on timeout.
+- [x] **FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-cli --lib mailbox::instance_lifetime::tests` passed all three tests, including original launcher closure, delayed identity and truncated response. Two exact linked `mailbox_commands` controls passed, showing unconfirmed and independent status across controlled identity interruption.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed with a real pair, two outages, exact attachment and stop, no stale post-stop attachment, sibling delivery and retained restart. The final focused run began at 12.54 GiB headroom with normal pressure.
+- [x] **LOCKSTEP** — Update the mdBook's listener status and CI evidence, keep the full Linux publication gate active and track the isolated Ubuntu replay independently of the UX work.
+- Commit: REASONBRAID-REPAIR-2506 (leaf PEER-COLLAB.4.6.2.7.6.8.13.1).

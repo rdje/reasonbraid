@@ -1,6 +1,6 @@
 //! Report the image of the worker that holds this managed registration.
 
-use super::terminal_process::ChildIdentity;
+use super::{instance_lifetime::InstanceAttachment, terminal_process::ChildIdentity};
 use crate::{state_store::MailboxRecord, CliError};
 use serde::{Deserialize, Serialize};
 use std::num::NonZeroU32;
@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 const WORKER: &str = "worker";
 const WORKER_SUPERVISION: &str = "supervision";
+const WORKER_ATTACHMENT: &str = "instance-attachment";
 const SUPERVISOR_IDENTITY: &str = "identity";
 
 #[derive(Deserialize, Serialize)]
@@ -51,9 +52,33 @@ struct WorkerSupervision {
     supervisor: Option<SupervisorIdentity>,
 }
 
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct WorkerAttachment {
+    registration: String,
+    state: InstanceAttachment,
+}
+
 pub(super) struct WorkerLease {
     _worker: MailboxRecord,
     _supervision: Option<MailboxRecord>,
+    registration: String,
+    attachment: Option<MailboxRecord>,
+}
+
+impl WorkerLease {
+    pub(super) fn record_attachment(&self, state: InstanceAttachment) {
+        if let Some(record) = &self.attachment {
+            let snapshot = WorkerAttachment {
+                registration: self.registration.clone(),
+                state,
+            };
+            if let Ok(bytes) = serde_json::to_vec(&snapshot) {
+                // Missing diagnostics must leave the mailbox worker usable.
+                let _ = record.publish(&bytes);
+            }
+        }
+    }
 }
 
 #[derive(Eq, PartialEq, Serialize)]
@@ -144,9 +169,19 @@ pub(super) fn publish(
     let supervision = publish_supervision(managed, &registration.registration, supervised_by)
         .ok()
         .flatten();
+    let attachment = publish_evidence(
+        &managed.join(WORKER_ATTACHMENT),
+        &WorkerAttachment {
+            registration: registration.registration.clone(),
+            state: InstanceAttachment::Unconfirmed,
+        },
+    )
+    .ok();
     Ok(Some(WorkerLease {
         _worker: record,
         _supervision: supervision,
+        registration: registration.registration,
+        attachment,
     }))
 }
 
@@ -176,6 +211,27 @@ pub(super) fn observe(managed: &Path) -> Result<Option<WorkerRegistration>, CliE
         return Ok(None);
     }
     WorkerRegistration::read(&bytes).map(Some)
+}
+
+pub(super) fn observe_attachment(
+    managed: &Path,
+    worker: &WorkerRegistration,
+) -> Result<Option<InstanceAttachment>, CliError> {
+    let Some(reader) = MailboxRecord::reader(&managed.join(WORKER_ATTACHMENT))? else {
+        return Ok(None);
+    };
+    if !reader.is_owned()? {
+        return Ok(None);
+    }
+    let Some(bytes) = reader.read_for_poll()? else {
+        return Ok(None);
+    };
+    let snapshot: WorkerAttachment = serde_json::from_slice(&bytes)
+        .map_err(|error| CliError::state(format!("Invalid worker instance attachment: {error}")))?;
+    if snapshot.registration != worker.registration || !reader.is_owned()? {
+        return Ok(None);
+    }
+    Ok(Some(snapshot.state))
 }
 
 fn matches_supervisor(path: &Path, expected: &SupervisorIdentity) -> Result<bool, CliError> {

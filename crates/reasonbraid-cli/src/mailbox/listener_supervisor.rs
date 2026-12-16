@@ -423,7 +423,7 @@ pub async fn run_listener_supervisor_when(
         })?;
         let exit = tokio::select! {
             biased;
-            stopped = instance.watch_shutdown(&api, &role, || {}) => {
+            stopped = instance.watch_shutdown(&api, &role, |_| {}) => {
                 // Closing the supervisor's lease tells the worker to drain and exit.
                 drop(lease);
                 child.wait().await.map_err(|error| {

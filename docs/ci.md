@@ -181,6 +181,20 @@ Python tests with 28 skips, passed 893 live Rust database tests and passed all
 doctrine gate and both scanner checks passed on the same revision.
 [GitHub publication check](https://github.com/rdje/reasonbraid/actions/runs/47674502025)
 
+The December 16 publication of `825e6ee3` passed all ten local stages and the
+serial schema export. GitHub passed the Linux Rust check, doctrine and
+supply-chain workflows, linked book, and all three rollback rehearsals. The
+downloaded archive matched all 98 canonical schema paths and byte digests.
+[GitHub publication check](https://github.com/rdje/reasonbraid/actions/runs/49889276411)
+
+The hosted PostgreSQL job ran 2,205 Python cases with 40 skipped, passed 900
+Rust database tests and passed the retained two-peer mailbox round trip. It
+then timed out waiting for the local instance probe's direct listener, worker
+and supervisor to exit. The combined timeout leaves the surviving process
+unknown. `PEER-COLLAB.4.6.2.7.6.8.13` owns the Linux replay and adds exact
+attachment and process observations to the maintained probe.
+[Hosted PostgreSQL and peer job](https://github.com/rdje/reasonbraid/actions/runs/49889276411/job/153745565256)
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

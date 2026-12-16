@@ -103,9 +103,10 @@ def listener_status(peer, alias):
     return json.loads(peer.mailbox("listener", "status", "--as", alias, "--stream", "--owner"))
 
 
-def ready_registration(peer, alias):
+def ready_registration(peer, alias, *, attached=False):
     status = listener_status(peer, alias)
-    if status["stream"] == "ready" and status["owned"] and status["managed"]:
+    if (status["stream"] == "ready" and status["owned"] and status["managed"]
+            and (not attached or status.get("instance_attachment") == "attached")):
         return status["owner"]["worker"]["registration"]
     return None
 
@@ -244,8 +245,8 @@ def verify_parallel_bindings(first, second):
             during = [wait_for(lambda: connecting_registration(binding),
                                f"{binding.name} to register while the instance cannot answer identity")
                       for binding in (peer, first_sender)]
-        after = [wait_for(lambda: ready_registration(binding, binding.name),
-                          f"{binding.name} to recover within its original listener")
+        after = [wait_for(lambda: ready_registration(binding, binding.name, attached=True),
+                          f"{binding.name} to resume streaming and attach its original listener")
                  for binding in (peer, first_sender)]
         require(after == during, "The identity interruption replaced a listener registration")
         verify_selected_status(first, "serving")
@@ -255,11 +256,14 @@ def verify_parallel_bindings(first, second):
         supervisor = int(subprocess.check_output(
             ["ps", "-p", str(worker), "-o", "ppid="], text=True, timeout=3,
         ))
-        processes = {pid: process_fingerprint(pid) for pid in (worker, supervisor, direct.pid)}
+        processes = {name: (pid, process_fingerprint(pid)) for name, pid in (
+            ("worker", worker), ("supervisor", supervisor), ("direct listener", direct.pid),
+        )}
         supervisor_command = subprocess.check_output(
             ["ps", "-p", str(supervisor), "-o", "command="], text=True, timeout=3,
         )
-        require(all(processes.values()) and "mailbox listener supervise" in supervisor_command,
+        require(all(identity for _, identity in processes.values())
+                and "mailbox listener supervise" in supervisor_command,
                 "The first instance did not have an exact managed worker and its supervisor")
         queued = send_message(first_sender, peer, body="Read this after the first instance restarts.")
         launcher = process_fingerprint(first[2])
@@ -272,15 +276,25 @@ def verify_parallel_bindings(first, second):
         receive_on_binding(peer, alternate, second_sender, surviving)
         require(ready_registration(peer, alternate) == registrations[alternate],
                 "Stopping the first instance changed the second listener")
-        wait_for(lambda: direct.poll() is not None
-                 and all(process_fingerprint(pid) != expected for pid, expected in processes.items()),
-                 "the stopped instance's direct listener, peer worker, and supervisor to exit", timeout=10)
+        try:
+            wait_for(lambda: direct.poll() is not None
+                     and all(process_fingerprint(pid) != expected for pid, expected in processes.values()),
+                     "the stopped instance's direct listener, peer worker, and supervisor to exit", timeout=10)
+        except RuntimeError as error:
+            survivors = {}
+            for name, (pid, expected) in processes.items():
+                if process_fingerprint(pid) == expected:
+                    state = subprocess.run(["ps", "-p", str(pid), "-o", "stat="],
+                                           capture_output=True, text=True, timeout=3)
+                    survivors[name] = {"pid": pid, "state": state.stdout.strip()}
+            raise RuntimeError(f"{error}. Direct exit: {direct.poll()}. Observed survivors: {survivors}") from error
         exit_code = direct.wait(timeout=3)
         require(exit_code == 0,
                 f"The direct mailbox listener exited with {exit_code}. "
                 f"{direct_stderr.read_text(errors='replace').strip()}")
-        require(not listener_status(peer, peer.name)["owned"],
-                "An owned listener remained registered after instance shutdown")
+        stopped = listener_status(peer, peer.name)
+        require(not stopped["owned"] and "instance_attachment" not in stopped,
+                "A stopped listener retained an active owner or attachment observation")
     return work, peer, first_sender, queued
 
 

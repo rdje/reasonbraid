@@ -5236,19 +5236,22 @@ async fn check_automatic_listener_reconciliation(use_environment: bool) {
     .await
     .expect("the worker did not report profile verification while identity was held");
     assert_eq!(verifying["stream"], "ready");
+    assert_eq!(verifying["instance_attachment"], "unconfirmed");
     assert!(verifying.get("codex_wake").is_none());
     release_identity.send_replace(true);
     let installed = timeout(Duration::from_secs(5), async {
         loop {
             let report = status().await;
-            if report["automatic_wake"] == "installed" {
+            if report["automatic_wake"] == "installed"
+                && report["instance_attachment"] == "independent"
+            {
                 break report;
             }
             tokio::time::sleep(Duration::from_millis(30)).await;
         }
     })
     .await
-    .expect("the worker did not reconcile the host profile");
+    .expect("the worker did not reconcile the host profile and confirm its lifetime");
     assert_eq!(installed["stream"], "ready");
     assert_eq!(installed["owner"], verifying["owner"]);
     assert_eq!(installed["codex_wake"]["state"], "watching");

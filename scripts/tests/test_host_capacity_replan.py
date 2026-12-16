@@ -778,6 +778,8 @@ class HostCapacityReplanTest(unittest.TestCase):
         protected = self.grant(available=8 * GIB)["protection"]
         now = int(time.time())
         notice_id = f"msg_{uuid4().hex}"
+        # Exercise the real queue fingerprint with a stable fixture volume.
+        self.enterContext(patch.object(coordinator, "volume_identity", return_value=str(uuid4())))
         with coordinator.coordinator_scope(self.state) as (root, directory):
             fingerprint = coordinator.coordinator_directory_fingerprint(root, directory)
 

@@ -5300,7 +5300,9 @@ python3 -B deploy/coordinate_host_mailbox.py --grant-request "$REQUEST_ID" \
 ```
 
 The command selects the request for this pass only. Another peer's protected
-turn remains in place. The selected request still needs an eligible start
+turn remains in place. On macOS, the queue fingerprint includes the mounted
+volume UUID. If the UUID cannot be verified, the command stops before
+admitting the request. The selected request still needs an eligible start
 time, fresh normal pressure, enough RAM under the configured cap and
 compatibility with active grants. The resulting admission records
 `operator_selected: true` and sends the ordinary grant notice. Use the

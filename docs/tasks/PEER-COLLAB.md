@@ -51414,6 +51414,12 @@ silently promoted.
                 new stderr receipt identified `transport error: error
                 decoding response body`. The coordinator suite was not
                 reached. Recovery is owned by `.4.6.2.7.6.8.7`.
+                The combined clean checkpoint on `9f682588e` passed the
+                build and Rust gate and stopped in its Python suite.
+                Its sole error was the operator-selection fixture's
+                mounted-volume lookup timeout. See
+                `target/checkpoint/20261216T022645Z-9f682588-rsjp2ibu/`.
+                The fixture repair is owned by `.4.6.2.7.6.8.8`.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51569,6 +51575,27 @@ silently promoted.
                   from both truncated chunked replies and a retained
                   restart. The independent instance and coordinator
                   probes also passed using the rebuilt checkout CLI.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.8`
+                Status: `done` — verify operator selection independently of transient macOS volume lookup latency.
+                Owner: engineering, REASONBRAID-REPAIR-2495 after clean `9f682588e`.
+                Reproduction: the exact clean checkpoint passed its build
+                  and Rust gate, then stopped at `03-python`. The operator
+                  selection control was the only error among 2,214 tests.
+                  Its native mounted-volume lookup timed out; the exact
+                  selected test passed on immediate retry.
+                Impact: transient host lookup latency can interrupt the
+                  checkpoint before real PostgreSQL and peer verification.
+                Acceptance: give this control a stable volume input and
+                  keep the real directory fingerprint, request selection,
+                  queue refusal, memory pressure and grant assertions.
+                  Preserve native volume verification in production and
+                  in the separately maintained host integration path.
+                Result: the simulated lookup failure reproduced the
+                  original fixture error. With the fixture volume in
+                  place, the original directory checks and admission
+                  assertions passed under the same simulated failure.
+                  All 18 coordinator controls and the native
+                  queue-upgrade command control passed.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -62026,7 +62053,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schema export with both hosted repairs, then consume Linux CI. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schema export after the fixture repair, then consume Linux CI. |
+| 1publication-volume-fixture | `PEER-COLLAB.4.6.2.7.6.8.8` | `done` | Verified queue selection and retained protection with a fixture volume and an independent native control. |
 | 1publication-http-body | `PEER-COLLAB.4.6.2.7.6.8.7` | `done` | Verified recovery through a real truncated mailbox stream and a controlled identity body interruption. |
 | 1publication-builder-eof | `PEER-COLLAB.4.6.2.7.6.8.6` | `done` | Verified delayed EOF, held peer timeout, unexpected bytes and actual failed-spawn cleanup. |
 | 1publication-direct-shutdown | `PEER-COLLAB.4.6.2.7.6.8.5` | `done` | Verified clean direct listener retirement during delayed identity discovery and retained failure diagnostics. |
@@ -113450,3 +113478,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — With the rebuilt checkout CLI, `make test-multi-peer` passed both real probes. The same receiver recovered from two truncated HTTP streams and a retained restart. Queued mail, duplicate arrival handling, original ACK receipts, independent listeners and sibling continuity held. `make test-multi-peer-coordinator` passed both shared-relay trials, including recurring grants, warning pressure, existing swap, lost grant reply and dispatcher/PG restart.
 - [x] **LOCKSTEP** — Update the mdBook and CI guide, and advance to the same-revision clean gate for both repairs. Keep the failed job's scope and captured stderr durable.
 - Commit: REASONBRAID-REPAIR-2494 (leaf PEER-COLLAB.4.6.2.7.6.8.7).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.8
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2495 | Isolate the operator selection fixture from volume lookup latency
+- Behavior: The operator-selection test supplies one stable volume UUID for its full sequence of queue checks. It computes the real directory fingerprint and retains all wrong-queue, eligibility, pressure, protected-turn and grant replay assertions. The native queue-upgrade command still verifies the actual mounted volume.
+- Limits: This change affects the Python fixture. The full clean checkpoint and Linux qualification for the combined repairs remain in `.4.6.2.7.6.8`. Shared enrollment remains paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact clean `9f682588e` checkpoint passed its build and Rust gate. Its one Python error came from the macOS volume service exceeding its five-second lookup deadline. The failing test passed on immediate retry in 2.628 seconds. The same test with a simulated volume lookup timeout reproduced the original failure.
+- [x] **ADDRESSED / FOCUSED CHECK** — The repaired test passed under the same simulated disk service failure. `scripts/run_python_tests.py discover -s scripts/tests -p test_host_capacity_replan.py -v` passed all 18 tests. The exact selected grant, retained protection, wrong fingerprint refusal and grant replay still passed.
+- [x] **NO REGRESSION** — The independent native `test_idle_queue_upgrade_command_refuses_wrong_or_held_queue_and_replays` command control passed with the real mounted volume. Production fingerprint and fail-closed checks retain their original code.
+- [x] **LOCKSTEP** — Update the mdBook and CI guide, and return the exact clean checkpoint to the publication parent.
+- Commit: REASONBRAID-REPAIR-2495 (leaf PEER-COLLAB.4.6.2.7.6.8.8).

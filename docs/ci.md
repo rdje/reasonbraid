@@ -331,6 +331,10 @@ qualify the later code.
   sibling progress while the original reservation still counts. It
   restarts the retained PostgreSQL server and dispatcher, then checks
   the original grant notice, verified releases and all three listeners.
+  The Python operator-selection control supplies a fixture volume UUID and
+  still checks the exact queue directory, rejects a different fingerprint,
+  and preserves another peer's protected turn. The queue-upgrade command
+  control separately exercises the native volume lookup.
 - `make test-multi-peer-codex-action` runs the authenticated stock Codex
   mailbox action probe. Its private stdio tool adapter delegates reads and
   acknowledgements to the saved role's checkout CLI. The probe verifies

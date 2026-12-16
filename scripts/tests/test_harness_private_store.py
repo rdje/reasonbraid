@@ -143,7 +143,7 @@ class PrivateStoreControls(unittest.TestCase):
                 library.acl_get_fd.return_value = None
                 library.acl_free.return_value = 0
                 # A null handle without ENOENT is unknown, not an absent ACL.
-                with mock.patch.object(store.ctypes, "CDLL", return_value=library):
+                with mock.patch.object(store, "_darwin_acl_library", return_value=library):
                     with self.assertRaisesRegex(store.Refused, "check unavailable"):
                         attempt.create_file("unknown-acl", b"no bytes")
                 library.acl_free.assert_not_called()

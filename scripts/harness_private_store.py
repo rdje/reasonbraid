@@ -7,6 +7,7 @@ Paths derive from this repository at runtime; guest content never chooses them.
 from contextlib import contextmanager
 import ctypes
 import errno
+from functools import cache
 import os
 from pathlib import Path
 import re
@@ -35,6 +36,17 @@ def size_limit(value):
     return value
 
 
+@cache
+def _darwin_acl_library():
+    """Resolve native functions once; each check still reads the current ACL."""
+    library = ctypes.CDLL(None, use_errno=True)
+    library.acl_get_fd.argtypes = [ctypes.c_int]
+    library.acl_get_fd.restype = ctypes.c_void_p
+    library.acl_free.argtypes = [ctypes.c_void_p]
+    library.acl_free.restype = ctypes.c_int
+    return library
+
+
 def no_extended_acl(fd):
     if sys.platform == "linux":
         # Linux POSIX ACL named-user/group grants are bounded by the mask in
@@ -43,11 +55,7 @@ def no_extended_acl(fd):
     if sys.platform != "darwin":
         raise Refused("private storage platform unqualified")
     try:
-        library = ctypes.CDLL(None, use_errno=True)
-        library.acl_get_fd.argtypes = [ctypes.c_int]
-        library.acl_get_fd.restype = ctypes.c_void_p
-        library.acl_free.argtypes = [ctypes.c_void_p]
-        library.acl_free.restype = ctypes.c_int
+        library = _darwin_acl_library()
         ctypes.set_errno(0)
         acl = library.acl_get_fd(fd)
         error = ctypes.get_errno()

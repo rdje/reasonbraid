@@ -1,13 +1,9 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REVIEW-2496"
-mailbox_worker = "REASONBRAID-REPAIR-1788"
-mailbox_source_worker = "REASONBRAID-REPAIR-1788"
+guest_action = "REASONBRAID-REVIEW-2504"
+mailbox_worker = "REASONBRAID-REVIEW-2504"
+mailbox_source_worker = "REASONBRAID-REVIEW-2504"
 
-[reviews.REASONBRAID-REPAIR-1788]
-leaf = "GENERATED-ARTIFACTS.6.17.5.8"
-reason = "Review the journal clock snapshot and its shared core UTC sources against R1787. The cutoff conversion uses the same signed millisecond value, calendar range, leap-second representation and typed refusal. The shared instrument adds the two core UTC inputs now used by the guarded deadline path. Compare the entire mailbox preparation and consumer contract records with the R1636 and R1634 reviewed trees: all source bytes, namespace, limits and profile data match, at 111 and 59 source files. Renew the two mailbox reviews for the shared instrument input only. Runtime qualification keeps its original scope."
-
-[reviews.REASONBRAID-REVIEW-2496]
-leaf = "GENERATED-ARTIFACTS.6.42"
-reason = "Review worker_delivery.rs against R2493. The only changed input among 663 sources is the test fixture that creates command decisions and reservation windows. It uses the measured server clock while retaining the local journal receipt time. Four focused cases pass the controlled offset, original preparation and stale admission refusal. Existing runtime qualification retains its scope."
+[reviews.REASONBRAID-REVIEW-2504]
+leaf = "GENERATED-ARTIFACTS.6.43"
+reason = "Review harness_private_store.py as the sole changed input in the guest action, mailbox preparation and mailbox consumer inventories of 663, 111 and 59 sources. Their contracts, instruments and mailbox namespaces match the previous reviews. The Darwin checker reuses function bindings and queries the current ACL on every validation. Its existing refusal and cleanup rules remain in force. Eight private-storage and 18 mailbox-response controls pass, including native ACL refusal and the full two-MiB delivery within its original cutoff. Runtime qualification retains its recorded scope."

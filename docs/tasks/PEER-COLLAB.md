@@ -51699,11 +51699,11 @@ silently promoted.
                   Acceptance: identify where the original response window
                     elapsed, reproduce the timing condition and verify the
                     complete response and deliberate expiry controls.
-                  Follow-up: `.4.6.2.7.6.8.12.2.1` retains the high-load
+                  Follow-up: `.4.6.2.7.6.8.12.2.4` retains the high-load
                     throughput question before native production qualification.
                   - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2.1`
-                    Status: `pending` — verify maximum native delivery under supported host contention.
-                    Owner: engineering, P1 before production qualification of the native guest mailbox path.
+                    Status: `done` — recover time spent resolving native ACL functions during maximum delivery.
+                    Owner: engineering, REASONBRAID-REPAIR-2504 after clean `85978620`.
                     Reproduction: the original receive completed, and
                       the actual two-MiB FIFO write expired even when fixture
                       inspection started only after delivery. One timed
@@ -51711,6 +51711,13 @@ silently promoted.
                       901,120 bytes in 110 writes. Current validation took
                       3.06 seconds of the 3.66-second delivery attempt.
                       See `target/max-response-window.KEqqtz/measurement.log`.
+                      A clean `85978620` checkpoint passed builds and all
+                      2,362 executed Rust tests. Python finished 2,214 tests
+                      with only the maximum response expiring in delivery.
+                      The same 2.65-second delay after receipt reproduced
+                      refusal with the committed code and completed the full
+                      response with reused function bindings. The five-second
+                      cutoff and native ACL checks ran in both cases.
                     Impact: on a heavily contended macOS host, the native
                       guest transport can refuse a maximum-size reply before
                       the local FIFO write completes.
@@ -51737,6 +51744,14 @@ silently promoted.
                     Acceptance: replay the delayed inspection and run all
                       18 native response controls, including maximum-size
                       delivery with the original five-second cut.
+                  - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2.4`
+                    Status: `pending` — verify production maximum delivery at higher sustained contention.
+                    Owner: engineering, P1 before qualifying native guest delivery for shared use.
+                    Acceptance: measure characterized production-like load,
+                      record native full delivery and early expiry outcomes,
+                      and qualify the supported capacity without changing
+                      the original cut. The source publication gate at `.8`
+                      separately requires the complete clean checkpoint.
                 - ID: `PEER-COLLAB.4.6.2.7.6.8.12.3`
                   Status: `done` — isolate the fixed-main expiry test's readiness window.
                   Owner: engineering, REASONBRAID-REPAIR-2501 after clean `cee4acc7`, while maximum-size host verification waits.
@@ -113749,3 +113764,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/check_script_controls.py --run test_harness_mailbox_producer_response.py` passed all 18 native controls in 62.801 seconds, including the original expiry and backpressure cases. Launch RAM headroom was 12.71 GiB with normal pressure. One-minute load was 9.66 at launch and 11.31 at completion across 12 logical CPUs.
 - [x] **LOCKSTEP** — Update the mdBook and durable resume pointer. Retain the high-load counterexample and prepare the exact cold checkpoint.
 - Commit: REASONBRAID-REPAIR-2503 (leaf PEER-COLLAB.4.6.2.7.6.8.12.2.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.12.2.1
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2504 | Reduce native ACL binding overhead in mailbox delivery
+- Behavior: Reuse the Darwin native ACL function bindings within one process. Every validation still queries and, when needed, frees the descriptor's current ACL with the existing error handling.
+- Limits: Controlled timing and focused native controls are verified. The exact clean release gate and hosted Linux run remain at `.4.6.2.7.6.8`. Production qualification at higher sustained contention remains `.4.6.2.7.6.8.12.2.4`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The clean `85978620` checkpoint passed all 2,362 executed Rust tests and stopped after Python reported one failure in 2,214 tests. The two-MiB reply expired during the FIFO write. Timing the original run and an in-memory candidate found 100,454 ACL calls in each complete delivery. The original spent 1.349 seconds in those calls and binding setup. Reusing the bindings reduced that measurement to 0.133 seconds.
+- [x] **ADDRESSED** — Under the same 2.65-second delay after real receipt, the prior code hit the original delivery cutoff. The edited source completed the exact 2,097,152-byte response with 260 delivery checks and 100,454 live ACL calls. The delivery took 1.044 seconds with 2.137 seconds left at its start. All original threads joined and zero leftovers remained.
+- [x] **NO REGRESSION** — Native focused runs passed eight private-storage controls and 18 mailbox-response controls, including ACL refusals, exact maximum delivery, cancellation, expiry and backpressure. The response suite took 35.952 seconds, with 10.95 GiB at launch and normal pressure. The one-minute host load was 7.25 at launch and 8.11 after the checks and paired replay across 12 logical CPUs.
+- [x] **SCOPED SOURCE REVIEW** — `GENERATED-ARTIFACTS.6.43` records the same-index review of the sole source delta across all three inventories. Existing qualification scopes remain in force.
+- [x] **LOCKSTEP** — Update the mdBook and durable resume pointer. Retain the prior real cutoff failure and track higher sustained contention and exact publication separately.
+- Commit: REASONBRAID-REPAIR-2504 (leaf PEER-COLLAB.4.6.2.7.6.8.12.2.1).

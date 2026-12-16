@@ -9009,6 +9009,9 @@ Final full checks precede publication. A consumed source bridge is checked by
 its retained object/identity and flags, without requiring the unused slot's
 original socket mode after directional shutdown.
 
+On macOS, the private-storage checker reuses the native ACL function bindings
+within a process. Each check still queries the current ACL on the held descriptor.
+
 `deliver_response()` claims once and derives the retained reply and actual held
 `inference.in` FIFO. It takes no body, status, descriptor, channel or cut argument.
 It writes exactly `RBOUT1 200 <body-length>\n` followed by the same raw body, using
@@ -9032,10 +9035,13 @@ close, without granting further use.
 The example delivers before inspecting the retained response. This keeps local
 inspection outside the shared receive and delivery deadline. In a contended
 macOS test run the two-MiB response reached delivery, then expired while writing
-to the local FIFO. With measured host headroom, all 18 native response checks
-passed, including a complete 2,097,152-byte local delivery, first-byte expiry
-and backpressure. The fixture checks retained data after delivery. Qualification
-under greater contention remains in `PEER-COLLAB.4.6.2.7.6.8.12.2.1`.
+to the local FIFO. The cold checkpoint reproduced the expiry with inspection
+after delivery. A paired run with a 2.65-second delay after receipt reproduced
+the failure and completed the same response with reused ACL function bindings.
+All 18 native response tests passed with the change, including the full response,
+expired first-byte cutoff, backpressure, and cleanup. Requalification in the
+full checkpoint remains under `PEER-COLLAB.4.6.2.7.6.8`, with higher-contention
+production verification tracked in `.4.6.2.7.6.8.12.2.4`.
 
 A local system-path control stages an original 413,136-byte mailbox input with
 the protected test model `operator-model`, sends seven actual descriptors on the

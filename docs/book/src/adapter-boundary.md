@@ -1253,6 +1253,12 @@ a bounded task file. For example, the failed-attempt usage change links its
 product evidence to `GENERATED-ARTIFACTS.6.38`. The gate verifies that review's
 new staged record and the exact source index in the product commit.
 
+The Darwin ACL binding change uses `GENERATED-ARTIFACTS.6.43` for the shared
+helper's review across guest action, mailbox preparation and mailbox consumer.
+It reuses the native function bindings and queries the current ACL on every
+validation. The maximum-response replay and native storage controls are under
+`PEER-COLLAB.4.6.2.7.6.8.12.2.1`.
+
 A green result is a source review alarm's pass, not runtime confinement,
 authenticated evidence or admission authority. The visitor is not full Python
 reflection/Rust/native dependency analysis or reproducible-build proof. It neither

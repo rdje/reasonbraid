@@ -4826,6 +4826,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Result: one test file differs across 663 inputs. Four selected tests
     passed and both mailbox source scopes matched their prior review.
 
+- ID: `GENERATED-ARTIFACTS.6.43`
+  Status: `done` — verify the scoped Darwin ACL function binding review.
+  Owner: engineering, supporting `PEER-COLLAB.4.6.2.7.6.8.12.2.1` in REASONBRAID-REPAIR-2504.
+  Acceptance: compare the full three protected inventories, contracts and
+    instruments to their previous reviews. Record the exact staged helper
+    delta and targeted native checks with the product commit.
+  Result: the private-storage helper is the sole source change in all three
+    inventories. Eight native storage and 18 mailbox-response checks passed.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -9915,3 +9924,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j 1 -p reasonbraid-node --test worker_delivery seeded_admission_is_current_with_a_behind_server_clock` passed. The original serial preparation and both fresh and stale host admission selections also passed.
 - [x] **LOCKSTEP** — Keep the supporting review in this bounded record and the implementation evidence under the product leaf. The adapter-boundary chapter describes each clock's role in the test.
 - Commit: supporting static review for REASONBRAID-REPAIR-2496 (leaf PEER-COLLAB.4.6.2.7.6.8.9).
+
+## Change record — GENERATED-ARTIFACTS.6.43
+
+- Change record: 2026-12-16 | REASONBRAID-REVIEW-2504 | Verify the Darwin ACL function binding source
+- Behavior: Review the reuse of Darwin ACL function bindings across the guest action, mailbox preparation and mailbox consumer scopes. The existing per-descriptor native ACL query, error handling and release remain required.
+- Limits: Static source review and focused native controls. The product commit stays owned by `PEER-COLLAB.4.6.2.7.6.8.12.2.1`. Existing runtime qualification keeps its scope.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The first normal commit was refused by the guest-action source review. Exact index comparison against the three prior markers found one changed source in each inventory of 663, 111 and 59 files. The contracts, review instruments and mailbox namespaces match. The exact worktree sources match the index.
+- [x] **ADDRESSED / FOCUSED CHECK** — Inspect the binding cache and its callers. The checker still resets native error state, obtains the current ACL for the descriptor, releases any returned ACL and enforces the same refusals. Eight private-storage tests and the complete 18-test native response module passed. The paired native maximum-size control completed under the original cutoff.
+- [x] **LOCKSTEP** — Bind all three markers to the same staged source. Keep the product evidence in its owning leaf and the qualification boundary in the mdBook.
+- Commit: supporting static review for REASONBRAID-REPAIR-2504 (leaf PEER-COLLAB.4.6.2.7.6.8.12.2.1).

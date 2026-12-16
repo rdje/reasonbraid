@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2497` — verify tenant export with existing correction history.
+- latest_commit: `REASONBRAID-REPAIR-2498` — finish fixture publication before changing the prepared profile.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.8` (`active`).
-- next_action: Run the complete clean checkpoint and serial schema export on the combined repairs. The `b5d278fc` checkpoint passed Rust and Python and stopped in PostgreSQL at an incorrect foreign-tenant emptiness assertion. The corrected control passes with populated and empty foreign histories. Push through the normal gates and consume hosted Linux CI. Keep shared enrollment paused.
+- next_action: Resolve the six remaining intermittent Python checkpoint failures under `.4.6.2.7.6.8.12`. The exact `436b8201` build and Rust gate passed. Its seven Python failures all passed on focused replay. The controlled writer race reproduced and passed after the fixture fix. Run the clean full checkpoint and schema export, push and consume hosted Linux CI. Keep shared enrollment paused.

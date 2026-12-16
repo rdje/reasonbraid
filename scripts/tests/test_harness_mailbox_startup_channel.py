@@ -261,6 +261,9 @@ def flow(case):
                                 refused(startup.receive_execution)
                             result = None
                         elif case == 'execute-source-changed':
+                            # Publish the fixture frame before testing file revalidation.
+                            controller.join(3)
+                            assert not controller.is_alive() and not errors, errors
                             path = parent / 'provider.json'
                             path.write_bytes(path.read_bytes() + b'\n')
                             refused(startup.receive_execution)

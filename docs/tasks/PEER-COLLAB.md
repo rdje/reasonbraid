@@ -51432,6 +51432,14 @@ silently promoted.
                 `target/checkpoint/20261216T064557Z-b5d278fc-w0ttms5s/`.
                 The populated-tenant export control is owned by
                 `.4.6.2.7.6.8.10`.
+                The exact clean checkpoint on `436b8201` passed build and
+                all 2,362 executed Rust tests. Python ran all 2,214 tests
+                and reported seven failures. The same seven passed in
+                one focused replay on the clean commit. See
+                `target/checkpoint/20261216T094448Z-436b8201-8wghjd4y/`.
+                The startup control's writer race is owned by
+                `.4.6.2.7.6.8.11`. The other six are scheduled in
+                `.4.6.2.7.6.8.12` before the next publication attempt.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51643,6 +51651,35 @@ silently promoted.
                   Require the export to carry exactly the selected tenant's
                   own corrections. Verify the original private-release and
                   directly affected tenant-custody controls.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.11`
+                Status: `done` — order the changed-source startup test's fixture publication.
+                Owner: engineering, REASONBRAID-REPAIR-2498 after clean `436b8201`.
+                Reproduction: the changed-source subcase reported the
+                  fixture writer's `BrokenPipeError` during `03-python`.
+                  The scoped replay passed. Replay a deliberately delayed
+                  fixture writer against the original control.
+                Impact: test writer scheduling can interrupt the Python
+                  checkpoint before PostgreSQL and peer integration run.
+                Acceptance: require complete fixture publication before
+                  replacing the source file. Check the original refusal,
+                  lack of execution and custody cleanup with a delayed
+                  writer and in the native startup channel test module.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.12`
+                Status: `pending` — resolve the other six intermittent Python checkpoint failures.
+                Owner: engineering, after `.4.6.2.7.6.8.11`, before publication.
+                Reproduction: in `436b8201` two positive broker cases
+                  missed reply or delivery, the maximum reply and both
+                  source handoffs reported expired preparation, and the
+                  fixed-main expiry test did not receive a complete Ready
+                  frame. Each passed on same-revision focused replay. One
+                  later sample during the full suite measured 38.08 load
+                  across 12 logical CPUs. Host load remains a hypothesis
+                  for the incomplete delivery cases.
+                Acceptance: isolate the conditions for each failure.
+                  Verify the affected positive paths and original expiry
+                  refusals under controlled timing. Resolve each reproduced
+                  defect and qualify the complete checkpoint on a clean
+                  revision before another push.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -113563,3 +113600,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `bash scripts/run_pg_tests.sh mailbox_private_release` passed against an empty foreign collection. Both focused runs confirmed cluster shutdown and removal.
 - [x] **LOCKSTEP** — Update the mdBook example and resume pointer. Retain the stopped checkpoint under its publication parent.
 - Commit: REASONBRAID-REPAIR-2497 (leaf PEER-COLLAB.4.6.2.7.6.8.10).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.11
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2498 | Finish fixture publication before testing a changed profile
+- Behavior: The changed-profile startup control joins its fixture writer before editing the prepared profile. An actual complete publication is queued when the receiver revalidates the changed source. It must refuse execution and finish without retained fixture resources.
+- Limits: Controlled local subprocesses qualify the startup channel test. The other six timing-sensitive failures remain under `.4.6.2.7.6.8.12` and publication remains under `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The full `436b8201` checkpoint recorded `BrokenPipeError` in the changed-source fixture writer. Source validation precedes reading the execution publication. The fixture changed the source immediately after Ready, which could close the reader before the fixture writer finished. A controlled delay of that writer reproduced its `BrokenPipeError` with the original test.
+- [x] **ADDRESSED** — With the writer joined before the profile changes, the same delay passes. The original source revalidation refuses execution, claims zero slots and releases all fixture resources.
+- [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_startup_channel.py -v` passed five tests. All 18 isolated native cases reported joined and zero leftovers.
+- [x] **LOCKSTEP** — Update the mdBook receiver control and resume pointer. Retain the full checkpoint evidence in its owning publication task.
+- Commit: REASONBRAID-REPAIR-2498 (leaf PEER-COLLAB.4.6.2.7.6.8.11).

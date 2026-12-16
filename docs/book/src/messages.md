@@ -4911,7 +4911,9 @@ concurrent claims, changed raw-input digest/scope, malformed bounds/truncation,
 original cut, replaced profile bytes and active-read cancellation/cleanup. All
 original imports and threads are consumed with no leftovers; source slots stay
 unclaimed and the prepared VM remains unused in those receiver controls. The
-actual fixed main below now uses this receiver before its coordinator. The receiver grants no
+replaced-profile control waits for the fixture peer's complete publication,
+then edits the prepared profile and checks that the receiver refuses execution.
+The actual fixed main below now uses this receiver before its coordinator. The receiver grants no
 original Node/source origin, Call, VM/provider execution, spending or accounting
 authority. Actual source association, consumer/grant and producer integration
 remain separately owned.

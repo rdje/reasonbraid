@@ -51736,8 +51736,8 @@ silently promoted.
                       18 native response controls, including maximum-size
                       delivery with the original five-second cut.
                 - ID: `PEER-COLLAB.4.6.2.7.6.8.12.3`
-                  Status: `pending` — isolate the fixed-main expiry test's readiness window.
-                  Owner: engineering, after `.4.6.2.7.6.8.12.2.2`, while maximum-size host verification waits.
+                  Status: `done` — isolate the fixed-main expiry test's readiness window.
+                  Owner: engineering, REASONBRAID-REPAIR-2501 after clean `cee4acc7`, while maximum-size host verification waits.
                   Reproduction: the expiry case in the full Python run
                     saw EOF before complete Ready. The same test passed on
                     focused replay.
@@ -113700,3 +113700,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — Against the candidate, `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_producer_response.py -v` passed 17 of 18 tests, including first-byte expiry and real backpressure. The maximum-size fixture hit the delivery cut under contention. The test source remains at its committed version until the complete module passes.
 - [x] **LOCKSTEP** — Update the mdBook example and record the observed limit. Preserve the candidate in ignored repository-local storage while the independent startup control proceeds.
 - Commit: REASONBRAID-REPAIR-2500 (leaf PEER-COLLAB.4.6.2.7.6.8.12.2.2).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.12.3
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2501 | Require Ready before the fixed-main expiry check
+- Behavior: The fixed-main expiry test uses the standard five-second fixture window. It requires actual Ready, original-deadline refusal with the parent channel still open, no execution or runtime child, and complete cleanup.
+- Limits: Fixture timing and assertion changes. The remaining broker failures, maximum-response timing and exact release qualification retain their existing owners.
+- Documentation: current
+- [x] **ROOT CAUSE** — The full `436b8201` Python run saw EOF before complete Ready. The expiry case used a one-second startup window that also covered actual input and file preparation. A controlled 1.25-second preparation delay reproduced the original missing Ready.
+- [x] **ADDRESSED** — With the standard fixture window, the same delayed control observed Ready before the original deadline, then required an explicit expiry refusal. It reported no coordinator completion, zero native child starts, joined cleanup and zero leftovers.
+- [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_worker_execution.py -v` passed all 15 native module tests.
+- [x] **LOCKSTEP** — Update the mdBook and resume pointer. The director's December 16 cleanup request takes the next clean boundary under `GENERATED-ARTIFACTS.5.8.14`.
+- Commit: REASONBRAID-REPAIR-2501 (leaf PEER-COLLAB.4.6.2.7.6.8.12.3).

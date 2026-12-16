@@ -31,6 +31,7 @@ from harness_mailbox_startup_channel import CLOCK_STARTED
 import harness_mailbox_input_wire as wire
 import harness_monitored_worker as monitor
 import harness_owned_child as owned
+from harness_private_store import Refused
 from project_env import local_directory
 from test_harness_guest_task_answer import console, events
 from test_harness_mailbox_first_call import GUEST, RESPONSE, NATIVE_POPEN, join_peer
@@ -199,6 +200,12 @@ def child_main(case, relative):
         assert list(vm_lookup.iterdir()) == [] and not (parent/'credentials/unopened.key').exists()
         if case in INVALID:
             assert owner is None and state.first_call is None and not state.execution_attempted and not children
+            if case == 'expired':
+                assert root._ready_sent and root.execution_data is None
+                assert time.monotonic() >= root.deadline
+                assert main_failures and isinstance(main_failures[0], Refused)
+                assert str(main_failures[0]) in (
+                    'original mailbox startup cut expired', 'profile preparation expired or invalid')
         else:
             assert owner.retired and owner._record.active is None
             if owner._record.native_attempted: assert owner.caller_joined
@@ -230,7 +237,9 @@ def run_main(case):
         relative = parent.relative_to(ROOT).as_posix()
         lookup = parent/'worker-lookup'; lookup.mkdir(mode=0o700)
         peer_lookup = parent/'peer-lookup'; peer_lookup.mkdir(mode=0o700)
-        settings = preparation(); settings['startup_lifetime_ms'] = 1000 if case == 'expired' else 20000
+        settings = preparation()
+        if case != 'expired':
+            settings['startup_lifetime_ms'] = 20000
         for key, name in (('runtime_profile', 'runtime.json'), ('provider_profile', 'provider.json'),
                           ('artifacts', 'artifacts'), ('certificate', 'certificate.pem')):
             settings[key] = relative+'/'+name

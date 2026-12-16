@@ -9686,6 +9686,10 @@ positive is described next; original Node producer/source proof remains under
 `PEER-COLLAB.4.4.6.4.3.4`; Node terminal reception remains under
 `PEER-COLLAB.4.4.6.5`, with post-feature full verification separately owned.
 
+The fixed-main expiry control uses the standard five-second fixture window.
+It observes Ready, keeps the parent channel open and lets the original deadline
+elapse before any Execute. It checks refusal and cleanup with no runtime start.
+
 #### Exercise the unchanged fixed main with the pinned VM and SDK
 
 `scripts/probe_harness_mailbox_worker.py` now drives the literal no-argument

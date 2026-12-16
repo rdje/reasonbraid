@@ -51691,7 +51691,7 @@ silently promoted.
                     Preserve the advancing original cut, exact Ready or
                     refusal, writer join, original ownership and cleanup.
                 - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2`
-                  Status: `active` — isolate the maximum response test's delivery deadline.
+                  Status: `active` — verify maximum response delivery across measured host conditions.
                   Owner: engineering, after `.4.6.2.7.6.8.12.1`.
                   Reproduction: the complete two-MiB response reached
                     the guest write assertion with an expired preparation
@@ -51699,6 +51699,8 @@ silently promoted.
                   Acceptance: identify where the original response window
                     elapsed, reproduce the timing condition and verify the
                     complete response and deliberate expiry controls.
+                  Follow-up: `.4.6.2.7.6.8.12.2.1` retains the high-load
+                    throughput question before native production qualification.
                   - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2.1`
                     Status: `pending` — verify maximum native delivery under supported host contention.
                     Owner: engineering, P1 before production qualification of the native guest mailbox path.
@@ -51725,8 +51727,8 @@ silently promoted.
                       the fixture candidate. Record live-cut refusal,
                       retained response data and exact verification limits.
                   - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2.3`
-                    Status: `pending` — qualify the response fixture ordering change.
-                    Owner: engineering, after a quiet-host check.
+                    Status: `done` — qualify the response fixture ordering change.
+                    Owner: engineering, REASONBRAID-REPAIR-2503 after clean `299ac761`.
                     Next: move retained-data, metadata, copy and collection
                       assertions after actual FIFO delivery and owner
                       cleanup. Keep the duplicate receipt assertion before
@@ -113735,3 +113737,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py` passed all 11 tests in each of `test_harness_guest_broker_turn.py` and `test_harness_guest_exchange.py`. The shared fixture uses its existing three-second default for other callers.
 - [x] **LOCKSTEP** — Update the mdBook test contract and resume pointer. Retain the original checkpoint timing failure under the publication owner.
 - Commit: REASONBRAID-REPAIR-2502 (leaf PEER-COLLAB.4.6.2.7.6.8.12.4).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.12.2.3
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2503 | Qualify full-size native response fixture ordering
+- Behavior: The response test performs the actual FIFO write before checking retained data, metadata, copying and collection. It exercises the original first-byte cut, exact delivered bytes and receipt binding through cleanup.
+- Limits: The complete native response module passed at measured host capacity. Greater contention remains an open native guest throughput check under `.4.6.2.7.6.8.12.2.1`. The clean release checkpoint and hosted Linux verification remain under `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The delayed fragmented response control under `.4.6.2.7.6.8.12.2.2` reproduced expiry when response inspection preceded the time-bounded delivery. A separate contended maximum-size run measured native validation consuming most of the remaining delivery interval.
+- [x] **ADDRESSED** — Reapply the locally preserved fixture candidate with its verified exact source hash. The delayed fragmented response passed with inspection after delivery. The subsequent native maximum-size control delivered 2,097,152 bytes, joined every fixture thread and reported zero leftovers.
+- [x] **NO REGRESSION** — `python3 -B scripts/check_script_controls.py --run test_harness_mailbox_producer_response.py` passed all 18 native controls in 62.801 seconds, including the original expiry and backpressure cases. Launch RAM headroom was 12.71 GiB with normal pressure. One-minute load was 9.66 at launch and 11.31 at completion across 12 logical CPUs.
+- [x] **LOCKSTEP** — Update the mdBook and durable resume pointer. Retain the high-load counterexample and prepare the exact cold checkpoint.
+- Commit: REASONBRAID-REPAIR-2503 (leaf PEER-COLLAB.4.6.2.7.6.8.12.2.3).

@@ -9032,8 +9032,10 @@ close, without granting further use.
 The example delivers before inspecting the retained response. This keeps local
 inspection outside the shared receive and delivery deadline. In a contended
 macOS test run the two-MiB response reached delivery, then expired while writing
-to the local FIFO. The first-byte expiry and backpressure checks passed. The
-full-size timing investigation is tracked in `PEER-COLLAB.4.6.2.7.6.8.12.2`.
+to the local FIFO. With measured host headroom, all 18 native response checks
+passed, including a complete 2,097,152-byte local delivery, first-byte expiry
+and backpressure. The fixture checks retained data after delivery. Qualification
+under greater contention remains in `PEER-COLLAB.4.6.2.7.6.8.12.2.1`.
 
 A local system-path control stages an original 413,136-byte mailbox input with
 the protected test model `operator-model`, sends seven actual descriptors on the

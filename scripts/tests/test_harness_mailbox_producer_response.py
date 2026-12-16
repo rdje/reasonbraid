@@ -175,13 +175,6 @@ def run_response(case):
                 return {'case':case,'received':False,'delivered':False,'response_bytes':0}
             assert not failures and len(results)==1,failures
             reply=results.pop();assert type(reply) is module.MailboxProducerReply
-            assert reply.body_for(call)==body and call.retained_response() is reply
-            assert reply.metadata_data.call==call.data and reply.metadata_data.response_bytes==len(body)
-            with unittest.TestCase().assertRaises(store.Refused):reply.body_for(copy.copy(call.data))
-            with unittest.TestCase().assertRaises(store.Refused):reply.body_for(object())
-            for copier in (copy.copy,copy.deepcopy,pickle.dumps):
-                with unittest.TestCase().assertRaises(TypeError):copier(reply)
-            del reply;gc.collect();reply=call.retained_response()
             with unittest.TestCase().assertRaises(store.Refused):call.receive_response()
             assert not state.stop.is_set()
             original_cut=call._response_cut
@@ -288,7 +281,19 @@ def run_response(case):
             first=call.private_causes
             with unittest.TestCase().assertRaises(store.Refused):call.deliver_response()
             assert call.private_causes==first and call.retained_response() is reply
-            assert reply.body_for(call)==body
+            # Inspect retained response data after the deadline-bound delivery.
+            assert reply.metadata_data.call == call.data
+            assert reply.metadata_data.response_bytes == len(body)
+            with unittest.TestCase().assertRaises(store.Refused):
+                reply.body_for(copy.copy(call.data))
+            with unittest.TestCase().assertRaises(store.Refused):
+                reply.body_for(object())
+            for copier in (copy.copy, copy.deepcopy, pickle.dumps):
+                with unittest.TestCase().assertRaises(TypeError):
+                    copier(reply)
+            del reply
+            gc.collect()
+            assert call.retained_response().body_for(call) == body
             return {'case':scenario,'received':True,'delivered':not failed_write,'response_bytes':len(body)}
         finally:
             stop.set();release.set()

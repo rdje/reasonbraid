@@ -4790,6 +4790,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Result: exactly two of 663 reviewed sources change. Both deltas are
     test-only. All six focused tests pass and both mailbox reviews still match.
 
+- ID: `GENERATED-ARTIFACTS.6.42`
+  Status: `done` — verified the exact worker-delivery fixture clock delta.
+  Owner: engineering, supporting `PEER-COLLAB.4.6.2.7.6.8.9` in REASONBRAID-REPAIR-2496.
+  Acceptance: compare the full guest-action scope to R2493, review the
+    tested staged fixture source and retain both mailbox source reviews.
+    Keep the product leaf as commit owner and the existing runtime scope.
+  Result: one test file differs across 663 inputs. Four selected tests
+    passed and both mailbox source scopes matched their prior review.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -9842,3 +9851,14 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / FOCUSED CHECK** — `git check-ignore` confirmed both roots and `git ls-files` found no tracked content. The private stores had the exact start marker, original supervisor PID records, successful stop logs and PostgreSQL port arguments. The process census found the recorded launchers and listeners absent, socket checks found all four ports closed, and `lsof -nP +D` found no handles in either store. The existing `remove_fixture_store` guard retired the two exact roots. Post-removal census found zero of the two paths. The original population contained 3,622 entries and 106,790,704 logical bytes.
 - [x] **LOCKSTEP** — Update the overwrite-only cleanup clock and building annex. Resume the clean publication gate in `PEER-COLLAB.4.6.2.7.6.8`.
 - Commit: REASONBRAID-CLEANUP-0043 (leaf GENERATED-ARTIFACTS.5.8.14.3).
+
+## Change record — GENERATED-ARTIFACTS.6.42
+
+- Change record: 2026-12-16 | REASONBRAID-REVIEW-2496 | Verify the worker-delivery fixture clock source
+- Behavior: The supporting guest-action review binds the test fixture's corrected server timestamps to the exact staged Rust source. The product commit stays owned by `PEER-COLLAB.4.6.2.7.6.8.9`.
+- Limits: Static source review and four focused integration selections. The runtime scopes and authored mailbox reviews remain current under their existing owners.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Compare the complete inventory and premise metadata against R2493. The only changed input across 663 sources is the `worker_delivery.rs` integration fixture. Existing premise instruments, Python inputs and mailbox preparation and consumer scopes match.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j 1 -p reasonbraid-node --test worker_delivery seeded_admission_is_current_with_a_behind_server_clock` passed. The original serial preparation and both fresh and stale host admission selections also passed.
+- [x] **LOCKSTEP** — Keep the supporting review in this bounded record and the implementation evidence under the product leaf. The adapter-boundary chapter describes each clock's role in the test.
+- Commit: supporting static review for REASONBRAID-REPAIR-2496 (leaf PEER-COLLAB.4.6.2.7.6.8.9).

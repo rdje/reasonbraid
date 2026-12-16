@@ -9490,6 +9490,9 @@ gates remain after this feature implementation. A Ready payload or direct exit a
 budget release.
 
 The focused original-Node control uses root capacity2 and the real fixed main.
+Its fixture records the reservation and cached decision in the measured
+server clock. The journal keeps its local event timestamps and applies the
+normal admission freshness checks.
 Launch consumes its causal preface, while missing protected inputs refuse
 readiness and the exact child exits1 and is reaped. Source mismatch, zero
 capacity and closed admission start no child; closure retains its actual typed

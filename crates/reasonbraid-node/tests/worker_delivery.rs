@@ -180,16 +180,23 @@ async fn seed_with_reservation(journal: &Journal, tag: &str, dimensions: Value) 
         .await
         .expect("set epoch");
     let command_id = format!("cmd_{tag}");
+    let local_now = UtcTimestamp::now();
+    let server_now = journal
+        .clock_correction()
+        .await
+        .expect("read the fixture's reconciled clock")
+        .server_time_at(local_now)
+        .expect("convert the fixture decision to server time");
+    let decided_at = server_now.to_rfc3339();
     let payload = json!({
         "kind": "contribute",
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
             "dimensions": dimensions,
-            "issued_at": UtcTimestamp::now().to_rfc3339(),
-            "expires_at": UtcTimestamp::now().checked_add_millis(600_000).unwrap().to_rfc3339(),
+            "issued_at": &decided_at,
+            "expires_at": server_now.checked_add_millis(600_000).unwrap().to_rfc3339(),
         },
     });
-    let decided_at = UtcTimestamp::now().to_rfc3339();
     journal
         .record_command(
             &CommandInput {
@@ -203,11 +210,33 @@ async fn seed_with_reservation(journal: &Journal, tag: &str, dimensions: Value) 
                 revocation_epoch: Some(7),
                 server_cursor: "1",
             },
-            UtcTimestamp::now(),
+            local_now,
         )
         .await
         .expect("record command");
     command_id
+}
+
+#[tokio::test]
+async fn seeded_admission_is_current_with_a_behind_server_clock() {
+    let stub = StubControlPlane::start().await;
+    let (_fixture, node) = node_at(&stub, "seeded-server-clock").await;
+    node.reconcile().await.unwrap();
+    let journal = node.journal();
+    let sample = UtcTimestamp::now();
+    journal
+        .record_server_time(sample.checked_add_millis(-30_000).unwrap(), sample, sample)
+        .await
+        .unwrap();
+    let correction = journal.clock_correction().await.unwrap();
+    let before = correction.server_time_at(UtcTimestamp::now()).unwrap();
+    let command = seed_allowed_work(journal, "seeded-server-clock").await;
+    let after = correction.server_time_at(UtcTimestamp::now()).unwrap();
+    let decision = journal.cached_decision(&command).await.unwrap().unwrap();
+    assert!(
+        (before..=after).contains(&decision.decided_at),
+        "the seeded decision timestamp must fall within the corrected server interval"
+    );
 }
 
 /// The one completed attempt of `command_id`'s operation, as `(operation, attempt)`.

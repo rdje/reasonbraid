@@ -51420,6 +51420,11 @@ silently promoted.
                 mounted-volume lookup timeout. See
                 `target/checkpoint/20261216T022645Z-9f682588-rsjp2ibu/`.
                 The fixture repair is owned by `.4.6.2.7.6.8.8`.
+                The next clean checkpoint on `845a4e1cb` passed the
+                build and stopped in its Rust gate. The original serial
+                preparation test was the sole failing Rust control.
+                Its retained fixture and corrected timestamps are owned
+                by `.4.6.2.7.6.8.9`.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51596,6 +51601,27 @@ silently promoted.
                   assertions passed under the same simulated failure.
                   All 18 coordinator controls and the native
                   queue-upgrade command control passed.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.9`
+                Status: `done` — verify seeded Node grant timestamps in the measured server clock.
+                Owner: engineering, REASONBRAID-REPAIR-2496 after clean `845a4e1cb`.
+                Reproduction: the exact clean checkpoint stopped in
+                  `02-check`. One serial preparation control refused its
+                  initial host scope because the cached allow was stale,
+                  future-dated or refused. The two Linux repair tests passed.
+                Impact: the shared worker-delivery fixture can fail the
+                  checkpoint before exercising native preparation.
+                Acceptance: reproduce the time-domain mismatch with a
+                  measured fixture clock offset. Seed the reservation and
+                  decision in the server clock while retaining the real
+                  freshness gate and local journal timing. Verify the
+                  originally failing control and affected worker tests.
+                Static review: record the exact authored test-source delta
+                  in the bounded supporting `GENERATED-ARTIFACTS.6.42`.
+                Result: the retained journal showed a -7 ms offset and
+                  a decision 6.248 ms ahead of corrected attempt time.
+                  The epoch matched. A controlled offset reproduced the
+                  wrong time basis before the fix. All four focused
+                  timestamp, native preparation and admission tests pass.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -62053,7 +62079,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schema export after the fixture repair, then consume Linux CI. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schema export after the Node fixture repair, then consume Linux CI. |
+| 1publication-node-clock | `PEER-COLLAB.4.6.2.7.6.8.9` | `done` | Verified the shared test fixture uses corrected server time and retains stale admission refusal. |
 | 1publication-volume-fixture | `PEER-COLLAB.4.6.2.7.6.8.8` | `done` | Verified queue selection and retained protection with a fixture volume and an independent native control. |
 | 1publication-http-body | `PEER-COLLAB.4.6.2.7.6.8.7` | `done` | Verified recovery through a real truncated mailbox stream and a controlled identity body interruption. |
 | 1publication-builder-eof | `PEER-COLLAB.4.6.2.7.6.8.6` | `done` | Verified delayed EOF, held peer timeout, unexpected bytes and actual failed-spawn cleanup. |
@@ -113490,3 +113517,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — The independent native `test_idle_queue_upgrade_command_refuses_wrong_or_held_queue_and_replays` command control passed with the real mounted volume. Production fingerprint and fail-closed checks retain their original code.
 - [x] **LOCKSTEP** — Update the mdBook and CI guide, and return the exact clean checkpoint to the publication parent.
 - Commit: REASONBRAID-REPAIR-2495 (leaf PEER-COLLAB.4.6.2.7.6.8.8).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.9
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2496 | Seed worker-delivery decisions in the measured server clock
+- Behavior: The integration fixture derives its cached decision and reservation dates from the same corrected server instant. The journal keeps the local receipt timestamp. The production admission and freshness checks still run with their existing cutoffs and authority.
+- Limits: This change affects the Node test fixture. The retained journal identifies the seed and attempt timestamps. It contains no evaluation timestamp for the refusal. The full clean checkpoint and hosted qualification remain in `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The exact clean `845a4e1cb` checkpoint stopped in `02-check` on `original_serial_preparation_launch_retains_root_and_refuses_unqualified_inputs`. The retained fixture journal records a -7 ms correction, a matching epoch, and a decision 6.248 ms ahead of the corrected attempt timestamp. It records no admitted scope. The previous helper used local wall time for the server decision. With a controlled negative clock correction the new regression failed against the original helper with exit 101.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j 1 -p reasonbraid-node --test worker_delivery seeded_admission_is_current_with_a_behind_server_clock` passed the controlled server interval. The exact original serial preparation selection passed after emitting its scoped refusal and cleanup evidence.
+- [x] **NO REGRESSION** — The selected `bound_host_calls_preserve_original_custody_caps_and_fresh_dispatch` and `bound_host_start_commits_original_marker_or_retains_refused_custody` tests passed, including their stale-clock cases. The native preparation, shared scope and terminal custody assertions were retained.
+- [x] **SCOPED SOURCE REVIEW** — Against R2493 the same 663 inputs have one test-file delta and the same premise instruments and contract. The 111/59 mailbox review passed at its prior markers. `GENERATED-ARTIFACTS.6.42` supports the new authored review without extending the task reader bound.
+- [x] **LOCKSTEP** — Update the mdBook and resume pointer. Retain the checkpoint evidence under the publication parent. Shared enrollment remains paused.
+- Commit: REASONBRAID-REPAIR-2496 (leaf PEER-COLLAB.4.6.2.7.6.8.9).

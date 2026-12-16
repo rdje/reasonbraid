@@ -8978,14 +8978,14 @@ guest response FIFO:
 # call is the actual published first Call, after its completed source export.
 # Keep original startup/source owners and join every caller-owned I/O thread.
 reply = call.receive_response()   # No FD, body, labels, or deadline arguments.
+delivery = call.deliver_response()  # Derives this reply and original inference.in.
+assert call.response_delivery is delivery
+delivery.require_original(call, reply)  # Object comparison, usable after close too.
+
 assert call.retained_response() is reply
 body_data = reply.body_for(call)
 labels_data = reply.metadata_data
 assert labels_data.call == call.data
-
-delivery = call.deliver_response()  # Derives this reply and original inference.in.
-assert call.response_delivery is delivery
-delivery.require_original(call, reply)  # Object comparison, usable after close too.
 # Neither receipt nor delivery permits another Call or establishes accounting.
 ```
 
@@ -9028,6 +9028,12 @@ retires the same owners; it cannot retry the spent I/O operation. Exact first
 operation failures remain private, with cleanup failures retained separately.
 Complete reply DATA and any actual delivery binding remain inspectable after
 close, without granting further use.
+
+The example delivers before inspecting the retained response. This keeps local
+inspection outside the shared receive and delivery deadline. In a contended
+macOS test run the two-MiB response reached delivery, then expired while writing
+to the local FIFO. The first-byte expiry and backpressure checks passed. The
+full-size timing investigation is tracked in `PEER-COLLAB.4.6.2.7.6.8.12.2`.
 
 A local system-path control stages an original 413,136-byte mailbox input with
 the protected test model `operator-model`, sends seven actual descriptors on the

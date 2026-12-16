@@ -51691,7 +51691,7 @@ silently promoted.
                     Preserve the advancing original cut, exact Ready or
                     refusal, writer join, original ownership and cleanup.
                 - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2`
-                  Status: `pending` — isolate the maximum response test's delivery deadline.
+                  Status: `active` — isolate the maximum response test's delivery deadline.
                   Owner: engineering, after `.4.6.2.7.6.8.12.1`.
                   Reproduction: the complete two-MiB response reached
                     the guest write assertion with an expired preparation
@@ -51699,6 +51699,51 @@ silently promoted.
                   Acceptance: identify where the original response window
                     elapsed, reproduce the timing condition and verify the
                     complete response and deliberate expiry controls.
+                  - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2.1`
+                    Status: `pending` — verify maximum native delivery under supported host contention.
+                    Owner: engineering, P1 before production qualification of the native guest mailbox path.
+                    Reproduction: the original receive completed, and
+                      the actual two-MiB FIFO write expired even when fixture
+                      inspection started only after delivery. One timed
+                      run entered with 3.64 seconds remaining and wrote
+                      901,120 bytes in 110 writes. Current validation took
+                      3.06 seconds of the 3.66-second delivery attempt.
+                      See `target/max-response-window.KEqqtz/measurement.log`.
+                    Impact: on a heavily contended macOS host, the native
+                      guest transport can refuse a maximum-size reply before
+                      the local FIFO write completes.
+                    Acceptance: establish the supported-load baseline and
+                      isolate repeated validation cost. Improve throughput
+                      where possible while retaining current file, identity,
+                      custody, cancellation and deadline checks. Re-run the
+                      actual full-size and early-expiry cases at characterized
+                      load and record the qualification limits.
+                  - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2.2`
+                    Status: `done` — characterize fixture inspection and native reply timing.
+                    Owner: engineering, REASONBRAID-REPAIR-2500 after clean `f275a892`.
+                    Acceptance: replay the same delayed inspection across
+                      the fixture candidate. Record live-cut refusal,
+                      retained response data and exact verification limits.
+                  - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2.3`
+                    Status: `pending` — qualify the response fixture ordering change.
+                    Owner: engineering, after a quiet-host check.
+                    Next: move retained-data, metadata, copy and collection
+                      assertions after actual FIFO delivery and owner
+                      cleanup. Keep the duplicate receipt assertion before
+                      delivery. The optional ignored candidate is
+                      `target/max-response-window.h9rM09/fixture-ordering.patch`.
+                    Acceptance: replay the delayed inspection and run all
+                      18 native response controls, including maximum-size
+                      delivery with the original five-second cut.
+                - ID: `PEER-COLLAB.4.6.2.7.6.8.12.3`
+                  Status: `pending` — isolate the fixed-main expiry test's readiness window.
+                  Owner: engineering, after `.4.6.2.7.6.8.12.2.2`, while maximum-size host verification waits.
+                  Reproduction: the expiry case in the full Python run
+                    saw EOF before complete Ready. The same test passed on
+                    focused replay.
+                  Acceptance: exercise actual Ready followed by expiry
+                    on the original cut. Verify refusal and cleanup with
+                    controlled delay and the adjacent fixed-main cases.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -113643,3 +113688,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_source_handoff.py -v` passed both native cases, including exact child status, original rights, join and resource cleanup.
 - [x] **LOCKSTEP** — Document the fixture window and both outcomes in the mdBook. Advance the resume pointer to the full-size reply test.
 - Commit: REASONBRAID-REPAIR-2499 (leaf PEER-COLLAB.4.6.2.7.6.8.12.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.12.2.2
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2500 | Characterize native reply timing under contention
+- Behavior: The mdBook example performs the guarded native FIFO write before inspecting retained reply data. The investigation isolated fixture inspection delay and actual full-size delivery expiry during host contention.
+- Limits: The candidate fixture edit awaits the complete required response suite and is held outside Git. Quiet-host qualification, the contended-path throughput investigation and candidate integration remain under `.4.6.2.7.6.8.12.2`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The full `436b8201` checkpoint hit the reply's live cut at delivery. The earlier test performed custody inspection and collection between receipt and delivery. A controlled 5.1-second inspection delay in the committed fragmented-reply test made delivery enter 1.32 seconds after the original cut.
+- [x] **ADDRESSED** — In the candidate, the same real fragmented transfer passed with the same delayed inspection after delivery. Delivery began with 2.71 seconds remaining. After owner cleanup the test retained exact response bytes.
+- [x] **NO REGRESSION** — Against the candidate, `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_producer_response.py -v` passed 17 of 18 tests, including first-byte expiry and real backpressure. The maximum-size fixture hit the delivery cut under contention. The test source remains at its committed version until the complete module passes.
+- [x] **LOCKSTEP** — Update the mdBook example and record the observed limit. Preserve the candidate in ignored repository-local storage while the independent startup control proceeds.
+- Commit: REASONBRAID-REPAIR-2500 (leaf PEER-COLLAB.4.6.2.7.6.8.12.2.2).

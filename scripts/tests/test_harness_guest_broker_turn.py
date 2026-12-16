@@ -45,7 +45,7 @@ def original_for_mode(mode, reader):
                 value['provider']['maximum']['response_bytes'] = len(BODY)
                 return original_prepare(value, **options)
             changes.enter_context(patch.object(exchange_fixture, 'prepare', new=prepare_small_reply))
-        with original(reply_reader=reader) as value:
+        with original(lifetime_seconds=8, reply_reader=reader) as value:
             yield value
 
 
@@ -264,9 +264,11 @@ def child(mode, write_fd):
                     assert signal.getsignal(signal.SIGINT) is signal.SIG_IGN
                 exchange = turn.exchange
                 if mode in ('normal', 'join-error', 'small-response'):
-                    assert exchange is not None and exchange.reply is not None
+                    assert exchange is not None and exchange.reply is not None, repr(turn.error)
                     assert not exchange.call._closed and not exchange._closed
-                    exchange.call.response_delivery.require_original(exchange.call, exchange.reply, inputs.reader)
+                    delivery = exchange.call.response_delivery
+                    assert delivery is not None, repr(turn.error)
+                    delivery.require_original(exchange.call, exchange.reply, inputs.reader)
                     assert turn.error is None, (repr(turn.error), inputs.reader.frames_read,
                                                 inputs.reader.responses_written)
                     assert drain(inputs._guest._fifos['inference.in']) == response_frame(200, BODY)
@@ -348,7 +350,7 @@ class GuestBrokerTurnControls(unittest.TestCase):
             read_fd = -1
             os.close(write_fd)
             write_fd = -1
-            output, _ = process.communicate(timeout=10)
+            output, _ = process.communicate(timeout=15)
             self.assertEqual(process.returncode, 0, output.decode(errors='replace'))
             return json.loads(output)
         finally:

@@ -26,11 +26,11 @@ from test_harness_worker_control import read
 
 
 @contextmanager
-def original(**options):
+def original(*, lifetime_seconds=3, **options):
     with sources() as (value,_,_,_):
         configure(value)
         channel,peer = socket.socketpair(); peer.settimeout(2)
-        parent = GuestNoticeParent(channel,deadline=time.monotonic()+3)
+        parent = GuestNoticeParent(channel, deadline=time.monotonic() + lifetime_seconds)
         try:
             with prepare(value,cancel=parent.cancel.is_set,control_channel=channel,
                          deadline=parent.deadline,**options) as inputs:

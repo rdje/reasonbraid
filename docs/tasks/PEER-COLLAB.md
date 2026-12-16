@@ -51744,6 +51744,17 @@ silently promoted.
                   Acceptance: exercise actual Ready followed by expiry
                     on the original cut. Verify refusal and cleanup with
                     controlled delay and the adjacent fixed-main cases.
+                - ID: `PEER-COLLAB.4.6.2.7.6.8.12.4`
+                  Status: `done` — isolate incomplete reply delivery in two broker controls.
+                  Owner: engineering, REASONBRAID-REPAIR-2502 after clean `c31006d`.
+                  Reproduction: the response-bound and interrupted-join
+                    controls failed to retain a complete delivered reply
+                    during the full Python run. Both passed in the scoped
+                    replay. Compare a delayed real fixture source with
+                    the original turn and its bounded startup window.
+                  Acceptance: identify the actual missing result in both
+                    cases, preserve the original response and join guards,
+                    and verify the full affected broker control module.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -113712,3 +113723,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_worker_execution.py -v` passed all 15 native module tests.
 - [x] **LOCKSTEP** — Update the mdBook and resume pointer. The director's December 16 cleanup request takes the next clean boundary under `GENERATED-ARTIFACTS.5.8.14`.
 - Commit: REASONBRAID-REPAIR-2501 (leaf PEER-COLLAB.4.6.2.7.6.8.12.3).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.12.4
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2502 | Verify broker delivery within its declared fixture window
+- Behavior: The broker-turn tests declare an eight-second window at fixture watcher creation. They check the original reply and delivery binding before testing custody across an interrupted join. The subprocess watchdog allows 15 seconds for the full fixture and cleanup.
+- Limits: Fixture timing and diagnostics. Native maximum-size reply timing remains owned by `.4.6.2.7.6.8.12.2`. The complete local checkpoint and hosted qualification remain under `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE** — The full `436b8201` Python run reported missing reply or delivery in both cases. In a fresh local fixture, holding the prepared source for 3.2 seconds made both reproduce with explicit original deadline refusal under the three-second window.
+- [x] **ADDRESSED** — The two exact cases passed with that same controlled source delay and the declared eight-second fixture window. They verified the exact bounded reply, actual delivery and retained Call custody through the tested interrupted join.
+- [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py` passed all 11 tests in each of `test_harness_guest_broker_turn.py` and `test_harness_guest_exchange.py`. The shared fixture uses its existing three-second default for other callers.
+- [x] **LOCKSTEP** — Update the mdBook test contract and resume pointer. Retain the original checkpoint timing failure under the publication owner.
+- Commit: REASONBRAID-REPAIR-2502 (leaf PEER-COLLAB.4.6.2.7.6.8.12.4).

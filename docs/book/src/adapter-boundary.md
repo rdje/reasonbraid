@@ -7140,7 +7140,10 @@ real execution-grant bytes, pipe replies and FIFO frames. They cover no-grant
 refusal, terminal/refused replies, outstanding request cancellation, actual
 start/error/SIGINT boundaries, concurrent close, and a join error preserving
 Call custody until a later confirmed join. Source children and broker threads
-are consumed before outer inputs close. Runtime/images and the Node peer remain
+are consumed before outer inputs close. The isolated broker-turn fixture gives
+its real source child and reply delivery eight seconds from parent watcher creation.
+The focused checks require an actual reply and delivery binding before testing
+the retained Call across an interrupted join. Runtime/images and the Node peer remain
 controlled: this library starts no VM, proves no original Node creator/admission
 or provider usage, and activates no fixed main. VM composition and fixed-main
 wiring follow in their owning leaves. Evidence: `docs/tasks/PEER-COLLAB.md`,

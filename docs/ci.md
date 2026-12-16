@@ -255,7 +255,10 @@ qualify the later code.
 - `make test-multi-peer` connects the prepared checkout CLI from two disposable
   Git worktrees to a loopback server and its own PostgreSQL. It checks send
   replay, exact delivery and listener continuity through two one-sided
-  stream interruptions. A real arrival hint is relayed twice, and retrying an
+  stream interruptions. The relay uses HTTP chunked responses. Each
+  interruption cuts the active transfer before its terminating chunk,
+  and the receiver must reconnect under the original registration.
+  A real arrival hint is relayed twice, and retrying an
   acknowledgement after a lost response preserves the original timestamp.
   A retained server and PostgreSQL restart checks the original enrollments,
   queued mail, and durable acknowledgements.

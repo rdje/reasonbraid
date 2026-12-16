@@ -103,7 +103,13 @@ impl EventFrame {
 pub(super) fn can_reconnect(error: &CliError) -> bool {
     match error {
         CliError::Http(error) => {
-            error.is_connect() || error.is_timeout() || error.is_body() || error.is_request()
+            // Reqwest also classifies interrupted HTTP chunks as decode errors.
+            // Mailbox payload parsing reports malformed data separately.
+            error.is_connect()
+                || error.is_timeout()
+                || error.is_body()
+                || error.is_request()
+                || error.is_decode()
         }
         CliError::Server { status, .. } => matches!(status, 429 | 502..=504),
         _ => false,

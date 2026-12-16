@@ -51408,7 +51408,12 @@ silently promoted.
                 Rust check `153061517259` found a one-shot EOF assertion
                 failure in the node's fixed mailbox builder control and
                 skipped the hosted schema writer. Linux PostgreSQL and
-                peer job `153061516839` continues independently.
+                peer job `153061516839` passed the database collection,
+                demo and first peer probe. Its instance probe reproduced
+                the direct listener exit during the second outage. The
+                new stderr receipt identified `transport error: error
+                decoding response body`. The coordinator suite was not
+                reached. Recovery is owned by `.4.6.2.7.6.8.7`.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51534,6 +51539,36 @@ silently promoted.
                   mailbox reviews and runtime qualification boundaries.
                   The supporting record is `GENERATED-ARTIFACTS.6.41`
                   because this task file exceeds the review reader's bound.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.7`
+                Status: `done` — verify mailbox continuity across interrupted HTTP response bodies.
+                Owner: engineering, REASONBRAID-REPAIR-2494 after clean `f8b4cdcd8`.
+                Reproduction: hosted PostgreSQL job `153061516839`
+                  for `258cde9d2` passes the database and first peer
+                  probe. The direct listener exits 1 during the second
+                  local-instance outage with `error: transport error:
+                  error decoding response body`. The older relay used
+                  close-delimited HTTP, so previous interruption controls
+                  could look like ordinary EOF to the client.
+                Impact: an interrupted delivery stream or identity reply
+                  can end a managed listener and its wake monitoring.
+                Diagnosis: the pinned client's HTTP chunk reader wraps
+                  the body transport error as `Decode`. Mailbox retry
+                  previously missed that classification. A real relay
+                  cut left the original binary without its required
+                  reconnect status. A held identity fixture reproduced
+                  `Decode`, wrapping `Body` and `UnexpectedEof`; the
+                  completed malformed reply remains a protocol error.
+                Acceptance: exercise a real interrupted chunked stream
+                  in the maintained multi-peer bank. Recover the exact
+                  listener and queued mail. Retry an interrupted identity
+                  reply without granting early recovery. Preserve failure
+                  handling for completed malformed protocol data, native
+                  ownership checks, and exact ACK and sibling behavior.
+                Result: all five selected CLI tests passed. The same
+                  real two-peer trial recovered its original subscription
+                  from both truncated chunked replies and a retained
+                  restart. The independent instance and coordinator
+                  probes also passed using the rebuilt checkout CLI.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -61991,7 +62026,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Consume the published peer job and run the complete local gate on the EOF control repair. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schema export with both hosted repairs, then consume Linux CI. |
+| 1publication-http-body | `PEER-COLLAB.4.6.2.7.6.8.7` | `done` | Verified recovery through a real truncated mailbox stream and a controlled identity body interruption. |
 | 1publication-builder-eof | `PEER-COLLAB.4.6.2.7.6.8.6` | `done` | Verified delayed EOF, held peer timeout, unexpected bytes and actual failed-spawn cleanup. |
 | 1publication-direct-shutdown | `PEER-COLLAB.4.6.2.7.6.8.5` | `done` | Verified clean direct listener retirement during delayed identity discovery and retained failure diagnostics. |
 | 1publication-artifacts | `PEER-COLLAB.4.6.2.7.6.8.4` | `done` | Verified the fast-forward, book, rollback receipt and all 98 canonical schemas. |
@@ -113402,3 +113438,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **SCOPED SOURCE REVIEW** — The first normal commit was refused by `GUEST-ACTION-PREMISES`. Direct comparison against review R2469 found 663 inputs on each side and exactly two changed files. In `serial_bootstrap.rs` the only changed code is the function compiled for tests. The other file is its test module. The exact staged bytes match the tested files, the contract and both review instruments match, and the mailbox preparation/consumer check still passes at 111/59 sources. Renew only the guest-action authored marker, using `GENERATED-ARTIFACTS.6.41` as the bounded supporting record. Runtime qualification retains its recorded scope.
 - [x] **LOCKSTEP** — Update the messages book, task index, and resume pointer. Retain the Linux job failure and the independent peer job under the publication parent. The test-local deadline grants no additional execution time.
 - Commit: REASONBRAID-REPAIR-2493 (leaf PEER-COLLAB.4.6.2.7.6.8.6).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.7
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2494 | Recover managed mailbox listeners after interrupted HTTP bodies
+- Behavior: An interrupted HTTP response body resumes normal mailbox reconnect and catch-up under the original registration. An interrupted or timed-out identity body leaves instance discovery unconfirmed. Recovery becomes eligible after the original authority checks succeed. Completed malformed protocol data retains its failure behavior. The maintained real peer relay now interrupts chunked responses.
+- Limits: The repeated Linux failure identifies the response-body error, and the repaired transport behavior is verified locally. Full clean and hosted Linux qualification of the combined repairs remains in `.4.6.2.7.6.8`. Shared enrollment remains paused.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — In hosted job `153061516839`, a confirmed instance stop left the direct listener's exit 1 and `transport error: error decoding response body`. The pinned client's `Response::chunk` wraps transport errors as `Decode`. Mailbox reconnect omitted that classification and identity discovery returned it as terminal. The former relay ended with ordinary close-delimited EOF. The new chunked relay against the original binary timed out waiting for the same receiver to report reconnect. The original CLI lifetime test returned `Decode` with nested `Body` and `UnexpectedEof`; both baseline logs are under `target/publication-258cde9d/`.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j 1 -p reasonbraid-cli --lib mailbox::instance_lifetime::tests` passed three controls. The interrupted identity stayed unconfirmed, a complete identity attached, and the completed malformed reply failed. The verified closed launcher still refuses explicit recovery. The selected `role_listener_keeps_one_stream_after_mail_and_catches_up_on_reconnect` and `role_wait_reconnects_and_reads_only_on_ready_and_new_mail` CLI tests also passed.
+- [x] **NO REGRESSION** — With the rebuilt checkout CLI, `make test-multi-peer` passed both real probes. The same receiver recovered from two truncated HTTP streams and a retained restart. Queued mail, duplicate arrival handling, original ACK receipts, independent listeners and sibling continuity held. `make test-multi-peer-coordinator` passed both shared-relay trials, including recurring grants, warning pressure, existing swap, lost grant reply and dispatcher/PG restart.
+- [x] **LOCKSTEP** — Update the mdBook and CI guide, and advance to the same-revision clean gate for both repairs. Keep the failed job's scope and captured stderr durable.
+- Commit: REASONBRAID-REPAIR-2494 (leaf PEER-COLLAB.4.6.2.7.6.8.7).

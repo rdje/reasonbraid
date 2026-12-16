@@ -1261,7 +1261,11 @@ rb mailbox listener status --as myproject-agent --stream
 
 `connecting` precedes the first inbox check. `ready` means the stream
 last checked its inbox successfully. `reconnecting` covers a lost stream,
-a stalled mailbox event stream, or a retryable failure to connect. A free
+a stalled mailbox event stream, an interrupted HTTP response body, or
+a retryable failure to connect. The listener keeps its registration and
+checks queued mail after the next stream becomes ready. An interrupted
+local instance identity reply keeps managed recovery pending until a
+complete identity reply establishes the instance's lifetime. A free
 binding or an ordinary listener reports `"managed":false,"stream":null`.
 A managed worker from an
 earlier build can report `"managed":true,"stream":null`. The status

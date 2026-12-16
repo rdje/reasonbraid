@@ -86,6 +86,8 @@ def relay(onboarding):
     link = MailboxLink()
 
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
         def log_message(self, *_):
             pass
 
@@ -127,7 +129,9 @@ def relay(onboarding):
             for key, value in response.getheaders():
                 if key.lower() not in _HOP_HEADERS:
                     self.send_header(key, value)
-            if length is not None:
+            if length is None:
+                self.send_header("Transfer-Encoding", "chunked")
+            else:
                 self.send_header("Content-Length", str(length))
             self.send_header("Connection", "close")
             self.end_headers()
@@ -164,15 +168,16 @@ def relay(onboarding):
                 if line not in (b"\n", b"\r\n"):
                     continue
                 data = b"".join(frame)
-                self.wfile.write(data)
+                chunk = f"{len(data):x}\r\n".encode("ascii") + data + b"\r\n"
+                self.wfile.write(chunk)
                 if any(line.rstrip() == b"event: mailbox_changed" for line in frame):
-                    self.wfile.write(data)
-                    self.wfile.flush()
+                    self.wfile.write(chunk)
                     with link.lock:
                         link.duplicated_hints += 1
-                else:
-                    self.wfile.flush()
+                self.wfile.flush()
                 frame.clear()
+            self.wfile.write(b"0\r\n\r\n")
+            self.wfile.flush()
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1})

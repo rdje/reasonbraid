@@ -1,6 +1,6 @@
 //! Observe the owner of a managed loopback instance without relying on mail delivery.
 
-use super::MailboxIdentity;
+use super::{events::can_reconnect, MailboxIdentity};
 use crate::{ApiClient, CliError, PrincipalRef, PRINCIPAL_HEADER};
 use reqwest::{StatusCode, Url};
 use rustix::{
@@ -74,9 +74,11 @@ impl InstanceObservation {
             .and_then(|value| Url::parse(value).ok())
             .and_then(|url| url.to_file_path().ok())
             .ok_or_else(invalid_lease)?;
-        let response = time::timeout(IDENTITY_WAIT, api.parse(response))
-            .await
-            .map_err(|_| invalid_lease())??;
+        let response = match time::timeout(IDENTITY_WAIT, api.parse(response)).await {
+            Err(_) => return Ok(Self::Unconfirmed),
+            Ok(Err(error)) if can_reconnect(&error) => return Ok(Self::Unconfirmed),
+            Ok(result) => result?,
+        };
         let identity: MailboxIdentity =
             serde_json::from_value(response).map_err(|_| invalid_lease())?;
         if identity.principal_id != role.id
@@ -325,6 +327,61 @@ mod tests {
             InstanceLifetime::open(endpoint, Some(53104), "fixture").unwrap(),
             InstanceObservation::Stopped,
         ));
+    }
+
+    #[tokio::test]
+    async fn identity_body_interruption_stays_unconfirmed_until_a_complete_reply() {
+        use axum::body::{Body, Bytes};
+        use futures_util::{stream, StreamExt};
+        use std::sync::{
+            atomic::{AtomicUsize, Ordering},
+            Arc,
+        };
+
+        let http = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = http.local_addr().unwrap();
+        let fixture = Fixture::new(format!("http://{address}"));
+        let (api, role) =
+            role_mailbox(&fixture.cfg, &fixture.state, Some("fixture"), false).unwrap();
+        let tenant = role.tenant.as_deref().unwrap();
+        let (endpoint, _launcher) = launcher_fixture(&fixture, address.port(), tenant);
+        let uri = Url::from_file_path(endpoint).unwrap().to_string();
+        let identity = json!({"principal_id": role.id, "tenant_id": tenant, "name": "fixture"});
+        let requests = Arc::new(AtomicUsize::new(0));
+        let app = Router::new().route(
+            "/v1/messages/identity",
+            get(move || {
+                let count = requests.fetch_add(1, Ordering::Relaxed);
+                let (uri, identity) = (uri.clone(), identity.to_string());
+                async move {
+                    let body = match count {
+                        0 => Body::from_stream(stream::iter([Ok(Bytes::from_static(b"{"))]).chain(
+                            stream::once(async {
+                                time::sleep(Duration::from_millis(50)).await;
+                                Err(io::Error::other("interrupted identity body"))
+                            }),
+                        )),
+                        1 => Body::from(identity),
+                        _ => Body::from("{"),
+                    };
+                    ([(LEASE_HEADER, uri)], body)
+                }
+            }),
+        );
+        let server = tokio::spawn(async move { axum::serve(http, app).await.unwrap() });
+        assert!(matches!(
+            InstanceObservation::discover(&api, &role).await.unwrap(),
+            InstanceObservation::Unconfirmed,
+        ));
+        assert!(matches!(
+            InstanceObservation::discover(&api, &role).await.unwrap(),
+            InstanceObservation::Attached(_),
+        ));
+        assert!(matches!(
+            InstanceObservation::discover(&api, &role).await,
+            Err(CliError::Malformed(_)),
+        ));
+        server.abort();
     }
 
     #[tokio::test]

@@ -2,6 +2,6 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-2493` — bound actual EOF observation in the failed mailbox builder control.
+- latest_commit: `REASONBRAID-REPAIR-2494` — retain mailbox listeners through interrupted chunked stream and identity bodies.
 - active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.6.2.7.6.8` (`active`).
-- next_action: Consume hosted peer job `153061516839` for `258cde9d2`. Run the full clean checkpoint and serial schemas on the committed EOF control repair before pushing. Rust job `153061517259` failed the original single-read assertion. Keep shared enrollment paused.
+- next_action: Run the complete clean checkpoint and serial schemas on the combined EOF control and mailbox transport repairs. Push through the normal gates and consume hosted Linux CI. Published `258cde9d2` had two failed jobs, `153061517259` for the one-shot EOF assertion and `153061516839` for the interrupted HTTP body. Keep shared enrollment paused.

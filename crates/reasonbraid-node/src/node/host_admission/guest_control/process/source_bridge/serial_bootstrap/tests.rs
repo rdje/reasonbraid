@@ -52,6 +52,43 @@ fn read_report(original: &SerialChannels, cut: Instant) -> [u8; 5] {
 }
 
 #[test]
+fn stdin_peer_observation_waits_for_the_last_owner_to_close() {
+    let mut channels = SerialChannels::create(Some(1)).unwrap();
+    let original = channels.bootstrap.child.take().unwrap();
+    let transient = original.try_clone().unwrap();
+    drop(original);
+    channels.assert_stdin_peer_for_test(true);
+
+    let observe = std::sync::Barrier::new(2);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            observe.wait();
+            std::thread::sleep(Duration::from_millis(50));
+            drop(transient);
+        });
+        observe.wait();
+        channels.assert_stdin_peer_for_test(false);
+    });
+}
+
+#[test]
+#[should_panic(expected = "original stdin peer did not reach EOF after cleanup")]
+fn stdin_peer_observation_refuses_an_open_peer_after_the_deadline() {
+    let channels = SerialChannels::create(Some(1)).unwrap();
+    channels.assert_stdin_peer_for_test(false);
+}
+
+#[test]
+#[should_panic(expected = "unexpected data after original stdin cleanup")]
+fn stdin_peer_observation_refuses_unexpected_data() {
+    let mut channels = SerialChannels::create(Some(1)).unwrap();
+    let mut child = channels.bootstrap.child.take().unwrap();
+    child.write_all(b"unexpected").unwrap();
+    drop(child);
+    channels.assert_stdin_peer_for_test(false);
+}
+
+#[test]
 fn serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe() {
     let root = reasonbraid_core::repository_root().unwrap();
     for capacity in [1, MAX_SERIAL_SLOTS] {

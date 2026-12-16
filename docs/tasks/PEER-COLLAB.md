@@ -51393,6 +51393,22 @@ silently promoted.
                 a nonzero direct listener exit, so the coordinator bank
                 did not run. The job did not capture the listener's stderr.
                 The repair and diagnostic coverage are in `.4.6.2.7.6.8.5`.
+                The exact clean checkpoint on `258cde9d2` passed all
+                ten steps. All nine schema writers refreshed the 98
+                canonical files with unchanged digests. Normal pre-push
+                checks passed and origin confirmed the fast-forward from
+                `30b1fbf6`. See
+                `target/checkpoint/20261215T232740Z-258cde9d-vgwvuu0e/`.
+                Hosted supply-chain `49690157754`, doctrines
+                `49690157748`, book and rollback all passed. Downloaded
+                book `16950925944` and rollback `16948514422` matched
+                their published digests. The book includes the corrected
+                CLI guide and all nine API indexes. The rollback matched
+                both revisions and all three paths and cleanup exited 0.
+                Rust check `153061517259` found a one-shot EOF assertion
+                failure in the node's fixed mailbox builder control and
+                skipped the hosted schema writer. Linux PostgreSQL and
+                peer job `153061516839` continues independently.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51484,6 +51500,40 @@ silently promoted.
                   with empty stderr. Both focused Rust lifetime controls,
                   all 14 checkpoint command controls and both real
                   `make test-multi-peer` probes passed on macOS.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.6`
+                Status: `done` — verify bounded EOF observation after failed mailbox builder cleanup.
+                Owner: engineering, REASONBRAID-REPAIR-2493 after clean `258cde9d2`.
+                Reproduction: hosted Rust check job `153061517259` for
+                  `258cde9d2` failed the original fixed mailbox builder
+                  test at `serial_bootstrap.rs` after cleanup. The single
+                  nonblocking read returned `WouldBlock` instead of EOF.
+                  The same test passed the exact macOS checkpoint.
+                Impact: a transient EOF observation fails the Linux gate
+                  and skips the hosted schema export. The PostgreSQL and
+                  peer job is independent and still running.
+                Diagnosis: the existing interface-only failed-spawn
+                  decision shows that exclusive cleanup and native peer
+                  EOF can have distinct observation times. This control's
+                  first-read assumption differs from adjacent bounded
+                  cleanup checks. The exact hosted transient owner is
+                  unavailable from the job log.
+                Acceptance: preserve the actual missing-cwd failure and
+                  both observations while the original builder is held.
+                  Require actual EOF after cleanup within one bounded
+                  observation, with data, other errors and a retained peer
+                  still failing. Exercise a controlled delayed close and
+                  the affected native builder tests. The parent owns
+                  publication and the hosted aggregate verdict.
+                Result: the delayed close reproduced `WouldBlock` at the
+                  original assertion. The repaired observation waited for
+                  actual EOF, rejected an open peer at its deadline and
+                  rejected unexpected bytes. All three native cleanup
+                  controls passed with the same actual failed launches.
+                Static review: renew the guest-action source premise for
+                  the two reviewed test-only edits. Retain the existing
+                  mailbox reviews and runtime qualification boundaries.
+                  The supporting record is `GENERATED-ARTIFACTS.6.41`
+                  because this task file exceeds the review reader's bound.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -61941,7 +61991,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schemas on the repair, then consume hosted Linux CI. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Consume the published peer job and run the complete local gate on the EOF control repair. |
+| 1publication-builder-eof | `PEER-COLLAB.4.6.2.7.6.8.6` | `done` | Verified delayed EOF, held peer timeout, unexpected bytes and actual failed-spawn cleanup. |
 | 1publication-direct-shutdown | `PEER-COLLAB.4.6.2.7.6.8.5` | `done` | Verified clean direct listener retirement during delayed identity discovery and retained failure diagnostics. |
 | 1publication-artifacts | `PEER-COLLAB.4.6.2.7.6.8.4` | `done` | Verified the fast-forward, book, rollback receipt and all 98 canonical schemas. |
 | 1publication-probe-commands | `PEER-COLLAB.4.6.2.7.6.8.3` | `done` | Verified both mailbox children in order and the exact local-instance failure receipt. |
@@ -113338,3 +113389,16 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `make test-multi-peer` passed both tests with real PostgreSQL and loopback instances. The original late direct and supervised registrations persisted through recovery and retired during the next outage. Exact replies, ACKs, sibling delivery, retained queued mail, port handling and an unconfirmed drain passed. `scripts/check_script_controls.py --run test_run_checkpoint.py` passed all 14 controls.
 - [x] **LOCKSTEP** — Update the CLI book and CI documentation. Advance the parent to the clean publication checkpoint and the unresolved Linux outcome.
 - Commit: REASONBRAID-REPAIR-2492 (leaf PEER-COLLAB.4.6.2.7.6.8.5).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.6
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2493 | Bound the failed mailbox builder EOF observation
+- Behavior: The native failed-spawn test still requires an open peer while the builder holds original stdin. It waits up to one second for actual EOF after cleanup and fails on unexpected bytes, unrecoverable errors, or an open peer at the deadline. The change is confined to test code.
+- Limits: The hosted job shows `WouldBlock` on the first observation. The log does not identify a residual native owner. The delayed close reproduces that external state with an exact owned socket copy. The clean checkpoint and hosted qualification of this revision remain in `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — Linux Rust job `153061517259` failed `fixed_mailbox_builder_retains_original_stdin_after_native_spawn_error_until_cleanup` at the immediate post-drop EOF assertion. A fixture holding a transient copy of the exact socket reproduced the same `WouldBlock` and exit 101 on the original reader. This control made the single-read assumption already documented in `docs/decisions/2026-10-28_failed-spawn-peer-eof-observation.md`.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j 1 -p reasonbraid-node --lib stdin_peer_observation` passed all three controls. The exact delayed copy closed and produced EOF. A peer still held after the deadline and a peer sending unexpected data both failed the assertion as expected.
+- [x] **NO REGRESSION** — Three focused `cargo test --locked -j 1 -p reasonbraid-node --lib` selections passed: `fixed_mailbox_builder_retains_original_stdin_after_native_spawn_error_until_cleanup`, `actual_mailbox_spawn_failure_keeps_original_builder_stdin_and_cause_until_cleanup`, and `source_launch_spawn_error_retains_actual_stdio_until_explicit_cleanup`. They exercised actual native failure, original builder retention and explicit cleanup.
+- [x] **SCOPED SOURCE REVIEW** — The first normal commit was refused by `GUEST-ACTION-PREMISES`. Direct comparison against review R2469 found 663 inputs on each side and exactly two changed files. In `serial_bootstrap.rs` the only changed code is the function compiled for tests. The other file is its test module. The exact staged bytes match the tested files, the contract and both review instruments match, and the mailbox preparation/consumer check still passes at 111/59 sources. Renew only the guest-action authored marker, using `GENERATED-ARTIFACTS.6.41` as the bounded supporting record. Runtime qualification retains its recorded scope.
+- [x] **LOCKSTEP** — Update the messages book, task index, and resume pointer. Retain the Linux job failure and the independent peer job under the publication parent. The test-local deadline grants no additional execution time.
+- Commit: REASONBRAID-REPAIR-2493 (leaf PEER-COLLAB.4.6.2.7.6.8.6).

@@ -150,11 +150,38 @@ impl SerialChannels {
     pub(in crate::node::host_admission) fn assert_stdin_peer_for_test(&self, held: bool) {
         use std::io::Read;
         let mut peer = &self.bootstrap.channel;
-        let result = peer.read(&mut [0]);
         if held {
-            assert_eq!(result.unwrap_err().kind(), io::ErrorKind::WouldBlock);
-        } else {
-            assert_eq!(result.unwrap(), 0);
+            assert_eq!(
+                peer.read(&mut [0]).unwrap_err().kind(),
+                io::ErrorKind::WouldBlock
+            );
+            return;
+        }
+
+        // Builder cleanup can finish before the last native socket close is observable.
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            assert!(
+                Instant::now() < deadline,
+                "original stdin peer did not reach EOF after cleanup within one second"
+            );
+            match peer.read(&mut [0]) {
+                Ok(received) => {
+                    assert_eq!(received, 0, "unexpected data after original stdin cleanup");
+                    return;
+                }
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                    ) =>
+                {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(error) => {
+                    panic!("original stdin peer did not reach EOF after cleanup: {error}")
+                }
+            }
         }
     }
 

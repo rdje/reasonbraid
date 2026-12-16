@@ -4780,6 +4780,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     baseline except for the expected native test section. Both focused
     native credential controls passed.
 
+- ID: `GENERATED-ARTIFACTS.6.41`
+  Status: `done` — verify the scoped source review for mailbox stdin EOF.
+  Owner: engineering, supporting `PEER-COLLAB.4.6.2.7.6.8.6` in REASONBRAID-REPAIR-2493.
+  Acceptance: compare the full guest-action inventory against R2469 and
+    bind the tested changes to the exact staged source. Use this bounded
+    record because the product task file exceeds the 8 MiB reader bound.
+    Keep the product leaf as commit owner and the existing runtime scope.
+  Result: exactly two of 663 reviewed sources change. Both deltas are
+    test-only. All six focused tests pass and both mailbox reviews still match.
+
 - ID: `GENERATED-ARTIFACTS.7`
   Status: `pending` — measure the mdBook search payload and reduce its cost.
   Owner: engineering, after publication and the queued peer reminders.
@@ -9810,6 +9820,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-node --lib mailbox_credential_cell::tests::native_` passed the two actual native tests.
 - [x] **LOCKSTEP** — Record the source review decision here and the scoped fixture proof in the product leaf. The adapter-boundary chapter describes how the native test pauses the publisher through child reap.
 - Commit: supporting static review for REASONBRAID-REPAIR-2469 (leaf PEER-COLLAB.7.2.14.10.7.8.1).
+
+## Change record — GENERATED-ARTIFACTS.6.41
+
+- Change record: 2026-12-16 | REASONBRAID-REVIEW-2493 | Verify the test-only mailbox stdin EOF observation
+- Behavior: The authored guest-action review binds the fixed mailbox builder test and its regression cases to the exact staged source. The product commit stays owned by `PEER-COLLAB.4.6.2.7.6.8.6`.
+- Limits: This records static source review and the focused fixture results. Protected runtime admission and qualification keep their recorded scope. Task-file containment remains in `PEER-COLLAB.8`.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — The commit hook flagged two changed paths against R2469. Direct comparison found the same 663 inputs, no added or removed files, and no contract or review instrument deltas. Only the test-only function in `serial_bootstrap.rs` and its test module differ. The exact staged bytes match the tested files.
+- [x] **ADDRESSED / FOCUSED CHECK** — `cargo test --locked -j 1 -p reasonbraid-node --lib stdin_peer_observation` passed delayed closure, expired observation and unexpected data. The three selected native failed-spawn and cleanup tests also passed. The mailbox source guard passed at 111/59 sources with its existing review markers.
+- [x] **LOCKSTEP** — Keep the supporting review in this bounded record and the repair and its verification in the product leaf. The messages chapter documents the actual EOF observation and its deadline.
+- Commit: supporting static review for REASONBRAID-REPAIR-2493 (leaf PEER-COLLAB.4.6.2.7.6.8.6).
 
 ## Change record — GENERATED-ARTIFACTS.5.8.14.3
 

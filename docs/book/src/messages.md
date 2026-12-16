@@ -5731,7 +5731,10 @@ factory closed during its actual initial SQL wait before any file opens, cleanup
 after a changed source-name refusal, and a canceled actual native start whose
 attachment-only cleanup survives cancellation and consumes the paused thread.
 The native no-child failure control preserves its first actual spawn cause and
-original stdin through cleanup. Other factory/final-SQL/expiry and malformed/
+original stdin through cleanup. It checks that the original stdin remains open
+while the failed builder holds it, then observes actual EOF within a bounded
+cleanup interval. A peer that stays open or sends data fails the control.
+Other factory/final-SQL/expiry and malformed/
 partial/canceled-read faults retain the composed verification owner; no full
 runtime or production qualification follows.
 

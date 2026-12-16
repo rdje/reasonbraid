@@ -8460,6 +8460,11 @@ composition remain separately required before source use.
 The source process independently owns and matches its received eight leases;
 actual handoff/receiver agreement, Ready and source-use admission remain separate.
 
+The focused publisher-to-source test declares a 15-second fixture startup window.
+It checks complete handoff through Ready and partial handoff through refusal.
+Both cases keep the original deadline and join the actual source before closing
+its key and header.
+
 Before handoff, `credential.check_consumer_environment()` checks an untouched
 builder. Handoff consumes that builder; use `consumer.check_local()` afterward.
 Those checks require the same actual key cell, registry job, environment, physical

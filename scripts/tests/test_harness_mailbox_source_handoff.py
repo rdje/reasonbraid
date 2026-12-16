@@ -167,7 +167,12 @@ def run_handoff(case):
         return {'ready':observed_ready,'source_exit':child.returncode,'source_joined':True,
             'key_held_through_source_join':True,'key_header_closed':True,'separate_reply_retained':True,
             'rights_sends':len(sends),'dispatch_frames_sent':0,'first_error_retained':primary is actual_error if primary else False}
-    return run_call('normal',expected_close=expected_close,inspect_source=inspect)
+    return run_call(
+        'normal',
+        expected_close=expected_close,
+        inspect_source=inspect,
+        startup_lifetime_ms=15000,
+    )
 
 
 class MailboxSourceHandoffControls(unittest.TestCase):

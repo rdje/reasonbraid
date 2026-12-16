@@ -51665,7 +51665,7 @@ silently promoted.
                   lack of execution and custody cleanup with a delayed
                   writer and in the native startup channel test module.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.12`
-                Status: `pending` — resolve the other six intermittent Python checkpoint failures.
+                Status: `active` — resolve the other six intermittent Python checkpoint failures.
                 Owner: engineering, after `.4.6.2.7.6.8.11`, before publication.
                 Reproduction: in `436b8201` two positive broker cases
                   missed reply or delivery, the maximum reply and both
@@ -51680,6 +51680,25 @@ silently promoted.
                   refusals under controlled timing. Resolve each reproduced
                   defect and qualify the complete checkpoint on a clean
                   revision before another push.
+                - ID: `PEER-COLLAB.4.6.2.7.6.8.12.1`
+                  Status: `done` — verify mailbox source handoff within an explicit fixture window.
+                  Owner: engineering, REASONBRAID-REPAIR-2499 after clean `1c40f3ae`.
+                  Reproduction: both actual handoff modes hit the original
+                    five-second fixture window in the full Python run.
+                    Reproduce with a controlled delay before source launch.
+                  Acceptance: exercise full and partial handoff with the
+                    same fixture delay under a bounded declared window.
+                    Preserve the advancing original cut, exact Ready or
+                    refusal, writer join, original ownership and cleanup.
+                - ID: `PEER-COLLAB.4.6.2.7.6.8.12.2`
+                  Status: `pending` — isolate the maximum response test's delivery deadline.
+                  Owner: engineering, after `.4.6.2.7.6.8.12.1`.
+                  Reproduction: the complete two-MiB response reached
+                    the guest write assertion with an expired preparation
+                    guard in `436b8201`. A focused replay passed.
+                  Acceptance: identify where the original response window
+                    elapsed, reproduce the timing condition and verify the
+                    complete response and deliberate expiry controls.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -113612,3 +113631,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_startup_channel.py -v` passed five tests. All 18 isolated native cases reported joined and zero leftovers.
 - [x] **LOCKSTEP** — Update the mdBook receiver control and resume pointer. Retain the full checkpoint evidence in its owning publication task.
 - Commit: REASONBRAID-REPAIR-2498 (leaf PEER-COLLAB.4.6.2.7.6.8.11).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.12.1
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2499 | Give actual source handoff an explicit fixture window
+- Behavior: The full and partial source-handoff tests declare a 15-second startup window at fixture creation. Each case uses the advancing original cut through publication, source wait and direct join. The complete handoff reaches Ready and the partial handoff retains the original refusal.
+- Limits: The two owned native fixture modes qualify the source handoff controls. Four intermittent failures remain to isolate under `.4.6.2.7.6.8.12` before the complete clean checkpoint.
+- Documentation: current
+- [x] **ROOT CAUSE** — The full `436b8201` Python run reported original startup expiry in both handoffs. In separate native children, delaying the fixture's handoff until 5.25 seconds after startup reproduced expiry in both under the original five-second fixture window.
+- [x] **ADDRESSED** — Replaying both delays with the declared 15-second window passed. The complete handoff reached Ready, the partial handoff refused, and both joined the actual source before closing the original key and header.
+- [x] **NO REGRESSION** — `python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_source_handoff.py -v` passed both native cases, including exact child status, original rights, join and resource cleanup.
+- [x] **LOCKSTEP** — Document the fixture window and both outcomes in the mdBook. Advance the resume pointer to the full-size reply test.
+- Commit: REASONBRAID-REPAIR-2499 (leaf PEER-COLLAB.4.6.2.7.6.8.12.1).

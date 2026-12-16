@@ -51799,13 +51799,19 @@ silently promoted.
                     verification. The real macOS probe verified both original
                     attachments, observed clean stop and preserved the sibling.
                 - ID: `PEER-COLLAB.4.6.2.7.6.8.13.2`
-                  Status: `pending` — replay the exact shutdown failure on isolated Linux.
-                  Owner: engineering, after the targeted native diagnostic.
+                  Status: `done` — replay the exact shutdown failure on isolated Linux.
+                  Owner: engineering, REASONBRAID-REPAIR-2507 after clean `e794de94`.
                   Acceptance: record architecture, Ubuntu release, live
                     process states and readiness observations for the two
                     outages. Use a small same-volume QEMU guest if useful,
                     and distinguish that replay from the exact hosted
                     x86-64 runner verification. Keep one heavy job at a time.
+                  Result: both the original published code and the original
+                    readiness predicate on the diagnostic binary reproduced
+                    the timeout. The original listeners were ready but
+                    unconfirmed and none of the three held an attachment.
+                    The maintained verified-attachment probe passed three
+                    times in Ubuntu 24.04.5 ARM64. Hosted x86-64 is still due.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -62313,9 +62319,9 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Resolve the hosted Linux peer departure failure after the clean checkpoint and verified schema export on `825e6ee3`. |
+| 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Qualify the Ubuntu-verified shutdown change through the clean checkpoint, schemas and exact hosted x86-64 run. |
 | 1publication-linux-departure | `PEER-COLLAB.4.6.2.7.6.8.13.1` | `done` | Verified current worker attachment and precise real-instance shutdown diagnostics on macOS. |
-| 1publication-linux-replay | `PEER-COLLAB.4.6.2.7.6.8.13.2` | `pending` | Replay the remaining checkout-owned listener departure failure in isolation on Ubuntu. |
+| 1publication-linux-replay | `PEER-COLLAB.4.6.2.7.6.8.13.2` | `done` | Reproduced the attachment timing failure on Ubuntu and verified the maintained probe three times. |
 | 1operator-status | `PEER-COLLAB.4.6.2.7.6.12.1` | `done` | Verified selected-instance status through actual outage, shutdown, an unrelated listener and retained return. |
 | 1operator-lifecycle | `PEER-COLLAB.4.6.2.7.6.12.2` | `pending` | Show process and service diagnostics and expose the authorized retained lifecycle through the CLI. |
 | 1operator-plugins | `PEER-COLLAB.7.3.2` | `pending` | Qualify the normal ReasonBraid workflows in all five harness plugin experiences. |
@@ -113891,3 +113897,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed with a real pair, two outages, exact attachment and stop, no stale post-stop attachment, sibling delivery and retained restart. The final focused run began at 12.54 GiB headroom with normal pressure.
 - [x] **LOCKSTEP** — Update the mdBook's listener status and CI evidence, keep the full Linux publication gate active and track the isolated Ubuntu replay independently of the UX work.
 - Commit: REASONBRAID-REPAIR-2506 (leaf PEER-COLLAB.4.6.2.7.6.8.13.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.13.2
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2507 | Verify listener shutdown timing on Ubuntu
+- Behavior: The maintained two-instance probe observes the original listeners' launcher attachments before the second outage and checks verified departure. The old readiness prerequisite is reproduced in the same Linux guest and fails while those attachments are still unconfirmed or absent.
+- Limits: The observed guest is Ubuntu 24.04.5 LTS on ARM64. The next exact clean local gates and hosted x86-64 run remain owned by `.4.6.2.7.6.8`. Shared enrollment stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE** — The exact published `825e6ee3` binary and probe reproduced the ten-second timeout. At the deadline the direct listener had no exit status and the three original processes were still live. The published readiness predicate on `e794de94` also failed. Immediately before stop, both listener reports had ready streams and unconfirmed attachments. The direct listener, worker and supervisor had no descriptor for the selected launcher's attachment lock.
+- [x] **ADDRESSED** — The maintained `e794de94` probe observed both exact attachments before stopping the selected instance. The original registrations recovered, all three processes departed, the sibling kept delivering, and the original tenant and queued mail survived retained restart. The independent-listener and unconfirmed-stop protections remained exercised.
+- [x] **NO REGRESSION** — QEMU 11.1.1 with HVF ran the official Canonical Ubuntu 24.04.5 LTS ARM64 image dated `20261215`, SHA-256 `988fa609ca9078ab9374d7574adb0c86ff108340a1afd24e1131018dcf9fb6c5`, with Linux `6.8.0-155-generic`, PostgreSQL `16.16`, six GiB and two vCPUs. With `PG_BIN` set to the guest's PostgreSQL 16 binaries, `python3 -B scripts/ci_env.py --rust -- python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed twice after the first pass with extra on-failure observation. Guest shutdown reported zero live ReasonBraid or PostgreSQL test processes and the host QEMU session exited successfully. The replay is recorded under `target/linux-shutdown-replay.zTu5eA/`.
+- [x] **LOCKSTEP** — Record the real Linux failure, controlled comparison, supported observation and qualification limits in the mdBook and CI guide. The stopped guest and its verified image remain in ignored storage for repeatable diagnostics. Firmware was read from the installed QEMU distribution and the writable overlay and firmware variables stayed on the repository volume.
+- Commit: REASONBRAID-REPAIR-2507 (leaf PEER-COLLAB.4.6.2.7.6.8.13.2).

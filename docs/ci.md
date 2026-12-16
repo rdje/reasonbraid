@@ -195,6 +195,14 @@ unknown. `PEER-COLLAB.4.6.2.7.6.8.13` owns the Linux replay and adds exact
 attachment and process observations to the maintained probe.
 [Hosted PostgreSQL and peer job](https://github.com/rdje/reasonbraid/actions/runs/49889276411/job/153745565256)
 
+The focused Ubuntu 24.04.5 ARM64 replay reproduced the published timeout.
+Both mailbox streams were ready before launcher attachment, and none of the
+three original processes held the attachment descriptor at shutdown. The
+maintained probe's verified-attachment prerequisite passed three real
+two-instance runs in the same QEMU guest. The exact hosted x86-64 rerun is
+still due. The pinned image, commands and scope are recorded under
+`PEER-COLLAB.4.6.2.7.6.8.13.2`.
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and

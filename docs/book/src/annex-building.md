@@ -1395,7 +1395,10 @@ downloaded release artifacts. The hosted PostgreSQL tests and two-peer
 mailbox round trip passed. The separate local-instance probe timed out
 observing listener and supervisor departure after a second outage. The
 probe now waits for each original listener's verified instance attachment
-before interrupting the server again. The Linux replay remains open in
+before interrupting the server again. The Ubuntu 24.04.5 ARM64 replay
+reproduced the original timing failure with ready streams and no attachment
+on any of the three processes. The updated probe passed three real runs
+in the same guest. The hosted x86-64 retry remains under
 `PEER-COLLAB.4.6.2.7.6.8.13`.
 [Hosted release checks](https://github.com/rdje/reasonbraid/actions/runs/49889276411)
 

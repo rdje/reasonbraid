@@ -158,12 +158,23 @@ pub(super) async fn original_history(
     )
     .await;
     refused(tx, original, &event, &audit, "infinity", "23514").await;
-    let other_tenant: String =
-        sqlx::query_scalar("SELECT tenant_id FROM human_principals WHERE tenant_id<>$1 LIMIT 1")
-            .bind(&original.tenant_id)
-            .fetch_one(&mut **tx)
+    // Exercise a populated export when an earlier control committed a correction.
+    let other_tenant: String = sqlx::query_scalar(
+        "SELECT p.tenant_id FROM human_principals p WHERE p.tenant_id<>$1
+         ORDER BY EXISTS(SELECT 1 FROM mailbox_corrections c WHERE c.tenant_id=p.tenant_id) DESC,
+                  p.tenant_id LIMIT 1",
+    )
+    .bind(&original.tenant_id)
+    .fetch_one(&mut **tx)
+    .await
+    .unwrap();
+    let mut expected_foreign: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(c) FROM mailbox_corrections c WHERE c.tenant_id=$1")
+            .bind(&other_tenant)
+            .fetch_all(&mut **tx)
             .await
             .unwrap();
+    expected_foreign.sort_by_cached_key(Value::to_string);
     let mut foreign = original.clone();
     foreign.tenant_id = other_tenant.clone();
     refused(tx, &foreign, &event, &audit, "now", "23503").await;
@@ -265,7 +276,7 @@ pub(super) async fn original_history(
     let foreign_carried = crate::tenant_export::read_carried(tx, &other_tenant)
         .await
         .unwrap();
-    assert!(foreign_carried["mailbox_corrections"].is_empty());
+    assert_eq!(foreign_carried["mailbox_corrections"], expected_foreign);
     sqlx::query("DELETE FROM mailbox_corrections WHERE tenant_id=$1 AND correction_id=$2")
         .bind(&original.tenant_id)
         .bind(&correction)
@@ -279,5 +290,8 @@ pub(super) async fn original_history(
         (true, true),
         "child cleanup preserves original history"
     );
-    println!("mailbox correction storage witness: original unknown answer/audit/once/time binding; immutable correction; receipt/accounting/full hold unchanged; carried own-tenant correction/foreign empty and acyclic parent order; child cleanup preserves parents; rollback-only DATA not live admission/publication");
+    println!(
+        "mailbox correction storage witness: original unknown answer/audit/once/time binding; immutable correction; receipt/accounting/full hold unchanged; tenant export matched the new correction and {} pre-existing corrections in the other tenant; acyclic parent order; child cleanup preserves parents; rollback-only DATA not live admission/publication",
+        expected_foreign.len()
+    );
 }

@@ -51425,6 +51425,13 @@ silently promoted.
                 preparation test was the sole failing Rust control.
                 Its retained fixture and corrected timestamps are owned
                 by `.4.6.2.7.6.8.9`.
+                The exact clean checkpoint on `b5d278fc` passed 2,362
+                Rust tests and all 2,214 Python tests. It stopped in the
+                PostgreSQL collection after 889 passed tests and one
+                failed correction-export fixture. See
+                `target/checkpoint/20261216T064557Z-b5d278fc-w0ttms5s/`.
+                The populated-tenant export control is owned by
+                `.4.6.2.7.6.8.10`.
               - ID: `PEER-COLLAB.4.6.2.7.6.8.1`
                 Status: `done` — verified wake profile observation during lifetime discovery.
                 Owner: engineering, REASONBRAID-REPAIR-2488 after clean `ba7201afa`.
@@ -51622,6 +51629,20 @@ silently promoted.
                   The epoch matched. A controlled offset reproduced the
                   wrong time basis before the fix. All four focused
                   timestamp, native preparation and admission tests pass.
+              - ID: `PEER-COLLAB.4.6.2.7.6.8.10`
+                Status: `done` — verify tenant-scoped correction export with existing foreign history.
+                Owner: engineering, REASONBRAID-REPAIR-2497 after clean `b5d278fc`.
+                Reproduction: the exact clean checkpoint passes Rust and
+                  Python and stops in `04-pg-demo`. Its private-release
+                  control fails the foreign correction export emptiness
+                  assertion. The stopped owned database is retained.
+                Impact: the required checkpoint stops before both
+                  multi-peer banks and blocks corrective publication.
+                Acceptance: identify the returned rows from the retained
+                  fixture and test isolation with pre-existing corrections.
+                  Require the export to carry exactly the selected tenant's
+                  own corrections. Verify the original private-release and
+                  directly affected tenant-custody controls.
             - ID: `PEER-COLLAB.4.6.2.7.6.9`
               Status: `done` — bind direct managed mailbox listeners to the exact instance launcher.
               Owner: engineering, REASONBRAID-REPAIR-2478 after clean `8a2bf6efe`, before publication.
@@ -113530,3 +113551,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **SCOPED SOURCE REVIEW** — Against R2493 the same 663 inputs have one test-file delta and the same premise instruments and contract. The 111/59 mailbox review passed at its prior markers. `GENERATED-ARTIFACTS.6.42` supports the new authored review without extending the task reader bound.
 - [x] **LOCKSTEP** — Update the mdBook and resume pointer. Retain the checkpoint evidence under the publication parent. Shared enrollment remains paused.
 - Commit: REASONBRAID-REPAIR-2496 (leaf PEER-COLLAB.4.6.2.7.6.8.9).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.8.10
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2497 | Verify populated correction exports
+- Behavior: The private-release control captures the other tenant's own correction rows before it inserts a new correction. It verifies both exports against the history of the selected tenant and exercises populated history when an earlier control has committed it.
+- Limits: Fixture verification covers isolated PostgreSQL clusters with empty and populated correction collections. Full local and hosted qualification remain in `.4.6.2.7.6.8`.
+- Documentation: current
+- [x] **ROOT CAUSE** — A local copy of the stopped cluster contained one existing correction in the selected other tenant and none in the private-release tenant. `bash scripts/run_pg_tests.sh message_transactions mailbox_private_release` reproduced the old emptiness assertion with exit 101.
+- [x] **ADDRESSED** — The repaired paired run passed both tests. The other tenant's export matched its one earlier correction exactly.
+- [x] **NO REGRESSION** — `bash scripts/run_pg_tests.sh mailbox_private_release` passed against an empty foreign collection. Both focused runs confirmed cluster shutdown and removal.
+- [x] **LOCKSTEP** — Update the mdBook example and resume pointer. Retain the stopped checkpoint under its publication parent.
+- Commit: REASONBRAID-REPAIR-2497 (leaf PEER-COLLAB.4.6.2.7.6.8.10).

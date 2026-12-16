@@ -12615,11 +12615,16 @@ those parents. No reverse foreign key or cascade reconstructs missing history.
 An unknown published answer missing its correction/admission effect is incomplete
 for later guarded use, never a reason to repair authority during import.
 
+For example, if one tenant has a newly recorded correction and a second tenant
+already has its own correction, each export carries the correction for its own
+tenant. An export for a tenant with no corrections carries an empty collection.
+
 The existing exact `mailbox_private_release` control includes a rollback-only
 structural fixture for correction binding, uniqueness, immutability, timestamps,
-tenant export, dependency order and preservation of unknown holds. Its extension
-passes the selected native case; deliberately removing original binding failed
-before restoration. The fixture does not qualify actual administrative
+tenant export, dependency order and preservation of unknown holds. It compares
+the second tenant's export with that tenant's existing rows, including when a
+previous control has recorded a correction. Deliberately removing original
+binding failed before restoration. The fixture does not qualify actual administrative
 admission, send/quota or publication services; full relocation and feature
 verification remain deferred.
 

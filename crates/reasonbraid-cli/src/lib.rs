@@ -43,7 +43,8 @@ pub use bootstrap_state::{
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use instance::{
-    run_instance_list, run_instance_start, run_instance_start_with_ports, run_instance_stop,
+    run_instance_list, run_instance_start, run_instance_start_with_ports, run_instance_status,
+    run_instance_stop,
 };
 
 /// The control API's default dev-profile address (`rb-server`).

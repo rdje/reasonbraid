@@ -51947,6 +51947,46 @@ silently promoted.
                 automatic counterpart appeared in the live inventory.
                 Refused requests preserved the stopped role store and a
                 sibling instance stayed live through the mixed-port stop.
+            - ID: `PEER-COLLAB.4.6.2.7.6.12`
+              Status: `active` — give the instance operator a coherent CLI, web and desktop experience.
+              Owner: engineering, director's current operator UX priority.
+              Goal: let the person who starts an instance see its running
+                services, peers, health and diagnostics, and use the exact
+                instance's authorized lifecycle and operator controls.
+                Keep the CLI a complete user-facing surface. Web and desktop
+                show live verified changes with polished rendering, responsive
+                layout, keyboard access and reduced-motion support.
+              - ID: `PEER-COLLAB.4.6.2.7.6.12.1`
+                Status: `done` — inspect one retained instance from the CLI.
+                Owner: engineering, REASONBRAID-REPAIR-2505 after clean `825e6ee3`.
+                Acceptance: add `rb instance status <port>` and JSON output
+                  using the exact checkout-owned registry. Distinguish serving,
+                  a current launcher whose service cannot yet be verified,
+                  and retained storage with no launcher. Confirm no live
+                  metadata is attributed to an unrelated service on that port.
+                  Exercise two real instances, outage, stop and retained return.
+                Result: the real two-instance probe passed all three states,
+                  no retained store, a reused port and the existing CLI flows.
+              - ID: `PEER-COLLAB.4.6.2.7.6.12.2`
+                Status: `pending` — expose retained lifecycle and process diagnostics through the CLI.
+                Owner: engineering, after the selected-instance snapshot.
+                Acceptance: expose the authorized restart and retained reopen
+                  paths through `rb instance`, with verified process and
+                  service observations, actionable errors and sibling isolation.
+              - ID: `PEER-COLLAB.4.6.2.7.6.12.3`
+                Status: `pending` — build the live web operator experience.
+                Owner: engineering, with `PARTICIPATION.4` for human identity and controls.
+                Acceptance: present the live selected instance, state history
+                  and authorized actions through a responsive web entry point.
+                  Exercise current and stale status, outages, action receipts
+                  and cross-instance visibility in a real browser.
+              - ID: `PEER-COLLAB.4.6.2.7.6.12.4`
+                Status: `pending` — build the ReasonBraid desktop operator experience.
+                Owner: engineering, after the shared status and action contracts.
+                Acceptance: exercise the native app opening and managing two
+                  independently owned local instances through the same status
+                  and action contracts. Verify refresh, app relaunch, stopped
+                  state, accessible controls and clear pending transitions.
 
   - ID: `PEER-COLLAB.7`
     Status: `active`
@@ -60983,6 +61023,16 @@ silently promoted.
             the per-item mdBook support inventory, and mandatory supervised
             watcher health and reminders. Align the roadmap and book with
             the owned rollout while retaining the read-receipt frontier.
+      - ID: `PEER-COLLAB.7.3.2`
+        Status: `pending` — deliver consistent ReasonBraid plugin experiences in five harnesses.
+        Owner: engineering, director's current UX priority.
+        Acceptance: provide the normal connect, inspect, read and reply flows
+          in Codex, Claude Code, Kimi Code, Pi and DSH through their supported
+          extension mechanisms. Use each harness's native presentation and
+          preserve the existing enrollment and session. Verify install,
+          reconnect, repeated dialogue, wake and recovery per harness through
+          the maintained multi-peer suites. Keep provider-authenticated trials
+          separate from credential-free verification.
 
   - ID: `PEER-COLLAB.6`
     Status: `proposed` — DBIQNP discussion only; no active implementation
@@ -62230,6 +62280,9 @@ silently promoted.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `PEER-COLLAB.4.6.2.7.6.8` | `active` | Run the exact clean checkpoint and schema export after the Node fixture repair, then consume Linux CI. |
+| 1operator-status | `PEER-COLLAB.4.6.2.7.6.12.1` | `done` | Verified selected-instance status through actual outage, shutdown, an unrelated listener and retained return. |
+| 1operator-lifecycle | `PEER-COLLAB.4.6.2.7.6.12.2` | `pending` | Show process and service diagnostics and expose the authorized retained lifecycle through the CLI. |
+| 1operator-plugins | `PEER-COLLAB.7.3.2` | `pending` | Qualify the normal ReasonBraid workflows in all five harness plugin experiences. |
 | 1publication-node-clock | `PEER-COLLAB.4.6.2.7.6.8.9` | `done` | Verified the shared test fixture uses corrected server time and retains stale admission refusal. |
 | 1publication-volume-fixture | `PEER-COLLAB.4.6.2.7.6.8.8` | `done` | Verified queue selection and retained protection with a fixture volume and an independent native control. |
 | 1publication-http-body | `PEER-COLLAB.4.6.2.7.6.8.7` | `done` | Verified recovery through a real truncated mailbox stream and a controlled identity body interruption. |
@@ -113777,3 +113830,15 @@ Verify each notice through `PEER-COLLAB.7.1.5.5.3`.
 - [x] **SCOPED SOURCE REVIEW** — `GENERATED-ARTIFACTS.6.43` records the same-index review of the sole source delta across all three inventories. Existing qualification scopes remain in force.
 - [x] **LOCKSTEP** — Update the mdBook and durable resume pointer. Retain the prior real cutoff failure and track higher sustained contention and exact publication separately.
 - Commit: REASONBRAID-REPAIR-2504 (leaf PEER-COLLAB.4.6.2.7.6.8.12.2.1).
+
+## Change record — PEER-COLLAB.4.6.2.7.6.12.1
+
+- Change record: 2026-12-16 | REASONBRAID-REPAIR-2505 | Inspect a selected local instance from the CLI
+- Behavior: `rb instance status <port> [--json]` reports serving, unavailable or inactive using the checkout-owned retained launcher and existing tenant verification. JSON includes a UTC observation time and includes serving details only after a verified response. Ports with no retained instance produce an error.
+- Limits: This is a read-only observation. Process and action diagnostics, live web and desktop presentation, and harness plugin workflows have separate owners under `.4.6.2.7.6.12` and `.7.3.2`. The current shared rollout stays paused.
+- Documentation: current
+- [x] **ROOT CAUSE** — The live list omits a retained instance during a server outage and after a launcher stops. The operator had no selected-instance command to distinguish that state from an unregistered port.
+- [x] **ADDRESSED** — Reuse the existing serving-tenant check and retained launcher lock. The serving snapshot carries the existing onboarding and port fields. An active but unverified instance and an inactive store return distinct statuses without exposing serving metadata.
+- [x] **NO REGRESSION** — `cargo fmt -p reasonbraid-cli -- --check` and `cargo build --locked -p reasonbraid-cli --bin rb` passed. The linked `rb instance status --help` exposes its JSON option. `python3 -B scripts/project_env.py python3 -B deploy/probe_local_instances.py` passed the real selected-instance and existing multi-instance controls. It checked the human and JSON views, two serving tenants, a suspended server, the healthy sibling, an inactive instance with an unrelated listener on its port, a missing retained store and return with the exact tenant and queued mail. Launch headroom was 13.91 GiB with normal pressure.
+- [x] **LOCKSTEP** — Document selected status in the mdBook. Record the director's CLI, web, desktop and plugin UX priority, and keep hosted publication qualification under its original owner.
+- Commit: REASONBRAID-REPAIR-2505 (leaf PEER-COLLAB.4.6.2.7.6.12.1).

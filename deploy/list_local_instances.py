@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""List serving retained instances owned by this ReasonBraid checkout."""
+"""Inspect retained instances owned by this ReasonBraid checkout."""
 
 import argparse
+from datetime import datetime, timezone
 import fcntl
 import http.client
 import json
@@ -107,10 +108,60 @@ def local_instances() -> list[dict]:
     return sorted(records, key=lambda instance: instance["port"])
 
 
+def local_instance_status(port: int) -> dict | None:
+    store = ROOT / ".project-data" / "reasonbraid-local" / str(port)
+    try:
+        require_local_directory(store)
+        require_private(store, stat.S_ISDIR)
+        instance = serving_instance(store)
+        if instance is not None:
+            state = "serving"
+        elif has_owner(store):
+            state = "unavailable"
+        else:
+            state = "inactive"
+    except FileNotFoundError:
+        return None
+    observed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return {"port": port, "state": state, "observed_at": observed_at, "instance": instance}
+
+
+def print_instance(instance: dict) -> None:
+    print(f"{instance['server']}  tenant {instance['tenant_id']}")
+    print(f"  Onboarding {instance['onboarding_url']}")
+    print(f"  PostgreSQL port {instance['pg_port']}")
+
+
+def print_status(status: dict) -> None:
+    port = status["port"]
+    if status["instance"] is not None:
+        print(f"ReasonBraid on port {port} is serving.")
+        print_instance(status["instance"])
+    elif status["state"] == "unavailable":
+        print(f"The ReasonBraid launcher on port {port} is active. The server could not be verified.")
+    else:
+        print(f"The retained ReasonBraid instance on port {port} has no active launcher.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="print the instance records as JSON")
+    parser.add_argument("--status", metavar="PORT", type=int, help="inspect one retained instance")
     args = parser.parse_args()
+    if args.status is not None:
+        if not 1 <= args.status <= 65535:
+            parser.error("the local ReasonBraid port must be between 1 and 65535")
+        try:
+            status = local_instance_status(args.status)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"Could not inspect local ReasonBraid instance. {error}\n")
+        if status is None:
+            parser.exit(1, f"No retained ReasonBraid instance on port {args.status}.\n")
+        if args.json:
+            print(json.dumps(status))
+        else:
+            print_status(status)
+        return 0
     try:
         instances = local_instances()
     except (OSError, ValueError) as error:
@@ -121,9 +172,7 @@ def main() -> int:
         print("No local ReasonBraid instances are currently serving.")
     else:
         for instance in instances:
-            print(f"{instance['server']}  tenant {instance['tenant_id']}")
-            print(f"  Onboarding {instance['onboarding_url']}")
-            print(f"  PostgreSQL port {instance['pg_port']}")
+            print_instance(instance)
     return 0
 
 

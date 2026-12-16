@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager, ExitStack
+from datetime import datetime, timedelta
 import fcntl
 import json
 import os
@@ -50,6 +51,21 @@ def verify_listing(instance, listings):
         "tenant_id": onboarding.split("=")[-1],
         "onboarding_url": onboarding,
     }, "The instance list did not show the exact serving tenant and onboarding URL")
+
+
+def verify_selected_status(instance, state):
+    port = instance[0]
+    snapshot = json.loads(subprocess.check_output(
+        [RB, "instance", "status", str(port), "--json"], cwd=ROOT, text=True, timeout=15,
+    ))
+    require(snapshot["port"] == port and snapshot["state"] == state,
+            f"Instance status did not report port {port} as {state}")
+    require(datetime.fromisoformat(snapshot["observed_at"]).utcoffset() == timedelta(0),
+            "The instance observation timestamp was not in UTC")
+    if state == "serving":
+        verify_listing(instance, {port: snapshot["instance"]})
+    else:
+        require(snapshot["instance"] is None, "Unverified status exposed serving instance details")
 
 
 def stop_instance(port, *, missing=False):
@@ -216,6 +232,8 @@ def verify_parallel_bindings(first, second):
 
         direct_stderr = work / "direct-mailbox-listener.stderr"
         with temporarily_suspend_server(first), direct_stderr.open("wb") as diagnostics:
+            verify_selected_status(first, "unavailable")
+            verify_selected_status(second, "serving")
             direct = subprocess.Popen(
                 [RB, "mailbox", "listener", "run", "--as", first_sender.name],
                 cwd=first_sender.workspace, env=first_sender.env,
@@ -230,6 +248,7 @@ def verify_parallel_bindings(first, second):
                           f"{binding.name} to recover within its original listener")
                  for binding in (peer, first_sender)]
         require(after == during, "The identity interruption replaced a listener registration")
+        verify_selected_status(first, "serving")
         caught_up = send_message(first_sender, peer, body="The first instance has returned from its outage.")
         receive_on_binding(peer, peer.name, first_sender, caught_up)
         worker = listener_status(peer, peer.name)["owner"]["worker"]["pid"]
@@ -348,6 +367,11 @@ def exercise_configured_ports():
         refuse_start(("--pg-port", "65536"), "invalid value")
         refuse_start(server, f"ReasonBraid port {port} is unavailable")
         refuse_start(database, f"PostgreSQL port {pg_port} is unavailable")
+        missing = subprocess.run([RB, "instance", "status", str(port), "--json"],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=15)
+        require(missing.returncode != 0 and not missing.stdout
+                and f"No retained ReasonBraid instance on port {port}" in missing.stderr,
+                "A port with no retained instance did not return the expected status error")
         require(not os.path.lexists(ROOT / ".project-data/reasonbraid-local" / str(port)),
                 "A refused start created a retained store")
 
@@ -408,8 +432,14 @@ def exercise():
             listings = listed()
             verify_listing(first, listings)
             verify_listing(second, listings)
+            verify_selected_status(first, "serving")
+            verify_selected_status(second, "serving")
             human = subprocess.check_output([RB, "instance", "list"], cwd=ROOT, text=True, timeout=15)
             require(first[3] in human and second[3] in human, "The text view omitted a peer onboarding link")
+            status_text = subprocess.check_output([RB, "instance", "status", str(first[0])],
+                                                  cwd=ROOT, text=True, timeout=15)
+            require("is serving" in status_text and first[3] in status_text and second[3] not in status_text,
+                    "The selected status text did not identify only the original instance")
             reload = subprocess.run(["python3", "-B", "deploy/request_local_reload.py"], cwd=ROOT,
                                     env=dict(os.environ, REASONBRAID_LOCAL_PORT=str(first[0])),
                                     capture_output=True, text=True, timeout=65)
@@ -425,6 +455,8 @@ def exercise():
             listings = listed()
             require(first[0] not in listings, "An unrelated listener revived a stopped instance record")
             verify_listing(second, listings)
+            verify_selected_status(first, "inactive")
+            verify_selected_status(second, "serving")
             stop_instance(first[0], missing=True)
             require(listening(first[0]), "A refused stop affected an unrelated listener")
         with instance(restart=first[:2], unconfirmed=True) as recovered:
@@ -432,6 +464,7 @@ def exercise():
                     "Restart changed the original retained database or tenant")
             require(listening(second[0]) and listening(second[1]), "Restart affected the second instance")
             verify_listing(recovered, listed())
+            verify_selected_status(recovered, "serving")
             receive_on_binding(peer, peer.name, sender, queued)
             verify_unconfirmed_stop(recovered)
             verify_listing(second, listed())
@@ -439,10 +472,12 @@ def exercise():
     require(all(instance[0] not in listings for instance in (first, second)),
             "The live inventory retained a stopped fixture")
     for service in (first, second):
+        verify_selected_status(service, "inactive")
         remove_fixture_store(service)
     shutil.rmtree(work)
     print("Two automatic starts used four different ports and two supervisor groups.")
     print("Both onboarding links appeared in the live inventory. An unrelated listener on a stopped port was excluded.")
+    print("Selected instance status followed serving, unavailable, inactive and retained return across two instances.")
     print("One peer exchanged exact mail on two independent listeners with the same enrollment name.")
     print("The late listeners kept their registrations after the identity outage and exited when their unavailable instance stopped.")
     print("The sibling instance kept delivering on its original registration through shutdown.")

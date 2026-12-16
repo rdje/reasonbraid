@@ -30,6 +30,15 @@ pub async fn run_instance_list(json: bool) -> Result<String, CliError> {
     run_instance_helper("deploy/list_local_instances.py", args).await
 }
 
+pub async fn run_instance_status(port: NonZeroU16, json: bool) -> Result<String, CliError> {
+    let port = port.to_string();
+    let mut args = vec!["--status", &port];
+    if json {
+        args.push("--json");
+    }
+    run_instance_helper("deploy/list_local_instances.py", &args).await
+}
+
 pub async fn run_instance_stop(port: NonZeroU16) -> Result<String, CliError> {
     run_instance_helper(
         "deploy/request_local_reload.py",

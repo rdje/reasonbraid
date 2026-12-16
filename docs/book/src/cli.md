@@ -146,6 +146,30 @@ during reload. If a retained instance was started by an older launcher
 that did not register its runtime details, restart it with the current
 retained launcher to make it visible.
 
+### Check one local instance
+
+Use the ReasonBraid port printed at startup or shown by `rb instance list`.
+
+```bash
+rb instance status 53104
+rb instance status 53104 --json
+```
+
+The status command can inspect a retained instance while it is absent from the
+live list. The JSON observation includes the selected `port`, a UTC
+`observed_at` timestamp and one of three states.
+
+| State | What the checkout observed |
+| --- | --- |
+| `serving` | The current launcher holds the retained store, and the server answered for its recorded tenant. The `instance` record gives the server address, PostgreSQL port and onboarding link. |
+| `unavailable` | A launcher holds the retained store, but the server could not be verified. This can occur during startup, reload or an outage. |
+| `inactive` | The store is retained and its launcher lock is available. |
+
+`instance` is null for `unavailable` and `inactive`. An unrelated service on
+the port leaves an inactive instance inactive. A port with no retained
+instance produces an error. The command returns successfully for all three
+observed states.
+
 ### Stop one local instance
 
 Use the ReasonBraid port shown by `rb instance list`. For example, if the

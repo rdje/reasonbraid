@@ -114,6 +114,14 @@ enum InstanceCommand {
         #[arg(long)]
         json: bool,
     },
+    /// Inspect one retained local instance.
+    Status {
+        /// ReasonBraid port shown by `rb instance list` or at startup.
+        port: std::num::NonZeroU16,
+        /// Print the instance observation as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Stop one retained local instance and keep its database.
     Stop {
         /// ReasonBraid port shown by `rb instance list`.
@@ -1643,6 +1651,10 @@ async fn run(cli: Cli, cfg: &Config) -> Result<String, reasonbraid_cli::CliError
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Instance(InstanceCommand::List { json }) => {
             reasonbraid_cli::run_instance_list(json).await
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        Command::Instance(InstanceCommand::Status { port, json }) => {
+            reasonbraid_cli::run_instance_status(port, json).await
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         Command::Instance(InstanceCommand::Stop { port }) => {
